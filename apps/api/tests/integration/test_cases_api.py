@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -480,3 +481,51 @@ def test_mcp_operation_results_are_rls_protected_and_append_only():
                 conn.execute(
                     "DELETE FROM f102_mcp_operation_results WHERE tenant_id = %s", (TENANT_A,)
                 )
+
+
+def test_mcp_same_key_concurrent_update_has_one_effect():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    payload = {
+        "tool": "atualizar_processo",
+        "input": {"case_id": str(case_a), "patch": {"priority": "urgent"}},
+        "idempotency_key": "mcp-concurrent-update",
+    }
+    with psycopg.connect(_admin_url()) as conn:
+        audit_before = conn.execute(
+            "SELECT count(*) FROM f102_case_audit_events "
+            "WHERE tenant_id = %s AND case_id = %s AND action = 'case.updated.mcp'",
+            (TENANT_A, case_a),
+        ).fetchone()[0]
+
+    def call() -> tuple[int, dict[str, object]]:
+        response = _client().post(
+            "/api/v1/mcp/executar",
+            headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+            json=payload,
+        )
+        return response.status_code, response.json()
+
+    with ThreadPoolExecutor(max_workers=10) as executor:
+        responses = list(executor.map(lambda _: call(), range(10)))
+
+    assert [status for status, _ in responses] == [200] * 10
+    bodies = [body for _, body in responses]
+    assert sum(body["replayed"] is False for body in bodies) == 1
+    assert sum(body["replayed"] is True for body in bodies) == 9
+    assert len({body["operation_id"] for body in bodies}) == 1
+    with psycopg.connect(_admin_url()) as conn:
+        result_count = conn.execute(
+            "SELECT count(*) FROM f102_mcp_operation_results "
+            "WHERE tenant_id = %s AND idempotency_key = %s",
+            (TENANT_A, "mcp-concurrent-update"),
+        ).fetchone()[0]
+        audit_count = conn.execute(
+            "SELECT count(*) FROM f102_case_audit_events "
+            "WHERE tenant_id = %s AND case_id = %s AND action = 'case.updated.mcp'",
+            (TENANT_A, case_a),
+        ).fetchone()[0]
+    assert result_count == 1
+    assert audit_count - audit_before == 1

@@ -156,14 +156,15 @@ EVIDENCE: commit `3df5421`; Backend gates run `50362434404` -> PASS; Frontend ga
 
 ## F1-05 — MCP operacional tenant-scoped para casos
 
-STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `75%` (6/8
-requisitos da matriz verificados; concorrência/falhas e aprovação humana ficam
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `78%` (7/9
+requisitos da matriz verificados; falhas, cotas e aprovação humana ficam
 explicitamente pendentes).
 
 EVIDENCE: `apps/api/src/dz23_api/mcp.py` executa somente
 `consultar_processo` e `atualizar_processo`, com tenant/membership server-side,
 schemas estritos, overview real e chave de idempotência; integração PostgreSQL
--> `25 passed`, unitários -> `36 passed`, Ruff e format -> PASS.
+-> `26 passed`, unitários -> `36 passed`, Ruff e format -> PASS. O teste de
+dez chamadas concorrentes confirmou um único efeito, resultado e auditoria.
 
 EVIDENCE: `apps/api/migrations/003_f1_05_mcp_operations.up.sql` cria resultado
 privado com RLS/FORCE RLS, unicidade tenant+chave, hashes SHA-256, ator,
@@ -175,8 +176,8 @@ EVIDENCE: `apps/web/src/modules/mcp/pages/McpCentralPage.tsx` consulta
 compatíveis; testes compartilhados `5 passed` e typecheck/ESLint focalizado ->
 PASS.
 
-NÃO VERIFICADO: concorrência com 10 chamadas, falhas após efeito antes da
-resposta, cotas/rate limiting, outbox/worker, aprovação humana com MFA e
+NÃO VERIFICADO: falhas após efeito antes da resposta, cotas/rate limiting,
+outbox/worker, aprovação humana com MFA e
 ferramentas de minutas/documentos/debate. O MCP está operacional apenas para o
 domínio de casos implementado nesta fatia.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.

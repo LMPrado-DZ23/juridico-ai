@@ -12,8 +12,9 @@ fatia. Não é percentual global do produto.
 | F105-05 | MUST | Input estrito rejeita campos desconhecidos e qualquer tenant/ator fornecido pela IA | teste de `tenant_id` forjado -> 400 | PASS |
 | F105-06 | MUST | Mesma chave/hash reproduz resultado; chave reutilizada com outro input retorna 409 | testes de replay e colisão contra PostgreSQL real | PASS |
 | F105-07 | MUST | Resultado persiste hashes, ator, request ID, RLS e append-only | migration 003 + teste de DELETE negado + hashes de 64 caracteres | PASS |
-| F105-08 | SHOULD | Concorrência/falha após efeito, cotas/rate limit, outbox e aprovação humana/MFA comprovados | não executado nesta fatia | NOT_RUN |
+| F105-08 | MUST | Dez chamadas concorrentes com a mesma chave produzem um único efeito, resultado e auditoria | `test_mcp_same_key_concurrent_update_has_one_effect`; PostgreSQL real | PASS |
+| F105-09 | SHOULD | Falha após efeito, cotas/rate limit, outbox e aprovação humana/MFA comprovados | não executado nesta fatia | NOT_RUN |
 
-Resultado: **6/8 = 75%** verificado. A fatia é operacional somente para os dois
+Resultado: **7/9 = 78%** verificado. A fatia é operacional somente para os dois
 comandos de casos acima; não declara aprovação humana, minutas ou efeitos
 externos como implementados.

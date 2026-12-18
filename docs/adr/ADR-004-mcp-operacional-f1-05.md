@@ -35,4 +35,5 @@ registry desta fatia.
   replay, colisão de chave, input forjado, auditoria e RLS append-only.
 - `uv run --project apps/api pytest apps/api/tests -q` -> `36 passed`.
 - `uv run --project apps/api pytest apps/api/tests/integration -m integration -q`
-  -> `25 passed` contra PostgreSQL real.
+  -> `26 passed` contra PostgreSQL real, incluindo dez chamadas concorrentes
+  com a mesma chave.
