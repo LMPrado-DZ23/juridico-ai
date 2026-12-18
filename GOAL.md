@@ -59,7 +59,7 @@ Verificado em 18/12/2026:
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (27 seções; §27 = expansão para as áreas do Direito) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (28 seções; §27 = expansão por áreas do Direito; §28 = MCP operacional) | Só com nova rodada de revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
@@ -211,13 +211,13 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 |---|---|---|---|
 | **F0-A** local (1–2) | F0A-01 revisão independente do G1 · F0A-02 G5 fontes de legislação (conector com vigência temporal, termos do acervo `ctresb/leis`) · F0A-03 G6 custo e qualidade com autos sintéticos de 1k/5k/20k páginas · F0A-04 wireframes das 9 telas (plano §18) · F0A-05 ROPA preliminar e mapa de fluxo de dados · F0A-06 modelo de ameaças detalhado · F0A-07 matriz `docs/MATRIZ_ACEITE.csv` | G1, G5 e G6 com evidência; documentos em `docs/f0/` revisados | `F0A_CONCLUIDA` |
 | **F0-B** externa (1–2, em paralelo) | Preparação de entrevistas, contato para licença do AuditorProcessual, pedidos de cotação (E7), termos de provedores (G3), fatos competitivos (G2). **Cada envio exige "sim" pontual do dono** | G2, G3, G4 e G7 registrados | `F0B_CONCLUIDA` |
-| **F1** Fundação (3–6) | estrutura `apps/api` + `apps/web` + `workers` · CI completo · auth OIDC/PKCE + MFA · empresas, papéis, convites · RLS em todas as tabelas privadas · trilha de auditoria assinada · contrato MCP · cotas por empresa | RQ-01 verde (inclusive storage, fila, cache, vetores) | `F1_CONCLUIDA` |
-| **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado | `F2_CONCLUIDA` |
+| **F1** Fundação (3–6) | estrutura `apps/api` + `apps/web` + `workers` · CI completo · auth OIDC/PKCE + MFA · empresas, papéis, convites · RLS em todas as tabelas privadas · trilha de auditoria assinada · MCP base (plano §28.12: contrato versionado, OAuth 2.1, escopos, `listar_casos` e `obter_caso` em modo minimizado, auditoria, limites, interruptor, painel básico) · cotas por empresa | RQ-01 verde (inclusive storage, fila, cache, vetores); RQ-11, RQ-26 (parte da F1) e RQ-28 | `F1_CONCLUIDA` |
+| **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa · MCP de autos (`buscar_nos_autos`, `obter_pagina`, só interno com dados sintéticos até RQ-29) | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-27 com corpus de injeção; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado | `F2_CONCLUIDA` |
 | Folga (12) | — | — | — |
-| **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais | RQ-04, RQ-05, RQ-05b, RQ-06; detecção ≥ 95% | `F3_CONCLUIDA` |
-| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana | RQ-07, RQ-24 no gateway, relatório debate × modelo único | `F4_CONCLUIDA` |
-| **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX | RQ-08, RQ-09, RQ-10, RQ-25; testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais · MCP de provas, fontes e citações | RQ-04, RQ-05, RQ-05b, RQ-06, RQ-26 (parte da F3); detecção ≥ 95% | `F3_CONCLUIDA` |
+| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, relatório debate × modelo único | `F4_CONCLUIDA` |
+| **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
@@ -248,6 +248,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - Conteúdo de autos é dado não confiável; modelo nunca muda estado de aprovação (§6.2).
 - Estado de citação só pelo validador determinístico; exportação pela tabela de estados (§8).
 - Aprovação humana com hash canônico, MFA e trilha append-only assinada; agente nunca aprova (§7).
+- MCP (plano §28): empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
 - Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (§10).
 - Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (§5).
 - Sem protocolo, assinatura ou estratégia automáticos; sem claim de superioridade não verificada (§10.4, §14, §24).
@@ -277,6 +278,8 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - **G-A4** o repositório se chama `juridico-ai`; o projeto continua `dz23-juridico-ai`.
 - **G-A5** sem teto de gasto com IA na construção; custo registrado por fatia e por fase, aviso em 3× e parada só por anomalia (§10). Substitui o teto provisório de R$ 300 da E4.
 - **Frontend antecipado (18/12/2026):** o dono pediu que o Codex leve todos os frontends (site, web, celular e computador) ao padrão profissional já agora; registrado em `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular e computador; o backend e os portões continuam neste GOAL.
+
+**MCP operacional (18/12/2026, plano §28):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
