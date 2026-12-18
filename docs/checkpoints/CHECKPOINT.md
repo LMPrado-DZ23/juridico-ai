@@ -152,6 +152,7 @@ de partes/eventos/lembretes/honorários e lint global do frontend. O lint global
 segue vermelho por 12.107 violações preexistentes fora dos arquivos desta
 fatia; o gate focalizado da fatia passou.
 EVIDENCE: gates locais do F1-04: Ruff/pytest unitário `13 passed, 18 skipped`, integração PostgreSQL `18 passed`, ESLint focalizado, Vitest `19 passed`, typecheck e build web -> PASS.
+EVIDENCE: commit `3df5421`; Backend gates run `50362434404` -> PASS; Frontend gates run `50362434418` -> PASS em Web `155367688810`, Mobile `155367688086` e Desktop `155367688712`, incluindo E2E público, axe, teclado e Lighthouse.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
