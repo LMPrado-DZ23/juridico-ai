@@ -308,6 +308,13 @@ não aumenta o percentual verificado.
 - Nota de diagnóstico: `expo-doctor@1.21.9` reportou expectativas de outro ciclo de SDK (React Native `0.88.2`, React `19.3.0`, TypeScript `6.0.3`), enquanto o projeto fixa Expo `58.1.4`; esse resultado não foi usado para alterar dependências incompatíveis com o contrato do Expo 58.
 - Pendente: execução Expo em emulador/WebView nativo, builds Android/iOS, E2E nativo e integração FastAPI/MCP/OAuth/RLS reais.
 
+## FE-30 — Lighthouse sobre build de produção
+
+- Estado: `🌗 EM VERIFICAÇÃO`
+- Diagnóstico: o run `50327380572` falhou duas vezes no mesmo commit somente no Lighthouse, com performance `0,65` e depois `0,91`; typecheck, testes, lint, build, E2E, Mobile e Desktop permaneceram verdes.
+- Correção: o Lighthouse deixou de iniciar `vite dev` e agora inicia `vite preview` na porta `3000`, usando o build de produção já executado pelo job. O orçamento permanece `0,95`; nenhum critério foi reduzido.
+- Aceite: run GitHub do commit desta correção com Web, Mobile e Desktop verdes; performance, acessibilidade, boas práticas e SEO `>=0,95`.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
