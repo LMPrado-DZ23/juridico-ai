@@ -21,7 +21,7 @@ jobs:
   web:
     name: Web — typecheck, testes e build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
@@ -57,6 +57,12 @@ jobs:
           tests
       - name: Production build
         run: npm run build
+      - name: Install Chromium for public E2E
+        run: npx playwright install --with-deps chromium
+      - name: Public E2E, axe and keyboard
+        env:
+          E2E_START_SERVER: "1"
+        run: npm --workspace apps/web run test:e2e -- --project=chromium
 
   mobile:
     name: Mobile — typecheck e testes estruturais

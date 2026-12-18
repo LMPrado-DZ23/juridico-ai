@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test.describe("site público", () => {
+  test.setTimeout(60_000);
+
   test("apresenta proposta de valor e CTAs coerentes", async ({ page }) => {
     await page.goto("/");
 
@@ -49,6 +51,14 @@ test.describe("site público", () => {
         return visible[0]?.textContent?.trim() ?? "";
       });
     expect(firstFocusableText).toContain("Pular para o conteúdo principal");
+  });
+
+  test("permite alcançar o conteúdo principal por teclado", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Pular para o conteúdo principal" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#conteudo-principal")).toBeFocused();
   });
 
   test("bloqueia superfícies internas no robots.txt", async ({ request }) => {
