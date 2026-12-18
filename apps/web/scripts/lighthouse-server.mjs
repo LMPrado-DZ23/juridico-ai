@@ -2,11 +2,13 @@ import { spawn } from "node:child_process";
 
 const port = process.env.PORT ?? "3000";
 const url = `http://127.0.0.1:${port}/`;
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 // Lighthouse must measure the artifact produced by the production build. The
 // Vite development server includes transformation/HMR overhead and produces a
 // materially different performance profile from the deployable frontend.
-const server = spawn(npmCommand, ["run", "preview", "--", "--host", "127.0.0.1", "--port", port], {
+// TanStack Start emits the SSR server through Nitro; `vite preview` only serves
+// static Vite output and returns HTTP 500 for SSR routes in this application.
+const server = spawn(process.execPath, [".output/server/index.mjs"], {
+  env: { ...process.env, HOST: "127.0.0.1", PORT: port, NITRO_HOST: "127.0.0.1", NITRO_PORT: port },
   stdio: ["ignore", "pipe", "pipe"],
 });
 
