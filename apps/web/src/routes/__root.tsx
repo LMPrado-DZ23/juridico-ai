@@ -10,13 +10,23 @@ import {
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
-import { Toaster } from "@/components/ui/sonner";
 import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CookieBanner } from "../components/legal/CookieBanner";
-import { OnboardingTour } from "../components/onboarding/OnboardingTour";
+const Toaster = lazy(() =>
+  import("@/components/ui/sonner").then(({ Toaster: Component }) => ({ default: Component })),
+);
+const CookieBanner = lazy(() =>
+  import("../components/legal/CookieBanner").then(({ CookieBanner: Component }) => ({
+    default: Component,
+  })),
+);
+const OnboardingTour = lazy(() =>
+  import("../components/onboarding/OnboardingTour").then(({ OnboardingTour: Component }) => ({
+    default: Component,
+  })),
+);
 
 const SidebarLayout = lazy(() =>
   import("../components/layout/SidebarLayout").then(({ SidebarLayout: Component }) => ({
@@ -250,9 +260,11 @@ function RootComponent() {
               )}
             </div>
           </ErrorBoundary>
-          <Toaster position="top-right" richColors />
-          <CookieBanner />
-          {!isPublic && <OnboardingTour />}
+          <Suspense fallback={null}>
+            <Toaster position="top-right" richColors />
+            <CookieBanner />
+            {!isPublic && <OnboardingTour />}
+          </Suspense>
         </QueryClientProvider>
         <Scripts />
       </body>
