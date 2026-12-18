@@ -15,18 +15,40 @@ type AuditTrailScreenProps = {
 
 export function AuditTrailScreen({ isOnline, isLoading, hasLoaded, trail, errorMessage, onRetry }: AuditTrailScreenProps) {
   return (
-    <ScrollView contentContainerStyle={styles.content} accessible accessibilityLabel="Trilha de auditoria">
-      <Text style={styles.heading}>Trilha de auditoria</Text>
+    <ScrollView contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={styles.heading}>
+        Trilha de auditoria
+      </Text>
       <Text style={styles.intro}>Somente leitura. Cada evento deve vir do servidor com identidade, horário, hash e evento MFA.</Text>
-      {isOnline === null ? <StatePanel title="Verificando conexão" message="A trilha será consultada quando a rede for confirmada." /> : null}
-      {isOnline === false ? <StatePanel tone="warning" title="Auditoria indisponível offline" message="O celular não cria nem altera eventos. Conecte-se para consultar a trilha autorizada." /> : null}
-      {errorMessage ? <StatePanel tone="danger" title="Não foi possível carregar a trilha" message={errorMessage} actionLabel="Tentar novamente" onAction={onRetry} /> : null}
+      {isOnline === null ? (
+        <StatePanel title="Verificando conexão" message="A trilha será consultada quando a rede for confirmada." />
+      ) : null}
+      {isOnline === false ? (
+        <StatePanel
+          tone="warning"
+          title="Auditoria indisponível offline"
+          message="O celular não cria nem altera eventos. Conecte-se para consultar a trilha autorizada."
+        />
+      ) : null}
+      {errorMessage ? (
+        <StatePanel
+          tone="danger"
+          title="Não foi possível carregar a trilha"
+          message={errorMessage}
+          actionLabel="Tentar novamente"
+          onAction={onRetry}
+        />
+      ) : null}
       {isLoading ? <StatePanel title="Carregando trilha" message="Consultando eventos somente leitura." /> : null}
-      {!isLoading && !errorMessage && isOnline === true && hasLoaded && !trail ? <StatePanel title="Trilha não disponível" message="Nenhuma trilha foi retornada para o caso selecionado." /> : null}
+      {!isLoading && !errorMessage && isOnline === true && hasLoaded && !trail ? (
+        <StatePanel title="Trilha não disponível" message="Nenhuma trilha foi retornada para o caso selecionado." />
+      ) : null}
       {trail?.events.map((event) => (
         <View key={event.id} style={styles.event}>
           <Text style={styles.eventType}>{event.type}</Text>
-          <Text style={styles.eventMeta}>{event.actorLabel ?? 'Identidade autenticada'} · {formatDate(event.createdAt)}</Text>
+          <Text style={styles.eventMeta}>
+            {event.actorLabel ?? 'Identidade autenticada'} · {formatDate(event.createdAt)}
+          </Text>
           {event.detail ? <Text style={styles.noticeText}>{event.detail}</Text> : null}
         </View>
       ))}
@@ -43,7 +65,14 @@ const styles = StyleSheet.create({
   content: { paddingVertical: spacing.md, gap: spacing.md },
   heading: { ...typography.heading, color: colors.foreground },
   intro: { ...typography.body, color: colors.muted },
-  notice: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, borderRadius: 10, gap: spacing.sm },
+  notice: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    borderRadius: 10,
+    gap: spacing.sm,
+  },
   noticeTitle: { ...typography.body, color: colors.foreground, fontWeight: '700' },
   noticeText: { ...typography.body, color: colors.muted },
   event: { backgroundColor: colors.surface, borderLeftWidth: 3, borderLeftColor: colors.primary, padding: spacing.md, gap: spacing.xs },

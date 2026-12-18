@@ -13,6 +13,7 @@ type ApprovalQueueScreenProps = {
   selectedItem?: ApprovalQueueItem;
   mfaCode: string;
   mfaEventId?: string;
+  mfaIsValid: boolean;
   mfaValidUntil?: string;
   isMfaLoading: boolean;
   isDecisionSubmitting: boolean;
@@ -34,6 +35,7 @@ export function ApprovalQueueScreen({
   selectedItem,
   mfaCode,
   mfaEventId,
+  mfaIsValid,
   mfaValidUntil,
   isMfaLoading,
   isDecisionSubmitting,
@@ -45,9 +47,13 @@ export function ApprovalQueueScreen({
   onVerifyMfa,
   onDecision,
 }: ApprovalQueueScreenProps) {
+  const decisionDisabled = !mfaIsValid || !selectedItem?.hash_canonico || isDecisionSubmitting;
+
   return (
-    <ScrollView contentContainerStyle={styles.content} accessible accessibilityLabel="Fila de aprovações">
-      <Text style={styles.heading}>Fila de aprovações</Text>
+    <ScrollView contentContainerStyle={styles.content}>
+      <Text accessibilityRole="header" style={styles.heading}>
+        Fila de aprovações
+      </Text>
       <Text style={styles.intro}>Versões com hash e trilha de deliberação ficam disponíveis somente após resposta do servidor.</Text>
       {isOnline === null ? (
         <StatePanel title="Verificando conexão" message="A fila só pode ser consultada após confirmar a conectividade." />
@@ -100,7 +106,7 @@ export function ApprovalQueueScreen({
             {selectedItem.hash_canonico ?? 'Não recebido; aprovação bloqueada'}
           </Text>
           <Text style={styles.detailText}>A decisão exige um evento MFA válido emitido pelo servidor para esta sessão.</Text>
-          {mfaEventId && mfaValidUntil ? <Text style={styles.mfaValidity}>MFA válido até {formatDate(mfaValidUntil)}</Text> : null}
+          {mfaIsValid && mfaValidUntil ? <Text style={styles.mfaValidity}>MFA válido até {formatDate(mfaValidUntil)}</Text> : null}
           <TextInput
             accessibilityLabel="Código MFA para validar"
             editable={!isMfaLoading && !isDecisionSubmitting}
@@ -133,29 +139,28 @@ export function ApprovalQueueScreen({
             <Pressable
               accessibilityRole="button"
               accessibilityState={{
-                disabled: !mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting,
+                disabled: decisionDisabled,
                 busy: isDecisionSubmitting,
               }}
-              disabled={!mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting}
+              disabled={decisionDisabled}
               onPress={() => onDecision('devolver')}
-              style={[
-                styles.secondaryAction,
-                (!mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting) && styles.disabledAction,
-              ]}
+              style={[styles.secondaryAction, decisionDisabled && styles.disabledAction]}
             >
               <Text style={styles.secondaryActionLabel}>Devolver</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{
-                disabled: !mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting,
+                disabled: decisionDisabled,
                 busy: isDecisionSubmitting,
               }}
-              disabled={!mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting}
+              disabled={decisionDisabled}
               onPress={() => onDecision('aprovar')}
-              style={[styles.primaryAction, (!mfaEventId || !selectedItem.hash_canonico || isDecisionSubmitting) && styles.disabledAction]}
+              style={[styles.primaryAction, decisionDisabled && styles.disabledAction]}
             >
-              <Text style={styles.primaryActionLabel}>{isDecisionSubmitting ? 'Enviando…' : 'Aprovar'}</Text>
+              <Text style={[styles.primaryActionLabel, decisionDisabled && styles.disabledActionLabel]}>
+                {isDecisionSubmitting ? 'Enviando…' : 'Aprovar'}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -254,6 +259,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     opacity: 0.65,
   },
+  disabledActionLabel: { color: colors.foreground },
   errorText: { ...typography.caption, color: colors.danger },
   mfaValidity: { ...typography.caption, color: colors.success },
 });

@@ -205,6 +205,23 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `8/8 PASS`; Prettier focado -> PASS; `git diff --check` -> PASS.
 - Pendente: MFA/FastAPI real, concorrência/replay server-side, E2E nativo, Keychain/Keystore real e leitor de tela em dispositivo.
 
+### FE-15-04 — semântica acessível da fila móvel
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da semântica estática e do estado anunciável da decisão.
+- A fila, o resumo e a trilha não agrupam mais seus `ScrollView` com `accessible`, evitando ocultar campos e botões internos da árvore de acessibilidade.
+- Os títulos principais recebem papel de cabeçalho; os botões de decisão usam a validade real `mfaIsValid`; painéis de estado anunciam alterações por `accessibilityLiveRegion="polite"`.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `8/8 PASS`; Prettier focado e `git diff --check` -> PASS.
+- Pendente: VoiceOver/TalkBack, foco nativo, teclado físico, Dynamic Type, alto contraste e build em dispositivo/emulador.
+
+### FE-15-05 — contraste dos estados desabilitados
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo do contraste estático dos controles desabilitados.
+- Botão de login e ação primária de aprovação deixam de usar texto branco sobre fundo neutro desabilitado; o texto passa a usar a cor de primeiro plano quando o controle está bloqueado.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `9/9 PASS`; Prettier focado e `git diff --check` -> PASS.
+- Pendente: medição em dispositivo, modo escuro, alto contraste e preferências nativas de acessibilidade.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`

@@ -350,6 +350,7 @@ export default function App() {
             mfaCode={mfaCode}
             mfaErrorMessage={mfaError}
             mfaEventId={mfaEventId}
+            mfaIsValid={mfaIsValid}
             mfaValidUntil={mfaValidUntil}
             onDecision={handleDecision}
             onMfaCodeChange={setMfaCode}

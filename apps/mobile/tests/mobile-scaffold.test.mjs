@@ -74,7 +74,8 @@ test('decisão local fica bloqueada até hash e evento MFA válidos', async () =
   assert.match(app, /mfaEventId/);
   assert.match(app, /HumanDecisionResponseSchema/);
   assert.match(queue, /A decisão exige um evento MFA válido/);
-  assert.match(queue, /!mfaEventId/);
+  assert.match(queue, /decisionDisabled/);
+  assert.match(queue, /mfaIsValid/);
   assert.match(queue, /selectedItem\.hash_canonico/);
 });
 
@@ -85,4 +86,11 @@ test('janela de MFA expirada não mantém a decisão habilitada', async () => {
   assert.match(app, /mfaIsValid/);
   assert.match(app, /janela de MFA expirou/);
   assert.match(queue, /MFA válido até/);
+});
+
+test('estados desabilitados mantêm texto legível', async () => {
+  const login = await readFile(resolve(root, 'src/screens/LoginScreen.tsx'), 'utf8');
+  const queue = await readFile(resolve(root, 'src/screens/ApprovalQueueScreen.tsx'), 'utf8');
+  assert.match(login, /submitDisabledLabel/);
+  assert.match(queue, /disabledActionLabel/);
 });

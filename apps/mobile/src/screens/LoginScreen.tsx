@@ -33,7 +33,11 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
       {isOnline === null ? (
         <StatePanel title="Verificando conexão" message="Aguarde a confirmação da rede para iniciar uma sessão segura." />
       ) : isOnline === false ? (
-        <StatePanel tone="warning" title="Você está offline" message="O login exige comunicação com o servidor. Nenhuma sessão ou aprovação é criada sem confirmação." />
+        <StatePanel
+          tone="warning"
+          title="Você está offline"
+          message="O login exige comunicação com o servidor. Nenhuma sessão ou aprovação é criada sem confirmação."
+        />
       ) : null}
 
       {errorMessage ? <StatePanel tone="danger" title="Não foi possível entrar" message={errorMessage} /> : null}
@@ -81,7 +85,9 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
           onPress={submit}
           style={[styles.submit, !canSubmit && styles.submitDisabled]}
         >
-          <Text style={styles.submitLabel}>{isSubmitting ? 'Entrando…' : 'Entrar com segurança'}</Text>
+          <Text style={[styles.submitLabel, !canSubmit && styles.submitDisabledLabel]}>
+            {isSubmitting ? 'Entrando…' : 'Entrar com segurança'}
+          </Text>
         </Pressable>
       </View>
       <Text style={styles.footnote}>A sessão é mantida somente no armazenamento seguro do sistema e expira conforme o servidor.</Text>
@@ -96,9 +102,26 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.foreground },
   intro: { ...typography.body, color: colors.muted },
   form: { gap: spacing.md },
-  input: { minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: spacing.md, color: colors.foreground, backgroundColor: colors.surface, ...typography.body },
-  submit: { minHeight: 52, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, paddingHorizontal: spacing.md },
+  input: {
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
+    color: colors.foreground,
+    backgroundColor: colors.surface,
+    ...typography.body,
+  },
+  submit: {
+    minHeight: 52,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+  },
   submitDisabled: { backgroundColor: colors.border },
   submitLabel: { ...typography.body, color: colors.onPrimary, fontWeight: '700' },
+  submitDisabledLabel: { color: colors.foreground },
   footnote: { ...typography.caption, color: colors.muted },
 });

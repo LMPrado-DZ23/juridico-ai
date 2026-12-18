@@ -12,7 +12,10 @@ type StatePanelProps = {
 
 export function StatePanel({ title, message, actionLabel, onAction, tone = 'neutral' }: StatePanelProps) {
   return (
-    <View style={[styles.panel, tone === 'warning' ? styles.warning : tone === 'danger' ? styles.danger : styles.neutral]}>
+    <View
+      accessibilityLiveRegion="polite"
+      style={[styles.panel, tone === 'warning' ? styles.warning : tone === 'danger' ? styles.danger : styles.neutral]}
+    >
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
@@ -31,6 +34,14 @@ const styles = StyleSheet.create({
   danger: { borderLeftColor: colors.danger },
   title: { ...typography.body, color: colors.foreground, fontWeight: '700' },
   message: { ...typography.body, color: colors.muted },
-  action: { alignSelf: 'flex-start', borderRadius: 8, backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: 44, justifyContent: 'center' },
+  action: {
+    alignSelf: 'flex-start',
+    borderRadius: 8,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
   actionLabel: { ...typography.caption, color: colors.onPrimary, fontWeight: '700' },
 });
