@@ -448,3 +448,12 @@ não aumenta o percentual verificado.
 - `reportService.exportReport` deixou de retornar `true` sem produzir arquivo; agora informa indisponibilidade até existir contrato oficial com artefato validado.
 - EVIDENCE: `tests/fe14-reports-integrity.test.ts` -> 1 teste PASS; suíte web -> `19 arquivos / 77 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: contrato oficial de telemetria/exportação, sessão autenticada, isolamento A/B e homologação visual.
+
+## FE-14-08 — exports CSV honestos e conteúdo preservado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da integridade dos downloads locais de CRM, Financeiro e Processos.
+- A geração CSV foi centralizada em `src/lib/csv.ts`, com escaping de delimitadores, aspas e quebras de linha, BOM UTF-8 e revogação do object URL após iniciar o download.
+- As três telas agora bloqueiam exportação durante carregamento, após erro de consulta ou sem registros; o toast comunica apenas que o download foi iniciado, sem afirmar persistência em disco.
+- EVIDENCE: `tests/fe14-csv-export.test.ts` -> 2 testes PASS; suíte web -> `20 arquivos / 79 testes PASS`; ESLint do helper/teste, typecheck e `git diff --check` -> PASS; build verificado no mesmo estado funcional.
+- Pendente: contrato de exportação server-side tenant-scoped, autenticação, isolamento A/B e homologação visual do arquivo baixado em navegador real.

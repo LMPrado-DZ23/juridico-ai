@@ -24,15 +24,24 @@ import { toast } from "sonner";
 import { ClientFormDialog } from "../components/ClientFormDialog";
 import { useDeleteClient } from "../hooks/use-crm";
 import { Client } from "../types";
+import { downloadCsv } from "@/lib/csv";
 
 export function CRMPage() {
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | undefined>();
-  const { data: clients, isLoading } = useClients({ search });
+  const { data: clients, isLoading, isError } = useClients({ search });
   const deleteClient = useDeleteClient();
 
   const handleExport = () => {
+    if (isLoading) {
+      toast.warning("Aguarde o carregamento dos clientes antes de exportar.");
+      return;
+    }
+    if (isError) {
+      toast.error("Não foi possível carregar os clientes para exportação.");
+      return;
+    }
     if (!clients || clients.length === 0) {
       toast.warning("Nenhum cliente para exportar.");
       return;
@@ -46,15 +55,12 @@ export function CRMPage() {
       c.status,
       c.category || ""
     ]);
-    const csv = [headers, ...rows].map(r => r.join(";")).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `clientes_${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Dados exportados com sucesso!");
+    const started = downloadCsv(
+      `clientes_${new Date().toISOString().split("T")[0]}.csv`,
+      [headers, ...rows],
+    );
+    if (started) toast.success("Download dos clientes iniciado.");
+    else toast.error("Não foi possível iniciar o download dos clientes.");
   };
 
   const handleEdit = (client: Client) => {

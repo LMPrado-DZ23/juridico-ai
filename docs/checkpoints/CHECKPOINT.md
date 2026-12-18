@@ -372,6 +372,20 @@ ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 NÃO VERIFICADO: contrato oficial de telemetria/exportação, autenticação,
 isolamento A/B e homologação visual.
 
+## FE-14-08 — exports CSV honestos e conteúdo preservado
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da integridade
+dos downloads locais de CRM, Financeiro e Processos.
+
+EVIDENCE: `apps/web/src/lib/csv.ts` centraliza escaping CSV, BOM UTF-8 e ciclo
+de vida do object URL. As três telas bloqueiam loading, erro e dataset vazio;
+toast de sucesso foi substituído por “download iniciado”. `tests/fe14-csv-export.test.ts`
+-> `2 passed`; suíte web -> `20 arquivos / 79 testes passed`; ESLint do helper e
+teste, typecheck, build e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: exportação server-side tenant-scoped, autenticação, isolamento
+A/B e homologação visual do arquivo baixado em navegador real.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

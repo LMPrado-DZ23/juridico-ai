@@ -32,6 +32,7 @@ import { ProcessFormDialog } from "../components/ProcessFormDialog";
 import { cn } from "@/lib/utils";
 import { Process } from "../types";
 import { ApiClientError } from "@/services/api-client";
+import { downloadCsv } from "@/lib/csv";
 
 type PrazoFiltro = "" | "atrasados" | "7" | "30";
 
@@ -91,6 +92,14 @@ export function ProcessesListPage() {
   }, [processes]);
 
   const handleExport = () => {
+    if (isLoading) {
+      toast.warning("Aguarde o carregamento dos processos antes de exportar.");
+      return;
+    }
+    if (isError) {
+      toast.error("Não foi possível carregar os processos para exportação.");
+      return;
+    }
     if (processosVisiveis.length === 0) {
       toast.warning("Nenhum processo para exportar.");
       return;
@@ -105,15 +114,12 @@ export function ProcessesListPage() {
       p.subject?.name || p.subject_id || "",
       new Date(p.created_at).toLocaleDateString("pt-BR"),
     ]);
-    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `processos_${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Exportado com sucesso!");
+    const started = downloadCsv(
+      `processos_${new Date().toISOString().split("T")[0]}.csv`,
+      [headers, ...rows],
+    );
+    if (started) toast.success("Download dos processos iniciado.");
+    else toast.error("Não foi possível iniciar o download dos processos.");
   };
 
   const handleEdit = (process: Process) => {

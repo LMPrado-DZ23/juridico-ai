@@ -28,19 +28,28 @@ import { TransactionFormDialog } from "../components/TransactionFormDialog";
 import { useUpdateTransaction, useDeleteTransaction, useAccounts } from "../hooks/use-finance";
 import { FinancialTransaction } from "../types";
 import { useNavigate } from "@tanstack/react-router";
+import { downloadCsv } from "@/lib/csv";
 
 export function FinanceDashboardPage() {
 
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState<FinancialTransaction | undefined>();
-  const { data: transactions, isLoading } = useTransactions();
+  const { data: transactions, isLoading, isError } = useTransactions();
   const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
   const updateTransaction = useUpdateTransaction();
   const deleteTransaction = useDeleteTransaction();
   const navigate = useNavigate();
 
   const handleExport = () => {
+    if (isLoading) {
+      toast.warning("Aguarde o carregamento das transações antes de exportar.");
+      return;
+    }
+    if (isError) {
+      toast.error("Não foi possível carregar as transações para exportação.");
+      return;
+    }
     if (!transactions || transactions.length === 0) {
       toast.warning("Nenhuma transação para exportar.");
       return;
@@ -54,15 +63,12 @@ export function FinanceDashboardPage() {
       tx.status,
       tx.category?.name || "Sem categoria"
     ]);
-    const csv = [headers, ...rows].map(r => r.join(";")).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `financeiro_${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Relatório exportado!");
+    const started = downloadCsv(
+      `financeiro_${new Date().toISOString().split("T")[0]}.csv`,
+      [headers, ...rows],
+    );
+    if (started) toast.success("Download do relatório iniciado.");
+    else toast.error("Não foi possível iniciar o download do relatório.");
   };
 
   const handleEdit = (tx: FinancialTransaction) => {
