@@ -82,6 +82,8 @@ EVIDENCE: F1-01 fundação FastAPI em `apps/api` -> `uv run --project apps/api p
 EVIDENCE: F1-01 PostgreSQL 17 real em container -> `uv run --project apps/api pytest apps/api/tests/integration -m integration` PASS (4 testes); role de runtime sem `BYPASSRLS`, policies bloquearam leitura cruzada, inserção forjada e mudança de tenant.
 DECISION: ADR-001 registra que o claim `tenant_id` é transitório nesta fatia; membership persistida, OIDC/JWKS, rota HTTP ligada ao banco, CI Python e MCP com efeitos reais continuam pendentes.
 STATUS: F1-01 `🌗 PARTIAL / LOCAL_VERIFIED`, progresso `70%` no escopo implementado; não equivale a `F1_CONCLUIDA`, produção ou isolamento global.
+EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; run `50339044018` reexecutado -> PASS em Web `155289187679`, Mobile `155289192413` e Desktop `155289190841`; Web concluiu Lighthouse em `2m22s`.
+RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
