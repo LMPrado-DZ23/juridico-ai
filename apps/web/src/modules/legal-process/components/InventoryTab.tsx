@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Lock, RefreshCw } from "lucide-react";
 import { apiRequest, ApiClientError } from "@/services/api-client";
+import { inventarioTemEvidencia } from "./inventory-integrity";
 
 /**
  * Inventário por arquivo e por página.
@@ -79,6 +80,7 @@ export function InventoryTab({ processId }: { processId: string }) {
     ? paginas.pendente + paginas.processando + paginas.falhou + paginas.ilegivel
     : null;
   const completude = data?.completude;
+  const temEvidencia = data ? inventarioTemEvidencia(data) : false;
 
   return (
     <div className="space-y-4">
@@ -167,6 +169,7 @@ export function InventoryTab({ processId }: { processId: string }) {
       )}
 
       {completude &&
+        temEvidencia &&
         completude.arquivos_contabilizados === completude.arquivos_total &&
         completude.paginas_contabilizadas === completude.paginas_total &&
         incompletas === 0 && (
@@ -177,6 +180,17 @@ export function InventoryTab({ processId }: { processId: string }) {
             </AlertDescription>
           </Alert>
         )}
+
+      {data && completude && !temEvidencia && (
+        <Alert>
+          <Lock className="h-4 w-4" />
+          <AlertTitle>Completude não determinada</AlertTitle>
+          <AlertDescription>
+            A resposta não contém arquivos ou páginas contabilizáveis. O resultado 0/0 não prova que
+            os autos foram processados; nenhuma conclusão de completude foi feita.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {data && !completude && (
         <Alert>

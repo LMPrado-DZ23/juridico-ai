@@ -241,6 +241,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: `fe16-autos-viewer.test.tsx` -> 2 testes PASS; `process-sync-service.test.ts` -> 5 testes PASS; `fe16-process-lookups-integrity.test.ts` -> 2 testes PASS; typecheck, ESLint focalizado, Prettier e `git diff --check` -> PASS.
 - Pendente: contratos FastAPI reais de autos/OCR/referências/sincronização/lookups, inventário e upload tenant-scoped, E2E autenticado A/B e revisão visual/assistiva.
 
+## FE-16-05 — inventário sem completude fictícia em resposta 0/0
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir falso positivo de autos completos quando a API devolve resposta sem arquivos ou páginas contabilizáveis.
+- `inventarioTemEvidencia` exige algum arquivo, página ou contador positivo antes que a UI possa declarar “Sem pendências no inventário”. Uma resposta `0/0` agora exibe completude indeterminada e não é tratada como processamento concluído.
+- EVIDENCE: `tests/inventory-upload.test.ts` -> `5/5 PASS`; typecheck, ESLint focalizado, Prettier focalizado e `git diff --check` -> PASS.
+- Pendente: rota FastAPI real, schema compartilhado, estados server-side de ingestão, upload multipart, tenant isolation e E2E autenticado.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`
