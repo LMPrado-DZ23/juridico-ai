@@ -294,6 +294,22 @@ suíte web (`13 arquivos / 70 testes`) e build de produção -> PASS.
 NÃO VERIFICADO: login contra IdP/OIDC/PKCE real, MFA, revogação de sessão e E2E
 de autenticação em ambiente autorizado.
 
+## FE-14-03 — remoção de métricas executivas demonstrativas
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da remoção de
+métricas fixas do dashboard executivo. A matriz está registrada em
+`docs/frontend/ACEITE.csv` como `FE-14-03`.
+
+EVIDENCE: `ExecutiveDashboard.tsx` não contém mais métricas, percentuais,
+receita, risco ou economia hardcoded; a UI informa indisponibilidade até existir
+contrato de métricas tenant-scoped autorizado. Teste estrutural -> `1 passed`;
+suíte web -> `15 arquivos / 73 testes passed`; typecheck, ESLint focalizado,
+Prettier e build -> PASS.
+
+ABSENCE: `npm run lint` global continua FAIL por 11.953 erros preexistentes em
+arquivos fora desta fatia; não foi usado como PASS. Contrato backend, dados reais,
+E2E autenticado e homologação visual permanecem não verificados.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

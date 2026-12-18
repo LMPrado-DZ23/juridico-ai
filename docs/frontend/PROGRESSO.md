@@ -405,3 +405,12 @@ não aumenta o percentual verificado.
 - Removida `apps/web/src/pages/auth/LoginPage.tsx`, que não possuía consumidores; a rota oficial permanece em `apps/web/src/routes/auth/login.tsx`.
 - EVIDENCE: `tests/fe14-legacy-cleanup.test.ts` -> 2 testes PASS; suíte web -> `14 arquivos / 72 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
 - Pendente: substituir outros serviços Supabase legados por contratos FastAPI quando os endpoints autorizados existirem; nenhum desses serviços foi declarado integrado nesta fatia.
+
+## FE-14-03 — remoção de métricas executivas demonstrativas
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de números fixos do dashboard executivo.
+- `ExecutiveDashboard` deixou de renderizar documentos, receita, risco, uso e economia hardcoded; a rota agora informa indisponibilidade até existir contrato de métricas autorizado e tenant-scoped.
+- EVIDENCE: `tests/fe14-executive-dashboard.test.ts` -> 1 teste PASS; suíte web -> `15 arquivos / 73 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
+- Gate global de lint permanece FAIL preexistente fora do escopo: `npm run lint` reporta 11.953 erros históricos em superfícies não alteradas nesta fatia.
+- Pendente: implementar contrato backend de métricas executivas e realizar inspeção visual/autenticada com dados reais.
