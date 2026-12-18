@@ -67,3 +67,6 @@ NOT_VERIFIED: revisão independente automatizada solicitada nesta continuação 
 EVIDENCE: FE-14 Google Workspace -> removido status OAuth não comprovado e fluxo de conexão com `setTimeout`; estado de integração indisponível e botões desabilitados sem backend autorizado; lint focalizado, typecheck e 40 testes PASS.
 EVIDENCE: FE-14 Sofia Gestora -> superfície padrão agora informa indisponibilidade e não exibe indicadores fictícios; fluxo legado perdeu `setTimeout` e mensagens de sucesso fabricadas; lint focalizado e typecheck PASS.
 EVIDENCE: CI GitHub Actions run `50290017052` no commit `9912c2f` -> PASS nos jobs Web, Mobile e Desktop; anotações somente sobre depreciação do runtime Node 20 interno das actions.
+EVIDENCE: commits `cf60682`, `6fe5113` e `59d0904` publicados em `fatia/fe-01-baseline`; runs `50295471328`, `50295848188` e `50296621309` -> PASS nos jobs Web, Mobile e Desktop.
+EVIDENCE: desktop smoke `npm --workspace apps/desktop test` -> PASS; 13 arquivos em `dist`, capability sem permissões nativas e CSP/plugin checks aprovados.
+STATUS: branch remoto atualizado no último SHA `59d0904`; nenhuma alteração local pendente após este checkpoint.

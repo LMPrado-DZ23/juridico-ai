@@ -244,6 +244,16 @@ não aumenta o percentual verificado.
 
 ## FE-18 a FE-19 — desktop Tauri
 
+## Rodada de publicação incremental — FE-14, FE-16 e FE-18
+
+- FE-14 — integrações Google honestas: `100%` da correção frontend local prevista; OAuth, contrato FastAPI e E2E autorizado permanecem pendentes.
+- FE-16 — servidor E2E público serializado: `100%` da alteração de configuração; execução cross-browser completa continua `NOT_VERIFIED` neste ambiente.
+- FE-18 — smoke test desktop seguro: `100%` do teste estático/local previsto; CLI Tauri, WebView nativo, empacotamento e assinatura continuam pendentes.
+- EVIDENCE: commit `cf60682` publicado e CI run `50295471328` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: commit `6fe5113` publicado e CI run `50295848188` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: commit `59d0904` publicado e CI run `50296621309` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: `npm --workspace apps/desktop test` -> PASS, smoke desktop seguro com 13 arquivos em `dist` e 1 capability sem permissões.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
