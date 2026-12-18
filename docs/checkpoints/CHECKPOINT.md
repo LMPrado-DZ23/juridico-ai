@@ -200,6 +200,11 @@ compatíveis, exige confirmação para escrita, limpa resultado e retry ao alter
 o contexto, anuncia loading/erro e associa validações aos campos; URL MCP remota
 sem HTTPS é rejeitada por `McpBaseUrlSchema`; rota exige `settings.view`.
 
+EVIDENCE: commit `878711a`; `npm run test` -> 54/54 testes PASS; typecheck,
+lint focado e build de produção -> PASS; Frontend gates `50374133731` e Backend
+gates `50374123579` -> PASS. O gate frontend executou E2E público, axe, teclado,
+Lighthouse e upload de evidências nos jobs Web, Mobile e Desktop.
+
 NÃO VERIFICADO: E2E autenticado frontend → FastAPI → PostgreSQL com tenants A/B,
 matriz completa de offline/forbidden/409/422 no DOM, duplo clique no navegador
 real e homologação visual independente. A fatia permanece parcial e não declara
