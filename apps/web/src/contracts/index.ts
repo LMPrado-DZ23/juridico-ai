@@ -163,17 +163,45 @@ export const DebateSchema = z.object({
   id: z.string().min(1),
   caseId: z.string().min(1),
   mode: z.enum(["DEBATER_PROCESSO", "ESTRESSAR_TESE"]),
-  state: z.enum(["PENDENTE", "EM_ANDAMENTO", "PAUSADO", "CONCLUIDO", "CANCELADO", "FALHOU", "INDISPONIVEL"]),
+  state: z.enum([
+    "PENDENTE",
+    "EM_ANDAMENTO",
+    "PAUSADO",
+    "CONCLUIDO",
+    "CANCELADO",
+    "FALHOU",
+    "INDISPONIVEL",
+  ]),
   maxRounds: z.number().int().min(1).max(3),
   roundsDone: z.number().int().nonnegative(),
   tokenCeiling: z.number().int().positive().nullable(),
   costCeilingBrl: z.number().positive().nullable(),
   measuredCostBrl: z.number().nonnegative().nullable(),
   participants: z.array(DebateParticipantSchema).min(1),
-  arguments: z.array(z.object({ round: z.number().int().positive(), role: z.enum(DEBATE_ROLES), text: z.string().min(1) })),
-  objections: z.array(z.object({ round: z.number().int().positive(), role: z.enum(DEBATE_ROLES), text: z.string().min(1) })),
-  replies: z.array(z.object({ round: z.number().int().positive(), role: z.enum(DEBATE_ROLES), text: z.string().min(1) })),
-  references: z.array(z.object({ citationId: z.string().min(1), excerptId: z.string().min(1).nullable() })),
+  arguments: z.array(
+    z.object({
+      round: z.number().int().positive(),
+      role: z.enum(DEBATE_ROLES),
+      text: z.string().min(1),
+    }),
+  ),
+  objections: z.array(
+    z.object({
+      round: z.number().int().positive(),
+      role: z.enum(DEBATE_ROLES),
+      text: z.string().min(1),
+    }),
+  ),
+  replies: z.array(
+    z.object({
+      round: z.number().int().positive(),
+      role: z.enum(DEBATE_ROLES),
+      text: z.string().min(1),
+    }),
+  ),
+  references: z.array(
+    z.object({ citationId: z.string().min(1), excerptId: z.string().min(1).nullable() }),
+  ),
   humanInterventions: z.array(
     z.object({
       authorId: z.string().min(1),
@@ -181,9 +209,11 @@ export const DebateSchema = z.object({
       instruction: z.string().min(1),
       instructionVersion: z.string().min(1),
       recordedAt: z.string(),
-    })
+    }),
   ),
-  discardedDecisions: z.array(z.object({ summary: z.string().min(1), discardedAt: z.string(), by: z.string().min(1) })),
+  discardedDecisions: z.array(
+    z.object({ summary: z.string().min(1), discardedAt: z.string(), by: z.string().min(1) }),
+  ),
 });
 export type Debate = z.infer<typeof DebateSchema>;
 
@@ -217,12 +247,22 @@ export const ManifestSchema = z.object({
   draftId: z.string().min(1),
   draftVersion: z.string().min(1),
   canonicalTextHash: z.string().min(1),
-  models: z.array(z.object({ role: z.string().min(1), provider: z.string().min(1), model: z.string().min(1) })),
-  prompts: z.array(z.object({ id: z.string().min(1), version: z.string().min(1), hash: z.string().min(1) })),
-  sources: z.array(z.object({ id: z.string().min(1), source: z.string().min(1), version: z.string().min(1) })),
+  models: z.array(
+    z.object({ role: z.string().min(1), provider: z.string().min(1), model: z.string().min(1) }),
+  ),
+  prompts: z.array(
+    z.object({ id: z.string().min(1), version: z.string().min(1), hash: z.string().min(1) }),
+  ),
+  sources: z.array(
+    z.object({ id: z.string().min(1), source: z.string().min(1), version: z.string().min(1) }),
+  ),
   acceptances: z.array(z.object({ id: z.string().min(1), by: z.string().min(1), at: z.string() })),
   releases: z.array(
-    z.object({ citationId: z.string().min(1), justification: z.string().min(1), mfaEventId: z.string().min(1) })
+    z.object({
+      citationId: z.string().min(1),
+      justification: z.string().min(1),
+      mfaEventId: z.string().min(1),
+    }),
   ),
   trail: z.array(z.object({ eventId: z.string().min(1), at: z.string(), hash: z.string().min(1) })),
 });
@@ -261,6 +301,7 @@ export type MonthlyReconciliation = z.infer<typeof MonthlyReconciliationSchema>;
 /* ------------------------------------------------------------------ */
 
 export const MCP_READ_TOOLS = [
+  "casos.consultar",
   "buscar_processos",
   "consultar_processo",
   "listar_documentos",
@@ -274,6 +315,8 @@ export const MCP_READ_TOOLS = [
 ] as const;
 
 export const MCP_WRITE_TOOLS = [
+  "minutas.solicitar_aprovacao",
+  "atualizar_processo",
   "iniciar_debate",
   "cancelar_debate",
   "criar_rascunho",
@@ -304,7 +347,10 @@ export const McpToolSchema = z.object({
   approvalBoundary: z.literal("HUMANO_AUTENTICADO"),
   scopes: z.array(z.string().min(1)).min(1),
   inputSchemaVersion: z.string().min(1),
-  limits: z.object({ maxItems: z.number().int().positive().nullable(), maxBytes: z.number().int().positive().nullable() }),
+  limits: z.object({
+    maxItems: z.number().int().positive().nullable(),
+    maxBytes: z.number().int().positive().nullable(),
+  }),
   idempotent: z.boolean(),
   logsInputOutputHashes: z.literal(true),
 });
@@ -352,7 +398,7 @@ export const JobSchema = z.object({
       provider: z.string().min(1),
       reconciled: z.boolean(),
       costBrl: z.number().nonnegative().nullable(),
-    })
+    }),
   ),
   serverContextHash: z.string().min(1).nullable(),
   createdAt: z.string(),
@@ -401,7 +447,11 @@ export type ExportAdvice = {
 export function adviseExport(state: ValidatorState): ExportAdvice {
   switch (state) {
     case "CONFIRMADA":
-      return { advisory: true, verdict: "PERMITE", explanation: "Citação confirmada pelo validador." };
+      return {
+        advisory: true,
+        verdict: "PERMITE",
+        explanation: "Citação confirmada pelo validador.",
+      };
     case "SUBSTITUÍVEL":
       return {
         advisory: true,
@@ -508,7 +558,8 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: false,
     verifiedAgainstApi: false,
     expectedContract: "ValidatorResultSchema",
-    policy: "Em dúvida, NÃO CONFIRMADA com motivo. Direito material na data dos fatos; processual na data do ato.",
+    policy:
+      "Em dúvida, NÃO CONFIRMADA com motivo. Direito material na data dos fatos; processual na data do ato.",
     expectedError: "503 validador indisponível; 422 quando falta página ou trecho.",
     dependency: "Validador determinístico + sign-off jurídico G8 para vigência.",
     test: "Fixture sintética com norma revogada: estado REVOGADA e motivo preenchido.",
@@ -520,7 +571,8 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "DebateSchema",
-    policy: "Defesa e Crítico em provedores distintos; Avaliador em terceiro provedor; Auditor com revisão de provedor diferente do autor. Sem papel Juiz. Teto de rodadas, tokens e R$.",
+    policy:
+      "Defesa e Crítico em provedores distintos; Avaliador em terceiro provedor; Auditor com revisão de provedor diferente do autor. Sem papel Juiz. Teto de rodadas, tokens e R$.",
     expectedError: "409 provedores insuficientes; 422 teto inválido; 503 motor indisponível.",
     dependency: "Gateway de provedores oficiais e controle de custo no servidor.",
     test: "Fixture sintética com dois provedores iguais: deve recusar antes de qualquer chamada cobrada.",
@@ -544,8 +596,10 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "HumanDecisionSchema",
-    policy: "Servidor valida evento MFA, sessão, alçada e hash. A interface nunca concede aprovação sozinha. Edição invalida aprovação anterior.",
-    expectedError: "401 MFA ausente ou expirado; 409 hash divergente da versão atual; 403 alçada insuficiente.",
+    policy:
+      "Servidor valida evento MFA, sessão, alçada e hash. A interface nunca concede aprovação sozinha. Edição invalida aprovação anterior.",
+    expectedError:
+      "401 MFA ausente ou expirado; 409 hash divergente da versão atual; 403 alçada insuficiente.",
     dependency: "Serviço de minuta, cofre de MFA e trilha de auditoria.",
     test: "Fixture sintética: minuta alterada após aprovação; nova aprovação deve falhar por hash divergente.",
   },
@@ -556,7 +610,8 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "ManifestSchema",
-    policy: "DOCX aprovado somente pelo serviço autorizado; rascunho identificado. Sem assinatura ou protocolo automático. Exportação com qualquer liberação exige MFA novo.",
+    policy:
+      "DOCX aprovado somente pelo serviço autorizado; rascunho identificado. Sem assinatura ou protocolo automático. Exportação com qualquer liberação exige MFA novo.",
     expectedError: "409 citação bloqueante; 401 MFA novo ausente; 403 serviço não autorizado.",
     dependency: "Serviço de minuta e serviço de exportação autorizado.",
     test: "Fixture sintética com citação FORÇADA: exportação recusada sem produzir arquivo.",
@@ -580,7 +635,8 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "McpConnectionSchema[]",
-    policy: "URL e status conectado só quando configurados e testados. A interface não armazena tokens em texto aberto. Nunca aprovar em nome de humano.",
+    policy:
+      "URL e status conectado só quando configurados e testados. A interface não armazena tokens em texto aberto. Nunca aprovar em nome de humano.",
     expectedError: "503 servidor MCP não configurado; 403 escopo insuficiente.",
     dependency: "Servidor MCP (Python ou adaptador FastAPI) com OAuth validado.",
     test: "Fixture sintética: tentativa de selecionar tenant por payload deve ser rejeitada.",
@@ -592,7 +648,8 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "ManifestSchema.trail",
-    policy: "Append-only assinado; administrador não reescreve eventos. Exportação exige autorização.",
+    policy:
+      "Append-only assinado; administrador não reescreve eventos. Exportação exige autorização.",
     expectedError: "403 sem autorização de exportação; 503 sem evidência de integridade.",
     dependency: "Trilha append-only com KMS, cópia WORM e âncora externa.",
     test: "Fixture sintética: tentativa de alteração de evento deve falhar na verificação de integridade.",

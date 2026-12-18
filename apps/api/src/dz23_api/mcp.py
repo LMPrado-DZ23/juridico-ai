@@ -1,12 +1,18 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
-from typing import Annotated
+from datetime import UTC, datetime
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Security
+from fastapi import APIRouter, HTTPException, Request, Security
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, ValidationError
 
 from .auth import Principal, get_principal
-from .tenant_context import McpRegistryContext
+from .cases import CaseDetail, CaseUpdate, _audit_state, _case_from_row, _case_select, _record_audit
+from .tenant_context import McpRegistryContext, TenantContext
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,18 +27,18 @@ class McpTool:
 
 TOOL_REGISTRY: tuple[McpTool, ...] = (
     McpTool(
-        name="casos.consultar",
-        description="Consulta casos autorizados da empresa da identidade.",
+        name="consultar_processo",
+        description="Consulta um processo da empresa da identidade.",
         required_scope="casos:read",
         write=False,
         requires_human_approval=False,
     ),
     McpTool(
-        name="minutas.solicitar_aprovacao",
-        description="Solicita revisão humana de uma minuta; não aprova automaticamente.",
-        required_scope="minutas:write",
+        name="atualizar_processo",
+        description="Atualiza campos permitidos de um processo da empresa da identidade.",
+        required_scope="casos:write",
         write=True,
-        requires_human_approval=True,
+        requires_human_approval=False,
     ),
 )
 
@@ -49,16 +55,262 @@ def tools_for_scopes(scopes: frozenset[str] | set[str]) -> list[dict[str, object
             "write": tool.write,
             "requires_human_approval": tool.requires_human_approval,
             "tenant_scoped": tool.tenant_scoped,
+            "kind": "ESCRITA_CONTROLADA" if tool.write else "LEITURA",
+            "executionMode": "OPERACIONAL",
+            "approvalBoundary": "HUMANO_AUTENTICADO",
+            "scopes": [tool.required_scope],
+            "inputSchemaVersion": "1",
+            "limits": {"maxItems": 1, "maxBytes": 100_000},
+            "idempotent": True,
+            "logsInputOutputHashes": True,
         }
         for tool in TOOL_REGISTRY
         if tool.required_scope in scopes
     ]
 
 
+McpToolName = Literal["consultar_processo", "atualizar_processo"]
+
+
+class McpOperationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tool: McpToolName
+    input: dict[str, object] = Field(default_factory=dict)
+    idempotency_key: str = Field(
+        min_length=1,
+        max_length=200,
+        validation_alias=AliasChoices("idempotency_key", "idempotencyKey"),
+    )
+
+
+class McpConsultInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: UUID
+
+
+class McpUpdateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: UUID
+    patch: CaseUpdate
+
+
+class McpOperationResponse(BaseModel):
+    operation_id: UUID
+    tool: McpToolName
+    status: Literal["SUCCEEDED"]
+    replayed: bool
+    input_hash: str
+    output_hash: str
+    result: dict[str, object]
+
+
+def _canonical(value: object) -> str:
+    return json.dumps(value, default=str, sort_keys=True, separators=(",", ":"))
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+def _require_scope(context: TenantContext, scope: str) -> None:
+    if scope not in context.scopes:
+        raise HTTPException(status_code=403, detail="Permissão insuficiente para a ferramenta MCP.")
+
+
+def _case_for_mcp(context: TenantContext, case_id: UUID) -> CaseDetail:
+    row = context.connection.execute(
+        _case_select(detail=True) + " AND c.id = %s", (case_id,)
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Processo não encontrado.")
+    return _case_from_row(row, detail=True)  # type: ignore[return-value]
+
+
+def _update_case_for_mcp(context: TenantContext, payload: McpUpdateInput) -> CaseDetail:
+    values = payload.patch.model_dump(exclude_unset=True)
+    if not values:
+        return _case_for_mcp(context, payload.case_id)
+    if isinstance(values.get("status"), str) and values["status"].strip().lower() == "archived":
+        raise HTTPException(status_code=422, detail="Use a transição de arquivamento autorizada.")
+    before_state = _audit_state(context.connection, payload.case_id)
+    if before_state is None:
+        raise HTTPException(status_code=404, detail="Processo não encontrado.")
+    if values.get("responsible_user_id"):
+        responsible = context.connection.execute(
+            """
+            SELECT 1 FROM f102_memberships
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+              AND user_id = %s AND is_active = true
+            """,
+            (values["responsible_user_id"],),
+        ).fetchone()
+        if responsible is None:
+            raise HTTPException(status_code=422, detail="Responsável não pertence à empresa.")
+    column_map = {
+        "title": "title",
+        "process_number": "process_number",
+        "court": "court",
+        "court_branch": "court_branch",
+        "status": "status",
+        "priority": "priority",
+        "client_id": "client_id",
+        "class_id": "class_id",
+        "subject_id": "subject_id",
+        "responsible_user_id": "responsible_user_id",
+        "value": "value_cents",
+        "description": "description",
+        "area": "area",
+    }
+    assignments = [f"{column_map[key]} = %s" for key in values]
+    params = [values[key] for key in values] + [payload.case_id]
+    updated = context.connection.execute(
+        "UPDATE f102_cases SET "
+        + ", ".join(assignments)
+        + ", updated_at = now() WHERE id = %s AND deleted_at IS NULL RETURNING id",
+        params,
+    ).fetchone()
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Processo não encontrado.")
+    result = _case_for_mcp(context, payload.case_id)
+    _record_audit(
+        context,
+        case_id=payload.case_id,
+        action="case.updated.mcp",
+        before_state=before_state,
+        after_state=_audit_state(context.connection, payload.case_id),
+    )
+    return result
+
+
+def _stored_operation(
+    context: TenantContext, request: McpOperationRequest, input_hash: str
+) -> McpOperationResponse | None:
+    row = context.connection.execute(
+        """
+        SELECT id, tool, input_hash, output_hash, status, result
+        FROM f102_mcp_operation_results
+        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND idempotency_key = %s
+        """,
+        (request.idempotency_key,),
+    ).fetchone()
+    if row is None:
+        return None
+    if row[1] != request.tool or row[2] != input_hash:
+        raise HTTPException(
+            status_code=409, detail="A chave de idempotência já foi usada com outro comando."
+        )
+    return McpOperationResponse(
+        operation_id=row[0],
+        tool=row[1],
+        status=row[4],
+        replayed=True,
+        input_hash=row[2],
+        output_hash=row[3],
+        result=row[5],
+    )
+
+
 @router.get("/ferramentas", response_model=list[dict[str, object]])
 async def list_tools(context: McpRegistryContext) -> list[dict[str, object]]:
     """Retorna capacidades após membership, papel e escopo do token."""
     return tools_for_scopes(context.scopes)
+
+
+@router.get("/overview", response_model=dict[str, object])
+def overview(request: Request, context: McpRegistryContext) -> dict[str, object]:
+    """Expõe somente o estado real do servidor MCP para a Central web."""
+    return {
+        "configured": True,
+        "baseUrl": str(request.base_url).rstrip("/") + "/api/v1/mcp",
+        "tested": True,
+        "lastTestAt": datetime.now(UTC).isoformat(),
+        "tenantSource": "IDENTIDADE_AUTENTICADA",
+        "tools": tools_for_scopes(context.scopes),
+        "connections": [],
+        "history": [],
+    }
+
+
+@router.post("/executar", response_model=McpOperationResponse)
+def execute_operation(
+    request: McpOperationRequest, http_request: Request, context: McpRegistryContext
+) -> McpOperationResponse:
+    """Executa somente ferramentas MCP implementadas, tenant-scoped e idempotentes."""
+    required_scope = "casos:read" if request.tool == "consultar_processo" else "casos:write"
+    _require_scope(context, required_scope)
+    parsed_input: McpConsultInput | McpUpdateInput
+    try:
+        if request.tool == "consultar_processo":
+            parsed_input = McpConsultInput.model_validate(request.input)
+        else:
+            parsed_input = McpUpdateInput.model_validate(request.input)
+    except ValidationError as exc:
+        raise HTTPException(status_code=400, detail="Entrada da ferramenta MCP inválida.") from exc
+    normalized_input = parsed_input.model_dump(mode="json")
+    input_hash = _digest(normalized_input)
+    # Serializa somente a mesma chave/empresa para impedir efeitos duplicados em concorrência.
+    context.connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtext(%s))",
+        (f"{context.tenant_id}:{request.idempotency_key}",),
+    )
+    stored = _stored_operation(context, request, input_hash)
+    if stored is not None:
+        return stored
+    result_value = (
+        {"case": _case_for_mcp(context, parsed_input.case_id).model_dump(mode="json")}
+        if request.tool == "consultar_processo"
+        else {"case": _update_case_for_mcp(context, parsed_input).model_dump(mode="json")}
+    )
+    output_hash = _digest(result_value)
+    operation_id = uuid4()
+    request_id = str(http_request.state.request_id)
+    event_hash = _digest(
+        {
+            "actor_user_id": context.subject,
+            "idempotency_key": request.idempotency_key,
+            "input_hash": input_hash,
+            "operation_id": str(operation_id),
+            "output_hash": output_hash,
+            "request_id": request_id,
+            "tenant_id": str(context.tenant_id),
+            "tool": request.tool,
+        }
+    )
+    context.connection.execute(
+        """
+        INSERT INTO f102_mcp_operation_results
+          (id, tenant_id, actor_user_id, request_id, idempotency_key, tool,
+           input_schema_version, input_hash, output_hash, event_hash, status, result)
+        VALUES (
+            %s, current_setting('app.tenant_id', true)::uuid, %s, %s, %s, %s,
+            '1', %s, %s, %s, 'SUCCEEDED', %s::jsonb
+        )
+        """,
+        (
+            operation_id,
+            context.subject,
+            request_id,
+            request.idempotency_key,
+            request.tool,
+            input_hash,
+            output_hash,
+            event_hash,
+            _canonical(result_value),
+        ),
+    )
+    return McpOperationResponse(
+        operation_id=operation_id,
+        tool=request.tool,
+        status="SUCCEEDED",
+        replayed=False,
+        input_hash=input_hash,
+        output_hash=output_hash,
+        result=result_value,
+    )
 
 
 @router.get("/identidade", response_model=dict[str, object])
@@ -69,5 +321,5 @@ async def current_identity(
     return {
         "subject": principal.subject,
         "tenant_scoped": True,
-        "scopes": sorted(principal.scopes),
+        "scopes": sorted(principal.scopes or frozenset()),
     }

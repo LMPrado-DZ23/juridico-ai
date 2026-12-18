@@ -153,6 +153,32 @@ segue vermelho por 12.107 violações preexistentes fora dos arquivos desta
 fatia; o gate focalizado da fatia passou.
 EVIDENCE: gates locais do F1-04: Ruff/pytest unitário `13 passed, 18 skipped`, integração PostgreSQL `18 passed`, ESLint focalizado, Vitest `19 passed`, typecheck e build web -> PASS.
 EVIDENCE: commit `3df5421`; Backend gates run `50362434404` -> PASS; Frontend gates run `50362434418` -> PASS em Web `155367688810`, Mobile `155367688086` e Desktop `155367688712`, incluindo E2E público, axe, teclado e Lighthouse.
+
+## F1-05 — MCP operacional tenant-scoped para casos
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `75%` (6/8
+requisitos da matriz verificados; concorrência/falhas e aprovação humana ficam
+explicitamente pendentes).
+
+EVIDENCE: `apps/api/src/dz23_api/mcp.py` executa somente
+`consultar_processo` e `atualizar_processo`, com tenant/membership server-side,
+schemas estritos, overview real e chave de idempotência; integração PostgreSQL
+-> `25 passed`, unitários -> `36 passed`, Ruff e format -> PASS.
+
+EVIDENCE: `apps/api/migrations/003_f1_05_mcp_operations.up.sql` cria resultado
+privado com RLS/FORCE RLS, unicidade tenant+chave, hashes SHA-256, ator,
+request ID, trigger append-only e down migration; testes cobrem replay,
+colisão, tenant cruzado e tentativa de DELETE.
+
+EVIDENCE: `apps/web/src/modules/mcp/pages/McpCentralPage.tsx` consulta
+`/api/v1/mcp/overview`; contratos Zod aceitam descritores operacionais
+compatíveis; testes compartilhados `5 passed` e typecheck/ESLint focalizado ->
+PASS.
+
+NÃO VERIFICADO: concorrência com 10 chamadas, falhas após efeito antes da
+resposta, cotas/rate limiting, outbox/worker, aprovação humana com MFA e
+ferramentas de minutas/documentos/debate. O MCP está operacional apenas para o
+domínio de casos implementado nesta fatia.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.

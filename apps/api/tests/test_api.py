@@ -72,8 +72,8 @@ def test_invalid_signature_is_rejected():
 def test_mcp_registry_function_is_filtered_by_scopes_and_never_exposes_tenant_id():
     from dz23_api.mcp import tools_for_scopes
 
-    tools = tools_for_scopes(frozenset({"casos:read", "minutas:write"}))
-    assert {item["name"] for item in tools} == {"casos.consultar", "minutas.solicitar_aprovacao"}
+    tools = tools_for_scopes(frozenset({"casos:read", "casos:write"}))
+    assert {item["name"] for item in tools} == {"consultar_processo", "atualizar_processo"}
     assert all("tenant_id" not in item for item in tools)
     assert all(item["tenant_scoped"] is True for item in tools)
 

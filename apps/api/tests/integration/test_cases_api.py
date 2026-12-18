@@ -35,6 +35,7 @@ def _runtime_url() -> str:
 def f102_database() -> None:
     migration = Path(__file__).parents[2] / "migrations/001_f1_02_tenants_memberships_cases.up.sql"
     audit_migration = Path(__file__).parents[2] / "migrations/002_f1_04_case_fields_audit.up.sql"
+    mcp_migration = Path(__file__).parents[2] / "migrations/003_f1_05_mcp_operations.up.sql"
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         if conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
             conn.execute(SQL("DROP OWNED BY {} CASCADE").format(Identifier(APP_ROLE)))
@@ -49,12 +50,14 @@ def f102_database() -> None:
         conn.execute("DROP TABLE IF EXISTS f102_tenants CASCADE")
         conn.execute(migration.read_text(encoding="utf-8"))
         conn.execute(audit_migration.read_text(encoding="utf-8"))
+        conn.execute(mcp_migration.read_text(encoding="utf-8"))
         conn.execute("GRANT USAGE ON SCHEMA public TO dz23_f102_app")
         conn.execute(
             "GRANT SELECT, INSERT, UPDATE ON "
             "f102_tenants, f102_memberships, f102_cases TO dz23_f102_app"
         )
         conn.execute("GRANT SELECT, INSERT ON f102_case_audit_events TO dz23_f102_app")
+        conn.execute("GRANT SELECT, INSERT ON f102_mcp_operation_results TO dz23_f102_app")
         conn.execute(
             "INSERT INTO f102_tenants (id, name) VALUES (%s, %s), (%s, %s)",
             (TENANT_A, "Tenant A", TENANT_B, "Tenant B"),
@@ -86,6 +89,7 @@ def f102_database() -> None:
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS f102_cases CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_case_audit_events CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f102_mcp_operation_results CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_memberships CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_tenants CASCADE")
         if conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
@@ -320,11 +324,14 @@ def test_mcp_registry_requires_membership_and_role_before_exposing_tools():
         headers=_headers(
             subject="user-a",
             tenant_id=TENANT_A,
-            scope="casos:read minutas:write",
+            scope="casos:read casos:write",
         ),
     )
     assert response.status_code == 200
-    assert [item["name"] for item in response.json()] == ["casos.consultar"]
+    assert [item["name"] for item in response.json()] == [
+        "consultar_processo",
+        "atualizar_processo",
+    ]
 
     response = _client().get(
         "/api/v1/mcp/ferramentas",
@@ -332,3 +339,144 @@ def test_mcp_registry_requires_membership_and_role_before_exposing_tools():
     )
     assert response.status_code == 403
     assert response.json()["code"] == "tenant_membership_required"
+
+
+def test_mcp_overview_is_real_and_tenant_scoped():
+    response = _client().get(
+        "/api/v1/mcp/overview",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read casos:write"),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["configured"] is True
+    assert body["tested"] is True
+    assert body["tenantSource"] == "IDENTIDADE_AUTENTICADA"
+    assert body["baseUrl"].endswith("/api/v1/mcp")
+    assert {tool["name"] for tool in body["tools"]} == {
+        "consultar_processo",
+        "atualizar_processo",
+    }
+    assert all("tenant_id" not in tool for tool in body["tools"])
+
+
+def test_mcp_read_is_tenant_scoped_and_replay_is_idempotent():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    payload = {
+        "tool": "consultar_processo",
+        "input": {"case_id": str(case_a)},
+        "idempotency_key": "mcp-read-case-a",
+    }
+    client = _client()
+    first = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        json=payload,
+    )
+    replay = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        json=payload,
+    )
+    assert first.status_code == 200
+    assert first.json()["replayed"] is False
+    assert replay.status_code == 200
+    assert replay.json()["replayed"] is True
+    assert replay.json()["operation_id"] == first.json()["operation_id"]
+    assert replay.json()["result"] == first.json()["result"]
+
+    conflict = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        json={**payload, "input": {"case_id": str(uuid4())}},
+    )
+    assert conflict.status_code == 409
+
+    cross_tenant = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-b", tenant_id=TENANT_B, scope="casos:read"),
+        json={**payload, "idempotency_key": "mcp-read-cross-tenant"},
+    )
+    assert cross_tenant.status_code == 404
+
+
+def test_mcp_update_is_authorized_audited_and_replayed():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    payload = {
+        "tool": "atualizar_processo",
+        "input": {"case_id": str(case_a), "patch": {"priority": "medium"}},
+        "idempotency_key": "mcp-update-case-a",
+    }
+    client = _client()
+    response = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+        json=payload,
+    )
+    replay = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+        json=payload,
+    )
+    assert response.status_code == 200
+    assert response.json()["result"]["case"]["priority"] == "medium"
+    assert replay.status_code == 200
+    assert replay.json()["replayed"] is True
+    with psycopg.connect(_admin_url()) as conn:
+        audit = conn.execute(
+            "SELECT action FROM f102_case_audit_events WHERE case_id = %s ORDER BY created_at, id",
+            (case_a,),
+        ).fetchall()
+        operations = conn.execute(
+            "SELECT tool, actor_user_id, request_id, input_hash, output_hash, event_hash "
+            "FROM f102_mcp_operation_results "
+            "WHERE tenant_id = %s AND idempotency_key = %s",
+            (TENANT_A, "mcp-update-case-a"),
+        ).fetchone()
+    assert [row[0] for row in audit][-1] == "case.updated.mcp"
+    assert operations[0] == "atualizar_processo"
+    assert operations[1] == "user-a"
+    assert operations[2]
+    assert len(operations[3]) == 64
+    assert len(operations[4]) == 64
+    assert len(operations[5]) == 64
+
+    reader = client.post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="casos:read"),
+        json={**payload, "idempotency_key": "mcp-reader-update"},
+    )
+    assert reader.status_code == 403
+
+
+def test_mcp_rejects_tenant_fields_in_tool_input():
+    response = _client().post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A),
+        json={
+            "tool": "consultar_processo",
+            "input": {"case_id": str(uuid4()), "tenant_id": str(TENANT_B)},
+            "idempotency_key": "mcp-forged-tenant",
+        },
+    )
+    assert response.status_code == 400
+    assert response.json()["code"] == "request_rejected"
+
+
+def test_mcp_operation_results_are_rls_protected_and_append_only():
+    with psycopg.connect(_runtime_url()) as conn:
+        with conn.transaction():
+            conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+            rows = conn.execute("SELECT tenant_id FROM f102_mcp_operation_results").fetchall()
+            assert rows
+            assert {row[0] for row in rows} == {TENANT_A}
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(
+                    "DELETE FROM f102_mcp_operation_results WHERE tenant_id = %s", (TENANT_A,)
+                )

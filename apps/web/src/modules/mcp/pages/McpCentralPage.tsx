@@ -17,7 +17,7 @@ import { Plug, ShieldAlert, RefreshCw, Lock } from "lucide-react";
 import { apiRequest, ApiClientError, type ApiErrorKind } from "@/services/api-client";
 import { McpOverviewSchema, type McpOverview } from "../contracts/mcp";
 
-const ENDPOINT = "/api/mcp/overview";
+const ENDPOINT = "/api/v1/mcp/overview";
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
   buscar_processos: "Lista processos da empresa autenticada.",
