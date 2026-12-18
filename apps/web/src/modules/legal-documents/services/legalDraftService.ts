@@ -1,62 +1,52 @@
-import { supabase } from "@/integrations/supabase/client";
-import { LegalDraft, LegalDraftTemplate } from "../types";
+import { apiRequest } from "@/services/api-client";
+import {
+  DraftListSchema,
+  DraftMutationResultSchema,
+  DraftTemplateListSchema,
+  DraftVersionListSchema,
+} from "../contracts/draft";
+import type { LegalDraft, LegalDraftTemplate, LegalDraftVersion } from "../types";
 
 export const legalDraftService = {
-  async getTemplates(companyId: string) {
-    const { data, error } = await supabase
-      .from('legal_draft_templates')
-      .select('*')
-      .eq('company_id', companyId)
-      .order('category', { ascending: true });
-    if (error) throw error;
-    return data as LegalDraftTemplate[];
+  async getTemplates() {
+    return apiRequest("/api/v1/minutas/modelos", {
+      schema: DraftTemplateListSchema,
+    }) as unknown as Promise<LegalDraftTemplate[]>;
   },
 
-  async getDrafts(companyId: string) {
-    const { data, error } = await supabase
-      .from('legal_drafts')
-      .select('*, client:clients(name), process:processes(process_number, title)')
-      .eq('company_id', companyId)
-      .order('updated_at', { ascending: false });
-    if (error) throw error;
-    return data as any[];
+  async getDrafts() {
+    return apiRequest("/api/v1/minutas", { schema: DraftListSchema }) as unknown as Promise<
+      LegalDraft[]
+    >;
   },
 
   async createDraft(draft: {
-    company_id: string;
-    user_id: string;
     client_id?: string;
     process_id?: string;
     template_id?: string;
     title: string;
-    content: string;
     category: string;
   }) {
-    const { data, error } = await supabase
-      .from('legal_drafts')
-      .insert(draft)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as LegalDraft;
+    return apiRequest("/api/v1/minutas", {
+      method: "POST",
+      body: draft,
+      schema: DraftMutationResultSchema,
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+    }) as unknown as Promise<LegalDraft>;
   },
 
-  async updateDraft(id: string, updates: { title?: string; content?: string; category?: string; status?: string; version?: number }) {
-    const { data, error } = await supabase
-      .from('legal_drafts')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    
-    // Save version
-    await supabase.from('legal_draft_versions').insert({
-      draft_id: id,
-      content: updates.content || data.content,
-      version: data.version || 1
-    });
+  async getVersions(id: string) {
+    return apiRequest(`/api/v1/minutas/${id}/versoes`, {
+      schema: DraftVersionListSchema,
+    }) as unknown as Promise<LegalDraftVersion[]>;
+  },
 
-    return data as LegalDraft;
-  }
+  async updateDraft(id: string, updates: { title?: string; content?: string; category?: string }) {
+    return apiRequest(`/api/v1/minutas/${id}`, {
+      method: "PATCH",
+      body: updates,
+      schema: DraftMutationResultSchema,
+      headers: { "Idempotency-Key": crypto.randomUUID() },
+    }) as unknown as Promise<LegalDraft>;
+  },
 };

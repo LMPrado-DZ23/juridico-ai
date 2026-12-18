@@ -2,56 +2,72 @@ import { useMemo, useState } from "react";
 import { useProcesses, useArchiveProcess, useProcessResponsibles } from "../hooks/use-process";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Search, Gavel, MoreHorizontal, Download } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Link } from "@tanstack/react-router";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { toast } from "sonner";
 import { ProcessFormDialog } from "../components/ProcessFormDialog";
 import { cn } from "@/lib/utils";
 import { Process } from "../types";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
+import { ApiClientError } from "@/services/api-client";
 
-type PrazoFiltro = '' | 'atrasados' | '7' | '30';
+type PrazoFiltro = "" | "atrasados" | "7" | "30";
 
 export function ProcessesListPage() {
-  const { profile } = useAuth();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
-  const [prazo, setPrazo] = useState<PrazoFiltro>('');
-  const [assunto, setAssunto] = useState('');
-  const [filters, setFilters] = useState({ status: '', priority: '', responsible_id: '', court: '' });
+  const [prazo, setPrazo] = useState<PrazoFiltro>("");
+  const [assunto, setAssunto] = useState("");
+  const [filters, setFilters] = useState({
+    status: "",
+    priority: "",
+    responsible_id: "",
+    court: "",
+  });
 
-  const { data: processes, isLoading, isError, error } = useProcesses({
+  const {
+    data: processes,
+    isLoading,
+    isError,
+    error,
+  } = useProcesses({
     search,
-    status: filters.status && filters.status !== 'all' ? filters.status : undefined,
-    priority: filters.priority && filters.priority !== 'all' ? filters.priority : undefined,
-    responsible_id: filters.responsible_id && filters.responsible_id !== 'all' ? filters.responsible_id : undefined,
+    status: filters.status && filters.status !== "all" ? filters.status : undefined,
+    priority: filters.priority && filters.priority !== "all" ? filters.priority : undefined,
+    responsible_id:
+      filters.responsible_id && filters.responsible_id !== "all"
+        ? filters.responsible_id
+        : undefined,
     court: filters.court.trim() ? filters.court.trim() : undefined,
+    prazo: prazo || undefined,
+    subject: assunto && assunto !== "all" ? assunto : undefined,
   });
 
   const { data: responsibles } = useProcessResponsibles();
   const archiveProcess = useArchiveProcess();
-
-  // Prazos vêm dos lembretes; o filtro é aplicado sobre a lista já carregada.
-  const { data: prazos } = useQuery({
-    queryKey: ['process-reminders-filter', profile?.company_id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('process_reminders')
-        .select('process_id, due_date, status')
-        .is('deleted_at', null);
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: !!profile?.company_id,
-  });
 
   const assuntos = useMemo(() => {
     const nomes = (processes || [])
@@ -60,57 +76,36 @@ export function ProcessesListPage() {
     return Array.from(new Set(nomes)).sort();
   }, [processes]);
 
-  const idsComPrazo = useMemo(() => {
-    if (!prazo || !prazos) return null;
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-    const limite = new Date(hoje);
-    if (prazo === '7') limite.setDate(limite.getDate() + 7);
-    if (prazo === '30') limite.setDate(limite.getDate() + 30);
-    const ids = new Set<string>();
-    prazos.forEach((item: any) => {
-      if (item.status === 'completed' || !item.due_date) return;
-      const vencimento = new Date(item.due_date);
-      if (prazo === 'atrasados') {
-        if (vencimento < hoje) ids.add(item.process_id);
-      } else if (vencimento >= hoje && vencimento <= limite) {
-        ids.add(item.process_id);
-      }
-    });
-    return ids;
-  }, [prazo, prazos]);
-
   const processosVisiveis = useMemo(() => {
-    let lista = processes || [];
-    if (assunto) lista = lista.filter((p) => p.subject?.name === assunto);
-    if (idsComPrazo) lista = lista.filter((p) => idsComPrazo.has(p.id));
+    const lista = processes || [];
+    // A filtragem de prazo e assunto é feita pela API; não duplicamos regras no cliente.
     return lista;
-  }, [processes, assunto, idsComPrazo]);
+  }, [processes]);
 
   const handleExport = () => {
     if (processosVisiveis.length === 0) {
-      toast.warning('Nenhum processo para exportar.');
+      toast.warning("Nenhum processo para exportar.");
       return;
     }
-    const headers = ['Número', 'Título', 'Cliente', 'Status', 'Tribunal', 'Assunto', 'Data'];
+    const headers = ["Número", "Título", "Cliente", "Status", "Tribunal", "Assunto", "Data"];
     const rows = processosVisiveis.map((p) => [
-      p.process_number || '',
+      p.process_number || "",
       p.title,
-      p.client?.name || '',
+      p.client?.name || "",
       p.status,
-      p.court || '',
-      p.subject?.name || '',
-      new Date(p.created_at).toLocaleDateString('pt-BR'),
+      p.court || "",
+      p.subject?.name || "",
+      new Date(p.created_at).toLocaleDateString("pt-BR"),
     ]);
-    const csv = [headers, ...rows].map((r) => r.join(';')).join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `processos_${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `processos_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Exportado com sucesso!');
+    toast.success("Exportado com sucesso!");
   };
 
   const handleEdit = (process: Process) => {
@@ -119,7 +114,7 @@ export function ProcessesListPage() {
   };
 
   const handleArchive = async (id: string) => {
-    if (confirm('Deseja realmente arquivar este processo?')) {
+    if (confirm("Deseja realmente arquivar este processo?")) {
       await archiveProcess.mutateAsync(id);
     }
   };
@@ -130,23 +125,23 @@ export function ProcessesListPage() {
   };
 
   const limparFiltros = () => {
-    setSearch('');
-    setPrazo('');
-    setAssunto('');
-    setFilters({ status: '', priority: '', responsible_id: '', court: '' });
+    setSearch("");
+    setPrazo("");
+    setAssunto("");
+    setFilters({ status: "", priority: "", responsible_id: "", court: "" });
   };
 
   const getPriorityColor = (priority: string | null) => {
     switch (priority) {
-      case 'urgent':
-      case 'high':
-        return 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-500/20';
-      case 'medium':
-        return 'bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 border-yellow-500/20';
-      case 'low':
-        return 'bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 border-blue-500/20';
+      case "urgent":
+      case "high":
+        return "bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-500/20";
+      case "medium":
+        return "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 border-yellow-500/20";
+      case "low":
+        return "bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 border-blue-500/20";
       default:
-        return '';
+        return "";
     }
   };
 
@@ -155,7 +150,9 @@ export function ProcessesListPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Processos</h1>
-          <p className="text-muted-foreground">Gestão processual completa e acompanhamento de prazos.</p>
+          <p className="text-muted-foreground">
+            Gestão processual completa e acompanhamento de prazos.
+          </p>
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="process.export">
@@ -175,7 +172,10 @@ export function ProcessesListPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <Search
+            className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input
             placeholder="Buscar por título, número ou cliente..."
             aria-label="Buscar processos por título, número ou cliente"
@@ -185,7 +185,10 @@ export function ProcessesListPage() {
           />
         </div>
 
-        <Select value={filters.status} onValueChange={(val) => setFilters((prev) => ({ ...prev, status: val }))}>
+        <Select
+          value={filters.status}
+          onValueChange={(val) => setFilters((prev) => ({ ...prev, status: val }))}
+        >
           <SelectTrigger className="w-[150px] rounded-full" aria-label="Filtrar por status">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
@@ -209,14 +212,19 @@ export function ProcessesListPage() {
           </SelectContent>
         </Select>
 
-        <Select value={filters.responsible_id} onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}>
+        <Select
+          value={filters.responsible_id}
+          onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}
+        >
           <SelectTrigger className="w-[180px] rounded-full" aria-label="Filtrar por responsável">
             <SelectValue placeholder="Responsável" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
-            {responsibles?.map((r: any) => (
-              <SelectItem key={r.id} value={r.id}>{r.full_name}</SelectItem>
+            {responsibles?.map((r) => (
+              <SelectItem key={r.id} value={r.id}>
+                {r.full_name}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -228,7 +236,9 @@ export function ProcessesListPage() {
           <SelectContent>
             <SelectItem value="all">Todos os assuntos</SelectItem>
             {assuntos.map((nome) => (
-              <SelectItem key={nome} value={nome}>{nome}</SelectItem>
+              <SelectItem key={nome} value={nome}>
+                {nome}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -265,14 +275,25 @@ export function ProcessesListPage() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground" role="status" aria-live="polite">
+                <TableCell
+                  colSpan={6}
+                  className="h-32 text-center text-muted-foreground"
+                  role="status"
+                  aria-live="polite"
+                >
                   Carregando processos...
                 </TableCell>
               </TableRow>
             ) : isError ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
-                  Não foi possível carregar os processos: {error instanceof Error ? error.message : 'falha desconhecida.'}
+                  {error instanceof ApiClientError && error.kind === "forbidden"
+                    ? "Você não tem permissão para consultar esta lista."
+                    : error instanceof ApiClientError && error.kind === "offline"
+                      ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
+                      : error instanceof ApiClientError && error.kind === "not_found"
+                        ? "A API de processos ainda não está disponível neste ambiente."
+                        : "Não foi possível carregar os processos. Tente novamente."}
                 </TableCell>
               </TableRow>
             ) : processosVisiveis.length === 0 ? (
@@ -286,42 +307,65 @@ export function ProcessesListPage() {
                 <TableRow key={process.id} className="transition-colors hover:bg-muted/30">
                   <TableCell className="py-4">
                     <Link
-                      to={`/processos/${process.id}` as any}
+                      to="/processos/$processId"
+                      params={{ processId: process.id }}
                       className="block max-w-[250px] truncate font-semibold text-primary hover:underline"
                     >
                       {process.title}
                     </Link>
-                    <span className="font-mono text-xs text-muted-foreground">{process.process_number || 'Sem número'}</span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {process.process_number || "Sem número"}
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm">
-                    <p className="font-medium">{process.court || '-'}</p>
-                    <p className="max-w-[150px] truncate text-xs text-muted-foreground">{process.court_branch || '-'}</p>
+                    <p className="font-medium">{process.court || "-"}</p>
+                    <p className="max-w-[150px] truncate text-xs text-muted-foreground">
+                      {process.court_branch || "-"}
+                    </p>
                   </TableCell>
-                  <TableCell className="text-sm font-medium">{process.client?.name || 'Não vinculado'}</TableCell>
+                  <TableCell className="text-sm font-medium">
+                    {process.client?.name || "Não vinculado"}
+                  </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className={cn('capitalize', getPriorityColor(process.priority || ''))}>
+                    <Badge
+                      variant="outline"
+                      className={cn("capitalize", getPriorityColor(process.priority || ""))}
+                    >
                       {process.priority}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="capitalize">{process.status}</Badge>
+                    <Badge variant="secondary" className="capitalize">
+                      {process.status}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" aria-label={`Ações do processo ${process.title}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Ações do processo ${process.title}`}
+                        >
                           <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem asChild>
-                          <Link to={`/processos/${process.id}` as any}>Acessar Detalhes</Link>
+                          <Link to="/processos/$processId" params={{ processId: process.id }}>
+                            Acessar Detalhes
+                          </Link>
                         </DropdownMenuItem>
                         <PermissionGate permission="process.edit">
-                          <DropdownMenuItem onClick={() => handleEdit(process)}>Editar</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleEdit(process)}>
+                            Editar
+                          </DropdownMenuItem>
                         </PermissionGate>
                         <PermissionGate permission="process.delete">
-                          <DropdownMenuItem className="text-destructive" onClick={() => handleArchive(process.id)}>
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            onClick={() => handleArchive(process.id)}
+                          >
                             Arquivar
                           </DropdownMenuItem>
                         </PermissionGate>
@@ -335,7 +379,11 @@ export function ProcessesListPage() {
         </Table>
       </div>
 
-      <ProcessFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} process={selectedProcess} />
+      <ProcessFormDialog
+        open={isDialogOpen}
+        onOpenChange={setIsDialogOpen}
+        process={selectedProcess}
+      />
     </div>
   );
 }

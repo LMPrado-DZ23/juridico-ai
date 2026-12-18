@@ -4,16 +4,33 @@ import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 import { toast } from "sonner";
 import { AlertCircle, UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 
+type InviteData = { email: string; expires_at: string | null };
+
 export const Route = createFileRoute("/auth/register")({
+  head: () => ({
+    meta: [
+      { title: "Criar acesso — DZ23 Jurídico.IA" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   beforeLoad: async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (user) {
-      throw redirect({ to: '/dashboard' });
+      throw redirect({ to: "/dashboard" });
     }
   },
   component: RegisterPage,
@@ -28,10 +45,9 @@ function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isValidatingToken, setIsValidatingToken] = useState(false);
-  const [inviteData, setInviteData] = useState<any>(null);
+  const [inviteData, setInviteData] = useState<InviteData | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
-  
-  
+
   const search = useSearch({ from: "/auth/register" }) as { token?: string };
   const token = search.token;
 
@@ -41,26 +57,28 @@ function RegisterPage() {
 
       setIsValidatingToken(true);
       try {
-        const { data: invite, error } = await supabase
-          .from('user_invites' as any)
-          .select('*')
-          .eq('token', token)
-          .eq('status', 'pending')
+        const { data: rawInvite, error } = await supabase
+          .from("user_invites" as never)
+          .select("email,expires_at")
+          .eq("token", token)
+          .eq("status", "pending")
           .single();
+
+        const invite = rawInvite as unknown as InviteData | null;
 
         if (error || !invite) {
           setTokenError("Convite inválido ou já utilizado.");
           return;
         }
 
-        const expiresAt = (invite as any).expires_at ? new Date((invite as any).expires_at) : null;
+        const expiresAt = invite.expires_at ? new Date(invite.expires_at) : null;
         if (expiresAt && expiresAt < new Date()) {
           setTokenError("Este convite expirou.");
           return;
         }
 
         setInviteData(invite);
-        setEmail((invite as any).email);
+        setEmail(invite.email);
       } catch (err) {
         setTokenError("Erro ao validar convite.");
       } finally {
@@ -70,18 +88,17 @@ function RegisterPage() {
 
     validateToken();
   }, [token]);
-  
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (password !== confirmPassword) {
       toast.error("Senhas não coincidem");
       return;
     }
 
     setLoading(true);
-    
+
     try {
       const { error: signUpError } = await supabase.auth.signUp({
         email,
@@ -100,26 +117,11 @@ function RegisterPage() {
       }
 
       if (inviteData) {
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        await supabase
-          .from('users' as any)
-          .update({ 
-            company_id: inviteData.company_id, 
-            role_id: inviteData.role_id,
-            onboarding_completed: true 
-          } as any)
-          .eq('email', email);
-
-        await supabase
-          .from('user_invites' as any)
-          .update({ status: 'accepted' })
-          .eq('id', inviteData.id);
-          
-        toast.success("Bem-vindo ao escritório!");
+        toast.success("Conta criada. O convite aguarda confirmação do serviço autorizado.");
       } else {
         toast.success("Conta criada!");
       }
-      
+
       window.location.href = "/dashboard";
     } catch (err) {
       toast.error("Ocorreu um erro inesperado.");
@@ -142,7 +144,7 @@ function RegisterPage() {
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-3xl font-black tracking-tighter">Criar Conta</CardTitle>
           <CardDescription>
-            {inviteData 
+            {inviteData
               ? "Você foi convidado para o escritório."
               : "Comece sua jornada jurídica agora."}
           </CardDescription>
@@ -158,21 +160,33 @@ function RegisterPage() {
 
             <div className="space-y-2">
               <Label htmlFor="fullName">Nome completo</Label>
-              <Input id="fullName" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Input
+                id="fullName"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} readOnly={!!inviteData} />
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                readOnly={!!inviteData}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Senha</Label>
               <div className="relative">
-                <Input 
-                  id="password" 
-                  type={showPassword ? "text" : "password"} 
-                  required 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)} 
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="pr-10"
                 />
                 <button
@@ -187,12 +201,12 @@ function RegisterPage() {
             <div className="space-y-2">
               <Label htmlFor="confirmPassword">Confirmar Senha</Label>
               <div className="relative">
-                <Input 
-                  id="confirmPassword" 
-                  type={showConfirmPassword ? "text" : "password"} 
-                  required 
-                  value={confirmPassword} 
-                  onChange={(e) => setConfirmPassword(e.target.value)} 
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   className="pr-10"
                 />
                 <button
@@ -200,18 +214,29 @@ function RegisterPage() {
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
                 >
-                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
             <Button className="w-full font-bold h-11" type="submit" disabled={loading}>
-              {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <UserPlus className="mr-2 h-4 w-4" />
+              )}
               {inviteData ? "Aceitar Convite" : "Criar Minha Conta"}
             </Button>
             <div className="text-center text-sm text-muted-foreground">
-              Já tem conta? <Link to="/auth/login" className="text-primary font-bold hover:underline">Entrar</Link>
+              Já tem conta?{" "}
+              <Link to="/auth/login" className="text-primary font-bold hover:underline">
+                Entrar
+              </Link>
             </div>
           </CardFooter>
         </form>

@@ -1,12 +1,21 @@
 {
-  "name": "juridico-ai",
+  "name": "dz23-juridico-ai",
   "private": true,
-  "description": "Ferramentas de execução do juridico-ai; o código de produto entra na F1 (ver GOAL.md).",
-  "type": "module",
-  "engines": {
-    "node": ">=20"
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "@types/react": "19.2.16",
+    "@types/react-dom": "19.2.3"
   },
   "scripts": {
-    "test": "node --test scripts/revisao/"
+    "dev": "npm --workspace apps/web run dev",
+    "build": "npm --workspace apps/web run build",
+    "build:desktop": "npm --workspace apps/desktop run build",
+    "lint": "npm --workspace apps/web run lint",
+    "typecheck": "npm --workspace apps/web run typecheck",
+    "test": "npm --workspace apps/web run test",
+    "test:e2e": "npm --workspace apps/web run test:e2e"
   }
 }

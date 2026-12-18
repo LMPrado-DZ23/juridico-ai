@@ -1,14 +1,20 @@
 import { useParams } from "@tanstack/react-router";
-import { useProcess, useProcessEvents, useProcessReminders, useProcessParties, useProcessFees } from "../hooks/use-process";
+import {
+  useProcess,
+  useProcessEvents,
+  useProcessReminders,
+  useProcessParties,
+  useProcessFees,
+} from "../hooks/use-process";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Gavel, 
-  History, 
-  Calendar, 
-  Users, 
+import {
+  Gavel,
+  History,
+  Calendar,
+  Users,
   ChevronLeft,
   Scale,
   Clock,
@@ -18,18 +24,12 @@ import {
   MoreVertical,
   Briefcase,
   MessageSquare,
-  FolderOpen
+  FolderOpen,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProcessAgentWidget } from "@/modules/ai/agents/process/components/ProcessAgentWidget";
 import { useState, useEffect } from "react";
 import { useSearch } from "@tanstack/react-router";
@@ -38,123 +38,123 @@ import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
 import { InventoryTab } from "../components/InventoryTab";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/use-auth";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-
+import { ApiClientError } from "@/services/api-client";
 
 export function ProcessDetailsPage() {
-  const { processId } = useParams({ from: '/processos/$processId' });
-  const { data: process, isLoading } = useProcess(processId);
+  const { processId } = useParams({ from: "/processos/$processId" });
+  const {
+    data: process,
+    isLoading,
+    isError,
+    error,
+    refetch: refetchProcess,
+  } = useProcess(processId);
   const { data: events } = useProcessEvents(processId);
   const { data: reminders } = useProcessReminders(processId);
   const { data: parties } = useProcessParties(processId);
   const { data: fees } = useProcessFees(processId);
-  const { profile } = useAuth();
   const searchParams = useSearch({ strict: false }) as Record<string, string | undefined>;
-  const [aba, setAba] = useState<string>(searchParams?.aba ?? 'events');
+  const [aba, setAba] = useState<string>(searchParams?.aba ?? "events");
 
   // A aba ativa vai para a URL apenas como identificador; nenhum conteúdo sigiloso é escrito nela.
   const trocarAba = (nova: string) => {
     setAba(nova);
     const params = new URLSearchParams(window.location.search);
-    params.set('aba', nova);
-    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    params.set("aba", nova);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   };
 
   const { data: processTasks, refetch: refetchTasks } = useQuery({
-    queryKey: ['process-tasks', process?.id],
+    queryKey: ["process-tasks", process?.id],
     queryFn: async () => {
       const { data } = await supabase
-        .from('tasks')
-        .select('*, assigned:users!assigned_to(full_name)')
-        .eq('process_id', process!.id)
-        .is('deleted_at', null)
-        .order('created_at', { ascending: false });
+        .from("tasks")
+        .select("*, assigned:users!assigned_to(full_name)")
+        .eq("process_id", process!.id)
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false });
       return data || [];
     },
-    enabled: !!process?.id
+    enabled: !!process?.id,
   });
 
-  const [annotations, setAnnotations] = useState<any[]>([]);
+  const [annotations, setAnnotations] = useState<
+    Array<{
+      id: string;
+      description: string;
+      created_at: string;
+      user?: { full_name?: string | null } | null;
+    }>
+  >([]);
   const [newNote, setNewNote] = useState("");
-  const [savingNote, setSavingNote] = useState(false);
-  const [newTask, setNewTask] = useState({ title: '', priority: 'medium', due_date: '' });
-  const [savingTask, setSavingTask] = useState(false);
+  const [newTask, setNewTask] = useState({ title: "", priority: "medium", due_date: "" });
 
   useEffect(() => {
     if (!process?.id) return;
     const fetchAnnotations = async () => {
       const { data } = await supabase
-        .from('process_events')
-        .select('*, user:users(full_name, avatar_url)')
-        .eq('process_id', process.id)
-        .eq('title', 'Anotação')
-        .order('created_at', { ascending: false });
-      if (data) setAnnotations(data);
+        .from("process_events")
+        .select("*, user:users(full_name, avatar_url)")
+        .eq("process_id", process.id)
+        .eq("title", "Anotação")
+        .order("created_at", { ascending: false });
+      if (data) {
+        setAnnotations(
+          data.map((annotation) => ({
+            id: annotation.id,
+            description: annotation.description ?? "",
+            created_at: annotation.created_at,
+          })),
+        );
+      }
     };
     fetchAnnotations();
   }, [process?.id]);
 
-  const handleSaveAnnotation = async () => {
-    if (!newNote.trim() || !process?.id || !profile) return;
-    setSavingNote(true);
-    try {
-      const { data, error } = await supabase
-        .from('process_events')
-        .insert({
-          process_id: process.id,
-          company_id: profile.company_id,
-          title: 'Anotação',
-          description: newNote.trim(),
-          event_date: new Date().toISOString(),
-          metadata: { user_id: profile.id }
-        } as any)
-        .select('*, user:users(full_name, avatar_url)')
-        .single();
-      if (error) throw error;
-      setAnnotations(prev => [data, ...prev]);
-      setNewNote("");
-      toast.success("Anotação salva!");
-    } catch (err) {
-      console.error(err);
-      toast.error("Erro ao salvar anotação.");
-    } finally {
-      setSavingNote(false);
-    }
+  const handleSaveAnnotation = () => {
+    toast.info("Anotações aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
   };
 
-  const handleCreateTask = async () => {
-    if (!newTask.title.trim() || !process?.id || !profile) return;
-    setSavingTask(true);
-    try {
-      await supabase.from('tasks').insert({
-        process_id: process.id,
-        company_id: profile.company_id,
-        assigned_to: profile.id,
-        title: newTask.title.trim(),
-        priority: newTask.priority,
-        due_date: newTask.due_date || null,
-        status: 'pending'
-      } as any);
-      setNewTask({ title: '', priority: 'medium', due_date: '' });
-      refetchTasks();
-      toast.success("Tarefa criada!");
-    } catch (err) {
-      console.error(err);
-      toast.error("Erro ao criar tarefa.");
-    } finally {
-      setSavingTask(false);
-    }
+  const handleCreateTask = () => {
+    toast.info("Tarefas aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
   };
 
   if (isLoading) {
     return (
-      <div className="p-8 italic text-muted-foreground text-center" role="status" aria-live="polite">
+      <div
+        className="p-8 italic text-muted-foreground text-center"
+        role="status"
+        aria-live="polite"
+      >
         Carregando processo...
+      </div>
+    );
+  }
+  if (isError) {
+    const message =
+      error instanceof ApiClientError && error.kind === "forbidden"
+        ? "Você não tem permissão para consultar este caso."
+        : error instanceof ApiClientError && error.kind === "offline"
+          ? "Não foi possível conectar ao serviço. Verifique sua rede e tente novamente."
+          : error instanceof ApiClientError && error.kind === "not_found"
+            ? "Este caso não foi encontrado na empresa da sessão autenticada."
+            : "Não foi possível carregar os dados deste caso.";
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 p-8 text-center" role="alert">
+        <AlertCircle className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />
+        <h1 className="text-xl font-semibold">Detalhes indisponíveis</h1>
+        <p className="text-muted-foreground">{message}</p>
+        <div className="flex justify-center gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/processos">Voltar para casos</Link>
+          </Button>
+          <Button onClick={() => void refetchProcess()}>Tentar novamente</Button>
+        </div>
       </div>
     );
   }
@@ -178,14 +178,27 @@ export function ProcessDetailsPage() {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <h1 className="text-3xl font-bold tracking-tight">{process.title}</h1>
-              <Badge variant="secondary" className="capitalize">{process.status}</Badge>
+              <Badge variant="secondary" className="capitalize">
+                {process.status}
+              </Badge>
             </div>
-            <p className="text-muted-foreground font-mono text-sm">{process.process_number || 'Número não informado'}</p>
+            <p className="text-muted-foreground font-mono text-sm">
+              {process.process_number || "Número não informado"}
+            </p>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="rounded-full">Documentos</Button>
-          <Button className="rounded-full">Nova Movimentação</Button>
+          <Button
+            variant="outline"
+            className="rounded-full"
+            disabled
+            title="Ação aguardando contrato do backend"
+          >
+            Documentos
+          </Button>
+          <Button className="rounded-full" disabled title="Ação aguardando contrato do backend">
+            Nova Movimentação
+          </Button>
         </div>
       </div>
 
@@ -196,22 +209,24 @@ export function ProcessDetailsPage() {
         <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <span className="text-xs text-muted-foreground">Tribunal / Vara</span>
-            <p className="font-medium">{process.court || 'Não informado'}</p>
+            <p className="font-medium">{process.court || "Não informado"}</p>
           </div>
           <div>
             <span className="text-xs text-muted-foreground">Cliente</span>
-            <p className="font-medium">{process.client?.name || 'Não vinculado'}</p>
+            <p className="font-medium">{process.client?.name || "Não vinculado"}</p>
           </div>
           <div>
             <span className="text-xs text-muted-foreground">Responsável</span>
-            <p className="font-medium">{process.responsible?.full_name || 'Não atribuído'}</p>
+            <p className="font-medium">{process.responsible?.full_name || "Não atribuído"}</p>
           </div>
           <div>
             <span className="text-xs text-muted-foreground">Valor da causa</span>
             <p className="font-medium">
               {process.value
-                ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(process.value)
-                : 'R$ 0,00'}
+                ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+                    process.value,
+                  )
+                : "R$ 0,00"}
             </p>
           </div>
         </CardContent>
@@ -222,28 +237,34 @@ export function ProcessDetailsPage() {
           <AutosViewer processId={processId} />
           <Card className="shadow-sm">
             <CardHeader className="pb-3 border-b bg-muted/20">
-              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Informações Básicas</CardTitle>
+              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Informações Básicas
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Scale className="h-3 w-3" /> Tribunal / Vara
                 </p>
-                <p className="text-sm font-medium">{process.court || 'Não informado'}</p>
-                <p className="text-xs text-muted-foreground">{process.court_branch || '-'}</p>
+                <p className="text-sm font-medium">{process.court || "Não informado"}</p>
+                <p className="text-xs text-muted-foreground">{process.court_branch || "-"}</p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Briefcase className="h-3 w-3" /> Classe / Assunto
                 </p>
-                <p className="text-sm font-medium">{process.class?.name || 'Não informada'}</p>
-                <p className="text-xs text-muted-foreground">{process.subject?.name || '-'}</p>
+                <p className="text-sm font-medium">{process.class?.name || "Não informada"}</p>
+                <p className="text-xs text-muted-foreground">{process.subject?.name || "-"}</p>
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Users className="h-3 w-3" /> Cliente
                 </p>
-                <Link to={`/crm/${process.client_id}` as any} className="text-sm font-semibold text-primary hover:underline">
+                <Link
+                  to="/crm/$clientId"
+                  params={{ clientId: process.client_id ?? "" }}
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
                   {process.client?.name}
                 </Link>
               </div>
@@ -251,12 +272,18 @@ export function ProcessDetailsPage() {
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="h-3 w-3" /> Responsável
                 </p>
-                <p className="text-sm font-medium">{process.responsible?.full_name || 'Não atribuído'}</p>
+                <p className="text-sm font-medium">
+                  {process.responsible?.full_name || "Não atribuído"}
+                </p>
               </div>
               <div className="space-y-1 pt-2 border-t">
                 <p className="text-xs text-muted-foreground">Valor da Causa</p>
                 <p className="text-lg font-bold text-primary">
-                  {process.value ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(process.value) : 'R$ 0,00'}
+                  {process.value
+                    ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
+                        process.value,
+                      )
+                    : "R$ 0,00"}
                 </p>
               </div>
             </CardContent>
@@ -264,24 +291,36 @@ export function ProcessDetailsPage() {
 
           <Card className="shadow-sm">
             <CardHeader className="pb-2 flex flex-row items-center justify-between bg-muted/20 border-b">
-              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Partes</CardTitle>
-              <Button variant="ghost" size="icon" className="h-6 w-6"><MoreVertical className="h-4 w-4" /></Button>
+              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Partes
+              </CardTitle>
+              <Button variant="ghost" size="icon" className="h-6 w-6">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {parties?.length === 0 ? (
-                <p className="text-xs text-muted-foreground italic text-center py-4">Nenhuma parte cadastrada.</p>
+                <p className="text-xs text-muted-foreground italic text-center py-4">
+                  Nenhuma parte cadastrada.
+                </p>
               ) : (
-                parties?.map(party => (
+                parties?.map((party) => (
                   <div key={party.id} className="flex flex-col space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold truncate max-w-[120px]">{party.name}</span>
-                      <Badge variant="outline" className="text-[10px] py-0 px-1 capitalize">{party.type}</Badge>
+                      <Badge variant="outline" className="text-[10px] py-0 px-1 capitalize">
+                        {party.type}
+                      </Badge>
                     </div>
-                    <span className="text-[10px] text-muted-foreground uppercase">{party.role}</span>
+                    <span className="text-[10px] text-muted-foreground uppercase">
+                      {party.role}
+                    </span>
                   </div>
                 ))
               )}
-              <Button variant="outline" size="sm" className="w-full text-xs h-8 rounded-full">Gerenciar Partes</Button>
+              <Button variant="outline" size="sm" className="w-full text-xs h-8 rounded-full">
+                Gerenciar Partes
+              </Button>
             </CardContent>
           </Card>
         </div>
@@ -294,32 +333,40 @@ export function ProcessDetailsPage() {
               className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent gap-8 mb-6 overflow-x-auto"
             >
               {[
-                { id: 'events', label: 'Movimentações', icon: History },
-                { id: 'reminders', label: 'Prazos', icon: AlertCircle, count: reminders?.length },
-                { id: 'fees', label: 'Honorários', icon: Wallet },
-                { id: 'tasks', label: 'Tarefas', icon: CheckCircle2 },
-                { id: 'provas', label: 'Provas', icon: Scale },
-                { id: 'debate', label: 'Debate', icon: MessageSquare },
-                { id: 'inventario', label: 'Inventário', icon: FolderOpen },
-                { id: 'annotations', label: 'Anotações', icon: MessageSquare, count: annotations?.length },
-                { id: 'history', label: 'Histórico', icon: History },
-              ].map(tab => (
-                <TabsTrigger 
-                  key={tab.id} 
-                  value={tab.id} 
+                { id: "events", label: "Movimentações", icon: History },
+                { id: "reminders", label: "Prazos", icon: AlertCircle, count: reminders?.length },
+                { id: "fees", label: "Honorários", icon: Wallet },
+                { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
+                { id: "provas", label: "Provas", icon: Scale },
+                { id: "debate", label: "Debate", icon: MessageSquare },
+                { id: "inventario", label: "Inventário", icon: FolderOpen },
+                {
+                  id: "annotations",
+                  label: "Anotações",
+                  icon: MessageSquare,
+                  count: annotations?.length,
+                },
+                { id: "history", label: "Histórico", icon: History },
+              ].map((tab) => (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-0 py-3 font-semibold transition-all"
                 >
                   <tab.icon className="h-4 w-4 mr-2" />
                   {tab.label}
                   {tab.count !== undefined && (
-                    <Badge variant="secondary" className="ml-2 h-5 w-5 p-0 flex items-center justify-center rounded-full text-[10px]">
+                    <Badge
+                      variant="secondary"
+                      className="ml-2 h-5 w-5 p-0 flex items-center justify-center rounded-full text-[10px]"
+                    >
                       {tab.count}
                     </Badge>
                   )}
                 </TabsTrigger>
               ))}
             </TabsList>
-            
+
             <TabsContent value="events" className="mt-0">
               <div className="bg-card rounded-xl border shadow-sm p-6">
                 {events?.length === 0 ? (
@@ -338,10 +385,14 @@ export function ProcessDetailsPage() {
                           <div className="flex items-center justify-between">
                             <h4 className="font-bold text-foreground">{event.title}</h4>
                             <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
-                              {format(new Date(event.event_date), "d 'de' MMM, yyyy", { locale: ptBR })}
+                              {format(new Date(event.event_date), "d 'de' MMM, yyyy", {
+                                locale: ptBR,
+                              })}
                             </span>
                           </div>
-                          <p className="text-sm text-muted-foreground leading-relaxed">{event.description}</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {event.description}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -359,7 +410,10 @@ export function ProcessDetailsPage() {
                   </div>
                 ) : (
                   reminders?.map((reminder) => (
-                    <Card key={reminder.id} className="border-l-4 border-l-primary overflow-hidden shadow-sm">
+                    <Card
+                      key={reminder.id}
+                      className="border-l-4 border-l-primary overflow-hidden shadow-sm"
+                    >
                       <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-4">
@@ -369,11 +423,15 @@ export function ProcessDetailsPage() {
                             <div>
                               <p className="font-bold text-foreground">{reminder.title}</p>
                               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                                <Clock className="h-3 w-3" /> Vence em: {format(new Date(reminder.due_date), "dd/MM/yyyy")}
+                                <Clock className="h-3 w-3" /> Vence em:{" "}
+                                {format(new Date(reminder.due_date), "dd/MM/yyyy")}
                               </p>
                             </div>
                           </div>
-                          <Badge variant={reminder.status === 'completed' ? 'secondary' : 'default'} className="rounded-full">
+                          <Badge
+                            variant={reminder.status === "completed" ? "secondary" : "default"}
+                            className="rounded-full"
+                          >
                             {reminder.status}
                           </Badge>
                         </div>
@@ -381,7 +439,9 @@ export function ProcessDetailsPage() {
                     </Card>
                   ))
                 )}
-                <Button className="w-full rounded-full border-dashed" variant="outline">Adicionar Prazo</Button>
+                <Button className="w-full rounded-full border-dashed" variant="outline">
+                  Adicionar Prazo
+                </Button>
               </div>
             </TabsContent>
 
@@ -399,25 +459,37 @@ export function ProcessDetailsPage() {
                 <TableBody>
                   {fees?.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="h-32 text-center text-muted-foreground italic">
+                      <TableCell
+                        colSpan={5}
+                        className="h-32 text-center text-muted-foreground italic"
+                      >
                         Nenhum honorário lançado.
                       </TableCell>
                     </TableRow>
                   ) : (
-                    fees?.map(fee => (
+                    fees?.map((fee) => (
                       <TableRow key={fee.id}>
-                        <TableCell className="font-medium capitalize">{fee.type.replace('_', ' ')}</TableCell>
+                        <TableCell className="font-medium capitalize">
+                          {fee.type.replace("_", " ")}
+                        </TableCell>
                         <TableCell className="font-bold text-primary">
-                          {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(fee.amount)}
+                          {new Intl.NumberFormat("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          }).format(fee.amount)}
                         </TableCell>
                         <TableCell className="text-sm">
-                          {fee.due_date ? format(new Date(fee.due_date), "dd/MM/yyyy") : '-'}
+                          {fee.due_date ? format(new Date(fee.due_date), "dd/MM/yyyy") : "-"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="capitalize">{fee.status}</Badge>
+                          <Badge variant="outline" className="capitalize">
+                            {fee.status}
+                          </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))
@@ -436,29 +508,39 @@ export function ProcessDetailsPage() {
                   </CardHeader>
                   <CardContent className="pt-4">
                     <div className="flex gap-3 flex-wrap">
-                      <Input 
-                        placeholder="Título da tarefa..." 
+                      <Input
+                        placeholder="Título da tarefa..."
                         value={newTask.title}
-                        onChange={(e) => setNewTask(p => ({...p, title: e.target.value}))}
+                        onChange={(e) => setNewTask((p) => ({ ...p, title: e.target.value }))}
                         className="flex-1 min-w-[200px]"
                       />
-                      <select 
+                      <select
                         value={newTask.priority}
-                        onChange={(e) => setNewTask(p => ({...p, priority: e.target.value as any}))}
+                        onChange={(e) =>
+                          setNewTask((p) => ({
+                            ...p,
+                            priority: e.target.value as "low" | "medium" | "high",
+                          }))
+                        }
                         className="border rounded-md px-3 py-2 text-sm bg-background"
                       >
                         <option value="low">🟢 Baixa</option>
                         <option value="medium">🟡 Média</option>
                         <option value="high">🔴 Alta</option>
                       </select>
-                      <Input 
+                      <Input
                         type="date"
                         value={newTask.due_date}
-                        onChange={(e) => setNewTask(p => ({...p, due_date: e.target.value}))}
+                        onChange={(e) => setNewTask((p) => ({ ...p, due_date: e.target.value }))}
                         className="w-44"
                       />
-                      <Button size="sm" onClick={handleCreateTask} disabled={!newTask.title.trim() || savingTask} className="rounded-full">
-                        {savingTask ? "Salvando..." : "Adicionar"}
+                      <Button
+                        size="sm"
+                        onClick={handleCreateTask}
+                        disabled={!newTask.title.trim()}
+                        className="rounded-full"
+                      >
+                        Adicionar
                       </Button>
                     </div>
                   </CardContent>
@@ -470,30 +552,44 @@ export function ProcessDetailsPage() {
                       Nenhuma tarefa para este processo.
                     </div>
                   ) : (
-                    processTasks.map((task: any) => (
+                    processTasks.map((task) => (
                       <Card key={task.id} className="border-none shadow-sm">
                         <CardContent className="py-3 px-4">
                           <div className="flex items-center gap-3">
-                            <input 
-                              type="checkbox" 
-                              checked={task.status === 'completed'}
+                            <input
+                              type="checkbox"
+                              checked={task.status === "completed"}
                               onChange={async (e) => {
-                                await supabase.from('tasks').update({ status: e.target.checked ? 'completed' : 'pending' }).eq('id', task.id);
+                                await supabase
+                                  .from("tasks")
+                                  .update({ status: e.target.checked ? "completed" : "pending" })
+                                  .eq("id", task.id);
                                 refetchTasks();
                               }}
                               className="h-4 w-4 rounded"
                             />
                             <div className="flex-1 min-w-0">
-                              <p className={cn("text-sm font-medium truncate", task.status === 'completed' ? "line-through text-muted-foreground" : "")}>
+                              <p
+                                className={cn(
+                                  "text-sm font-medium truncate",
+                                  task.status === "completed"
+                                    ? "line-through text-muted-foreground"
+                                    : "",
+                                )}
+                              >
                                 {task.title}
                               </p>
                               <div className="flex items-center gap-2 mt-1">
                                 <Badge variant="outline" className="text-[10px]">
-                                  {task.priority === 'high' ? '🔴 Alta' : task.priority === 'medium' ? '🟡 Média' : '🟢 Baixa'}
+                                  {task.priority === "high"
+                                    ? "🔴 Alta"
+                                    : task.priority === "medium"
+                                      ? "🟡 Média"
+                                      : "🟢 Baixa"}
                                 </Badge>
                                 {task.due_date && (
                                   <span className="text-[10px] text-muted-foreground">
-                                    Prazo: {format(new Date(task.due_date), 'dd/MM/yyyy')}
+                                    Prazo: {format(new Date(task.due_date), "dd/MM/yyyy")}
                                   </span>
                                 )}
                                 {task.assigned?.full_name && (
@@ -514,7 +610,6 @@ export function ProcessDetailsPage() {
 
             <TabsContent value="annotations" className="mt-0">
               <div className="space-y-4">
-                
                 {/* Card para nova anotação */}
                 <Card className="border-none shadow-sm">
                   <CardHeader className="border-b bg-muted/20 pb-3">
@@ -534,13 +629,13 @@ export function ProcessDetailsPage() {
                       <p className="text-xs text-muted-foreground">
                         Visível para todos os usuários do escritório
                       </p>
-                      <Button 
-                        size="sm" 
-                        onClick={handleSaveAnnotation} 
-                        disabled={!newNote.trim() || savingNote}
+                      <Button
+                        size="sm"
+                        onClick={handleSaveAnnotation}
+                        disabled={!newNote.trim()}
                         className="rounded-full"
                       >
-                        {savingNote ? "Salvando..." : "Salvar Anotação"}
+                        Salvar Anotação
                       </Button>
                     </div>
                   </CardContent>
@@ -562,12 +657,18 @@ export function ProcessDetailsPage() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-sm font-semibold">{ann.user?.full_name || "Usuário"}</span>
+                                <span className="text-sm font-semibold">
+                                  {ann.user?.full_name || "Usuário"}
+                                </span>
                                 <span className="text-xs text-muted-foreground">
-                                  {format(new Date(ann.created_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                                  {format(new Date(ann.created_at), "dd/MM/yyyy 'às' HH:mm", {
+                                    locale: ptBR,
+                                  })}
                                 </span>
                               </div>
-                              <p className="text-sm text-foreground whitespace-pre-wrap">{ann.description}</p>
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {ann.description}
+                              </p>
                             </div>
                           </div>
                         </CardContent>
@@ -577,7 +678,7 @@ export function ProcessDetailsPage() {
                 </div>
               </div>
             </TabsContent>
-            
+
             <TabsContent value="provas" className="mt-0">
               <EvidenceMatrixTab processId={processId} />
             </TabsContent>
@@ -591,7 +692,7 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="history" className="mt-0">
-               <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground italic">
+              <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground italic">
                 Acesse os logs de auditoria para visualizar o histórico completo de alterações.
               </div>
             </TabsContent>
@@ -601,4 +702,3 @@ export function ProcessDetailsPage() {
     </div>
   );
 }
-

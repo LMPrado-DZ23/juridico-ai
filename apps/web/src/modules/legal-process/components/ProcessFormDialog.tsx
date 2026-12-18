@@ -21,8 +21,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useClients } from "@/modules/crm/hooks/use-crm";
-import { ProcessFormData, Process } from "../types";
-import { useUpdateProcess, useProcessClasses, useProcessSubjects, useProcessResponsibles } from "../hooks/use-process";
+import { ProcessFormData, Process, ProcessResponsible } from "../types";
+import {
+  useUpdateProcess,
+  useProcessClasses,
+  useProcessSubjects,
+  useProcessResponsibles,
+} from "../hooks/use-process";
 import { useEffect } from "react";
 import { useProcessLookup } from "@/hooks/external/use-external-api";
 import { Loader2 } from "lucide-react";
@@ -42,18 +47,20 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
   const { data: subjects } = useProcessSubjects();
   const { data: responsibles } = useProcessResponsibles();
   const [formData, setFormData] = useState<Partial<ProcessFormData>>({});
-  const { data: processData, isFetching: isFetchingProcess } = useProcessLookup(formData.process_number || '');
+  const { data: processData, isFetching: isFetchingProcess } = useProcessLookup(
+    formData.process_number || "",
+  );
 
   useEffect(() => {
     if (processData) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         title: processData.title || prev.title,
         court: processData.court || prev.court,
         court_branch: processData.court_branch || prev.court_branch,
         area: processData.area || prev.area,
         value: processData.value || prev.value,
-        description: `Dados importados da consulta pública em ${new Date().toLocaleDateString()}\n\n${processData.summary || ''}`,
+        description: `Dados importados da consulta pública em ${new Date().toLocaleDateString()}\n\n${processData.summary || ""}`,
       }));
       toast.success("Dados do processo importados com sucesso");
     }
@@ -64,23 +71,23 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
       if (process) {
         setFormData({
           title: process.title,
-          process_number: process.process_number || '',
+          process_number: process.process_number || "",
           client_id: process.client_id,
-          court: process.court || '',
-          court_branch: process.court_branch || '',
-          status: process.status as any,
-          priority: process.priority as any,
+          court: process.court || "",
+          court_branch: process.court_branch || "",
+          status: process.status,
+          priority: process.priority || "medium",
           value: process.value ? Number(process.value) : undefined,
-          area: process.area || '',
-          description: process.description || '',
+          area: process.area || "",
+          description: process.description || "",
           class_id: process.class_id || undefined,
           subject_id: process.subject_id || undefined,
           responsible_user_id: process.responsible_user_id || undefined,
         });
       } else {
         setFormData({
-          status: 'active',
-          priority: 'medium',
+          status: "active",
+          priority: "medium",
         });
       }
     }
@@ -88,7 +95,7 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.title?.trim()) {
       toast.error("Campo obrigatório", { description: "Informe um título para o processo" });
       return;
@@ -99,7 +106,6 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
       return;
     }
 
-    
     if (process) {
       await updateProcess.mutateAsync({ id: process.id, data: formData });
     } else {
@@ -108,43 +114,51 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
     onOpenChange(false);
   };
 
-  const updateField = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const updateField = <K extends keyof ProcessFormData>(field: K, value: ProcessFormData[K]) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Novo Processo</DialogTitle>
+          <DialogTitle>{process ? "Editar processo" : "Novo processo"}</DialogTitle>
           <DialogDescription>
-            Cadastre um novo processo judicial ou administrativo.
+            {process
+              ? "Atualize os dados do processo judicial ou administrativo."
+              : "Cadastre um novo processo judicial ou administrativo."}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2 col-span-2">
-              <Label>Título do Processo</Label>
-              <Input 
-                required 
+              <Label htmlFor="process-title">Título do processo</Label>
+              <Input
+                id="process-title"
+                required
                 placeholder="Ex: Ação de Cobrança - [Nome do Cliente]"
-                value={formData.title || ''} 
-                onChange={e => updateField('title', e.target.value)} 
+                value={formData.title || ""}
+                onChange={(e) => updateField("title", e.target.value)}
               />
             </div>
-            
+
             <div className="space-y-2">
-              <Label className="flex items-center gap-2 text-primary font-bold">
+              <Label
+                htmlFor="process-number"
+                className="flex items-center gap-2 text-primary font-bold"
+              >
                 <Gavel className="h-4 w-4" />
-                Número do Processo {isFetchingProcess && <Loader2 className="h-3 w-3 animate-spin" />}
+                Número do Processo{" "}
+                {isFetchingProcess && <Loader2 className="h-3 w-3 animate-spin" />}
               </Label>
-              <Input 
-                required 
+              <Input
+                id="process-number"
+                required
                 placeholder="0000000-00.0000.0.00.0000"
                 className="rounded-xl border-primary/20 bg-primary/5 focus-visible:ring-primary shadow-inner"
-                value={formData.process_number || ''} 
-                onChange={e => updateField('process_number', e.target.value)} 
+                value={formData.process_number || ""}
+                onChange={(e) => updateField("process_number", e.target.value)}
               />
               <p className="text-[10px] text-muted-foreground italic px-2">
                 Preenchimento automático via APIs públicas ativado.
@@ -152,47 +166,48 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
             </div>
 
             <div className="space-y-2">
-              <Label>Cliente</Label>
-              <Select 
-                value={formData.client_id} 
-                onValueChange={(val) => updateField('client_id', val)}
+              <Label htmlFor="process-client">Cliente</Label>
+              <Select
+                value={formData.client_id}
+                onValueChange={(val) => updateField("client_id", val)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="process-client">
                   <SelectValue placeholder="Selecione um cliente" />
                 </SelectTrigger>
                 <SelectContent>
-                  {clients?.map(client => (
-                    <SelectItem key={client.id} value={client.id}>{client.name}</SelectItem>
+                  {clients?.map((client) => (
+                    <SelectItem key={client.id} value={client.id}>
+                      {client.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label>Tribunal</Label>
-              <Input 
+              <Label htmlFor="process-court">Tribunal</Label>
+              <Input
+                id="process-court"
                 placeholder="Ex: TJSP, TRF3, etc."
-                value={formData.court || ''} 
-                onChange={e => updateField('court', e.target.value)} 
+                value={formData.court || ""}
+                onChange={(e) => updateField("court", e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Vara / Secretaria</Label>
-              <Input 
+              <Label htmlFor="process-court-branch">Vara / Secretaria</Label>
+              <Input
+                id="process-court-branch"
                 placeholder="Ex: 1ª Vara Cível"
-                value={formData.court_branch || ''} 
-                onChange={e => updateField('court_branch', e.target.value)} 
+                value={formData.court_branch || ""}
+                onChange={(e) => updateField("court_branch", e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Status</Label>
-              <Select 
-                value={formData.status} 
-                onValueChange={(val) => updateField('status', val)}
-              >
-                <SelectTrigger>
+              <Label htmlFor="process-status">Status</Label>
+              <Select value={formData.status} onValueChange={(val) => updateField("status", val)}>
+                <SelectTrigger id="process-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,12 +220,12 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
             </div>
 
             <div className="space-y-2">
-              <Label>Prioridade</Label>
-              <Select 
-                value={formData.priority} 
-                onValueChange={(val) => updateField('priority', val)}
+              <Label htmlFor="process-priority">Prioridade</Label>
+              <Select
+                value={formData.priority}
+                onValueChange={(val) => updateField("priority", val)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="process-priority">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,92 +238,107 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
             </div>
 
             <div className="space-y-2">
-              <Label>Valor da Causa</Label>
-              <Input 
+              <Label htmlFor="process-value">Valor da causa</Label>
+              <Input
+                id="process-value"
                 type="number"
                 step="0.01"
                 placeholder="0,00"
-                value={formData.value || ''} 
-                onChange={e => updateField('value', parseFloat(e.target.value))} 
+                value={formData.value || ""}
+                onChange={(e) => updateField("value", parseFloat(e.target.value))}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Área do Direito</Label>
-              <Input 
+              <Label htmlFor="process-area">Área do direito</Label>
+              <Input
+                id="process-area"
                 placeholder="Ex: Civil, Trabalhista..."
-                value={formData.area || ''} 
-                onChange={e => updateField('area', e.target.value)} 
+                value={formData.area || ""}
+                onChange={(e) => updateField("area", e.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <Label>Classe Processual</Label>
-              <Select 
-                value={formData.class_id || 'none'} 
-                onValueChange={(val) => updateField('class_id', val === 'none' ? undefined : val)}
+              <Label htmlFor="process-class">Classe processual</Label>
+              <Select
+                value={formData.class_id || "none"}
+                onValueChange={(val) => updateField("class_id", val === "none" ? undefined : val)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="process-class">
                   <SelectValue placeholder="Selecione uma classe" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Nenhuma</SelectItem>
-                  {classes?.map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  {classes?.map((c: { id: string; name: string }) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label>Assunto</Label>
-              <Select 
-                value={formData.subject_id || 'none'} 
-                onValueChange={(val) => updateField('subject_id', val === 'none' ? undefined : val)}
+              <Label htmlFor="process-subject">Assunto</Label>
+              <Select
+                value={formData.subject_id || "none"}
+                onValueChange={(val) => updateField("subject_id", val === "none" ? undefined : val)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="process-subject">
                   <SelectValue placeholder="Selecione um assunto" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Nenhum</SelectItem>
-                  {subjects?.map((s: any) => (
-                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  {subjects?.map((s: { id: string; name: string }) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label>Responsável</Label>
-              <Select 
-                value={formData.responsible_user_id || 'none'} 
-                onValueChange={(val) => updateField('responsible_user_id', val === 'none' ? undefined : val)}
+              <Label htmlFor="process-responsible">Responsável</Label>
+              <Select
+                value={formData.responsible_user_id || "none"}
+                onValueChange={(val) =>
+                  updateField("responsible_user_id", val === "none" ? undefined : val)
+                }
               >
-                <SelectTrigger>
+                <SelectTrigger id="process-responsible">
                   <SelectValue placeholder="Selecione um responsável" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Não atribuído</SelectItem>
-                  {responsibles?.map((r: any) => (
-                    <SelectItem key={r.id} value={r.id}>{r.full_name}</SelectItem>
+                  {responsibles?.map((r: ProcessResponsible) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.full_name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2 col-span-2">
-              <Label>Descrição / Observações</Label>
-              <Textarea 
-                value={formData.description || ''} 
-                onChange={e => updateField('description', e.target.value)} 
+              <Label htmlFor="process-description">Descrição / observações</Label>
+              <Textarea
+                id="process-description"
+                value={formData.description || ""}
+                onChange={(e) => updateField("description", e.target.value)}
               />
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={createProcess.isPending}>
-              {createProcess.isPending ? 'Salvando...' : 'Salvar Processo'}
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={createProcess.isPending || updateProcess.isPending}>
+              {createProcess.isPending || updateProcess.isPending
+                ? "Salvando..."
+                : "Salvar processo"}
             </Button>
           </DialogFooter>
         </form>

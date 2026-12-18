@@ -7,13 +7,29 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Download, Lock, RefreshCw, ShieldCheck } from "lucide-react";
+import { z } from "zod";
+import { apiRequest, ApiClientError } from "@/services/api-client";
+import {
+  AuditExportResponseSchema,
+  AuditTrailResponseSchema,
+  IntegrityEvidenceSchema,
+  IsolationStatusSchema,
+  KeyStatusesSchema,
+  PrivacyRecordSchema,
+  SubjectRequestsResponseSchema,
+} from "@/modules/audit/contracts/audit";
 
 type Load<T> =
-  | { status: "loading" }
-  | { status: "unavailable"; reason: string }
-  | { status: "ready"; data: T };
+  { status: "loading" } | { status: "unavailable"; reason: string } | { status: "ready"; data: T };
 
 interface AuditEvent {
   id: string;
@@ -86,15 +102,17 @@ interface IsolationStatus {
   tenant_source: string;
 }
 
-async function getJson<T>(path: string): Promise<Load<T>> {
+async function getJson<T>(path: string, schema: z.ZodType<T>): Promise<Load<T>> {
   try {
-    const response = await fetch(path, { credentials: "include" });
-    if (!response.ok) {
-      return { status: "unavailable", reason: `Serviço respondeu ${response.status}.` };
-    }
-    return { status: "ready", data: (await response.json()) as T };
-  } catch {
-    return { status: "unavailable", reason: "Serviço de auditoria não acessível neste ambiente." };
+    return { status: "ready", data: await apiRequest(path, { schema }) };
+  } catch (error) {
+    return {
+      status: "unavailable",
+      reason:
+        error instanceof ApiClientError
+          ? error.message
+          : "Serviço de auditoria não acessível neste ambiente.",
+    };
   }
 }
 
@@ -129,7 +147,10 @@ export function AuditPage() {
   const [isolation, setIsolation] = useState<Load<IsolationStatus>>({ status: "loading" });
 
   const [exportReason, setExportReason] = useState("");
-  const [exportState, setExportState] = useState<{ status: "idle" | "sending" | "done"; message: string }>({
+  const [exportState, setExportState] = useState<{
+    status: "idle" | "sending" | "done";
+    message: string;
+  }>({
     status: "idle",
     message: "",
   });
@@ -143,7 +164,12 @@ export function AuditPage() {
     if (filters.de) params.set("de", filters.de);
     if (filters.ate) params.set("ate", filters.ate);
     const query = params.toString();
-    setTrail(await getJson<AuditTrailResponse>(`/api/v1/auditoria${query ? `?${query}` : ""}`));
+    setTrail(
+      await getJson<AuditTrailResponse>(
+        `/api/v1/auditoria${query ? `?${query}` : ""}`,
+        AuditTrailResponseSchema,
+      ),
+    );
   }, [filters]);
 
   useEffect(() => {
@@ -152,37 +178,51 @@ export function AuditPage() {
 
   useEffect(() => {
     void (async () => {
-      setIntegrity(await getJson<IntegrityEvidence>("/api/v1/auditoria/integridade"));
-      setRequests(await getJson<SubjectRequestsResponse>("/api/v1/privacidade/solicitacoes"));
-      setPrivacy(await getJson<PrivacyRecord>("/api/v1/privacidade/registro"));
-      setKeys(await getJson<KeyStatus[]>("/api/v1/privacidade/chaves"));
-      setIsolation(await getJson<IsolationStatus>("/api/v1/privacidade/isolamento"));
+      setIntegrity(
+        await getJson<IntegrityEvidence>("/api/v1/auditoria/integridade", IntegrityEvidenceSchema),
+      );
+      setRequests(
+        await getJson<SubjectRequestsResponse>(
+          "/api/v1/privacidade/solicitacoes",
+          SubjectRequestsResponseSchema,
+        ),
+      );
+      setPrivacy(await getJson<PrivacyRecord>("/api/v1/privacidade/registro", PrivacyRecordSchema));
+      setKeys(await getJson<KeyStatus[]>("/api/v1/privacidade/chaves", KeyStatusesSchema));
+      setIsolation(
+        await getJson<IsolationStatus>("/api/v1/privacidade/isolamento", IsolationStatusSchema),
+      );
     })();
   }, []);
 
   const handleExport = async () => {
     if (exportReason.trim().length < 10) {
-      setExportState({ status: "done", message: "Informe a justificativa da exportação (mínimo 10 caracteres)." });
+      setExportState({
+        status: "done",
+        message: "Informe a justificativa da exportação (mínimo 10 caracteres).",
+      });
       return;
     }
     setExportState({ status: "sending", message: "" });
     try {
-      const response = await fetch("/api/v1/auditoria/exportacao", {
+      const result = await apiRequest("/api/v1/auditoria/exportacao", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ justificativa: exportReason.trim(), filtros: filters }),
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        body: { justificativa: exportReason.trim(), filtros: filters },
+        schema: AuditExportResponseSchema,
       });
-      if (!response.ok) {
-        setExportState({
-          status: "done",
-          message: `Exportação não autorizada pelo serviço (${response.status}). A tela não concede exportação sozinha.`,
-        });
-        return;
-      }
-      setExportState({ status: "done", message: "Exportação autorizada pelo serviço. Verifique o link no retorno da API." });
-    } catch {
-      setExportState({ status: "done", message: "Serviço de exportação não acessível neste ambiente." });
+      setExportState({
+        status: "done",
+        message: result.message ?? "Solicitação de exportação recebida pelo serviço autorizado.",
+      });
+    } catch (error) {
+      setExportState({
+        status: "done",
+        message:
+          error instanceof ApiClientError
+            ? error.message
+            : "Serviço de exportação não acessível neste ambiente.",
+      });
     }
   };
 
@@ -208,28 +248,52 @@ export function AuditPage() {
           <Card>
             <CardHeader>
               <CardTitle>Filtros</CardTitle>
-              <CardDescription>A empresa da consulta vem da identidade autenticada, nunca de parâmetro enviado.</CardDescription>
+              <CardDescription>
+                A empresa da consulta vem da identidade autenticada, nunca de parâmetro enviado.
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-5">
               <div className="space-y-1">
                 <Label htmlFor="ator">Ator</Label>
-                <Input id="ator" value={filters.ator} onChange={(e) => setFilters({ ...filters, ator: e.target.value })} />
+                <Input
+                  id="ator"
+                  value={filters.ator}
+                  onChange={(e) => setFilters({ ...filters, ator: e.target.value })}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="acao">Ação</Label>
-                <Input id="acao" value={filters.acao} onChange={(e) => setFilters({ ...filters, acao: e.target.value })} />
+                <Input
+                  id="acao"
+                  value={filters.acao}
+                  onChange={(e) => setFilters({ ...filters, acao: e.target.value })}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="recurso">Recurso</Label>
-                <Input id="recurso" value={filters.recurso} onChange={(e) => setFilters({ ...filters, recurso: e.target.value })} />
+                <Input
+                  id="recurso"
+                  value={filters.recurso}
+                  onChange={(e) => setFilters({ ...filters, recurso: e.target.value })}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="de">De</Label>
-                <Input id="de" type="date" value={filters.de} onChange={(e) => setFilters({ ...filters, de: e.target.value })} />
+                <Input
+                  id="de"
+                  type="date"
+                  value={filters.de}
+                  onChange={(e) => setFilters({ ...filters, de: e.target.value })}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="ate">Até</Label>
-                <Input id="ate" type="date" value={filters.ate} onChange={(e) => setFilters({ ...filters, ate: e.target.value })} />
+                <Input
+                  id="ate"
+                  type="date"
+                  value={filters.ate}
+                  onChange={(e) => setFilters({ ...filters, ate: e.target.value })}
+                />
               </div>
               <div className="md:col-span-5">
                 <Button onClick={() => void loadTrail()} variant="outline">
@@ -244,11 +308,14 @@ export function AuditPage() {
             <CardHeader>
               <CardTitle>Eventos</CardTitle>
               <CardDescription>
-                Cada linha mostra a versão autorizada e o encadeamento de hashes. Não há edição disponível.
+                Cada linha mostra a versão autorizada e o encadeamento de hashes. Não há edição
+                disponível.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {trail.status === "loading" && <p className="text-sm text-muted-foreground">Consultando trilha…</p>}
+              {trail.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando trilha…</p>
+              )}
               {trail.status === "unavailable" && <Unavailable reason={trail.reason} />}
               {trail.status === "ready" && (
                 <Table>
@@ -306,7 +373,8 @@ export function AuditPage() {
             <CardHeader>
               <CardTitle>Exportação autorizada</CardTitle>
               <CardDescription>
-                A exportação é decidida pelo serviço, com verificação de sessão, escopo e MFA recente.
+                A exportação é decidida pelo serviço, com verificação de sessão, escopo e MFA
+                recente.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -319,11 +387,16 @@ export function AuditPage() {
                   placeholder="Finalidade da exportação e quem vai receber"
                 />
               </div>
-              <Button onClick={() => void handleExport()} disabled={exportState.status === "sending"}>
+              <Button
+                onClick={() => void handleExport()}
+                disabled={exportState.status === "sending"}
+              >
                 <Download className="mr-2 h-4 w-4" />
                 Solicitar exportação
               </Button>
-              {exportState.message && <p className="text-sm text-muted-foreground">{exportState.message}</p>}
+              {exportState.message && (
+                <p className="text-sm text-muted-foreground">{exportState.message}</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -332,10 +405,14 @@ export function AuditPage() {
           <Card>
             <CardHeader>
               <CardTitle>Evidência de integridade</CardTitle>
-              <CardDescription>Append-only assinado, cópia WORM/object lock e âncora externa periódica.</CardDescription>
+              <CardDescription>
+                Append-only assinado, cópia WORM/object lock e âncora externa periódica.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {integrity.status === "loading" && <p className="text-sm text-muted-foreground">Consultando evidência…</p>}
+              {integrity.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando evidência…</p>
+              )}
               {integrity.status === "unavailable" && <Unavailable reason={integrity.reason} />}
               {integrity.status === "ready" && (
                 <dl className="grid gap-3 md:grid-cols-2">
@@ -365,11 +442,15 @@ export function AuditPage() {
                   </div>
                   <div>
                     <dt className="text-sm text-muted-foreground">Chave de auditoria preservada</dt>
-                    <dd className="font-medium">{integrity.data.audit_key_preserved ? "sim" : "não confirmado"}</dd>
+                    <dd className="font-medium">
+                      {integrity.data.audit_key_preserved ? "sim" : "não confirmado"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-sm text-muted-foreground">Trilha append-only</dt>
-                    <dd className="font-medium">{integrity.data.append_only ? "sim" : "não confirmado"}</dd>
+                    <dd className="font-medium">
+                      {integrity.data.append_only ? "sim" : "não confirmado"}
+                    </dd>
                   </div>
                 </dl>
               )}
@@ -382,11 +463,14 @@ export function AuditPage() {
             <CardHeader>
               <CardTitle>Solicitações de titulares</CardTitle>
               <CardDescription>
-                Acesso, correção e eliminação. Eliminação criptográfica só após a retenção e sem legal hold.
+                Acesso, correção e eliminação. Eliminação criptográfica só após a retenção e sem
+                legal hold.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {requests.status === "loading" && <p className="text-sm text-muted-foreground">Consultando solicitações…</p>}
+              {requests.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando solicitações…</p>
+              )}
               {requests.status === "unavailable" && <Unavailable reason={requests.reason} />}
               {requests.status === "ready" && (
                 <Table>
@@ -443,10 +527,14 @@ export function AuditPage() {
           <Card>
             <CardHeader>
               <CardTitle>Registro de tratamento</CardTitle>
-              <CardDescription>Bases legais aparecem como a validar até revisão jurídica.</CardDescription>
+              <CardDescription>
+                Bases legais aparecem como a validar até revisão jurídica.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {privacy.status === "loading" && <p className="text-sm text-muted-foreground">Consultando registro…</p>}
+              {privacy.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando registro…</p>
+              )}
               {privacy.status === "unavailable" && <Unavailable reason={privacy.reason} />}
               {privacy.status === "ready" && (
                 <dl className="grid gap-3 md:grid-cols-2">
@@ -457,8 +545,12 @@ export function AuditPage() {
                   <div>
                     <dt className="text-sm text-muted-foreground">Bases legais</dt>
                     <dd className="font-medium">
-                      {privacy.data.bases_legais.length > 0 ? privacy.data.bases_legais.join(", ") : "não informadas"}
-                      {privacy.data.bases_legais_status ? ` (${privacy.data.bases_legais_status})` : ""}
+                      {privacy.data.bases_legais.length > 0
+                        ? privacy.data.bases_legais.join(", ")
+                        : "não informadas"}
+                      {privacy.data.bases_legais_status
+                        ? ` (${privacy.data.bases_legais_status})`
+                        : ""}
                     </dd>
                   </div>
                   <div>
@@ -472,12 +564,16 @@ export function AuditPage() {
                   <div>
                     <dt className="text-sm text-muted-foreground">Suboperadores</dt>
                     <dd className="font-medium">
-                      {privacy.data.suboperadores.length > 0 ? privacy.data.suboperadores.join(", ") : "não informados"}
+                      {privacy.data.suboperadores.length > 0
+                        ? privacy.data.suboperadores.join(", ")
+                        : "não informados"}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-sm text-muted-foreground">Transferência internacional</dt>
-                    <dd className="font-medium">{privacy.data.transferencia_internacional ?? "não informada"}</dd>
+                    <dd className="font-medium">
+                      {privacy.data.transferencia_internacional ?? "não informada"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-sm text-muted-foreground">DPA</dt>
@@ -502,16 +598,22 @@ export function AuditPage() {
             <CardHeader>
               <CardTitle>Separação de chaves</CardTitle>
               <CardDescription>
-                Conteúdo, backups, mapa por empresa e auditoria são chaves distintas. Aqui só aparece identificador e status.
+                Conteúdo, backups, mapa por empresa e auditoria são chaves distintas. Aqui só
+                aparece identificador e status.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {keys.status === "loading" && <p className="text-sm text-muted-foreground">Consultando chaves…</p>}
+              {keys.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando chaves…</p>
+              )}
               {keys.status === "unavailable" && <Unavailable reason={keys.reason} />}
               {keys.status === "ready" && (
                 <ul className="space-y-2">
                   {keys.data.map((key) => (
-                    <li key={key.id} className="flex items-center justify-between rounded-md border p-3">
+                    <li
+                      key={key.id}
+                      className="flex items-center justify-between rounded-md border p-3"
+                    >
                       <div>
                         <p className="font-medium">{key.label}</p>
                         <p className="text-sm text-muted-foreground">{key.scope}</p>
@@ -527,10 +629,15 @@ export function AuditPage() {
           <Card>
             <CardHeader>
               <CardTitle>Isolamento por camada</CardTitle>
-              <CardDescription>O tenant vem da identidade autenticada; empresa escolhida por modelo ou payload não é aceita.</CardDescription>
+              <CardDescription>
+                O tenant vem da identidade autenticada; empresa escolhida por modelo ou payload não
+                é aceita.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {isolation.status === "loading" && <p className="text-sm text-muted-foreground">Consultando isolamento…</p>}
+              {isolation.status === "loading" && (
+                <p className="text-sm text-muted-foreground">Consultando isolamento…</p>
+              )}
               {isolation.status === "unavailable" && <Unavailable reason={isolation.reason} />}
               {isolation.status === "ready" && (
                 <>
@@ -540,7 +647,10 @@ export function AuditPage() {
                   </p>
                   <ul className="space-y-2">
                     {isolation.data.layers.map((layer) => (
-                      <li key={layer.name} className="flex items-center justify-between rounded-md border p-3">
+                      <li
+                        key={layer.name}
+                        className="flex items-center justify-between rounded-md border p-3"
+                      >
                         <span>{layer.name}</span>
                         <Badge variant="outline">{layer.status}</Badge>
                       </li>

@@ -1,32 +1,27 @@
-export type DraftCategory = 
-  | 'Petição Inicial' 
-  | 'Contestação' 
-  | 'Réplica' 
-  | 'Recurso' 
-  | 'Agravo' 
-  | 'Apelação' 
-  | 'Procuração' 
-  | 'Contrato' 
-  | 'Notificação';
+export type DraftCategory =
+  | "Petição Inicial"
+  | "Contestação"
+  | "Réplica"
+  | "Recurso"
+  | "Agravo"
+  | "Apelação"
+  | "Procuração"
+  | "Contrato"
+  | "Notificação";
 
 /** Estados da minuta definidos pelo servidor. A interface nunca escreve estado. */
-export type DraftStatus =
-  | 'rascunho'
-  | 'em_revisao'
-  | 'devolvido'
-  | 'aprovado'
-  | 'exportado';
+export type DraftStatus = "rascunho" | "em_revisao" | "devolvido" | "aprovado" | "exportado";
 
 /** Estado devolvido pelo validador de citações (Bloco 4). */
 export type CitationState =
-  | 'CONFIRMADA'
-  | 'SUBSTITUÍVEL'
-  | 'FORÇADA'
-  | 'INEXISTENTE'
-  | 'REVOGADA'
-  | 'CONTRADITÓRIA'
-  | 'INDISPONÍVEL'
-  | 'NÃO CONFIRMADA';
+  | "CONFIRMADA"
+  | "SUBSTITUÍVEL"
+  | "FORÇADA"
+  | "INEXISTENTE"
+  | "REVOGADA"
+  | "CONTRADITÓRIA"
+  | "INDISPONÍVEL"
+  | "NÃO CONFIRMADA";
 
 export interface LegalDraftTemplate {
   id: string;
@@ -54,6 +49,17 @@ export interface LegalDraft {
   updated_at: string;
   client?: { name: string };
   process?: { process_number: string; title: string };
+  citation_states?: CitationState[] | string[];
+  citation_references?: Array<{
+    id: string;
+    label: string;
+    source: string;
+    page: number;
+    version?: string;
+    state: string;
+    pagina_url?: string;
+  }>;
+  exportable?: boolean;
 }
 
 export interface LegalDraftVersion {
@@ -94,9 +100,7 @@ export interface HumanDecisionInput {
   instrucao: string;
   alcada_reais: string;
   versao_politica: string;
-  evento_mfa: string;
   versao_exata: number | null;
-  hash_aprovado: string;
 }
 
 /** Manifesto da versão aprovada, emitido pelo serviço autorizado. */
@@ -108,6 +112,9 @@ export interface VersionManifest {
   fontes?: Array<{ fonte?: string; pagina?: number; versao?: string }>;
   aceites?: string[];
   liberacoes?: string[];
-  trilha?: string;
+  citacoes?: Array<{ citacao?: string; estado?: string; fonte?: string; pagina?: number }>;
+  politica_alcada_versao?: string;
+  eventos_mfa?: string[];
+  trilha?: string | { hash: string; assinado: boolean; ancorado: boolean };
   atualizado_em?: string;
 }

@@ -242,3 +242,10 @@ dados-reais/
 
 # Frontend: pastas lib/ de código TypeScript são versionadas
 !apps/**/src/lib/
+
+# Frontend local dependencies and generated evidence
+node_modules/
+apps/**/node_modules/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/desktop/src-tauri/target/

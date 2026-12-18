@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { apiRequest } from "@/services/api-client";
+import {
+  DebateSessionResponseSchema,
+  DebateSessionSchema,
+  ProvidersResponseSchema,
+  type DebateSession,
+} from "../contracts/debate";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,15 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  AlertTriangle,
-  Info,
-  Loader2,
-  MessageSquarePlus,
-  Pause,
-  Play,
-  Square,
-} from "lucide-react";
+import { AlertTriangle, Info, Loader2, MessageSquarePlus, Pause, Play, Square } from "lucide-react";
 
 type RoleKey = "defesa" | "critico" | "avaliador" | "auditor";
 
@@ -45,125 +43,12 @@ const STATUS_LABEL: Record<string, string> = {
   falhou: "Falhou",
 };
 
-interface ProviderModel {
-  id: string;
-  nome: string;
-  autorizado: boolean;
-}
-
-interface Provider {
-  id: string;
-  nome: string;
-  oficial: boolean;
-  modelos: ProviderModel[];
-}
-
-interface DebateReference {
-  id: string;
-  descricao: string;
-  fonte?: string | null;
-  versao?: string | null;
-  pagina?: number | null;
-  estadoValidador?: string | null;
-}
-
-interface DebateMessage {
-  id: string;
-  rodada: number;
-  papel: RoleKey;
-  provedor?: string | null;
-  modeloSolicitado?: string | null;
-  modeloRetornado?: string | null;
-  justificativa?: string | null;
-  resultado?: string | null;
-  argumentos?: string[] | null;
-  objecoes?: string[] | null;
-  respostas?: string[] | null;
-  referencias?: DebateReference[] | null;
-  tokens?: number | null;
-  custoReais?: number | null;
-  duracaoMs?: number | null;
-  criadoEm?: string | null;
-}
-
-interface Intervention {
-  id: string;
-  instrucao: string;
-  autor?: string | null;
-  versao?: string | number | null;
-  criadoEm?: string | null;
-  teseDescartada?: string | null;
-  justificativaDescarte?: string | null;
-}
-
-interface DebateSession {
-  id: string;
-  status: string;
-  modo?: string | null;
-  rodadasMax?: number | null;
-  tetoTokens?: number | null;
-  tetoReais?: number | null;
-  tokensConsumidos?: number | null;
-  custoReais?: number | null;
-  duracaoMs?: number | null;
-  versoesFontes?: { fonte: string; versao: string }[] | null;
-  mensagens?: DebateMessage[] | null;
-  intervencoes?: Intervention[] | null;
-  controles?: { pausar?: boolean; retomar?: boolean; cancelar?: boolean } | null;
-}
-
-class DebateUnavailableError extends Error {}
-
-function resolveApiBase(): string | null {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-  const base = env?.VITE_API_BASE_URL;
-  return base ? base.replace(/\/+$/, "") : null;
-}
-
 function newIdempotencyKey(): string {
   const cryptoObj = globalThis.crypto;
   if (cryptoObj && typeof cryptoObj.randomUUID === "function") {
     return cryptoObj.randomUUID();
   }
   return `idem-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const base = resolveApiBase();
-  if (!base) {
-    throw new DebateUnavailableError(
-      "Nenhum backend de debate está configurado neste ambiente. Nenhuma execução é simulada."
-    );
-  }
-
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-
-  const response = await fetch(`${base}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  if (response.status === 404) {
-    throw new DebateUnavailableError(
-      "O backend atual não expõe este endpoint de debate (404). A operação está indisponível."
-    );
-  }
-
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(
-      body
-        ? `Falha ${response.status} no backend de debate: ${body.slice(0, 300)}`
-        : `Falha ${response.status} no backend de debate.`
-    );
-  }
-
-  return (await response.json()) as T;
 }
 
 function formatCurrency(value: number | null | undefined): string {
@@ -186,7 +71,7 @@ function formatDateTime(value: string | null | undefined): string {
 
 export function DebateRoomTab({ processId }: { processId: string }) {
   const queryClient = useQueryClient();
-  const apiConfigured = resolveApiBase() !== null;
+  const apiConfigured = true;
   const online = useOnlineStatus();
 
   const [modo, setModo] = useState<"debater_processo" | "estressar_tese">("debater_processo");
@@ -209,7 +94,10 @@ export function DebateRoomTab({ processId }: { processId: string }) {
     queryKey: ["debate", "provedores"],
     enabled: apiConfigured,
     retry: false,
-    queryFn: () => apiRequest<{ provedores: Provider[] }>("/api/v1/debates/provedores"),
+    queryFn: () =>
+      apiRequest("/api/v1/debates/provedores", {
+        schema: ProvidersResponseSchema,
+      }),
   });
 
   const sessaoQuery = useQuery({
@@ -220,23 +108,17 @@ export function DebateRoomTab({ processId }: { processId: string }) {
       const data = query.state.data as DebateSession | null | undefined;
       return data && data.status === "em_execucao" ? 5000 : false;
     },
-    queryFn: async () => {
-      try {
-        return await apiRequest<DebateSession | null>(
-          `/api/v1/processos/${processId}/debates/atual`
-        );
-      } catch (error) {
-        if (error instanceof DebateUnavailableError) return null;
-        throw error;
-      }
-    },
+    queryFn: () =>
+      apiRequest(`/api/v1/casos/${encodeURIComponent(processId)}/debates/atual`, {
+        schema: DebateSessionResponseSchema,
+      }),
   });
 
   const provedores = provedoresQuery.data?.provedores ?? [];
   const provedoresOficiais = provedores.filter((provedor) => provedor.oficial);
   const sessao = sessaoQuery.data ?? null;
-  const mensagens = sessao?.mensagens ?? [];
-  const intervencoes = sessao?.intervencoes ?? [];
+  const mensagens = useMemo(() => sessao?.mensagens ?? [], [sessao?.mensagens]);
+  const intervencoes = useMemo(() => sessao?.intervencoes ?? [], [sessao?.intervencoes]);
 
   const indisponivel = !apiConfigured || provedoresQuery.isError || !online;
   const motivoIndisponivel = !online
@@ -267,9 +149,7 @@ export function DebateRoomTab({ processId }: { processId: string }) {
       auditor.provedor &&
       [defesa.provedor, critico.provedor, avaliador.provedor].includes(auditor.provedor)
     ) {
-      lista.push(
-        "A revisão do Auditor precisa vir de provedor diferente do autor de cada rodada."
-      );
+      lista.push("A revisão do Auditor precisa vir de provedor diferente do autor de cada rodada.");
     }
     for (const papel of ROLE_ORDER) {
       if (!selecao[papel].provedor || !selecao[papel].modelo) {
@@ -293,18 +173,18 @@ export function DebateRoomTab({ processId }: { processId: string }) {
     (mensagem) =>
       mensagem.modeloSolicitado &&
       mensagem.modeloRetornado &&
-      mensagem.modeloSolicitado !== mensagem.modeloRetornado
+      mensagem.modeloSolicitado !== mensagem.modeloRetornado,
   );
 
   const atribuicaoFalsa = useMemo(() => {
     const autores = new Set(
       mensagens
         .filter((mensagem) => mensagem.papel !== "auditor" && mensagem.provedor)
-        .map((mensagem) => mensagem.provedor as string)
+        .map((mensagem) => mensagem.provedor as string),
     );
     return mensagens.filter(
       (mensagem) =>
-        mensagem.papel === "auditor" && mensagem.provedor && autores.has(mensagem.provedor)
+        mensagem.papel === "auditor" && mensagem.provedor && autores.has(mensagem.provedor),
     );
   }, [mensagens]);
 
@@ -313,10 +193,11 @@ export function DebateRoomTab({ processId }: { processId: string }) {
 
   const iniciar = useMutation({
     mutationFn: () =>
-      apiRequest<DebateSession>(`/api/v1/processos/${processId}/debates`, {
+      apiRequest(`/api/v1/casos/${encodeURIComponent(processId)}/debates`, {
         method: "POST",
         headers: { "Idempotency-Key": newIdempotencyKey() },
-        body: JSON.stringify({
+        schema: DebateSessionSchema,
+        body: {
           modo,
           tese: tese.trim() || null,
           rodadasMax: rodadas,
@@ -330,9 +211,9 @@ export function DebateRoomTab({ processId }: { processId: string }) {
                 modelo: selecao[papel].modelo,
               },
             }),
-            {} as Record<RoleKey, { provedor: string; modelo: string }>
+            {} as Record<RoleKey, { provedor: string; modelo: string }>,
           ),
-        }),
+        },
       }),
     onSuccess: () => {
       setErroAcao(null);
@@ -344,9 +225,10 @@ export function DebateRoomTab({ processId }: { processId: string }) {
 
   const controlar = useMutation({
     mutationFn: (acao: "pausar" | "retomar" | "cancelar") =>
-      apiRequest<DebateSession>(`/api/v1/debates/${sessao?.id}/${acao}`, {
+      apiRequest(`/api/v1/debates/${encodeURIComponent(sessao?.id ?? "")}/${acao}`, {
         method: "POST",
         headers: { "Idempotency-Key": newIdempotencyKey() },
+        schema: DebateSessionSchema,
       }),
     onSuccess: () => {
       setErroAcao(null);
@@ -358,14 +240,15 @@ export function DebateRoomTab({ processId }: { processId: string }) {
 
   const intervir = useMutation({
     mutationFn: () =>
-      apiRequest<DebateSession>(`/api/v1/debates/${sessao?.id}/intervencoes`, {
+      apiRequest(`/api/v1/debates/${encodeURIComponent(sessao?.id ?? "")}/intervencoes`, {
         method: "POST",
         headers: { "Idempotency-Key": newIdempotencyKey() },
-        body: JSON.stringify({
+        schema: DebateSessionSchema,
+        body: {
           instrucao: instrucao.trim(),
           teseDescartada: teseDescartada.trim() || null,
           justificativaDescarte: justificativaDescarte.trim() || null,
-        }),
+        },
       }),
     onSuccess: () => {
       setErroAcao(null);
@@ -460,7 +343,7 @@ export function DebateRoomTab({ processId }: { processId: string }) {
             <legend className="text-sm font-medium">Provedores e modelos por papel</legend>
             {ROLE_ORDER.map((papel) => {
               const provedorAtual = provedoresOficiais.find(
-                (provedor) => provedor.id === selecao[papel].provedor
+                (provedor) => provedor.id === selecao[papel].provedor,
               );
               const modelos = (provedorAtual?.modelos ?? []).filter((modelo) => modelo.autorizado);
               return (
@@ -648,9 +531,7 @@ export function DebateRoomTab({ processId }: { processId: string }) {
               <Button
                 type="button"
                 variant="ghost"
-                disabled={
-                  (!emExecucao && !pausado) || !controles.cancelar || controlar.isPending
-                }
+                disabled={(!emExecucao && !pausado) || !controles.cancelar || controlar.isPending}
                 onClick={() => controlar.mutate("cancelar")}
               >
                 <Square className="mr-1 h-4 w-4" /> Cancelar
@@ -680,8 +561,8 @@ export function DebateRoomTab({ processId }: { processId: string }) {
                 <AlertTitle>Atribuição falsa bloqueada</AlertTitle>
                 <AlertDescription>
                   A revisão do Auditor veio do mesmo provedor do autor em {atribuicaoFalsa.length}{" "}
-                  rodada(s). O Auditor exige validador determinístico e revisão de provedor diferente
-                  do autor.
+                  rodada(s). O Auditor exige validador determinístico e revisão de provedor
+                  diferente do autor.
                 </AlertDescription>
               </Alert>
             )}
@@ -782,17 +663,16 @@ export function DebateRoomTab({ processId }: { processId: string }) {
                             {typeof referencia.pagina === "number"
                               ? `, página ${referencia.pagina}`
                               : ""}
-                            {referencia.estadoValidador
-                              ? ` · ${referencia.estadoValidador}`
-                              : ""}
+                            {referencia.estadoValidador ? ` · ${referencia.estadoValidador}` : ""}
                           </li>
                         ))}
                       </ul>
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    Tokens: {typeof mensagem.tokens === "number" ? mensagem.tokens : "não informado"}{" "}
-                    · Custo: {formatCurrency(mensagem.custoReais)} · Tempo:{" "}
+                    Tokens:{" "}
+                    {typeof mensagem.tokens === "number" ? mensagem.tokens : "não informado"} ·
+                    Custo: {formatCurrency(mensagem.custoReais)} · Tempo:{" "}
                     {formatDuration(mensagem.duracaoMs)}
                   </p>
                 </div>
@@ -807,8 +687,9 @@ export function DebateRoomTab({ processId }: { processId: string }) {
             <div className="space-y-2 rounded-lg border p-3">
               <p className="text-sm font-medium">Intervenção humana entre rodadas</p>
               <p className="text-xs text-muted-foreground">
-                A instrução é registrada com identidade e versão pelo servidor. Apenas justificativas
-                e resultados são exibidos; não se solicita raciocínio interno privado.
+                A instrução é registrada com identidade e versão pelo servidor. Apenas
+                justificativas e resultados são exibidos; não se solicita raciocínio interno
+                privado.
               </p>
               <Label htmlFor="debate-instrucao">Instrução</Label>
               <Textarea

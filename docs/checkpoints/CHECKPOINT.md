@@ -31,3 +31,38 @@ Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `ma
 
 ## Próxima fatia
 F0A-01 — revisão independente do G1; depois F0A-02 (G5, fontes de legislação). Antes de iniciar o loop, itens do GOAL §4.
+
+## Continuação do trilho frontend (execução local, sem publicação)
+
+| Fatia | Estado | Evidência | Revisões |
+|---|---|---|---|
+| FE-09 editor de minuta | 🌗 self-verified | `docs/frontend/PROGRESSO.md`; `npm test -- --run` (32 testes), `npm run typecheck`, ESLint focado, build web e E2E público isolado | revisão independente pendente |
+| FE-10 fila de aprovação e manifesto | 🌗 self-verified | `apps/web/src/modules/legal-documents/contracts/draft.ts`; `apps/web/tests/draft.test.ts`; 32 testes, typecheck, build e lint focado | revisão adversarial interna executada; aprovação/devolução e backend real pendentes |
+| FE-11 auditoria e privacidade | 🌗 self-verified | `apps/web/src/modules/audit/contracts/audit.ts`; `apps/web/tests/audit.test.ts`; 40 testes, typecheck, build e lint focado | revisão independente e API real pendentes |
+| FE-12 painel administrativo | 🌗 self-verified | `apps/web/src/routes/configuracoes/index.tsx`; 40 testes, typecheck, build e lint focado | contratos administrativos, E2E e revisão independente pendentes |
+| FE-15–17 mobile fundação | 🌗 self-verified | `apps/mobile/src/services/secure-session.ts`, `useNetworkStatus.ts`; 4 testes estruturais e typecheck PASS | jornada real, E2E nativo, builds e backend pendentes |
+| Contratos compartilhados web/mobile | 🌗 self-verified | `packages/contracts/src/index.ts`; web 40 testes, mobile 4 testes, typecheck web/mobile, build web e lint focado PASS | contrato OpenAPI/FastAPI, testes contra servidor real e compatibilidade de release pendentes |
+| FE-18–19 desktop Tauri | 🌗 self-verified | 85% local; build estático desktop com chunks, shell no navegador sem erros de console, ícone, `cargo metadata`, `cargo fmt/check/test --offline` e validador PASS | `cargo-tauri` indisponível; empacotamento Tauri, WebView nativo, assinatura, chunk >1 MB e warning de linker pendentes |
+
+EVIDENCE: o frontend usa `apiRequest` e schemas Zod para minutas, fila, decisão, manifesto e exportação; nenhuma aprovação, MFA, assinatura ou protocolo é concedido localmente.
+ABSENCE: integração FastAPI real, E2E autenticado, isolamento entre tenants e revisão independente ainda não verificados nesta branch.
+
+EVIDENCE: E2E público isolado `--project=chromium --grep "páginas legais"` -> PASS, 1/1; E2E `--project=mobile-chromium` -> PASS, 5/5; axe da home -> PASS nas execuções isoladas.
+ABSENCE: execução completa cross-browser em uma única rodada não foi considerada PASS devido à instabilidade intermitente do servidor de desenvolvimento compartilhado.
+
+EVIDENCE: após a introdução de `@dz23/contracts`, `npm test -- --run` -> PASS (9 arquivos, 40 testes), `npm --workspace apps/mobile run typecheck` -> PASS, `npm --workspace apps/mobile run test` -> PASS (4/4), `npm run typecheck` -> PASS, `npm run build` -> PASS e `git diff --check` -> PASS (exit code 0).
+RISK: `npm install --ignore-scripts` reportou vulnerabilidades no grafo de dependências; nenhuma correção automática foi aplicada sem triagem.
+EVIDENCE: `npm run build:desktop` com variáveis Supabase sintéticas não secretas -> PASS; smoke browser em `http://127.0.0.1:4178/` renderizou a shell pública, navegação, CTAs, conteúdo e aviso de cookies. Sem configuração, a aplicação exibiu erro honesto de configuração, sem simular sucesso.
+EVIDENCE: desktop após correção do ícone -> `cargo check --offline` PASS, `cargo test --offline` PASS e `validate-scaffold.ps1` PASS; isso ainda não comprova empacotamento Tauri nem WebView nativo.
+EVIDENCE: probe estático do client chunk sem SSR -> HTTP 200, mas conteúdo vazio e dois erros `Cannot read properties of undefined (reading 'get')`; protótipo removido, portanto não é PASS.
+EVIDENCE: build experimental TanStack SPA com shell `/index.html` -> FAIL no prerender (`TypeError: matchedRoutes is not iterable`); configuração revertida, sem alterar o caminho normal do web.
+EVIDENCE: Vite desktop com vendors e módulos separados -> build PASS; runtime no navegador PASS, console sem erros/avisos; maior chunk aproximadamente 1,34 MB, portanto otimização por rota permanece pendente.
+ABSENCE: `cargo-tauri`/CLI Tauri não encontrado no PATH; empacotamento nativo não foi executado.
+EVIDENCE: requisito atualizado pelo dono -> Central MCP e landing page agora descrevem MCP operacional tenant-scoped, com escrita controlada pela IA, tenant derivado da identidade, escopos/limites/idempotência e solicitação de aprovação sem aprovação automática.
+ABSENCE: nenhum servidor MCP/FastAPI real conectado nesta branch; efeitos operacionais, OAuth e isolamento negativo entre tenants permanecem não verificados.
+EVIDENCE: registry MCP server-driven -> overview exige `tools[]` validado por `McpToolSchema`; a UI exibe somente ferramentas retornadas pelo servidor e informa ausência quando nenhum escopo foi concedido.
+EVIDENCE: SEO -> layout `/auth` e `/auth/reset-password` com `noindex,nofollow`; canonical presente nas rotas públicas auditadas; `npm run typecheck`, `npm test -- --run` (9/37), `npm run build`, mobile typecheck/test PASS após alinhamento dos tipos React.
+EVIDENCE: acessibilidade incremental no formulário de caso -> labels associados por `htmlFor`/`id`, diálogo diferencia criação/edição e submissão bloqueia criação/atualização simultâneas; lint focalizado, typecheck, 40 testes e `git diff --check` PASS.
+NOT_VERIFIED: revisão independente automatizada solicitada nesta continuação retornou conteúdo inválido (`#`) em todas as respostas; Gemini reportou cobrança, DeepSeek resposta vazia e Qwen timeout. Nenhuma aprovação foi inferida.
+EVIDENCE: FE-14 Google Workspace -> removido status OAuth não comprovado e fluxo de conexão com `setTimeout`; estado de integração indisponível e botões desabilitados sem backend autorizado; lint focalizado, typecheck e 40 testes PASS.
+EVIDENCE: FE-14 Sofia Gestora -> superfície padrão agora informa indisponibilidade e não exibe indicadores fictícios; fluxo legado perdeu `setTimeout` e mensagens de sucesso fabricadas; lint focalizado e typecheck PASS.

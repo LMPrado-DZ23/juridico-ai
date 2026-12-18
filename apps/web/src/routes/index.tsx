@@ -17,6 +17,7 @@ import {
   Plug,
   Coins,
   Lock,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,19 +25,31 @@ import { useEffect, useState } from "react";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "DZ23 Jurídico.IA — Inteligência Artificial para Advogados no Brasil" },
-      { name: "description", content: "Autos, inventário, debate multi-IA, minutas com decisão humana, validação de citações, auditoria e central MCP em uma plataforma para escritórios de advocacia." },
-      { property: "og:title", content: "DZ23 Jurídico.IA — Inteligência Artificial para Advogados no Brasil" },
-      { property: "og:description", content: "Autos, debate multi-IA, minutas com decisão humana, validação de citações e auditoria em uma plataforma para escritórios modernos." },
+      {
+        name: "description",
+        content:
+          "Autos, inventário, debate multi-IA, minutas com decisão humana, validação de citações, auditoria e central MCP em uma plataforma para escritórios de advocacia.",
+      },
+      {
+        property: "og:title",
+        content: "DZ23 Jurídico.IA — Inteligência Artificial para Advogados no Brasil",
+      },
+      {
+        property: "og:description",
+        content:
+          "Autos, debate multi-IA, minutas com decisão humana, validação de citações e auditoria em uma plataforma para escritórios modernos.",
+      },
       { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8c6fff15-94ba-4ce5-8787-ceee5e70265f" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/8c6fff15-94ba-4ce5-8787-ceee5e70265f" },
       { name: "twitter:title", content: "DZ23 Jurídico.IA — IA para Advogados" },
-      { name: "twitter:description", content: "Autos, debate multi-IA e minutas com decisão humana." },
+      {
+        name: "twitter:description",
+        content: "Autos, debate multi-IA e minutas com decisão humana.",
+      },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [
@@ -62,17 +75,35 @@ function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-8 w-8 text-indigo-600" aria-hidden="true" />
-          <span className="text-xl font-bold tracking-tight text-slate-900">
-            DZ23 Jurídico.IA
-          </span>
+          <span className="text-xl font-bold tracking-tight text-slate-900">DZ23 Jurídico.IA</span>
         </div>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
-          <a href="#features" className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Recursos</a>
-          <a href="#fluxo" className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Como funciona</a>
-          <a href="#disponibilidade" className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Disponibilidade</a>
-          <a href="#pricing" className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Planos</a>
+          <a
+            href="#features"
+            className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+          >
+            Recursos
+          </a>
+          <a
+            href="#fluxo"
+            className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+          >
+            Como funciona
+          </a>
+          <a
+            href="#disponibilidade"
+            className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+          >
+            Disponibilidade
+          </a>
+          <a
+            href="#pricing"
+            className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+          >
+            Planos
+          </a>
         </nav>
 
         <div className="hidden md:flex items-center gap-4">
@@ -80,7 +111,7 @@ function Header() {
             <Link to="/auth/login">Entrar</Link>
           </Button>
           <Button className="bg-indigo-600 hover:bg-indigo-700 text-white" asChild>
-            <Link to="/auth/register">Testar Grátis</Link>
+            <Link to="/auth/register">Criar acesso</Link>
           </Button>
         </div>
 
@@ -100,13 +131,33 @@ function Header() {
       {isMenuOpen && (
         <div id="mobile-nav" className="md:hidden border-b bg-white p-4 space-y-4">
           <nav className="flex flex-col gap-4">
-            <a href="#features" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>Recursos</a>
-            <a href="#fluxo" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>Como funciona</a>
-            <a href="#disponibilidade" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>Disponibilidade</a>
-            <a href="#pricing" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>Planos</a>
+            <a
+              href="#features"
+              className="text-sm font-medium"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Recursos
+            </a>
+            <a href="#fluxo" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>
+              Como funciona
+            </a>
+            <a
+              href="#disponibilidade"
+              className="text-sm font-medium"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Disponibilidade
+            </a>
+            <a href="#pricing" className="text-sm font-medium" onClick={() => setIsMenuOpen(false)}>
+              Planos
+            </a>
             <hr />
-            <Link to="/auth/login" className="text-sm font-medium">Entrar</Link>
-            <Link to="/auth/register" className="text-sm font-medium text-indigo-600">Testar Grátis</Link>
+            <Link to="/auth/login" className="text-sm font-medium">
+              Entrar
+            </Link>
+            <Link to="/auth/register" className="text-sm font-medium text-indigo-600">
+              Criar acesso
+            </Link>
           </nav>
         </div>
       )}
@@ -124,22 +175,33 @@ function Hero() {
             Autos, debate multi-IA e minutas com decisão humana
           </div>
           <h1 className="text-5xl lg:text-7xl font-extrabold tracking-tight text-slate-900 mb-6">
-            A Inteligência que <span className="text-indigo-600">Defende</span> o Seu Direito
+            IA jurídica com revisão humana
           </h1>
           <p className="text-xl text-slate-600 mb-10 leading-relaxed max-w-2xl mx-auto">
-            O DZ23 Jurídico.IA reúne autos, inventário, debate entre agentes, minutas com fila de aprovação,
-            validação de citações, auditoria e central MCP em uma plataforma para o advogado brasileiro.
+            Uma proposta de trabalho para escritórios que precisam organizar autos, evidências,
+            citações e minutas em um fluxo com revisão humana. Os recursos dependem da implantação e
+            dos serviços autorizados para cada conta.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" className="h-12 px-8 text-base bg-indigo-600 hover:bg-indigo-700 text-white w-full sm:w-auto" asChild>
-              <Link to="/auth/register">Testar Gratuitamente</Link>
+            <Button
+              size="lg"
+              className="h-12 px-8 text-base bg-indigo-600 hover:bg-indigo-700 text-white w-full sm:w-auto"
+              asChild
+            >
+              <Link to="/auth/register">Criar acesso</Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-12 px-8 text-base w-full sm:w-auto" asChild>
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-12 px-8 text-base w-full sm:w-auto"
+              asChild
+            >
               <a href="#pricing">Ver Planos</a>
             </Button>
           </div>
           <p className="mt-6 text-sm text-slate-500">
-            Aprovação e exportação são sempre decididas por um advogado. A plataforma não aprova sozinha.
+            Aprovação e exportação são sempre decididas por um advogado. A plataforma não aprova
+            sozinha.
           </p>
         </div>
       </div>
@@ -152,7 +214,15 @@ function Hero() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description }: { icon: any, title: string, description: string }) {
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}) {
   return (
     <Card className="border-none shadow-sm hover:shadow-md transition-shadow bg-slate-50">
       <CardHeader>
@@ -173,74 +243,91 @@ function Features() {
     {
       icon: FolderKanban,
       title: "Autos e inventário",
-      description: "Ficha do processo em tela dividida, visualizador com página sob demanda e inventário por arquivo e por página, com aviso quando os autos estão incompletos."
+      description:
+        "Ficha do processo em tela dividida, visualizador com página sob demanda e inventário por arquivo e por página, com aviso quando os autos estão incompletos.",
     },
     {
       icon: MessagesSquare,
       title: "Sala de debate multi-IA",
-      description: "Defesa, Crítico, Avaliador e Auditor em provedores distintos, com teto de rodadas e de custo, modelo solicitado e modelo retornado visíveis e intervenção humana registrada."
+      description:
+        "Defesa, Crítico, Avaliador e Auditor em provedores distintos, com teto de rodadas e de custo, modelo solicitado e modelo retornado visíveis e intervenção humana registrada.",
     },
     {
       icon: FileText,
       title: "Minutas com decisão humana",
-      description: "Estados de rascunho, em revisão, devolvido, aprovado e exportado, fila de aprovação do revisor, comparação de versões e manifesto da versão aprovada."
+      description:
+        "Estados de rascunho, em revisão, devolvido, aprovado e exportado, fila de aprovação do revisor, comparação de versões e manifesto da versão aprovada.",
     },
     {
       icon: FileCheck2,
       title: "Validação de citações",
-      description: "Cada citação tem estado definido pelo validador — confirmada, substituível, forçada, inexistente, revogada, contraditória, indisponível ou não confirmada — e o efeito na exportação é explícito."
+      description:
+        "Cada citação tem estado definido pelo validador — confirmada, substituível, forçada, inexistente, revogada, contraditória, indisponível ou não confirmada — e o efeito na exportação é explícito.",
     },
     {
       icon: ClipboardList,
       title: "Matriz de provas",
-      description: "Alegação × prova com estados documentado, alegado, inferido, contraditório e ausente, com justificativa, fonte, página e versão."
+      description:
+        "Alegação × prova com estados documentado, alegado, inferido, contraditório e ausente, com justificativa, fonte, página e versão.",
     },
     {
       icon: Search,
       title: "Pesquisa jurídica",
-      description: "Busca de legislação e precedentes com filtros de tribunal, data, vigência e fonte, e indicação de cobertura e escopo efetivo da busca."
+      description:
+        "Busca de legislação e precedentes com filtros de tribunal, data, vigência e fonte, e indicação de cobertura e escopo efetivo da busca.",
     },
     {
       icon: History,
       title: "Auditoria e privacidade",
-      description: "Trilha somente leitura e filtrável, evidência de integridade, solicitações de titulares com eliminação bloqueada sob retenção e registro de finalidade, bases legais e suboperadores."
+      description:
+        "Trilha somente leitura e filtrável, evidência de integridade, solicitações de titulares com eliminação bloqueada sob retenção e registro de finalidade, bases legais e suboperadores.",
     },
     {
       icon: Plug,
       title: "Central MCP",
-      description: "Conexões com cliente, escopos, expiração, revogação e histórico, ferramentas de leitura e de escrita controlada — sem ferramenta de aprovação em nome de humano."
+      description:
+        "MCP operacional e tenant-scoped: a IA executa ferramentas de leitura e escrita controlada dentro dos escopos da empresa autenticada, com expiração, revogação, idempotência e histórico — sem aprovação em nome de humano.",
     },
     {
       icon: Coins,
       title: "Custos separados",
-      description: "Painel por caso, usuário e empresa, com faixas de páginas e custo medido separado do estimado. Nenhum valor de acordo é gerado por modelo."
+      description:
+        "Painel por caso, usuário e empresa, com faixas de páginas e custo medido separado do estimado. Nenhum valor de acordo é gerado por modelo.",
     },
     {
       icon: Bot,
       title: "Sofia Jurídica IA",
-      description: "Assistente para estratégia, contratos e consulta jurídica, com histórico de conversa e contexto do escritório."
+      description:
+        "Assistente para estratégia, contratos e consulta jurídica, com histórico de conversa e contexto do escritório.",
     },
     {
       icon: Library,
       title: "Biblioteca jurídica",
-      description: "Legislação, súmulas e teses fixadas reunidas em um só lugar, com a fonte de cada item."
+      description:
+        "Legislação, súmulas e teses fixadas reunidas em um só lugar, com a fonte de cada item.",
     },
     {
       icon: Lock,
       title: "Isolamento por empresa",
-      description: "A empresa vem da identidade autenticada. Dados de outra empresa não são acessíveis, e a tela não aceita empresa escolhida por parâmetro."
-    }
+      description:
+        "A empresa vem da identidade autenticada. Dados de outra empresa não são acessíveis, e a tela não aceita empresa escolhida por parâmetro.",
+    },
   ];
 
   return (
     <section id="features" className="py-24 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-slate-900 mb-4">O que a plataforma faz hoje</h2>
-          <p className="text-slate-600 max-w-2xl mx-auto">Recursos do piloto web, organizados em torno de autos, debate, minuta e decisão humana.</p>
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">Recursos previstos</h2>
+          <p className="text-slate-600 max-w-2xl mx-auto">
+            Recursos previstos para o piloto web. A disponibilidade pode variar conforme a
+            implantação e a configuração da conta.
+          </p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((f, i) => <FeatureCard key={i} {...f} />)}
+          {features.map((f, i) => (
+            <FeatureCard key={i} {...f} />
+          ))}
         </div>
       </div>
     </section>
@@ -251,20 +338,24 @@ function Fluxo() {
   const passos = [
     {
       titulo: "1. Envio e inventário",
-      texto: "Os autos são enviados por partes, com progresso, pausa e retomada. O inventário mostra o que foi aceito, o que falhou e o que ainda está pendente."
+      texto:
+        "Os autos são enviados por partes, com progresso, pausa e retomada. O inventário mostra o que foi aceito, o que falhou e o que ainda está pendente.",
     },
     {
       titulo: "2. Leitura, provas e debate",
-      texto: "As peças viram trechos com página e versão. A matriz de provas e o debate entre agentes trabalham sobre esses trechos, com custo limitado."
+      texto:
+        "As peças viram trechos com página e versão. A matriz de provas e o debate entre agentes trabalham sobre esses trechos, com custo limitado.",
     },
     {
       titulo: "3. Minuta em revisão",
-      texto: "A minuta chega à fila do revisor com a versão exata, o hash do texto, os vínculos de citação, a alçada e as teses descartadas."
+      texto:
+        "A minuta chega à fila do revisor com a versão exata, o hash do texto, os vínculos de citação, a alçada e as teses descartadas.",
     },
     {
       titulo: "4. Decisão do advogado",
-      texto: "A aprovação exige advogado identificado, evento de MFA recente e validação no servidor. Se a minuta mudar depois de aprovada, a aprovação anterior perde validade."
-    }
+      texto:
+        "A aprovação exige advogado identificado, evento de MFA recente e validação no servidor. Se a minuta mudar depois de aprovada, a aprovação anterior perde validade.",
+    },
   ];
 
   return (
@@ -272,7 +363,10 @@ function Fluxo() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl font-bold text-slate-900 mb-4">Como funciona</h2>
-          <p className="text-slate-600 max-w-2xl mx-auto">O fluxo termina sempre em uma decisão humana registrada, com trilha e manifesto da versão.</p>
+          <p className="text-slate-600 max-w-2xl mx-auto">
+            O fluxo termina sempre em uma decisão humana registrada, com trilha e manifesto da
+            versão.
+          </p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
           {passos.map((p, i) => (
@@ -296,7 +390,7 @@ function Disponibilidade() {
     "Leitura das páginas dos autos, OCR e busca textual dependem do serviço de processamento.",
     "Debate entre agentes, aprovação de minuta e exportação dependem do serviço de minuta e do gateway de IA.",
     "Trilha de auditoria assinada, cópia imutável e âncora externa dependem do backend de auditoria.",
-    "Conexões MCP ativas dependem do servidor MCP; a central só mostra conexão quando ela está configurada e testada."
+    "Conexões MCP ativas dependem do servidor MCP; a central só mostra conexão quando ela está configurada e testada.",
   ];
 
   return (
@@ -304,8 +398,9 @@ function Disponibilidade() {
       <div className="container mx-auto px-4 max-w-3xl">
         <h2 className="text-2xl font-bold text-slate-900 mb-4">Disponibilidade</h2>
         <p className="text-slate-600 mb-6 leading-relaxed">
-          Parte dos recursos está em implantação. Quando o serviço necessário não responde, a tela mostra
-          indisponibilidade e bloqueia a ação sensível — nada é simulado nem apresentado como concluído.
+          Parte dos recursos está em implantação. Quando o serviço necessário não responde, a tela
+          mostra indisponibilidade e bloqueia a ação sensível — nada é simulado nem apresentado como
+          concluído.
         </p>
         <ul className="space-y-3">
           {itens.map((item, i) => (
@@ -320,9 +415,25 @@ function Disponibilidade() {
   );
 }
 
-function PricingCard({ title, price, features, highlighted = false }: { title: string, price: string, features: string[], highlighted?: boolean }) {
+function PricingCard({
+  title,
+  price,
+  features,
+  highlighted = false,
+}: {
+  title: string;
+  price: string;
+  features: string[];
+  highlighted?: boolean;
+}) {
   return (
-    <Card className={highlighted ? "relative flex flex-col border-2 border-indigo-600 shadow-xl scale-105 z-10" : "relative flex flex-col border-slate-200"}>
+    <Card
+      className={
+        highlighted
+          ? "relative flex flex-col border-2 border-indigo-600 shadow-xl scale-105 z-10"
+          : "relative flex flex-col border-slate-200"
+      }
+    >
       {highlighted && (
         <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">
           MAIS POPULAR
@@ -331,8 +442,10 @@ function PricingCard({ title, price, features, highlighted = false }: { title: s
       <CardHeader className="text-center">
         <CardTitle className="text-lg font-bold text-slate-900">{title}</CardTitle>
         <div className="mt-4 flex items-baseline justify-center gap-1">
-          <span className="text-4xl font-extrabold tracking-tight">R$ {price}</span>
-          <span className="text-slate-500 text-sm">/mês</span>
+          <span className="text-4xl font-extrabold tracking-tight">
+            {price === "Sob consulta" ? price : `R$ ${price}`}
+          </span>
+          {price !== "Sob consulta" && <span className="text-slate-500 text-sm">/mês</span>}
         </div>
         <p className="mt-2 text-xs text-slate-500">Valor demonstrativo</p>
       </CardHeader>
@@ -347,8 +460,14 @@ function PricingCard({ title, price, features, highlighted = false }: { title: s
         </ul>
       </CardContent>
       <CardFooter>
-        <Button className={highlighted ? "w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white" : "w-full h-11"} variant={highlighted ? 'default' : 'outline'} asChild>
-          <Link to="/auth/register">Começar Agora</Link>
+        <Button
+          className={
+            highlighted ? "w-full h-11 bg-indigo-600 hover:bg-indigo-700 text-white" : "w-full h-11"
+          }
+          variant={highlighted ? "default" : "outline"}
+          asChild
+        >
+          <Link to="/auth/register">Solicitar participação no piloto</Link>
         </Button>
       </CardFooter>
     </Card>
@@ -360,52 +479,27 @@ function Pricing() {
     <section id="pricing" className="py-24 bg-slate-50">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-slate-900 mb-4">Planos que acompanham seu crescimento</h2>
+          <h2 className="text-3xl font-bold text-slate-900 mb-4">Planos e disponibilidade</h2>
           <p className="text-slate-600 max-w-2xl mx-auto">
-            Os valores e limites abaixo são demonstrativos e não vêm do servidor. Os preços e franquias
-            vigentes são os confirmados na contratação.
+            Os planos, limites e preços ainda não são publicados nesta página. Fale com a equipe
+            para entender a disponibilidade e as condições aplicáveis à sua conta.
           </p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="mx-auto max-w-2xl">
           <PricingCard
-            title="Starter"
-            price="299"
+            title="Piloto e contratação"
+            price="Sob consulta"
             features={[
-              "10 peças jurídicas por mês",
-              "50 OCRs de documentos",
-              "20 buscas de jurisprudência",
-              "Suporte via e-mail",
-              "Acesso à Sofia IA Básica"
-            ]}
-          />
-          <PricingCard
-            title="Profissional"
-            price="599"
-            highlighted={true}
-            features={[
-              "50 peças jurídicas por mês",
-              "200 OCRs de documentos",
-              "100 buscas de jurisprudência",
-              "Suporte prioritário",
-              "Sofia IA Avançada",
-              "Análise de contratos ilimitada"
-            ]}
-          />
-          <PricingCard
-            title="Escritório"
-            price="1.499"
-            features={[
-              "200 peças jurídicas por mês",
-              "1000 OCRs de documentos",
-              "Buscas ilimitadas",
-              "Até 5 usuários inclusos",
-              "Painel administrativo",
-              "Treinamento personalizado"
+              "Escopo e disponibilidade definidos na contratação",
+              "Limites e serviços informados antes da ativação",
+              "Recursos sujeitos à implantação e aos serviços autorizados",
+              "Revisão humana nas decisões sensíveis",
             ]}
           />
         </div>
         <p className="mt-10 text-center text-sm text-slate-500">
-          Nenhum valor desta página é contratual. Franquias e preços definitivos são informados na contratação.
+          Nenhum preço ou franquia é publicado nesta página. Não há oferta automática de teste
+          gratuito.
         </p>
       </div>
     </section>
@@ -425,8 +519,15 @@ function Footer() {
             © 2026 DZ23 Jurídico.IA — Todos os direitos reservados
           </p>
           <div className="flex items-center gap-6">
-            <Link to="/privacidade" className="text-slate-400 hover:text-slate-600 transition-colors">Privacidade</Link>
-            <Link to="/termos" className="text-slate-400 hover:text-slate-600 transition-colors">Termos</Link>
+            <Link
+              to="/privacidade"
+              className="text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              Privacidade
+            </Link>
+            <Link to="/termos" className="text-slate-600 hover:text-slate-900 transition-colors">
+              Termos
+            </Link>
           </div>
         </div>
       </div>
@@ -457,13 +558,13 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-hidden">
-      <Header />
       <a
         href="#conteudo-principal"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Pular para o conteúdo principal
       </a>
+      <Header />
       <main id="conteudo-principal" tabIndex={-1} className="outline-none">
         <Hero />
         <Features />

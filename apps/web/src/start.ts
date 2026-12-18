@@ -9,7 +9,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       throw error;
     }
     console.error("MIDDLEWARE_ERROR:", error);
-    return await next();
+    throw error;
   }
 });
 

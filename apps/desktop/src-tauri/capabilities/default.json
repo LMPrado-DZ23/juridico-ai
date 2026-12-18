@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capacidade mínima do shell principal; APIs nativas não são concedidas nesta fatia.",
+  "windows": ["main"],
+  "permissions": []
+}

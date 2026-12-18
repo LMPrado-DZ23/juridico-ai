@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   FileDown,
   FileText,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,8 +45,18 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+import { apiRequest, ApiClientError } from "@/services/api-client";
 import { useLegalDrafts, useLegalTemplates, useCreateLegalDraft } from "../hooks/useLegalDrafts";
+import { legalDraftService } from "../services/legalDraftService";
+import {
+  ApprovalQueueSchema,
+  DraftMutationResultSchema,
+  HumanDecisionResponseSchema,
+  LegalDraftSchema,
+  ManifestResponseSchema,
+  canExportDraft,
+} from "../contracts/draft";
 import { useClients } from "@/modules/crm/hooks/use-crm";
 import { useProcesses } from "@/modules/legal-process/hooks/use-process";
 import type {
@@ -57,41 +68,79 @@ import type {
 } from "../types";
 
 const CATEGORIES = [
-  'Petição Inicial', 'Contestação', 'Réplica', 'Recurso', 'Agravo', 'Apelação', 'Procuração', 'Contrato', 'Notificação',
+  "Petição Inicial",
+  "Contestação",
+  "Réplica",
+  "Recurso",
+  "Agravo",
+  "Apelação",
+  "Procuração",
+  "Contrato",
+  "Notificação",
 ];
 
 const STATUS_LABELS: Record<string, string> = {
-  rascunho: 'Rascunho',
-  em_revisao: 'Em revisão',
-  devolvido: 'Devolvido',
-  aprovado: 'Aprovado',
-  exportado: 'Exportado',
-  draft: 'Rascunho',
-  review: 'Em revisão',
-  final: 'Estado legado (não classificado)',
+  rascunho: "Rascunho",
+  em_revisao: "Em revisão",
+  devolvido: "Devolvido",
+  aprovado: "Aprovado",
+  exportado: "Exportado",
+  draft: "Rascunho",
+  review: "Em revisão",
+  final: "Estado legado (não classificado)",
 };
 
-const NAO_INFORMADO = 'Não informado pelo servidor';
+const NAO_INFORMADO = "Não informado pelo servidor";
+type FilaEstado =
+  | "idle"
+  | "carregando"
+  | "indisponivel"
+  | "sessao_expirada"
+  | "sem_permissao"
+  | "nao_encontrada"
+  | "offline"
+  | "resposta_invalida"
+  | "servidor";
+
+const FILA_ERRO_TITULO: Record<Exclude<FilaEstado, "idle" | "carregando">, string> = {
+  indisponivel: "Fila de aprovação indisponível",
+  sessao_expirada: "Sessão expirada",
+  sem_permissao: "Sem permissão para consultar a fila",
+  nao_encontrada: "Endpoint da fila não encontrado",
+  offline: "Sem conexão com a fila de aprovação",
+  resposta_invalida: "Resposta inválida da fila de aprovação",
+  servidor: "Erro no serviço de aprovação",
+};
 
 /** Toda ação sensível tenta o serviço autorizado. Sem ele, a tela registra indisponibilidade e não concede nada. */
-async function tentarServico(path: string, init?: RequestInit) {
+async function tentarServico<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init?: RequestInit,
+  idempotencyKey?: string,
+) {
   try {
-    const resp = await fetch(path, {
-      ...init,
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    const data = await apiRequest(path, {
+      method: init?.method,
+      headers: {
+        ...(init?.headers ?? {}),
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      },
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      schema,
     });
-    if (!resp.ok) {
-      return { ok: false as const, motivo: `serviço respondeu ${resp.status}` };
-    }
-    return { ok: true as const, data: await resp.json() };
-  } catch {
-    return { ok: false as const, motivo: 'serviço de minuta indisponível' };
+    return { ok: true as const, data };
+  } catch (error) {
+    return {
+      ok: false as const,
+      motivo: error instanceof ApiClientError ? error.message : "serviço de minuta indisponível",
+    };
   }
 }
 
 function diffLinhas(a: string, b: string) {
-  const A = a.split('\n');
-  const B = b.split('\n');
+  const A = a.split("\n");
+  const B = b.split("\n");
   const setA = new Set(A);
   const setB = new Set(B);
   return {
@@ -100,7 +149,11 @@ function diffLinhas(a: string, b: string) {
   };
 }
 
-export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?: 'pecas' | 'fila' }) {
+export default function LegalDraftsPage({
+  initialTab = "pecas",
+}: {
+  initialTab?: "pecas" | "fila";
+}) {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newDraft, setNewDraft] = useState({
@@ -111,28 +164,28 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
     process_id: "",
   });
 
-  const [aba, setAba] = useState<'pecas' | 'fila'>(initialTab);
+  const [aba, setAba] = useState<"pecas" | "fila">(initialTab);
   const [selecionada, setSelecionada] = useState<LegalDraft | null>(null);
   const [detalheAberto, setDetalheAberto] = useState(false);
 
   // Fila de aprovação (somente leitura do servidor)
   const [fila, setFila] = useState<ApprovalQueueItem[] | null>(null);
-  const [filaEstado, setFilaEstado] = useState<'idle' | 'carregando' | 'indisponivel'>('idle');
-  const [filaMotivo, setFilaMotivo] = useState('');
+  const [filaEstado, setFilaEstado] = useState<FilaEstado>("idle");
+  const [filaMotivo, setFilaMotivo] = useState("");
+  const [filaAbrindoId, setFilaAbrindoId] = useState<string | null>(null);
+  const [filaAcaoMsg, setFilaAcaoMsg] = useState("");
 
   // Decisão humana
   const [decisao, setDecisao] = useState<HumanDecisionInput>({
-    advogado: '',
-    oab: '',
-    teses: '',
-    instrucao: '',
-    alcada_reais: '',
-    versao_politica: '',
-    evento_mfa: '',
+    advogado: "",
+    oab: "",
+    teses: "",
+    instrucao: "",
+    alcada_reais: "",
+    versao_politica: "",
     versao_exata: null,
-    hash_aprovado: '',
   });
-  const [decisaoMsg, setDecisaoMsg] = useState('');
+  const [decisaoMsg, setDecisaoMsg] = useState("");
   const [decisaoEnviando, setDecisaoEnviando] = useState(false);
 
   // Versões / manifesto / ações
@@ -140,9 +193,11 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
   const [versaoA, setVersaoA] = useState<number | null>(null);
   const [versaoB, setVersaoB] = useState<number | null>(null);
   const [manifesto, setManifesto] = useState<VersionManifest | null>(null);
-  const [manifestoMsg, setManifestoMsg] = useState('');
-  const [acaoMsg, setAcaoMsg] = useState('');
+  const [manifestoMsg, setManifestoMsg] = useState("");
+  const [acaoMsg, setAcaoMsg] = useState("");
   const [acaoCarregando, setAcaoCarregando] = useState(false);
+  const [conteudoEditavel, setConteudoEditavel] = useState("");
+  const [salvandoConteudo, setSalvandoConteudo] = useState(false);
 
   const { data: drafts, isLoading } = useLegalDrafts();
   const { data: templates } = useLegalTemplates();
@@ -151,16 +206,8 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
   const createDraft = useCreateLegalDraft();
 
   const { data: versoesGravadas } = useQuery({
-    queryKey: ['legal-draft-versions', selecionada?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('legal_draft_versions')
-        .select('*')
-        .eq('draft_id', selecionada!.id)
-        .order('version', { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as LegalDraftVersion[];
-    },
+    queryKey: ["legal-draft-versions", selecionada?.id],
+    queryFn: () => legalDraftService.getVersions(selecionada!.id),
     enabled: !!selecionada?.id,
   });
 
@@ -184,29 +231,72 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
   const abrirDetalhe = (draft: LegalDraft) => {
     setSelecionada(draft);
     setDetalheAberto(true);
-    setDecisaoMsg('');
-    setAcaoMsg('');
+    setDecisaoMsg("");
+    setAcaoMsg("");
     setManifesto(null);
-    setManifestoMsg('');
-    setDecisao((d) => ({ ...d, versao_exata: draft.version ?? null, hash_aprovado: '' }));
+    setManifestoMsg("");
+    setConteudoEditavel(draft.content ?? "");
+    setDecisao((d) => ({ ...d, versao_exata: draft.version ?? null }));
   };
 
   const carregarFila = async () => {
-    setFilaEstado('carregando');
-    const r = await tentarServico('/api/v1/aprovacoes?status=pendente');
-    if (r.ok && Array.isArray(r.data)) {
-      setFila(r.data as ApprovalQueueItem[]);
-      setFilaEstado('idle');
-      setFilaMotivo('');
-    } else {
+    setFilaEstado("carregando");
+    try {
+      const payload = await apiRequest("/api/v1/aprovacoes?status=pendente", {
+        schema: ApprovalQueueSchema,
+      });
+      const items = Array.isArray(payload) ? payload : payload.items;
+      setFila(items as ApprovalQueueItem[]);
+      setFilaEstado("idle");
+      setFilaMotivo("");
+    } catch (error) {
       setFila(null);
-      setFilaEstado('indisponivel');
-      setFilaMotivo(r.ok ? 'resposta inesperada do serviço' : r.motivo);
+      const kind = error instanceof ApiClientError ? error.kind : "unavailable";
+      const estado: FilaEstado =
+        kind === "unauthorized"
+          ? "sessao_expirada"
+          : kind === "forbidden"
+            ? "sem_permissao"
+            : kind === "not_found"
+              ? "nao_encontrada"
+              : kind === "offline"
+                ? "offline"
+                : kind === "invalid_response"
+                  ? "resposta_invalida"
+                  : kind === "server"
+                    ? "servidor"
+                    : "indisponivel";
+      setFilaEstado(estado);
+      setFilaMotivo(
+        error instanceof ApiClientError ? error.message : "resposta inesperada do serviço",
+      );
+    }
+  };
+
+  const abrirVersaoDaFila = async (item: ApprovalQueueItem) => {
+    setFilaAbrindoId(item.minuta_id);
+    setFilaAcaoMsg("");
+    try {
+      const versao = item.versao_exata === undefined ? "" : `?versao=${item.versao_exata}`;
+      const draft = await apiRequest(`/api/v1/minutas/${item.minuta_id}${versao}`, {
+        schema: LegalDraftSchema,
+      });
+      setSelecionada(draft as unknown as LegalDraft);
+      setDetalheAberto(true);
+      setDecisao((current) => ({ ...current, versao_exata: item.versao_exata ?? null }));
+    } catch (error) {
+      setFilaAcaoMsg(
+        error instanceof ApiClientError
+          ? `Não foi possível abrir a versão da fila: ${error.message}`
+          : "Não foi possível abrir a versão da fila.",
+      );
+    } finally {
+      setFilaAbrindoId(null);
     }
   };
 
   useEffect(() => {
-    if (aba === 'fila' && filaEstado === 'idle' && fila === null) {
+    if (aba === "fila" && filaEstado === "idle" && fila === null) {
       void carregarFila();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,46 +305,90 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
   const enviarDecisao = async () => {
     if (!selecionada) return;
     setDecisaoEnviando(true);
-    setDecisaoMsg('');
-    const r = await tentarServico(`/api/v1/minutas/${selecionada.id}/decisao`, {
-      method: 'POST',
-      body: JSON.stringify(decisao),
-    });
+    setDecisaoMsg("");
+    const r = await tentarServico(
+      `/api/v1/minutas/${selecionada.id}/decisoes`,
+      HumanDecisionResponseSchema,
+      {
+        method: "POST",
+        body: JSON.stringify(decisao),
+      },
+      crypto.randomUUID(),
+    );
     setDecisaoEnviando(false);
     if (r.ok) {
-      setDecisaoMsg('Decisão registrada pelo servidor. A tela não altera o estado da minuta.');
-      queryClient.invalidateQueries({ queryKey: ['legal-drafts'] });
+      setDecisaoMsg("Decisão registrada pelo servidor. A tela não altera o estado da minuta.");
+      queryClient.invalidateQueries({ queryKey: ["legal-drafts"] });
     } else {
-      setDecisaoMsg(`Decisão NÃO registrada: ${r.motivo}. Nenhuma aprovação foi concedida por esta tela.`);
+      setDecisaoMsg(
+        `Decisão NÃO registrada: ${r.motivo}. Nenhuma aprovação foi concedida por esta tela.`,
+      );
     }
   };
 
   const solicitarNovaRevisao = async () => {
     if (!selecionada) return;
     setAcaoCarregando(true);
-    setAcaoMsg('');
-    const r = await tentarServico(`/api/v1/minutas/${selecionada.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: 'em_revisao' }),
-    });
+    setAcaoMsg("");
+    const r = await tentarServico(
+      `/api/v1/minutas/${selecionada.id}`,
+      DraftMutationResultSchema,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status: "em_revisao" }),
+      },
+      crypto.randomUUID(),
+    );
     setAcaoCarregando(false);
     if (r.ok) {
-      setAcaoMsg('Nova revisão solicitada. A aprovação anterior foi invalidada pelo servidor.');
-      queryClient.invalidateQueries({ queryKey: ['legal-drafts'] });
+      setAcaoMsg("Nova revisão solicitada. A aprovação anterior foi invalidada pelo servidor.");
+      queryClient.invalidateQueries({ queryKey: ["legal-drafts"] });
     } else {
-      setAcaoMsg(`Não foi possível solicitar nova revisão: ${r.motivo}. A minuta continua no estado anterior.`);
+      setAcaoMsg(
+        `Não foi possível solicitar nova revisão: ${r.motivo}. A minuta continua no estado anterior.`,
+      );
+    }
+  };
+
+  const salvarConteudo = async () => {
+    if (!selecionada || aprovadaOuExportada) return;
+    setSalvandoConteudo(true);
+    setAcaoMsg("");
+    try {
+      await legalDraftService.updateDraft(selecionada.id, { content: conteudoEditavel });
+      setSelecionada((current) => (current ? { ...current, content: conteudoEditavel } : current));
+      setAcaoMsg(
+        "Alteração enviada ao serviço autorizado; a nova versão depende da resposta do servidor.",
+      );
+      queryClient.invalidateQueries({ queryKey: ["legal-draft-versions", selecionada.id] });
+      queryClient.invalidateQueries({ queryKey: ["legal-drafts"] });
+    } catch (error) {
+      setAcaoMsg(
+        error instanceof ApiClientError
+          ? `Alteração não salva: ${error.message}`
+          : "Alteração não salva: serviço de minuta indisponível.",
+      );
+    } finally {
+      setSalvandoConteudo(false);
     }
   };
 
   const exportarDocx = async () => {
     if (!selecionada) return;
     setAcaoCarregando(true);
-    setAcaoMsg('');
-    const r = await tentarServico(`/api/v1/minutas/${selecionada.id}/exportacao`, { method: 'POST' });
+    setAcaoMsg("");
+    const r = await tentarServico(
+      `/api/v1/minutas/${selecionada.id}/exportacoes`,
+      DraftMutationResultSchema,
+      {
+        method: "POST",
+      },
+      crypto.randomUUID(),
+    );
     setAcaoCarregando(false);
     if (r.ok) {
-      setAcaoMsg('Exportação solicitada ao serviço autorizado.');
-      queryClient.invalidateQueries({ queryKey: ['legal-drafts'] });
+      setAcaoMsg("Exportação solicitada ao serviço autorizado.");
+      queryClient.invalidateQueries({ queryKey: ["legal-drafts"] });
     } else {
       setAcaoMsg(`Exportação indisponível: ${r.motivo}. Nenhum arquivo foi gerado por esta tela.`);
     }
@@ -262,11 +396,14 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
 
   const carregarManifesto = async () => {
     if (!selecionada) return;
-    setManifestoMsg('Consultando manifesto...');
-    const r = await tentarServico(`/api/v1/minutas/${selecionada.id}/manifesto`);
+    setManifestoMsg("Consultando manifesto...");
+    const r = await tentarServico(
+      `/api/v1/minutas/${selecionada.id}/manifesto`,
+      ManifestResponseSchema,
+    );
     if (r.ok) {
       setManifesto(r.data as VersionManifest);
-      setManifestoMsg('');
+      setManifestoMsg("");
     } else {
       setManifesto(null);
       setManifestoMsg(`Manifesto indisponível: ${r.motivo}.`);
@@ -274,20 +411,32 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
   };
 
   const handleCreate = async () => {
-    const template = templates?.find((t) => t.id === newDraft.template_id);
     createDraft.mutate({
       ...newDraft,
-      content: template?.content || 'Nova minuta jurídica...',
     });
     setIsCreateOpen(false);
   };
 
-  const conteudoA = versoes.find((v) => v.version === versaoA)?.content ?? '';
-  const conteudoB = versoes.find((v) => v.version === versaoB)?.content ?? '';
-  const diff = versaoA !== null && versaoB !== null && versaoA !== versaoB ? diffLinhas(conteudoA, conteudoB) : null;
+  const conteudoA = versoes.find((v) => v.version === versaoA)?.content ?? "";
+  const conteudoB = versoes.find((v) => v.version === versaoB)?.content ?? "";
+  const diff =
+    versaoA !== null && versaoB !== null && versaoA !== versaoB
+      ? diffLinhas(conteudoA, conteudoB)
+      : null;
 
-  const estadoSelecionada = selecionada ? String(selecionada.status) : '';
-  const aprovadaOuExportada = estadoSelecionada === 'aprovado' || estadoSelecionada === 'exportado';
+  const estadoSelecionada = selecionada ? String(selecionada.status) : "";
+  const aprovadaOuExportada = estadoSelecionada === "aprovado" || estadoSelecionada === "exportado";
+  const citacoesInformadas = selecionada?.citation_states !== undefined;
+  const estadosCitacao: string[] = selecionada?.citation_states ?? [];
+  const citacoesLiberadas =
+    citacoesInformadas &&
+    estadosCitacao.length > 0 &&
+    estadosCitacao.every((estado) => estado === "CONFIRMADA" || estado === "SUBSTITUÍVEL");
+  const exportacaoLiberada = canExportDraft({
+    status: estadoSelecionada,
+    citationStates: citacoesInformadas ? estadosCitacao : undefined,
+    exportable: selecionada?.exportable,
+  });
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -382,7 +531,8 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                A minuta nasce em rascunho. Aprovação e exportação só existem pelo serviço autorizado.
+                A minuta nasce em rascunho. Aprovação e exportação só existem pelo serviço
+                autorizado.
               </p>
             </div>
             <DialogFooter>
@@ -400,29 +550,32 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
 
       <div className="flex items-center gap-2">
         <Button
-          variant={aba === 'pecas' ? 'default' : 'outline'}
+          variant={aba === "pecas" ? "default" : "outline"}
           className="rounded-full gap-2"
-          onClick={() => setAba('pecas')}
+          onClick={() => setAba("pecas")}
         >
           <FileSignature className="h-4 w-4" />
           Minutas
         </Button>
         <Button
-          variant={aba === 'fila' ? 'default' : 'outline'}
+          variant={aba === "fila" ? "default" : "outline"}
           className="rounded-full gap-2"
-          onClick={() => setAba('fila')}
+          onClick={() => setAba("fila")}
         >
           <ShieldCheck className="h-4 w-4" />
           Fila de aprovação
         </Button>
       </div>
 
-      {aba === 'pecas' && (
+      {aba === "pecas" && (
         <>
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Buscar por título, categoria ou cliente..." className="pl-10 rounded-full" />
+              <Input
+                placeholder="Buscar por título, categoria ou cliente..."
+                className="pl-10 rounded-full"
+              />
             </div>
             <Button variant="outline" className="rounded-full gap-2">
               <Filter className="h-4 w-4" />
@@ -483,15 +636,24 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={aprovadaOuExportada ? 'default' : 'secondary'}>
-                          {STATUS_LABELS[String(draft.status)] ?? 'Estado não informado pelo servidor'}
+                        <Badge
+                          variant={
+                            draft.status === "aprovado" || draft.status === "exportado"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {STATUS_LABELS[String(draft.status)] ??
+                            "Estado não informado pelo servidor"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {draft.version ?? NAO_INFORMADO}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {draft.updated_at ? format(new Date(draft.updated_at), 'dd/MM/yyyy') : NAO_INFORMADO}
+                        {draft.updated_at
+                          ? format(new Date(draft.updated_at), "dd/MM/yyyy")
+                          : NAO_INFORMADO}
                       </TableCell>
                       <TableCell>
                         <Button
@@ -512,7 +674,7 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
         </>
       )}
 
-      {aba === 'fila' && (
+      {aba === "fila" && (
         <div className="rounded-xl border bg-card p-4 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -521,20 +683,26 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                 Somente leitura do servidor. A tela não decide nem aprova por conta própria.
               </p>
             </div>
-            <Button variant="outline" onClick={() => void carregarFila()} disabled={filaEstado === 'carregando'}>
+            <Button
+              variant="outline"
+              onClick={() => void carregarFila()}
+              disabled={filaEstado === "carregando"}
+            >
               Atualizar
             </Button>
           </div>
 
-          {filaEstado === 'carregando' && (
+          {filaEstado === "carregando" && (
             <p className="text-sm italic">Consultando a fila de aprovação...</p>
           )}
 
-          {filaEstado === 'indisponivel' && (
+          {!(["idle", "carregando"] as FilaEstado[]).includes(filaEstado) && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
               <AlertTriangle className="h-4 w-4 mt-0.5 text-amber-600" />
               <div>
-                <p className="font-medium">Fila de aprovação indisponível</p>
+                <p className="font-medium">
+                  {FILA_ERRO_TITULO[filaEstado as Exclude<FilaEstado, "idle" | "carregando">]}
+                </p>
                 <p className="text-muted-foreground">{filaMotivo}. Nenhum item foi simulado.</p>
               </div>
             </div>
@@ -555,6 +723,7 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   <TableHead>Alçada / limite</TableHead>
                   <TableHead>Teses descartadas</TableHead>
                   <TableHead>Instrução</TableHead>
+                  <TableHead>Ação</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -562,12 +731,15 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   <TableRow key={`${item.minuta_id}-${i}`}>
                     <TableCell className="font-medium">{item.titulo ?? item.minuta_id}</TableCell>
                     <TableCell>{item.versao_exata ?? NAO_INFORMADO}</TableCell>
-                    <TableCell className="font-mono text-xs">{item.hash_canonico ?? NAO_INFORMADO}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {item.hash_canonico ?? NAO_INFORMADO}
+                    </TableCell>
                     <TableCell>
                       {item.vinculos_citacao?.length
                         ? item.vinculos_citacao.map((v, j) => (
                             <div key={j} className="text-xs">
-                              {v.citacao} {v.estado ? `— ${v.estado}` : ''} {v.pagina ? `(p. ${v.pagina})` : ''}
+                              {v.citacao} {v.estado ? `— ${v.estado}` : ""}{" "}
+                              {v.pagina ? `(p. ${v.pagina})` : ""}
                             </div>
                           ))
                         : NAO_INFORMADO}
@@ -579,13 +751,29 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                         : ` — limite ${NAO_INFORMADO.toLowerCase()}`}
                     </TableCell>
                     <TableCell>
-                      {item.teses_descartadas?.length ? item.teses_descartadas.join('; ') : NAO_INFORMADO}
+                      {item.teses_descartadas?.length
+                        ? item.teses_descartadas.join("; ")
+                        : NAO_INFORMADO}
                     </TableCell>
                     <TableCell>{item.instrucao ?? NAO_INFORMADO}</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void abrirVersaoDaFila(item)}
+                        disabled={filaAbrindoId === item.minuta_id}
+                      >
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        {filaAbrindoId === item.minuta_id ? "Abrindo…" : "Abrir versão"}
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
+          )}
+          {filaAcaoMsg && (
+            <p className="text-sm text-amber-700 dark:text-amber-300">{filaAcaoMsg}</p>
           )}
         </div>
       )}
@@ -593,14 +781,18 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
       <Dialog open={detalheAberto} onOpenChange={setDetalheAberto}>
         <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{selecionada?.title ?? 'Minuta'}</DialogTitle>
+            <DialogTitle>{selecionada?.title ?? "Minuta"}</DialogTitle>
           </DialogHeader>
 
           {selecionada && (
             <div className="space-y-6 py-2">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge>{STATUS_LABELS[estadoSelecionada] ?? 'Estado não informado pelo servidor'}</Badge>
-                <span className="text-muted-foreground">Versão: {selecionada.version ?? NAO_INFORMADO}</span>
+                <Badge>
+                  {STATUS_LABELS[estadoSelecionada] ?? "Estado não informado pelo servidor"}
+                </Badge>
+                <span className="text-muted-foreground">
+                  Versão: {selecionada.version ?? NAO_INFORMADO}
+                </span>
               </div>
 
               {aprovadaOuExportada && (
@@ -609,12 +801,115 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   <div>
                     <p className="font-medium">Minuta aprovada ou exportada</p>
                     <p className="text-muted-foreground">
-                      Qualquer edição invalida a aprovação anterior. A edição direta está bloqueada nesta tela;
-                      a abertura de nova revisão depende do servidor.
+                      Qualquer edição invalida a aprovação anterior. A edição direta está bloqueada
+                      nesta tela; a abertura de nova revisão depende do servidor.
                     </p>
                   </div>
                 </div>
               )}
+
+              <section className="space-y-2" aria-live="polite">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4" /> Status das citações
+                </h3>
+                {estadosCitacao.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Status das citações não informado pelo servidor. Exportação bloqueada.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {estadosCitacao.map((estado, index) => (
+                      <Badge
+                        key={`${estado}-${index}`}
+                        variant={
+                          estado === "CONFIRMADA" || estado === "SUBSTITUÍVEL"
+                            ? "default"
+                            : "destructive"
+                        }
+                      >
+                        {estado}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+                {!citacoesLiberadas && estadosCitacao.length > 0 && (
+                  <p className="text-sm text-amber-700 dark:text-amber-300">
+                    Há citação não confirmada, indisponível ou conflitante. O servidor deve liberar
+                    a minuta antes da exportação.
+                  </p>
+                )}
+              </section>
+
+              <section className="space-y-2">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <FileText className="h-4 w-4" /> Editor da minuta
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  O texto é salvo somente pelo serviço autorizado. Minutas aprovadas ou exportadas
+                  ficam bloqueadas; qualquer alteração server-side deve criar nova versão e
+                  invalidar a aprovação anterior.
+                </p>
+                <Textarea
+                  aria-label="Conteúdo da minuta"
+                  value={conteudoEditavel}
+                  onChange={(event) => setConteudoEditavel(event.target.value)}
+                  disabled={aprovadaOuExportada || salvandoConteudo}
+                  className="min-h-72 font-mono text-sm leading-6"
+                />
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => void salvarConteudo()}
+                    disabled={
+                      aprovadaOuExportada ||
+                      salvandoConteudo ||
+                      conteudoEditavel === selecionada.content
+                    }
+                  >
+                    {salvandoConteudo ? "Salvando…" : "Salvar nova versão"}
+                  </Button>
+                  {aprovadaOuExportada && (
+                    <span className="text-xs text-muted-foreground">
+                      Edição bloqueada pelo estado do servidor.
+                    </span>
+                  )}
+                </div>
+                {selecionada.citation_references?.length ? (
+                  <div className="rounded-lg border p-3 space-y-2">
+                    <h4 className="text-sm font-medium">Referências da minuta</h4>
+                    <ul className="space-y-2 text-sm">
+                      {selecionada.citation_references.map((reference) => (
+                        <li key={reference.id} className="flex flex-wrap items-center gap-2">
+                          <span>{reference.label}</span>
+                          <Badge variant="outline">{reference.state}</Badge>
+                          <span className="text-muted-foreground">
+                            {reference.source}, p. {reference.page}
+                            {reference.version ? `, v. ${reference.version}` : ""}
+                          </span>
+                          {reference.pagina_url ? (
+                            <a
+                              href={reference.pagina_url}
+                              className="text-primary underline underline-offset-2"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Abrir página citada
+                            </a>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              Página não disponível
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhuma referência clicável foi informada pelo servidor.
+                  </p>
+                )}
+              </section>
 
               <section className="space-y-2">
                 <h3 className="font-semibold flex items-center gap-2">
@@ -626,14 +921,18 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   </p>
                 ) : versoes.length === 1 ? (
                   <p className="text-sm text-muted-foreground">
-                    Apenas a versão {versoes[0]?.version ?? NAO_INFORMADO} existe; não há o que comparar.
+                    Apenas a versão {versoes[0]?.version ?? NAO_INFORMADO} existe; não há o que
+                    comparar.
                   </p>
                 ) : (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-xs font-medium">Versão base</label>
-                        <Select value={String(versaoA ?? '')} onValueChange={(v) => setVersaoA(Number(v))}>
+                        <Select
+                          value={String(versaoA ?? "")}
+                          onValueChange={(v) => setVersaoA(Number(v))}
+                        >
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione" />
                           </SelectTrigger>
@@ -648,7 +947,10 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                       </div>
                       <div className="space-y-1">
                         <label className="text-xs font-medium">Versão comparada</label>
-                        <Select value={String(versaoB ?? '')} onValueChange={(v) => setVersaoB(Number(v))}>
+                        <Select
+                          value={String(versaoB ?? "")}
+                          onValueChange={(v) => setVersaoB(Number(v))}
+                        >
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione" />
                           </SelectTrigger>
@@ -670,16 +972,18 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                           <div className="max-h-40 overflow-y-auto space-y-0.5 text-muted-foreground">
                             {diff.removidas.map((l, i) => (
                               <div key={i} className="line-through">
-                                {l || ' '}
+                                {l || " "}
                               </div>
                             ))}
                           </div>
                         </div>
                         <div className="rounded-md border p-2">
-                          <p className="font-medium mb-1">Adicionadas ({diff.adicionadas.length})</p>
+                          <p className="font-medium mb-1">
+                            Adicionadas ({diff.adicionadas.length})
+                          </p>
                           <div className="max-h-40 overflow-y-auto space-y-0.5">
                             {diff.adicionadas.map((l, i) => (
-                              <div key={i}>{l || ' '}</div>
+                              <div key={i}>{l || " "}</div>
                             ))}
                           </div>
                         </div>
@@ -698,8 +1002,9 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   <ShieldCheck className="h-4 w-4" /> Decisão humana
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Advogado/OAB, teses, instrução e alçada em reais são enviados ao servidor, que valida evento MFA,
-                  sessão, alçada e hash. Esta tela não concede aprovação.
+                  Advogado/OAB, teses, instrução e alçada em reais são enviados ao servidor, que
+                  valida sessão, alçada, hash e MFA. O desafio MFA e o hash canônico não são
+                  digitados nesta tela; ambos devem ser emitidos ou confirmados pelo servidor.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-1">
@@ -711,7 +1016,10 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-medium">OAB</label>
-                    <Input value={decisao.oab} onChange={(e) => setDecisao({ ...decisao, oab: e.target.value })} />
+                    <Input
+                      value={decisao.oab}
+                      onChange={(e) => setDecisao({ ...decisao, oab: e.target.value })}
+                    />
                   </div>
                   <div className="space-y-1">
                     <label className="text-xs font-medium">Alçada em reais</label>
@@ -727,20 +1035,11 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                       onChange={(e) => setDecisao({ ...decisao, versao_politica: e.target.value })}
                     />
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium">Evento MFA</label>
-                    <Input
-                      value={decisao.evento_mfa}
-                      onChange={(e) => setDecisao({ ...decisao, evento_mfa: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-medium">Hash aprovado</label>
-                    <Input
-                      value={decisao.hash_aprovado}
-                      onChange={(e) => setDecisao({ ...decisao, hash_aprovado: e.target.value })}
-                    />
-                  </div>
+                </div>
+                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                  MFA, sessão, dispositivo, timestamp e hash da versão são evidências emitidas pelo
+                  serviço autorizado. Sem esses campos na resposta, a tela não exibe aprovação como
+                  concluída.
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-medium">Teses</label>
@@ -767,7 +1066,8 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   <FileText className="h-4 w-4" /> Manifesto da versão
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Modelos, prompts, fontes, aceites, liberações e trilha são emitidos pelo serviço autorizado.
+                  Modelos, prompts, fontes, aceites, liberações e trilha são emitidos pelo serviço
+                  autorizado.
                 </p>
                 <Button variant="outline" onClick={() => void carregarManifesto()}>
                   Consultar manifesto
@@ -782,7 +1082,9 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                     <div>Fontes: {manifesto.fontes?.length ?? 0}</div>
                     <div>Aceites: {manifesto.aceites?.length ?? 0}</div>
                     <div>Liberações: {manifesto.liberacoes?.length ?? 0}</div>
-                    <div>Trilha: {manifesto.trilha ?? NAO_INFORMADO}</div>
+                    <div>
+                      Trilha: {manifesto.trilha ? JSON.stringify(manifesto.trilha) : NAO_INFORMADO}
+                    </div>
                   </div>
                 )}
               </section>
@@ -801,15 +1103,16 @@ export default function LegalDraftsPage({ initialTab = 'pecas' }: { initialTab?:
                   </Button>
                   <Button
                     onClick={() => void exportarDocx()}
-                    disabled={acaoCarregando || estadoSelecionada !== 'aprovado'}
+                    disabled={acaoCarregando || !exportacaoLiberada}
                   >
                     Exportar DOCX
                   </Button>
                 </div>
-                {estadoSelecionada !== 'aprovado' && (
+                {!exportacaoLiberada && (
                   <p className="text-xs text-muted-foreground">
-                    A exportação só é oferecida para minuta aprovada pelo servidor, sem condição bloqueante e sem
-                    assinatura ou protocolo automático.
+                    A exportação só é oferecida para minuta aprovada pelo servidor, com citações
+                    liberadas e sem assinatura ou protocolo automático. Nenhum arquivo é gerado
+                    localmente.
                   </p>
                 )}
                 {acaoMsg && <p className="text-sm">{acaoMsg}</p>}

@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Skeleton } from "../../components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { 
-  Shield, 
+import {
+  Shield,
   CreditCard,
   Users as UsersIcon,
   UserPlus,
@@ -12,59 +12,81 @@ import {
   Trash2,
   Lock,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
 } from "lucide-react";
 import { PermissionGate } from "../../components/auth/PermissionGate";
 import { useAuth } from "../../hooks/use-auth";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "../../integrations/supabase/client";
 import { Progress } from "../../components/ui/progress";
 import { Badge } from "../../components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "../../components/ui/alert";
 import { Button } from "../../components/ui/button";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "../../components/ui/table";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuLabel,
-  DropdownMenuSeparator
+  DropdownMenuSeparator,
 } from "../../components/ui/dropdown-menu";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "../../components/ui/dialog";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "../../components/ui/select";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute('/configuracoes/')({
+export const Route = createFileRoute("/configuracoes/")({
+  head: () => ({
+    meta: [
+      { title: "Configurações — DZ23 Jurídico.IA" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: SettingsPage,
 });
 
+type AdminPermission = { name?: string | null };
+type AdminRolePermission = { permissions?: AdminPermission | null };
+type AdminRole = { id: string; name: string; role_permissions?: AdminRolePermission[] };
+type AdminUser = {
+  id: string;
+  full_name?: string | null;
+  email?: string | null;
+  avatar_url?: string | null;
+  role_id?: string | null;
+  role?: { id: string; name: string } | null;
+};
+
 function SettingsPage() {
   const { profile, loading } = useAuth();
-  const queryClient = useQueryClient();
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [selectedRole, setSelectedRole] = useState("");
+  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [newRoleId, setNewRoleId] = useState("");
+  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
 
   if (loading) {
     return (
@@ -81,142 +103,31 @@ function SettingsPage() {
   }
 
   if (!profile) return null;
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [selectedRole, setSelectedRole] = useState("");
-  const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
-  
-  const [editingUser, setEditingUser] = useState<any>(null);
-  const [newRoleId, setNewRoleId] = useState("");
-  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
-
-  // Queries
-  const { data: usage } = useQuery({
-    queryKey: ['subscription-usage', profile?.company_id],
-    queryFn: async () => {
-      if (!profile?.company_id) return null;
-      const { data, error } = await supabase
-        .from('subscription_usage_stats')
-        .select('*')
-        .eq('company_id', profile.company_id)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!profile?.company_id
-  });
-
-  const { data: users } = useQuery({
-    queryKey: ['users-list', profile?.company_id],
-    queryFn: async () => {
-      if (!profile?.company_id) return [];
-      const { data, error } = await supabase
-        .from('users')
-        .select('*, role:roles(id, name)')
-        .eq('company_id', profile.company_id)
-        .is('deleted_at', null);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!profile?.company_id
-  });
-
-  const { data: roles } = useQuery({
-    queryKey: ['roles-list', profile?.company_id],
-    queryFn: async () => {
-      if (!profile?.company_id) return [];
-      const { data, error } = await supabase
-        .from('roles')
-        .select('*')
-        .eq('company_id', profile.company_id);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!profile?.company_id
-  });
-
-  const { data: rolePermissions } = useQuery({
-    queryKey: ['role-permissions', profile?.company_id],
-    queryFn: async () => {
-      if (!profile?.company_id) return [];
-      const { data, error } = await supabase
-        .from('roles')
-        .select('*, role_permissions(permissions(name))')
-        .eq('company_id', profile.company_id);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!profile?.company_id
-  });
-
-  // Mutations
-  const inviteMutation = useMutation({
-    mutationFn: async ({ email, roleId }: { email: string, roleId: string }) => {
-      if (!profile?.company_id) throw new Error("Empresa não identificada");
-      const { error } = await supabase
-        .from('user_invites')
-        .insert({
-          company_id: profile.company_id,
-          email,
-          role_id: roleId,
-          invited_by: profile.id,
-          token: crypto.randomUUID(),
-          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          status: 'pending'
-        });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(`Convite enviado para ${inviteEmail}. O usuário receberá um e-mail com instruções.`);
-      setIsInviteDialogOpen(false);
-      setInviteEmail("");
-      setSelectedRole("");
-    },
-    onError: (error) => {
-      toast.error("Erro ao enviar convite: " + error.message);
-    }
-  });
-
-  const updateRoleMutation = useMutation({
-    mutationFn: async ({ userId, roleId }: { userId: string, roleId: string }) => {
-      const { error } = await supabase
-        .from('users')
-        .update({ role_id: roleId } as any)
-        .eq('id', userId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users-list'] });
-      toast.success("Papel do usuário atualizado!");
-      setIsRoleDialogOpen(false);
-      setEditingUser(null);
-      setNewRoleId("");
-    },
-    onError: (error) => {
-      toast.error("Erro ao atualizar papel: " + error.message);
-    }
-  });
-
-  const removeAccessMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      if (userId === profile.id) throw new Error("Você não pode remover seu próprio acesso.");
-      const { error } = await supabase
-        .from('users')
-        .update({ deleted_at: new Date().toISOString() } as any)
-        .eq('id', userId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users-list'] });
-      toast.success("Acesso removido com sucesso.");
-    },
-    onError: (error: any) => {
-      toast.error("Erro ao remover acesso: " + error.message);
-    }
-  });
-
-  const currentUsers = usage?.current_users || 0;
-  const maxUsers = usage?.max_users || 1;
-  const isLimitReached = currentUsers >= maxUsers;
+  // O contrato FastAPI de administração ainda não foi registrado no inventário.
+  // Não consultar Supabase nem fabricar usuários, papéis, cotas ou convites locais.
+  const users: AdminUser[] = [];
+  const roles: AdminRole[] = [];
+  const rolePermissions: AdminRole[] = [];
+  const adminDataUnavailable = true;
+  const currentUsers = 0;
+  const maxUsers = 1;
+  const isLimitReached = true;
+  const unavailableAction = () =>
+    toast.error(
+      "Função indisponível até o contrato administrativo do backend ser disponibilizado.",
+    );
+  const inviteMutation = {
+    isPending: false,
+    mutate: (_payload?: unknown) => unavailableAction(),
+  };
+  const updateRoleMutation = {
+    isPending: false,
+    mutate: (_payload?: unknown) => unavailableAction(),
+  };
+  const removeAccessMutation = {
+    isPending: false,
+    mutate: (_payload?: unknown) => unavailableAction(),
+  };
 
   return (
     <PermissionGate permission="settings.view">
@@ -224,9 +135,23 @@ function SettingsPage() {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
-            <p className="text-muted-foreground">Gerencie as preferências e configurações do seu sistema.</p>
+            <p className="text-muted-foreground">
+              Gerencie as preferências e configurações do seu sistema.
+            </p>
           </div>
         </div>
+
+        {adminDataUnavailable && (
+          <Alert>
+            <Lock className="h-4 w-4" />
+            <AlertTitle>Administração indisponível neste ambiente</AlertTitle>
+            <AlertDescription>
+              Usuários, papéis, cotas, orçamento e provedores só serão exibidos ou alterados após a
+              API autorizada disponibilizar os contratos administrativos. Nenhum dado é fabricado ou
+              gravado pelo navegador.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Tabs defaultValue="usuarios" className="w-full">
           <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 h-auto gap-1 bg-muted/50">
@@ -261,20 +186,30 @@ function SettingsPage() {
               <CardHeader className="pb-2 bg-muted/20">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Utilização de Seats
-                  {isLimitReached && (
-                    <Badge variant="destructive" className="text-[10px] animate-pulse">
-                      Limite atingido
-                    </Badge>
-                  )}
+                  <Badge variant="outline" className="text-[10px]">
+                    {adminDataUnavailable
+                      ? "Indisponível"
+                      : isLimitReached
+                        ? "Limite atingido"
+                        : "Disponível"}
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-medium">
-                    <span>{currentUsers} de {maxUsers} usuários utilizados</span>
-                    <span>{Math.round((currentUsers / maxUsers) * 100)}%</span>
+                    <span>
+                      {adminDataUnavailable
+                        ? "Dados de assentos indisponíveis"
+                        : `${currentUsers} de ${maxUsers} usuários utilizados`}
+                    </span>
+                    {!adminDataUnavailable && (
+                      <span>{Math.round((currentUsers / maxUsers) * 100)}%</span>
+                    )}
                   </div>
-                  <Progress value={(currentUsers / maxUsers) * 100} className="h-1.5" />
+                  {!adminDataUnavailable && (
+                    <Progress value={(currentUsers / maxUsers) * 100} className="h-1.5" />
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -283,9 +218,9 @@ function SettingsPage() {
               <h3 className="text-lg font-bold">Gestão de Equipe</h3>
               <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button 
-                    className="gap-2 rounded-full" 
-                    disabled={isLimitReached}
+                  <Button
+                    className="gap-2 rounded-full"
+                    disabled={adminDataUnavailable || isLimitReached}
                     onClick={(e) => {
                       if (isLimitReached) {
                         e.preventDefault();
@@ -300,15 +235,16 @@ function SettingsPage() {
                   <DialogHeader>
                     <DialogTitle>Convidar Novo Membro</DialogTitle>
                     <DialogDescription>
-                      Envie um convite por e-mail para um novo membro se juntar à sua equipe.
+                      O convite será habilitado quando o contrato administrativo do backend estiver
+                      disponível.
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
                     <div className="space-y-2">
                       <Label htmlFor="email">E-mail</Label>
-                      <Input 
-                        id="email" 
-                        placeholder="email@exemplo.com" 
+                      <Input
+                        id="email"
+                        placeholder="email@exemplo.com"
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                       />
@@ -321,18 +257,19 @@ function SettingsPage() {
                         </SelectTrigger>
                         <SelectContent>
                           {roles?.map((role) => (
-                            <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                            <SelectItem key={role.id} value={role.id}>
+                              {role.name}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsInviteDialogOpen(false)}>Cancelar</Button>
-                    <Button 
-                      onClick={() => inviteMutation.mutate({ email: inviteEmail, roleId: selectedRole })}
-                      disabled={!inviteEmail || !selectedRole || inviteMutation.isPending}
-                    >
+                    <Button variant="outline" onClick={() => setIsInviteDialogOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button onClick={unavailableAction} disabled>
                       {inviteMutation.isPending ? "Enviando..." : "Enviar Convite"}
                     </Button>
                   </DialogFooter>
@@ -352,6 +289,14 @@ function SettingsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
+                  {users.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-sm text-muted-foreground">
+                        Nenhum usuário foi carregado: o contrato administrativo ainda está
+                        indisponível.
+                      </TableCell>
+                    </TableRow>
+                  )}
                   {users?.map((u) => (
                     <TableRow key={u.id} className="hover:bg-muted/20 transition-colors">
                       <TableCell>
@@ -363,17 +308,25 @@ function SettingsPage() {
                               u.full_name?.substring(0, 2).toUpperCase() || "US"
                             )}
                           </div>
-                          <span className="text-sm font-medium truncate max-w-[150px]">{u.full_name}</span>
+                          <span className="text-sm font-medium truncate max-w-[150px]">
+                            {u.full_name}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">{u.email}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="font-normal capitalize border-muted-foreground/20">
+                        <Badge
+                          variant="outline"
+                          className="font-normal capitalize border-muted-foreground/20"
+                        >
                           {u.role?.name || "Sem papel"}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-200 gap-1 font-medium">
+                        <Badge
+                          variant="outline"
+                          className="bg-green-500/10 text-green-600 border-green-200 gap-1 font-medium"
+                        >
                           <CheckCircle2 size={10} /> Ativo
                         </Badge>
                       </TableCell>
@@ -387,23 +340,27 @@ function SettingsPage() {
                           <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Ações</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem 
+                            <DropdownMenuItem
                               className="gap-2"
                               onClick={() => {
                                 setEditingUser(u);
                                 setNewRoleId(u.role_id || "");
                                 setIsRoleDialogOpen(true);
                               }}
+                              disabled={adminDataUnavailable}
                             >
                               <UserCog size={14} /> Alterar Papel
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
+                            <DropdownMenuItem
                               className="gap-2 text-destructive focus:text-destructive"
                               onClick={() => {
-                                if (confirm(`Deseja realmente remover o acesso de ${u.full_name}?`)) {
+                                if (
+                                  confirm(`Deseja realmente remover o acesso de ${u.full_name}?`)
+                                ) {
                                   removeAccessMutation.mutate(u.id);
                                 }
                               }}
+                              disabled={adminDataUnavailable}
                             >
                               <Trash2 size={14} /> Remover Acesso
                             </DropdownMenuItem>
@@ -421,7 +378,9 @@ function SettingsPage() {
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-lg font-bold">Papéis e Permissões</h3>
-                <p className="text-sm text-muted-foreground">Defina o que cada membro pode visualizar e editar.</p>
+                <p className="text-sm text-muted-foreground">
+                  Defina o que cada membro pode visualizar e editar.
+                </p>
               </div>
               <Button disabled className="gap-2 rounded-full opacity-50 cursor-not-allowed">
                 Novo Papel
@@ -429,8 +388,19 @@ function SettingsPage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {rolePermissions.length === 0 && (
+                <Card className="md:col-span-2 lg:col-span-3">
+                  <CardContent className="pt-6 text-sm text-muted-foreground">
+                    Papéis e permissões não foram carregados porque a API administrativa ainda não
+                    está disponível.
+                  </CardContent>
+                </Card>
+              )}
               {rolePermissions?.map((role) => (
-                <Card key={role.id} className="border-none shadow-sm hover:shadow-md transition-shadow">
+                <Card
+                  key={role.id}
+                  className="border-none shadow-sm hover:shadow-md transition-shadow"
+                >
                   <CardHeader className="pb-2">
                     <CardTitle className="text-md flex items-center justify-between">
                       {role.name}
@@ -439,26 +409,34 @@ function SettingsPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-1.5">
-                      {role.role_permissions?.map((rp: any, i: number) => (
-                        <Badge key={i} variant="secondary" className="text-[9px] font-normal lowercase bg-muted/50">
+                      {role.role_permissions?.map((rp, i) => (
+                        <Badge
+                          key={i}
+                          variant="secondary"
+                          className="text-[9px] font-normal lowercase bg-muted/50"
+                        >
                           {rp.permissions?.name}
                         </Badge>
                       ))}
                       {(!role.role_permissions || role.role_permissions.length === 0) && (
-                        <p className="text-[10px] text-muted-foreground italic">Sem permissões específicas.</p>
+                        <p className="text-[10px] text-muted-foreground italic">
+                          Sem permissões específicas.
+                        </p>
                       )}
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
-            
+
             <Card className="bg-primary/5 border border-primary/10 p-6 flex items-start gap-4">
               <Lock className="text-primary shrink-0 mt-1" size={20} />
               <div>
                 <h4 className="font-bold text-sm">Controle de Acesso Granular</h4>
                 <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
-                  A Sofia IA respeita integralmente as permissões definidas aqui. Se um usuário não tem acesso ao módulo Financeiro, a Sofia não lerá dados financeiros para responder a este usuário.
+                  A Sofia IA respeita integralmente as permissões definidas aqui. Se um usuário não
+                  tem acesso ao módulo Financeiro, a Sofia não lerá dados financeiros para responder
+                  a este usuário.
                 </p>
               </div>
             </Card>
@@ -469,7 +447,8 @@ function SettingsPage() {
               <AlertCircle size={40} className="text-primary/20 mb-4" />
               <h3 className="text-xl font-bold mb-2">Página de Planos</h3>
               <p className="text-muted-foreground max-w-md mb-6">
-                Gerencie sua assinatura, visualize faturas e faça upgrade para liberar mais seats e recursos de IA.
+                Gerencie sua assinatura, visualize faturas e faça upgrade para liberar mais seats e
+                recursos de IA.
               </p>
               <Button asChild className="rounded-full px-8">
                 <Link to="/configuracoes/planos">Acessar Detalhes do Plano</Link>
@@ -481,14 +460,16 @@ function SettingsPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Provedores de inferência
-                  <Badge variant="outline" className="text-[10px]">Indisponível</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    Indisponível
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  O cadastro de provedores oficiais, modelos autorizados, modalidade e teste real é feito pelo
-                  gateway do backend. Esta tela não guarda nem exibe chaves de IA: segredos ficam apenas no cofre
-                  do servidor.
+                  O cadastro de provedores oficiais, modelos autorizados, modalidade e teste real é
+                  feito pelo gateway do backend. Esta tela não guarda nem exibe chaves de IA:
+                  segredos ficam apenas no cofre do servidor.
                 </p>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>Modalidade, modelos permitidos e status por provedor.</li>
@@ -507,21 +488,32 @@ function SettingsPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Política de dados e sigilo
-                  <Badge variant="outline" className="text-[10px]">Indisponível</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    Indisponível
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  A política de dados, incluindo segredo de justiça, é definida e aplicada no servidor. Caso
-                  sigiloso só usa modelo local ou contrato e região aprovados; sem aprovação, a IA fica desligada.
+                  A política de dados, incluindo segredo de justiça, é definida e aplicada no
+                  servidor. Caso sigiloso só usa modelo local ou contrato e região aprovados; sem
+                  aprovação, a IA fica desligada.
                 </p>
                 <ul className="list-disc pl-4 space-y-1">
-                  <li>Pseudonimização no gateway com marcadores estáveis por caso, sem reutilização entre casos.</li>
-                  <li>Mapa de reidentificação cifrado e separado, restrito ao serviço de minuta.</li>
-                  <li>Bloqueio de payload acima do limiar de risco, sem revelar os dados bloqueados.</li>
+                  <li>
+                    Pseudonimização no gateway com marcadores estáveis por caso, sem reutilização
+                    entre casos.
+                  </li>
+                  <li>
+                    Mapa de reidentificação cifrado e separado, restrito ao serviço de minuta.
+                  </li>
+                  <li>
+                    Bloqueio de payload acima do limiar de risco, sem revelar os dados bloqueados.
+                  </li>
                 </ul>
                 <p className="font-medium text-foreground">
-                  Pseudonimizado não significa anônimo. Autos completos não são enviados aos modelos.
+                  Pseudonimizado não significa anônimo. Autos completos não são enviados aos
+                  modelos.
                 </p>
               </CardContent>
             </Card>
@@ -532,13 +524,16 @@ function SettingsPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Cotas da empresa
-                  <Badge variant="outline" className="text-[10px]">Indisponível</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    Indisponível
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  Cotas de armazenamento, páginas por mês, concorrência e IA por mês, com alerta de 80% e
-                  confirmação do administrador acima da cota, ainda não são servidas pelo backend.
+                  Cotas de armazenamento, páginas por mês, concorrência e IA por mês, com alerta de
+                  80% e confirmação do administrador acima da cota, ainda não são servidas pelo
+                  backend.
                 </p>
                 <p className="font-medium text-foreground">
                   Nenhum limite é aplicado por esta tela.
@@ -552,13 +547,15 @@ function SettingsPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Auditoria
-                  <Badge variant="outline" className="text-[10px]">Indisponível</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    Indisponível
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  A trilha de auditoria append-only ainda não existe no repositório, então não há eventos para
-                  listar aqui.
+                  A trilha de auditoria append-only ainda não existe no repositório, então não há
+                  eventos para listar aqui.
                 </p>
                 <p className="font-medium text-foreground">
                   Sem trilha no servidor, nenhuma ação desta tela é registrada como auditável.
@@ -572,19 +569,21 @@ function SettingsPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Central MCP
-                  <Badge variant="outline" className="text-[10px]">Indisponível</Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    Indisponível
+                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  Não há servidor MCP no projeto. Conexões, escopos autorizados e credenciais de ferramenta
-                  serão configurados no backend, nunca no navegador.
+                  Não há servidor MCP no projeto. Conexões, escopos autorizados e credenciais de
+                  ferramenta serão configurados no backend, nunca no navegador.
                 </p>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
-        
+
         <Dialog open={isRoleDialogOpen} onOpenChange={setIsRoleDialogOpen}>
           <DialogContent>
             <DialogHeader>
@@ -602,16 +601,24 @@ function SettingsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {roles?.map((role) => (
-                      <SelectItem key={role.id} value={role.id}>{role.name}</SelectItem>
+                      <SelectItem key={role.id} value={role.id}>
+                        {role.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsRoleDialogOpen(false)}>Cancelar</Button>
-              <Button 
-                onClick={() => updateRoleMutation.mutate({ userId: editingUser.id, roleId: newRoleId })}
+              <Button variant="outline" onClick={() => setIsRoleDialogOpen(false)}>
+                Cancelar
+              </Button>
+              <Button
+                onClick={() => {
+                  if (editingUser) {
+                    updateRoleMutation.mutate({ userId: editingUser.id, roleId: newRoleId });
+                  }
+                }}
                 disabled={!newRoleId || updateRoleMutation.isPending}
               >
                 {updateRoleMutation.isPending ? "Salvando..." : "Confirmar Alteração"}

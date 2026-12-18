@@ -1,0 +1,98 @@
+name: Frontend gates
+
+on:
+  push:
+    branches:
+      - "fatia/**"
+      - "fase/**"
+  pull_request:
+    branches:
+      - main
+      - "fase/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web — typecheck, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and contract tests
+        run: npm test -- --run
+      - name: Focused frontend lint
+        working-directory: apps/web
+        run: >-
+          npx eslint
+          src/start.ts
+          src/routes/__root.tsx
+          src/routes/index.tsx
+          src/routes/planos.tsx
+          src/routes/privacidade.tsx
+          src/routes/termos.tsx
+          src/modules/integrations/components/GoogleWorkspaceCentral.tsx
+          src/modules/ai/pages/SofiaManagerDashboard.tsx
+          src/modules/legal-process/components/ProcessFormDialog.tsx
+          src/modules/mcp/pages/McpCentralPage.tsx
+          src/modules/mcp/contracts/mcp.ts
+          tests
+      - name: Production build
+        run: npm run build
+
+  mobile:
+    name: Mobile — typecheck e testes estruturais
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck
+        run: npm --workspace apps/mobile run typecheck
+      - name: Tests
+        run: npm --workspace apps/mobile run test
+
+  desktop:
+    name: Desktop — build da casca web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build desktop shell
+        run: npm run build:desktop
