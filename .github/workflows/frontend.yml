@@ -96,3 +96,5 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build desktop shell
         run: npm run build:desktop
+      - name: Smoke test desktop seguro
+        run: npm --workspace apps/desktop test
