@@ -339,21 +339,40 @@ export const McpOperationRequestSchema = z
   .strict();
 export type McpOperationRequest = z.infer<typeof McpOperationRequestSchema>;
 
-export const McpToolSchema = z.object({
-  name: z.union([z.enum(MCP_READ_TOOLS), z.enum(MCP_WRITE_TOOLS)]),
-  kind: z.enum(["LEITURA", "ESCRITA_CONTROLADA"]),
-  executionMode: z.literal(MCP_EXECUTION_MODE),
-  tenantScoped: z.literal(true),
-  approvalBoundary: z.literal("HUMANO_AUTENTICADO"),
-  scopes: z.array(z.string().min(1)).min(1),
-  inputSchemaVersion: z.string().min(1),
-  limits: z.object({
-    maxItems: z.number().int().positive().nullable(),
-    maxBytes: z.number().int().positive().nullable(),
-  }),
-  idempotent: z.boolean(),
-  logsInputOutputHashes: z.literal(true),
-});
+export const McpToolSchema = z
+  .object({
+    name: z.union([z.enum(MCP_READ_TOOLS), z.enum(MCP_WRITE_TOOLS)]),
+    kind: z.enum(["LEITURA", "ESCRITA_CONTROLADA"]),
+    executionMode: z.literal(MCP_EXECUTION_MODE),
+    tenantScoped: z.literal(true),
+    approvalBoundary: z.literal("HUMANO_AUTENTICADO"),
+    scopes: z.array(z.string().min(1)).min(1),
+    inputSchemaVersion: z.string().min(1),
+    limits: z.object({
+      maxItems: z.number().int().positive().nullable(),
+      maxBytes: z.number().int().positive().nullable(),
+    }),
+    idempotent: z.boolean(),
+    logsInputOutputHashes: z.literal(true),
+  })
+  .superRefine((tool, context) => {
+    if (tool.name === "consultar_processo") {
+      if (tool.kind !== "LEITURA" || !tool.scopes.includes("casos:read")) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Descriptor de leitura MCP inconsistente.",
+        });
+      }
+    }
+    if (tool.name === "atualizar_processo") {
+      if (tool.kind !== "ESCRITA_CONTROLADA" || !tool.scopes.includes("casos:write")) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Descriptor de escrita MCP inconsistente.",
+        });
+      }
+    }
+  });
 export type McpTool = z.infer<typeof McpToolSchema>;
 
 export const McpConnectionSchema = z.object({

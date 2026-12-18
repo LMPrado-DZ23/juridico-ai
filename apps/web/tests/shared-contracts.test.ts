@@ -5,7 +5,11 @@ import {
   StoredSessionSchema,
 } from "@dz23/contracts";
 import { McpOperationRequestSchema, McpToolSchema } from "@/contracts";
-import { McpOverviewSchema } from "@/modules/mcp/contracts/mcp";
+import {
+  McpBaseUrlSchema,
+  McpOperationResponseSchema,
+  McpOverviewSchema,
+} from "@/modules/mcp/contracts/mcp";
 
 describe("contratos compartilhados web/mobile", () => {
   it("aceita uma sessão sintética no formato comum", () => {
@@ -69,6 +73,8 @@ describe("contratos compartilhados web/mobile", () => {
 
     expect(valid.success).toBe(true);
     expect(forged.success).toBe(false);
+    expect(McpBaseUrlSchema.safeParse("http://mcp.example.test").success).toBe(false);
+    expect(McpBaseUrlSchema.safeParse("http://localhost:8000/api/v1/mcp").success).toBe(true);
   });
 
   it("exige descriptor MCP operacional, tenant-scoped e com fronteira humana", () => {
@@ -87,5 +93,26 @@ describe("contratos compartilhados web/mobile", () => {
 
     expect(McpToolSchema.safeParse(base).success).toBe(true);
     expect(McpToolSchema.safeParse({ ...base, tenantScoped: false }).success).toBe(false);
+    expect(
+      McpToolSchema.safeParse({
+        ...base,
+        name: "atualizar_processo",
+        scopes: ["casos:read"],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("aceita resposta operacional com hash e marca replay", () => {
+    expect(
+      McpOperationResponseSchema.safeParse({
+        operation_id: "11111111-1111-4111-8111-111111111111",
+        tool: "consultar_processo",
+        status: "SUCCEEDED",
+        replayed: true,
+        input_hash: "a".repeat(64),
+        output_hash: "b".repeat(64),
+        result: { case: { id: "caso-sintetico" } },
+      }).success,
+    ).toBe(true);
   });
 });

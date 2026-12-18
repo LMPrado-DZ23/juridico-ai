@@ -7,6 +7,7 @@ vi.mock("../src/integrations/supabase/client", () => ({
 }));
 
 import { apiRequest } from "../src/services/api-client";
+import { McpOperationResponseSchema } from "../src/modules/mcp/contracts/mcp";
 
 const ResponseSchema = z.object({ ok: z.boolean() });
 
@@ -83,6 +84,36 @@ describe("apiRequest", () => {
         kind: "invalid_response",
       },
     );
+  });
+
+  it("valida a resposta MCP real através da fronteira HTTP", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        response(200, {
+          operation_id: "11111111-1111-4111-8111-111111111111",
+          tool: "consultar_processo",
+          status: "SUCCEEDED",
+          replayed: false,
+          input_hash: "a".repeat(64),
+          output_hash: "b".repeat(64),
+          result: { case: { id: "caso-sintetico" } },
+        }),
+      ),
+    );
+
+    await expect(
+      apiRequest("/api/v1/mcp/executar", {
+        method: "POST",
+        body: {
+          tool: "consultar_processo",
+          input: { case_id: "11111111-1111-4111-8111-111111111111" },
+          idempotencyKey: "22222222-2222-4222-8222-222222222222",
+        },
+        schema: McpOperationResponseSchema,
+      }),
+    ).resolves.toMatchObject({ status: "SUCCEEDED", replayed: false });
   });
 
   it("envia JSON, credenciais e não adiciona identificador de empresa", async () => {

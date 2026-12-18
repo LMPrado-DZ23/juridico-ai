@@ -15,7 +15,16 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plug, ShieldAlert, RefreshCw, Lock } from "lucide-react";
 import { apiRequest, ApiClientError, type ApiErrorKind } from "@/services/api-client";
-import { McpOverviewSchema, type McpOverview } from "../contracts/mcp";
+import {
+  McpOperationFormRequestSchema,
+  McpOverviewSchema,
+  type McpOperationFormRequest,
+  type McpOperationResponse,
+  type McpOverview,
+} from "../contracts/mcp";
+import { executeMcpOperation, newMcpIdempotencyKey } from "../services/mcp-service";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const ENDPOINT = "/api/v1/mcp/overview";
 
@@ -81,6 +90,19 @@ export function McpCentralPage() {
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [message, setMessage] = useState("");
   const [errorKind, setErrorKind] = useState<ApiErrorKind>();
+  const [operationTool, setOperationTool] = useState<"consultar_processo" | "atualizar_processo">(
+    "consultar_processo",
+  );
+  const [caseId, setCaseId] = useState("");
+  const [patchText, setPatchText] = useState('{"status":"active"}');
+  const [confirmWrite, setConfirmWrite] = useState(false);
+  const [operation, setOperation] = useState<McpOperationResponse | null>(null);
+  const [operationState, setOperationState] = useState<"idle" | "running" | "error">("idle");
+  const [operationMessage, setOperationMessage] = useState("");
+  const [validationField, setValidationField] = useState<"caseId" | "patch" | null>(null);
+  const [lastOperationRequest, setLastOperationRequest] = useState<McpOperationFormRequest | null>(
+    null,
+  );
 
   const load = useCallback(async () => {
     setState("loading");
@@ -109,6 +131,95 @@ export function McpCentralPage() {
     state === "ready" && data?.configured === true && !!data?.baseUrl && data.tested === true;
   const readTools = data?.tools.filter((tool) => tool.kind === "LEITURA") ?? [];
   const writeTools = data?.tools.filter((tool) => tool.kind === "ESCRITA_CONTROLADA") ?? [];
+  const selectedDescriptor = data?.tools.find((tool) => tool.name === operationTool);
+  const selectedToolAvailable =
+    selectedDescriptor !== undefined &&
+    selectedDescriptor.tenantScoped &&
+    selectedDescriptor.executionMode === "OPERACIONAL" &&
+    selectedDescriptor.idempotent &&
+    selectedDescriptor.logsInputOutputHashes &&
+    selectedDescriptor.approvalBoundary === "HUMANO_AUTENTICADO" &&
+    (operationTool === "consultar_processo"
+      ? selectedDescriptor.kind === "LEITURA" && selectedDescriptor.scopes.includes("casos:read")
+      : selectedDescriptor.kind === "ESCRITA_CONTROLADA" &&
+        selectedDescriptor.scopes.includes("casos:write"));
+  const operationControlsDisabled =
+    operationState === "running" || state !== "ready" || !serverReady;
+
+  const runOperation = useCallback(
+    async (request?: McpOperationFormRequest) => {
+      let nextRequest = request;
+      setOperation(null);
+      setOperationMessage("");
+      setValidationField(null);
+      if (
+        request &&
+        (!selectedToolAvailable || (request.tool === "atualizar_processo" && !confirmWrite))
+      ) {
+        setOperationState("error");
+        setOperationMessage(
+          "A sessão ou a confirmação visual mudou. Preencha e confirme a operação novamente.",
+        );
+        setLastOperationRequest(null);
+        return;
+      }
+      if (!nextRequest) {
+        let patch: Record<string, unknown> | undefined;
+        if (operationTool === "atualizar_processo") {
+          try {
+            const parsed = JSON.parse(patchText) as unknown;
+            if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+              throw new Error("O patch precisa ser um objeto JSON.");
+            }
+            patch = parsed as Record<string, unknown>;
+          } catch (error) {
+            setOperationState("error");
+            setValidationField("patch");
+            setOperationMessage(error instanceof Error ? error.message : "Patch JSON inválido.");
+            return;
+          }
+        }
+        const candidate = {
+          tool: operationTool,
+          input:
+            operationTool === "consultar_processo"
+              ? { kind: "consulta" as const, case_id: caseId.trim() }
+              : { kind: "atualizacao" as const, case_id: caseId.trim(), patch: patch ?? {} },
+          idempotencyKey: newMcpIdempotencyKey(),
+        };
+        const validated = McpOperationFormRequestSchema.safeParse(candidate);
+        if (!validated.success) {
+          setOperationState("error");
+          setValidationField("caseId");
+          setOperationMessage("Informe um UUID de processo válido e uma atualização compatível.");
+          return;
+        }
+        nextRequest = validated.data;
+        setLastOperationRequest(nextRequest);
+      }
+
+      setOperationState("running");
+      setOperationMessage("");
+      try {
+        const result = await executeMcpOperation(nextRequest);
+        setOperation(result);
+        setOperationState("idle");
+        setOperationMessage(
+          result.replayed
+            ? "A API devolveu o resultado idempotente da tentativa anterior. Nenhum efeito adicional foi criado."
+            : "Operação concluída pela API autenticada.",
+        );
+      } catch (err) {
+        setOperationState("error");
+        setOperationMessage(
+          err instanceof ApiClientError
+            ? err.message
+            : "A operação não pôde ser validada ou executada.",
+        );
+      }
+    },
+    [caseId, confirmWrite, operationTool, patchText, selectedToolAvailable],
+  );
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-6">
@@ -147,7 +258,7 @@ export function McpCentralPage() {
         </Alert>
       )}
 
-      <Card>
+      <Card aria-busy={state === "loading"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Plug className="h-4 w-4" /> Estado do servidor
@@ -194,6 +305,177 @@ export function McpCentralPage() {
         </CardContent>
       </Card>
 
+      <Card aria-busy={operationState === "running" || state === "loading"}>
+        <CardHeader>
+          <CardTitle>Executar ferramenta MCP</CardTitle>
+          <CardDescription>
+            Esta área envia uma chamada real para a API. A empresa, a permissão e o efeito são
+            determinados no servidor; nenhum tenant pode ser informado neste formulário.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="space-y-2 text-sm font-medium" htmlFor="mcp-tool">
+              Ferramenta
+              <select
+                id="mcp-tool"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={operationTool}
+                onChange={(event) => {
+                  setOperationTool(event.target.value as typeof operationTool);
+                  setOperation(null);
+                  setOperationMessage("");
+                  setValidationField(null);
+                  setLastOperationRequest(null);
+                }}
+                disabled={operationControlsDisabled}
+                aria-describedby="mcp-tool-help"
+              >
+                <option
+                  value="consultar_processo"
+                  disabled={!readTools.some((tool) => tool.name === "consultar_processo")}
+                >
+                  Consultar processo
+                </option>
+                <option
+                  value="atualizar_processo"
+                  disabled={!writeTools.some((tool) => tool.name === "atualizar_processo")}
+                >
+                  Atualizar processo
+                </option>
+              </select>
+            </label>
+            <label className="space-y-2 text-sm font-medium" htmlFor="mcp-case-id">
+              ID do processo
+              <Input
+                id="mcp-case-id"
+                value={caseId}
+                onChange={(event) => {
+                  setCaseId(event.target.value);
+                  setOperation(null);
+                  setOperationMessage("");
+                  setValidationField(null);
+                  setLastOperationRequest(null);
+                }}
+                placeholder="UUID fornecido pela API"
+                autoComplete="off"
+                disabled={operationControlsDisabled}
+                aria-invalid={validationField === "caseId"}
+                aria-describedby="mcp-case-id-help"
+              />
+              {validationField === "caseId" && (
+                <span id="mcp-case-id-help" className="text-xs font-normal text-destructive">
+                  Informe um UUID de processo válido.
+                </span>
+              )}
+            </label>
+          </div>
+          <p id="mcp-tool-help" className="text-xs text-muted-foreground">
+            {state === "loading"
+              ? "Carregando ferramentas e permissões MCP…"
+              : state !== "ready"
+                ? "O registry MCP está indisponível; recarregue antes de executar."
+                : !serverReady
+                  ? "O servidor MCP ainda não está configurado e testado."
+                  : selectedToolAvailable
+                    ? "A ferramenta será revalidada pela API com a sessão atual."
+                    : "Nenhuma ferramenta compatível foi concedida nesta sessão."}
+          </p>
+          {operationTool === "atualizar_processo" && (
+            <>
+              <label className="space-y-2 text-sm font-medium" htmlFor="mcp-patch">
+                Campos permitidos em JSON
+                <Textarea
+                  id="mcp-patch"
+                  value={patchText}
+                  onChange={(event) => {
+                    setPatchText(event.target.value);
+                    setOperation(null);
+                    setOperationMessage("");
+                    setValidationField(null);
+                    setLastOperationRequest(null);
+                  }}
+                  rows={4}
+                  spellCheck={false}
+                  disabled={operationControlsDisabled}
+                  aria-invalid={validationField === "patch"}
+                  aria-describedby="mcp-patch-help"
+                />
+                {validationField === "patch" && (
+                  <span id="mcp-patch-help" className="text-xs font-normal text-destructive">
+                    Informe um objeto JSON válido com campos permitidos.
+                  </span>
+                )}
+              </label>
+              <label className="flex items-start gap-2 text-sm" htmlFor="mcp-confirm-write">
+                <input
+                  id="mcp-confirm-write"
+                  type="checkbox"
+                  className="mt-1 h-4 w-4"
+                  checked={confirmWrite}
+                  onChange={(event) => {
+                    setConfirmWrite(event.target.checked);
+                    setLastOperationRequest(null);
+                  }}
+                  disabled={operationControlsDisabled}
+                />
+                <span>
+                  Confirmo que esta é uma escrita controlada e que a autorização final será
+                  reavaliada pelo servidor.
+                </span>
+              </label>
+            </>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              onClick={() => void runOperation()}
+              disabled={
+                operationState === "running" ||
+                !caseId.trim() ||
+                !serverReady ||
+                !selectedToolAvailable ||
+                (operationTool === "atualizar_processo" && !confirmWrite)
+              }
+            >
+              {operationState === "running" ? "Executando…" : "Executar com a sessão atual"}
+            </Button>
+            {operationState === "error" && lastOperationRequest && (
+              <Button variant="outline" onClick={() => void runOperation(lastOperationRequest)}>
+                Tentar novamente com a mesma chave
+              </Button>
+            )}
+            {!selectedToolAvailable && state === "ready" && (
+              <span className="text-sm text-muted-foreground">
+                Esta ferramenta não foi concedida pelo registry da sessão atual.
+              </span>
+            )}
+          </div>
+          {operationMessage && (
+            <Alert variant={operationState === "error" ? "destructive" : "default"}>
+              <ShieldAlert className="h-4 w-4" />
+              <AlertTitle>
+                {operationState === "error" ? "Operação não concluída" : "Resultado da operação"}
+              </AlertTitle>
+              <AlertDescription>{operationMessage}</AlertDescription>
+            </Alert>
+          )}
+          {operation && (
+            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+              <p>
+                <span className="font-medium">Operação:</span> {operation.operation_id}
+              </p>
+              <p>
+                <span className="font-medium">Replay:</span> {operation.replayed ? "sim" : "não"}
+              </p>
+              <p className="mt-2 font-medium">Resultado validado</p>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">
+                {JSON.stringify(operation.result.case, null, 2)}
+              </pre>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Conexões</CardTitle>
@@ -203,7 +485,11 @@ export function McpCentralPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {state === "loading" && <p className="text-sm text-muted-foreground">Carregando…</p>}
+          {state === "loading" && (
+            <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+              Carregando conexões e permissões MCP…
+            </p>
+          )}
           {state === "unavailable" && (
             <p className="text-sm text-muted-foreground">Indisponível.</p>
           )}

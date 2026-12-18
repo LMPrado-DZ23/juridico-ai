@@ -182,6 +182,28 @@ ferramentas de minutas/documentos/debate. O MCP está operacional apenas para o
 domínio de casos implementado nesta fatia.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `961680c`; Backend gates `50367607653` e `50367622324` -> PASS; Frontend gates `50367607637` -> PASS nos jobs Web `155385762676`, Mobile `155385762663` e Desktop `155385762304`, incluindo E2E público, axe, teclado e Lighthouse. O segundo run de API `50367622324` também permaneceu verde.
+
+## F1-06 — console frontend MCP operacional
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `75%` (6/8
+requisitos da matriz verificados). A matriz completa está em
+`docs/checkpoints/F1-06-REQUISITOS.md`.
+
+EVIDENCE: `apps/web/src/modules/mcp/services/mcp-service.ts` envia operações
+reais pelo cliente autenticado, elimina o marcador interno `kind`, preserva a
+chave de idempotência no retry e valida resposta com hashes; `api-client.test.ts`,
+`mcp-service.test.ts`, `mcp-page.test.tsx` e `shared-contracts.test.ts` -> 28
+testes focados PASS.
+
+EVIDENCE: `McpCentralPage.tsx` bloqueia operação até overview/servidor/descriptor
+compatíveis, exige confirmação para escrita, limpa resultado e retry ao alterar
+o contexto, anuncia loading/erro e associa validações aos campos; URL MCP remota
+sem HTTPS é rejeitada por `McpBaseUrlSchema`; rota exige `settings.view`.
+
+NÃO VERIFICADO: E2E autenticado frontend → FastAPI → PostgreSQL com tenants A/B,
+matriz completa de offline/forbidden/409/422 no DOM, duplo clique no navegador
+real e homologação visual independente. A fatia permanece parcial e não declara
+aprovação humana/MFA.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
