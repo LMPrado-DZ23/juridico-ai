@@ -190,7 +190,8 @@ function RootComponent() {
     pathname === "/planos" ||
     pathname === "/privacidade" ||
     pathname === "/termos" ||
-    pathname.startsWith("/auth");
+    pathname.startsWith("/auth") ||
+    (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
 
   useEffect(() => {
     installGlobalErrorHandlers();

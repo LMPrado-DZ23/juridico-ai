@@ -75,13 +75,24 @@ def test_mcp_registry_function_is_filtered_by_scopes_and_never_exposes_tenant_id
     tools = tools_for_scopes(frozenset({"casos:read", "casos:write"}))
     assert {item["name"] for item in tools} == {"consultar_processo", "atualizar_processo"}
     assert all("tenant_id" not in item for item in tools)
-    assert all(item["tenant_scoped"] is True for item in tools)
+    assert all(item["tenantScoped"] is True for item in tools)
 
 
 def test_scope_without_permission_returns_empty_registry_not_data_from_other_tenant():
     from dz23_api.mcp import tools_for_scopes
 
     assert tools_for_scopes(frozenset({"auditoria:read"})) == []
+
+
+def test_cors_origins_are_an_explicit_trimmed_allowlist():
+    settings = Settings(
+        jwt_secret="segredo-local-com-mais-de-32-caracteres",
+        jwt_issuer="https://issuer.example",
+        jwt_audience="juridico-ai-api",
+        auth_mode="hmac",
+        cors_allowed_origins=" http://127.0.0.1:3000,https://app.example ",
+    )
+    assert settings.cors_origins == ["http://127.0.0.1:3000", "https://app.example"]
 
 
 def test_wrong_issuer_is_rejected():

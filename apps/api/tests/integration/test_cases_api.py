@@ -352,11 +352,13 @@ def test_mcp_overview_is_real_and_tenant_scoped():
     assert body["configured"] is True
     assert body["tested"] is True
     assert body["tenantSource"] == "IDENTIDADE_AUTENTICADA"
+    assert body["lastTestAt"].endswith("Z")
     assert body["baseUrl"].endswith("/api/v1/mcp")
     assert {tool["name"] for tool in body["tools"]} == {
         "consultar_processo",
         "atualizar_processo",
     }
+    assert all(tool["tenantScoped"] is True for tool in body["tools"])
     assert all("tenant_id" not in tool for tool in body["tools"])
 
 

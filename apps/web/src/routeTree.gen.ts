@@ -47,6 +47,7 @@ import { Route as PortalClienteNotificacoesRouteImport } from './routes/portal-c
 import { Route as PortalClienteFinanceiroRouteImport } from './routes/portal-cliente/financeiro'
 import { Route as PortalClienteDocumentosRouteImport } from './routes/portal-cliente/documentos'
 import { Route as PortalClienteContratosRouteImport } from './routes/portal-cliente/contratos'
+import { Route as E2eMcpRouteImport } from './routes/e2e/mcp'
 import { Route as CrmClientIdRouteImport } from './routes/crm/$clientId'
 import { Route as ContratosNovoRouteImport } from './routes/contratos/novo'
 import { Route as ContratosContractIdRouteImport } from './routes/contratos/$contractId'
@@ -254,6 +255,11 @@ const PortalClienteContratosRoute = PortalClienteContratosRouteImport.update({
   path: '/portal-cliente/contratos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const E2eMcpRoute = E2eMcpRouteImport.update({
+  id: '/e2e/mcp',
+  path: '/e2e/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CrmClientIdRoute = CrmClientIdRouteImport.update({
   id: '/crm/$clientId',
   path: '/crm/$clientId',
@@ -351,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
   '/crm/$clientId': typeof CrmClientIdRoute
+  '/e2e/mcp': typeof E2eMcpRoute
   '/portal-cliente/contratos': typeof PortalClienteContratosRoute
   '/portal-cliente/documentos': typeof PortalClienteDocumentosRoute
   '/portal-cliente/financeiro': typeof PortalClienteFinanceiroRoute
@@ -405,6 +412,7 @@ export interface FileRoutesByTo {
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
   '/crm/$clientId': typeof CrmClientIdRoute
+  '/e2e/mcp': typeof E2eMcpRoute
   '/portal-cliente/contratos': typeof PortalClienteContratosRoute
   '/portal-cliente/documentos': typeof PortalClienteDocumentosRoute
   '/portal-cliente/financeiro': typeof PortalClienteFinanceiroRoute
@@ -460,6 +468,7 @@ export interface FileRoutesById {
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
   '/crm/$clientId': typeof CrmClientIdRoute
+  '/e2e/mcp': typeof E2eMcpRoute
   '/portal-cliente/contratos': typeof PortalClienteContratosRoute
   '/portal-cliente/documentos': typeof PortalClienteDocumentosRoute
   '/portal-cliente/financeiro': typeof PortalClienteFinanceiroRoute
@@ -516,6 +525,7 @@ export interface FileRouteTypes {
     | '/contratos/$contractId'
     | '/contratos/novo'
     | '/crm/$clientId'
+    | '/e2e/mcp'
     | '/portal-cliente/contratos'
     | '/portal-cliente/documentos'
     | '/portal-cliente/financeiro'
@@ -570,6 +580,7 @@ export interface FileRouteTypes {
     | '/contratos/$contractId'
     | '/contratos/novo'
     | '/crm/$clientId'
+    | '/e2e/mcp'
     | '/portal-cliente/contratos'
     | '/portal-cliente/documentos'
     | '/portal-cliente/financeiro'
@@ -624,6 +635,7 @@ export interface FileRouteTypes {
     | '/contratos/$contractId'
     | '/contratos/novo'
     | '/crm/$clientId'
+    | '/e2e/mcp'
     | '/portal-cliente/contratos'
     | '/portal-cliente/documentos'
     | '/portal-cliente/financeiro'
@@ -675,6 +687,7 @@ export interface RootRouteChildren {
   ContratosContractIdRoute: typeof ContratosContractIdRoute
   ContratosNovoRoute: typeof ContratosNovoRoute
   CrmClientIdRoute: typeof CrmClientIdRoute
+  E2eMcpRoute: typeof E2eMcpRoute
   PortalClienteContratosRoute: typeof PortalClienteContratosRoute
   PortalClienteDocumentosRoute: typeof PortalClienteDocumentosRoute
   PortalClienteFinanceiroRoute: typeof PortalClienteFinanceiroRoute
@@ -976,6 +989,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalClienteContratosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/e2e/mcp': {
+      id: '/e2e/mcp'
+      path: '/e2e/mcp'
+      fullPath: '/e2e/mcp'
+      preLoaderRoute: typeof E2eMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crm/$clientId': {
       id: '/crm/$clientId'
       path: '/crm/$clientId'
@@ -1113,6 +1133,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContratosContractIdRoute: ContratosContractIdRoute,
   ContratosNovoRoute: ContratosNovoRoute,
   CrmClientIdRoute: CrmClientIdRoute,
+  E2eMcpRoute: E2eMcpRoute,
   PortalClienteContratosRoute: PortalClienteContratosRoute,
   PortalClienteDocumentosRoute: PortalClienteDocumentosRoute,
   PortalClienteFinanceiroRoute: PortalClienteFinanceiroRoute,

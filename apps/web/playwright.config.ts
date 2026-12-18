@@ -20,12 +20,28 @@ export default defineConfig({
     { name: "mobile-chromium", use: { ...devices["Pixel 5"] } },
   ],
   webServer:
-    process.env.E2E_START_SERVER === "1"
-      ? {
-          command: "npm run dev -- --host 127.0.0.1 --port 3000",
-          url: "http://127.0.0.1:3000",
-          reuseExistingServer: !process.env.CI,
-          timeout: 240_000,
-        }
-      : undefined,
+    process.env.E2E_AUTHENTICATED === "1"
+      ? [
+          {
+            command:
+              "uv run --project ../api uvicorn dz23_api.main:app --host 127.0.0.1 --port 8010",
+            url: "http://127.0.0.1:8010/health",
+            reuseExistingServer: false,
+            timeout: 240_000,
+          },
+          {
+            command: "npm run dev -- --host 127.0.0.1 --port 3000",
+            url: "http://127.0.0.1:3000",
+            reuseExistingServer: false,
+            timeout: 240_000,
+          },
+        ]
+      : process.env.E2E_START_SERVER === "1"
+        ? {
+            command: "npm run dev -- --host 127.0.0.1 --port 3000",
+            url: "http://127.0.0.1:3000",
+            reuseExistingServer: !process.env.CI,
+            timeout: 240_000,
+          }
+        : undefined,
 });

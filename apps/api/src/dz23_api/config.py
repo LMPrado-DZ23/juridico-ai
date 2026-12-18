@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     jwt_jwks_url: AnyHttpUrl | None = None
     oidc_algorithm: Literal["RS256", "RS384", "RS512", "ES256", "ES384", "ES512"] = "RS256"
     database_url: str | None = None
+    cors_allowed_origins: str = ""
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":
@@ -40,6 +41,12 @@ class Settings(BaseSettings):
         ):
             raise ValueError("A URL JWKS não pode conter credenciais")
         return self
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """Allowlist explícita para o navegador; vazia mantém CORS fechado."""
+
+        return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]
 
 
 @lru_cache

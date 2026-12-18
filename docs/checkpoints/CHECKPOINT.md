@@ -209,6 +209,30 @@ NÃO VERIFICADO: E2E autenticado frontend → FastAPI → PostgreSQL com tenants
 matriz completa de offline/forbidden/409/422 no DOM, duplo clique no navegador
 real e homologação visual independente. A fatia permanece parcial e não declara
 aprovação humana/MFA.
+
+## F1-07 — E2E autenticado MCP com PostgreSQL A/B
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `80%` (4/5
+requisitos verificados). A matriz está em `docs/checkpoints/F1-07-REQUISITOS.md`.
+
+EVIDENCE: `apps/api/scripts/seed_mcp_e2e.py` prepara banco efêmero com tenants
+A/B, membership, casos sintéticos, migrations F1-02/F1-04/F1-05, RLS e papel de
+runtime sem `BYPASSRLS`; cleanup remove tabelas e papel.
+
+EVIDENCE: `authenticated-mcp.spec.ts` injeta sessão JWT sintética assinada,
+renderiza o harness habilitado por flag, executa leitura real pelo
+`apiRequest`/FastAPI/PostgreSQL e comprova resultado do tenant A e 404 do tenant
+B para o ID do caso A: execução local -> **2 passed**.
+
+EVIDENCE: CORS foi tornado allowlist configurável e fechado por padrão; o
+descriptor MCP passou a emitir `tenantScoped` e `lastTestAt` em UTC `Z`, alinhado
+ao contrato Zod. Unitários -> 13 passed, integração PostgreSQL -> 24 passed,
+Vitest -> 54 passed, typecheck e Ruff/format -> PASS.
+
+NÃO VERIFICADO: job autenticado remoto, rota de produto `/configuracoes/mcp`
+com PermissionGate/Supabase real, OIDC/PKCE, estados DOM completos, MFA e
+homologação visual independente. O harness é evidência de integração web→API→DB
+com identidade JWT sintética, não de autenticação externa de produção.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.

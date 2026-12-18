@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException, RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from .auth import _PrincipalHTTPError, principal_exception_handler
 from .cases import router as cases_router
@@ -16,6 +17,14 @@ from .mcp import router as mcp_router
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title=settings.api_name, version=settings.api_version)
+    if settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+            allow_headers=["Accept", "Authorization", "Content-Type", "X-Request-ID"],
+        )
     app.add_exception_handler(_PrincipalHTTPError, principal_exception_handler)
     app.add_exception_handler(ProblemHTTPError, problem_exception_handler)
 
