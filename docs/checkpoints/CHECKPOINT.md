@@ -435,6 +435,18 @@ STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza d
 superfícies herdadas. A matriz está registrada em `docs/frontend/ACEITE.csv` como
 `FE-14-02`.
 
+## FE-14-12 — checkpoint da central Enterprise
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso do bloco: `100%` no escopo da central Enterprise legada.
+
+EVIDENCE: `SofiaEnterpriseCentral.tsx` não consulta hooks legados nem renderiza contexto,
+métricas, progresso ou ações sem contrato. Testes estruturais FE-14-12 e atualização
+FE-14-10; suíte web -> `24 arquivos / 85 testes PASS`; typecheck, ESLint focalizado,
+Prettier, build e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: contrato FastAPI de agentes/contexto, autorização por ação, sessão
+autenticada, tenant isolation A/B, MCP operacional real e homologação visual.
+
 EVIDENCE: `ContractEditorPage.tsx` não contém mais `setTimeout` nem cláusula
 gerada localmente; o serviço Sofia indisponível é comunicado em aviso acessível.
 `apps/web/src/pages/auth/LoginPage.tsx` foi removida após busca sem consumidores;

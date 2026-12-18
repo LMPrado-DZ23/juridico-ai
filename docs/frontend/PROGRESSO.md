@@ -484,3 +484,12 @@ não aumenta o percentual verificado.
 - A sugestão fixa de processos com prazos críticos foi removida; a ação de agenda permanece desabilitada até existir contexto autorizado e verificável.
 - EVIDENCE: `tests/fe14-sofia-chat-integrity.test.ts` -> 1 teste PASS; suíte web -> `23 arquivos / 84 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: contrato FastAPI de IA tenant-scoped, autenticação, contexto processual verificável, isolamento A/B e homologação visual.
+
+## FE-14-12 — central Enterprise sem contexto ou ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção da superfície Enterprise legada sem contrato verificável.
+- `SofiaEnterpriseCentral` agora comunica indisponibilidade até existir contrato FastAPI tenant-scoped, sessão autenticada, fontes verificáveis e autorização por ação.
+- Foram removidos contexto fixo de tribunais, contagem de agentes, progresso `100%`, monitoramento `24/7` e botões sem handlers reais; a rota não simula agentes, métricas, recomendações ou configurações.
+- EVIDENCE: `tests/fe14-sofia-enterprise-integrity.test.ts` e atualização de `tests/fe14-sofia-analysis-integrity.test.ts`; suíte web -> `24 arquivos / 85 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de agentes/contexto, autorização por ação, autenticação, isolamento A/B, integração MCP operacional e homologação visual.

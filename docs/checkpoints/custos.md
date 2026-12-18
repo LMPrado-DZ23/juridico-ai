@@ -24,3 +24,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | Frontend | FE-14-09 Sofia Gestora sem superfície legada fictícia | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-10 análises Sofia sem confiança ou fontes fabricadas | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-11 chat Sofia sem confiança padrão ou alerta fictício | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
+| 18/12/2026 | Frontend | FE-14-12 central Enterprise sem contexto ou ações fictícias | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |

@@ -19,7 +19,7 @@ describe("FE-14 integridade da análise Sofia", () => {
   it("não apresenta confiança nula como percentual real", () => {
     const central = readFileSync(centralFile, "utf8");
 
-    expect(central).toContain('analysis.trust_score == null ? "—"');
-    expect(central).toContain("analysis.trust_score == null ? null");
+    expect(central).toContain("Sofia Enterprise indisponível neste ambiente");
+    expect(central).not.toContain("trust_score");
   });
 });
