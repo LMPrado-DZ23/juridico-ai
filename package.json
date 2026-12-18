@@ -1,0 +1,12 @@
+{
+  "name": "juridico-ai",
+  "private": true,
+  "description": "Ferramentas de execução do juridico-ai; o código de produto entra na F1 (ver GOAL.md).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test scripts/revisao/"
+  }
+}
