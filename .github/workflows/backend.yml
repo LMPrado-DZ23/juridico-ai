@@ -1,0 +1,63 @@
+name: Backend gates
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "fatia/**"
+      - "fase/**"
+  pull_request:
+    branches:
+      - main
+      - "fase/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API — lint, contratos e RLS PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DZ23_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      DZ23_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Sync locked dependencies
+        run: uv sync --locked --project apps/api --group dev
+      - name: Ruff lint
+        run: uv run --project apps/api ruff check apps/api/src apps/api/tests
+      - name: Ruff format
+        run: uv run --project apps/api ruff format --check apps/api/src apps/api/tests
+      - name: Unit and contract tests
+        run: uv run --project apps/api pytest apps/api/tests/test_api.py
+      - name: PostgreSQL RLS integration tests
+        run: uv run --project apps/api pytest apps/api/tests/integration -m integration
