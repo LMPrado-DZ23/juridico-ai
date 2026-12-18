@@ -139,21 +139,9 @@ export function GoogleWorkspaceCentral() {
         </CardHeader>
         <CardContent>
           <ul className="text-xs space-y-2 text-muted-foreground">
-            <li>
-              • Os tokens de acesso são criptografados e persistidos com renovação automática.
-            </li>
-            <li>
-              • O sistema registra todas as ações realizadas via API (leitura/escrita) para
-              auditoria interna.
-            </li>
-            <li>
-              • Você pode revogar as permissões a qualquer momento nas configurações do seu Google
-              Workspace.
-            </li>
-            <li>
-              • Nenhuma informação é compartilhada com terceiros fora do ecossistema Google
-              autorizado.
-            </li>
+            <li>• A interface não confirma, armazena ou simula tokens do Google.</li>
+            <li>• A conexão só poderá ser exibida após resposta do backend OAuth autorizado.</li>
+            <li>• Revogação e auditoria dependerão do conector habilitado no backend.</li>
           </ul>
         </CardContent>
       </Card>
