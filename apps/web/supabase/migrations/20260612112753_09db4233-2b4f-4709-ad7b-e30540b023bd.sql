@@ -1,0 +1,11 @@
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.users TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.processes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.clients TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.contracts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.financial_transactions TO authenticated;
+GRANT ALL ON public.users TO service_role;
+GRANT ALL ON public.processes TO service_role;
+GRANT ALL ON public.clients TO service_role;
+GRANT ALL ON public.contracts TO service_role;
+GRANT ALL ON public.financial_transactions TO service_role;

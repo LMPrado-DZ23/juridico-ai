@@ -1,0 +1,233 @@
+# GOAL FRONTEND — Codex (documento único desta missão)
+
+**Executor:** Codex (vários agentes) · **Repositório:** https://github.com/LMPrado-DZ23/juridico-ai
+**Escopo:** só frontend. Site público, aplicação web, aplicativo de celular e aplicativo de computador.
+**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP).
+**Não alterar:** `GOAL.md` (GOAL master), o Plano Mestre, `docs/plano/**`, `.claude/**`, `.githooks/**`, `scripts/revisao/**`.
+
+> Este documento basta para executar a missão. Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
+
+---
+
+## 1. Objetivo e promessa
+
+Deixar **todos os frontends** do DZ23 Jurídico AI com qualidade de produto profissional (10/10), fiéis ao Plano Mestre:
+
+1. **Site público** (`apps/web`, rotas públicas): apresentação do produto, planos, privacidade, termos, acessibilidade e SEO.
+2. **Aplicação web** (`apps/web`, área autenticada): as 9 telas do piloto (plano §18) completas, e as demais telas existentes revisadas.
+3. **Aplicativo de celular** (`apps/mobile`, Expo / React Native): jornada móvel do piloto (plano §18 "Móvel no piloto").
+4. **Aplicativo de computador** (`apps/desktop`, Tauri): casca da aplicação web com recursos de desktop seguros.
+
+**Promessa de conclusão:** `FRONTEND_10_DE_10`, emitida só quando todos os itens da §12 estiverem ✅ com evidência de comando executado.
+
+**Estados independentes por app** (registrados em `docs/frontend/PROGRESSO.md`): `SITE_VERIFICADO`, `WEB_PILOTO_VERIFICADO`, `MOBILE_FRONTEND_VERIFICADO`, `DESKTOP_FRONTEND_VERIFICADO`. Item que depende de backend ainda inexistente fica `BLOQUEADO_POR_BACKEND`; item que não pôde ser executado no ambiente fica `NAO_VERIFICADO`. Nenhum desses estados significa "pronto para piloto": isso só existe após os portões do GOAL master (G1 a G9, homologação).
+
+**Instrução do dono (18/12/2026):** "use o que for preciso para deixar esse site profissional, e todos os front end, app e aplicativo também". Isso antecipa o desktop e o celular, que o Plano Mestre (decisão E3) deixa para depois do piloto. Ordem de prioridade para resolver esse conflito: **web do piloto primeiro**, depois celular, depois computador. A antecipação é só de frontend; o backend continua no ritmo do GOAL master.
+
+## 2. Estado de partida (verificado em 18/12/2026)
+
+- `apps/web` veio de um projeto Lovable: React 19 + TypeScript + TanStack Start/Router/Query + Tailwind 4 + shadcn/ui + Supabase. 455 arquivos, 115 migrações SQL em `apps/web/supabase/migrations`, Edge Functions em `apps/web/supabase/functions`.
+- Documentos herdados em `apps/web/docs/`: `FRONTEND_MAPA.md`, `FRONTEND_ACEITE.csv` (18 itens, todos `NAO_EXECUTADO`/`PENDENTE`), `BACKEND_PENDENCIAS.md`, `LOVABLE_PROGRESSO.md`, `SESSAO_2026-12-18_CONTINUIDADE.md`.
+- **Nunca rodaram** build, lint, typecheck nem testes. Não há testes automatizados nem script `typecheck`/`test`.
+- Há fluxos simulados (Google Workspace com `setTimeout`, planos estáticos, conexões fictícias) e módulos fora do piloto (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow).
+- O backend do plano (FastAPI, decisão E1) ainda não existe. Os contratos esperados estão em `apps/web/src/contracts/index.ts` (`BACKEND_OPERATIONS`, `verifiedAgainstApi: false`).
+- `apps/mobile` e `apps/desktop` não existem.
+- O `.env` do Lovable **não** foi versionado; `apps/web/.env.example` lista só os nomes.
+
+## 3. Como executar com vários agentes
+
+Ativar o modo de vários agentes do Codex (recurso `multi_agent_v2`, estável no Codex 0.172):
+
+```
+codex --enable multi_agent_v2
+```
+
+(ou `codex features enable multi_agent_v2` para deixar ligado no `config.toml`). Se o recurso não estiver disponível, usar uma sessão `codex exec` por fatia, cada uma no seu `git worktree`.
+
+Prompt inicial para o Codex:
+
+```
+Você é o orquestrador da missão de frontend do repositório juridico-ai. Leia docs/goals/GOAL_FRONTEND_CODEX.md inteiro e siga-o à risca. Use vários agentes em paralelo conforme a §4, cada um na sua branch e worktree, sem arquivos em comum. Comece pela fatia FE-01 e só emita FRONTEND_10_DE_10 quando todos os itens da §12 estiverem verdes com evidência. Pare e me chame nas condições da §11.
+```
+
+### 3.1 Papéis
+
+| Agente | Faz | Não faz |
+|---|---|---|
+| **Orquestrador** | Planeja fatias, escreve o aceite, distribui, confere arquivos alterados, integra na branch da fase, mantém `docs/frontend/PROGRESSO.md` | Aprovar o próprio trabalho; tocar arquivos proibidos |
+| **design-system** | Tokens, tipografia, cores, espaçamento, componentes base compartilhados, modo escuro, guia visual | Telas de negócio |
+| **web-piloto** (até 2 em paralelo) | As 9 telas do piloto (§6) | Mudar contratos sem o orquestrador |
+| **web-site** | Site público, SEO, desempenho, páginas legais | Área autenticada |
+| **web-legado** | Revisar telas fora do piloto: esconder atrás de flag, remover simulações, padronizar | Ampliar funcionalidades fora do plano |
+| **mobile** | `apps/mobile` (Expo) | Duplicar regra de negócio que deve vir da API |
+| **desktop** | `apps/desktop` (Tauri) | Liberar acesso a arquivos ou shell sem lista restrita |
+| **qa-e2e** | Testes unitários, de componente, E2E, visuais, de carga do visualizador | Corrigir código de produção |
+| **acessibilidade** | Auditoria WCAG 2.2 AA com axe, teclado e leitor de tela | Corrigir sem passar pela fatia |
+| **revisor-interno** | Revisão de cada fatia sem o contexto de quem implementou | Editar arquivos |
+
+Até **4 agentes de implementação ao mesmo tempo**, só em fatias sem arquivos em comum. Componentes compartilhados (`packages/ui`, `packages/contracts`, tokens) mudam só pelo agente design-system ou pelo orquestrador, em sequência.
+
+### 3.2 Liberdade de ferramentas
+
+O Codex pode usar o que for preciso para chegar ao padrão profissional: bibliotecas maduras e mantidas (com licença compatível, plano §19), Storybook, Vitest, Testing Library, Playwright, axe-core, Lighthouse CI, MSW para simular a API **só em desenvolvimento e testes**, react-virtual ou equivalente para listas e páginas grandes, pdf.js para o visualizador, i18n em pt-BR, Expo Router, Tauri 2. Toda dependência nova entra com motivo de uma linha no PR. Proibido: dependência abandonada, sem licença ou com licença incompatível; serviço externo pago ou conta nova sem o dono.
+
+## 4. Estrutura alvo
+
+```
+apps/web/          site público + aplicação web (React + Vite/TanStack)
+apps/mobile/       Expo (iOS e Android)
+apps/desktop/      Tauri 2 (Windows primeiro), carregando o build do apps/web
+packages/ui/       tokens e componentes compartilhados (web) + tokens para o mobile
+packages/contracts/ esquemas zod e tipos dos contratos da API (fonte: plano §11)
+docs/frontend/     PROGRESSO.md, ACEITE.csv, decisões (ADRs) e guia visual
+```
+
+O gerenciador de pacotes é escolhido na FE-01 (pnpm ou bun com workspaces) e registrado em ADR. Os scripts da raiz passam a incluir `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e` para todos os apps, sem quebrar o `npm test` do revisor externo existente.
+
+## 5. Regras que nenhuma fatia pode quebrar
+
+- **Português do Brasil** com acentos em toda a interface, mensagens, commits e documentos.
+- **A empresa vem sempre da identidade autenticada.** O frontend nunca envia, escolhe ou confia em identificador de empresa vindo de formulário, URL ou resposta de modelo para autorizar algo.
+- **Autorização real é do servidor.** `PermissionGate` e menus só escondem; toda ação sensível trata `403` com estado "sem permissão".
+- **Nada de dado fictício em produção.** Operação sem backend verificado mostra estado "indisponível" honesto (como o `InventoryTab` já faz). MSW e dados de exemplo só em `dev`/testes, nunca no build de produção (teste automatizado que garante isso).
+- **Sem segredo no frontend.** Nenhuma chave de serviço, `service_role` ou chave de provedor de IA em código cliente, bundle, app de celular ou desktop. Só chaves públicas por variável de ambiente.
+- **Conteúdo de autos é dado não confiável:** nunca renderizar HTML vindo de documento sem sanitização; nada de `dangerouslySetInnerHTML` com conteúdo externo.
+- **Completude de autos (plano §3 e §5.3):** enquanto houver arquivo não enumerado, página pendente ou em processamento, ou falha sem aceite formal, a interface mantém **bloqueadas** as ações de fechar o Grafo, iniciar debate, gerar minuta final, aprovar e exportar. Mostra os dois contadores separados (arquivos A/B e páginas X/Y). A liberação só reflete resposta autorizada do servidor; o aceite de inventário com falhas exige justificativa escrita e MFA novo e aparece no manifesto. Recarregar a página, abrir a rota direto ou repetir a chamada não contorna o bloqueio.
+- **Estado de citação só vem do validador** (plano §8): a interface mostra o estado recebido, nunca calcula nem "confirma" localmente.
+- **Aprovação (plano §7):** a interface nunca aprova sozinha e respeita sempre a decisão do servidor. Mostra: a versão com hash que está sendo aprovada; quando a janela de reforço de MFA está ativa, quanto falta e quando caiu (troca de IP ou dispositivo, 15 min de inatividade, revogação de sessão); quando é exigido MFA novo sem janela (liberação de citação NÃO CONFIRMADA ou INDISPONÍVEL, aceite de inventário com falhas, exportação com liberação, valor acima do limite do admin); aprovação invalidada por edição ou por mudança de estado de citação; recusa por hash desatualizado, aprovação repetida ou concorrente. O painel do admin permite configurar a janela entre 30 min e 4 h e registrar a conferência de OAB do aprovador.
+- **Dados sintéticos** em testes, histórias e capturas de tela. Repositório público: nenhum dado real, nome de cliente, CPF, CNPJ, OAB ou número de processo real.
+- **Sem vazamento pelo cliente:** nada de token, conteúdo de autos ou dado pessoal em `console`, logs, mensagens de erro, URL ou ferramenta de telemetria. Nenhum SDK de analytics ou telemetria de terceiros em web, celular ou computador sem aprovação do dono.
+- **Não enfraquecer** testes, validação ou autorização para ficar verde.
+
+## 6. Telas do piloto (aplicação web) — plano §18
+
+Cada tela tem todos os estados de RQ-14 (carregando, vazio, erro, sem permissão, offline, autos incompletos) mais os da tabela, e é acessível (RQ-13).
+
+| Tela | Persona | Essencial | Estados específicos | Requisitos do plano |
+|---|---|---|---|---|
+| Lista de casos | P1, P3 | Filtros, prazo, status, responsável, progresso de processamento | vazio, carregando, erro, sem permissão | RQ-14 |
+| Caso (visão dividida) | P1 | Autos à esquerda com destaque; ficha, provas e fontes à direita; aviso de autos incompletos | OCR de baixa confiança, autos incompletos | RQ-03, RQ-18, RQ-19, RQ-21 |
+| Upload e inventário | P3 | Upload multipart retomável com progresso real, pausa e retomada, estimativa de tempo e custo, inventário por arquivo e por página com contadores separados | upload interrompido, arquivo falho, cota atingida | RQ-02, RQ-16, RQ-21, RQ-23 |
+| Matriz de provas | P1, P3 | Alegação × prova × estado (documentado, alegado, inferido, contraditório, ausente) × justificativa, com link para a página | sem provas, contraditório | RQ-04 |
+| Sala de debate | P1 | Papéis, provedores, rodadas, custo em tempo real, objeções, intervenção, pausa e retomada | teto atingido, provedor fora, cancelado | RQ-07 |
+| Editor de minuta | P1 | Texto com referências clicáveis, alertas por estado de citação (8 estados de §8.1), regra de exportação de §8.3 | citação bloqueada, liberação pendente | RQ-05, RQ-09, RQ-10 |
+| Fila de aprovação | P2, P10 | Versão com hash, trilha de deliberação, aprovar ou devolver com MFA, janela de reforço | aprovação invalidada por edição | RQ-08, §7 |
+| Painel do admin | P5 | Usuários, papéis, convites, provedores, cotas, orçamento, custo por caso e usuário | limite atingido | RQ-12 |
+| Auditoria | P6 | Trilha filtrável e exportável, somente leitura | — | T-09 |
+
+Requisitos de desempenho do visualizador (RQ-18): navegar 10.000 páginas no computador sem travar (virtualização, carregamento sob demanda); no celular intermediário, abrir aprovação e página citada em menos de 3 s (medido com Lighthouse e Playwright em perfil móvel).
+
+## 7. Site público e telas fora do piloto
+
+- **Site público:** identidade visual própria e sóbria de produto jurídico B2B (nada de layout genérico de template); proposta de valor sem promessa não verificada (plano §14 e §24: sem "melhor que" nem números inventados); planos vindos de configuração, não de texto fixo; páginas de privacidade, termos e canal do titular LGPD (P7, RQ-15); SEO técnico (metadados, sitemap, Open Graph), Lighthouse ≥ 95 em desempenho, acessibilidade, boas práticas e SEO.
+- **Telas fora do piloto** (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow, integrações): revisar com o mesmo padrão visual e de estados; o que depender de integração inexistente fica atrás de feature flag desligada por padrão ou mostra "indisponível". **Remover toda simulação** (ex.: conexão Google com `setTimeout`, selo "OAuth 2.0 Ativo" fixo). Não ampliar funcionalidade fora do plano.
+- Remover código morto, rotas duplicadas (`src/pages/auth/*` versus `src/routes/auth/*`), `VITE_FOO` e afins, com prova de que nada usa.
+
+### 7.1 Áreas do Direito (plano §27)
+
+O piloto é só consumo/JEC, mas o produto vai crescer por áreas. A interface tem de estar pronta para isso sem retrabalho:
+- **Nada de consumo fixo no código:** área do caso, tipos de peça, ritos, rótulos de estados e modelos de minuta vêm da API ou de configuração versionada, nunca escritos direto nos componentes.
+- **Estados de área vindos do servidor (plano §27.4):** *não aprovada* = a área não aparece para clientes. *Avaliação controlada* = só aparece quando o servidor autoriza aquele escritório específico (autorizado por escrito pelo dono, com chave separada, escopo limitado e aprovação no RIPD); mostra a faixa "Área em avaliação", bloqueia exportação e avisa que o resultado não é validado. *Liberada* = só depois do portão G-AREA global concluído **e** da chave da empresa ligada no servidor. O frontend nunca escolhe, amplia ou promove o estado de uma área: não existe flag local, parâmetro de URL ou estado em memória que libere uma área; resposta fora do contrato é tratada como *não aprovada*.
+- **Avisos por sensibilidade:** áreas de sensibilidade alta (saúde, família, infância, penal etc.) mostram os avisos e restrições definidos no pacote da área (segredo de justiça, acesso restrito, bloqueio de envio externo).
+- **Site público:** fala só do que está liberado. Nenhuma promessa de cobertura de "todas as áreas"; áreas futuras, se citadas, aparecem como "em breve", sem data nem métricas.
+
+### 7.2 Central MCP e consentimento (plano §28)
+
+O MCP deixa uma IA escolhida pelo usuário consultar o caso e trabalhar em rascunho. O frontend entrega:
+- **Tela de consentimento OAuth** (parte do login do produto): todos os dados vêm do servidor de autorização, nunca dos parâmetros da URL. Mostra o cliente (nome, dono verificado, `client_id` e a **URI de retorno exata registrada**) e se ele está na lista permitida da empresa; se qualquer metadado ou URI divergir do registro, a tela mostra erro e **não** oferece "Permitir". Mostra a **empresa** a que o acesso ficará preso (usuário com várias empresas escolhe uma; um consentimento por empresa); **só os escopos que o servidor efetivamente vai conceder** (resultado de escopo ∩ papel ∩ política ∩ acesso ao caso), com os pedidos e negados listados à parte; a política de dados em vigor (pseudonimizado por padrão, versão da política; dados sensíveis e de crianças e adolescentes sempre bloqueados) com aviso de que os dados irão para um serviço externo; e o que **nunca** poderá ser feito (aprovar, exportar, liberar citação, aceitar inventário). Botões "Permitir" e "Recusar" com o mesmo destaque; nada pré-marcado. Estados: carregando, falha, retorno inválido, sessão expirada, cliente bloqueado; a confirmação só aparece depois da resposta autorizada do servidor.
+- **Central MCP do admin** (`/configuracoes/mcp`): ligar ou desligar o MCP da empresa (desligado por padrão), aprovar clientes por `client_id` e URIs de retorno exatas (nunca pelo nome), escopos máximos, política de dados (pseudonimizado por padrão; dado identificado não sensível só com aceite registrado e versão da política; a opção de liberar dado sensível **não existe**), conexões ativas com último uso e volume, revogar tokens e consentimentos com estado "revogação pendente" até a confirmação do servidor, estado do interruptor de emergência.
+- **Minhas conexões** (perfil do usuário): clientes conectados, escopos, empresa, último uso, revogar.
+- **Trilha:** chamadas do MCP aparecem na Auditoria com cliente, ferramenta, resultado e custo, filtráveis.
+- **Marcação de origem:** rascunhos, notas e propostas criados via MCP aparecem marcados como "gerado por IA via MCP (cliente X)".
+- Todos os estados de RQ-14, mais: MCP desligado, cliente não permitido, escopo negado, limite atingido, interruptor ativo, revogação concluída. Tudo vem do servidor; a interface nunca concede escopo além do que o servidor informar.
+
+## 8. Aplicativo de celular (`apps/mobile`, Expo)
+
+Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprovação, ficha e resumo do caso, trilha de deliberação, página citada sob demanda e aprovação ou devolução com MFA. Navegação completa de autos grandes fica fora (plano).
+
+- Mesmos contratos de `packages/contracts` e mesmos tokens visuais.
+- Token guardado em armazenamento seguro do sistema (Keychain/Keystore), nunca em armazenamento comum.
+- Funciona com conexão ruim: estados offline claros, nada aprovado sem confirmação do servidor.
+- Acessível (VoiceOver e TalkBack, tamanhos de fonte do sistema).
+- Testes de componente e E2E (Maestro ou Detox) com dados sintéticos; build de desenvolvimento local. Publicação em loja **não** faz parte desta missão.
+
+## 9. Aplicativo de computador (`apps/desktop`, Tauri 2)
+
+- Carrega o build do `apps/web`; Windows primeiro.
+- CSP rígida; permissões do Tauri em lista mínima (sem shell, sem leitura livre de disco); download de DOCX só pelo fluxo da web com confirmação.
+- Atualização automática e assinatura de código **não** fazem parte desta missão (exigem conta e certificado do dono): deixar documentado.
+- Build local verificado e teste de fumaça automatizado.
+
+## 10. Ciclo de cada fatia
+
+1. **Planejar** (orquestrador): ID `FE-<nn>`, persona, aceite "Dado que sou P_, quando _, então _", arquivos, checagem. Registrar 🌗 em `docs/frontend/PROGRESSO.md`.
+2. **Implementar** em `fatia/fe-<nn>-<nome>`, a partir de `fase/frontend`, teste primeiro.
+3. **Verificar localmente:** `lint`, `typecheck`, `test`, `test:e2e` e `build` verdes, sem aviso ignorado.
+4. **Conferir escopo:** só os arquivos da fatia; diff sem debug, código comentado, mock fora de teste ou dependência sem uso.
+5. **Revisar:** agente revisor-interno + agente acessibilidade (quando houver interface). Achado crítico ou alto bloqueia; até 3 ciclos, no 4º para e chama o dono.
+6. **Publicar:** commit em português, push da branch da fatia e PR para `fase/frontend`. Com CI verde e revisões limpas, integrar por `git merge --ff-only` em `fase/frontend` e push. Se o fast-forward falhar porque outra fatia entrou antes, atualizar a branch da fatia com `git rebase fase/frontend`, rodar de novo todas as checagens do passo 3 e tentar outra vez; conflito em arquivo de outra fatia volta ao orquestrador. **Nunca** push nem merge na `main`; nunca push forçado, tag, release, mudança de configuração do repositório ou de `core.hooksPath`.
+7. **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem do orquestrador informa a **% concluída** de cada app e da missão inteira, com o critério usado (fatias concluídas ÷ fatias planejadas, ponderadas pela estimativa), a **estimativa de término** (data provável ou número de fatias e sessões restantes, marcada como hipótese quando incerta), o que mudou desde o último relatório e o principal risco ao prazo. Os mesmos números vão para o topo de `docs/frontend/PROGRESSO.md`. Nunca omitir nem inflar a % sem evidência.
+8. **Registrar** em `docs/frontend/PROGRESSO.md`: estado (⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣), evidência em uma linha (`EVIDENCE: <comando> -> <resultado> (<arquivo>:<linha>)`), revisões e próxima fatia.
+
+Ao fim da missão: PR de `fase/frontend` para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois das revisões externas dele (Claude, DeepSeek, Qwen, Gemini).
+
+### Fatias iniciais (o orquestrador detalha as demais)
+
+| Fatia | Conteúdo |
+|---|---|
+| FE-01 | Rodar `install`, `build`, `lint`, `tsc --noEmit` reais em `apps/web` e registrar a saída; workspaces; scripts `typecheck`, `test`, `test:e2e`; Vitest, Playwright e axe configurados; CI de frontend em `.github/workflows/frontend.yml` (ações fixadas por hash, `permissions: contents: read`, sem secrets) |
+| FE-02 | Design system: tokens, tipografia, cores com contraste AA, componentes base, modo escuro, guia em `docs/frontend/` |
+| FE-03 | Camada de API única (`packages/contracts` + cliente) com estados de erro padronizados (401, 403, 404, 409, 422, 429, 5xx, offline) e estado "indisponível" |
+| FE-04 a FE-12 | As 9 telas do piloto, uma por fatia |
+| FE-13 | Site público |
+| FE-14 | Telas fora do piloto e remoção de simulações |
+| FE-15 a FE-17 | Celular |
+| FE-18 a FE-19 | Computador |
+| FE-20 | Auditoria final de acessibilidade, desempenho e regressão visual |
+
+## 11. Quando parar e chamar o dono
+
+- precisa de conta, chave, pagamento, publicação em loja, certificado ou qualquer ação externa;
+- precisa mudar o backend, as migrações ou as Edge Functions (fora do escopo);
+- plano e código entram em conflito, ou o escopo cresce;
+- 3 ciclos de revisão sem fechar crítico ou alto;
+- segredo exposto, dado real encontrado ou risco de perda de dados;
+- teste instável que não se resolve.
+
+### 11.1 Achados de segurança já conhecidos (fora do escopo do frontend, para o dono)
+
+Encontrados na importação; **não** corrigir nesta missão, só não depender deles e registrar:
+1. Uma migração criava o usuário auditor com senha fixa no código. A senha foi removida da cópia pública; **o dono deve trocar ou desativar essa conta no projeto Supabase em uso.**
+2. `public.handle_new_user` (migração `20260605205222_*`) dá papel de Super Admin a quem se cadastrar com um e-mail de teste específico e coloca qualquer outro novo usuário na primeira empresa da tabela: risco de escalada de privilégio e de vazamento entre empresas (RQ-01). Exige correção no backend.
+3. A autorização real depende de RLS e Edge Functions que nunca foram auditadas (ver `apps/web/docs/FRONTEND_MAPA.md` §7).
+
+## 12. Definição de 10/10 (critério de aceite da missão)
+
+**Bloqueio:** `FRONTEND_10_DE_10` **não pode** ser emitido enquanto houver vulnerabilidade conhecida de autenticação, autorização, RLS, Edge Functions ou isolamento entre empresas aberta (inclusive as da §11.1), nem enquanto os testes de autorização e isolamento não tiverem rodado contra uma API real. Sem backend verificado, o máximo é cada app em `*_VERIFICADO` com os itens dependentes em `BLOQUEADO_POR_BACKEND`, nunca 10/10.
+
+**Matriz de aceite:** cada item abaixo vira uma linha em `docs/frontend/ACEITE.csv` com `id`, requisito, persona, comando ou teste, ambiente (navegador, sistema, dispositivo, rede), resultado esperado, evidência, estado e bloqueio. A FE-01 também gera o inventário de rotas (públicas, autenticadas, celular, computador), que define "todas as rotas".
+
+**Termos:** *sem aviso ignorado* = zero aviso de lint, TypeScript e build, sem regra desligada para passar; *simulação* = qualquer resposta, contagem, status ou conexão inventada no build de produção; *botão morto* = controle visível que não executa ação real nem mostra estado "indisponível" explicado; *jornada móvel completa* = os passos da §8 de ponta a ponta; *teste de fumaça* = abrir, autenticar com dado sintético, navegar a fila e fechar sem erro; *permissões mínimas* = lista de capacidades do Tauri revisada, sem shell nem leitura livre de disco.
+
+**Matriz de plataformas:** web em Chromium, Firefox e WebKit (Playwright), desktop e perfil móvel; Android: build de desenvolvimento local, emulador e E2E; iOS: build e simulador só em macOS ou CI autorizado pelo dono; se não houver como executar, o item fica `NAO_VERIFICADO`, nunca ✅, e o orquestrador para e pede ao dono macOS ou CI autorizado (§11), porque sem isso o 10/10 não fecha. Versões de Expo, React Native, SDKs e Tauri fixadas no README e em ADR.
+
+- [ ] `lint`, `typecheck`, `test`, `test:e2e` e `build` verdes em `apps/web`, `apps/mobile` e `apps/desktop`, no CI e localmente, sem aviso ignorado.
+- [ ] As 9 telas do piloto completas com todos os estados, aceite por persona escrito e teste E2E de cada jornada (P1, P2, P3, P5, P6, P10 e P11, esta percorrendo todas as jornadas só com teclado e leitor de tela) e da página do canal do titular (P7). Personas definidas no plano §2.
+- [ ] Testes E2E de completude: arquivo não enumerado, página pendente, página em processamento, falha sem aceite, falha com aceite válido e tentativa de contornar o bloqueio por rota, recarga ou chamada repetida, na web e na jornada do celular.
+- [ ] Testes E2E de aprovação: janela de MFA ativa e expirada, MFA novo obrigatório, edição e mudança de estado de citação invalidando a aprovação, hash desatualizado, aprovação repetida e concorrente.
+- [ ] Teste negativo de interface para quem **não** deve acessar (outra empresa, papel sem permissão, sessão expirada) em cada tela.
+- [ ] WCAG 2.2 AA: axe sem violação em todas as rotas; navegação completa por teclado; foco visível; teste manual com leitor de tela registrado.
+- [ ] Lighthouse ≥ 95 (desempenho, acessibilidade, boas práticas, SEO) no site público; ≥ 90 em desempenho nas telas autenticadas em perfil móvel; RQ-18 medido.
+- [ ] Nenhuma simulação, dado fictício ou botão morto no build de produção (teste automatizado).
+- [ ] Central MCP (§7.2): testes E2E de consentimento (aceitar, recusar, empresa presa ao token, só escopos efetivos exibidos, escopos proibidos ausentes), ligar e desligar o MCP, revogar conexão e ver a revogação refletida, marcação de origem nos rascunhos. **Negativos:** URI de retorno, `client_id` ou metadados adulterados recusados sem botão "Permitir"; parâmetros de URL não alteram cliente, empresa nem escopos exibidos; usuário com papéis e empresas diferentes vê só a interseção correta; usuário sem papel de admin não acessa a Central; não existe caminho na interface para liberar dado sensível; estados de erro e sessão expirada. Testes que provam autorização rodam contra a API real; simulação (MSW) não vale como evidência de autorização.
+- [ ] Áreas do Direito (§7.1): testes automatizados mostrando que área *não aprovada* não aparece; *avaliação controlada* só aparece para o escritório autorizado pelo servidor, mostra a faixa e bloqueia exportação; *liberada* só aparece quando o servidor informa G-AREA concluído e chave da empresa ligada; rota direta, recarga, alteração de estado local, flag local ou resposta manipulada não promovem nenhuma área; nenhum texto de consumo está fixo nos componentes do núcleo.
+- [ ] Nenhum segredo no código ou nos bundles (varredura no CI).
+- [ ] Celular: jornada móvel completa em iOS e Android (emulador) com testes.
+- [ ] Computador: build Tauri local com teste de fumaça e permissões mínimas.
+- [ ] README de cada app, `.env.example` sem valores, ADRs das decisões, guia visual e `docs/frontend/PROGRESSO.md` atualizados.
+- [ ] Zero achado crítico ou alto aberto nas revisões internas.
+- [ ] Relatório final (§13) no PR de `fase/frontend` para a `main`.
+
+## 13. Relatório final
+
+No PR para a `main`: o que mudou por app; comandos executados e resultados reais; métricas (Lighthouse, axe, RQ-18); revisões feitas e achados corrigidos; o que cada persona ganhou e o que ainda falta para ela; riscos e pendências (incluindo os da §11.1); confirmação de que nenhum arquivo proibido foi alterado.
