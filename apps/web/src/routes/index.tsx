@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
 import {
   ShieldCheck,
   Bot,
@@ -541,12 +540,10 @@ function LandingPage() {
   // Redireciona quem já tem sessão sem bloquear a renderização pública da página.
   useEffect(() => {
     let ativo = true;
-    supabase.auth
-      .getSession()
+    import("@/integrations/supabase/client")
+      .then(({ supabase }) => supabase.auth.getSession())
       .then(({ data }) => {
-        if (ativo && data.session) {
-          navigate({ to: "/dashboard" });
-        }
+        if (ativo && data.session) navigate({ to: "/dashboard" });
       })
       .catch(() => {
         /* sem sessão ou serviço indisponível: a página pública continua visível */
