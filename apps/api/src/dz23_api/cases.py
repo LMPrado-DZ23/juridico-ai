@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -7,7 +9,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from .tenant_context import CasesReadContext, CasesWriteContext
+from .tenant_context import CasesReadContext, CasesWriteContext, TenantContext
 
 
 class Relation(BaseModel):
@@ -30,6 +32,9 @@ class CaseItem(BaseModel):
     priority: str | None = None
     created_at: datetime
     client_id: str | None = None
+    class_id: str | None = None
+    subject_id: str | None = None
+    responsible_user_id: str | None = None
     value: int | None = None
     client: Relation | None = None
     responsible: Relation | None = None
@@ -58,6 +63,26 @@ class CaseCreate(BaseModel):
     status: str = Field(default="active", min_length=1, max_length=40)
     priority: str | None = Field(default=None, max_length=40)
     client_id: str | None = Field(default=None, max_length=120)
+    class_id: str | None = Field(default=None, max_length=120)
+    subject_id: str | None = Field(default=None, max_length=120)
+    responsible_user_id: str | None = Field(default=None, max_length=120)
+    value: int | None = Field(default=None, ge=0)
+    description: str | None = Field(default=None, max_length=20_000)
+    area: str | None = Field(default=None, max_length=120)
+
+
+class CaseUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str | None = Field(default=None, min_length=1, max_length=240)
+    process_number: str | None = Field(default=None, max_length=80)
+    court: str | None = Field(default=None, max_length=120)
+    court_branch: str | None = Field(default=None, max_length=160)
+    status: str | None = Field(default=None, min_length=1, max_length=40)
+    priority: str | None = Field(default=None, max_length=40)
+    client_id: str | None = Field(default=None, max_length=120)
+    class_id: str | None = Field(default=None, max_length=120)
+    subject_id: str | None = Field(default=None, max_length=120)
     responsible_user_id: str | None = Field(default=None, max_length=120)
     value: int | None = Field(default=None, ge=0)
     description: str | None = Field(default=None, max_length=20_000)
@@ -97,6 +122,9 @@ def _case_from_row(row: tuple[object, ...], *, detail: bool = False) -> CaseItem
         "priority": row[6],
         "created_at": row[7],
         "client_id": row[8],
+        "class_id": row[12] if not detail else row[15],
+        "subject_id": row[13] if not detail else row[16],
+        "responsible_user_id": row[14] if not detail else row[17],
         "value": row[9],
         "client": None,
         "responsible": _relation(row, id_index=10, name_index=11),
@@ -110,7 +138,11 @@ def _case_from_row(row: tuple[object, ...], *, detail: bool = False) -> CaseItem
 
 
 def _case_select(*, detail: bool = False) -> str:
-    extra = ", c.description, c.area, c.updated_at" if detail else ""
+    extra = (
+        ", c.description, c.area, c.updated_at, c.class_id, c.subject_id, c.responsible_user_id"
+        if detail
+        else ", c.class_id, c.subject_id, c.responsible_user_id"
+    )
     return f"""
         SELECT c.id, c.title, c.process_number, c.court, c.court_branch,
                c.status, c.priority, c.created_at, c.client_id, c.value_cents,
@@ -125,6 +157,80 @@ def _case_select(*, detail: bool = False) -> str:
     """
 
 
+def _audit_state(connection, case_id: UUID) -> dict[str, object] | None:
+    row = connection.execute(
+        """
+        SELECT title, process_number, court, court_branch, status, priority,
+               client_id, class_id, subject_id, responsible_user_id, value_cents,
+               description, area, deleted_at, updated_at
+        FROM f102_cases WHERE id = %s
+        """,
+        (case_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    keys = (
+        "title",
+        "process_number",
+        "court",
+        "court_branch",
+        "status",
+        "priority",
+        "client_id",
+        "class_id",
+        "subject_id",
+        "responsible_user_id",
+        "value_cents",
+        "description",
+        "area",
+        "deleted_at",
+        "updated_at",
+    )
+    return {key: value for key, value in zip(keys, row, strict=True)}
+
+
+def _record_audit(
+    context: TenantContext,
+    *,
+    case_id: UUID,
+    action: str,
+    before_state: dict[str, object] | None,
+    after_state: dict[str, object] | None,
+) -> None:
+    canonical = json.dumps(
+        {
+            "action": action,
+            "actor_user_id": context.subject,
+            "after_state": after_state,
+            "before_state": before_state,
+            "case_id": str(case_id),
+            "tenant_id": str(context.tenant_id),
+        },
+        default=str,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    event_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    context.connection.execute(
+        """
+        INSERT INTO f102_case_audit_events (
+            id, tenant_id, case_id, actor_user_id, action,
+            before_state, after_state, event_hash
+        ) VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s)
+        """,
+        (
+            uuid4(),
+            context.tenant_id,
+            case_id,
+            context.subject,
+            action,
+            json.dumps(before_state, default=str) if before_state is not None else None,
+            json.dumps(after_state, default=str) if after_state is not None else None,
+            event_hash,
+        ),
+    )
+
+
 def _filters(
     *,
     q: str | None,
@@ -132,6 +238,7 @@ def _filters(
     priority: str | None,
     responsible_id: str | None,
     court: str | None,
+    subject: str | None,
 ) -> tuple[str, list[str]]:
     clauses: list[str] = []
     params: list[str] = []
@@ -151,6 +258,9 @@ def _filters(
     if court:
         clauses.append("c.court = %s")
         params.append(court)
+    if subject:
+        clauses.append("c.subject_id = %s")
+        params.append(subject)
     suffix = f" AND {' AND '.join(clauses)}" if clauses else ""
     return suffix, params
 
@@ -163,9 +273,15 @@ def list_cases(
     priority: Annotated[str | None, Query(max_length=40)] = None,
     responsible_id: Annotated[str | None, Query(max_length=120)] = None,
     court: Annotated[str | None, Query(max_length=120)] = None,
+    subject: Annotated[str | None, Query(max_length=120)] = None,
 ) -> CaseList:
     suffix, params = _filters(
-        q=q, status=status, priority=priority, responsible_id=responsible_id, court=court
+        q=q,
+        status=status,
+        priority=priority,
+        responsible_id=responsible_id,
+        court=court,
+        subject=subject,
     )
     total = context.connection.execute(
         "SELECT count(*) FROM f102_cases AS c "
@@ -195,6 +311,13 @@ def get_case(case_id: UUID, context: CasesReadContext) -> CaseDetail:
 
 @router.post("/casos", response_model=CaseDetail, status_code=201)
 def create_case(payload: CaseCreate, context: CasesWriteContext) -> CaseDetail:
+    if payload.status.strip().lower() == "archived":
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=422,
+            detail="Use o endpoint de arquivamento para criar a transição arquivada.",
+        )
     if payload.responsible_user_id:
         responsible = context.connection.execute(
             """
@@ -214,10 +337,11 @@ def create_case(payload: CaseCreate, context: CasesWriteContext) -> CaseDetail:
         """
         INSERT INTO f102_cases (
             id, tenant_id, title, process_number, court, court_branch, status,
-            priority, client_id, responsible_user_id, value_cents, description, area
+            priority, client_id, class_id, subject_id, responsible_user_id,
+            value_cents, description, area
         ) VALUES (
             %s, current_setting('app.tenant_id', true)::uuid, %s, %s, %s, %s, %s,
-            %s, %s, %s, %s, %s, %s
+            %s, %s, %s, %s, %s, %s, %s, %s
         )
         """,
         (
@@ -229,6 +353,8 @@ def create_case(payload: CaseCreate, context: CasesWriteContext) -> CaseDetail:
             payload.status,
             payload.priority,
             payload.client_id,
+            payload.class_id,
+            payload.subject_id,
             payload.responsible_user_id,
             payload.value,
             payload.description,
@@ -239,7 +365,159 @@ def create_case(payload: CaseCreate, context: CasesWriteContext) -> CaseDetail:
         _case_select(detail=True) + " AND c.id = %s", (case_id,)
     ).fetchone()
     assert row is not None
+    _record_audit(
+        context,
+        case_id=case_id,
+        action="case.created",
+        before_state=None,
+        after_state=_audit_state(context.connection, case_id),
+    )
     return _case_from_row(row, detail=True)  # type: ignore[return-value]
+
+
+@router.patch("/casos/{case_id}", response_model=CaseDetail)
+def update_case(case_id: UUID, payload: CaseUpdate, context: CasesWriteContext) -> CaseDetail:
+    values = payload.model_dump(exclude_unset=True)
+    if isinstance(values.get("status"), str) and values["status"].strip().lower() == "archived":
+        from fastapi import HTTPException
+
+        raise HTTPException(
+            status_code=422,
+            detail="Use o endpoint de arquivamento para alterar o estado arquivado.",
+        )
+    if not values:
+        row = context.connection.execute(
+            _case_select(detail=True) + " AND c.id = %s", (case_id,)
+        ).fetchone()
+        if row is None:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=404, detail="Caso não encontrado.")
+        return _case_from_row(row, detail=True)  # type: ignore[return-value]
+
+    before_state = _audit_state(context.connection, case_id)
+    if before_state is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+
+    if "responsible_user_id" in values and values["responsible_user_id"]:
+        responsible = context.connection.execute(
+            """
+            SELECT 1 FROM f102_memberships
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+              AND user_id = %s AND is_active = true
+            """,
+            (values["responsible_user_id"],),
+        ).fetchone()
+        if responsible is None:
+            from fastapi import HTTPException
+
+            raise HTTPException(status_code=422, detail="Responsável não pertence à empresa.")
+
+    column_map = {
+        "title": "title",
+        "process_number": "process_number",
+        "court": "court",
+        "court_branch": "court_branch",
+        "status": "status",
+        "priority": "priority",
+        "client_id": "client_id",
+        "class_id": "class_id",
+        "subject_id": "subject_id",
+        "responsible_user_id": "responsible_user_id",
+        "value": "value_cents",
+        "description": "description",
+        "area": "area",
+    }
+    assignments = [f"{column_map[key]} = %s" for key in values]
+    params = [values[key] for key in values]
+    params.append(case_id)
+    row = context.connection.execute(
+        "UPDATE f102_cases SET "
+        + ", ".join(assignments)
+        + ", updated_at = now() WHERE id = %s AND deleted_at IS NULL RETURNING id",
+        params,
+    ).fetchone()
+    if row is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+    updated = context.connection.execute(
+        _case_select(detail=True) + " AND c.id = %s", (case_id,)
+    ).fetchone()
+    assert updated is not None
+    _record_audit(
+        context,
+        case_id=case_id,
+        action="case.updated",
+        before_state=before_state,
+        after_state=_audit_state(context.connection, case_id),
+    )
+    return _case_from_row(updated, detail=True)  # type: ignore[return-value]
+
+
+@router.post("/casos/{case_id}/arquivar", status_code=204, response_model=None)
+def archive_case(case_id: UUID, context: CasesWriteContext) -> None:
+    before_state = _audit_state(context.connection, case_id)
+    if before_state is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+    row = context.connection.execute(
+        """
+        UPDATE f102_cases
+        SET status = 'archived', deleted_at = now(), updated_at = now()
+        WHERE id = %s AND deleted_at IS NULL
+        RETURNING id
+        """,
+        (case_id,),
+    ).fetchone()
+    if row is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+    _record_audit(
+        context,
+        case_id=case_id,
+        action="case.archived",
+        before_state=before_state,
+        after_state=_audit_state(context.connection, case_id),
+    )
+
+
+@router.post("/casos/{case_id}/reativar", response_model=CaseDetail)
+def reactivate_case(case_id: UUID, context: CasesWriteContext) -> CaseDetail:
+    before_state = _audit_state(context.connection, case_id)
+    if before_state is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso arquivado não encontrado.")
+    row = context.connection.execute(
+        """
+        UPDATE f102_cases
+        SET status = 'active', deleted_at = NULL, updated_at = now()
+        WHERE id = %s AND deleted_at IS NOT NULL
+        RETURNING id
+        """,
+        (case_id,),
+    ).fetchone()
+    if row is None:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=404, detail="Caso arquivado não encontrado.")
+    updated = context.connection.execute(
+        _case_select(detail=True) + " AND c.id = %s", (case_id,)
+    ).fetchone()
+    assert updated is not None
+    _record_audit(
+        context,
+        case_id=case_id,
+        action="case.reactivated",
+        before_state=before_state,
+        after_state=_audit_state(context.connection, case_id),
+    )
+    return _case_from_row(updated, detail=True)  # type: ignore[return-value]
 
 
 @router.get("/usuarios/responsaveis", response_model=list[Responsible])

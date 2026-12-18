@@ -127,7 +127,31 @@ limites.
 NÃO VERIFICADO: endpoint JWKS de um IdP real, fluxo Authorization Code + PKCE,
 MFA, logout federado e revogação de sessão. O teste usa cliente JWKS controlado
 para permanecer determinístico e sem dependência externa.
-EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; run `50339044018` reexecutado -> PASS em Web `155289187679`, Mobile `155289192413` e Desktop `155289190841`; Web concluiu Lighthouse em `2m22s`.
+
+## F1-04 — transporte autenticado e mutações de casos
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `100%` (5/5
+requisitos verificáveis no escopo; o requisito de IdP real permanece `NOT_RUN`).
+
+EVIDENCE: `apps/web/src/services/api-client.ts` obtém a sessão Supabase e
+anexa `Authorization: Bearer` sem aceitar tenant do navegador;
+`npm run test -- --run tests/api-client.test.ts tests/process-service.test.ts`
+-> `19 passed`.
+
+EVIDENCE: `apps/api/src/dz23_api/cases.py` implementa PATCH, arquivamento e
+reativação com `CasesWriteContext`; PostgreSQL real -> `18 passed` na suíte
+de casos/RLS, incluindo tenant cruzado, papel somente leitura e ciclo de
+arquivamento/reativação.
+
+EVIDENCE: `apps/web/src/modules/legal-process/services/process-service.ts`
+usa FastAPI para as quatro mutações; typecheck web, ESLint focalizado, Ruff,
+format e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: OIDC/PKCE com IdP real, MFA, revogação, migração das relações
+de partes/eventos/lembretes/honorários e lint global do frontend. O lint global
+segue vermelho por 12.107 violações preexistentes fora dos arquivos desta
+fatia; o gate focalizado da fatia passou.
+EVIDENCE: gates locais do F1-04: Ruff/pytest unitário `13 passed, 18 skipped`, integração PostgreSQL `18 passed`, ESLint focalizado, Vitest `19 passed`, typecheck e build web -> PASS.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.

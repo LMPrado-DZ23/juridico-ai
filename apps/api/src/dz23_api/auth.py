@@ -20,7 +20,7 @@ class Principal:
 
     subject: str
     tenant_id: str | None
-    scopes: frozenset[str]
+    scopes: frozenset[str] | None
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -62,15 +62,25 @@ def _decode_principal(
 
     subject = claims.get("sub")
     tenant_id = claims.get("tenant_id")
-    raw_scopes = claims.get("scope", "")
-    scopes = raw_scopes.split() if isinstance(raw_scopes, str) else raw_scopes
+    raw_scopes = claims.get("scope")
+    scopes = (
+        None
+        if raw_scopes is None
+        else raw_scopes.split()
+        if isinstance(raw_scopes, str)
+        else raw_scopes
+    )
     if not isinstance(subject, str) or not subject:
         raise _AuthFailure("Token sem identidade válida")
     if tenant_id is not None and (not isinstance(tenant_id, str) or not tenant_id):
         raise _AuthFailure("Token com empresa inválida")
-    if not isinstance(scopes, list) or not all(isinstance(scope, str) for scope in scopes):
+    if scopes is not None and (
+        not isinstance(scopes, list) or not all(isinstance(scope, str) for scope in scopes)
+    ):
         raise _AuthFailure("Token com escopos inválidos")
-    return Principal(subject=subject, tenant_id=tenant_id, scopes=frozenset(scopes))
+    return Principal(
+        subject=subject, tenant_id=tenant_id, scopes=None if scopes is None else frozenset(scopes)
+    )
 
 
 @lru_cache(maxsize=8)
@@ -113,16 +123,10 @@ async def get_principal(
     except _AuthFailure as exc:
         response = _unauthorized(request, "A credencial não pôde ser validada.")
         raise _PrincipalHTTPError(response) from exc
-    missing = set(security_scopes.scopes) - principal.scopes
-    if missing:
-        response = problem_response(
-            request,
-            status=403,
-            code="insufficient_scope",
-            title="Escopo insuficiente",
-            detail="A identidade autenticada não possui o escopo necessário.",
-        )
-        raise _PrincipalHTTPError(response)
+    # A autorização de domínio é decidida pelo papel e membership server-side
+    # em `get_tenant_context`; não se concede acesso por um claim de escopo.
+    # Claims presentes podem apenas restringir a sessão nessa camada.
+    _ = security_scopes
     return principal
 
 

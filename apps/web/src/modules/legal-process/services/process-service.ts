@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Process,
@@ -14,6 +15,73 @@ import { getLogger } from "@/services/logger";
 import { apiRequest } from "@/services/api-client";
 
 const logger = getLogger("ProcessService");
+
+const EmptyResponseSchema = z.undefined();
+
+function nullableText(value: string | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  return value.trim() === "" ? null : value;
+}
+
+function apiValue(value: number | undefined): number | undefined {
+  return value === undefined ? undefined : Math.round(value * 100);
+}
+
+function frontendProcess<T extends { value?: number | null }>(process: T): T {
+  return {
+    ...process,
+    value:
+      process.value === null || process.value === undefined ? process.value : process.value / 100,
+  };
+}
+
+function casePayload(formData: ProcessFormData): Record<string, unknown> {
+  return {
+    title: formData.title,
+    process_number: nullableText(formData.process_number),
+    client_id: nullableText(formData.client_id),
+    court: nullableText(formData.court),
+    court_branch: nullableText(formData.court_branch),
+    status: formData.status,
+    priority: nullableText(formData.priority),
+    responsible_user_id: nullableText(formData.responsible_user_id),
+    class_id: nullableText(formData.class_id),
+    subject_id: nullableText(formData.subject_id),
+    area: nullableText(formData.area),
+    value: apiValue(formData.value),
+    description: nullableText(formData.description),
+  };
+}
+
+function partialCasePayload(formData: Partial<ProcessFormData>): Record<string, unknown> {
+  const payload: Record<string, unknown> = {};
+  const fields = [
+    "title",
+    "process_number",
+    "client_id",
+    "court",
+    "court_branch",
+    "status",
+    "priority",
+    "responsible_user_id",
+    "class_id",
+    "subject_id",
+    "area",
+    "value",
+    "description",
+  ] as const;
+  for (const field of fields) {
+    if (formData[field] !== undefined) {
+      payload[field] =
+        field === "value"
+          ? apiValue(formData.value)
+          : typeof formData[field] === "string"
+            ? nullableText(formData[field] as string)
+            : formData[field];
+    }
+  }
+  return payload;
+}
 
 export const processService = {
   async listProcesses(filters: ProcessFilters = {}): Promise<Process[]> {
@@ -37,7 +105,7 @@ export const processService = {
         schema: ProcessListResponseSchema,
       });
       const items = Array.isArray(response) ? response : response.items;
-      return items as unknown as Process[];
+      return items.map((item) => frontendProcess(item)) as unknown as Process[];
     } catch (err) {
       logger.error("Error listing processes", { error: err, filters });
       throw err;
@@ -49,33 +117,16 @@ export const processService = {
       method: "GET",
       schema: ProcessDetailSchema.nullable(),
     });
-    return data as unknown as Process | null;
+    return data ? (frontendProcess(data) as unknown as Process) : null;
   },
 
   async createProcess(formData: ProcessFormData): Promise<Process> {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) throw new Error("Unauthorized");
-
-    const { data: profile } = await supabase
-      .from("users")
-      .select("company_id")
-      .eq("id", user.id)
-      .single();
-    if (!profile) throw new Error("Company profile not found");
-
-    const { data, error } = await supabase
-      .from("processes")
-      .insert({
-        ...formData,
-        company_id: profile.company_id,
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as unknown as Process;
+    const data = await apiRequest("/api/v1/casos", {
+      method: "POST",
+      body: casePayload(formData),
+      schema: ProcessDetailSchema,
+    });
+    return frontendProcess(data) as unknown as Process;
   },
 
   async getParties(processId: string): Promise<ProcessParty[]> {
@@ -128,32 +179,26 @@ export const processService = {
   },
 
   async updateProcess(id: string, formData: Partial<ProcessFormData>): Promise<Process> {
-    const { data, error } = await supabase
-      .from("processes")
-      .update(formData)
-      .eq("id", id)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as unknown as Process;
+    const data = await apiRequest(`/api/v1/casos/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: partialCasePayload(formData),
+      schema: ProcessDetailSchema,
+    });
+    return frontendProcess(data) as unknown as Process;
   },
 
   async archiveProcess(id: string): Promise<void> {
-    const { error } = await supabase
-      .from("processes")
-      .update({ status: "archived", deleted_at: new Date().toISOString() })
-      .eq("id", id);
-
-    if (error) throw error;
+    await apiRequest(`/api/v1/casos/${encodeURIComponent(id)}/arquivar`, {
+      method: "POST",
+      schema: EmptyResponseSchema,
+    });
   },
 
-  async reactivateProcess(id: string): Promise<void> {
-    const { error } = await supabase
-      .from("processes")
-      .update({ status: "active", deleted_at: null })
-      .eq("id", id);
-
-    if (error) throw error;
+  async reactivateProcess(id: string): Promise<Process> {
+    const data = await apiRequest(`/api/v1/casos/${encodeURIComponent(id)}/reativar`, {
+      method: "POST",
+      schema: ProcessDetailSchema,
+    });
+    return frontendProcess(data) as unknown as Process;
   },
 };

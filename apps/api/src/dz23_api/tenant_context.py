@@ -45,7 +45,9 @@ def _set_transaction_context(
 def get_tenant_context(
     request: Request,
     security_scopes: SecurityScopes,
-    principal: Annotated[Principal, Security(get_principal)],
+    # Escopos de domínio são avaliados abaixo a partir do papel persistido;
+    # o JWT só autentica a identidade nesta dependência.
+    principal: Annotated[Principal, Depends(get_principal)],
     connection: Annotated[psycopg.Connection, Depends(get_connection)],
 ) -> TenantContext:
     _set_transaction_context(connection, subject=principal.subject, tenant_id=None)
@@ -96,7 +98,11 @@ def get_tenant_context(
         )
 
     role = str(next(row[1] for row in memberships if row[0] == tenant_id))
-    effective_scopes = ROLE_SCOPES.get(role, frozenset()) & principal.scopes
+    role_scopes = ROLE_SCOPES.get(role, frozenset())
+    # O papel é a autorização server-side. Claims de escopo presentes no token
+    # podem apenas restringir a sessão; a ausência de `scope` em IdPs como
+    # Supabase não pode transformar uma membership válida em acesso impossível.
+    effective_scopes = role_scopes if principal.scopes is None else role_scopes & principal.scopes
     missing = set(security_scopes.scopes) - effective_scopes
     if missing:
         _context_error(

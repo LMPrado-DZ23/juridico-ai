@@ -1,13 +1,6 @@
 import { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 
-export type Process = Database["public"]["Tables"]["processes"]["Row"] & {
-  client?: { id: string; name: string } | null;
-  responsible?: { id: string; full_name: string } | null;
-  class?: { id: string; name: string } | null;
-  subject?: { id: string; name: string } | null;
-};
-
 export type ProcessParty = Database["public"]["Tables"]["process_parties"]["Row"];
 export type ProcessEvent = Database["public"]["Tables"]["process_events"]["Row"];
 export type ProcessReminder = Database["public"]["Tables"]["process_reminders"]["Row"] & {
@@ -47,11 +40,14 @@ export const ProcessListItemSchema = z
     priority: z.string().nullable().optional(),
     created_at: z.string(),
     client_id: z.string().nullable().optional(),
-    value: z.number().nullable().optional(),
+    class_id: z.string().nullable().optional(),
+    subject_id: z.string().nullable().optional(),
+    responsible_user_id: z.string().nullable().optional(),
     client: ProcessRelationSchema.nullable().optional(),
     responsible: ProcessRelationSchema.nullable().optional(),
     class: ProcessRelationSchema.nullable().optional(),
     subject: ProcessRelationSchema.nullable().optional(),
+    value: z.number().nullable().optional(),
   })
   .passthrough();
 
@@ -60,6 +56,9 @@ export const ProcessDetailSchema = ProcessListItemSchema.extend({
   area: z.string().nullable().optional(),
   updated_at: z.string().nullable().optional(),
 });
+
+/** Modelo de domínio devolvido pela API; não depende da tabela legada do Supabase. */
+export type Process = z.infer<typeof ProcessDetailSchema>;
 
 export const ProcessListResponseSchema = z.union([
   z.array(ProcessListItemSchema),

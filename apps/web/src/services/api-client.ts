@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 
 export const API_ERROR_KINDS = [
   "unauthorized",
@@ -39,11 +40,34 @@ export type ApiRequestOptions<T> = Omit<RequestInit, "body" | "headers" | "signa
 
 function apiBaseUrl(): string {
   const configured = import.meta.env.VITE_API_BASE_URL?.trim();
-  return configured ? configured.replace(/\/+$/, "") : "";
+  if (!configured) return "";
+  let parsed: URL;
+  try {
+    parsed = new URL(configured);
+  } catch {
+    throw new ApiClientError("validation", "A base da API não é válida.");
+  }
+  const localDevelopment =
+    import.meta.env.DEV && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1");
+  if (parsed.username || parsed.password || (parsed.protocol !== "https:" && !localDevelopment)) {
+    throw new ApiClientError(
+      "validation",
+      "A base da API precisa usar uma origem HTTPS permitida.",
+    );
+  }
+  return parsed.toString().replace(/\/+$/, "");
 }
 
 function requestUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) {
+  if (
+    /^https?:\/\//i.test(path) ||
+    path.startsWith("//") ||
+    path.includes("\\") ||
+    [...path].some((character) => {
+      const code = character.charCodeAt(0);
+      return code < 0x20 || code === 0x7f;
+    })
+  ) {
     throw new ApiClientError("validation", "A URL absoluta não é permitida pelo cliente da API.");
   }
 
@@ -138,6 +162,20 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
   try {
     let response: Response;
     try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+      if (sessionError) {
+        throw new ApiClientError(
+          "unauthorized",
+          "Sua sessão não pôde ser validada.",
+          401,
+          undefined,
+          sessionError,
+        );
+      }
+
       response = await fetch(url, {
         ...requestInit,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -146,10 +184,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
           Accept: "application/json",
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
           ...headers,
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         signal: controller.signal,
       });
     } catch (error) {
+      if (error instanceof ApiClientError) throw error;
       if (error instanceof DOMException && error.name === "AbortError") {
         throw new ApiClientError(
           "offline",

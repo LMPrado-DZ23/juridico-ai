@@ -70,10 +70,18 @@ export function ProcessesListPage() {
   const archiveProcess = useArchiveProcess();
 
   const assuntos = useMemo(() => {
-    const nomes = (processes || [])
-      .map((p) => p.subject?.name)
-      .filter((nome): nome is string => !!nome);
-    return Array.from(new Set(nomes)).sort();
+    const valores = (processes || [])
+      .map((p) => ({
+        value: p.subject_id ?? p.subject?.id,
+        label: p.subject?.name ?? p.subject_id,
+      }))
+      .filter(
+        (assunto): assunto is { value: string; label: string } =>
+          !!assunto.value && !!assunto.label,
+      );
+    return Array.from(new Map(valores.map((item) => [item.value, item])).values()).sort((a, b) =>
+      a.label.localeCompare(b.label),
+    );
   }, [processes]);
 
   const processosVisiveis = useMemo(() => {
@@ -94,7 +102,7 @@ export function ProcessesListPage() {
       p.client?.name || "",
       p.status,
       p.court || "",
-      p.subject?.name || "",
+      p.subject?.name || p.subject_id || "",
       new Date(p.created_at).toLocaleDateString("pt-BR"),
     ]);
     const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
@@ -235,9 +243,9 @@ export function ProcessesListPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos os assuntos</SelectItem>
-            {assuntos.map((nome) => (
-              <SelectItem key={nome} value={nome}>
-                {nome}
+            {assuntos.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
               </SelectItem>
             ))}
           </SelectContent>

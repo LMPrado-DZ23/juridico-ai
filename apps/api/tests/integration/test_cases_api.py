@@ -34,6 +34,7 @@ def _runtime_url() -> str:
 @pytest.fixture(scope="module", autouse=True)
 def f102_database() -> None:
     migration = Path(__file__).parents[2] / "migrations/001_f1_02_tenants_memberships_cases.up.sql"
+    audit_migration = Path(__file__).parents[2] / "migrations/002_f1_04_case_fields_audit.up.sql"
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         if conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
             conn.execute(SQL("DROP OWNED BY {} CASCADE").format(Identifier(APP_ROLE)))
@@ -47,11 +48,13 @@ def f102_database() -> None:
         conn.execute("DROP TABLE IF EXISTS f102_memberships CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_tenants CASCADE")
         conn.execute(migration.read_text(encoding="utf-8"))
+        conn.execute(audit_migration.read_text(encoding="utf-8"))
         conn.execute("GRANT USAGE ON SCHEMA public TO dz23_f102_app")
         conn.execute(
             "GRANT SELECT, INSERT, UPDATE ON "
             "f102_tenants, f102_memberships, f102_cases TO dz23_f102_app"
         )
+        conn.execute("GRANT SELECT, INSERT ON f102_case_audit_events TO dz23_f102_app")
         conn.execute(
             "INSERT INTO f102_tenants (id, name) VALUES (%s, %s), (%s, %s)",
             (TENANT_A, "Tenant A", TENANT_B, "Tenant B"),
@@ -82,6 +85,7 @@ def f102_database() -> None:
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS f102_cases CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f102_case_audit_events CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_memberships CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_tenants CASCADE")
         if conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
@@ -95,19 +99,22 @@ def _client() -> TestClient:
     return TestClient(create_app())
 
 
-def _token(*, subject: str, tenant_id: UUID | None, scope: str = "casos:read casos:write") -> str:
+def _token(
+    *, subject: str, tenant_id: UUID | None, scope: str | None = "casos:read casos:write"
+) -> str:
     from dz23_api.config import get_settings
 
     settings = get_settings()
     now = datetime.now(UTC)
     claims = {
         "sub": subject,
-        "scope": scope,
         "iss": settings.jwt_issuer,
         "aud": settings.jwt_audience,
         "iat": now,
         "exp": now + timedelta(minutes=5),
     }
+    if scope is not None:
+        claims["scope"] = scope
     if tenant_id is not None:
         claims["tenant_id"] = str(tenant_id)
     return jwt.encode(
@@ -193,6 +200,28 @@ def test_api_creates_case_in_the_membership_tenant_and_forbids_forged_tenant_fie
         assert conn.execute(
             "SELECT tenant_id FROM f102_cases WHERE id = %s", (created["id"],)
         ).fetchone() == (TENANT_A,)
+        assert conn.execute(
+            "SELECT action, actor_user_id FROM f102_case_audit_events WHERE case_id = %s",
+            (created["id"],),
+        ).fetchone() == ("case.created", "user-a")
+
+
+def test_membership_role_authorizes_when_oidc_token_has_no_optional_scope_claim():
+    response = _client().post(
+        "/api/v1/casos",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope=None),
+        json={"title": "Caso sem claim de escopo"},
+    )
+    assert response.status_code == 201
+
+
+def test_explicitly_empty_scope_claim_does_not_grant_role_permissions():
+    response = _client().post(
+        "/api/v1/casos",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope=""),
+        json={"title": "Caso sem escopo"},
+    )
+    assert response.status_code == 403
 
 
 def test_reader_role_cannot_create_even_with_a_write_claim():
@@ -203,6 +232,71 @@ def test_reader_role_cannot_create_even_with_a_write_claim():
     )
     assert response.status_code == 403
     assert response.json()["code"] == "insufficient_permission"
+
+
+def test_write_endpoints_update_archive_and_reactivate_only_inside_active_tenant():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+        case_b = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_B,)
+        ).fetchone()[0]
+
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    response = _client().patch(
+        f"/api/v1/casos/{case_a}", headers=headers, json={"title": "Caso A atualizado"}
+    )
+    assert response.status_code == 200
+    assert response.json()["title"] == "Caso A atualizado"
+
+    response = _client().patch(
+        f"/api/v1/casos/{case_b}", headers=headers, json={"title": "Não pode"}
+    )
+    assert response.status_code == 404
+
+    response = _client().post(f"/api/v1/casos/{case_a}/arquivar", headers=headers)
+    assert response.status_code == 204
+    assert _client().get(f"/api/v1/casos/{case_a}", headers=headers).status_code == 404
+
+    response = _client().post(f"/api/v1/casos/{case_a}/reativar", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["status"] == "active"
+    with psycopg.connect(_admin_url()) as conn:
+        assert conn.execute(
+            "SELECT action FROM f102_case_audit_events WHERE case_id = %s ORDER BY created_at, id",
+            (case_a,),
+        ).fetchall()[-3:] == [
+            ("case.updated",),
+            ("case.archived",),
+            ("case.reactivated",),
+        ]
+
+
+def test_reader_role_cannot_mutate_cases():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    headers = _headers(subject="reader-a", tenant_id=TENANT_A)
+    response = _client().patch(
+        f"/api/v1/casos/{case_a}", headers=headers, json={"title": "Tentativa"}
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "insufficient_permission"
+
+
+def test_patch_cannot_fake_archive_transition():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    response = _client().patch(
+        f"/api/v1/casos/{case_a}",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A),
+        json={"status": "archived"},
+    )
+    assert response.status_code == 422
 
 
 def test_database_role_cannot_cross_tenant_when_querying_directly():

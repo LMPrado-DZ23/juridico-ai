@@ -72,7 +72,7 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
         setFormData({
           title: process.title,
           process_number: process.process_number || "",
-          client_id: process.client_id,
+          client_id: process.client_id || undefined,
           court: process.court || "",
           court_branch: process.court_branch || "",
           status: process.status,

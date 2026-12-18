@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
+const getSessionMock = vi.hoisted(() => vi.fn());
+vi.mock("../src/integrations/supabase/client", () => ({
+  supabase: { auth: { getSession: getSessionMock } },
+}));
+
 import { apiRequest } from "../src/services/api-client";
 
 const ResponseSchema = z.object({ ok: z.boolean() });
@@ -12,6 +18,32 @@ function response(status: number, body: unknown, headers: Record<string, string>
 }
 
 describe("apiRequest", () => {
+  it("anexa o access token da sessão sem aceitar tenant do cliente", async () => {
+    getSessionMock.mockResolvedValueOnce({
+      data: { session: { access_token: "token-sintetico" } },
+      error: null,
+    });
+    const fetchMock = vi.fn().mockResolvedValue(response(200, { ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await apiRequest("/api/v1/sintetico", { schema: ResponseSchema });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer token-sintetico");
+    expect(new Headers(init.headers).get("tenant")).toBeNull();
+  });
+
+  it("falha fechado quando a sessão não pode ser lida", async () => {
+    getSessionMock.mockResolvedValueOnce({
+      data: { session: null },
+      error: new Error("session unavailable"),
+    });
+
+    await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject(
+      { kind: "unauthorized", status: 401 },
+    );
+  });
+
   it.each([
     [401, "unauthorized"],
     [403, "forbidden"],
@@ -21,6 +53,7 @@ describe("apiRequest", () => {
     [429, "rate_limited"],
     [500, "server"],
   ] as const)("normaliza HTTP %s como %s", async (status, kind) => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(response(status, { detail: "erro sintético" })),
@@ -31,6 +64,7 @@ describe("apiRequest", () => {
   });
 
   it("não mascara falha de conexão como sucesso", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network down")));
 
     await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject(
@@ -41,6 +75,7 @@ describe("apiRequest", () => {
   });
 
   it("valida a resposta com o contrato fornecido", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(200, { ok: "não é booleano" })));
 
     await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject(
@@ -51,6 +86,7 @@ describe("apiRequest", () => {
   });
 
   it("envia JSON, credenciais e não adiciona identificador de empresa", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     const fetchMock = vi.fn().mockResolvedValue(response(200, { ok: true }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -68,15 +104,17 @@ describe("apiRequest", () => {
     expect(JSON.stringify(init.headers)).not.toMatch(/tenant|company/i);
   });
 
-  it("rejeita URL absoluta para impedir bypass do endpoint configurado", async () => {
-    await expect(
-      apiRequest("https://exemplo.test", { schema: ResponseSchema }),
-    ).rejects.toMatchObject({
-      kind: "validation",
-    });
-  });
+  it.each(["https://exemplo.test", "//exemplo.test/coleta", "\\\\exemplo.test\\coleta"])(
+    "rejeita URL fora da origem configurada (%s)",
+    async (path) => {
+      await expect(apiRequest(path, { schema: ResponseSchema })).rejects.toMatchObject({
+        kind: "validation",
+      });
+    },
+  );
 
   it("converte timeout em estado offline explícito", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     vi.useFakeTimers();
     vi.stubGlobal(
       "fetch",
