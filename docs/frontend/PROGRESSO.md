@@ -265,6 +265,14 @@ não aumenta o percentual verificado.
 - Correção de ambiente: o binding opcional `@oxc-parser/binding-linux-x64-gnu@0.120.0` é materializado no runner Linux porque o lockfile raiz foi produzido em Windows e não o instalava via `npm ci`.
 - Pendente: execução cross-browser WebKit/mobile no CI, Lighthouse, homologação visual publicada e E2E autenticado contra FastAPI real.
 
+## FE-21 — E2E público cross-browser
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `100%` da matriz pública automatizada prevista para Chromium, WebKit e viewport mobile.
+- O workflow instala Chromium e WebKit e executa os cenários públicos em `chromium`, `webkit` e `mobile-chromium`, incluindo axe e navegação por teclado.
+- EVIDENCE: CI GitHub Actions run `50303836904` -> PASS em Web, Mobile e Desktop; job Web concluído em 2m05s com todos os três projetos Playwright.
+- Pendente: Lighthouse, inspeção visual formal/publicada e fluxos autenticados contra backend real.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.

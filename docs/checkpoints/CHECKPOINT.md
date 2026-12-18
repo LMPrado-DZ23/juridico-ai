@@ -73,3 +73,5 @@ STATUS: branch remoto atualizado no último SHA `59d0904`; nenhuma alteração l
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
+EVIDENCE: FE-21 commit `a4e7090`; run `50303836904` -> PASS. Playwright executou `chromium`, `webkit` e `mobile-chromium`, com axe e teclado incluídos no job Web.
+STATUS: cross-browser público está coberto no CI; permanecem pendentes Lighthouse, visual formal, backend real, autenticação e isolamento entre tenants.
