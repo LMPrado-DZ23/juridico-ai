@@ -82,3 +82,5 @@ STATUS: FE-25 concluído em `100%` no escopo do bloco; branch remota atualizada 
 EVIDENCE: FE-26 (`89d3aa4`) adicionou teste público de ausência de erros de runtime e overflow horizontal; Chromium/mobile locais passaram 2/2, mas o CI `50318079855` reprovou Lighthouse em `0,90`, sem mascarar o gate.
 EVIDENCE: FE-27 (`8f4cc3b`) adiou `Toaster`, `CookieBanner` e `OnboardingTour` no `__root`; CI `50320454169` -> PASS em Web, Mobile e Desktop, incluindo Lighthouse.
 STATUS: FE-27 concluído em `100%` no escopo do bloco. Último SHA de código `8f4cc3b`; documentação será publicada em bloco separado e revalidada pelo pipeline.
+EVIDENCE: FE-28 (`2f48b34`) captura `landing.png` por projeto Playwright e publica `test-results`, `playwright-report` e `.lighthouseci` como `public-frontend-evidence`; run `50323472985` -> PASS, incluindo o upload.
+STATUS: FE-28 concluído em `100%` no escopo do bloco. Artefatos de evidência estão preservados no GitHub Actions; isso não equivale à homologação visual independente ou ambiente publicado.

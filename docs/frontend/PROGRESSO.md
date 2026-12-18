@@ -292,6 +292,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: commit `8f4cc3b` e run `50320454169` -> PASS em Web, Mobile e Desktop; Web incluiu os 7 E2E públicos por projeto, axe, teclado e Lighthouse com orçamento mínimo `0,95`.
 - Pendente: visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
 
+## FE-28 — evidências visuais e Lighthouse preservadas no CI
+
+- Progresso do bloco: `100%` implementado e verificado.
+- O teste público captura `landing.png` em cada projeto Playwright; o workflow publica `test-results`, `playwright-report` e `.lighthouseci` como artefato `public-frontend-evidence`, inclusive quando um gate falha.
+- EVIDENCE: commit `2f48b34`; run `50323472985` -> PASS em Web, Mobile e Desktop; upload de artefatos executado após E2E/Lighthouse.
+- Inspeção local: screenshot Chromium da landing renderizou navegação, hero, CTAs, recursos, disponibilidade, planos e rodapé sem erro visível.
+- Pendente: homologação visual formal por sessão independente, comparação contra critérios aprovados e validação em ambiente publicado.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
