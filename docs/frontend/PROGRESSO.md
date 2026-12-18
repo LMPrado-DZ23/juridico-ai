@@ -333,6 +333,32 @@ não aumenta o percentual verificado.
 - EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; CI GitHub Actions run `50339044018` (reexecução) -> PASS em Web, Mobile e Desktop; Web concluiu Lighthouse em `2m22s`.
 - Observação de CI: a primeira execução do mesmo SHA encontrou Lighthouse `0,92`; a reexecução encontrou PASS. Isso é registrado como variabilidade do gate, não como evidência de melhoria de performance.
 
+## F1-02 — membership server-side, casos e RLS através da API
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`.
+- Progresso do bloco: `71%` (`15/21` requisitos da matriz); não
+  equivale a `F1_CONCLUIDA`, integração completa ou prontidão para piloto.
+- Implementado: migration reversível `f102_tenants`/`f102_memberships`/
+  `f102_cases`, papéis com deny-by-default, membership resolvida pelo `sub`,
+  contexto transacional RLS, `GET /api/v1/casos`, detalhe, criação,
+  responsáveis e registry MCP condicionado a membership/papel/escopo.
+- EVIDENCE: `uv run --project apps/api pytest apps/api/tests/test_api.py` ->
+  `7 passed`; PostgreSQL real -> `uv run --project apps/api pytest
+  apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
+  `uv lock --check` e `git diff --check` -> PASS.
+- EVIDENCE: testes HTTP A/B cobrem listagem, IDOR por ID, claim forjado,
+  membership única/múltipla, criação sem `tenant_id`, papel leitor, FK de
+  responsável e ausência de membership no registry MCP.
+- ADR: `docs/adr/ADR-002-f102-membership-cases-rls.md`.
+- Matriz de aceite: `docs/checkpoints/F1-02-REQUISITOS.md`; itens `NOT_RUN` não
+  foram convertidos em PASS.
+- Revisão independente: três subagentes encontraram problemas críticos na
+  proposta inicial; migration, handlers, testes HTTP e autorização MCP foram
+  adicionados. Isso é revisão técnica interna, não aprovação externa.
+- NÃO VERIFICADO: OIDC/JWKS, PKCE, MFA, revogação de sessão, pool, paginação
+  por cursor, migração `company_id/processes` do Supabase, mutações de escrita
+  do frontend e execução MCP com efeitos/idempotência/auditoria.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.

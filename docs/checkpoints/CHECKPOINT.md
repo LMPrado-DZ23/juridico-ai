@@ -82,6 +82,32 @@ EVIDENCE: F1-01 fundação FastAPI em `apps/api` -> `uv run --project apps/api p
 EVIDENCE: F1-01 PostgreSQL 17 real em container -> `uv run --project apps/api pytest apps/api/tests/integration -m integration` PASS (4 testes); role de runtime sem `BYPASSRLS`, policies bloquearam leitura cruzada, inserção forjada e mudança de tenant.
 DECISION: ADR-001 registra que o claim `tenant_id` é transitório nesta fatia; membership persistida, OIDC/JWKS, rota HTTP ligada ao banco, CI Python e MCP com efeitos reais continuam pendentes.
 STATUS: F1-01 `🌗 PARTIAL / LOCAL_VERIFIED`, progresso `80%` no escopo implementado; não equivale a `F1_CONCLUIDA`, produção ou isolamento global.
+
+## F1-02 — membership server-side, casos e RLS através da API
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `71%` (15/21
+requisitos da matriz verificados).
+
+EVIDENCE: matriz `docs/checkpoints/F1-02-REQUISITOS.md`; migration
+`apps/api/migrations/001_f1_02_tenants_memberships_cases.up.sql`;
+`uv run --project apps/api pytest apps/api/tests/integration -m integration` ->
+`13 passed`; unitários -> `7 passed`; Ruff, format e `uv lock --check` -> PASS.
+
+EVIDENCE: testes HTTP reais contra PostgreSQL demonstram listagem isolada A/B,
+404 para ID de outro tenant, claim forjado ignorado quando há uma membership,
+seleção controlada com múltiplas memberships, criação sem tenant no payload,
+role somente leitura negada, FK composta do responsável e registry MCP exigindo
+membership/papel/escopo.
+
+REVISÕES: três subagentes independentes apontaram riscos de origem do tenant,
+MCP sem membership, ausência de migration, erro não padronizado e ausência de
+IDOR HTTP; os pontos foram tratados nesta fatia. A revisão não é aprovação de
+produção e não substitui os revisores externos exigidos pelo GOAL.
+
+NÃO VERIFICADO: OIDC/JWKS, PKCE, MFA, revogação de sessão, pool/limites,
+migração do modelo legado Supabase, mutações do frontend e execução MCP com
+efeitos reais. Typecheck Python adicional não foi colocado no CI porque as
+ferramentas testadas não foram funcionais neste Windows.
 EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; run `50339044018` reexecutado -> PASS em Web `155289187679`, Mobile `155289192413` e Desktop `155289190841`; Web concluiu Lighthouse em `2m22s`.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.

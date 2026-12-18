@@ -3,11 +3,13 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
+from fastapi.exceptions import HTTPException, RequestValidationError
 
 from .auth import _PrincipalHTTPError, principal_exception_handler
+from .cases import router as cases_router
 from .config import get_settings
-from .errors import problem_response
+from .database import DatabaseUnavailable
+from .errors import ProblemHTTPError, problem_exception_handler, problem_response
 from .mcp import router as mcp_router
 
 
@@ -15,6 +17,18 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(title=settings.api_name, version=settings.api_version)
     app.add_exception_handler(_PrincipalHTTPError, principal_exception_handler)
+    app.add_exception_handler(ProblemHTTPError, problem_exception_handler)
+
+    async def database_error(request: Request, exc: DatabaseUnavailable):
+        return problem_response(
+            request,
+            status=503,
+            code="database_unavailable",
+            title="Serviço temporariamente indisponível",
+            detail="A dependência de dados não está disponível.",
+        )
+
+    app.add_exception_handler(DatabaseUnavailable, database_error)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -38,11 +52,27 @@ def create_app() -> FastAPI:
             fields=fields,
         )
 
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        code = {
+            404: "resource_not_found",
+            422: "business_rule_violation",
+        }.get(exc.status_code, "request_rejected")
+        detail = exc.detail if isinstance(exc.detail, str) else "A requisição foi rejeitada."
+        return problem_response(
+            request,
+            status=exc.status_code,
+            code=code,
+            title="Recurso não encontrado" if exc.status_code == 404 else "Requisição rejeitada",
+            detail=detail,
+        )
+
     @app.get("/health", tags=["operacional"])
     async def health() -> dict[str, str]:
         return {"status": "ok", "service": "api"}
 
     app.include_router(mcp_router)
+    app.include_router(cases_router)
     return app
 
 

@@ -31,3 +31,12 @@ def problem_response(
         content=body,
         media_type="application/problem+json",
     )
+
+
+class ProblemHTTPError(Exception):
+    def __init__(self, response: JSONResponse):
+        self.response = response
+
+
+def problem_exception_handler(request: Request, exc: ProblemHTTPError):
+    return exc.response

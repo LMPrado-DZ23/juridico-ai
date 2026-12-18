@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = Field(min_length=1)
     jwt_audience: str = Field(min_length=1)
     jwt_algorithm: str = "HS256"
+    database_url: str | None = None
 
 
 @lru_cache

@@ -17,7 +17,7 @@ class Principal:
     """Identidade confiável resultante da validação do token."""
 
     subject: str
-    tenant_id: str
+    tenant_id: str | None
     scopes: frozenset[str]
 
 
@@ -48,7 +48,7 @@ def _decode_principal(
             algorithms=[settings.jwt_algorithm],
             issuer=settings.jwt_issuer,
             audience=settings.jwt_audience,
-            options={"require": ["sub", "tenant_id", "iss", "aud", "exp"]},
+            options={"require": ["sub", "iss", "aud", "exp"]},
         )
     except jwt.PyJWTError as exc:
         raise _AuthFailure("Token inválido ou expirado") from exc
@@ -59,8 +59,8 @@ def _decode_principal(
     scopes = raw_scopes.split() if isinstance(raw_scopes, str) else raw_scopes
     if not isinstance(subject, str) or not subject:
         raise _AuthFailure("Token sem identidade válida")
-    if not isinstance(tenant_id, str) or not tenant_id:
-        raise _AuthFailure("Token sem empresa válida")
+    if tenant_id is not None and (not isinstance(tenant_id, str) or not tenant_id):
+        raise _AuthFailure("Token com empresa inválida")
     if not isinstance(scopes, list) or not all(isinstance(scope, str) for scope in scopes):
         raise _AuthFailure("Token com escopos inválidos")
     return Principal(subject=subject, tenant_id=tenant_id, scopes=frozenset(scopes))

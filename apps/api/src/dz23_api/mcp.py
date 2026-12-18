@@ -5,7 +5,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Security
 
-from .auth import CurrentPrincipal, Principal, get_principal
+from .auth import Principal, get_principal
+from .tenant_context import McpRegistryContext
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,9 +40,7 @@ TOOL_REGISTRY: tuple[McpTool, ...] = (
 router = APIRouter(prefix="/api/v1/mcp", tags=["mcp"])
 
 
-@router.get("/ferramentas", response_model=list[dict[str, object]])
-async def list_tools(principal: CurrentPrincipal) -> list[dict[str, object]]:
-    """Retorna apenas ferramentas permitidas pelos escopos da identidade."""
+def tools_for_scopes(scopes: frozenset[str] | set[str]) -> list[dict[str, object]]:
     return [
         {
             "name": tool.name,
@@ -52,8 +51,14 @@ async def list_tools(principal: CurrentPrincipal) -> list[dict[str, object]]:
             "tenant_scoped": tool.tenant_scoped,
         }
         for tool in TOOL_REGISTRY
-        if tool.required_scope in principal.scopes
+        if tool.required_scope in scopes
     ]
+
+
+@router.get("/ferramentas", response_model=list[dict[str, object]])
+async def list_tools(context: McpRegistryContext) -> list[dict[str, object]]:
+    """Retorna capacidades após membership, papel e escopo do token."""
+    return tools_for_scopes(context.scopes)
 
 
 @router.get("/identidade", response_model=dict[str, object])

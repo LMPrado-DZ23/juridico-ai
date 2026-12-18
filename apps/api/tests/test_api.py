@@ -64,25 +64,19 @@ def test_invalid_signature_is_rejected():
     assert response.json()["code"] == "authentication_required"
 
 
-def test_mcp_registry_is_filtered_by_scopes_and_never_exposes_tenant_id():
-    response = client.get(
-        "/api/v1/mcp/ferramentas",
-        headers={"Authorization": f"Bearer {token(scopes='casos:read minutas:write')}"},
-    )
-    assert response.status_code == 200
-    tools = response.json()
+def test_mcp_registry_function_is_filtered_by_scopes_and_never_exposes_tenant_id():
+    from dz23_api.mcp import tools_for_scopes
+
+    tools = tools_for_scopes(frozenset({"casos:read", "minutas:write"}))
     assert {item["name"] for item in tools} == {"casos.consultar", "minutas.solicitar_aprovacao"}
     assert all("tenant_id" not in item for item in tools)
     assert all(item["tenant_scoped"] is True for item in tools)
 
 
 def test_scope_without_permission_returns_empty_registry_not_data_from_other_tenant():
-    response = client.get(
-        "/api/v1/mcp/ferramentas",
-        headers={"Authorization": f"Bearer {token(tenant_id='tenant-b', scopes='auditoria:read')}"},
-    )
-    assert response.status_code == 200
-    assert response.json() == []
+    from dz23_api.mcp import tools_for_scopes
+
+    assert tools_for_scopes(frozenset({"auditoria:read"})) == []
 
 
 def test_wrong_issuer_is_rejected():
