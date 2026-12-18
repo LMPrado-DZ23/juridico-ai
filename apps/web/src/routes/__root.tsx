@@ -9,15 +9,20 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
-import { SidebarLayout } from "../components/layout/SidebarLayout";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieBanner } from "../components/legal/CookieBanner";
 import { OnboardingTour } from "../components/onboarding/OnboardingTour";
+
+const SidebarLayout = lazy(() =>
+  import("../components/layout/SidebarLayout").then(({ SidebarLayout: Component }) => ({
+    default: Component,
+  })),
+);
 
 // CSS centralizado DZ23
 import "../styles.css";
@@ -231,9 +236,17 @@ function RootComponent() {
                   <Outlet />
                 </div>
               ) : (
-                <SidebarLayout>
-                  <Outlet />
-                </SidebarLayout>
+                <Suspense
+                  fallback={
+                    <main className="flex min-h-screen items-center justify-center bg-background">
+                      <p className="text-sm text-muted-foreground">Carregando área segura…</p>
+                    </main>
+                  }
+                >
+                  <SidebarLayout>
+                    <Outlet />
+                  </SidebarLayout>
+                </Suspense>
               )}
             </div>
           </ErrorBoundary>
