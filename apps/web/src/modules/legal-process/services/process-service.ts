@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
 import {
   Process,
   ProcessParty,
@@ -13,10 +12,18 @@ import {
 } from "../types";
 import { getLogger } from "@/services/logger";
 import { apiRequest } from "@/services/api-client";
+import { ApiClientError } from "@/services/api-client";
 
 const logger = getLogger("ProcessService");
 
 const EmptyResponseSchema = z.undefined();
+
+function unavailableRelatedData(resource: string): never {
+  throw new ApiClientError(
+    "unavailable",
+    `Dados de ${resource} aguardam contrato FastAPI tenant-scoped verificado. Nenhuma consulta legada foi executada.`,
+  );
+}
 
 function nullableText(value: string | undefined): string | null | undefined {
   if (value === undefined) return undefined;
@@ -130,52 +137,23 @@ export const processService = {
   },
 
   async getParties(processId: string): Promise<ProcessParty[]> {
-    const { data, error } = await supabase
-      .from("process_parties")
-      .select("*")
-      .eq("process_id", processId);
-
-    if (error) throw error;
-    return data;
+    void processId;
+    return unavailableRelatedData("partes");
   },
 
   async getEvents(processId: string): Promise<ProcessEvent[]> {
-    const { data, error } = await supabase
-      .from("process_events")
-      .select("*")
-      .eq("process_id", processId)
-      .order("event_date", { ascending: false });
-
-    if (error) throw error;
-    return data;
+    void processId;
+    return unavailableRelatedData("movimentações");
   },
 
   async getReminders(processId: string): Promise<ProcessReminder[]> {
-    const { data, error } = await supabase
-      .from("process_reminders")
-      .select(
-        `
-        *,
-        assigned_to_user:users(full_name)
-      `,
-      )
-      .eq("process_id", processId)
-      .is("deleted_at", null)
-      .order("due_date", { ascending: true });
-
-    if (error) throw error;
-    return data as unknown as ProcessReminder[];
+    void processId;
+    return unavailableRelatedData("prazos");
   },
 
   async getFees(processId: string): Promise<ProcessFee[]> {
-    const { data, error } = await supabase
-      .from("process_fees")
-      .select("*")
-      .eq("process_id", processId)
-      .is("deleted_at", null);
-
-    if (error) throw error;
-    return data;
+    void processId;
+    return unavailableRelatedData("honorários");
   },
 
   async updateProcess(id: string, formData: Partial<ProcessFormData>): Promise<Process> {

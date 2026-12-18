@@ -28,3 +28,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | Mobile | FE-15-03 expiração de MFA no mobile | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Mobile | FE-15-04 semântica acessível da fila mobile | Codex + auditoria Linnaeus | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Mobile | FE-15-05 contraste dos estados desabilitados | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
+| 18/12/2026 | Frontend web | FE-16-01 ficha do caso sem consultas legadas | Codex + auditoria Bohr | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |

@@ -31,16 +31,14 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProcessAgentWidget } from "@/modules/ai/agents/process/components/ProcessAgentWidget";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearch } from "@tanstack/react-router";
 import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
 import { InventoryTab } from "../components/InventoryTab";
-import { supabase } from "@/integrations/supabase/client";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ApiClientError } from "@/services/api-client";
@@ -69,52 +67,25 @@ export function ProcessDetailsPage() {
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
   };
 
-  const { data: processTasks, refetch: refetchTasks } = useQuery({
-    queryKey: ["process-tasks", process?.id],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("tasks")
-        .select("*, assigned:users!assigned_to(full_name)")
-        .eq("process_id", process!.id)
-        .is("deleted_at", null)
-        .order("created_at", { ascending: false });
-      return data || [];
-    },
-    enabled: !!process?.id,
-  });
-
-  const [annotations, setAnnotations] = useState<
-    Array<{
-      id: string;
-      description: string;
-      created_at: string;
-      user?: { full_name?: string | null } | null;
-    }>
-  >([]);
+  type ProcessTask = {
+    id: string;
+    status: string;
+    title: string;
+    priority: string;
+    due_date?: string | null;
+    assigned?: { full_name?: string | null } | null;
+  };
+  const processTasks = undefined as ProcessTask[] | undefined;
+  const tasksUnavailable: boolean = true;
+  const annotations: Array<{
+    id: string;
+    description: string;
+    created_at: string;
+    user?: { full_name?: string | null } | null;
+  }> = [];
+  const annotationsUnavailable: boolean = true;
   const [newNote, setNewNote] = useState("");
   const [newTask, setNewTask] = useState({ title: "", priority: "medium", due_date: "" });
-
-  useEffect(() => {
-    if (!process?.id) return;
-    const fetchAnnotations = async () => {
-      const { data } = await supabase
-        .from("process_events")
-        .select("*, user:users(full_name, avatar_url)")
-        .eq("process_id", process.id)
-        .eq("title", "Anotação")
-        .order("created_at", { ascending: false });
-      if (data) {
-        setAnnotations(
-          data.map((annotation) => ({
-            id: annotation.id,
-            description: annotation.description ?? "",
-            created_at: annotation.created_at,
-          })),
-        );
-      }
-    };
-    fetchAnnotations();
-  }, [process?.id]);
 
   const handleSaveAnnotation = () => {
     toast.info("Anotações aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
@@ -507,15 +478,26 @@ export function ProcessDetailsPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-4">
+                    {tasksUnavailable ? (
+                      <div
+                        className="mb-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
+                        role="status"
+                      >
+                        Tarefas indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                        tarefa foi carregada.
+                      </div>
+                    ) : null}
                     <div className="flex gap-3 flex-wrap">
                       <Input
                         placeholder="Título da tarefa..."
                         value={newTask.title}
+                        disabled={tasksUnavailable}
                         onChange={(e) => setNewTask((p) => ({ ...p, title: e.target.value }))}
                         className="flex-1 min-w-[200px]"
                       />
                       <select
                         value={newTask.priority}
+                        disabled={tasksUnavailable}
                         onChange={(e) =>
                           setNewTask((p) => ({
                             ...p,
@@ -531,13 +513,14 @@ export function ProcessDetailsPage() {
                       <Input
                         type="date"
                         value={newTask.due_date}
+                        disabled={tasksUnavailable}
                         onChange={(e) => setNewTask((p) => ({ ...p, due_date: e.target.value }))}
                         className="w-44"
                       />
                       <Button
                         size="sm"
                         onClick={handleCreateTask}
-                        disabled={!newTask.title.trim()}
+                        disabled={tasksUnavailable || !newTask.title.trim()}
                         className="rounded-full"
                       >
                         Adicionar
@@ -547,7 +530,7 @@ export function ProcessDetailsPage() {
                 </Card>
 
                 <div className="space-y-2">
-                  {!processTasks || processTasks.length === 0 ? (
+                  {tasksUnavailable ? null : !processTasks || processTasks.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground italic">
                       Nenhuma tarefa para este processo.
                     </div>
@@ -559,13 +542,7 @@ export function ProcessDetailsPage() {
                             <input
                               type="checkbox"
                               checked={task.status === "completed"}
-                              onChange={async (e) => {
-                                await supabase
-                                  .from("tasks")
-                                  .update({ status: e.target.checked ? "completed" : "pending" })
-                                  .eq("id", task.id);
-                                refetchTasks();
-                              }}
+                              onChange={() => handleCreateTask()}
                               className="h-4 w-4 rounded"
                             />
                             <div className="flex-1 min-w-0">
@@ -643,9 +620,17 @@ export function ProcessDetailsPage() {
 
                 {/* Lista de anotações anteriores */}
                 <div className="space-y-3">
-                  {annotations.length === 0 ? (
+                  {annotationsUnavailable ? (
+                    <div
+                      className="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
+                      role="status"
+                    >
+                      Anotações indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                      anotação foi carregada.
+                    </div>
+                  ) : annotations.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground italic">
-                      Nenhuma anotação ainda. Seja o primeiro a registrar uma observação.
+                      Nenhuma anotação registrada.
                     </div>
                   ) : (
                     annotations.map((ann) => (

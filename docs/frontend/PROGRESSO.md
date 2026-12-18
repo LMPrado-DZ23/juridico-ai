@@ -222,6 +222,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `9/9 PASS`; Prettier focado e `git diff --check` -> PASS.
 - Pendente: medição em dispositivo, modo escuro, alto contraste e preferências nativas de acessibilidade.
 
+## FE-16-01 — ficha do caso sem consultas legadas ou vazios fictícios
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção das consultas Supabase relacionadas sem contrato FastAPI verificado.
+- `processService` não consulta mais `process_parties`, `process_events`, `process_reminders` ou `process_fees`; até existir contrato autorizado, esses dados falham fechado com indisponibilidade tenant-scoped.
+- `ProcessDetailsPage` não consulta mais tarefas/anotações diretamente, não atualiza tarefas pelo navegador e não transforma ausência de contrato em “nenhuma tarefa” ou “nenhuma anotação”. Os controles ficam explicitamente indisponíveis.
+- EVIDENCE: `tests/fe16-process-details-integrity.test.ts` -> 2 testes PASS; suíte web -> `25 arquivos / 87 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: contratos FastAPI relacionados, visualizador de autos por página, inventário completo, E2E autenticado tenant A/B e ações autorizadas de tarefas/anotações.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`
