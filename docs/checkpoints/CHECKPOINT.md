@@ -181,7 +181,7 @@ outbox/worker, aprovação humana com MFA e
 ferramentas de minutas/documentos/debate. O MCP está operacional apenas para o
 domínio de casos implementado nesta fatia.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
-EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.
+EVIDENCE: commit `961680c`; Backend gates `50367607653` e `50367622324` -> PASS; Frontend gates `50367607637` -> PASS nos jobs Web `155385762676`, Mobile `155385762663` e Desktop `155385762304`, incluindo E2E público, axe, teclado e Lighthouse. O segundo run de API `50367622324` também permaneceu verde.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
