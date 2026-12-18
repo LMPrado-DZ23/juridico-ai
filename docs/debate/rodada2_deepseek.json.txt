@@ -1,0 +1,105 @@
+{
+  "revisor": "DeepSeek",
+  "nota": 8.2,
+  "aprova": false,
+  "status_rodada1": [
+    {
+      "id": "REV-01",
+      "status": "resolvida",
+      "comentario": "A §B separa F0-A local e sem dados reais (E6-A) de F0-B externa (E6-B), com Semana 0 para E1–E8 e responsável/limite por ação externa."
+    },
+    {
+      "id": "REV-02",
+      "status": "resolvida",
+      "comentario": "A §D cria matriz de tratamentos, ROPA, fluxo de dados, suboperadores, DPA, encarregado, mecanismo de transferência internacional e papéis confirmados por parecer; §E e §M cobrem criptografia, retenção, legal hold e eliminação testada."
+    },
+    {
+      "id": "REV-03",
+      "status": "resolvida",
+      "comentario": "A §F exige step-up de MFA, verificação de OAB, hash canônico, manifesto da versão, trilha append-only assinada, WORM, âncora externa e testes de adulteração/replay/restauração; também corrige a linguagem de 'prova'."
+    },
+    {
+      "id": "REV-04",
+      "status": "resolvida",
+      "comentario": "As §§A e I passam a usar custo por processo com componente por página, cenários p50/p95, câmbio, mix de debate, cota, excedente, margem alvo e limite de perda, além de validação nas entrevistas da F0-B."
+    },
+    {
+      "id": "REV-05",
+      "status": "resolvida",
+      "comentario": "A §J define desfecho primário, unidade de análise, caráter exploratório do piloto, intervalos de confiança, múltiplas comparações, kappa mínimo e adjudicação; a §H separa validação determinística da análise semântica de contexto."
+    },
+    {
+      "id": "REV-06",
+      "status": "parcial",
+      "comentario": "A §C atribui responsável, prazo e consequência aos portões G1–G9, e a §B fixa linha de base de 14 ou 24 semanas via E8. Ainda não há caminho crítico e folgas formalizados nem tabela com dono e data para todas as hipóteses [H]; a lacuna remanescente é de planejamento, possivelmente média."
+    },
+    {
+      "id": "REV-07",
+      "status": "resolvida",
+      "comentario": "A §E inclui TLS, criptografia em repouso e backups com KMS e rotação, SAST/SCA/DAST, SBOM, bloqueio por achado alto/crítico, egresso controlado, proteção contra SSRF, simulação de incidente e break-glass auditado."
+    },
+    {
+      "id": "REV-08",
+      "status": "resolvida",
+      "comentario": "A §H define registro de fontes, regra de exportação por estado, exceção humana justificada com MFA e auditoria, contingência para E7 e critério de aptidão do validador; a §G cobre direito intertemporal."
+    },
+    {
+      "id": "REV-09",
+      "status": "resolvida",
+      "comentario": "A §K define scorecard com critérios e pesos pré-registrados, caminhos legítimos de comparação e proibição de alegar superioridade quando a comparação não for verificada."
+    },
+    {
+      "id": "REV-10",
+      "status": "resolvida",
+      "comentario": "A §D prevê ambiente de avaliação segregado com segurança equivalente à produção, pseudonimização declarada, acesso nominal, descarte e proibição de reidentificação, corrigindo a ambiguidade sobre dados reais."
+    },
+    {
+      "id": "REV-11",
+      "status": "resolvida",
+      "comentario": "A §L cobre publicidade, captação, responsabilidade, sigilo e subcontratação, cria lista de linguagem proibida e submete claims comerciais ao sign-off G8."
+    },
+    {
+      "id": "REV-12",
+      "status": "resolvida",
+      "comentario": "A §M inclui aviso de que o sistema não substitui o controle de prazos, restrição a tarefas com 48 h de folga, RPO 4 h/RTO 8 h, suporte, manutenção, escalonamento, página de status e cenários de falha."
+    }
+  ],
+  "objecoes": [
+    {
+      "id": "REV-R2-01",
+      "severidade": "alta",
+      "secao": "§A (Disponibilidade parcial) e §M (RQ-20+)",
+      "problema": "A §A permite navegar e pesquisar páginas já processadas enquanto o restante ainda processa e admite falha por página sem derrubar o processo, mas não fixa como o sistema impede que Grafo, debate, minuta, aprovação ou exportação usem um corpus incompleto ou com páginas falhas. Uma busca ou conclusão sobre conjunto parcial pode ser lida como exaustiva e omitir prova relevante.",
+      "proposta": "Criar estado explícito de processamento parcial com indicação do escopo pesquisado; bloquear geração de conclusões finais, aprovação e exportação até 100% das páginas estarem contabilizadas, ou exigir aceite humano específico do inventário de páginas ausentes/falhas, com justificativa, MFA e registro no manifesto da versão."
+    },
+    {
+      "id": "REV-R2-02",
+      "severidade": "alta",
+      "secao": "§A (Upload/deduplicação por hash) e §E (isolamento)",
+      "problema": "A deduplicação por hash não declara o escopo. Se aplicada globalmente, pode revelar a existência do mesmo documento em outro tenant ou reutilizar artefatos entre empresas, criando canal lateral incompatível com sigilo e com o isolamento por camadas. Também não distingue repetição idempotente do mesmo upload de um arquivo idêntico usado em novo caso ou processo.",
+      "proposta": "Restringir deduplicação a idempotência dentro do mesmo tenant e caso/processo, sem consulta ou resposta global entre tenants; se houver índice de conteúdo, usar chave derivada por tenant. Em novo caso, permitir reutilizar apenas extração neutra quando seguro, mas refazer indexação, vínculos e cobrança conforme o processo. Incluir teste negativo multiempresa para deduplicação."
+    },
+    {
+      "id": "REV-R2-03",
+      "severidade": "media",
+      "secao": "§A (Metas de capacidade e RQ-16 a RQ-19) e §E/E9",
+      "problema": "O plano promete suportar até 20.000 páginas, 500 arquivos e 20 GB por processo, mas os testes P0 citam arquivo de 2 GB e processo de 10.000 páginas, sem caso com 20 GB/500 arquivos nem meta de conclusão ponta a ponta no limite máximo. A meta de tempo cobre 1.000 páginas, não o maior processo.",
+      "proposta": "Executar teste representativo no limite inicial definido em E9 — incluindo 500 arquivos, 20 GB e 20.000 páginas, ou reduzir publicamente o limite ao que for testado — e registrar p95 de conclusão, memória, custo e taxa de falha por página. Se o limite não for atingido, degradar explicitamente a capacidade anunciada."
+    },
+    {
+      "id": "REV-R2-04",
+      "severidade": "baixa",
+      "secao": "§H versus RQ-05 e RQ-09 da v1.3",
+      "problema": "A v1.4 permite liberação humana para NÃO CONFIRMADA/INDISPONÍVEL, mas RQ-09 ainda descreve bloqueio de exportação com citação não confirmada; e a §H afirma que 'fora de contexto' não é validação determinística, enquanto RQ-05 ainda o inclui no conjunto do validador determinístico. A prevalência da v1.4 resolve o conflito interpretativo, mas a matriz de aceite pode induzir testes contraditórios.",
+      "proposta": "Atualizar RQ-05 e RQ-09 e seus casos de teste para refletir a §H, registrando a versão prevalente na matriz viva de aceite."
+    },
+    {
+      "id": "REV-R2-05",
+      "severidade": "media",
+      "secao": "§M (Retenção e destruição criptográfica) e §F/§M (trilha de auditoria)",
+      "problema": "A §M prevê eliminação por destruição criptográfica da chave da empresa e, ao mesmo tempo, retenção mínima de trilha de auditoria que sobrevive à eliminação do conteúdo. Não há separação de hierarquia de chaves nem regra que impeça a destruição de tornar ilegível a trilha exigida ou dados sob legal hold.",
+      "proposta": "Separar chaves de conteúdo, backups e auditoria/WORM; condicionar a destruição à inexistência de legal hold e ao fim dos prazos de retenção; manter metadados/hashes da auditoria verificáveis por chave e política próprias. Testar eliminação e preservação da trilha com dados sintéticos e backups."
+    }
+  ],
+  "comentario_final": "A v1.4 resolve substancialmente 11 das 12 objeções da rodada 1, e a REV-06 ficou apenas parcial em detalhes de planejamento. O tratamento de autos grandes é uma melhora real, mas a disponibilidade parcial sem regra de completude para conclusões e a deduplicação por hash sem escopo por tenant criam duas objeções novas de severidade alta. Também faltam testes no limite máximo anunciado e ajustes de consistência documental. Portanto, ainda não aprovo."
+}
