@@ -40,7 +40,7 @@ F0A-01 — revisão independente do G1; depois F0A-02 (G5, fontes de legislaçã
 | FE-10 fila de aprovação e manifesto | 🌗 self-verified | `apps/web/src/modules/legal-documents/contracts/draft.ts`; `apps/web/tests/draft.test.ts`; 32 testes, typecheck, build e lint focado | revisão adversarial interna executada; aprovação/devolução e backend real pendentes |
 | FE-11 auditoria e privacidade | 🌗 self-verified | `apps/web/src/modules/audit/contracts/audit.ts`; `apps/web/tests/audit.test.ts`; 40 testes, typecheck, build e lint focado | revisão independente e API real pendentes |
 | FE-12 painel administrativo | 🌗 self-verified | `apps/web/src/routes/configuracoes/index.tsx`; 40 testes, typecheck, build e lint focado | contratos administrativos, E2E e revisão independente pendentes |
-| FE-15–17 mobile fundação | 🌗 self-verified | `apps/mobile/src/services/secure-session.ts`, `useNetworkStatus.ts`; 4 testes estruturais e typecheck PASS | jornada real, E2E nativo, builds e backend pendentes |
+| FE-15–17 mobile jornada do piloto | 🌗 self-verified | `apps/mobile/src/screens/LoginScreen.tsx`, `ApprovalQueueScreen.tsx`, `CaseSummaryScreen.tsx`, `CitationPageScreen.tsx`; 7 testes estruturais e typecheck PASS | API/MFA/RLS reais, E2E nativo, builds Android/iOS e backend pendentes |
 | Contratos compartilhados web/mobile | 🌗 self-verified | `packages/contracts/src/index.ts`; web 40 testes, mobile 4 testes, typecheck web/mobile, build web e lint focado PASS | contrato OpenAPI/FastAPI, testes contra servidor real e compatibilidade de release pendentes |
 | FE-18–19 desktop Tauri | 🌗 self-verified | 85% local; build estático desktop com chunks, shell no navegador sem erros de console, ícone, `cargo metadata`, `cargo fmt/check/test --offline` e validador PASS | `cargo-tauri` indisponível; empacotamento Tauri, WebView nativo, assinatura, chunk >1 MB e warning de linker pendentes |
 
@@ -50,7 +50,7 @@ ABSENCE: integração FastAPI real, E2E autenticado, isolamento entre tenants e 
 EVIDENCE: E2E público isolado `--project=chromium --grep "páginas legais"` -> PASS, 1/1; E2E `--project=mobile-chromium` -> PASS, 5/5; axe da home -> PASS nas execuções isoladas.
 ABSENCE: execução completa cross-browser em uma única rodada não foi considerada PASS devido à instabilidade intermitente do servidor de desenvolvimento compartilhado.
 
-EVIDENCE: após a introdução de `@dz23/contracts`, `npm test -- --run` -> PASS (9 arquivos, 40 testes), `npm --workspace apps/mobile run typecheck` -> PASS, `npm --workspace apps/mobile run test` -> PASS (4/4), `npm run typecheck` -> PASS, `npm run build` -> PASS e `git diff --check` -> PASS (exit code 0).
+EVIDENCE: após a introdução de `@dz23/contracts`, `npm test -- --run` -> PASS (9 arquivos, 40 testes), `npm --workspace apps/mobile run typecheck` -> PASS, `npm --workspace apps/mobile run test` -> PASS (7/7), `npm run typecheck` -> PASS, `npm run build` -> PASS e `git diff --check` -> PASS (exit code 0).
 RISK: `npm install --ignore-scripts` reportou vulnerabilidades no grafo de dependências; nenhuma correção automática foi aplicada sem triagem.
 EVIDENCE: `npm run build:desktop` com variáveis Supabase sintéticas não secretas -> PASS; smoke browser em `http://127.0.0.1:4178/` renderizou a shell pública, navegação, CTAs, conteúdo e aviso de cookies. Sem configuração, a aplicação exibiu erro honesto de configuração, sem simular sucesso.
 EVIDENCE: desktop após correção do ícone -> `cargo check --offline` PASS, `cargo test --offline` PASS e `validate-scaffold.ps1` PASS; isso ainda não comprova empacotamento Tauri nem WebView nativo.
@@ -66,3 +66,4 @@ EVIDENCE: acessibilidade incremental no formulário de caso -> labels associados
 NOT_VERIFIED: revisão independente automatizada solicitada nesta continuação retornou conteúdo inválido (`#`) em todas as respostas; Gemini reportou cobrança, DeepSeek resposta vazia e Qwen timeout. Nenhuma aprovação foi inferida.
 EVIDENCE: FE-14 Google Workspace -> removido status OAuth não comprovado e fluxo de conexão com `setTimeout`; estado de integração indisponível e botões desabilitados sem backend autorizado; lint focalizado, typecheck e 40 testes PASS.
 EVIDENCE: FE-14 Sofia Gestora -> superfície padrão agora informa indisponibilidade e não exibe indicadores fictícios; fluxo legado perdeu `setTimeout` e mensagens de sucesso fabricadas; lint focalizado e typecheck PASS.
+EVIDENCE: CI GitHub Actions run `50290017052` no commit `9912c2f` -> PASS nos jobs Web, Mobile e Desktop; anotações somente sobre depreciação do runtime Node 20 interno das actions.

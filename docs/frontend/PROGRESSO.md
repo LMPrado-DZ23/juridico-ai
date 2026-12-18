@@ -10,7 +10,7 @@ não aumenta o percentual verificado.
 - Percentual verificado da missão: `44%` (indicador operacional provisório: FE-01, FE-03, FE-04, FE-05, FE-06, FE-07, FE-08, FE-09, FE-10, FE-11 e FE-13 possuem evidências locais; o percentual não foi recalculado nesta fatia e não representa homologação global)
 - Site: `SITE_VERIFICADO` para a superfície pública local (Chromium, WebKit, mobile-chromium e axe); Lighthouse publicado ainda pendente
 - Web piloto: `NAO_VERIFICADO`
-- Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — scaffold seguro, sem jornada do piloto; 4 testes estruturais e typecheck PASS
+- Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — jornada de aprovação, sessão segura, resumo, trilha e página citada sob demanda; 7 testes estruturais e typecheck PASS
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
 - Promessa `FRONTEND_10_DE_10`: não emitida
 
@@ -184,13 +184,15 @@ não aumenta o percentual verificado.
 
 ## FE-15 a FE-17 — mobile no piloto
 
-- Estado: `🌗 PARTIAL`
-- Progresso do bloco: `não calculado` — a matriz móvel ainda não tem todos os requisitos verificáveis; existe fundação local, mas login/MFA, fila real, detalhe, página citada, decisão e build nativo permanecem pendentes.
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `implementação local ampliada`; a matriz móvel ainda não tem todos os requisitos verificáveis e a integração real continua pendente.
 - EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS, exit code 0.
-- EVIDENCE: `npm --workspace apps/mobile run test` -> PASS, 4 testes estruturais; não é E2E nativo.
+- EVIDENCE: `npm --workspace apps/mobile run test` -> PASS, 7 testes estruturais; não é E2E nativo.
 - Correção local: sessão agora valida token e expiração antes de permanecer no SecureStore; conteúdo inválido é removido.
 - Correção local: conectividade distingue `unknown`, `online` e `offline`; a UI não anuncia offline antes de conhecer o estado.
 - Correção adicional: `StoredSessionSchema` do pacote `@dz23/contracts` é usado em runtime pelo SecureStore; web e mobile deixam de manter validações divergentes para a sessão.
+- Correção adicional: jornada móvel agora cobre login orientado por sessão segura, fila baseada somente em resposta da API, hash canônico, MFA server-side, aprovação/devolução bloqueadas sem evidência, resumo, contadores separados de completude, trilha somente leitura e página citada sob demanda.
+- EVIDENCE: CI GitHub Actions run `50290017052` -> PASS nos jobs web, mobile e desktop; mobile typecheck e testes -> PASS.
 - EVIDENCE: `npm install --ignore-scripts` -> concluído; o workspace resolve `@dz23/contracts` por link local. A instalação reportou vulnerabilidades no grafo existente, registradas como risco, sem executar `npm audit fix`.
 - Pendente: API FastAPI, autenticação/MFA, navegação real, tratamento HTTP, retry/reconexão, Detox/Maestro, Android, iOS, acessibilidade assistiva e performance.
 
@@ -199,7 +201,7 @@ não aumenta o percentual verificado.
 - Estado: `🌗 PARTIAL`
 - Progresso do bloco: `não calculado` — o pacote cobre sessão, fila de aprovação, decisão humana e estados de citação, mas a compatibilidade com a API FastAPI ainda não foi homologada.
 - Implementação: `packages/contracts/src/index.ts` concentra schemas Zod e tipos inferidos; web reutiliza os contratos de minuta e mobile reutiliza a validação de sessão em runtime.
-- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 9 arquivos e 40 testes; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> PASS, 4/4; lint focado -> PASS; `git diff --check` -> PASS.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 9 arquivos e 40 testes; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> PASS, 7/7; lint focado -> PASS; `git diff --check` -> PASS.
 - Pendente: contrato OpenAPI/FastAPI versionado, testes de contrato contra servidor real, compatibilidade de release e validação de payloads de decisão em ambiente autorizado.
 
 ## MCP operacional tenant-scoped — atualização de requisito
