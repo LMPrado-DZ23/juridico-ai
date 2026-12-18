@@ -300,6 +300,14 @@ não aumenta o percentual verificado.
 - Inspeção local: screenshot Chromium da landing renderizou navegação, hero, CTAs, recursos, disponibilidade, planos e rodapé sem erro visível.
 - Pendente: homologação visual formal por sessão independente, comparação contra critérios aprovados e validação em ambiente publicado.
 
+## FE-29 — contrato de dependências Expo no CI
+
+- Progresso do bloco: `100%` implementado e verificado no escopo do gate de dependências mobile.
+- O job Mobile agora executa `npx --yes expo@58.1.4 install --check` antes do typecheck e dos testes estruturais, usando a mesma versão de Expo declarada no workspace.
+- EVIDENCE: execução local -> `Dependencies are up to date`; `npm run typecheck --workspace apps/mobile` -> PASS; `npm test --workspace apps/mobile` -> PASS (7/7).
+- Nota de diagnóstico: `expo-doctor@1.21.9` reportou expectativas de outro ciclo de SDK (React Native `0.88.2`, React `19.3.0`, TypeScript `6.0.3`), enquanto o projeto fixa Expo `58.1.4`; esse resultado não foi usado para alterar dependências incompatíveis com o contrato do Expo 58.
+- Pendente: execução Expo em emulador/WebView nativo, builds Android/iOS, E2E nativo e integração FastAPI/MCP/OAuth/RLS reais.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
