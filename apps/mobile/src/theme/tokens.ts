@@ -6,6 +6,7 @@ export const colors = {
   muted: '#5E6B75',
   border: '#D7DEE5',
   primary: '#165A7A',
+  onPrimary: '#FFFFFF',
   success: '#1D7045',
   warning: '#9A5B00',
   danger: '#A33A35',
