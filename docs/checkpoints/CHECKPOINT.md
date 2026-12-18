@@ -75,3 +75,7 @@ EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=c
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
 EVIDENCE: FE-21 commit `a4e7090`; run `50303836904` -> PASS. Playwright executou `chromium`, `webkit` e `mobile-chromium`, com axe e teclado incluídos no job Web.
 STATUS: cross-browser público está coberto no CI; permanecem pendentes Lighthouse, visual formal, backend real, autenticação e isolamento entre tenants.
+
+EVIDENCE: FE-22 (`fa38ee9`) falhou no Lighthouse com performance 0,93; FE-23 (`4881e85`) falhou com 0,83; FE-24 (`fa0f813`) falhou com 0,84. Nenhum desses runs foi contado como verde.
+EVIDENCE: FE-25 (`4155a1e`) separou `SidebarLayout` por `React.lazy`/`Suspense` e manteve a carga Supabase fora do caminho público; run `50313816816` -> PASS em Web, Mobile e Desktop, incluindo Lighthouse.
+STATUS: FE-25 concluído em `100%` no escopo do bloco; branch remota atualizada no SHA `4155a1e`. O percentual global do produto não é elevado para 100% porque backend FastAPI/MCP/OAuth/RLS, empacotamento nativo e revisão independente continuam sem evidência.

@@ -273,6 +273,17 @@ não aumenta o percentual verificado.
 - EVIDENCE: CI GitHub Actions run `50303836904` -> PASS em Web, Mobile e Desktop; job Web concluído em 2m05s com todos os três projetos Playwright.
 - Pendente: Lighthouse, inspeção visual formal/publicada e fluxos autenticados contra backend real.
 
+## FE-22 a FE-25 — orçamento Lighthouse e caminho público
+
+- FE-22 — `100%` da configuração do gate Lighthouse implementada, mas bloco reprovado: run `50307013216` encontrou performance `0,93` (orçamento `0,95`).
+- FE-23 — `100%` da tentativa de lazy-load da autenticação implementada, mas bloco reprovado: run `50309302238` encontrou performance `0,83`.
+- FE-24 — `100%` da redução de carga Supabase implementada, mas bloco reprovado: run `50311803452` encontrou performance `0,84`.
+- FE-25 — `100%` do bloco de separação da casca autenticada implementado e verificado; `SidebarLayout` passou a ser carregado somente fora das rotas públicas.
+- EVIDENCE: commits `fa38ee9`, `4881e85`, `fa0f813` e `4155a1e` publicados em `fatia/fe-01-baseline`.
+- EVIDENCE: CI GitHub Actions run `50313816816` -> PASS em Web, Mobile e Desktop; Web passou typecheck, testes, lint focado, build, E2E Chromium/WebKit/mobile, axe, teclado e Lighthouse.
+- EVIDENCE: logs do Lighthouse no run `50313816816` não contêm falha de `categories.performance`; o gate concluiu PASS com orçamento mínimo `0,95`.
+- Pendente: inspeção visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
