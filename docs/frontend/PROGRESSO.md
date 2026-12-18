@@ -475,3 +475,12 @@ não aumenta o percentual verificado.
 - `SofiaEnterpriseCentral` exibe `—` quando a confiança não veio do backend e só exibe o indicador verde quando há valor real.
 - EVIDENCE: `tests/fe14-sofia-analysis-integrity.test.ts` -> 2 testes PASS; suíte web -> `22 arquivos / 83 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: contrato FastAPI de IA tenant-scoped, fontes verificáveis, autenticação, isolamento A/B e homologação visual.
+
+## FE-14-11 — chat Sofia sem confiança padrão ou alerta processual fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de honestidade do chat e das ações rápidas da Sofia.
+- `SofiaPage` agora exige conteúdo textual verificável, preserva `confidence_score` somente quando retornado pelo motor e não usa mais o fallback `0.95`.
+- A sugestão fixa de processos com prazos críticos foi removida; a ação de agenda permanece desabilitada até existir contexto autorizado e verificável.
+- EVIDENCE: `tests/fe14-sofia-chat-integrity.test.ts` -> 1 teste PASS; suíte web -> `23 arquivos / 84 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, autenticação, contexto processual verificável, isolamento A/B e homologação visual.

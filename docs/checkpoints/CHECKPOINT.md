@@ -415,6 +415,20 @@ fe14-sofia-analysis-integrity.test.ts` -> `2 passed`; suíte web -> `22 arquivos
 NÃO VERIFICADO: contrato FastAPI de IA tenant-scoped, fontes verificáveis,
 autenticação, isolamento A/B e homologação visual.
 
+## FE-14-11 — chat Sofia sem confiança padrão ou alerta processual fictício
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo de honestidade
+do chat e das ações rápidas da Sofia.
+
+EVIDENCE: `SofiaPage` exige conteúdo textual verificável, não usa mais `0.95`
+como confiança padrão e removeu a sugestão fixa de prazo crítico; agenda fica
+indisponível sem contexto autorizado. `tests/fe14-sofia-chat-integrity.test.ts`
+-> `1 passed`; suíte web -> `23 arquivos / 84 testes passed`; ESLint focalizado,
+Prettier, typecheck, build e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: contrato FastAPI de IA tenant-scoped, autenticação, contexto
+processual verificável, isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de
