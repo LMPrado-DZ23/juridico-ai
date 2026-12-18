@@ -1,6 +1,7 @@
 name: Frontend gates
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "fatia/**"
