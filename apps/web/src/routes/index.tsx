@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ShieldCheck,
   Bot,
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
@@ -535,24 +535,6 @@ function Footer() {
 }
 
 function LandingPage() {
-  const navigate = useNavigate();
-
-  // Redireciona quem já tem sessão sem bloquear a renderização pública da página.
-  useEffect(() => {
-    let ativo = true;
-    import("@/integrations/supabase/client")
-      .then(({ supabase }) => supabase.auth.getSession())
-      .then(({ data }) => {
-        if (ativo && data.session) navigate({ to: "/dashboard" });
-      })
-      .catch(() => {
-        /* sem sessão ou serviço indisponível: a página pública continua visível */
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [navigate]);
-
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-hidden">
       <a

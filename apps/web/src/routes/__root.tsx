@@ -14,7 +14,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
-import { supabase } from "@/integrations/supabase/client";
 import { SidebarLayout } from "../components/layout/SidebarLayout";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieBanner } from "../components/legal/CookieBanner";
@@ -180,22 +179,28 @@ function RootComponent() {
 
   useEffect(() => {
     installGlobalErrorHandlers();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      logger.info(`[Auth Event Root] ${event}`, {
-        userId: session?.user?.id,
-        email: session?.user?.email,
+    if (isPublic) return;
+
+    let cleanup: (() => void) | undefined;
+    void import("@/integrations/supabase/client").then(({ supabase }) => {
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((event, session) => {
+        logger.info(`[Auth Event Root] ${event}`, {
+          userId: session?.user?.id,
+          email: session?.user?.email,
+        });
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        window.setTimeout(() => {
+          if (event === "SIGNED_OUT") queryClient.clear();
+          else queryClient.invalidateQueries();
+          router.invalidate();
+        }, 0);
       });
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      window.setTimeout(() => {
-        if (event === "SIGNED_OUT") queryClient.clear();
-        else queryClient.invalidateQueries();
-        router.invalidate();
-      }, 0);
+      cleanup = () => subscription.unsubscribe();
     });
-    return () => subscription.unsubscribe();
-  }, [router, queryClient]);
+    return () => cleanup?.();
+  }, [isPublic, router, queryClient]);
 
   useEffect(() => {
     if ("serviceWorker" in navigator && import.meta.env.PROD) {
