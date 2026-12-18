@@ -431,3 +431,11 @@ não aumenta o percentual verificado.
 - `SofiaCommandCenter` deixou de exibir insight fixo, `OPERACIONAL`, `PROTEGIDO` e progresso 100% sem verificação. Valores ausentes aparecem como `—` e a interface comunica indisponibilidade do serviço autorizado.
 - EVIDENCE: `tests/fe14-command-center.test.ts` -> 1 teste PASS; suíte web -> `17 arquivos / 75 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: substituir a consulta Supabase legada por contrato FastAPI tenant-scoped, validar estados com sessão autenticada e homologar visualmente.
+
+## FE-14-06 — BI sem dados parciais ou fallback para zero
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção da superfície BI não autorizada.
+- `BiDashboardPage` deixou de chamar RPCs Supabase legados diretamente, renderizar arrays vazios como gráficos e exportar CSV parcial com valores indefinidos. A rota informa indisponibilidade até existir contrato FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe14-bi-dashboard.test.ts` -> 1 teste PASS; suíte web -> `18 arquivos / 76 testes PASS`; ESLint focalizado, Prettier, typecheck e build PASS.
+- Pendente: implementar contrato BI oficial, sessão autenticada, isolamento A/B, exportação validada e homologação visual.

@@ -342,6 +342,21 @@ testes passed`; ESLint focalizado, Prettier, typecheck, build e `git diff --chec
 NÃO VERIFICADO: migração da consulta Supabase legada para contrato FastAPI
 tenant-scoped, sessão autenticada, isolamento A/B e homologação visual.
 
+## FE-14-06 — BI sem dados parciais ou fallback para zero
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da remoção da
+superfície BI não autorizada. A matriz está registrada em
+`docs/frontend/ACEITE.csv` como `FE-14-06`.
+
+EVIDENCE: `BiDashboardPage` não chama mais RPCs Supabase legados, não renderiza
+gráficos vazios como resultado e não mantém exportação CSV parcial; a rota
+comunica indisponibilidade até existir contrato FastAPI tenant-scoped. Teste
+estrutural -> `1 passed`; suíte web -> `18 arquivos / 76 testes passed`; ESLint
+focalizado, Prettier, typecheck e build -> PASS.
+
+NÃO VERIFICADO: contrato BI oficial, sessão autenticada, isolamento A/B,
+exportação validada e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

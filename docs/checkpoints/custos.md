@@ -18,3 +18,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | Frontend | FE-14-03 remoção de métricas executivas demonstrativas | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-04 remoção de telemetria de negócio demonstrativa | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-05 Centro de Comando sem fallback silencioso | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
+| 18/12/2026 | Frontend | FE-14-06 BI sem dados parciais ou fallback para zero | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
