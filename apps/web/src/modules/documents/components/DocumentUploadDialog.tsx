@@ -71,6 +71,9 @@ const PHASE_LABEL: Record<UploadSnapshot["phase"], string> = {
   done: "Concluído",
 };
 
+// O contrato de sessão multipart assinada ainda não foi implementado/verificado.
+const UPLOAD_CONTRACT_AVAILABLE = false;
+
 export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialogProps) {
   const queryClient = useQueryClient();
   const { data: categories } = useDocumentCategories();
@@ -108,6 +111,12 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!UPLOAD_CONTRACT_AVAILABLE) {
+      setErrorMessage(
+        "Upload indisponível: o serviço de ingestão segura ainda não forneceu uma sessão multipart assinada. Nenhum arquivo foi enviado.",
+      );
+      return;
+    }
     if (!selectedFile) {
       toast.error("Nenhum arquivo selecionado", {
         description: "Selecione um documento para enviar.",
@@ -130,7 +139,11 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
     setErrorMessage(null);
 
     try {
-      await uploadDocumentWithProgress({ ...formData, file: selectedFile }, controller, setSnapshot);
+      await uploadDocumentWithProgress(
+        { ...formData, file: selectedFile },
+        controller,
+        setSnapshot,
+      );
       setFinished(true);
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       toast.success("Arquivo enviado", {
@@ -170,7 +183,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
         <DialogHeader>
           <DialogTitle>Upload de Documento</DialogTitle>
           <DialogDescription>
-            Envio por partes com pausa e retomada. O envio continua nesta aba; não há envio em segundo plano.
+            Envio por partes com pausa e retomada. O envio continua nesta aba; não há envio em
+            segundo plano.
           </DialogDescription>
         </DialogHeader>
 
@@ -179,8 +193,19 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             <Info className="h-4 w-4" />
             <AlertTitle>Limites ainda não validados</AlertTitle>
             <AlertDescription>
-              Limite validado pelo RQ-17: nenhum. Os valores abaixo são provisórios e não foram testados:
-              2 GB por arquivo, 20 GB por processo, 500 arquivos e 20.000 páginas por processo.
+              Limite validado pelo RQ-17: nenhum. Os valores abaixo são provisórios e não foram
+              testados: 2 GB por arquivo, 20 GB por processo, 500 arquivos e 20.000 páginas por
+              processo.
+            </AlertDescription>
+          </Alert>
+
+          <Alert role="status">
+            <Info className="h-4 w-4" />
+            <AlertTitle>Upload indisponível</AlertTitle>
+            <AlertDescription>
+              A API de ingestão multipart tenant-scoped ainda não está disponível. A seleção local
+              de arquivo é permitida, mas nenhum envio, progresso, pausa, retomada ou conclusão será
+              simulado.
             </AlertDescription>
           </Alert>
 
@@ -188,8 +213,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             <Info className="h-4 w-4" />
             <AlertTitle>Estimativa indisponível</AlertTitle>
             <AlertDescription>
-              O servidor não retorna estimativa de páginas, tempo e custo antes do processamento, e não
-              informa fila nem tempo estimado. Nenhum valor é exibido aqui.
+              O servidor não retorna estimativa de páginas, tempo e custo antes do processamento, e
+              não informa fila nem tempo estimado. Nenhum valor é exibido aqui.
             </AlertDescription>
           </Alert>
 
@@ -212,7 +237,9 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                   <File className="h-8 w-8 text-primary" />
                   <div className="text-left">
                     <p className="text-sm font-medium">{selectedFile.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatBytes(selectedFile.size)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatBytes(selectedFile.size)}
+                    </p>
                   </div>
                   <Button
                     type="button"
@@ -392,8 +419,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Arquivo registrado</AlertTitle>
               <AlertDescription>
-                O servidor ainda não informa o inventário por página. Não é possível afirmar que os autos
-                estão completos nem quantas páginas ficaram pendentes, ilegíveis ou com falha.
+                O servidor ainda não informa o inventário por página. Não é possível afirmar que os
+                autos estão completos nem quantas páginas ficaram pendentes, ilegíveis ou com falha.
               </AlertDescription>
             </Alert>
           )}
@@ -402,8 +429,12 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             <Button type="button" variant="outline" onClick={handleClose}>
               {running ? "Cancelar e fechar" : "Cancelar"}
             </Button>
-            <Button type="submit" disabled={!selectedFile || running || !!validation}>
-              {running ? "Enviando..." : "Fazer Upload"}
+            <Button
+              type="submit"
+              disabled={!UPLOAD_CONTRACT_AVAILABLE || !selectedFile || running || !!validation}
+              title="API de ingestão multipart ainda não disponível"
+            >
+              {running ? "Enviando..." : "Upload indisponível"}
             </Button>
           </DialogFooter>
         </form>

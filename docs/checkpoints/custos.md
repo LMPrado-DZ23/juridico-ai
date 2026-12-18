@@ -31,3 +31,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | Frontend web | FE-16-01 ficha do caso sem consultas legadas | Codex + auditoria Bohr | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend web | FE-16-02 fronteiras legadas restantes de processos | Codex + auditorias Kepler/Lagrange/Kuhn/Lorentz/Boyle | não mensurado | não mensurado | Ferramentas locais e agentes; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend web | FE-16-05 inventário sem completude fictícia | Codex + auditoria Kuhn | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
+| 18/12/2026 | Frontend web | FE-17-02 Central Documental sem ações fictícias | Codex + auditorias Lorentz/Kuhn | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |

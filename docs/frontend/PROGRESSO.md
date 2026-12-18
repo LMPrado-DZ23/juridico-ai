@@ -249,6 +249,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/inventory-upload.test.ts` -> `5/5 PASS`; typecheck, ESLint focalizado, Prettier focalizado e `git diff --check` -> PASS.
 - Pendente: rota FastAPI real, schema compartilhado, estados server-side de ingestão, upload multipart, tenant isolation e E2E autenticado.
 
+## FE-17-02 — Central Documental sem ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir que a Central Documental comunique capacidades operacionais sem contrato verificado.
+- O diálogo de upload informa indisponibilidade da sessão multipart tenant-scoped e mantém o botão de envio bloqueado; seleção local não inicia transporte nem simula progresso, pausa, retomada ou conclusão.
+- A lista documental deixa filtros, exclusão e criação/ações de Data Room desabilitados enquanto não houver contratos autorizados e handlers reais. O botão de upload da central também não abre uma jornada falsa.
+- EVIDENCE: `tests/fe17-document-actions-integrity.test.ts` -> `2/2 PASS`; typecheck, ESLint focalizado, Prettier focalizado e `git diff --check` -> PASS.
+- Pendente: API multipart real, categorias/clientes/documentos via FastAPI, Data Room tenant-scoped, confirmação administrativa de exclusão e E2E autenticado.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`
