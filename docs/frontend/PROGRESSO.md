@@ -422,3 +422,12 @@ não aumenta o percentual verificado.
 - `BusinessTelemetryDashboard` deixou de renderizar funil, MRR, CAC, LTV, churn, retenção, distribuição de planos e insights hardcoded; o selo falso `Live Telemetry Active` também foi removido.
 - EVIDENCE: `tests/fe14-business-telemetry.test.ts` -> 1 teste PASS; suíte web -> `16 arquivos / 74 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
 - Pendente: implementar contrato backend de telemetria tenant-scoped e realizar E2E/autorização/homologação visual com dados reais.
+
+## FE-14-05 — Centro de Comando sem fallback silencioso ou status fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de honestidade dos estados do Centro de Comando.
+- `useExecutiveDashboard` deixou de usar `Promise.race`, timeout e objeto de zeros como fallback; falhas agora chegam ao estado de erro do React Query.
+- `SofiaCommandCenter` deixou de exibir insight fixo, `OPERACIONAL`, `PROTEGIDO` e progresso 100% sem verificação. Valores ausentes aparecem como `—` e a interface comunica indisponibilidade do serviço autorizado.
+- EVIDENCE: `tests/fe14-command-center.test.ts` -> 1 teste PASS; suíte web -> `17 arquivos / 75 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: substituir a consulta Supabase legada por contrato FastAPI tenant-scoped, validar estados com sessão autenticada e homologar visualmente.

@@ -325,6 +325,23 @@ ESLint focalizado, Prettier e build -> PASS.
 NÃO VERIFICADO: contrato backend tenant-scoped, dados reais, E2E autenticado,
 isolamento A/B e homologação visual.
 
+## FE-14-05 — Centro de Comando sem fallback silencioso ou status fictício
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo de honestidade
+dos estados do Centro de Comando. A matriz está registrada em
+`docs/frontend/ACEITE.csv` como `FE-14-05`.
+
+EVIDENCE: `useExecutiveDashboard` não usa mais `Promise.race`, timeout ou objeto
+de zeros; o erro é preservado para a camada visual. `SofiaCommandCenter` não
+declara mais insight fixo, `OPERACIONAL`, `PROTEGIDO` ou progresso 100% sem
+verificação; valores ausentes aparecem como `—` e a indisponibilidade é
+comunicada. Teste estrutural -> `1 passed`; suíte web -> `17 arquivos / 75
+testes passed`; ESLint focalizado, Prettier, typecheck, build e `git diff --check`
+-> PASS.
+
+NÃO VERIFICADO: migração da consulta Supabase legada para contrato FastAPI
+tenant-scoped, sessão autenticada, isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de
