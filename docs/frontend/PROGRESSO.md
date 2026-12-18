@@ -439,3 +439,12 @@ não aumenta o percentual verificado.
 - `BiDashboardPage` deixou de chamar RPCs Supabase legados diretamente, renderizar arrays vazios como gráficos e exportar CSV parcial com valores indefinidos. A rota informa indisponibilidade até existir contrato FastAPI tenant-scoped.
 - EVIDENCE: `tests/fe14-bi-dashboard.test.ts` -> 1 teste PASS; suíte web -> `18 arquivos / 76 testes PASS`; ESLint focalizado, Prettier, typecheck e build PASS.
 - Pendente: implementar contrato BI oficial, sessão autenticada, isolamento A/B, exportação validada e homologação visual.
+
+## FE-14-07 — relatórios sem sucesso fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade dos relatórios Sofia/Beta e da exportação genérica.
+- `SofiaMetricsDashboard` e `BetaUsageDashboard` deixaram de consultar/renderizar telemetria legada ou declarar gateway online, provedores e métricas sem fonte autorizada.
+- `reportService.exportReport` deixou de retornar `true` sem produzir arquivo; agora informa indisponibilidade até existir contrato oficial com artefato validado.
+- EVIDENCE: `tests/fe14-reports-integrity.test.ts` -> 1 teste PASS; suíte web -> `19 arquivos / 77 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato oficial de telemetria/exportação, sessão autenticada, isolamento A/B e homologação visual.

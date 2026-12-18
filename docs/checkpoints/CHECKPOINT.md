@@ -357,6 +357,21 @@ focalizado, Prettier, typecheck e build -> PASS.
 NÃO VERIFICADO: contrato BI oficial, sessão autenticada, isolamento A/B,
 exportação validada e homologação visual.
 
+## FE-14-07 — relatórios sem sucesso fictício
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo de integridade
+dos relatórios Sofia/Beta e da exportação genérica. A matriz está registrada em
+`docs/frontend/ACEITE.csv` como `FE-14-07`.
+
+EVIDENCE: `SofiaMetricsDashboard` e `BetaUsageDashboard` não declaram mais
+`GATEWAY ONLINE`, provedores ativos, métricas ou telemetria legada sem contrato;
+`reportService.exportReport` não retorna mais sucesso sem gerar arquivo validado.
+Teste estrutural -> `1 passed`; suíte web -> `19 arquivos / 77 testes passed`;
+ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: contrato oficial de telemetria/exportação, autenticação,
+isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de
