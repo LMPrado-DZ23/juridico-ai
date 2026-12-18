@@ -6,9 +6,9 @@
 | F107-02 | MUST | O navegador usa sessão JWT sintética assinada e o `apiRequest` real alcança FastAPI com CORS allowlist explícita | `authenticated-mcp.spec.ts`; teste de leitura no tenant A | PASS |
 | F107-03 | MUST | O tenant A consulta seu caso e recebe resultado do PostgreSQL; o tenant B não consegue consultar o mesmo ID e recebe 404 | `authenticated-mcp.spec.ts`; resposta HTTP observada no navegador | PASS |
 | F107-04 | MUST | O descriptor MCP do backend é compatível com o contrato Zod: `tenantScoped` e timestamp UTC RFC3339 | `mcp.py`; testes unitário/integrado; 2 testes E2E | PASS |
-| F107-05 | MUST | O gate autenticado roda no GitHub junto dos gates existentes e remove os dados sintéticos mesmo em falha | `.github/workflows/frontend.yml`; CI remoto | NOT_RUN |
+| F107-05 | MUST | O gate autenticado roda no GitHub junto dos gates existentes e remove os dados sintéticos mesmo em falha | `.github/workflows/frontend.yml`; runs `50381494048` e `50381503603`; job autenticado PASS | PASS |
 
-Resultado antes do CI remoto: **4/5 = 80%**.
+Resultado do bloco: **5/5 = 100%**.
 
 Escopo explícito: a rota `/e2e/mcp` é um harness de teste habilitado somente por
 `VITE_E2E_AUTHENTICATED=1`; ela não é uma rota de produto nem substitui a
