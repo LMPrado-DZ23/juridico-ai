@@ -254,6 +254,17 @@ não aumenta o percentual verificado.
 - EVIDENCE: commit `59d0904` publicado e CI run `50296621309` -> PASS nos jobs Web, Mobile e Desktop.
 - EVIDENCE: `npm --workspace apps/desktop test` -> PASS, smoke desktop seguro com 13 arquivos em `dist` e 1 capability sem permissões.
 
+## FE-20 — E2E público, axe e teclado no CI
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `100%` da cobertura automatizada adicionada ao gate frontend.
+- O workflow agora instala Chromium, inicia o dev server SSR, executa as cinco verificações públicas existentes e o fluxo de skip link por teclado; axe continua obrigatório na home.
+- O job desktop também executa o smoke test depois do build.
+- EVIDENCE: CI GitHub Actions run `50303010137` -> PASS em Web, Mobile e Desktop; Web incluiu typecheck, 40 testes, lint, build, instalação Chromium, binding Linux do parser, E2E público/axe/teclado.
+- EVIDENCE: execução local direcionada `--project=chromium --grep teclado` -> PASS; fluxo focou o skip link e o elemento `main`.
+- Correção de ambiente: o binding opcional `@oxc-parser/binding-linux-x64-gnu@0.120.0` é materializado no runner Linux porque o lockfile raiz foi produzido em Windows e não o instalava via `npm ci`.
+- Pendente: execução cross-browser WebKit/mobile no CI, Lighthouse, homologação visual publicada e E2E autenticado contra FastAPI real.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.

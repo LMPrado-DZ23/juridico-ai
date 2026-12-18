@@ -70,3 +70,6 @@ EVIDENCE: CI GitHub Actions run `50290017052` no commit `9912c2f` -> PASS nos jo
 EVIDENCE: commits `cf60682`, `6fe5113` e `59d0904` publicados em `fatia/fe-01-baseline`; runs `50295471328`, `50295848188` e `50296621309` -> PASS nos jobs Web, Mobile e Desktop.
 EVIDENCE: desktop smoke `npm --workspace apps/desktop test` -> PASS; 13 arquivos em `dist`, capability sem permissões nativas e CSP/plugin checks aprovados.
 STATUS: branch remoto atualizado no último SHA `59d0904`; nenhuma alteração local pendente após este checkpoint.
+EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
+EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
+ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
