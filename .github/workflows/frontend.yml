@@ -59,6 +59,9 @@ jobs:
         run: npm run build
       - name: Install Chromium for public E2E
         run: npm --workspace apps/web exec -- playwright install --with-deps chromium
+      - name: Restore Linux native parser binding
+        working-directory: apps/web
+        run: npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Public E2E, axe and keyboard
         env:
           E2E_START_SERVER: "1"
