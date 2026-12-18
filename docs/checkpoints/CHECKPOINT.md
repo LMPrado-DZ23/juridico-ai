@@ -310,6 +310,21 @@ ABSENCE: `npm run lint` global continua FAIL por 11.953 erros preexistentes em
 arquivos fora desta fatia; não foi usado como PASS. Contrato backend, dados reais,
 E2E autenticado e homologação visual permanecem não verificados.
 
+## FE-14-04 — remoção de telemetria de negócio demonstrativa
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da remoção de
+gráficos e indicadores fixos de telemetria. A matriz está registrada em
+`docs/frontend/ACEITE.csv` como `FE-14-04`.
+
+EVIDENCE: `BusinessTelemetryDashboard.tsx` não contém mais funil, MRR, CAC, LTV,
+churn, retenção, account mix ou insight fixos; o selo `Live Telemetry Active` foi
+removido e a indisponibilidade do contrato autorizado é comunicada. Teste
+estrutural -> `1 passed`; suíte web -> `16 arquivos / 74 testes passed`; typecheck,
+ESLint focalizado, Prettier e build -> PASS.
+
+NÃO VERIFICADO: contrato backend tenant-scoped, dados reais, E2E autenticado,
+isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

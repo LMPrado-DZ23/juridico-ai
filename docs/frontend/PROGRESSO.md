@@ -414,3 +414,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/fe14-executive-dashboard.test.ts` -> 1 teste PASS; suíte web -> `15 arquivos / 73 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
 - Gate global de lint permanece FAIL preexistente fora do escopo: `npm run lint` reporta 11.953 erros históricos em superfícies não alteradas nesta fatia.
 - Pendente: implementar contrato backend de métricas executivas e realizar inspeção visual/autenticada com dados reais.
+
+## FE-14-04 — remoção de telemetria de negócio demonstrativa
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de gráficos e indicadores fixos de telemetria.
+- `BusinessTelemetryDashboard` deixou de renderizar funil, MRR, CAC, LTV, churn, retenção, distribuição de planos e insights hardcoded; o selo falso `Live Telemetry Active` também foi removido.
+- EVIDENCE: `tests/fe14-business-telemetry.test.ts` -> 1 teste PASS; suíte web -> `16 arquivos / 74 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
+- Pendente: implementar contrato backend de telemetria tenant-scoped e realizar E2E/autorização/homologação visual com dados reais.
