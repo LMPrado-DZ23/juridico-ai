@@ -2,7 +2,7 @@
 
 **Executor:** Codex (vários agentes) · **Repositório:** https://github.com/LMPrado-DZ23/juridico-ai
 **Escopo:** só frontend. Site público, aplicação web, aplicativo de celular e aplicativo de computador.
-**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura).
+**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP).
 **Não alterar:** `GOAL.md` (GOAL master), o Plano Mestre, `docs/plano/**`, `.claude/**`, `.githooks/**`, `scripts/revisao/**`.
 
 > Este documento basta para executar a missão. Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
@@ -123,6 +123,24 @@ Requisitos de desempenho do visualizador (RQ-18): navegar 10.000 páginas no com
 - **Telas fora do piloto** (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow, integrações): revisar com o mesmo padrão visual e de estados; o que depender de integração inexistente fica atrás de feature flag desligada por padrão ou mostra "indisponível". **Remover toda simulação** (ex.: conexão Google com `setTimeout`, selo "OAuth 2.0 Ativo" fixo). Não ampliar funcionalidade fora do plano.
 - Remover código morto, rotas duplicadas (`src/pages/auth/*` versus `src/routes/auth/*`), `VITE_FOO` e afins, com prova de que nada usa.
 
+### 7.1 Áreas do Direito (plano §27)
+
+O piloto é só consumo/JEC, mas o produto vai crescer por áreas. A interface tem de estar pronta para isso sem retrabalho:
+- **Nada de consumo fixo no código:** área do caso, tipos de peça, ritos, rótulos de estados e modelos de minuta vêm da API ou de configuração versionada, nunca escritos direto nos componentes.
+- **Estados de área vindos do servidor (plano §27.4):** *não aprovada* = a área não aparece para clientes. *Avaliação controlada* = só aparece quando o servidor autoriza aquele escritório específico (autorizado por escrito pelo dono, com chave separada, escopo limitado e aprovação no RIPD); mostra a faixa "Área em avaliação", bloqueia exportação e avisa que o resultado não é validado. *Liberada* = só depois do portão G-AREA global concluído **e** da chave da empresa ligada no servidor. O frontend nunca escolhe, amplia ou promove o estado de uma área: não existe flag local, parâmetro de URL ou estado em memória que libere uma área; resposta fora do contrato é tratada como *não aprovada*.
+- **Avisos por sensibilidade:** áreas de sensibilidade alta (saúde, família, infância, penal etc.) mostram os avisos e restrições definidos no pacote da área (segredo de justiça, acesso restrito, bloqueio de envio externo).
+- **Site público:** fala só do que está liberado. Nenhuma promessa de cobertura de "todas as áreas"; áreas futuras, se citadas, aparecem como "em breve", sem data nem métricas.
+
+### 7.2 Central MCP e consentimento (plano §28)
+
+O MCP deixa uma IA escolhida pelo usuário consultar o caso e trabalhar em rascunho. O frontend entrega:
+- **Tela de consentimento OAuth** (parte do login do produto): todos os dados vêm do servidor de autorização, nunca dos parâmetros da URL. Mostra o cliente (nome, dono verificado, `client_id` e a **URI de retorno exata registrada**) e se ele está na lista permitida da empresa; se qualquer metadado ou URI divergir do registro, a tela mostra erro e **não** oferece "Permitir". Mostra a **empresa** a que o acesso ficará preso (usuário com várias empresas escolhe uma; um consentimento por empresa); **só os escopos que o servidor efetivamente vai conceder** (resultado de escopo ∩ papel ∩ política ∩ acesso ao caso), com os pedidos e negados listados à parte; a política de dados em vigor (pseudonimizado por padrão, versão da política; dados sensíveis e de crianças e adolescentes sempre bloqueados) com aviso de que os dados irão para um serviço externo; e o que **nunca** poderá ser feito (aprovar, exportar, liberar citação, aceitar inventário). Botões "Permitir" e "Recusar" com o mesmo destaque; nada pré-marcado. Estados: carregando, falha, retorno inválido, sessão expirada, cliente bloqueado; a confirmação só aparece depois da resposta autorizada do servidor.
+- **Central MCP do admin** (`/configuracoes/mcp`): ligar ou desligar o MCP da empresa (desligado por padrão), aprovar clientes por `client_id` e URIs de retorno exatas (nunca pelo nome), escopos máximos, política de dados (pseudonimizado por padrão; dado identificado não sensível só com aceite registrado e versão da política; a opção de liberar dado sensível **não existe**), conexões ativas com último uso e volume, revogar tokens e consentimentos com estado "revogação pendente" até a confirmação do servidor, estado do interruptor de emergência.
+- **Minhas conexões** (perfil do usuário): clientes conectados, escopos, empresa, último uso, revogar.
+- **Trilha:** chamadas do MCP aparecem na Auditoria com cliente, ferramenta, resultado e custo, filtráveis.
+- **Marcação de origem:** rascunhos, notas e propostas criados via MCP aparecem marcados como "gerado por IA via MCP (cliente X)".
+- Todos os estados de RQ-14, mais: MCP desligado, cliente não permitido, escopo negado, limite atingido, interruptor ativo, revogação concluída. Tudo vem do servidor; a interface nunca concede escopo além do que o servidor informar.
+
 ## 8. Aplicativo de celular (`apps/mobile`, Expo)
 
 Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprovação, ficha e resumo do caso, trilha de deliberação, página citada sob demanda e aprovação ou devolução com MFA. Navegação completa de autos grandes fica fora (plano).
@@ -148,7 +166,8 @@ Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprov
 4. **Conferir escopo:** só os arquivos da fatia; diff sem debug, código comentado, mock fora de teste ou dependência sem uso.
 5. **Revisar:** agente revisor-interno + agente acessibilidade (quando houver interface). Achado crítico ou alto bloqueia; até 3 ciclos, no 4º para e chama o dono.
 6. **Publicar:** commit em português, push da branch da fatia e PR para `fase/frontend`. Com CI verde e revisões limpas, integrar por `git merge --ff-only` em `fase/frontend` e push. Se o fast-forward falhar porque outra fatia entrou antes, atualizar a branch da fatia com `git rebase fase/frontend`, rodar de novo todas as checagens do passo 3 e tentar outra vez; conflito em arquivo de outra fatia volta ao orquestrador. **Nunca** push nem merge na `main`; nunca push forçado, tag, release, mudança de configuração do repositório ou de `core.hooksPath`.
-7. **Registrar** em `docs/frontend/PROGRESSO.md`: estado (⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣), evidência em uma linha (`EVIDENCE: <comando> -> <resultado> (<arquivo>:<linha>)`), revisões e próxima fatia.
+7. **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem do orquestrador informa a **% concluída** de cada app e da missão inteira, com o critério usado (fatias concluídas ÷ fatias planejadas, ponderadas pela estimativa), a **estimativa de término** (data provável ou número de fatias e sessões restantes, marcada como hipótese quando incerta), o que mudou desde o último relatório e o principal risco ao prazo. Os mesmos números vão para o topo de `docs/frontend/PROGRESSO.md`. Nunca omitir nem inflar a % sem evidência.
+8. **Registrar** em `docs/frontend/PROGRESSO.md`: estado (⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣), evidência em uma linha (`EVIDENCE: <comando> -> <resultado> (<arquivo>:<linha>)`), revisões e próxima fatia.
 
 Ao fim da missão: PR de `fase/frontend` para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois das revisões externas dele (Claude, DeepSeek, Qwen, Gemini).
 
@@ -200,6 +219,8 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 - [ ] WCAG 2.2 AA: axe sem violação em todas as rotas; navegação completa por teclado; foco visível; teste manual com leitor de tela registrado.
 - [ ] Lighthouse ≥ 95 (desempenho, acessibilidade, boas práticas, SEO) no site público; ≥ 90 em desempenho nas telas autenticadas em perfil móvel; RQ-18 medido.
 - [ ] Nenhuma simulação, dado fictício ou botão morto no build de produção (teste automatizado).
+- [ ] Central MCP (§7.2): testes E2E de consentimento (aceitar, recusar, empresa presa ao token, só escopos efetivos exibidos, escopos proibidos ausentes), ligar e desligar o MCP, revogar conexão e ver a revogação refletida, marcação de origem nos rascunhos. **Negativos:** URI de retorno, `client_id` ou metadados adulterados recusados sem botão "Permitir"; parâmetros de URL não alteram cliente, empresa nem escopos exibidos; usuário com papéis e empresas diferentes vê só a interseção correta; usuário sem papel de admin não acessa a Central; não existe caminho na interface para liberar dado sensível; estados de erro e sessão expirada. Testes que provam autorização rodam contra a API real; simulação (MSW) não vale como evidência de autorização.
+- [ ] Áreas do Direito (§7.1): testes automatizados mostrando que área *não aprovada* não aparece; *avaliação controlada* só aparece para o escritório autorizado pelo servidor, mostra a faixa e bloqueia exportação; *liberada* só aparece quando o servidor informa G-AREA concluído e chave da empresa ligada; rota direta, recarga, alteração de estado local, flag local ou resposta manipulada não promovem nenhuma área; nenhum texto de consumo está fixo nos componentes do núcleo.
 - [ ] Nenhum segredo no código ou nos bundles (varredura no CI).
 - [ ] Celular: jornada móvel completa em iOS e Android (emulador) com testes.
 - [ ] Computador: build Tauri local com teste de fumaça e permissões mínimas.
