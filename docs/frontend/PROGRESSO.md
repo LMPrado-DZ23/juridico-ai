@@ -196,6 +196,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm install --ignore-scripts` -> concluído; o workspace resolve `@dz23/contracts` por link local. A instalação reportou vulnerabilidades no grafo existente, registradas como risco, sem executar `npm audit fix`.
 - Pendente: API FastAPI, autenticação/MFA, navegação real, tratamento HTTP, retry/reconexão, Detox/Maestro, Android, iOS, acessibilidade assistiva e performance.
 
+### FE-15-03 — expiração explícita da janela MFA
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da validade local da decisão após MFA.
+- A janela `validUntil` devolvida pelo servidor agora é mantida somente em memória; quando expira, o evento MFA é removido, as ações de aprovar/devolver ficam desabilitadas e a interface pede nova validação.
+- A tela informa ao usuário até quando o MFA permanece válido, sem criar ou prorrogar a autorização localmente.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `8/8 PASS`; Prettier focado -> PASS; `git diff --check` -> PASS.
+- Pendente: MFA/FastAPI real, concorrência/replay server-side, E2E nativo, Keychain/Keystore real e leitor de tela em dispositivo.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`

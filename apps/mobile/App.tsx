@@ -41,6 +41,8 @@ export default function App() {
   const [isCitationOpen, setIsCitationOpen] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [mfaEventId, setMfaEventId] = useState<string>();
+  const [mfaValidUntil, setMfaValidUntil] = useState<string>();
+  const [mfaIsValid, setMfaIsValid] = useState(false);
   const [mfaState, setMfaState] = useState<LoadState>('idle');
   const [mfaError, setMfaError] = useState<string>();
   const [decisionState, setDecisionState] = useState<LoadState>('idle');
@@ -49,6 +51,28 @@ export default function App() {
   const caseRequestVersion = useRef(0);
 
   const queueItems = useMemo(() => getQueueItems(queue), [queue]);
+
+  useEffect(() => {
+    if (!mfaValidUntil) {
+      setMfaIsValid(false);
+      return;
+    }
+    const expiresAt = Date.parse(mfaValidUntil);
+    const remaining = expiresAt - Date.now();
+    if (!Number.isFinite(expiresAt) || remaining <= 0) {
+      setMfaEventId(undefined);
+      setMfaIsValid(false);
+      setMfaError('A janela de MFA é inválida ou expirou. Valide um novo código antes de decidir.');
+      return;
+    }
+    setMfaIsValid(true);
+    const timeout = setTimeout(() => {
+      setMfaEventId(undefined);
+      setMfaIsValid(false);
+      setMfaError('A janela de MFA expirou. Valide um novo código antes de decidir.');
+    }, remaining);
+    return () => clearTimeout(timeout);
+  }, [mfaValidUntil]);
 
   useEffect(() => {
     let mounted = true;
@@ -179,6 +203,8 @@ export default function App() {
     setIsCitationOpen(false);
     setMfaCode('');
     setMfaEventId(undefined);
+    setMfaValidUntil(undefined);
+    setMfaIsValid(false);
     setMfaState('idle');
     setMfaError(undefined);
     setDecisionState('idle');
@@ -194,6 +220,8 @@ export default function App() {
     setTrail(undefined);
     setMfaCode('');
     setMfaEventId(undefined);
+    setMfaValidUntil(undefined);
+    setMfaIsValid(false);
     setMfaError(undefined);
     setDecisionError(undefined);
     void loadCaseData(nextCaseId);
@@ -220,6 +248,7 @@ export default function App() {
     try {
       const result = await api.verifyMfa(mfaCode.trim());
       setMfaEventId(result.mfaEventId);
+      setMfaValidUntil(result.validUntil);
       setMfaState('loaded');
     } catch (error) {
       setMfaState('error');
@@ -228,11 +257,19 @@ export default function App() {
   }
 
   async function handleDecision(decision: ApprovalDecision) {
-    if (!caseId || !selectedItem?.hash_canonico || !mfaEventId || network.isOnline !== true) return;
+    if (!caseId || !selectedItem?.hash_canonico || !mfaEventId || !mfaIsValid || network.isOnline !== true) {
+      if (mfaEventId && !mfaIsValid) setMfaError('A janela de MFA é inválida ou expirou. Valide um novo código antes de decidir.');
+      return;
+    }
     setDecisionState('loading');
     setDecisionError(undefined);
     try {
-      const result = await api.submitApprovalDecision({ caseId, versionHash: selectedItem.hash_canonico, decision, mfaEventId });
+      const result = await api.submitApprovalDecision({
+        caseId,
+        versionHash: selectedItem.hash_canonico,
+        decision,
+        mfaEventId,
+      });
       if (!HumanDecisionResponseSchema.safeParse(result).success) {
         setDecisionState('error');
         setDecisionError('A resposta do servidor não corresponde ao contrato de decisão. Nenhuma alteração local foi aplicada.');
@@ -247,7 +284,11 @@ export default function App() {
   }
 
   if (authState === 'checking') {
-    return <AppFrame><StatePanel title="Verificando sessão" message="Consultando o armazenamento seguro do sistema." /></AppFrame>;
+    return (
+      <AppFrame>
+        <StatePanel title="Verificando sessão" message="Consultando o armazenamento seguro do sistema." />
+      </AppFrame>
+    );
   }
 
   if (authState !== 'authenticated') {
@@ -271,7 +312,15 @@ export default function App() {
           <Text style={styles.title}>Revisão responsável</Text>
         </View>
         <View style={styles.headerActions}>
-          <View style={[styles.connectionDot, network.status === 'online' ? styles.online : network.status === 'unknown' ? styles.unknown : styles.offline]} accessibilityLabel={network.status === 'online' ? 'Conectado' : network.status === 'unknown' ? 'Conexão não verificada' : 'Offline'} />
+          <View
+            style={[
+              styles.connectionDot,
+              network.status === 'online' ? styles.online : network.status === 'unknown' ? styles.unknown : styles.offline,
+            ]}
+            accessibilityLabel={
+              network.status === 'online' ? 'Conectado' : network.status === 'unknown' ? 'Conexão não verificada' : 'Offline'
+            }
+          />
           <Pressable accessibilityLabel="Encerrar sessão" accessibilityRole="button" onPress={signOut} style={styles.signOut}>
             <Text style={styles.signOutLabel}>Sair</Text>
           </Pressable>
@@ -301,6 +350,7 @@ export default function App() {
             mfaCode={mfaCode}
             mfaErrorMessage={mfaError}
             mfaEventId={mfaEventId}
+            mfaValidUntil={mfaValidUntil}
             onDecision={handleDecision}
             onMfaCodeChange={setMfaCode}
             onRetry={loadQueue}
@@ -342,12 +392,21 @@ export default function App() {
 }
 
 function AppFrame({ children }: { children: ReactNode }) {
-  return <SafeAreaView style={styles.safeArea}><View style={styles.container}>{children}</View></SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>{children}</View>
+    </SafeAreaView>
+  );
 }
 
 function TabButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={[styles.tab, active && styles.activeTab]}>
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={[styles.tab, active && styles.activeTab]}
+    >
       <Text style={[styles.tabLabel, active && styles.activeTabLabel]}>{label}</Text>
     </Pressable>
   );
@@ -359,7 +418,10 @@ function getQueueItems(queue?: ApprovalQueue): ReadonlyArray<ApprovalQueueItem> 
 }
 
 function readCaseId(item: ApprovalQueueItem) {
-  const record = item as ApprovalQueueItem & { caso_id?: unknown; case_id?: unknown };
+  const record = item as ApprovalQueueItem & {
+    caso_id?: unknown;
+    case_id?: unknown;
+  };
   if (typeof record.caso_id === 'string' && record.caso_id.length > 0) return record.caso_id;
   if (typeof record.case_id === 'string' && record.case_id.length > 0) return record.case_id;
   return item.minuta_id;
@@ -368,31 +430,67 @@ function readCaseId(item: ApprovalQueueItem) {
 function safeErrorMessage(error: unknown) {
   const kind = getApiError(error).kind;
   switch (kind) {
-    case 'offline': return 'Sem conexão. Tente novamente quando a rede estiver disponível.';
-    case 'unauthorized': return 'Sua sessão não está autorizada. Entre novamente.';
-    case 'forbidden': return 'Sua identidade não tem permissão para esta ação.';
-    case 'invalid_response': return 'O servidor retornou uma resposta inválida. Nenhuma alteração local foi aplicada.';
-    default: return 'O servidor do piloto está indisponível. Nenhuma ação foi executada.';
+    case 'offline':
+      return 'Sem conexão. Tente novamente quando a rede estiver disponível.';
+    case 'unauthorized':
+      return 'Sua sessão não está autorizada. Entre novamente.';
+    case 'forbidden':
+      return 'Sua identidade não tem permissão para esta ação.';
+    case 'invalid_response':
+      return 'O servidor retornou uma resposta inválida. Nenhuma alteração local foi aplicada.';
+    default:
+      return 'O servidor do piloto está indisponível. Nenhuma ação foi executada.';
   }
 }
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, paddingHorizontal: spacing.lg },
-  header: { paddingTop: spacing.lg, paddingBottom: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  header: {
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   headerActions: { alignItems: 'flex-end', gap: spacing.sm },
   eyebrow: { ...typography.eyebrow, color: colors.muted },
-  title: { ...typography.title, color: colors.foreground, marginTop: spacing.xs },
+  title: {
+    ...typography.title,
+    color: colors.foreground,
+    marginTop: spacing.xs,
+  },
   connectionDot: { width: 12, height: 12, borderRadius: 6 },
   online: { backgroundColor: colors.success },
   offline: { backgroundColor: colors.warning },
   unknown: { backgroundColor: colors.muted },
   content: { flex: 1 },
-  navigation: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, paddingVertical: spacing.sm, gap: spacing.xs },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.md, borderRadius: 8, minHeight: 48, justifyContent: 'center' },
+  navigation: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
   activeTab: { backgroundColor: colors.surfaceAccent },
   tabLabel: { ...typography.caption, color: colors.muted },
   activeTabLabel: { color: colors.primary, fontWeight: '700' },
-  signOut: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  signOutLabel: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  signOut: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  signOutLabel: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '700',
+  },
 });
