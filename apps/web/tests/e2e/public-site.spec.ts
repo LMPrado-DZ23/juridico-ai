@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("site público", () => {
   test.setTimeout(60_000);
 
-  test("apresenta proposta de valor e CTAs coerentes", async ({ page }) => {
+  test("apresenta proposta de valor e CTAs coerentes", async ({ page }, testInfo) => {
     await page.goto("/");
 
     await expect(page).toHaveTitle(/DZ23 Jurídico\.IA/);
@@ -17,6 +17,7 @@ test.describe("site público", () => {
     );
     await expect(page.getByText("Sob consulta").first()).toBeVisible();
     await expect(page.getByText("Testar Grátis")).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("landing.png"), fullPage: true });
   });
 
   test("mantém páginas legais e navegação de planos acessíveis", async ({ page }) => {
