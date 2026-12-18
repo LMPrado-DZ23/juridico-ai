@@ -1,5 +1,13 @@
-export type ProcessUpdateType = 'movement' | 'publication' | 'document' | 'deadline';
-export type SyncStatus = 'pending' | 'running' | 'completed' | 'failed';
+export type ProcessUpdateType = "movement" | "publication" | "document" | "deadline";
+export type SyncStatus = "pending" | "running" | "completed" | "failed";
+
+export type SyncMetadata = Record<string, unknown>;
+
+export interface StartProcessSyncParams {
+  company_id: string;
+  process_id?: string;
+  source_id?: string;
+}
 
 export interface ProcessSource {
   id: string;
@@ -7,7 +15,7 @@ export interface ProcessSource {
   name: string;
   source_type: string;
   base_url?: string;
-  config: Record<string, any>;
+  config: SyncMetadata;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -35,7 +43,7 @@ export interface ProcessUpdate {
   title: string;
   description?: string;
   update_date: string;
-  metadata: Record<string, any>;
+  metadata: SyncMetadata;
   is_processed: boolean;
   processed_at?: string;
   processed_by?: string;

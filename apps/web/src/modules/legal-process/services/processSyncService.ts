@@ -1,58 +1,40 @@
-import { supabase } from "@/integrations/supabase/client";
-import { ProcessUpdate, ProcessSyncLog, ProcessSource } from "../types/sync";
+import { ApiClientError } from "@/services/api-client";
+import type {
+  ProcessSource,
+  ProcessSyncLog,
+  ProcessUpdate,
+  StartProcessSyncParams,
+} from "../types/sync";
+
+const SYNC_CONTRACT_UNAVAILABLE_MESSAGE =
+  "A sincronização de processos aguarda contrato FastAPI tenant-scoped verificado. Nenhuma consulta legada foi executada.";
+
+function syncContractUnavailable(): never {
+  throw new ApiClientError("unavailable", SYNC_CONTRACT_UNAVAILABLE_MESSAGE, undefined, undefined, {
+    feature: "process-sync",
+    reason: "fastapi-contract-missing",
+  });
+}
 
 export const processSyncService = {
-  async getSources(companyId: string) {
-    const { data, error } = await supabase
-      .from('process_sources')
-      .select('*')
-      .eq('company_id', companyId);
-    if (error) throw error;
-    return data as ProcessSource[];
+  async getSources(companyId: string): Promise<ProcessSource[]> {
+    void companyId;
+    return syncContractUnavailable();
   },
 
-  async getRecentUpdates(processId: string) {
-    const { data, error } = await supabase
-      .from('process_updates')
-      .select('*')
-      .eq('process_id', processId)
-      .order('update_date', { ascending: false });
-    if (error) throw error;
-    return data as ProcessUpdate[];
+  async getRecentUpdates(processId: string): Promise<ProcessUpdate[]> {
+    void processId;
+    return syncContractUnavailable();
   },
 
-  async startSync(params: {
-    company_id: string;
-    process_id?: string;
-    source_id?: string;
-  }) {
-    const { data, error } = await supabase
-      .from('process_sync_logs')
-      .insert({
-        company_id: params.company_id,
-        process_id: params.process_id,
-        source_id: params.source_id,
-        status: 'running',
-        started_at: new Date().toISOString()
-      })
-      .select()
-      .single();
-    if (error) throw error;
-    return data as ProcessSyncLog;
+  async startSync(params: StartProcessSyncParams): Promise<ProcessSyncLog> {
+    void params;
+    return syncContractUnavailable();
   },
 
-  async markUpdateAsProcessed(updateId: string, userId: string) {
-    const { data, error } = await supabase
-      .from('process_updates')
-      .update({
-        is_processed: true,
-        processed_at: new Date().toISOString(),
-        processed_by: userId
-      })
-      .eq('id', updateId)
-      .select()
-      .single();
-    if (error) throw error;
-    return data as ProcessUpdate;
-  }
+  async markUpdateAsProcessed(updateId: string, userId: string): Promise<ProcessUpdate> {
+    void updateId;
+    void userId;
+    return syncContractUnavailable();
+  },
 };
