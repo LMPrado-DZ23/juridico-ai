@@ -400,6 +400,21 @@ Prettier, typecheck, build e `git diff --check` -> PASS.
 NÃO VERIFICADO: contrato FastAPI de IA tenant-scoped, autenticação, execução
 verificável, isolamento A/B e homologação visual.
 
+## FE-14-10 — análises Sofia sem confiança ou fontes fabricadas
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da integridade
+da resposta de análise.
+
+EVIDENCE: `useGenerateAnalysis` não usa mais `Math.random`, fonte jurídica
+genérica ou conteúdo de fallback; confiança ausente vira `null`, fontes são
+validadas antes da persistência e a UI mostra `—` sem confiança. `tests/
+fe14-sofia-analysis-integrity.test.ts` -> `2 passed`; suíte web -> `22 arquivos /
+83 testes passed`; ESLint focalizado, Prettier, typecheck, build e `git diff --check`
+-> PASS.
+
+NÃO VERIFICADO: contrato FastAPI de IA tenant-scoped, fontes verificáveis,
+autenticação, isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

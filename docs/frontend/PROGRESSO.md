@@ -466,3 +466,12 @@ não aumenta o percentual verificado.
 - `SofiaManagerLiveDashboard` foi removido junto com os hooks Supabase/RPC e componentes órfãos; métricas fixas de score, receita e risco não permanecem no bundle da rota.
 - EVIDENCE: `tests/fe14-sofia-manager.test.ts` -> 2 testes PASS; suíte web -> `21 arquivos / 81 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: contrato FastAPI de IA tenant-scoped, autenticação, execução verificável, isolamento A/B e homologação visual.
+
+## FE-14-10 — análises Sofia sem confiança ou fontes fabricadas
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade da resposta de análise.
+- `useGenerateAnalysis` deixou de sortear `trust_score`, exigir conteúdo não verificável ou inserir a fonte genérica “Contexto Legal Geral”; confiança ausente é persistida como `null` e fontes só são persistidas quando retornadas e validadas.
+- `SofiaEnterpriseCentral` exibe `—` quando a confiança não veio do backend e só exibe o indicador verde quando há valor real.
+- EVIDENCE: `tests/fe14-sofia-analysis-integrity.test.ts` -> 2 testes PASS; suíte web -> `22 arquivos / 83 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, fontes verificáveis, autenticação, isolamento A/B e homologação visual.
