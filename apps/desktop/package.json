@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build --config web/vite.config.ts"
+    "build": "vite build --config web/vite.config.ts",
+    "test": "node tests/smoke-desktop.mjs"
   },
   "dependencies": {
     "@dz23/contracts": "*",
