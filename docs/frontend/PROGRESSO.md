@@ -284,6 +284,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: logs do Lighthouse no run `50313816816` não contêm falha de `categories.performance`; o gate concluiu PASS com orçamento mínimo `0,95`.
 - Pendente: inspeção visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
 
+## FE-26 e FE-27 — invariantes públicos e carregamento sob demanda
+
+- FE-26 — `100%` dos checks de runtime/overflow implementados e verificados localmente (Chromium e mobile 2/2), mas o bloco de CI foi reprovado somente pelo Lighthouse (`0,90`); não foi contado como verde.
+- FE-27 — `100%` do bloco de adiamento dos componentes globais implementado e verificado; `Toaster`, `CookieBanner` e `OnboardingTour` deixaram de ser imports estáticos do caminho inicial.
+- EVIDENCE: commit `89d3aa4` e run `50318079855` — typecheck, testes, lint, build, E2E e demais gates verdes; Lighthouse reprovado em `0,90`.
+- EVIDENCE: commit `8f4cc3b` e run `50320454169` -> PASS em Web, Mobile e Desktop; Web incluiu os 7 E2E públicos por projeto, axe, teclado e Lighthouse com orçamento mínimo `0,95`.
+- Pendente: visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
