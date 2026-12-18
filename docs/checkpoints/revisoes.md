@@ -24,3 +24,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 | 18/12/2026 | FE-18–19 SPA mode | Codex, experimento com configuração oficial | prerender experimental falha no handler com `matchedRoutes` indefinido | configuração descartada; build web normal preservado e erro registrado para investigação de compatibilidade TanStack/Lovable | NÃO VERIFICADO |
 | 18/12/2026 | FE-14 cadastro e SEO | Codex, revisão estrutural | cadastro herdado gravava company_id/role_id do convite no navegador; auth/register sem noindex | vínculo client-side removido; convite fica pendente; noindex adicionado e lint/typecheck aprovados | LOCAL_VERIFIED parcial; fluxo server-side de convite pendente |
 | 18/12/2026 | Contratos web/mobile | Codex, revisão estrutural + validação de workspace | validações de sessão poderiam divergir entre plataformas; pacote compartilhado ainda não confrontado com FastAPI | `@dz23/contracts` centraliza schemas Zod; mobile usa `StoredSessionSchema` em runtime; web reexporta contratos de fila/decisão | LOCAL_VERIFIED; contrato server-side e compatibilidade de release pendentes |
+
+## Revisões da fundação backend
+
+| Data | Lote | Revisor | Achados | Tratamento | Estado |
+|---|---|---|---|---|---|
+| 18/12/2026 | F1-01 fundação FastAPI/MCP/RLS | três subagentes independentes, somente leitura | backend inexistente no baseline; claim de tenant sem membership não prova isolamento; input MCP permissivo pode aceitar aliases aninhados; CI não cobre Python/PostgreSQL | escopo reduzido e declarado parcial; JWT, problem+json, registry server-driven e PostgreSQL/RLS sintético adicionados; limitações registradas em ADR-001 | PARTIAL; OIDC/JWKS, membership, API→DB, CI e MCP real pendentes |

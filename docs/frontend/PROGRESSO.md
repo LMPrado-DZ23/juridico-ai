@@ -320,6 +320,16 @@ não aumenta o percentual verificado.
 - Resultado do bloco: `100%` no escopo do gate Lighthouse/CI; o pipeline confirmou typecheck, testes, lint, build, E2E cross-browser, axe, teclado, Lighthouse, contrato Expo e smoke desktop.
 - Pendente fora do escopo deste bloco: homologação visual independente, E2E autenticado contra FastAPI real, MCP/OAuth/RLS/isolamento entre tenants, builds nativos e revisão independente.
 
+## F1-01 — fundação FastAPI, identidade e RLS de teste
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso da fatia: `70%` no escopo implementado; runtime FastAPI, validação JWT local, registro MCP server-driven e fundação RLS foram implementados e testados.
+- EVIDENCE: `uv run --project apps/api pytest` -> PASS, `7 passed`; `ruff check` e `ruff format --check` -> PASS; `uv lock --check` e build de wheel -> PASS.
+- EVIDENCE: PostgreSQL 17 real em container, `uv run --project apps/api pytest apps/api/tests/integration -m integration` -> PASS, `4 passed`; role `dz23_test_app` sem `BYPASSRLS`, leitura A/B isolada, inserção forjada e mudança de tenant bloqueadas por policies.
+- EVIDENCE: `apps/api/src/dz23_api/auth.py` valida assinatura, issuer, audience, expiração, `sub`, `tenant_id` e escopos; `mcp.py` só anuncia ferramentas permitidas pelo escopo e marca todas como tenant-scoped.
+- Limite honesto: o `tenant_id` do token ainda é um claim transitório; membership persistida, OIDC/JWKS, PKCE, MFA, casos persistidos, rota HTTP ligada ao PostgreSQL, integração real do frontend, MCP com efeitos e CI Python ainda não estão verificados.
+- Revisão adversarial: três subagentes confirmaram que contratos frontend não provam backend, que tenant aninhado no input MCP exige schemas específicos e que RLS real é obrigatório; nenhum aprovou a fatia como produção.
+
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
 - Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
 - Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.

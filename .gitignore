@@ -249,3 +249,4 @@ apps/**/node_modules/
 apps/web/playwright-report/
 apps/web/test-results/
 apps/desktop/src-tauri/target/
+apps/api/.build-artifacts/

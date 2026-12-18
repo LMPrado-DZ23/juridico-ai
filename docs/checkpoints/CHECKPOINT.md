@@ -78,6 +78,10 @@ CORREÇÃO: launcher `apps/web/scripts/lighthouse-server.mjs` inicia e aquece o 
 EVIDENCE: commit `5f38ba6da5a1a3afd5ffd173cb2fd022d3ae9593`; run GitHub Actions `50335141713` -> PASS nos jobs Web `155272876584`, Mobile `155272875909` e Desktop `155272876507`.
 EVIDENCE: no job Web, o launcher emitiu `LHCI_READY` após resposta HTTP 2xx, o Lighthouse concluiu `Run #1...done`, processou todas as asserções sem falhas e publicou `.lighthouseci`; E2E público: `21 passed`.
 STATUS: FE-30 concluído em `100%` no escopo do gate Lighthouse/CI. Permanecem pendentes backend FastAPI/MCP/OAuth/RLS, isolamento negativo entre tenants, execução nativa, homologação visual independente e revisão independente.
+EVIDENCE: F1-01 fundação FastAPI em `apps/api` -> `uv run --project apps/api pytest` PASS (7 testes), Ruff PASS, `uv lock --check` PASS e wheel Python construída.
+EVIDENCE: F1-01 PostgreSQL 17 real em container -> `uv run --project apps/api pytest apps/api/tests/integration -m integration` PASS (4 testes); role de runtime sem `BYPASSRLS`, policies bloquearam leitura cruzada, inserção forjada e mudança de tenant.
+DECISION: ADR-001 registra que o claim `tenant_id` é transitório nesta fatia; membership persistida, OIDC/JWKS, rota HTTP ligada ao banco, CI Python e MCP com efeitos reais continuam pendentes.
+STATUS: F1-01 `🌗 PARTIAL / LOCAL_VERIFIED`, progresso `70%` no escopo implementado; não equivale a `F1_CONCLUIDA`, produção ou isolamento global.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.

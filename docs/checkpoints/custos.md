@@ -4,3 +4,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 
 | Data | Fase | Fatia | Provedor | Estimado (R$) | Real (R$) | Observação |
 |---|---|---|---|---|---|---|
+| 18/12/2026 | F1 | F1-01 fundação FastAPI/RLS | Codex + 3 subagentes locais | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
