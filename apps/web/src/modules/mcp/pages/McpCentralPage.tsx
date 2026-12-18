@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -76,6 +76,16 @@ function errorTitle(kind: ApiErrorKind | undefined) {
       return "Sessão expirada";
     case "forbidden":
       return "Sem permissão para o MCP";
+    case "not_found":
+      return "Processo não encontrado";
+    case "conflict":
+      return "Conflito de estado";
+    case "validation":
+      return "Dados inválidos";
+    case "rate_limited":
+      return "Limite temporário atingido";
+    case "server":
+      return "Serviço MCP indisponível";
     case "invalid_response":
       return "Contrato MCP inválido";
     case "offline":
@@ -99,10 +109,12 @@ export function McpCentralPage() {
   const [operation, setOperation] = useState<McpOperationResponse | null>(null);
   const [operationState, setOperationState] = useState<"idle" | "running" | "error">("idle");
   const [operationMessage, setOperationMessage] = useState("");
+  const [operationErrorKind, setOperationErrorKind] = useState<ApiErrorKind>();
   const [validationField, setValidationField] = useState<"caseId" | "patch" | null>(null);
   const [lastOperationRequest, setLastOperationRequest] = useState<McpOperationFormRequest | null>(
     null,
   );
+  const operationInFlight = useRef(false);
 
   const load = useCallback(async () => {
     setState("loading");
@@ -129,9 +141,9 @@ export function McpCentralPage() {
 
   const serverReady =
     state === "ready" && data?.configured === true && !!data?.baseUrl && data.tested === true;
-  const readTools = data?.tools.filter((tool) => tool.kind === "LEITURA") ?? [];
-  const writeTools = data?.tools.filter((tool) => tool.kind === "ESCRITA_CONTROLADA") ?? [];
-  const selectedDescriptor = data?.tools.find((tool) => tool.name === operationTool);
+  const readTools = data?.tools?.filter((tool) => tool.kind === "LEITURA") ?? [];
+  const writeTools = data?.tools?.filter((tool) => tool.kind === "ESCRITA_CONTROLADA") ?? [];
+  const selectedDescriptor = data?.tools?.find((tool) => tool.name === operationTool);
   const selectedToolAvailable =
     selectedDescriptor !== undefined &&
     selectedDescriptor.tenantScoped &&
@@ -148,15 +160,18 @@ export function McpCentralPage() {
 
   const runOperation = useCallback(
     async (request?: McpOperationFormRequest) => {
+      if (operationInFlight.current) return;
       let nextRequest = request;
       setOperation(null);
       setOperationMessage("");
+      setOperationErrorKind(undefined);
       setValidationField(null);
       if (
         request &&
         (!selectedToolAvailable || (request.tool === "atualizar_processo" && !confirmWrite))
       ) {
         setOperationState("error");
+        setOperationErrorKind("validation");
         setOperationMessage(
           "A sessão ou a confirmação visual mudou. Preencha e confirme a operação novamente.",
         );
@@ -174,6 +189,7 @@ export function McpCentralPage() {
             patch = parsed as Record<string, unknown>;
           } catch (error) {
             setOperationState("error");
+            setOperationErrorKind("validation");
             setValidationField("patch");
             setOperationMessage(error instanceof Error ? error.message : "Patch JSON inválido.");
             return;
@@ -190,6 +206,7 @@ export function McpCentralPage() {
         const validated = McpOperationFormRequestSchema.safeParse(candidate);
         if (!validated.success) {
           setOperationState("error");
+          setOperationErrorKind("validation");
           setValidationField("caseId");
           setOperationMessage("Informe um UUID de processo válido e uma atualização compatível.");
           return;
@@ -200,10 +217,13 @@ export function McpCentralPage() {
 
       setOperationState("running");
       setOperationMessage("");
+      setOperationErrorKind(undefined);
+      operationInFlight.current = true;
       try {
         const result = await executeMcpOperation(nextRequest);
         setOperation(result);
         setOperationState("idle");
+        setOperationErrorKind(undefined);
         setOperationMessage(
           result.replayed
             ? "A API devolveu o resultado idempotente da tentativa anterior. Nenhum efeito adicional foi criado."
@@ -211,11 +231,14 @@ export function McpCentralPage() {
         );
       } catch (err) {
         setOperationState("error");
+        setOperationErrorKind(err instanceof ApiClientError ? err.kind : "validation");
         setOperationMessage(
           err instanceof ApiClientError
             ? err.message
             : "A operação não pôde ser validada ou executada.",
         );
+      } finally {
+        operationInFlight.current = false;
       }
     },
     [caseId, confirmWrite, operationTool, patchText, selectedToolAvailable],
@@ -325,6 +348,7 @@ export function McpCentralPage() {
                   setOperationTool(event.target.value as typeof operationTool);
                   setOperation(null);
                   setOperationMessage("");
+                  setOperationErrorKind(undefined);
                   setValidationField(null);
                   setLastOperationRequest(null);
                 }}
@@ -354,6 +378,7 @@ export function McpCentralPage() {
                   setCaseId(event.target.value);
                   setOperation(null);
                   setOperationMessage("");
+                  setOperationErrorKind(undefined);
                   setValidationField(null);
                   setLastOperationRequest(null);
                 }}
@@ -392,6 +417,7 @@ export function McpCentralPage() {
                     setPatchText(event.target.value);
                     setOperation(null);
                     setOperationMessage("");
+                    setOperationErrorKind(undefined);
                     setValidationField(null);
                     setLastOperationRequest(null);
                   }}
@@ -454,7 +480,9 @@ export function McpCentralPage() {
             <Alert variant={operationState === "error" ? "destructive" : "default"}>
               <ShieldAlert className="h-4 w-4" />
               <AlertTitle>
-                {operationState === "error" ? "Operação não concluída" : "Resultado da operação"}
+                {operationState === "error"
+                  ? errorTitle(operationErrorKind)
+                  : "Resultado da operação"}
               </AlertTitle>
               <AlertDescription>{operationMessage}</AlertDescription>
             </Alert>
@@ -550,8 +578,8 @@ export function McpCentralPage() {
             </TabsList>
             <TabsContent value="leitura" className="space-y-2 pt-3">
               {readTools.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Nenhuma ferramenta de leitura foi concedida pelo servidor.
+                <p className="text-sm text-muted-foreground" role="status">
+                  Nenhuma ferramenta de leitura foi concedida pelo servidor nesta sessão.
                 </p>
               )}
               {readTools.map((t) => (
@@ -575,8 +603,8 @@ export function McpCentralPage() {
             </TabsContent>
             <TabsContent value="escrita" className="space-y-2 pt-3">
               {writeTools.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  Nenhuma ferramenta de escrita controlada foi concedida pelo servidor.
+                <p className="text-sm text-muted-foreground" role="status">
+                  Nenhuma ferramenta de escrita controlada foi concedida pelo servidor nesta sessão.
                 </p>
               )}
               {writeTools.map((t) => (

@@ -239,6 +239,27 @@ NÃO VERIFICADO: rota de produto `/configuracoes/mcp` com PermissionGate/Supabas
 real, OIDC/PKCE, estados DOM completos, MFA e homologação visual independente.
 O harness é evidência de integração web→API→DB com identidade JWT sintética,
 não de autenticação externa de produção.
+
+## F1-08 — estados do console MCP
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `100%` (6/6
+requisitos verificados no escopo do componente). A matriz está em
+`docs/checkpoints/F1-08-REQUISITOS.md`.
+
+EVIDENCE: `McpCentralPage.tsx` agora diferencia títulos para sessão expirada,
+sem permissão, processo inexistente, conflito, validação, limite temporário,
+serviço indisponível, contrato inválido e offline. O `useRef` de voo único
+impede duplo envio mesmo antes da atualização visual do botão.
+
+EVIDENCE: `npm --workspace apps/web run test -- --run tests/mcp-page.test.tsx`
+-> **14 passed**; suíte web completa -> **12 arquivos / 67 testes passed**;
+typecheck, lint focalizado, Prettier, `git diff --check` e build de produção ->
+PASS.
+
+NÃO VERIFICADO: revisão externa independente, E2E autenticado da rota de produto
+`/configuracoes/mcp`, OIDC/PKCE/Supabase reais, MFA, homologação visual e estados
+de autos incompletos. Os 14 testes são de componente React e não são apresentados
+como prova de produção.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
