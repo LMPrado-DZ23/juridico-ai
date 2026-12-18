@@ -21,7 +21,7 @@ jobs:
   web:
     name: Web — typecheck, testes e build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
@@ -57,15 +57,17 @@ jobs:
           tests
       - name: Production build
         run: npm run build
-      - name: Install Chromium for public E2E
-        run: npm --workspace apps/web exec -- playwright install --with-deps chromium
+      - name: Install browsers for public E2E
+        run: npm --workspace apps/web exec -- playwright install --with-deps chromium webkit
       - name: Restore Linux native parser binding
         working-directory: apps/web
         run: npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Public E2E, axe and keyboard
         env:
           E2E_START_SERVER: "1"
-        run: npm --workspace apps/web run test:e2e -- --project=chromium
+        run: >-
+          npm --workspace apps/web run test:e2e --
+          --project=chromium --project=webkit --project=mobile-chromium
 
   mobile:
     name: Mobile — typecheck e testes estruturais
