@@ -278,6 +278,21 @@ produção, Prettier e `git diff --check` -> PASS.
 NÃO VERIFICADO: sessão OIDC/PKCE/Supabase real, MFA, autorização backend em
 produção, homologação visual independente e E2E da rota protegida em ambiente
 real. O mock do hook valida a fronteira do componente, não uma identidade real.
+
+## FE-31 — autenticação sem vazamento no login
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da tela de
+login. A matriz está registrada em `docs/frontend/ACEITE.csv` como `FE-31-01`.
+
+EVIDENCE: `apps/web/src/routes/auth/login.tsx` não registra e-mail, usuário,
+mensagem interna de provedor nem access token; erros exibidos ao usuário são
+genéricos e acessíveis via `role=alert`; a navegação não usa atraso artificial.
+
+EVIDENCE: Prettier, ESLint focalizado, `npm --workspace apps/web run typecheck`,
+suíte web (`13 arquivos / 70 testes`) e build de produção -> PASS.
+
+NÃO VERIFICADO: login contra IdP/OIDC/PKCE real, MFA, revogação de sessão e E2E
+de autenticação em ambiente autorizado.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.

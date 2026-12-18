@@ -375,3 +375,24 @@ não aumenta o percentual verificado.
 - EVIDENCE: tentativa de build isolado com `spa.enabled` e shell `/index.html` -> FAIL no prerender com `TypeError: matchedRoutes is not iterable`; a configuração experimental foi revertida, mantendo o build web normal inalterado.
 - Controles positivos: `capabilities/default.json` sem permissões nativas; nenhum plugin shell/fs/dialog/process/http; CSP sem `unsafe-eval`.
 - Pendente: executar o CLI Tauri/empacotamento completo no ambiente disponível, validar WebView nativo em Windows, revisar warning do linker, assinatura/notarização e integração backend/autenticação.
+
+## FE-31 — autenticação sem vazamento de dados no cliente
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da tela de login.
+- Correção: removidos logs de e-mail, mensagem interna de erro, usuário autenticado e prefixo de access token; nenhum segredo ou dado pessoal de autenticação é enviado ao console.
+- Correção: removido atraso artificial de `setTimeout` antes da navegação; o redirecionamento ocorre após a confirmação do provedor.
+- UX: falhas de credencial e indisponibilidade do serviço exibem mensagens genéricas em `role=alert`, preservando detalhes somente no provedor.
+- EVIDENCE: Prettier, ESLint focalizado, `npm --workspace apps/web run typecheck`, suíte web (`13 arquivos / 70 testes PASS`) e build de produção -> PASS.
+- Pendente: E2E com IdP/OIDC/PKCE real, MFA e revogação de sessão; esses itens não podem ser considerados verificados sem ambiente autorizado.
+
+## Auditorias paralelas — mobile e desktop
+
+- Mobile: auditoria somente leitura identificou MOB-01 a MOB-09; o scaffold é
+  fail-closed, mas a API, `401`/expiração, janela MFA, acessibilidade nativa,
+  E2E e build de plataforma ainda não têm evidência suficiente.
+- Desktop: auditoria somente leitura identificou D-01 a D-08; capabilities
+  mínimas e compilação Rust passaram, mas CSP, armazenamento de sessão, logs,
+  CLI/build Tauri, lint/typecheck e smoke funcional permanecem parciais.
+- Nenhum auditor editou arquivos, fez commit, push ou PR. Os achados não são
+  tratados como PASS nem como bloqueio do bloco FE-31.

@@ -4,23 +4,34 @@ import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
 import { toast } from "sonner";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/auth/login")({
   beforeLoad: async () => {
-    console.log("[Route /auth/login] beforeLoad checking session...");
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (session?.user) {
-      console.log("[Route /auth/login] User already logged in, redirecting to dashboard...");
-      throw redirect({ to: '/dashboard' });
+      throw redirect({ to: "/dashboard" });
     }
   },
   head: () => ({
     meta: [
       { title: "Entrar — DZ23 Jurídico.IA" },
-      { name: "description", content: "Acesse sua conta DZ23 Jurídico.IA para gerenciar processos, contratos e a Sofia IA." },
+      {
+        name: "description",
+        content:
+          "Acesse sua conta DZ23 Jurídico.IA para gerenciar processos, contratos e a Sofia IA.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -32,37 +43,33 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError(null);
 
     try {
-      console.log("[LoginPage] Attempting login for:", email);
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
-        console.error("[LoginPage] Login error:", error.message);
-        toast.error("Erro ao entrar", { description: error.message });
+        const message = "Não foi possível entrar. Confira seus dados e tente novamente.";
+        setSubmitError(message);
+        toast.error("Erro ao entrar", { description: message });
         return;
       }
 
-      console.log("[LoginPage] Login successful, session user:", data.session?.user?.email);
-      console.log("[LoginPage] Access Token (prefix):", data.session?.access_token?.substring(0, 10));
-      
       toast.success("Bem-vindo de volta!");
-      
-      // Delay for session persistence
-      setTimeout(() => {
-        console.log("[LoginPage] Navigating to dashboard...");
-        navigate({ to: "/dashboard" as any });
-      }, 500);
-    } catch (err: any) {
-      toast.error("Ocorreu um erro inesperado.");
+      navigate({ to: "/dashboard" });
+    } catch {
+      const message = "O serviço de autenticação está indisponível. Tente novamente em instantes.";
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -73,22 +80,30 @@ function LoginPage() {
       <Card className="w-full max-w-md shadow-xl border-none">
         <CardHeader className="space-y-1 text-center">
           <h1 className="sr-only">Entrar no DZ23 Jurídico.IA</h1>
-          <CardTitle className="text-3xl font-black tracking-tighter" aria-hidden="true">Entrar</CardTitle>
-          <CardDescription>
-            Acesse sua conta DZ23 Jurídico.IA
-          </CardDescription>
+          <CardTitle className="text-3xl font-black tracking-tighter" aria-hidden="true">
+            Entrar
+          </CardTitle>
+          <CardDescription>Acesse sua conta DZ23 Jurídico.IA</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
+            {submitError ? (
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                {submitError}
+              </p>
+            ) : null}
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="seu@email.com" 
-                  required 
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="seu@email.com"
+                  required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10"
@@ -98,19 +113,16 @@ function LoginPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Senha</Label>
-                <Link 
-                  to="/auth/forgot-password" 
-                  className="text-xs text-primary hover:underline"
-                >
+                <Link to="/auth/forgot-password" className="text-xs text-primary hover:underline">
                   Esqueceu a senha?
                 </Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  id="password" 
-                  type={showPassword ? "text" : "password"} 
-                  required 
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10"
@@ -122,7 +134,11 @@ function LoginPage() {
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   aria-pressed={showPassword}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
