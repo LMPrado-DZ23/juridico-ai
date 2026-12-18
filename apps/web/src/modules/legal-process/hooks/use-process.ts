@@ -2,8 +2,17 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { processService } from "../services/process-service";
 import { ProcessFilters, ProcessFormData, ProcessResponsibleSchema } from "../types";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { ApiClientError } from "@/services/api-client";
+
+function unavailableProcessLookup(resource: string): never {
+  throw new ApiClientError(
+    "unavailable",
+    `Dados de ${resource} aguardam contrato FastAPI tenant-scoped verificado. Nenhuma consulta legada foi executada.`,
+  );
+}
+
+type ProcessLookupOption = { id: string; name: string };
 
 export function useProcesses(filters: ProcessFilters = {}) {
   return useQuery({
@@ -55,22 +64,16 @@ export function useProcessFees(processId: string) {
 export function useProcessClasses() {
   return useQuery({
     queryKey: ["process-classes"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("process_classes").select("*").order("name");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async (): Promise<ProcessLookupOption[]> =>
+      unavailableProcessLookup("classes processuais"),
   });
 }
 
 export function useProcessSubjects() {
   return useQuery({
     queryKey: ["process-subjects"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("process_subjects").select("*").order("name");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async (): Promise<ProcessLookupOption[]> =>
+      unavailableProcessLookup("assuntos processuais"),
   });
 }
 

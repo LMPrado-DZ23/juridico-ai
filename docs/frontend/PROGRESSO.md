@@ -231,6 +231,16 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/fe16-process-details-integrity.test.ts` -> 2 testes PASS; suíte web -> `25 arquivos / 87 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
 - Pendente: contratos FastAPI relacionados, visualizador de autos por página, inventário completo, E2E autenticado tenant A/B e ações autorizadas de tarefas/anotações.
 
+## FE-16-02 — fronteiras legadas restantes do domínio de processos
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de dados fictícios e consultas Supabase legadas do visualizador de autos, sincronização e lookups de formulário.
+- `AutosViewer` não mantém listas locais vazias nem oferece paginação, zoom, revisão ou referências como se houvesse documento; exibe indisponibilidade explícita até existir contrato FastAPI tenant-scoped.
+- `processSyncService` não consulta mais `process_sources`, `process_updates` ou `process_sync_logs`; todas as operações falham fechado com `ApiClientError(unavailable)` enquanto o contrato autorizado não existir.
+- `useProcessClasses` e `useProcessSubjects` não consultam mais `process_classes` ou `process_subjects`; os selects não recebem opções artificiais e comunicam a indisponibilidade pelo erro da query.
+- EVIDENCE: `fe16-autos-viewer.test.tsx` -> 2 testes PASS; `process-sync-service.test.ts` -> 5 testes PASS; `fe16-process-lookups-integrity.test.ts` -> 2 testes PASS; typecheck, ESLint focalizado, Prettier e `git diff --check` -> PASS.
+- Pendente: contratos FastAPI reais de autos/OCR/referências/sincronização/lookups, inventário e upload tenant-scoped, E2E autenticado A/B e revisão visual/assistiva.
+
 ## Contratos compartilhados web/mobile
 
 - Estado: `🌗 PARTIAL`
