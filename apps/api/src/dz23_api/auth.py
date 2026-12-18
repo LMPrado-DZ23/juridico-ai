@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Annotated
 from uuid import uuid4
 
 import jwt
 from fastapi import Depends, Request, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, SecurityScopes
+from starlette.concurrency import run_in_threadpool
 
 from .config import Settings, get_settings
 from .errors import problem_response
@@ -42,16 +44,21 @@ def _decode_principal(
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise _AuthFailure("Credencial bearer ausente")
     try:
-        claims = jwt.decode(
-            credentials.credentials,
-            settings.jwt_secret,
-            algorithms=[settings.jwt_algorithm],
-            issuer=settings.jwt_issuer,
-            audience=settings.jwt_audience,
-            options={"require": ["sub", "iss", "aud", "exp"]},
-        )
+        if settings.auth_mode == "oidc":
+            claims = _decode_oidc_claims(credentials.credentials, settings)
+        else:
+            claims = jwt.decode(
+                credentials.credentials,
+                settings.jwt_secret,
+                algorithms=[settings.jwt_algorithm],
+                issuer=settings.jwt_issuer,
+                audience=settings.jwt_audience,
+                options={"require": ["sub", "iss", "aud", "exp"]},
+            )
     except jwt.PyJWTError as exc:
         raise _AuthFailure("Token inválido ou expirado") from exc
+    except (TimeoutError, OSError, ValueError) as exc:
+        raise _AuthFailure("Não foi possível validar a chave do provedor de identidade") from exc
 
     subject = claims.get("sub")
     tenant_id = claims.get("tenant_id")
@@ -66,6 +73,31 @@ def _decode_principal(
     return Principal(subject=subject, tenant_id=tenant_id, scopes=frozenset(scopes))
 
 
+@lru_cache(maxsize=8)
+def _jwks_client(url: str) -> jwt.PyJWKClient:
+    return jwt.PyJWKClient(url, cache_jwk_set=True, lifespan=300, timeout=5)
+
+
+def _decode_oidc_claims(token: str, settings: Settings) -> dict[str, object]:
+    """Valida um JWT OIDC usando JWKS, issuer, audience e algoritmo allowlist."""
+
+    if settings.jwt_jwks_url is None:
+        raise ValueError("JWKS ausente para o modo OIDC")
+    jwks_client = _jwks_client(str(settings.jwt_jwks_url))
+    signing_key = jwks_client.get_signing_key_from_jwt(token)
+    claims = jwt.decode(
+        token,
+        signing_key.key,
+        algorithms=[settings.oidc_algorithm],
+        issuer=settings.jwt_issuer,
+        audience=settings.jwt_audience,
+        options={"require": ["sub", "iss", "aud", "exp"]},
+    )
+    if not isinstance(claims, dict):
+        raise jwt.InvalidTokenError("Claims inválidos")
+    return claims
+
+
 class _AuthFailure(Exception):
     pass
 
@@ -77,9 +109,9 @@ async def get_principal(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> Principal:
     try:
-        principal = _decode_principal(request, credentials, settings)
+        principal = await run_in_threadpool(_decode_principal, request, credentials, settings)
     except _AuthFailure as exc:
-        response = _unauthorized(request, str(exc))
+        response = _unauthorized(request, "A credencial não pôde ser validada.")
         raise _PrincipalHTTPError(response) from exc
     missing = set(security_scopes.scopes) - principal.scopes
     if missing:

@@ -108,6 +108,25 @@ NÃO VERIFICADO: OIDC/JWKS, PKCE, MFA, revogação de sessão, pool/limites,
 migração do modelo legado Supabase, mutações do frontend e execução MCP com
 efeitos reais. Typecheck Python adicional não foi colocado no CI porque as
 ferramentas testadas não foram funcionais neste Windows.
+
+## F1-03 — validação OIDC/JWKS configurável
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `86%` (6/7
+requisitos da matriz verificados).
+
+EVIDENCE: `apps/api/src/dz23_api/config.py` exige modo explícito, `DZ23_JWT_JWKS_URL`
+e HTTPS no modo OIDC; `apps/api/src/dz23_api/auth.py` resolve a chave por JWKS
+cacheado com timeout e allowlist assimétrica; `uv run --project apps/api pytest
+apps/api/tests` -> `13 passed, 13 skipped`; Ruff e format -> PASS.
+
+EVIDENCE: `apps/api/tests/test_api.py` cobre configuração sem JWKS, HTTPS,
+assinatura RSA real, claims inválidos, token HMAC rejeitado, rota HTTP 401 em
+falha do JWKS e ausência de detalhe interno; ADR-003 registra a decisão e os
+limites.
+
+NÃO VERIFICADO: endpoint JWKS de um IdP real, fluxo Authorization Code + PKCE,
+MFA, logout federado e revogação de sessão. O teste usa cliente JWKS controlado
+para permanecer determinístico e sem dependência externa.
 EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; run `50339044018` reexecutado -> PASS em Web `155289187679`, Mobile `155289192413` e Desktop `155289190841`; Web concluiu Lighthouse em `2m22s`.
 RISK: a primeira execução do mesmo SHA reprovou Lighthouse em `0,92`; a reexecução passou. A variabilidade permanece aberta e não é tratada como ganho de performance.
 EVIDENCE: commit `edff50b0f05020220af6fbfbf249b1a4145fcd64`; Backend gates `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI agora executa Ruff, API unit/contract e PostgreSQL RLS real, além de Web/Mobile/Desktop.
