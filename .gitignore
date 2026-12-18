@@ -239,3 +239,6 @@ id_dsa*
 dados-reais/
 .claude/settings.local.json
 .claude/memory/
+
+# Frontend: pastas lib/ de código TypeScript são versionadas
+!apps/**/src/lib/
