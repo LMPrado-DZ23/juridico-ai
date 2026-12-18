@@ -68,6 +68,9 @@ jobs:
         run: >-
           npm --workspace apps/web run test:e2e --
           --project=chromium --project=webkit --project=mobile-chromium
+      - name: Lighthouse performance, accessibility and SEO
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=./lighthouserc.cjs
+        working-directory: apps/web
 
   mobile:
     name: Mobile — typecheck e testes estruturais
