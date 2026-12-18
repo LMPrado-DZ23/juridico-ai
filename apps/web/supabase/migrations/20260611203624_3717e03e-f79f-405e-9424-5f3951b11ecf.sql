@@ -1,0 +1,1 @@
+ALTER TABLE public.legal_documents ADD CONSTRAINT unique_law_article UNIQUE (law_name, article);

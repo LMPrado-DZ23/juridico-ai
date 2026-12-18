@@ -1,0 +1,196 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Toaster } from "@/components/ui/sonner";
+import { logger } from "@/services/production-logger";
+import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
+import { installGlobalErrorHandlers } from "../services/errors/global-handler";
+import { supabase } from "@/integrations/supabase/client";
+import { SidebarLayout } from "../components/layout/SidebarLayout";
+import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CookieBanner } from "../components/legal/CookieBanner";
+import { OnboardingTour } from "../components/onboarding/OnboardingTour";
+
+// CSS centralizado DZ23
+import "../styles.css";
+
+function NotFoundComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-7xl font-bold text-foreground">404</h1>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
+        <p className="mt-2 text-sm text-muted-foreground">A página que você está procurando não existe.</p>
+        <div className="mt-6">
+          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+            Voltar para o início
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  const router = useRouter();
+  const isDev = import.meta.env.DEV;
+  const route = typeof window !== "undefined" ? window.location.pathname + window.location.search : "?";
+
+  useEffect(() => {
+    // eslint-disable-next-line no-console
+    console.error("[RootErrorBoundary]", {
+      message: error?.message,
+      stack: error?.stack,
+      route,
+      at: new Date().toISOString(),
+    });
+    reportLovableError(error, { boundary: "tanstack_root_error_component", extra: { route } });
+  }, [error, route]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
+      <div className="max-w-2xl w-full text-center">
+        <h1 className="text-xl font-semibold tracking-tight">A página não pôde ser carregada</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error?.message || "Algo deu errado. Tente recarregar."}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Rota: <code>{route}</code></p>
+
+        {isDev && error?.stack && (
+          <details className="mt-4 text-left">
+            <summary className="cursor-pointer text-xs font-mono text-muted-foreground">
+              Stack trace (dev)
+            </summary>
+            <pre className="mt-2 p-3 bg-muted text-xs overflow-auto max-h-80 rounded whitespace-pre-wrap break-words">
+              {error.stack}
+            </pre>
+          </details>
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+            Tentar novamente
+          </button>
+          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent">
+            Início
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, viewport-fit=cover" },
+      // Sitewide defaults; leaf routes override title/description and add canonical/og:image.
+      { title: "DZ23 Jurídico.IA — Inteligência Artificial para Advogados" },
+      { name: "description", content: "Plataforma brasileira de IA jurídica para escritórios: Sofia IA, análise de contratos, pesquisa de jurisprudência, assinatura eletrônica e CRM." },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "DZ23 Jurídico.IA" },
+      { property: "og:locale", content: "pt_BR" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "index, follow" },
+      { name: "theme-color", content: "#4f46e5" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "DZ23 Jurídico" },
+      { rel: "manifest", href: "/manifest.json" },
+      { rel: "apple-touch-icon", href: "/lovable-uploads/7f5e3a8a-82e4-49c5-a96c-487629631742.png" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "DZ23 Jurídico.IA",
+          url: "https://www.dz23juridico.com.br",
+          logo: "https://www.dz23juridico.com.br/lovable-uploads/7f5e3a8a-82e4-49c5-a96c-487629631742.png",
+          sameAs: [],
+          description: "Plataforma brasileira de inteligência artificial jurídica para escritórios de advocacia.",
+        }),
+      },
+    ],
+  }),
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+}));
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  
+  const isPublic = pathname === "/" ||
+                 pathname === "/planos" ||
+                 pathname === "/privacidade" ||
+                 pathname === "/termos" ||
+                 pathname.startsWith("/auth");
+
+  useEffect(() => {
+    installGlobalErrorHandlers();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      logger.info(`[Auth Event Root] ${event}`, { userId: session?.user?.id, email: session?.user?.email });
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      window.setTimeout(() => {
+        if (event === "SIGNED_OUT") queryClient.clear();
+        else queryClient.invalidateQueries();
+        router.invalidate();
+      }, 0);
+    });
+    return () => subscription.unsubscribe();
+  }, [router, queryClient]);
+
+  useEffect(() => {
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(registration => {
+          logger.info('SW registered: ', registration);
+        }).catch(registrationError => {
+          logger.error('SW registration failed: ', registrationError);
+        });
+      });
+    }
+  }, []);
+
+  return (
+    <html lang="pt-BR">
+      <head>
+        <HeadContent />
+      </head>
+      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20">
+        <QueryClientProvider client={queryClient}>
+          <ErrorBoundary>
+            <div className="relative flex min-h-screen flex-col bg-background">
+              {isPublic ? (
+                <main className="flex-1 w-full">
+                  <Outlet />
+                </main>
+              ) : (
+                <SidebarLayout>
+                  <Outlet />
+                </SidebarLayout>
+              )}
+            </div>
+          </ErrorBoundary>
+          <Toaster position="top-right" richColors />
+          <CookieBanner />
+          {!isPublic && <OnboardingTour />}
+        </QueryClientProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}

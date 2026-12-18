@@ -1,0 +1,442 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from 'lucide-react';
+
+export type EstadoMatriz = 'documentado' | 'alegado' | 'inferido' | 'contraditorio' | 'ausente';
+
+export type EstadoCitacao =
+  | 'CONFIRMADA'
+  | 'SUBSTITUIVEL'
+  | 'FORCADA'
+  | 'INEXISTENTE'
+  | 'REVOGADA'
+  | 'CONTRADITORIA'
+  | 'INDISPONIVEL'
+  | 'NAO_CONFIRMADA';
+
+export type EfeitoExportacao = 'permite' | 'alerta' | 'bloqueia' | 'bloqueia_com_liberacao';
+
+export const ESTADOS_MATRIZ: { valor: EstadoMatriz; rotulo: string; descricao: string }[] = [
+  { valor: 'documentado', rotulo: 'Documentado', descricao: 'A prova está nos autos, com fonte, página e versão.' },
+  { valor: 'alegado', rotulo: 'Alegado', descricao: 'A parte afirma, sem documento que sustente nos autos.' },
+  { valor: 'inferido', rotulo: 'Inferido', descricao: 'Dedução a partir de outros elementos; exige justificativa revisável.' },
+  { valor: 'contraditorio', rotulo: 'Contraditório', descricao: 'Há elemento nos autos que contraria a alegação.' },
+  { valor: 'ausente', rotulo: 'Ausente', descricao: 'Não há prova nem alegação sobre o ponto.' },
+];
+
+export const ESTADOS_CITACAO: { valor: EstadoCitacao; rotulo: string; efeito: EfeitoExportacao; descricao: string }[] = [
+  { valor: 'CONFIRMADA', rotulo: 'CONFIRMADA', efeito: 'permite', descricao: 'Existência, vigência, página e trecho conferidos pelo validador.' },
+  { valor: 'SUBSTITUIVEL', rotulo: 'SUBSTITUÍVEL', efeito: 'alerta', descricao: 'Permite exportar com alerta e sugestão de substituição.' },
+  { valor: 'FORCADA', rotulo: 'FORÇADA', efeito: 'bloqueia', descricao: 'Bloqueia até remoção ou substituição.' },
+  { valor: 'INEXISTENTE', rotulo: 'INEXISTENTE', efeito: 'bloqueia', descricao: 'Bloqueia até remoção ou substituição.' },
+  { valor: 'REVOGADA', rotulo: 'REVOGADA', efeito: 'bloqueia', descricao: 'Bloqueia até remoção ou substituição.' },
+  { valor: 'CONTRADITORIA', rotulo: 'CONTRADITÓRIA', efeito: 'bloqueia', descricao: 'Bloqueia até remoção ou substituição.' },
+  { valor: 'INDISPONIVEL', rotulo: 'INDISPONÍVEL', efeito: 'bloqueia_com_liberacao', descricao: 'Bloqueia por padrão; exige liberação humana com justificativa, MFA novo e manifesto.' },
+  { valor: 'NAO_CONFIRMADA', rotulo: 'NÃO CONFIRMADA', efeito: 'bloqueia_com_liberacao', descricao: 'Em dúvida o validador marca NÃO CONFIRMADA com motivo; exige liberação humana.' },
+];
+
+export function efeitoExportacao(estado: EstadoCitacao): EfeitoExportacao {
+  switch (estado) {
+    case 'CONFIRMADA':
+      return 'permite';
+    case 'SUBSTITUIVEL':
+      return 'alerta';
+    case 'NAO_CONFIRMADA':
+    case 'INDISPONIVEL':
+      return 'bloqueia_com_liberacao';
+    default:
+      return 'bloqueia';
+  }
+}
+
+export function avaliarExportacao(estados: EstadoCitacao[]) {
+  const bloqueios = estados.filter((e) => efeitoExportacao(e) === 'bloqueia');
+  const liberacoes = estados.filter((e) => efeitoExportacao(e) === 'bloqueia_com_liberacao');
+  const alertas = estados.filter((e) => efeitoExportacao(e) === 'alerta');
+  return {
+    bloqueios,
+    liberacoes,
+    alertas,
+    podeExportar: bloqueios.length === 0 && liberacoes.length === 0,
+  };
+}
+
+function varianteDoEfeito(efeito: EfeitoExportacao): 'default' | 'secondary' | 'destructive' | 'outline' {
+  if (efeito === 'permite') return 'default';
+  if (efeito === 'alerta') return 'secondary';
+  if (efeito === 'bloqueia') return 'destructive';
+  return 'outline';
+}
+
+interface CelulaMatriz {
+  alegacao_id: string;
+  prova_id: string;
+  estado: EstadoMatriz;
+  justificativa?: string | null;
+  fonte?: string | null;
+  pagina?: number | null;
+  versao?: string | null;
+}
+
+interface Citacao {
+  id: string;
+  texto: string;
+  fonte?: string | null;
+  pagina?: number | null;
+  versao?: string | null;
+  estado: EstadoCitacao;
+  motivo?: string | null;
+}
+
+interface MatrizPayload {
+  alegacoes: { id: string; texto: string }[];
+  provas: { id: string; titulo: string; peca?: string | null; fase?: string | null }[];
+  celulas: CelulaMatriz[];
+  citacoes?: Citacao[];
+  escopo_busca?: string | null;
+  autos_incompletos?: string | null;
+}
+
+interface ResultadoPesquisa {
+  id: string;
+  titulo: string;
+  tribunal?: string | null;
+  data?: string | null;
+  vigencia?: string | null;
+  fonte?: string | null;
+  cobertura?: string | null;
+  licenca?: string | null;
+  atualizacao?: string | null;
+  trecho?: string | null;
+}
+
+async function buscarJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const resposta = await fetch(url, {
+    ...init,
+    headers: { Accept: 'application/json', ...(init?.headers ?? {}) },
+  });
+  if (!resposta.ok) {
+    throw new Error(`O servidor respondeu ${resposta.status}.`);
+  }
+  const tipo = resposta.headers.get('content-type') ?? '';
+  if (!tipo.includes('application/json')) {
+    throw new Error('O endpoint não devolveu JSON: contrato ainda não implementado.');
+  }
+  return (await resposta.json()) as T;
+}
+
+function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
+  const mensagem = erro instanceof Error ? erro.message : 'Sem resposta do servidor.';
+  return (
+    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+      <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
+      <p className="font-medium text-foreground">{titulo}</p>
+      <p className="mt-1">{mensagem}</p>
+      <p className="mt-2 text-xs">
+        Nenhum dado é exibido sem retorno do servidor. Contrato esperado em docs/BACKEND_PENDENCIAS.md.
+      </p>
+    </div>
+  );
+}
+
+export function EvidenceMatrixTab({ processId }: { processId: string }) {
+  const matriz = useQuery({
+    queryKey: ['matriz-provas', processId],
+    queryFn: () => buscarJson<MatrizPayload>(`/api/v1/processos/${processId}/matriz-provas`),
+    retry: false,
+  });
+
+  const [citacao, setCitacao] = useState({ fonte: '', pagina: '', versao: '', trecho: '', natureza: 'material', dataReferencia: '' });
+  const [validacao, setValidacao] = useState<{ estado: EstadoCitacao; motivo?: string | null; checks?: Record<string, string> } | null>(null);
+  const [validando, setValidando] = useState(false);
+  const [erroValidacao, setErroValidacao] = useState<string | null>(null);
+
+  const [filtros, setFiltros] = useState({ q: '', tribunal: '', data: '', vigencia: '', fonte: '' });
+  const [pesquisa, setPesquisa] = useState<ResultadoPesquisa[] | null>(null);
+  const [pesquisando, setPesquisando] = useState(false);
+  const [erroPesquisa, setErroPesquisa] = useState<string | null>(null);
+
+  const validarCitacao = async () => {
+    setValidando(true);
+    setErroValidacao(null);
+    setValidacao(null);
+    try {
+      const resultado = await buscarJson<{ estado: EstadoCitacao; motivo?: string | null; checks?: Record<string, string> }>(
+        '/api/v1/citacoes/validar',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            process_id: processId,
+            fonte: citacao.fonte,
+            pagina: citacao.pagina ? Number(citacao.pagina) : null,
+            versao: citacao.versao || null,
+            trecho: citacao.trecho,
+            natureza: citacao.natureza,
+            data_referencia: citacao.dataReferencia || null,
+          }),
+        },
+      );
+      setValidacao(resultado);
+    } catch (erro) {
+      setErroValidacao(erro instanceof Error ? erro.message : 'Validador indisponível.');
+    } finally {
+      setValidando(false);
+    }
+  };
+
+  const pesquisar = async () => {
+    setPesquisando(true);
+    setErroPesquisa(null);
+    setPesquisa(null);
+    try {
+      const params = new URLSearchParams({ process_id: processId });
+      if (filtros.q) params.set('q', filtros.q);
+      if (filtros.tribunal) params.set('tribunal', filtros.tribunal);
+      if (filtros.data) params.set('data', filtros.data);
+      if (filtros.vigencia) params.set('vigencia', filtros.vigencia);
+      if (filtros.fonte) params.set('fonte', filtros.fonte);
+      const resultado = await buscarJson<{ resultados: ResultadoPesquisa[] }>(`/api/v1/pesquisa?${params.toString()}`);
+      setPesquisa(resultado.resultados ?? []);
+    } catch (erro) {
+      setErroPesquisa(erro instanceof Error ? erro.message : 'Pesquisa indisponível.');
+    } finally {
+      setPesquisando(false);
+    }
+  };
+
+  const citacoes = matriz.data?.citacoes ?? [];
+  const portao = avaliarExportacao(citacoes.map((c) => c.estado));
+
+  return (
+    <div className="space-y-6">
+      {matriz.data?.autos_incompletos ? (
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="status">
+          {matriz.data.autos_incompletos}
+        </div>
+      ) : null}
+
+      <Card className="shadow-sm">
+        <CardHeader className="border-b bg-muted/20 pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-4">
+          <p className="text-xs text-muted-foreground">
+            A classificação das peças precede qualquer chamada de IA. Cada célula traz justificativa revisável, fonte, página e versão.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {ESTADOS_MATRIZ.map((item) => (
+              <Badge key={item.valor} variant="outline" title={item.descricao}>
+                {item.rotulo}
+              </Badge>
+            ))}
+          </div>
+
+          {matriz.isLoading ? (
+            <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Carregando matriz…
+            </div>
+          ) : matriz.isError ? (
+            <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
+          ) : !matriz.data || matriz.data.alegacoes.length === 0 || matriz.data.provas.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              Nenhuma alegação ou prova classificada para este processo.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    <th className="border-b p-2 text-left">Alegação</th>
+                    {matriz.data.provas.map((prova) => (
+                      <th key={prova.id} className="border-b p-2 text-left">
+                        {prova.titulo}
+                        {prova.peca ? <span className="block text-xs font-normal text-muted-foreground">{prova.peca}</span> : null}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {matriz.data.alegacoes.map((alegacao) => (
+                    <tr key={alegacao.id}>
+                      <th scope="row" className="border-b p-2 text-left font-medium">
+                        {alegacao.texto}
+                      </th>
+                      {matriz.data!.provas.map((prova) => {
+                        const celula = matriz.data!.celulas.find(
+                          (c) => c.alegacao_id === alegacao.id && c.prova_id === prova.id,
+                        );
+                        return (
+                          <td key={prova.id} className="border-b p-2 align-top">
+                            {celula ? (
+                              <div className="space-y-1">
+                                <Badge variant="secondary">
+                                  {ESTADOS_MATRIZ.find((e) => e.valor === celula.estado)?.rotulo ?? celula.estado}
+                                </Badge>
+                                {celula.justificativa ? <p className="text-xs">{celula.justificativa}</p> : null}
+                                <p className="text-[11px] text-muted-foreground">
+                                  {celula.fonte ?? 'Fonte não informada'}
+                                  {celula.pagina != null ? ` · p. ${celula.pagina}` : ''}
+                                  {celula.versao ? ` · v. ${celula.versao}` : ''}
+                                </p>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {matriz.data?.escopo_busca ? (
+            <p className="text-xs text-muted-foreground">Escopo efetivo da busca: {matriz.data.escopo_busca}</p>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-sm">
+        <CardHeader className="border-b bg-muted/20 pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de exportação
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-4">
+          <p className="text-xs text-muted-foreground">
+            O estado é escrito pelo validador, nunca pelo modelo nem por esta tela. RQ-05 confere existência, vigência, página e trecho; RQ-05b trata pertinência semântica com revisão humana.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ESTADOS_CITACAO.map((item) => (
+              <div key={item.valor} className="rounded-md border p-2">
+                <Badge variant={varianteDoEfeito(item.efeito)}>{item.rotulo}</Badge>
+                <p className="mt-1 text-xs text-muted-foreground">{item.descricao}</p>
+              </div>
+            ))}
+          </div>
+
+          {citacoes.length > 0 ? (
+            <div className="space-y-2">
+              {citacoes.map((item) => (
+                <div key={item.id} className="rounded-md border p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={varianteDoEfeito(efeitoExportacao(item.estado))}>{item.estado}</Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {item.fonte ?? 'Fonte não informada'}
+                      {item.pagina != null ? ` · p. ${item.pagina}` : ''}
+                      {item.versao ? ` · v. ${item.versao}` : ''}
+                    </span>
+                  </div>
+                  <p className="mt-1">{item.texto}</p>
+                  {item.motivo ? <p className="mt-1 text-xs text-muted-foreground">Motivo: {item.motivo}</p> : null}
+                </div>
+              ))}
+              <p className="text-xs font-medium" role="status">
+                {portao.podeExportar
+                  ? 'Nenhuma condição bloqueante nas citações retornadas.'
+                  : `Exportação bloqueada: ${portao.bloqueios.length} condição(ões) exigem remoção ou substituição e ${portao.liberacoes.length} exigem liberação humana com justificativa, MFA novo e manifesto.`}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Nenhuma citação retornada pelo servidor. Sem estado do validador, a aprovação não é liberada por esta tela.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-sm">
+        <CardHeader className="border-b bg-muted/20 pb-3">
+          <CardTitle className="text-sm">Validar citação (RQ-05)</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input placeholder="Fonte (ex.: acórdão, artigo, página dos autos)" value={citacao.fonte} onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))} />
+            <Input placeholder="Página" inputMode="numeric" value={citacao.pagina} onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))} />
+            <Input placeholder="Versão" value={citacao.versao} onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))} />
+            <Input type="date" aria-label="Data de referência" value={citacao.dataReferencia} onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))} />
+          </div>
+          <select
+            aria-label="Natureza do direito"
+            value={citacao.natureza}
+            onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+          >
+            <option value="material">Direito material — data dos fatos</option>
+            <option value="processual">Direito processual — data do ato</option>
+          </select>
+          <Textarea placeholder="Trecho citado" value={citacao.trecho} onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))} />
+          <Button size="sm" className="rounded-full" onClick={validarCitacao} disabled={validando || !citacao.fonte.trim() || !citacao.trecho.trim()}>
+            {validando ? 'Validando…' : 'Enviar ao validador'}
+          </Button>
+          {erroValidacao ? <BlocoIndisponivel titulo="Validador indisponível" erro={new Error(erroValidacao)} /> : null}
+          {validacao ? (
+            <div className="rounded-md border p-3 text-sm" role="status">
+              <Badge variant={varianteDoEfeito(efeitoExportacao(validacao.estado))}>{validacao.estado}</Badge>
+              {validacao.motivo ? <p className="mt-1">Motivo: {validacao.motivo}</p> : null}
+              {validacao.checks ? (
+                <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                  {Object.entries(validacao.checks).map(([chave, valor]) => (
+                    <li key={chave}>{chave}: {valor}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-sm">
+        <CardHeader className="border-b bg-muted/20 pb-3">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input placeholder="Termo de busca" value={filtros.q} onChange={(e) => setFiltros((p) => ({ ...p, q: e.target.value }))} />
+            <Input placeholder="Tribunal" value={filtros.tribunal} onChange={(e) => setFiltros((p) => ({ ...p, tribunal: e.target.value }))} />
+            <Input type="date" aria-label="Data" value={filtros.data} onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))} />
+            <Input placeholder="Vigência" value={filtros.vigencia} onChange={(e) => setFiltros((p) => ({ ...p, vigencia: e.target.value }))} />
+            <Input placeholder="Fonte" value={filtros.fonte} onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))} />
+          </div>
+          <Button size="sm" className="rounded-full" onClick={pesquisar} disabled={pesquisando}>
+            {pesquisando ? 'Buscando…' : 'Buscar'}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            O DataJud público fornece metadados, sem garantia de inteiro teor.
+          </p>
+          {erroPesquisa ? <BlocoIndisponivel titulo="Pesquisa indisponível" erro={new Error(erroPesquisa)} /> : null}
+          {pesquisa && pesquisa.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">Nenhum resultado para os filtros informados.</p>
+          ) : null}
+          {pesquisa?.map((item) => (
+            <div key={item.id} className="rounded-md border p-3 text-sm">
+              <p className="font-medium">{item.titulo}</p>
+              <p className="text-xs text-muted-foreground">
+                {item.tribunal ?? 'Tribunal não informado'}
+                {item.data ? ` · ${item.data}` : ''}
+                {item.vigencia ? ` · vigência: ${item.vigencia}` : ''}
+                {item.fonte ? ` · fonte: ${item.fonte}` : ''}
+              </p>
+              {item.trecho ? <p className="mt-1 text-xs">{item.trecho}</p> : null}
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Cobertura: {item.cobertura ?? 'não informada'} · Licença: {item.licenca ?? 'não informada'} · Atualização: {item.atualizacao ?? 'não informada'}
+              </p>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
