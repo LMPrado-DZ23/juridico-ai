@@ -386,6 +386,20 @@ teste, typecheck, build e `git diff --check` -> PASS.
 NÃO VERIFICADO: exportação server-side tenant-scoped, autenticação, isolamento
 A/B e homologação visual do arquivo baixado em navegador real.
 
+## FE-14-09 — Sofia Gestora sem superfície legada fictícia
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo de remoção da
+superfície legada não consumida.
+
+EVIDENCE: `SofiaManagerDashboard.tsx` mantém somente a indisponibilidade explícita;
+`SofiaManagerLiveDashboard`, `useSofiaManager.ts` e `SofiaManagerComponents.tsx`
+foram removidos após busca sem consumidores. `tests/fe14-sofia-manager.test.ts`
+-> `2 passed`; suíte web -> `21 arquivos / 81 testes passed`; ESLint focalizado,
+Prettier, typecheck, build e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: contrato FastAPI de IA tenant-scoped, autenticação, execução
+verificável, isolamento A/B e homologação visual.
+
 ## FE-14-02 — remoção de simulação de IA e login duplicado
 
 STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de

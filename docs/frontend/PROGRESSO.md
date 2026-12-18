@@ -457,3 +457,12 @@ não aumenta o percentual verificado.
 - As três telas agora bloqueiam exportação durante carregamento, após erro de consulta ou sem registros; o toast comunica apenas que o download foi iniciado, sem afirmar persistência em disco.
 - EVIDENCE: `tests/fe14-csv-export.test.ts` -> 2 testes PASS; suíte web -> `20 arquivos / 79 testes PASS`; ESLint do helper/teste, typecheck e `git diff --check` -> PASS; build verificado no mesmo estado funcional.
 - Pendente: contrato de exportação server-side tenant-scoped, autenticação, isolamento A/B e homologação visual do arquivo baixado em navegador real.
+
+## FE-14-09 — Sofia Gestora sem superfície legada fictícia
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção da superfície legada não consumida.
+- `SofiaManagerDashboard` mantém somente o estado explícito de indisponibilidade até existir contrato autorizado, dados do tenant e execução de IA verificável.
+- `SofiaManagerLiveDashboard` foi removido junto com os hooks Supabase/RPC e componentes órfãos; métricas fixas de score, receita e risco não permanecem no bundle da rota.
+- EVIDENCE: `tests/fe14-sofia-manager.test.ts` -> 2 testes PASS; suíte web -> `21 arquivos / 81 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, autenticação, execução verificável, isolamento A/B e homologação visual.

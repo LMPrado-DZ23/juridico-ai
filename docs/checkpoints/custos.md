@@ -21,3 +21,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | Frontend | FE-14-06 BI sem dados parciais ou fallback para zero | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-07 relatórios sem sucesso fictício | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | Frontend | FE-14-08 exports CSV honestos | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
+| 18/12/2026 | Frontend | FE-14-09 Sofia Gestora sem superfície legada fictícia | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
