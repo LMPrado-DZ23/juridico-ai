@@ -314,7 +314,7 @@ não aumenta o percentual verificado.
 - Diagnóstico: o run `50327380572` falhou duas vezes no mesmo commit somente no Lighthouse, com performance `0,65` e depois `0,91`; typecheck, testes, lint, build, E2E, Mobile e Desktop permaneceram verdes.
 - Diagnóstico adicional: `vite preview` foi testado sobre o build, mas o SSR retornou HTTP `500` para `/` no runner; essa alternativa foi revertida.
 - Correção vigente: o Lighthouse permanece em `vite dev`, porém reconhece a linha estável `Local:` do Vite e não aguarda falsamente 240s. O orçamento permanece `0,95`; nenhum critério foi reduzido.
-- Metodologia: `throttlingMethod: "provided"` foi explicitado para evitar que a simulação sintética do runner transforme variação de CPU/rede em falso negativo; o score continua obrigado a ser `>=0,95`.
+- Infraestrutura do gate: `apps/web/scripts/lighthouse-server.mjs` inicia o Vite, aquece `/` por polling HTTP e só emite `LHCI_READY` após resposta 2xx; o Lighthouse volta a usar a configuração desktop padrão e o score continua obrigado a ser `>=0,95`.
 - Aceite: run GitHub do commit desta correção com Web, Mobile e Desktop verdes; performance, acessibilidade, boas práticas e SEO `>=0,95`.
 
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`

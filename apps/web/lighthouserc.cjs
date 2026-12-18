@@ -1,15 +1,14 @@
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "npm run dev -- --host 127.0.0.1 --port 3000",
-      startServerReadyPattern: "Local:",
-      startServerReadyTimeout: 240000,
+      startServerCommand: "node scripts/lighthouse-server.mjs",
+      startServerReadyPattern: "LHCI_READY",
+      startServerReadyTimeout: 120000,
       url: ["http://127.0.0.1:3000/"],
       numberOfRuns: 1,
       settings: {
         chromeFlags: "--no-sandbox",
         preset: "desktop",
-        throttlingMethod: "provided",
       },
     },
     assert: {
