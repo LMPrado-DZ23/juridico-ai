@@ -104,7 +104,8 @@ async function dismissFirstRunOverlays(page: Page) {
   const skipTour = page.getByRole("button", { name: "Pular tour", exact: true });
   if (await skipTour.count()) await skipTour.click({ timeout: 1_000 }).catch(() => undefined);
   const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-  if (await rejectCookies.count()) await rejectCookies.click({ timeout: 1_000 }).catch(() => undefined);
+  if (await rejectCookies.count())
+    await rejectCookies.click({ timeout: 1_000 }).catch(() => undefined);
 }
 
 test.describe("Central MCP autenticada", () => {
@@ -116,7 +117,9 @@ test.describe("Central MCP autenticada", () => {
     );
     await page.goto("/e2e/mcp");
     await dismissFirstRunOverlays(page);
-    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText("confirmado pelo contrato da API")).toBeVisible();
     await page.getByLabel("ID do processo").fill(CASE_A);
     await page.getByRole("button", { name: "Executar com a sessão atual" }).click();
@@ -134,7 +137,9 @@ test.describe("Central MCP autenticada", () => {
     );
     await page.goto("/e2e/mcp");
     await dismissFirstRunOverlays(page);
-    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
+      timeout: 15_000,
+    });
     await page.getByLabel("ID do processo").fill(CASE_A);
     await page.getByRole("button", { name: "Executar com a sessão atual" }).click();
     const response = await operation;
