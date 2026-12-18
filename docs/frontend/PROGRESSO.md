@@ -396,3 +396,12 @@ não aumenta o percentual verificado.
   CLI/build Tauri, lint/typecheck e smoke funcional permanecem parciais.
 - Nenhum auditor editou arquivos, fez commit, push ou PR. Os achados não são
   tratados como PASS nem como bloqueio do bloco FE-31.
+
+## FE-14-02 — remoção de simulação de IA e login duplicado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da limpeza de superfícies herdadas.
+- Removida a implementação que aguardava artificialmente e anexava uma cláusula jurídica fictícia ao clicar em “Melhorar com Sofia”. O editor agora informa que o serviço autorizado está indisponível.
+- Removida `apps/web/src/pages/auth/LoginPage.tsx`, que não possuía consumidores; a rota oficial permanece em `apps/web/src/routes/auth/login.tsx`.
+- EVIDENCE: `tests/fe14-legacy-cleanup.test.ts` -> 2 testes PASS; suíte web -> `14 arquivos / 72 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: substituir outros serviços Supabase legados por contratos FastAPI quando os endpoints autorizados existirem; nenhum desses serviços foi declarado integrado nesta fatia.

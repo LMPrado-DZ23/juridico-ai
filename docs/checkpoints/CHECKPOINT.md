@@ -293,6 +293,24 @@ suíte web (`13 arquivos / 70 testes`) e build de produção -> PASS.
 
 NÃO VERIFICADO: login contra IdP/OIDC/PKCE real, MFA, revogação de sessão e E2E
 de autenticação em ambiente autorizado.
+
+## FE-14-02 — remoção de simulação de IA e login duplicado
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da limpeza de
+superfícies herdadas. A matriz está registrada em `docs/frontend/ACEITE.csv` como
+`FE-14-02`.
+
+EVIDENCE: `ContractEditorPage.tsx` não contém mais `setTimeout` nem cláusula
+gerada localmente; o serviço Sofia indisponível é comunicado em aviso acessível.
+`apps/web/src/pages/auth/LoginPage.tsx` foi removida após busca sem consumidores;
+a rota oficial permanece em `apps/web/src/routes/auth/login.tsx`.
+
+EVIDENCE: teste estrutural FE-14 -> `2 passed`; suíte web -> `14 arquivos / 72
+testes passed`; typecheck, ESLint focalizado, Prettier, build e `git diff --check`
+-> PASS.
+
+NÃO VERIFICADO: contratos FastAPI para contratos/Sofia e migração de outros
+módulos legados Supabase; esta fatia não inventa esses endpoints.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.

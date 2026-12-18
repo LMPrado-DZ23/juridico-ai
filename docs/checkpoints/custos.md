@@ -14,3 +14,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | F1 | F1-08 estados do console MCP | Codex; revisão externa não roteada para alvo local | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; cobertura de estados em teste de componente |
 | 18/12/2026 | F1 | F1-09 proteção da rota de produto MCP | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; sessão real OIDC/PKCE permanece pendente |
 | 18/12/2026 | Frontend | FE-31 autenticação sem vazamento no login | Codex + 3 agentes de auditoria somente leitura | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; agentes não editaram nem fizeram push |
+| 18/12/2026 | Frontend | FE-14-02 limpeza de superfícies herdadas | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
