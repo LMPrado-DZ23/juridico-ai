@@ -1,7 +1,7 @@
 # DZ23 Jurídico AI — Plano Mestre Completo (versão consolidada 2.0)
 
-**Data:** 17/12/2026 · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
-**Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9 e G-A1 a G-A5). Os arquivos de versão anteriores ficam só como histórico.
+**Data:** 17/12/2026 (atualizado em 18/12/2026: §27 e decisões X1 a X6) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
+**Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9, G-A1 a G-A5 e X1 a X6, §27.10). O §27 (expansão para as áreas do Direito) entrou em 18/12/2026. Os arquivos de versão anteriores ficam só como histórico.
 
 **Convenções:** **[R]** regra fixa do projeto · **[H]** hipótese a medir, com dono e prazo (§23) · **[D]** decisão do dono.
 
@@ -37,6 +37,7 @@
 24. Fora do escopo
 25. Decisões do dono
 26. Histórico do debate e definição de 10/10
+27. Expansão para as áreas do Direito
 
 ---
 
@@ -46,7 +47,7 @@ Plataforma brasileira de inteligência jurídica para contencioso de massa que *
 
 - **Diferencial central:** trilha de deliberação humana: teses descartadas, alçada fixada, edições e aprovação vinculada ao hash da versão. Responde à pergunta regulatória "quem decide a estratégia?". O sistema **registra evidências** de que o advogado decidiu; ele não "prova" juridicamente nada por si só.
 - **Diferenciais a provar com medição:** rastreabilidade de cada afirmação até página e versão dos autos; debate entre provedores de IA distintos; checagem temporal de vigência; soberania (instalação própria ou nuvem privada, núcleo aberto).
-- **Primeiro recorte:** contencioso cível de consumo (JEC). Trabalhista só depois da validação.
+- **Primeiro recorte:** contencioso cível de consumo (JEC). Trabalhista só depois da validação. Expansão para as demais áreas do Direito, em ondas, com pacote de área e portão próprios: §27.
 - **Público inicial:** escritórios de contencioso de massa e departamentos jurídicos médios. Não disputar os clientes enterprise da Enter no curto prazo.
 - **Fatos competitivos** (rodadas de investimento, ação civil pública, números do CNJ): tratados como **[H]** até verificação com fonte no portão G2. Sem verificação, não são usados.
 
@@ -461,7 +462,9 @@ Candidato a avaliar no G5: conector de legislação consolidada com texto vigent
 
 **Caminho crítico:** Semana 0 → G7 advogado revisor → G1/G5 fontes → F1 RLS e isolamento → F2 autos grandes → F3 validador (G8 antes) → F5 aprovação e manifesto → G9 → piloto. Folga: semana 12 (após a F2) e semana 25 (antes do piloto). As semanas acima valem para a linha de base de 26 semanas; com equipe completa, as fases são comprimidas proporcionalmente para 16. Atraso maior que a folga → o dono decide entre cortar escopo e mover a data.
 
-**Trilho completo (após o piloto, reestimar com dados da F0):** F6 desktop Windows e mobile; F7 carteira, detector de padrões e acordos com jurimetria calibrada; F8 integrações com tribunais autorizados; F9 piloto ampliado; F10 homologação (carga, segurança, restauração, distribuição).
+**Expansão por áreas do Direito:** depois do piloto, por ondas, com GOAL próprio (§27.6 e §27.9).
+
+**Trilho completo (após o piloto, reestimar com dados da F0):** F6 desktop Windows e mobile (só o frontend foi antecipado, ver §25); F7 carteira, detector de padrões e acordos com jurimetria calibrada; F8 integrações com tribunais autorizados; F9 piloto ampliado; F10 homologação (carga, segurança, restauração, distribuição).
 
 ## 21. Portões de evidência
 
@@ -544,6 +547,10 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 | G-A4 | O nome do repositório não muda o nome do projeto |
 | G-A5 | Sem teto de gasto com IA na construção; custo registrado por fatia e por fase |
 
+**Expansão por áreas (18/12/2026):** decisões X1 a X6 em §27.10.
+
+**Frontend antecipado (18/12/2026):** o dono pediu que todos os frontends (site, web, celular e computador) sejam levados ao padrão profissional já agora, pela missão `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular (Expo) e computador (Tauri) previstos em E3; backend e portões seguem o cronograma.
+
 ## 26. Histórico do debate e definição de 10/10
 
 | Revisor | Rodada 1 (v1.3) | Rodada 2 (v1.4) | Rodada 3 (v1.5) |
@@ -555,8 +562,193 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 
 **Pendências da ata, resolvidas no texto do plano** (implementação, teste e evidência continuam pendentes nas fases F1, F2 e F5): CODEX-R3-01 (metas do detector, §10.2) · CODEX-R3-02 (protocolo de capacidade, §5.6) · DS-R3-01 (inventário por arquivo, §5.3) · DS-R3-02 (política combinada de ZIP, §5.4) · GEM-R3-01 (janela de MFA cobre exportação regular, §7) · GEM-R3-02 (ZIP limitado pela cota restante, §5.4) · DS-R3-03 ("MFA de reforço recente", §7) · DS-R3-04 (folga fora da linha de base, §20).
 
+**Revisão do §27 (18/12/2026):** proposta revisada em 2 rodadas (Codex reprova na 1ª com 1 alto e aprova na 2ª; DeepSeek reprova na 1ª com 3 altos, corrigidos) e, já incorporada, na revisão final (Codex aprova; DeepSeek aprova, 0 crítico ou alto).
+
 **Incidente registrado:** na rodada 1, o roteador substituiu automaticamente o DeepSeek por outro modelo, que assinou como "DeepSeek". A resposta foi descartada e, desde então, cada provedor é chamado pela API oficial com o modelo conferido na resposta.
 
 **Definição de 10/10:**
 - **Do plano:** todos os revisores aprovam sem objeção crítica ou alta; cada requisito tem teste de aceite e fase de aceite; cada hipótese tem dono, método e prazo; cada portão tem responsável, prazo e consequência. O conteúdo v1.2–v1.5 atingiu esse critério na rodada 3; a consolidação passou pela revisão do documento único, que trouxe os reforços de §5.2 (hash pelo servidor), §5.4 (limites sobre bytes reais), §7 (MFA preso à sessão e hash da decisão), §10.1 (dados sensíveis), §10.2 (regra de bloqueio) e §6.1 (repositório público).
 - **Da execução:** só existe depois que os portões fecharem com evidência executada e revisão independente. Pareceres brutos do debate: `docs/debate/`.
+
+## 27. Expansão para as áreas do Direito
+
+### 27.1 Resumo
+
+Hoje o plano cobre **uma área**: contencioso cível de consumo no Juizado Especial (JEC), com o trabalhista previsto para depois da validação (§1, decisão E4). Esta seção define como levar o produto às demais áreas **sem refazer o núcleo**. Cada área nova entra como um **pacote de área** com fontes, regras, modelos, conjunto de testes e um advogado especialista próprios, e só é liberada quando passa por um portão de qualidade medido.
+
+Recomendação: **manter o piloto em consumo** e expandir em ondas depois dele. Dentro de cada onda, as áreas são construídas e liberadas **uma de cada vez, na ordem em que aparecem na tabela de ondas (§27.6)**: a próxima só começa depois que a anterior passa no seu próprio portão, salvo decisão expressa do dono. A primeira é o trabalhista, como o plano já prevê.
+
+### 27.2 O que já serve para qualquer área de contencioso (núcleo)
+
+Não muda por área e não precisa ser refeito:
+- ingestão de autos grandes, OCR, inventário e completude (§5);
+- ficha do caso, linha do tempo e matriz alegação × prova (§3);
+- validador de citações com os 8 estados e a regra de exportação (§8.1 e §8.3);
+- debate entre provedores, orçamento e intervenção humana (§9);
+- minuta, decisão humana com hash e MFA, manifesto e trilha (§7);
+- isolamento entre empresas, LGPD, MCP, custos e auditoria (§4, §6, §10).
+
+### 27.3 O que cada área exige: o "pacote de área"
+
+Uma área só está **coberta** quando tem todos os itens abaixo, versionados e com dono:
+
+| Item | O que é | Exemplo (trabalhista) |
+|---|---|---|
+| A1 Fontes | Leis, súmulas, enunciados e normas da área, com vigência no tempo e licença registrada (§8.4) | CLT com histórico (incl. Reforma de 2017), súmulas e OJs do TST |
+| A2 Regras temporais | Regras intertemporais próprias, revisadas pelo especialista: qual marco temporal vale para cada matéria | Direito material pelo marco definido pelo especialista para cada matéria (fato gerador, dano, ato, contrato ou outro); processual pela data da prática do ato, respeitados os atos já praticados (CPC art. 14); precedentes conforme modulação, cancelamento ou superação |
+| A3 Peças e ritos | Taxonomia de peças, ritos, tribunais e sistemas (PJe, eproc, e-SAJ, PJe-JT) para a classificação | Reclamação, contestação, ata de audiência, sentença, recurso ordinário |
+| A4 Prazos e cálculos | Regras de prazo e de valores exibidas como apoio, nunca decididas pelo modelo | Prazos em dias úteis; cálculos de verbas só como conferência |
+| A5 Modelos de minuta | Estruturas de peça revisadas pelo especialista, sem tese pronta escolhida pelo sistema | Contestação trabalhista padrão |
+| A6 Dados sensíveis | Mapa de dados pessoais e sensíveis da área, regras de pseudonimização (§10.2) | Saúde em atestados e acidentes; dados sindicais |
+| A7 Conjunto de avaliação | Protocolo do §13 aplicado à área: mínimo de 60 casos sintéticos com erros plantados próprios da área, divisão desenvolvimento/validação/teste com teste lacrado, avaliação cega por 2 advogados da área com kappa ≥ 0,6, unidade de análise e pré-registro. Se não houver amostra real, a limitação fica declarada e o resultado não é apresentado como equivalente ao do piloto. Amostra real pseudonimizada só com aprovação da assessoria LGPD no RIPD: base legal específica, autorização do escritório, minimização, isolamento por empresa, proibição de uso para treino e prazo de descarte definido | Erros plantados com súmula cancelada e regra pré e pós-reforma |
+| A8 Especialista | Advogado da área contratado para revisar A2, A5, A7 e assinar o portão | Advogado trabalhista |
+| A9 Riscos e limites | O que a área **não** pode ter (ex.: valores de acordo por modelo, §24) e alertas obrigatórios | Sem cálculo final de condenação pelo modelo |
+
+### 27.4 Portão de liberação por área (G-AREA)
+
+Uma área só é liberada para clientes quando:
+1. O pacote (A1 a A9) está completo e revisado.
+2. **Validador apto na área:** detecção ≥ 95% dos erros plantados com intervalo de confiança registrado e **zero** falso "CONFIRMADA" para citação inexistente, medidos no conjunto da área (as metas do §8.1 valem por área, não se transferem).
+3. **Critérios de aprovação pré-registrados e atingidos** na área, definidos antes da avaliação pelo especialista e pelo dono, com intervalo de confiança e tamanho mínimo de amostra. Piso para qualquer área: 100% das referências em peças aprovadas com origem recuperável; taxa de erros graves por peça não superior à da linha de base manual da própria área; aproveitamento da minuta ≥ 70% e redução do tempo de revisão ≥ 50%, que são as metas de referência do §13, salvo meta diferente justificada no pré-registro. Conclusões valem só para aquele recorte.
+   **Reprovação:** se qualquer critério falhar, a área não é liberada; registra-se o resultado, corrige-se o pacote e faz-se nova avaliação com conjunto de teste novo e lacrado. Área já liberada que falhar na revalidação volta ao estado anterior (desligada) até passar de novo.
+4. Sign-off do especialista e da assessoria LGPD (o mesmo papel do G8 e do G7 no piloto).
+5. Revisão de segurança dos dados sensíveis da área (RIPD atualizado).
+
+O G-AREA é um **portão global**: vale para todas as empresas ao mesmo tempo. Estados de uma área:
+- **Não aprovada:** invisível para clientes; existe só em ambiente interno, com dados sintéticos.
+- **Avaliação controlada** (opcional, para coletar a amostra real do A7): só para um escritório autorizado por escrito pelo dono, com chave separada, escopo limitado, exportação bloqueada, aprovação no RIPD e aviso claro de que é avaliação.
+- **Liberada:** só depois do G-AREA completo. A partir daí uma chave por empresa pode ligar ou desligar a área.
+
+**Revalidação:** o portão da área é refeito a cada 12 meses e sempre que houver mudança legislativa ou jurisprudencial relevante na área (ex.: nova lei, súmula cancelada, tese superada).
+
+### 27.5 Classificação de todas as áreas
+
+**Modo:** *Contencioso* = processos com autos, onde o produto já funciona. *Consultivo* = trabalho sem autos (pareceres, contratos, operações), que precisa de um módulo novo (§27.7). *Misto* = as duas coisas.
+**Sensibilidade:** mede o risco para pessoas, não só o tipo de dado. Alta = dados sensíveis (LGPD art. 11), crianças e adolescentes (art. 14), sigilo, risco à liberdade, ou risco relevante à saúde, à segurança ou a comunidades atingidas.
+
+A lista abaixo cobre as áreas **prioritárias**; não é uma promessa de cobertura completa. Qualquer área não listada (por exemplo: criança e adolescente, povos indígenas e comunidades quilombolas, pessoa com deficiência, societário e M&A) entra pelo mesmo procedimento: pacote de área e portão G-AREA próprios.
+
+#### 27.5.1 Principais áreas
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Consumidor | Contencioso | Média | **Piloto** |
+| Trabalhista | Contencioso | Alta (saúde, sindical) | 1 |
+| Civil (responsabilidade civil, obrigações, posse) | Contencioso | Média | 1 |
+| Bancário e financeiro (revisional, fraude) | Contencioso | Média | 1 |
+| Securitário | Contencioso | Média | 1 |
+| Saúde suplementar (planos de saúde) | Contencioso | Alta (saúde) | 2 |
+| Previdenciário | Contencioso | Alta (saúde) | 2 |
+| Imobiliário (locação, despejo, usucapião, condomínio) | Misto | Média | 2 |
+| Tributário (execução fiscal, defesas) | Misto | Média | 3 |
+| Administrativo (licitações, servidores, improbidade) | Misto | Média | 3 |
+| Empresarial (recuperação judicial e falência) | Misto | Média | 3 |
+| Família e sucessões | Contencioso | **Alta** (segredo de justiça, crianças) | 4 |
+| Digital e proteção de dados | Misto | Alta | 4 |
+| Penal | Contencioso | **Alta** (liberdade, sigilo) | 5 |
+
+#### 27.5.2 Direito público
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Processual (civil, penal, trabalhista) | Transversal: incorporado em cada pacote | — | com cada área |
+| Constitucional (controle, tribunais superiores) | Contencioso | Média | 4 |
+| Eleitoral | Contencioso | Média, prazos curtíssimos | 5 |
+| Financeiro e orçamentário | Consultivo | Baixa | 6 |
+| Internacional público | Consultivo | Média | 6 |
+| Militar | Contencioso | Alta | 5 |
+| Urbanístico | Misto | Baixa | 4 |
+| Regulatório (agências) | Misto | Média | 4 |
+
+#### 27.5.3 Direito privado
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Contratual | Consultivo | Média | 6 (módulo consultivo) |
+| Propriedade intelectual | Misto | Média | 4 (contencioso) · 6 (registro) |
+| Internacional privado | Misto | Média | 6 |
+| Agrário e agronegócio | Misto | Média | 4 |
+| Marítimo, portuário e aeronáutico | Misto | Média | 5 |
+| Trânsito | Contencioso | Média | 2 |
+| Notarial e registral | Consultivo/extrajudicial | Média | 6 |
+
+#### 27.5.4 Difusos, coletivos e novos nichos
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Ambiental | Misto | **Alta** (dano ambiental, comunidades atingidas) | 4 |
+| Médico e da saúde (erro médico, judicialização) | Contencioso | **Alta** (saúde) | 3 |
+| Desportivo | Misto | Média | 5 |
+| Entretenimento, mídia e moda | Misto | Média | 6 |
+| Minerário | Misto | **Alta** (dano ambiental, comunidades, segurança) | 5 |
+| Energia | Misto | **Alta** (segurança, comunidades) | 5 |
+| Econômico e concorrencial (CADE) | Misto | Média | 5 |
+| Compliance e integridade | Consultivo | Alta | 6 |
+| Direitos humanos | Contencioso | **Alta** | 5 |
+| Educacional | Contencioso | **Alta** (estudantes menores, art. 14) | 4 |
+| Terceiro setor | Consultivo | Baixa | 6 |
+| Animal | Contencioso | Baixa | 4 |
+| Startups e inovação | Consultivo | Baixa | 6 |
+| Meios alternativos (mediação, arbitragem) | Misto | Média (confidencialidade) | 5 |
+
+### 27.6 Ondas e critério de ordem
+
+**Exceção declarada:** o trabalhista tem sensibilidade Alta e mesmo assim abre a Onda 1, porque o próprio plano já o previa logo depois do piloto (§1) e porque é o maior volume de contencioso de massa depois do consumo. A exceção é compensada pela condição da Onda 1 (RQ-24 aprovado antes de começar) e pelas regras de saúde do §27.8.
+
+A ordem segue quatro critérios: **volume de contencioso de massa** (maior primeiro), **reaproveitamento** do que o piloto já validou, **sensibilidade** (mais sensível depois, com mais maturidade) e **disponibilidade de fontes abertas**.
+
+| Onda | Áreas | Por quê |
+|---|---|---|
+| Piloto | Consumo/JEC | Decisão E4 |
+| 1 | Trabalhista, civil, bancário, securitário (nesta ordem) | Alto volume; reaproveita quase tudo do piloto; trabalhista já previsto no plano. **Condição:** o trabalhista tem dados de saúde (atestados, acidentes), então a Onda 1 só começa com a pseudonimização e a inspeção de payload aprovadas no RQ-24 |
+| 2 | Previdenciário, saúde suplementar, imobiliário, trânsito | Alto volume, com dados de saúde: exige maturidade da pseudonimização (RQ-24) |
+| 3 | Tributário, administrativo, recuperação judicial, médico | Fontes e cálculos mais complexos; autos muito grandes |
+| 4 | Família e sucessões, educacional, digital, constitucional, regulatório, urbanístico, PI contenciosa, agrário, ambiental, animal | Segredo de justiça e crianças; nichos com volume menor |
+| 5 | Penal, eleitoral, militar, direitos humanos, concorrencial, energia, minerário, marítimo, desportivo, arbitragem | Maior risco ou volume pequeno; exigem regras próprias |
+| 6 | Áreas consultivas (contratual, compliance, terceiro setor, startups, notarial, financeiro público, internacional, entretenimento, PI de registro) | Dependem do módulo consultivo (§27.7) |
+
+Prazos por onda ficam como **[H]** até o piloto medir custo e esforço reais de um pacote (§27.9).
+
+### 27.7 Módulo consultivo (novo, depois do piloto)
+
+O produto atual parte de autos. Áreas consultivas precisam de outro fluxo: **pedido do cliente → documentos (contratos, estatutos, normas) → análise com fontes verificadas → parecer ou minuta contratual → decisão humana registrada**. Reaproveita validador, debate, decisão humana, trilha e isolamento; muda a ingestão (sem inventário de autos), a taxonomia e os modelos. Exige um plano próprio, com debate e revisão, antes de ser construído.
+
+### 27.8 Regras específicas obrigatórias
+
+- **Penal:** nada de recomendação sobre culpa, delação ou dosimetria feita pelo modelo; sigilo de inquérito; alerta reforçado de revisão humana; proibido rotular pessoas (§24).
+- **Família, sucessões, infância e educacional:** segredo de justiça respeitado em todas as camadas; acesso restrito por papel. O pacote separa **criança** e **adolescente**: ambos têm proteção especial e o princípio do melhor interesse (LGPD art. 14), mas a regra de consentimento específico de um dos pais (art. 14, §1º) vale para crianças; para cada caso registra-se a base legal aplicável. **Controle interno do produto** (mais restritivo que a lei, por política de segurança): dados de crianças e adolescentes ficam bloqueados para provedores externos por padrão, salvo liberação documentada.
+- **Saúde, previdenciário, médico e trabalhista (atestados, acidentes, doenças ocupacionais):** dados de saúde tratados como sensíveis (art. 11), com pseudonimização obrigatória e bloqueio de envio se o detector falhar.
+- **Eleitoral:** o pacote preserva a unidade legal de cada prazo (horas, dias ou marcos), calcula pela norma e pelo calendário eleitoral aplicáveis (inclusive regras que afastam a contagem em dias úteis no período eleitoral) e exibe data, hora, fuso, marco inicial e fundamento, com destaque para prazos curtos; nenhuma automação de envio.
+- **Tributário e trabalhista:** cálculos sempre como conferência, com memória de cálculo; nunca valor final decidido pelo modelo.
+- **Todas:** sem promessa de resultado e sem claim de superioridade não medido (§14 e §24).
+
+### 27.9 Impacto em equipe, custo e prazo
+
+- Cada pacote de área exige pelo menos um **especialista** (contrato por área) e trabalho de engenharia de IA para fontes, taxonomia e avaliação. Estimativa inicial **[H]**: 4 a 8 semanas por área da onda 1, menos nas seguintes por reaproveitamento. O piloto mede o valor real.
+- Fontes pagas por área (inteiro teor, bases especializadas) entram no orçamento com cotação, como na E7.
+- O cronograma do piloto **não muda**: a construção da expansão só começa depois do piloto e de um novo GOAL (ou decisão formal do dono) que defina capacidade, orçamento, prioridades e se ela corre em paralelo ao trilho F6 a F10, que também terá GOAL próprio. Antes disso, só a preparação limitada da decisão X4.
+
+### 27.10 Decisões
+
+Adotadas a pedido do dono em 18/12/2026 ao incorporar esta seção ao plano; ratificação pelo merge do PR que a introduz (como as decisões do GOAL).
+
+| ID | Decisão | Situação |
+|---|---|---|
+| X1 | Manter o piloto só em consumo/JEC | **Adotada** |
+| X2 | Adotar o "pacote de área" (§27.3) e o portão G-AREA (§27.4) como regra para qualquer área nova | **Adotada** |
+| X3 | Aprovar a ordem das ondas (§27.6), revisável com os dados do piloto | **Adotada** |
+| X4 | Preparar o pacote trabalhista durante a F0 a F5, limitado a: contratar o especialista, levantar fontes e licenças e desenhar o conjunto de avaliação sintético. Sem construir produto, sem dados de cliente e sem tirar capacidade do caminho crítico do piloto | **Adotada**, condicionada a orçamento para o especialista |
+| X5 | Planejar o módulo consultivo (§27.7) como projeto separado | **Adotada**: projeto separado depois do piloto |
+| X6 | Incorporar ao Plano Mestre como §27 | **Feito** em 18/12/2026, com revisão de Codex e DeepSeek |
+
+### 27.11 Riscos
+
+| Risco | Efeito | Mitigação |
+|---|---|---|
+| Expandir antes de validar o piloto | Qualidade cai em todas as áreas | X1 e portão G-AREA |
+| Métrica de uma área usada como se valesse para outra | Promessa falsa ao cliente | Metas medidas por área (§27.4, item 2) |
+| Fontes sem licença ou incompletas | Citação errada; risco legal | A1 com licença registrada; cobertura exibida na tela |
+| Dados sensíveis e sigilo em qualquer área de sensibilidade Alta (saúde, previdenciário, médico, trabalhista, família, infância, educacional, penal, militar, direitos humanos, dados sindicais) | Incidente de LGPD ou quebra de segredo de justiça | Risco registrado em cada pacote a partir do mapa A6, com responsável, gatilho, teste e bloqueio; §27.8; RIPD por área |
+| Falta de especialista | Pacote sem revisão | Área não é liberada sem A8 |
+| Fontes desatualizadas depois da liberação (lei revogada, súmula cancelada, tese superada) | Citação errada em área já liberada | Dono das fontes por área, atualização com prazo definido, versionamento, alerta de revogação ou cancelamento e revalidação do portão (§27.4) |
+| Liberar área para uma empresa antes do portão | Uso sem validador, especialista ou RIPD | G-AREA global (§27.4); chave por empresa só depois dele |

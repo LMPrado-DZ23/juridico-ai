@@ -59,13 +59,14 @@ Verificado em 18/12/2026:
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (26 seções) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (27 seções; §27 = expansão para as áreas do Direito) | Só com nova rodada de revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
 | `docs/checkpoints/CHECKPOINT.md` | Estado vivo de fases e fatias | Orquestrador, a cada fatia |
 | `docs/checkpoints/revisoes.md` | Resumo das revisões de cada lote | Orquestrador, a cada lote |
 | `docs/checkpoints/custos.md` | Custo de IA por fatia e por fase (G-A5) | Orquestrador, a cada fatia |
+| `docs/goals/GOAL_FRONTEND_CODEX.md` | Missão só de frontend executada pelo Codex (site, web, celular, computador). Documento único próprio; não substitui este GOAL | Orquestrador, com revisão |
 | `docs/f0/` | Entregáveis da F0 (licenças, fontes, custos, wireframes, ROPA, ameaças) | Executores da F0 |
 | `scripts/revisao/` | Revisor externo Gemini + DeepSeek e testes | Orquestrador, com revisão |
 | `.claude/agents/` · `.claude/settings.json` · `.githooks/` | Subagentes, bloqueios e hook | **Só o dono**, por PR (bloqueado para agentes) |
@@ -186,6 +187,12 @@ Modelo de linha do CHECKPOINT:
 | <ID da fatia e nome> | <⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣> <self-verified|owner-signed-off> | <arquivo ou comando de evidência> | <revisores e resultado> |
 ```
 
+**Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem ao dono informa:
+- **% concluído** da fase atual e do goal completo, com o critério usado (ex.: fatias concluídas ÷ fatias planejadas, ponderadas pela estimativa);
+- **estimativa de término** da fase e do goal (data provável ou número de fatias e sessões restantes), marcada como **[H]** quando incerta;
+- o que mudou desde o último relatório e o principal risco ao prazo.
+O mesmo número vai para o topo do CHECKPOINT. Nunca omitir o relatório, nem inflar a % sem evidência.
+
 Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquivo>:<linha>)`.
 
 **Retomada:** ler GOAL → CHECKPOINT → último handoff → `git log --oneline -20` → conferir divergência entre plano e estado. Divergência se registra antes de continuar.
@@ -213,6 +220,10 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
+
+**Expansão para outras áreas do Direito (plano §27):** fora do escopo deste GOAL. O piloto continua só em consumo/JEC (X1). Até o piloto, a única atividade permitida é a preparação limitada do pacote trabalhista (X4): contratar o especialista, levantar fontes e licenças e desenhar o conjunto de avaliação sintético, sem construir produto, sem dados de cliente e sem tirar capacidade do caminho crítico. A construção de qualquer área nova só começa depois do piloto e de um novo GOAL (ou decisão formal do dono registrada), como diz o plano §27.9, com o pacote de área e o portão G-AREA do plano §27.4.
+
+**Frontend:** a missão de frontend do Codex segue `docs/goals/GOAL_FRONTEND_CODEX.md`, com as mesmas regras de segurança, Git e revisão deste GOAL. O que ela entregar só conta para os portões deste GOAL depois de revisado e integrado.
 
 ## 12. Ferramentas
 
@@ -265,6 +276,9 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - **G-A3** instalar o Ralph Loop (instalação pelo dono, §4).
 - **G-A4** o repositório se chama `juridico-ai`; o projeto continua `dz23-juridico-ai`.
 - **G-A5** sem teto de gasto com IA na construção; custo registrado por fatia e por fase, aviso em 3× e parada só por anomalia (§10). Substitui o teto provisório de R$ 300 da E4.
+- **Frontend antecipado (18/12/2026):** o dono pediu que o Codex leve todos os frontends (site, web, celular e computador) ao padrão profissional já agora; registrado em `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular e computador; o backend e os portões continuam neste GOAL.
+
+**Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
 ## 16. Pendências conhecidas
 
