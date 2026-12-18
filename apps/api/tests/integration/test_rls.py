@@ -27,9 +27,7 @@ def isolated_schema() -> Iterator[None]:
     admin_url = os.getenv("DZ23_TEST_ADMIN_DATABASE_URL", _database_url())
     with psycopg.connect(admin_url, autocommit=True) as conn:
         with conn.cursor() as cur:
-            if cur.execute(
-                "SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)
-            ).fetchone():
+            if cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
                 cur.execute(SQL("DROP OWNED BY {} CASCADE").format(Identifier(APP_ROLE)))
                 cur.execute(SQL("DROP ROLE IF EXISTS {}").format(Identifier(APP_ROLE)))
             cur.execute(
@@ -79,9 +77,7 @@ def isolated_schema() -> Iterator[None]:
         with conn.cursor() as cur:
             cur.execute("DROP TABLE IF EXISTS dz23_cases")
             cur.execute("DROP TABLE IF EXISTS dz23_tenants")
-            if cur.execute(
-                "SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)
-            ).fetchone():
+            if cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (APP_ROLE,)).fetchone():
                 cur.execute(SQL("DROP OWNED BY {} CASCADE").format(Identifier(APP_ROLE)))
                 cur.execute(SQL("DROP ROLE IF EXISTS {}").format(Identifier(APP_ROLE)))
 
