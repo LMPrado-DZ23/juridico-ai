@@ -75,7 +75,9 @@ NOT_VERIFIED: `expo-doctor@1.21.9` não foi adotado como gate porque reportou ex
 EVIDENCE: FE-30 diagnosticou duas medições Lighthouse no mesmo SHA (`0,65` e `0,91`) enquanto os demais gates Web, Mobile e Desktop passaram; `vite preview` foi testado e descartado porque retornou HTTP `500` para `/` no runner.
 CORREÇÃO: Lighthouse voltou a `vite dev` com `startServerReadyPattern: "Local:"`, preservando o orçamento `0,95` e eliminando o timeout falso do detector.
 CORREÇÃO: launcher `apps/web/scripts/lighthouse-server.mjs` inicia e aquece o Vite por polling HTTP antes de emitir `LHCI_READY`; o Lighthouse voltou à configuração desktop padrão e o orçamento `0,95` permanece obrigatório.
-PENDING: novo run GitHub precisa confirmar performance, acessibilidade, boas práticas, SEO e os três jobs verdes.
+EVIDENCE: commit `5f38ba6da5a1a3afd5ffd173cb2fd022d3ae9593`; run GitHub Actions `50335141713` -> PASS nos jobs Web `155272876584`, Mobile `155272875909` e Desktop `155272876507`.
+EVIDENCE: no job Web, o launcher emitiu `LHCI_READY` após resposta HTTP 2xx, o Lighthouse concluiu `Run #1...done`, processou todas as asserções sem falhas e publicou `.lighthouseci`; E2E público: `21 passed`.
+STATUS: FE-30 concluído em `100%` no escopo do gate Lighthouse/CI. Permanecem pendentes backend FastAPI/MCP/OAuth/RLS, isolamento negativo entre tenants, execução nativa, homologação visual independente e revisão independente.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
