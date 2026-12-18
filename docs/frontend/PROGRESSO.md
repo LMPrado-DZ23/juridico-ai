@@ -323,10 +323,11 @@ não aumenta o percentual verificado.
 ## F1-01 — fundação FastAPI, identidade e RLS de teste
 
 - Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
-- Progresso da fatia: `70%` no escopo implementado; runtime FastAPI, validação JWT local, registro MCP server-driven e fundação RLS foram implementados e testados.
+- Progresso da fatia: `80%` no escopo implementado; runtime FastAPI, validação JWT local, registro MCP server-driven, fundação RLS e gate CI Python/PostgreSQL foram implementados e verificados.
 - EVIDENCE: `uv run --project apps/api pytest` -> PASS, `7 passed`; `ruff check` e `ruff format --check` -> PASS; `uv lock --check` e build de wheel -> PASS.
 - EVIDENCE: PostgreSQL 17 real em container, `uv run --project apps/api pytest apps/api/tests/integration -m integration` -> PASS, `4 passed`; role `dz23_test_app` sem `BYPASSRLS`, leitura A/B isolada, inserção forjada e mudança de tenant bloqueadas por policies.
 - EVIDENCE: `apps/api/src/dz23_api/auth.py` valida assinatura, issuer, audience, expiração, `sub`, `tenant_id` e escopos; `mcp.py` só anuncia ferramentas permitidas pelo escopo e marca todas como tenant-scoped.
+- EVIDENCE: workflow `Backend gates` em `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI executa Ruff, testes de API e PostgreSQL 17 real com RLS, além dos gates Web/Mobile/Desktop.
 - Limite honesto: o `tenant_id` do token ainda é um claim transitório; membership persistida, OIDC/JWKS, PKCE, MFA, casos persistidos, rota HTTP ligada ao PostgreSQL, integração real do frontend, MCP com efeitos e CI Python ainda não estão verificados.
 - Revisão adversarial: três subagentes confirmaram que contratos frontend não provam backend, que tenant aninhado no input MCP exige schemas específicos e que RLS real é obrigatório; nenhum aprovou a fatia como produção.
 - EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; CI GitHub Actions run `50339044018` (reexecução) -> PASS em Web, Mobile e Desktop; Web concluiu Lighthouse em `2m22s`.

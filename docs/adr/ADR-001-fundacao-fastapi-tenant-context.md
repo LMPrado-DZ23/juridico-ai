@@ -43,3 +43,4 @@ produção, MCP operacional ou isolamento global concluído.
 - `uv run --project apps/api ruff format --check apps/api/src apps/api/tests`
   → PASS.
 - `uv lock --check --project apps/api` e build de wheel → PASS.
+- workflow `Backend gates` → PASS no run `50341536903`; checks do PR #3 → PASS nos runs `50342213471` e `50342213529`.
