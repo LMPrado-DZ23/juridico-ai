@@ -12,3 +12,4 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 18/12/2026 | F1 | F1-06 console frontend MCP operacional | Codex + 3 subagentes locais | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | F1 | F1-07 E2E autenticado MCP com PostgreSQL A/B | Codex | não mensurado | não mensurado | Ferramentas locais; PostgreSQL efêmero sintético; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | F1 | F1-08 estados do console MCP | Codex; revisão externa não roteada para alvo local | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; cobertura de estados em teste de componente |
+| 18/12/2026 | F1 | F1-09 proteção da rota de produto MCP | Codex | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; sessão real OIDC/PKCE permanece pendente |

@@ -5,26 +5,28 @@ interface PermissionGateProps {
   permission: string | string[];
   children: React.ReactNode;
   fallback?: React.ReactNode;
+  loadingFallback?: React.ReactNode;
   requireAll?: boolean;
 }
 
-export function PermissionGate({ 
+export function PermissionGate({
   permission,
-  children, 
+  children,
   fallback = null,
-  requireAll = false
+  loadingFallback = null,
+  requireAll = false,
 }: PermissionGateProps) {
   const { permissions, isAdmin, loading } = useAuth();
-  
-  if (loading) return null;
+
+  if (loading) return <>{loadingFallback}</>;
   if (isAdmin) return <>{children}</>;
   // SECURITY: empty permissions means no access — do NOT grant fallthrough.
 
   const requiredPermissions = Array.isArray(permission) ? permission : [permission];
-  
-  const hasPermission = requireAll 
-    ? requiredPermissions.every(p => permissions.includes(p))
-    : requiredPermissions.some(p => permissions.includes(p));
+
+  const hasPermission = requireAll
+    ? requiredPermissions.every((p) => permissions.includes(p))
+    : requiredPermissions.some((p) => permissions.includes(p));
 
   if (!hasPermission) {
     return <>{fallback}</>;
@@ -35,15 +37,15 @@ export function PermissionGate({
 
 export function usePermission() {
   const { permissions, isAdmin } = useAuth();
-  
+
   const can = (permission: string | string[], requireAll = false) => {
     if (isAdmin) return true;
     if (!permissions.length) return false;
     const requiredPermissions = Array.isArray(permission) ? permission : [permission];
-    
-    return requireAll 
-      ? requiredPermissions.every(p => permissions.includes(p))
-      : requiredPermissions.some(p => permissions.includes(p));
+
+    return requireAll
+      ? requiredPermissions.every((p) => permissions.includes(p))
+      : requiredPermissions.some((p) => permissions.includes(p));
   };
 
   return { can };

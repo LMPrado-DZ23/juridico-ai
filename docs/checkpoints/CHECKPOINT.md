@@ -260,6 +260,24 @@ NÃO VERIFICADO: revisão externa independente, E2E autenticado da rota de produ
 `/configuracoes/mcp`, OIDC/PKCE/Supabase reais, MFA, homologação visual e estados
 de autos incompletos. Os 14 testes são de componente React e não são apresentados
 como prova de produção.
+
+## F1-09 — proteção da rota de produto MCP
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `100%` (4/4
+requisitos verificados no escopo da proteção frontend). A matriz está em
+`docs/checkpoints/F1-09-REQUISITOS.md`.
+
+EVIDENCE: `/configuracoes/mcp` exige `settings.view` via `PermissionGate`.
+O gate passou a aceitar `loadingFallback`; a rota exibe “Validando sua sessão”
+com `role=status` e não renderiza `McpCentralPage` antes da autorização.
+
+EVIDENCE: `npm run test -- --reporter=dot` -> **13 arquivos / 70 testes
+passed**; testes focados do gate e MCP -> **17 passed**; typecheck, build de
+produção, Prettier e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: sessão OIDC/PKCE/Supabase real, MFA, autorização backend em
+produção, homologação visual independente e E2E da rota protegida em ambiente
+real. O mock do hook valida a fronteira do componente, não uma identidade real.
 EVIDENCE: FE-20 commit `fcff984` e correção CI `89d2ba4`; run `50303010137` -> PASS nos jobs Web, Mobile e Desktop. Web executou Chromium, E2E público, axe e teclado; Desktop executou build e smoke test.
 EVIDENCE: execução local `npm --workspace apps/web run test:e2e -- --project=chromium --grep teclado` -> PASS; typecheck e lint do spec -> PASS.
 ABSENCE: WebKit/mobile cross-browser no CI, Lighthouse, E2E autenticado, API FastAPI real, RLS e tenant isolation continuam não verificados.
