@@ -582,3 +582,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/mobile-runtime.test.mjs` -> 2 testes PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> 11 testes PASS; Prettier focalizado e `git diff --check` -> PASS.
 - EVIDENCE: Frontend gate `50448349795` e Backend gate `50448349719` no commit `a667c75` -> `success`; o workflow mobile executou contrato Expo, typecheck e testes estruturais junto dos gates web, E2E autenticado e desktop.
 - Pendente: lint/build/E2E nativo, VoiceOver/TalkBack, API FastAPI operacional, MFA real e homologação Android/iOS.
+
+## FE-18-02 — typecheck e contrato estrutural do Desktop
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo do gate estático do entrypoint web desktop e das invariantes de shell seguro.
+- `apps/desktop/web/tsconfig.json` e o script `typecheck` verificam o entrypoint `main.tsx` separado do typecheck do web. O smoke test e o validador PowerShell exigem bundle nativo desativado até homologação e rejeitam `connect-src` com origem HTTPS genérica; a CSP foi reduzida a `connect-src 'self'` até existir allowlist de API aprovada.
+- EVIDENCE: `npm --workspace apps/desktop run typecheck` -> PASS; `npm --workspace apps/desktop run build` -> PASS; `npm --workspace apps/desktop test` -> PASS; `validate-scaffold.ps1` -> PASS.
+- Pendente: cargo-tauri/WebView2, `cargo check`, build nativo Windows, armazenamento seguro de sessão, allowlist de API decidida, assinatura e distribuição.

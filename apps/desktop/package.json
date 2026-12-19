@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build --config web/vite.config.ts",
+    "typecheck": "tsc --noEmit -p web/tsconfig.json",
     "test": "node tests/smoke-desktop.mjs"
   },
   "dependencies": {
@@ -46,6 +47,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.1",
+    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.0.4",
     "vite": "^7.3.1"
   }

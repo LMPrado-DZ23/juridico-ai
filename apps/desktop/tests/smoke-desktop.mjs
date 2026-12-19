@@ -32,6 +32,7 @@ const cargo = readText(cargoPath);
 
 assert.equal(config.build?.devUrl, "http://localhost:5173", "devUrl inesperada");
 assert.equal(config.build?.frontendDist, "../dist", "frontendDist inesperado");
+assert.equal(config.bundle?.active, false, "bundle nativo não deve ser ativado sem homologação");
 
 const csp = String(config.app?.security?.csp ?? "");
 for (const directive of [
@@ -46,6 +47,7 @@ for (const directive of [
 }
 assert.doesNotMatch(csp, /unsafe-eval|unsafe-inline\s*(?:;|$)/, "CSP permite código executável inseguro");
 assert.doesNotMatch(csp, /(?:^|\s)\*(?:\s|;|$)/, "CSP contém origem curinga");
+assert.doesNotMatch(csp, /connect-src\s+[^;]*\bhttps:/, "CSP permite qualquer origem HTTPS");
 
 const forbiddenNativeCapabilities = [
   "tauri-plugin-shell",

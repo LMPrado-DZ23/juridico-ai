@@ -27,6 +27,10 @@ if ($config.build.frontendDist -ne '../dist') {
     throw 'frontendDist inesperado.'
 }
 
+if ($config.bundle.active -ne $false) {
+    throw 'Bundle nativo não pode ser ativado sem homologação.'
+}
+
 $csp = [string]$config.app.security.csp
 foreach ($requiredDirective in @("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "script-src 'self'")) {
     if ($csp -notlike "*$requiredDirective*") {
@@ -36,6 +40,10 @@ foreach ($requiredDirective in @("default-src 'self'", "object-src 'none'", "fra
 
 if ($csp -match 'unsafe-eval') {
     throw 'CSP não pode permitir unsafe-eval.'
+}
+
+if ($csp -match 'connect-src\s+[^;]*\bhttps:') {
+    throw 'CSP não pode permitir qualquer origem HTTPS.'
 }
 
 $permissions = @($capability.permissions)
