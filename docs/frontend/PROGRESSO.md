@@ -555,3 +555,12 @@ não aumenta o percentual verificado.
 - Foram removidos contexto fixo de tribunais, contagem de agentes, progresso `100%`, monitoramento `24/7` e botões sem handlers reais; a rota não simula agentes, métricas, recomendações ou configurações.
 - EVIDENCE: `tests/fe14-sofia-enterprise-integrity.test.ts` e atualização de `tests/fe14-sofia-analysis-integrity.test.ts`; suíte web -> `24 arquivos / 85 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
 - Pendente: contrato FastAPI de agentes/contexto, autorização por ação, autenticação, isolamento A/B, integração MCP operacional e homologação visual.
+
+## FE-17-03 — Portal do Cliente sem escopo legado ou sucesso fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção das consultas e mutações legadas do Portal.
+- O hook do Portal agora falha fechado com `ApiClientError("unavailable")`; nenhuma tela descobre cliente por e-mail, usa `client_id` como autoridade ou grava diretamente no Supabase.
+- As sete rotas exibem estado acessível de indisponibilidade; documentos, notificações e financeiro não executam consultas sem contrato FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe17-portal-integrity.test.ts` -> 3 testes PASS; suíte web -> 30 arquivos / 103 testes PASS; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: endpoints FastAPI de Portal, vínculo identidade→cliente no servidor, ACL por cliente, guard de rota, E2E tenant A/B, upload/download reais e homologação visual.
