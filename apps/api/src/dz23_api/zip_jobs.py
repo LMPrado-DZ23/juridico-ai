@@ -122,9 +122,7 @@ def reserve_zip_output(
     return True
 
 
-def complete_zip_job(
-    connection: psycopg.Connection, tenant_id: UUID, job: ZipJobClaim
-) -> bool:
+def complete_zip_job(connection: psycopg.Connection, tenant_id: UUID, job: ZipJobClaim) -> bool:
     row = connection.execute(
         """
         UPDATE f205_zip_jobs

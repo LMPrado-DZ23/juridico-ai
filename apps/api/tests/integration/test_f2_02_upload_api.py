@@ -311,9 +311,7 @@ def test_zip_job_fencing_rejects_stale_worker_and_releases_reservation(
         assert second.fencing_token > first.fencing_token
         assert complete_zip_job(conn, TENANT_A, first) is False
         assert complete_zip_job(conn, TENANT_A, second) is True
-        state = conn.execute(
-            "SELECT state FROM f205_zip_jobs WHERE id = %s", (job_id,)
-        ).fetchone()
+        state = conn.execute("SELECT state FROM f205_zip_jobs WHERE id = %s", (job_id,)).fetchone()
         quota = conn.execute(
             "SELECT reserved_extraction_bytes, reserved_extraction_files "
             "FROM f204_upload_quotas WHERE tenant_id = %s",
