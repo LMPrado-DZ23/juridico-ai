@@ -994,3 +994,26 @@ permanecem NÃO VERIFICADOS.
 
 PRÓXIMO PASSO: auditar Finanças e rotas de configurações legadas, mantendo os
 fluxos sem contrato em estado fail-closed.
+
+## FE-14-15 — Financeiro operacional fail-closed sem contrato tenant-scoped
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir leitura, mutação, exportação e confirmação financeira fictícias.
+
+EVIDENCE: rota, serviço e hooks sem Supabase ou derivação de `company_id`; queries
+desabilitadas; mutações fail-closed com `FinanceUnavailableError`; dashboard e
+diálogo declaram indisponibilidade sem saldo, transação, exportação ou pagamento
+simulado. Teste estrutural 3/3 e `git diff --check` PASS; execução local completa
+não verificada por 404 de `@dz23/contracts` no registry público.
+
+EVIDENCE: SHA `a927314`; Frontend `50461593707` e Backend `50461593811` ->
+`success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado.
+
+REVISÃO: inventário adversarial confirmou Supabase direto, tenant client-side,
+toasts de sucesso e controles sem contrato. Planos/checkout não foram incluídos
+nesta fatia. Contrato financeiro tenant-scoped, autorização server-side,
+integridade transacional, idempotência, auditoria, exportação validada e
+homologação visual permanecem NÃO VERIFICADOS.
+
+PRÓXIMO PASSO: auditar planos/checkout e configurações legadas como fatias
+separadas, mantendo efeitos financeiros sem contrato em estado fail-closed.

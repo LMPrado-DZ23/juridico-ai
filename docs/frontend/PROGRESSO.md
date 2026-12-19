@@ -665,3 +665,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate `50460612090` e Backend gate `50460612072` no SHA `ee664df` -> `success`; Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B passaram.
 - Revisão adversarial: inspeção do fluxo confirmou Supabase direto, `company_id`, toast de validação/aceite, cadastro automático fictício e estados vazios ambíguos; a superfície foi fechada sem inventar contrato backend.
 - Pendente: contrato FastAPI/MCP OCR tenant-scoped, autorização por papel/tenant, processamento assíncrono real, validação de saída, auditoria, limites de custo e homologação visual/assistiva.
+
+## FE-14-15 — Financeiro operacional fail-closed sem contrato tenant-scoped
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir leitura, mutação, exportação e confirmação financeira fictícias.
+- A rota Financeiro, o serviço e os hooks não consultam mais Supabase nem derivam `company_id` no cliente. Consultas ficam desabilitadas e mutações falham com `FinanceUnavailableError` até existir contrato operacional autorizado.
+- A tela não apresenta saldo, transações, exportação, lançamento, edição, exclusão ou pagamento como operacionais. O diálogo legado foi reduzido a uma mensagem de indisponibilidade acessível.
+- EVIDENCE: `tests/fe14-15-finance-integrity.test.ts` -> 3 testes estruturais PASS no CI; `git diff --check` PASS. Execução local completa não foi verificada neste ambiente por dependência privada `@dz23/contracts` ausente no registry público.
+- EVIDENCE: Frontend gate `50461593707` e Backend gate `50461593811` no SHA `a927314` -> `success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B.
+- Revisão adversarial: inventário confirmou Supabase direto, derivação client-side de tenant, toasts de sucesso e controles financeiros sem contrato. Esta fatia fechou a superfície operacional sem inventar endpoints ou dados.
+- Pendente: contrato FastAPI/MCP financeiro tenant-scoped, autorização server-side, integridade transacional, idempotência, auditoria, exportação validada e homologação visual/assistiva. Planos/checkout permanecem fora desta fatia.
