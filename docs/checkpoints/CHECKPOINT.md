@@ -527,3 +527,31 @@ volume representativo, homologação visual e
 rollback. RISCO RESIDUAL: offset pode repetir ou pular itens se o conjunto mudar
 entre requisições; ADR-008 registra a evolução para cursor keyset. O endpoint
 administrativo de clientes continua sem paginação e está fora desta fatia.
+
+## F1-13 — hardening do Portal, E2E e cache de sessão
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado do bloco: `75%` (6/8
+critérios técnicos verificados).
+
+EVIDENCE: `apps/api/tests/integration/test_f1_13_portal_hardening.py` executa
+rollback isolado `up/down/up` e `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` em
+PostgreSQL real; a suíte focalizada -> `2 passed`, integração completa e
+Ruff/format -> PASS. O `down` foi corrigido para remover os triggers antes das
+funções dependentes.
+
+EVIDENCE: cache `portal-summary` e `portal-processes` é removido no `SIGNED_OUT`;
+regressão estrutural -> PASS. A navegação paginada mantém a página solicitada
+durante o loading, evitando retorno prematuro à página 1. E2E autenticado de
+browser -> `2 passed`, incluindo anterior/próxima, página vazia após mudança,
+Bearer, ausência de `tenant_id`/`client_id` e Axe sem violações; suíte web ->
+`35 arquivos / 117 testes PASS`; typecheck e build -> PASS.
+
+EVIDENCE: contraste do agrupador do menu corrigido após Axe detectar `2.77:1`;
+o rótulo passou a usar a cor sem transparência do token de texto secundário.
+
+NÃO VERIFICADO: CI do novo SHA, E2E de logout/reautenticação com revogação real,
+homologação visual autenticada independente em desktop/tablet/mobile, benchmark
+com volume de piloto, backup/restore e Supabase remoto. RISCOS RESIDUAIS:
+offset continua sujeito a salto/repetição sob concorrência; o endpoint
+administrativo de clientes permanece sem paginação; o namespace de cache ainda
+usa identidade/empresa do perfil como contexto auxiliar, nunca como autoridade.

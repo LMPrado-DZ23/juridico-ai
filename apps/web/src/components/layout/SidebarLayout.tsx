@@ -347,7 +347,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           <div key={group.group} className="space-y-1">
             {(!collapsed || isMobileView) && (
               <div className="px-3 pt-4 pb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                   {group.group}
                 </span>
               </div>

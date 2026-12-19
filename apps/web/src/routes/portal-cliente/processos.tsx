@@ -63,13 +63,18 @@ export function PortalProcesses() {
   const [page, setPage] = useState(1);
   const { loading, isAuthenticated } = useAuth();
   const query = usePortalProcesses(page);
+  // Durante a troca de página, o React Query ainda não possui a resposta nova.
+  // Não reduzir para a página 1 nesse intervalo, pois isso cancela a navegação
+  // antes que a consulta com o novo offset termine.
   const totalPages = query.data
     ? Math.max(1, Math.ceil(query.data.total / PORTAL_PROCESS_PAGE_SIZE))
-    : 1;
+    : Math.max(1, page);
 
   useEffect(() => {
-    setPage((currentPage) => Math.min(currentPage, totalPages));
-  }, [totalPages]);
+    if (query.data) {
+      setPage((currentPage) => Math.min(currentPage, totalPages));
+    }
+  }, [query.data, totalPages]);
 
   if (loading || !isAuthenticated) {
     return (

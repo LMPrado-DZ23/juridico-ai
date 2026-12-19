@@ -64,6 +64,10 @@ export function useAuth() {
           queryClient.removeQueries({ queryKey: ["profile"] });
           queryClient.removeQueries({ queryKey: ["permissions"] });
           queryClient.removeQueries({ queryKey: ["feature-flags"] });
+          // Dados do Portal são sensíveis à sessão e ao grant atual; nunca
+          // podem sobreviver a logout/reautenticação no mesmo QueryClient.
+          queryClient.removeQueries({ queryKey: ["portal-summary"] });
+          queryClient.removeQueries({ queryKey: ["portal-processes"] });
         }
       }, 0);
     });
@@ -155,7 +159,8 @@ export function useAuth() {
     }
   }, [profile?.company_id, queryClient, session]);
 
-  const loading = !authReady || (!!user && isProfileLoading) || (!!profileData?.role_id && isPermissionsLoading);
+  const loading =
+    !authReady || (!!user && isProfileLoading) || (!!profileData?.role_id && isPermissionsLoading);
 
   const isAdmin =
     profile?.role?.name === "SUPER_ADMIN" ||

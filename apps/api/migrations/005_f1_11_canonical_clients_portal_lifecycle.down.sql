@@ -5,6 +5,8 @@ ALTER TABLE f102_cases
 
 DROP INDEX IF EXISTS f102_cases_portal_publication_idx;
 
+DROP TRIGGER IF EXISTS f104_portal_event_validate ON f104_portal_access_events;
+DROP TRIGGER IF EXISTS f104_portal_grant_validate ON f104_portal_client_grants;
 DROP FUNCTION IF EXISTS f104_validate_portal_event();
 DROP FUNCTION IF EXISTS f104_validate_portal_grant();
 

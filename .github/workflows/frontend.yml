@@ -144,7 +144,9 @@ jobs:
           npx playwright install --with-deps chromium
           npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Run authenticated MCP E2E
-        run: npm --workspace apps/web run test:e2e -- --project=chromium authenticated-mcp.spec.ts
+        run: >-
+          npm --workspace apps/web run test:e2e -- --project=chromium
+          authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts
       - name: Remove synthetic tenant A/B database
         if: always()
         run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py cleanup
