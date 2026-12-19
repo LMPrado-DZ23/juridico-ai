@@ -21,7 +21,7 @@ Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jorna
 
 ## Versões fixadas
 
-As versões abaixo foram consultadas no npm durante a criação da fatia: Expo `58.1.4`, React Native `0.83.1`, `expo-secure-store` `58.0.4` e NetInfo `12.1.2`. A compatibilidade efetiva ainda requer instalação e `expo doctor`/build.
+Versões fixadas no workspace: Expo `58.1.4`, React `19.3.0`, React Native `0.88.2`, TypeScript `6.0.3`, `@types/react` `19.3.x`, `expo-secure-store` `58.0.4` e NetInfo `12.0.1`. O `expo-doctor` local confirmou a compatibilidade dessas versões, com exceção do lockfile duplicado no monorepo.
 
 ## Execução após instalar dependências
 

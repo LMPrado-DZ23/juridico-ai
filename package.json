@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "overrides": {
-    "@types/react": "19.2.16",
+    "@types/react": "~19.3.0",
     "@types/react-dom": "19.2.3"
   },
   "scripts": {

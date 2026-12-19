@@ -380,7 +380,7 @@ não aumenta o percentual verificado.
 - Progresso do bloco: `100%` implementado e verificado no escopo do gate de dependências mobile.
 - O job Mobile agora executa `npx --yes expo@58.1.4 install --check` antes do typecheck e dos testes estruturais, usando a mesma versão de Expo declarada no workspace.
 - EVIDENCE: execução local -> `Dependencies are up to date`; `npm run typecheck --workspace apps/mobile` -> PASS; `npm test --workspace apps/mobile` -> PASS (7/7).
-- Nota de diagnóstico: `expo-doctor@1.21.9` reportou expectativas de outro ciclo de SDK (React Native `0.88.2`, React `19.3.0`, TypeScript `6.0.3`), enquanto o projeto fixa Expo `58.1.4`; esse resultado não foi usado para alterar dependências incompatíveis com o contrato do Expo 58.
+- Nota histórica: uma execução posterior do `expo-doctor@1.21.9` confirmou que o SDK instalado exige React Native `0.88.2`, React `19.3.0` e TypeScript `6.0.3`; o bloco FE-15-06 alinhou as dependências e comprovou o export Android.
 - Pendente: execução Expo em emulador/WebView nativo, builds Android/iOS, E2E nativo e integração FastAPI/MCP/OAuth/RLS reais.
 
 ## FE-30 — Lighthouse sobre build de produção
@@ -1159,3 +1159,12 @@ não aumenta o percentual verificado.
 - A instalação de `npx impeccable install` foi executada por solicitação explícita do proprietário. Os arquivos gerados por essa ferramenta permanecem fora da entrega de produto desta fatia e não foram usados como evidência de homologação.
 - EVIDENCE: `fe16-20-official-logo-integrity.test.ts` + `fe16-19-public-responsive-visual-integrity.test.ts` -> `5 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; inspeção Playwright em `1440x900` e `390x844` -> PASS para carregamento da imagem, proporção e ausência de overflow; `npm --workspace apps/web run lint` -> `FAIL` por 11 problemas preexistentes fora do trecho alterado; Lighthouse desta versão -> `NOT_VERIFIED`.
 - Percentual do bloco: `100%` para a integração editorial pública e os critérios locais verificados; `NOT_VERIFIED` para Lighthouse, autenticação Supabase e homologação das telas internas. O indicador global permanece `44%` provisório.
+
+## FE-15-06 — alinhamento do contrato Expo e export Android
+
+- Estado: `LOCAL_VERIFIED` para o bundle JavaScript Android; execução em emulador, Keychain/Keystore reais, VoiceOver/TalkBack e E2E nativo permanecem `NOT_VERIFIED`.
+- O `expo-doctor` encontrou incompatibilidade real entre o SDK Expo instalado e as versões declaradas pelo app: o bundle falhava ao resolver `react-native/unstable-internals-do-not-use` com React Native `0.83.1`. O workspace foi alinhado para React `19.3.0`, React Native `0.88.2`, NetInfo `12.0.1`, TypeScript `6.0.3` e `@types/react` `19.3.x`, sem alterar contratos de autenticação, aprovação ou tenant.
+- A documentação do app móvel foi atualizada para refletir as versões efetivamente declaradas. O export Android agora conclui o Metro bundle e inclui o mark oficial da marca.
+- EVIDENCE: `npx expo-doctor` -> `19/20 checks PASS`; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile test` -> `12/12 PASS`; `npx expo export --platform android --output-dir ../../artifacts/mobile-export-android` -> PASS, bundle HBC Android `1.7 MB` e asset oficial `110 KB`.
+- Limitação: o único check restante do Expo Doctor é a existência de `pnpm-lock.yaml` junto com `package-lock.json`; o arquivo não rastreado foi preservado conforme as invariantes. `npm audit` reportou `4 vulnerabilities` no grafo instalado; não foi executado `audit fix --force` para evitar atualização destrutiva ou fora do escopo.
+- Percentual do bloco: `100%` para alinhamento de dependências e export Android local; `NOT_VERIFIED` para emulador, builds iOS/Android nativos, acessibilidade assistida real e API FastAPI/MFA. O indicador global permanece `44%` provisório.
