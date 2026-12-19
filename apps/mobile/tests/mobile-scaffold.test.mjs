@@ -34,6 +34,16 @@ test('somente a superfície autorizada está presente nesta fatia', async () => 
   assert.match(app, /offline/);
 });
 
+test('login e área autenticada usam o asset oficial da marca', async () => {
+  const app = await readFile(resolve(root, 'App.tsx'), 'utf8');
+  const login = await readFile(resolve(root, 'src/screens/LoginScreen.tsx'), 'utf8');
+  const brand = await readFile(resolve(root, 'src/components/BrandMark.tsx'), 'utf8');
+  assert.match(app, /BrandMark/);
+  assert.match(login, /BrandMark/);
+  assert.match(brand, /dz23-juridico-mark\.png/);
+  assert.match(brand, /DZ23 Jurídico\.IA/);
+});
+
 test('sessão segura rejeita conteúdo inválido e conectividade desconhecida é explícita', async () => {
   const session = await readFile(resolve(root, 'src/services/secure-session.ts'), 'utf8');
   const network = await readFile(resolve(root, 'src/hooks/useNetworkStatus.ts'), 'utf8');

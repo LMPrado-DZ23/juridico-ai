@@ -4,6 +4,7 @@ import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
 import { StatePanel } from './src/components/StatePanel';
 import { StatusBanner } from './src/components/StatusBanner';
+import { BrandMark } from './src/components/BrandMark';
 import type { ApprovalDecision, ApprovalQueue, ApprovalQueueItem, AuthState, CaseSummary, CitationPage, Screen } from './src/domain/types';
 import { useNetworkStatus } from './src/hooks/useNetworkStatus';
 import { AuditTrailScreen } from './src/screens/AuditTrailScreen';
@@ -307,9 +308,12 @@ export default function App() {
   return (
     <AppFrame>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>DZ23 JURÍDICO AI</Text>
-          <Text style={styles.title}>Revisão responsável</Text>
+        <View style={styles.brandHeader}>
+          <BrandMark size={38} />
+          <View>
+            <Text style={styles.eyebrow}>DZ23 JURÍDICO AI</Text>
+            <Text style={styles.title}>Revisão responsável</Text>
+          </View>
         </View>
         <View style={styles.headerActions}>
           <View
@@ -454,6 +458,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  brandHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   headerActions: { alignItems: 'flex-end', gap: spacing.sm },
   eyebrow: { ...typography.eyebrow, color: colors.muted },
   title: {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { StatePanel } from '../components/StatePanel';
+import { BrandMark } from '../components/BrandMark';
 import { colors, spacing, typography } from '../theme/tokens';
 
 type LoginScreenProps = {
@@ -25,6 +26,7 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
       <View style={styles.brandBlock}>
+        <BrandMark size={64} />
         <Text style={styles.eyebrow}>DZ23 JURÍDICO AI</Text>
         <Text style={styles.title}>Acesso seguro</Text>
         <Text style={styles.intro}>Entre para revisar aprovações com a identidade autenticada. A senha nunca é armazenada no celular.</Text>

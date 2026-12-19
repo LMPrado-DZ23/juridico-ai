@@ -1131,3 +1131,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `4 testes PASS`; `npx eslint src/routes/__root.tsx src/components/layout/SidebarLayout.tsx tests/fe16-20-official-logo-integrity.test.ts` -> PASS; `npm run typecheck` -> PASS; `npm run build` -> PASS; `git diff --check` -> PASS.
 - Limitação: `npm run lint` global continua `FAIL` por 11 erros preexistentes em Edge Functions e `tailwind.config.ts`, fora dos arquivos desta fatia; o lint focalizado dos arquivos alterados passou.
 - Percentual do bloco: `100%` para a eliminação das referências legadas encontradas; `NOT_VERIFIED` para homologação visual autenticada em ambiente Supabase configurado. O indicador global permanece `44%` provisório.
+
+## FE-15-08 — identidade oficial no aplicativo móvel
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a integração visual do mark oficial no mobile.
+- O login e o cabeçalho autenticado agora usam `BrandMark`, com o mesmo asset oficial `/dz23-juridico-mark.png` copiado para `apps/mobile/assets`. O hash SHA-256 do arquivo móvel é idêntico ao asset do web.
+- Nenhuma regra de sessão, aprovação, MFA, tenant ou contrato de API foi alterada; a mudança é visual e compartilhada por componente.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile test` -> `12/12 PASS`; verificação de hash do asset -> PASS; build nativo/emulador iOS/Android permanece `NOT_VERIFIED` conforme README.
+- Percentual do bloco: `100%` na integração visual local do mobile; `NOT_VERIFIED` para execução nativa em dispositivos/emuladores e E2E nativo. O indicador global permanece `44%` provisório.
