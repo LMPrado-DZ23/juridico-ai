@@ -69,7 +69,7 @@ def f102_database() -> None:
             VALUES (%s, 'user-a', 'Usuário A', 'advogado'),
                    (%s, 'user-b', 'Usuário B', 'advogado'),
                    (%s, 'reader-a', 'Leitor A', 'leitor_cliente'),
-                   (%s, 'admin-a', 'Administrador A', 'admin_empresa'),
+                   (%s, 'reconcile-admin-a', 'Administrador de Upload A', 'admin_empresa'),
                    (%s, 'user-multi', 'Usuário Multi', 'advogado'),
                    (%s, 'user-multi', 'Usuário Multi', 'leitor_cliente')
             """,

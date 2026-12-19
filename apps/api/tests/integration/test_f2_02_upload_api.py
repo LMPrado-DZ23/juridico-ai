@@ -251,7 +251,7 @@ def test_reconciliation_expires_session_releases_quota_and_cleans_local_task(
             "SET expires_at = now() - interval '1 minute' WHERE id = %s",
             (upload_id,),
         )
-    admin_headers = _headers(subject="admin-a", tenant_id=TENANT_A, scope="portal:manage")
+    admin_headers = _headers(subject="reconcile-admin-a", tenant_id=TENANT_A, scope="portal:manage")
     reconciled = _client().post("/api/v1/uploads/reconcile-expired", headers=admin_headers)
     assert reconciled.status_code == 200
     assert reconciled.json()["expired_sessions"] >= 1
