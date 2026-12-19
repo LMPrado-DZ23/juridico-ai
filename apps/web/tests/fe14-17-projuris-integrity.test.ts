@@ -11,7 +11,9 @@ describe("FE-14-17 — Projuris fail-closed", () => {
     const page = read("modules/integrations/pages/ProjurisIntegration.tsx");
 
     expect(route).not.toMatch(/supabase|company_id/);
-    expect(page).not.toMatch(/supabase|company_id|ProjurisSyncService|toast\.success|Sincronizar Agora|Salvar Configurações/);
+    expect(page).not.toMatch(
+      /supabase|company_id|ProjurisSyncService|toast\.success|Sincronizar Agora|Salvar Configurações/,
+    );
   });
 
   it("declara indisponibilidade e não solicita credenciais", () => {
