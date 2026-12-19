@@ -694,3 +694,24 @@ NÃO VERIFICADO: extração em worker isolado, reserva de quota por entrada,
 lease/fencing token, publicação de inventário, antivírus, S3/MinIO real,
 reconciliação de órfãos, benchmark de ZIP grande e revisão independente. Esta
 fatia é uma barreira de admissão, não uma declaração de ZIP processado.
+
+## F2-06 — job ZIP com lease, fencing e quota de saída
+
+STATUS: `🌗 PARTIAL / CI_PENDING`; progresso verificado da fatia: `80%`
+(migration, contrato do serviço e teste de integração preparados; execução
+PostgreSQL local não foi possível porque `DZ23_TEST_DATABASE_URL` não está
+configurada).
+
+EVIDENCE: migration `010_f2_06_zip_jobs.up.sql` cria `f205_zip_jobs` com RLS,
+lease, contador de tentativas e `fencing_token`; amplia a quota com reservas de
+bytes/arquivos extraídos. `zip_jobs.py` implementa enqueue idempotente, claim
+com `FOR UPDATE SKIP LOCKED`, reserva atômica, conclusão e falha protegidas pelo
+token vigente.
+
+EVIDENCE: a integração `test_zip_job_fencing_rejects_stale_worker_and_releases_reservation`
+cobre worker antigo, token novo, rejeição do token vencido e liberação da quota.
+Ruff, compileall, `git diff --check` e testes unitários de ZIP -> PASS.
+
+NÃO VERIFICADO localmente: execução da integração PostgreSQL (`7 skipped` por
+ausência de `DZ23_TEST_DATABASE_URL`). Ainda não há worker físico de extração,
+sandbox, antivírus, retry/backoff, inventário de páginas ou S3/MinIO real.

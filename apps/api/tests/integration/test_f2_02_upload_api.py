@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -12,11 +13,18 @@ from test_cases_api import (  # noqa: F401
     _admin_url,
     _client,
     _headers,
+    _runtime_url,
     f102_database,
 )
 
 import dz23_api.uploads as uploads_module
 from dz23_api.config import get_settings
+from dz23_api.zip_jobs import (
+    claim_zip_job,
+    complete_zip_job,
+    enqueue_zip_job,
+    reserve_zip_output,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -35,6 +43,7 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute((migration_root / "007_f2_02_upload_sessions.up.sql").read_text())
         conn.execute((migration_root / "008_f2_03_object_storage.up.sql").read_text())
         conn.execute((migration_root / "009_f2_04_upload_reconciliation.up.sql").read_text())
+        conn.execute((migration_root / "010_f2_06_zip_jobs.up.sql").read_text())
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_documents TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT ON f201_document_pages TO dz23_f102_app")
         conn.execute(
@@ -45,10 +54,12 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
             "GRANT SELECT, INSERT, UPDATE ON f204_upload_quotas, f204_upload_cleanup_tasks "
             "TO dz23_f102_app"
         )
+        conn.execute("GRANT SELECT, INSERT, UPDATE ON f205_zip_jobs TO dz23_f102_app")
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS f204_upload_cleanup_tasks CASCADE")
         conn.execute("DROP TABLE IF EXISTS f204_upload_quotas CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f205_zip_jobs CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_parts CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_sessions CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
@@ -268,3 +279,45 @@ def test_reconciliation_expires_session_releases_quota_and_cleans_local_task(
     assert state[0] == "expired"
     assert state[1] is not None
     assert task == ("completed",)
+
+
+def test_zip_job_fencing_rejects_stale_worker_and_releases_reservation(
+    upload_database: None,
+):
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-06-zip-job-01"},
+        json={"file_name": "autos.zip", "size_bytes": 1024, "total_parts": 1},
+    )
+    assert created.status_code == 201
+    session_id = UUID(created.json()["id"])
+
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        job_id = enqueue_zip_job(conn, TENANT_A, session_id, f"{TENANT_A}/{session_id}/object")
+        first = claim_zip_job(conn, TENANT_A, "worker-a", lease_seconds=300)
+        assert first is not None
+        assert first.job_id == job_id
+        assert reserve_zip_output(conn, TENANT_A, first, 4096, 2) is True
+        conn.execute(
+            "UPDATE f205_zip_jobs SET lease_until = now() - interval '1 second' WHERE id = %s",
+            (job_id,),
+        )
+        second = claim_zip_job(conn, TENANT_A, "worker-b", lease_seconds=300)
+        assert second is not None
+        assert second.fencing_token > first.fencing_token
+        assert complete_zip_job(conn, TENANT_A, first) is False
+        assert complete_zip_job(conn, TENANT_A, second) is True
+        state = conn.execute(
+            "SELECT state FROM f205_zip_jobs WHERE id = %s", (job_id,)
+        ).fetchone()
+        quota = conn.execute(
+            "SELECT reserved_extraction_bytes, reserved_extraction_files "
+            "FROM f204_upload_quotas WHERE tenant_id = %s",
+            (TENANT_A,),
+        ).fetchone()
+    assert state == ("completed",)
+    assert quota == (0, 0)
