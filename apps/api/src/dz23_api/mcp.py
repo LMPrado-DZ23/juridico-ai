@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, Literal
@@ -41,6 +42,7 @@ TOOL_REGISTRY: tuple[McpTool, ...] = (
         requires_human_approval=False,
     ),
 )
+TOOL_DEFINITIONS: dict[str, McpTool] = {tool.name: tool for tool in TOOL_REGISTRY}
 
 
 router = APIRouter(prefix="/api/v1/mcp", tags=["mcp"])
@@ -185,6 +187,32 @@ def _update_case_for_mcp(context: TenantContext, payload: McpUpdateInput) -> Cas
     return result
 
 
+McpInput = McpConsultInput | McpUpdateInput
+McpHandler = Callable[[TenantContext, McpInput], dict[str, object]]
+
+
+def _handle_consult(context: TenantContext, payload: McpInput) -> dict[str, object]:
+    if not isinstance(payload, McpConsultInput):
+        raise HTTPException(status_code=500, detail="Schema MCP incompatível com a ferramenta.")
+    return {"case": _case_for_mcp(context, payload.case_id).model_dump(mode="json")}
+
+
+def _handle_update(context: TenantContext, payload: McpInput) -> dict[str, object]:
+    if not isinstance(payload, McpUpdateInput):
+        raise HTTPException(status_code=500, detail="Schema MCP incompatível com a ferramenta.")
+    return {"case": _update_case_for_mcp(context, payload).model_dump(mode="json")}
+
+
+TOOL_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
+    "consultar_processo": McpConsultInput,
+    "atualizar_processo": McpUpdateInput,
+}
+TOOL_HANDLERS: dict[str, McpHandler] = {
+    "consultar_processo": _handle_consult,
+    "atualizar_processo": _handle_update,
+}
+
+
 def _stored_operation(
     context: TenantContext, request: McpOperationRequest, input_hash: str
 ) -> McpOperationResponse | None:
@@ -240,14 +268,14 @@ def execute_operation(
     request: McpOperationRequest, http_request: Request, context: McpRegistryContext
 ) -> McpOperationResponse:
     """Executa somente ferramentas MCP implementadas, tenant-scoped e idempotentes."""
-    required_scope = "casos:read" if request.tool == "consultar_processo" else "casos:write"
-    _require_scope(context, required_scope)
-    parsed_input: McpConsultInput | McpUpdateInput
+    tool_definition = TOOL_DEFINITIONS.get(request.tool)
+    input_schema = TOOL_INPUT_SCHEMAS.get(request.tool)
+    handler = TOOL_HANDLERS.get(request.tool)
+    if tool_definition is None or input_schema is None or handler is None:
+        raise HTTPException(status_code=500, detail="Registry MCP inconsistente.")
+    _require_scope(context, tool_definition.required_scope)
     try:
-        if request.tool == "consultar_processo":
-            parsed_input = McpConsultInput.model_validate(request.input)
-        else:
-            parsed_input = McpUpdateInput.model_validate(request.input)
+        parsed_input = input_schema.model_validate(request.input)
     except ValidationError as exc:
         raise HTTPException(status_code=400, detail="Entrada da ferramenta MCP inválida.") from exc
     normalized_input = parsed_input.model_dump(mode="json")
@@ -260,11 +288,7 @@ def execute_operation(
     stored = _stored_operation(context, request, input_hash)
     if stored is not None:
         return stored
-    result_value = (
-        {"case": _case_for_mcp(context, parsed_input.case_id).model_dump(mode="json")}
-        if request.tool == "consultar_processo"
-        else {"case": _update_case_for_mcp(context, parsed_input).model_dump(mode="json")}
-    )
+    result_value = handler(context, parsed_input)  # type: ignore[arg-type]
     output_hash = _digest(result_value)
     operation_id = uuid4()
     request_id = str(http_request.state.request_id)
