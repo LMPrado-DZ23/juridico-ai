@@ -123,6 +123,10 @@ describe("contratos compartilhados web/mobile", () => {
   it("exige descriptor MCP operacional, tenant-scoped e com fronteira humana", () => {
     const base = {
       name: "atualizar_processo",
+      description: "Atualiza campos permitidos de um processo da empresa da identidade.",
+      required_scope: "casos:write",
+      write: true,
+      requires_human_approval: false,
       kind: "ESCRITA_CONTROLADA",
       executionMode: "OPERACIONAL",
       tenantScoped: true,

@@ -26,6 +26,11 @@ def test_mcp_registry_has_unique_names_and_complete_dispatch_contract():
     assert all(tool.required_scope for tool in TOOL_REGISTRY)
     assert all(tool.tenant_scoped for tool in TOOL_REGISTRY)
     assert all(tool.write == (tool.required_scope == "casos:write") for tool in TOOL_REGISTRY)
+    assert all(tool.execution_mode == "OPERACIONAL" for tool in TOOL_REGISTRY)
+    assert all(tool.approval_boundary == "HUMANO_AUTENTICADO" for tool in TOOL_REGISTRY)
+    assert all(tool.input_schema_version for tool in TOOL_REGISTRY)
+    assert all(tool.idempotent for tool in TOOL_REGISTRY)
+    assert all(tool.logs_input_output_hashes for tool in TOOL_REGISTRY)
 
 
 def test_mcp_registry_exposure_is_derived_only_from_registered_tools():
@@ -62,3 +67,10 @@ def test_generated_frontend_contract_preserves_registry_security_metadata():
         assert f'"write": {str(tool.write).lower()}' in generated
         assert f'"requiresHumanApproval": {str(tool.requires_human_approval).lower()}' in generated
         assert f'"tenantScoped": {str(tool.tenant_scoped).lower()}' in generated
+        assert f'"executionMode": "{tool.execution_mode}"' in generated
+        assert f'"approvalBoundary": "{tool.approval_boundary}"' in generated
+        assert f'"inputSchemaVersion": "{tool.input_schema_version}"' in generated
+        assert f'"maxItems": {tool.max_items}' in generated
+        assert f'"maxBytes": {tool.max_bytes}' in generated
+        assert f'"idempotent": {str(tool.idempotent).lower()}' in generated
+        assert f'"logsInputOutputHashes": {str(tool.logs_input_output_hashes).lower()}' in generated

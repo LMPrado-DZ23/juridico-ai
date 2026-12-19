@@ -15,6 +15,12 @@ def render_mcp_registry_contract() -> str:
             "write": tool.write,
             "requiresHumanApproval": tool.requires_human_approval,
             "tenantScoped": tool.tenant_scoped,
+            "executionMode": tool.execution_mode,
+            "approvalBoundary": tool.approval_boundary,
+            "inputSchemaVersion": tool.input_schema_version,
+            "limits": {"maxItems": tool.max_items, "maxBytes": tool.max_bytes},
+            "idempotent": tool.idempotent,
+            "logsInputOutputHashes": tool.logs_input_output_hashes,
         }
         for tool in TOOL_REGISTRY
     }

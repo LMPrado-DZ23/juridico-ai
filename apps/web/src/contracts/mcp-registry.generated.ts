@@ -11,13 +11,31 @@ export const MCP_TOOL_METADATA = {
     "requiredScope": "casos:read",
     "write": false,
     "requiresHumanApproval": false,
-    "tenantScoped": true
+    "tenantScoped": true,
+    "executionMode": "OPERACIONAL",
+    "approvalBoundary": "HUMANO_AUTENTICADO",
+    "inputSchemaVersion": "1",
+    "limits": {
+      "maxItems": 1,
+      "maxBytes": 100000
+    },
+    "idempotent": true,
+    "logsInputOutputHashes": true
   },
   "atualizar_processo": {
     "description": "Atualiza campos permitidos de um processo da empresa da identidade.",
     "requiredScope": "casos:write",
     "write": true,
     "requiresHumanApproval": false,
-    "tenantScoped": true
+    "tenantScoped": true,
+    "executionMode": "OPERACIONAL",
+    "approvalBoundary": "HUMANO_AUTENTICADO",
+    "inputSchemaVersion": "1",
+    "limits": {
+      "maxItems": 1,
+      "maxBytes": 100000
+    },
+    "idempotent": true,
+    "logsInputOutputHashes": true
   }
 } as const;

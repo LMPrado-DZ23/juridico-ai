@@ -28,6 +28,13 @@ class McpTool:
     write: bool
     requires_human_approval: bool
     tenant_scoped: bool = True
+    execution_mode: str = "OPERACIONAL"
+    approval_boundary: str = "HUMANO_AUTENTICADO"
+    input_schema_version: str = "1"
+    max_items: int | None = 1
+    max_bytes: int | None = 100_000
+    idempotent: bool = True
+    logs_input_output_hashes: bool = True
 
 
 TOOL_REGISTRY: tuple[McpTool, ...] = (
@@ -63,13 +70,13 @@ def tools_for_scopes(scopes: frozenset[str] | set[str]) -> list[dict[str, object
             "requires_human_approval": tool.requires_human_approval,
             "tenantScoped": tool.tenant_scoped,
             "kind": "ESCRITA_CONTROLADA" if tool.write else "LEITURA",
-            "executionMode": "OPERACIONAL",
-            "approvalBoundary": "HUMANO_AUTENTICADO",
+            "executionMode": tool.execution_mode,
+            "approvalBoundary": tool.approval_boundary,
             "scopes": [tool.required_scope],
-            "inputSchemaVersion": "1",
-            "limits": {"maxItems": 1, "maxBytes": 100_000},
-            "idempotent": True,
-            "logsInputOutputHashes": True,
+            "inputSchemaVersion": tool.input_schema_version,
+            "limits": {"maxItems": tool.max_items, "maxBytes": tool.max_bytes},
+            "idempotent": tool.idempotent,
+            "logsInputOutputHashes": tool.logs_input_output_hashes,
         }
         for tool in TOOL_REGISTRY
         if tool.required_scope in scopes

@@ -327,10 +327,14 @@ export type McpOperationRequest = z.infer<typeof McpOperationRequestSchema>;
 export const McpToolSchema = z
   .object({
     name: McpToolNameSchema,
+    description: z.string().min(1),
+    required_scope: z.string().min(1),
+    write: z.boolean(),
+    requires_human_approval: z.boolean(),
     kind: z.enum(["LEITURA", "ESCRITA_CONTROLADA"]),
-    executionMode: z.literal(MCP_EXECUTION_MODE),
-    tenantScoped: z.literal(true),
-    approvalBoundary: z.literal("HUMANO_AUTENTICADO"),
+    executionMode: z.string().min(1),
+    tenantScoped: z.boolean(),
+    approvalBoundary: z.string().min(1),
     scopes: z.array(z.string().min(1)).min(1),
     inputSchemaVersion: z.string().min(1),
     limits: z.object({
@@ -338,12 +342,26 @@ export const McpToolSchema = z
       maxBytes: z.number().int().positive().nullable(),
     }),
     idempotent: z.boolean(),
-    logsInputOutputHashes: z.literal(true),
+    logsInputOutputHashes: z.boolean(),
   })
   .superRefine((tool, context) => {
     const metadata = MCP_TOOL_METADATA[tool.name];
     const expectedKind = metadata.write ? "ESCRITA_CONTROLADA" : "LEITURA";
-    if (tool.kind !== expectedKind || !tool.scopes.includes(metadata.requiredScope)) {
+    if (
+      tool.kind !== expectedKind ||
+      !tool.scopes.includes(metadata.requiredScope) ||
+      tool.description !== metadata.description ||
+      tool.required_scope !== metadata.requiredScope ||
+      tool.write !== metadata.write ||
+      tool.requires_human_approval !== metadata.requiresHumanApproval ||
+      tool.executionMode !== metadata.executionMode ||
+      tool.approvalBoundary !== metadata.approvalBoundary ||
+      tool.inputSchemaVersion !== metadata.inputSchemaVersion ||
+      tool.limits.maxItems !== metadata.limits.maxItems ||
+      tool.limits.maxBytes !== metadata.limits.maxBytes ||
+      tool.idempotent !== metadata.idempotent ||
+      tool.logsInputOutputHashes !== metadata.logsInputOutputHashes
+    ) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Descriptor MCP inconsistente com o registry operacional.",
