@@ -193,11 +193,11 @@ export function ProcessDetailsPage() {
           <div>
             <span className="text-xs text-muted-foreground">Valor da causa</span>
             <p className="font-medium">
-              {process.value
+              {process.value !== null && process.value !== undefined
                 ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
                     process.value,
                   )
-                : "R$ 0,00"}
+                : "Não informado"}
             </p>
           </div>
         </CardContent>
@@ -231,13 +231,17 @@ export function ProcessDetailsPage() {
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Users className="h-3 w-3" /> Cliente
                 </p>
-                <Link
-                  to="/crm/$clientId"
-                  params={{ clientId: process.client_id ?? "" }}
-                  className="text-sm font-semibold text-primary hover:underline"
-                >
-                  {process.client?.name}
-                </Link>
+                {process.client_id && process.client?.name ? (
+                  <Link
+                    to="/crm/$clientId"
+                    params={{ clientId: process.client_id }}
+                    className="text-sm font-semibold text-primary hover:underline"
+                  >
+                    {process.client.name}
+                  </Link>
+                ) : (
+                  <p className="text-sm font-medium text-muted-foreground">Não vinculado</p>
+                )}
               </div>
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -250,11 +254,11 @@ export function ProcessDetailsPage() {
               <div className="space-y-1 pt-2 border-t">
                 <p className="text-xs text-muted-foreground">Valor da Causa</p>
                 <p className="text-lg font-bold text-primary">
-                  {process.value
+                  {process.value !== null && process.value !== undefined
                     ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
                         process.value,
                       )
-                    : "R$ 0,00"}
+                    : "Não informado"}
                 </p>
               </div>
             </CardContent>
