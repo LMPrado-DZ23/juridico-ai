@@ -1066,3 +1066,12 @@ não aumenta o percentual verificado.
 - Mensagens, avatares, contexto e campo de consulta adotam bordas e geometria sóbrias. A ação de envio fica desabilitada offline e o handler também bloqueia a tentativa, sem enviar consulta ou mensagem.
 - EVIDENCE: `fe16-15-sofia-chat-visual-integrity.test.ts` e `fe14-sofia-chat-integrity.test.ts` -> PASS; suíte Web `73 arquivos / 242 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na linguagem visual e honestidade offline; `NOT_VERIFIED` para inspeção visual autenticada, origem FastAPI/MCP e homologação do motor de resposta. O indicador global permanece `44%` provisório.
+
+## FE-04-12 — pesquisa jurídica e comunicação sem padrão SaaS genérico
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a composição editorial e os estados de comunicação; pesquisa real, fontes oficiais e mensagens tenant-scoped continuam condicionadas aos contratos autorizados.
+- A jurisprudência ganhou abertura editorial, título serifado, status honesto de serviço condicionado ao backend e navegação por abas em linha. Resultados, favoritos, histórico e protocolo de fundamentação usam superfícies mais sóbrias, sem pills e sombras de vitrine genérica.
+- A Central de Comunicação deixou de apresentar a navegação e as salas como catálogo de cards de chatbot. As salas, estados vazios, cabeçalho, mensagens e compositor adotam bordas discretas, geometria consistente e linguagem de comunicação jurídica revisável.
+- O comportamento existente foi preservado: o bloco altera apresentação e honestidade dos estados, sem inventar conexão operacional com IA, jurisprudência ou MCP.
+- EVIDENCE: `fe16-16-research-communication-visual-integrity.test.ts` -> `2 testes PASS`; suíte Web `74 arquivos / 244 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na identidade visual e no afastamento de padrões genéricos; `NOT_VERIFIED` para inspeção visual autenticada, consulta de fontes reais e integração tenant-scoped. O indicador global permanece `44%` provisório.

@@ -80,10 +80,10 @@ export const ChatWindow = memo(
     };
 
     return (
-      <div className="flex flex-col h-full bg-card rounded-xl border shadow-sm overflow-hidden">
+      <div className="flex h-full flex-col overflow-hidden rounded-md border bg-card shadow-none">
         <div className="p-4 border-b bg-muted/20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <div className="flex h-10 w-10 items-center justify-center border border-primary/20 bg-primary/5">
               <User className="h-5 w-5 text-primary" />
             </div>
             <div>
@@ -118,7 +118,7 @@ export const ChatWindow = memo(
                   >
                     <div
                       className={cn(
-                        "p-3 rounded-2xl text-sm shadow-sm",
+                        "rounded-md p-3 text-sm",
                         isMine
                           ? "bg-primary text-primary-foreground rounded-tr-none"
                           : isAIResponse
@@ -218,22 +218,22 @@ export const ChatWindow = memo(
 
         <div className="p-4 border-t bg-muted/10">
           <form onSubmit={handleSend} className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" type="button" className="shrink-0 rounded-full">
+            <Button variant="ghost" size="icon" type="button" className="shrink-0 rounded-md">
               <Paperclip size={20} className="text-muted-foreground" />
             </Button>
             <Input
               placeholder="Digite sua mensagem..."
-              className="rounded-full bg-background border-none focus-visible:ring-1"
+              className="rounded-md border bg-background focus-visible:ring-1"
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
             />
-            <Button variant="ghost" size="icon" type="button" className="shrink-0 rounded-full">
+            <Button variant="ghost" size="icon" type="button" className="shrink-0 rounded-md">
               <Mic size={20} className="text-muted-foreground" />
             </Button>
             <Button
               type="submit"
               size="icon"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-md"
               disabled={
                 !newMessage.trim() || (isAI ? sendAIMessage.isPending : sendChatMessage.isPending)
               }

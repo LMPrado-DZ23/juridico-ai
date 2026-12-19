@@ -14,38 +14,52 @@ export default function JurisprudencePage() {
   const { data: history } = useJurisprudenceHistory();
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-7">
+      <header className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
-            <Library className="h-6 w-6 text-primary" />
+          <div className="flex h-10 w-10 items-center justify-center border border-primary/20 bg-primary/5">
+            <Library className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Biblioteca e Jurisprudência</h1>
-            <p className="text-muted-foreground">
-              Motor de busca inteligente com protocolo de fundamentação Sofia.
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+              Pesquisa / Fundamentação
+            </p>
+            <h1 className="font-serif text-3xl font-semibold tracking-tight">
+              Biblioteca e jurisprudência
+            </h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Pesquisa e revisão de fontes com protocolo de fundamentação verificável.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-primary bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
+        <div className="flex items-center gap-2 border border-primary/10 bg-primary/5 px-3 py-2 text-primary">
           <BadgeCheck size={18} />
-          <span className="text-xs font-black uppercase tracking-tighter">
-            Sofia Legal Research Ativo
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+            Serviço condicionado ao backend
           </span>
         </div>
-      </div>
+      </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3 mb-8">
-          <TabsTrigger value="search" className="flex items-center gap-2 rounded-full">
+        <TabsList className="mb-8 h-auto w-full max-w-md justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
+          <TabsTrigger
+            value="search"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
             <Search className="h-4 w-4" />
             Pesquisa IA
           </TabsTrigger>
-          <TabsTrigger value="favorites" className="flex items-center gap-2 rounded-full">
+          <TabsTrigger
+            value="favorites"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
             <Star className="h-4 w-4" />
             Favoritos
           </TabsTrigger>
-          <TabsTrigger value="history" className="flex items-center gap-2 rounded-full">
+          <TabsTrigger
+            value="history"
+            className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
             <HistoryIcon className="h-4 w-4" />
             Histórico
           </TabsTrigger>
@@ -59,7 +73,10 @@ export default function JurisprudencePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {favorites && favorites.length > 0 ? (
               favorites.map((fav) => (
-                <Card key={fav.id} className="rounded-2xl hover:shadow-md transition-all">
+                <Card
+                  key={fav.id}
+                  className="rounded-md shadow-none transition-colors hover:border-primary/40"
+                >
                   <CardHeader>
                     <div className="flex justify-between items-start">
                       <Badge variant="outline" className="text-[10px]">
@@ -80,7 +97,7 @@ export default function JurisprudencePage() {
                     </p>
                     <Button
                       variant="ghost"
-                      className="w-full mt-4 text-[10px] font-bold uppercase rounded-full"
+                      className="mt-4 w-full rounded-md text-[10px] font-bold uppercase"
                     >
                       Abrir Íntegra
                     </Button>
@@ -88,7 +105,7 @@ export default function JurisprudencePage() {
                 </Card>
               ))
             ) : (
-              <div className="col-span-full py-20 text-center bg-muted/10 rounded-3xl border-2 border-dashed">
+              <div className="col-span-full border border-dashed bg-muted/10 py-20 text-center">
                 <Star className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
                 <p className="text-muted-foreground font-medium">Nenhum item favoritado.</p>
               </div>
@@ -97,7 +114,7 @@ export default function JurisprudencePage() {
         </TabsContent>
 
         <TabsContent value="history">
-          <Card className="rounded-3xl overflow-hidden">
+          <Card className="overflow-hidden rounded-md shadow-none">
             <CardContent className="p-0">
               {history && history.length > 0 ? (
                 <div className="divide-y">
@@ -107,7 +124,7 @@ export default function JurisprudencePage() {
                       className="p-6 hover:bg-muted/30 transition-colors flex items-center justify-between"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
+                        <div className="flex h-10 w-10 items-center justify-center border bg-muted">
                           <Search className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div>

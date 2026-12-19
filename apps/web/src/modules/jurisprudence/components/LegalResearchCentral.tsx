@@ -37,32 +37,34 @@ export function LegalResearchCentral() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-          <Library className="h-8 w-8 text-primary" />
-          Sofia Legal Research
-        </h1>
-        <p className="text-muted-foreground italic">
-          Pesquisa avançada de jurisprudência, legislação e precedentes com fundamentação IA.
+    <div className="space-y-7">
+      <div className="flex flex-col gap-2 border-b border-border pb-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Consulta autorizada
+        </p>
+        <h2 className="font-serif text-2xl font-semibold tracking-tight flex items-center gap-3">
+          <Library className="h-6 w-6 text-primary" /> Pesquisa jurídica
+        </h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Jurisprudência, legislação e precedentes com fonte, data e fundamentação revisáveis.
         </p>
       </div>
 
-      <Card className="border-primary/20 bg-primary/5 shadow-none overflow-hidden rounded-3xl">
+      <Card className="overflow-hidden rounded-md border-primary/20 bg-primary/5 shadow-none">
         <CardContent className="p-8">
           <form onSubmit={handleSearch} className="flex gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Ex: Responsabilidade civil por erro médico em cirurgia plástica..."
-                className="pl-12 h-14 rounded-2xl bg-background border-none text-lg shadow-sm focus-visible:ring-2 focus-visible:ring-primary"
+                className="h-12 rounded-md border bg-background pl-12 text-base shadow-none focus-visible:ring-2 focus-visible:ring-primary"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
             <Button
               type="submit"
-              className="h-14 px-8 rounded-2xl font-bold text-lg gap-2"
+              className="h-12 gap-2 rounded-md px-6 font-semibold"
               disabled={searchMutation.isPending}
             >
               {searchMutation.isPending ? "Pesquisando..." : "Pesquisar"}
@@ -88,9 +90,9 @@ export function LegalResearchCentral() {
           {searchMutation.isPending ? (
             Array(3)
               .fill(0)
-              .map((_, i) => <div key={i} className="h-40 bg-muted animate-pulse rounded-2xl" />)
+              .map((_, i) => <div key={i} className="h-40 rounded-md bg-muted animate-pulse" />)
           ) : results.length === 0 ? (
-            <div className="text-center py-20 bg-muted/10 rounded-3xl border-2 border-dashed">
+            <div className="border border-dashed bg-muted/10 py-20 text-center">
               <Library className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
               <p className="text-muted-foreground font-medium">
                 Inicie uma pesquisa para visualizar os fundamentos.
@@ -100,7 +102,7 @@ export function LegalResearchCentral() {
             results.map((res) => (
               <Card
                 key={res.id}
-                className="hover:shadow-md transition-all border-l-4 border-l-primary rounded-2xl overflow-hidden"
+                className="overflow-hidden rounded-md border-l-4 border-l-primary shadow-none transition-colors hover:border-primary/60"
               >
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between mb-2">
@@ -127,7 +129,7 @@ export function LegalResearchCentral() {
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="bg-muted/30 p-4 rounded-xl text-sm italic relative">
+                  <div className="relative rounded-md bg-muted/30 p-4 text-sm italic">
                     <Quote className="absolute -left-2 -top-2 h-6 w-6 text-primary/20" />
                     {res.content}
                   </div>
@@ -148,7 +150,7 @@ export function LegalResearchCentral() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 rounded-full text-[10px] font-bold gap-2"
+                      className="h-8 gap-2 rounded-md text-[10px] font-bold"
                     >
                       <FileText size={12} /> Copiar Ementa
                     </Button>
@@ -156,7 +158,7 @@ export function LegalResearchCentral() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-full text-[10px] font-bold gap-2 border-primary/20 text-primary"
+                        className="h-8 gap-2 rounded-md border-primary/20 text-[10px] font-bold text-primary"
                       >
                         <ExternalLink size={12} /> Ver Fonte Oficial
                       </Button>
@@ -169,7 +171,7 @@ export function LegalResearchCentral() {
         </div>
 
         <div className="space-y-6">
-          <Card className="rounded-2xl">
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Filter size={16} /> Filtros de Pesquisa
@@ -197,13 +199,13 @@ export function LegalResearchCentral() {
             </CardContent>
           </Card>
 
-          <Card className="bg-primary/90 text-primary-foreground border-none rounded-2xl">
+          <Card className="border-primary/20 bg-primary/5 text-foreground shadow-none">
             <CardContent className="p-6 space-y-4 text-center">
-              <ShieldCheck className="h-10 w-10 mx-auto opacity-50" />
+              <ShieldCheck className="mx-auto h-8 w-8 text-primary opacity-70" />
               <h3 className="font-bold">Protocolo Sofia</h3>
               <p className="text-xs opacity-90 italic">
-                Todas as respostas desta central são obrigatoriamente fundamentadas em fontes
-                oficiais.
+                A fundamentação só pode ser confirmada quando a fonte oficial e o retorno do serviço
+                forem verificáveis.
               </p>
             </CardContent>
           </Card>

@@ -62,29 +62,29 @@ function CommunicationCenter() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-7">
       <Tabs defaultValue="chat-sofia" className="w-full" onValueChange={handleTabChange}>
         <TabsList
           className={cn(
-            "grid w-full mb-8 bg-muted/50 p-1 rounded-xl",
+            "mb-8 h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0",
             isMobile ? "grid-cols-1 h-auto" : "grid-cols-3 max-w-[600px]",
           )}
         >
           <TabsTrigger
             value="sofia"
-            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+            className="gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           >
             <Bot size={16} /> Sofia Enterprise
           </TabsTrigger>
           <TabsTrigger
             value="chat-sofia"
-            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+            className="gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           >
             <Brain size={16} /> Sofia Chat
           </TabsTrigger>
           <TabsTrigger
             value="chat"
-            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+            className="gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
           >
             <MessageSquare size={16} /> Central de Chat
           </TabsTrigger>
@@ -105,7 +105,7 @@ function CommunicationCenter() {
               <div className={cn("flex flex-col gap-4", isMobile ? "w-full" : "w-80")}>
                 <div className="flex items-center justify-between">
                   <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
-                  <Button size="icon" variant="ghost" className="rounded-full">
+                  <Button size="icon" variant="ghost" className="rounded-md">
                     <Plus size={20} />
                   </Button>
                 </div>
@@ -114,7 +114,7 @@ function CommunicationCenter() {
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="Buscar conversas..."
-                    className="pl-10 rounded-full bg-card"
+                    className="rounded-md bg-card pl-10 shadow-none"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -148,7 +148,7 @@ function CommunicationCenter() {
                         key={room.id}
                         onClick={() => setActiveRoom(room)}
                         className={cn(
-                          "p-4 rounded-xl border cursor-pointer transition-all hover:shadow-sm transform-gpu",
+                          "cursor-pointer rounded-md border p-4 transition-colors hover:border-primary/40",
                           activeRoom?.id === room.id
                             ? "bg-primary/5 border-primary ring-1 ring-primary/20"
                             : "bg-card hover:bg-muted/50",
@@ -156,7 +156,7 @@ function CommunicationCenter() {
                       >
                         <div className="flex items-start justify-between mb-1">
                           <div className="flex items-center gap-2">
-                            <div className="p-1.5 rounded-lg bg-muted">
+                            <div className="rounded-md bg-muted p-1.5">
                               {getRoomIcon(room.type)}
                             </div>
                             <span className="font-bold text-sm truncate max-w-[120px]">
@@ -201,7 +201,7 @@ function CommunicationCenter() {
                     roomTitle={activeRoom.title || activeRoom.client?.name || "Conversa"}
                   />
                 ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-center bg-muted/10 rounded-xl border-2 border-dashed min-h-[300px]">
+                  <div className="flex h-full min-h-[300px] flex-col items-center justify-center border border-dashed bg-muted/10 text-center">
                     <MessageSquare className="h-16 w-16 text-muted-foreground opacity-20 mb-4" />
                     <h3 className="text-lg font-bold text-muted-foreground">
                       Central de Comunicação
