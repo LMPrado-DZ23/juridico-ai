@@ -868,3 +868,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50486226566](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226566) e Frontend gate [50486226560](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226560) -> `success` no SHA `f2ea13d`.
 - Revisão adversarial: a auditoria identificou que `Literal[*TOOL_NAMES]` funcionava em runtime, mas falhava no `mypy`; a correção foi aplicada e retestada antes do push. A auditoria também registrou que a sincronização automática Python/TypeScript continua fora deste bloco.
 - Pendente: fonte única ou gate cross-language backend/frontend, consolidação de schema/handler em especificação canônica, MFA/alçada, conector externo e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-33 — Gate cross-language do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de fazer o contrato TypeScript de nomes e metadados básicos ser gerado deterministicamente a partir do `TOOL_REGISTRY` Python e verificado no CI.
+- Adicionado gerador offline `apps/api/scripts/generate_mcp_registry_contract.py`, com renderer em `apps/api/src/dz23_api/mcp_contract.py`, e artefato rastreado `apps/web/src/contracts/mcp-registry.generated.ts`. O frontend importa as allowlists e metadados gerados; o `McpToolSchema` usa os metadados para validar categoria, escopo obrigatório e tenant scope.
+- O Backend gate regenera o contrato em arquivo temporário e compara bytes com `cmp`, sem modificar o checkout. A suíte estrutural backend também verifica a correspondência do artefato e os metadados de segurança.
+- EVIDENCE: Ruff check/format -> PASS; backend -> 19 testes PASS; TypeScript typecheck -> PASS; testes frontend focados -> 11 PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50487964036](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964036) e Frontend gate [50487964035](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964035) -> `success` no SHA `956a3b1`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
+- Revisão adversarial: Hilbert the 2nd auditou a arquitetura e o risco de manifesto incompleto; Jason the 2nd auditou tenant scope, escopos e escrita; Beauvoir the 2nd auditou o ponto do gate no CI. As recomendações de geração temporária, consumo efetivo dos metadados e preservação fail-closed foram incorporadas.
+- Pendente: o manifesto ainda cobre nomes e metadados básicos, não schemas completos de request/response nem MFA/alçada server-side. Conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem pendentes. O indicador global permanece `44%` provisório.

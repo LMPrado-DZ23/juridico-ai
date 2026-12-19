@@ -1427,3 +1427,30 @@ pendentes.
 PRÓXIMO PASSO: decidir e implementar, em fatia própria, um gate ou manifesto
 versionado de compatibilidade entre registry Python e contrato TypeScript antes
 de adicionar novas ferramentas MCP.
+
+## FE-14-33 — Gate cross-language do registry MCP
+
+EVIDENCE: o `TOOL_REGISTRY` Python agora gera deterministicamente as allowlists
+e metadados básicos em `apps/web/src/contracts/mcp-registry.generated.ts`.
+`McpToolSchema` consome os metadados gerados para validar categoria, escopo
+obrigatório e tenant scope. O Backend gate regenera o arquivo em temporário e
+executa `cmp`, falhando quando o artefato rastreado está desatualizado. Backend
+local: Ruff e 19 testes PASS. Frontend local: typecheck, 11 testes focados e
+Prettier PASS. SHA final `956a3b1`; Backend gate `50487964036` e Frontend gate
+`50487964035` -> `success`, incluindo E2E MCP A/B, E2E público, axe, Lighthouse,
+Web, Desktop e Mobile.
+
+REVISÃO: Hilbert the 2nd apontou que o gate textual isolado seria incompleto;
+Jason the 2nd auditou fail-closed, tenant e escopos; Beauvoir the 2nd avaliou o
+workflow. O gate passou a verificar o caminho CLI em checkout, e o frontend
+passou a consumir efetivamente os metadados gerados.
+
+NÃO VERIFICADO: o artefato ainda não representa schemas completos de request e
+response, limites detalhados ou política de MFA/alçada. A escrita MCP continua
+dependendo das autorizações server-side existentes; a checkbox da UI não é
+prova de aprovação. Conector externo, identidade FastAPI real na rota de
+produto e WCAG independente permanecem pendentes.
+
+PRÓXIMO PASSO: em fatia própria, decidir se schemas de entrada/saída devem ser
+incluídos no manifesto ou se serão protegidos por contratos versionados
+separados, sem declarar equivalência além do que o gate comprova.
