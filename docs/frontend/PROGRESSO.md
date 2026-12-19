@@ -833,3 +833,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50480718473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718473) e Frontend gate [50480718464](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718464) -> `success` no SHA `c95c3ba`; PostgreSQL RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Banach the 2nd auditou a fixture, o JWT sintético, a membership e o teste parametrizado; McClintock the 2nd auditou a linguagem e a semântica da Central para o próximo bloco.
 - Pendente: remover afirmações textuais de aprovação humana, OAuth exclusivo e conexão externa testada; confirmação server-side/MFA, permissão de overview e homologação WCAG continuam fora deste bloco. O indicador global permanece `44%` provisório.
+
+## FE-14-30 — Central MCP sem claims não comprovadas
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de alinhar a linguagem da Central MCP ao contrato retornado pela API, sem afirmar conexão externa, OAuth exclusivo, operação geral ou aprovação humana não comprovada.
+- A Central agora usa `Registry MCP autenticado disponível`, descreve o overview como resposta da API e explicita que a interface não concede aprovação nem altera a autorização do servidor.
+- Os estados foram apresentados como `Overview recebido`, `Resposta da API` e `Horário do overview`; a URL não é tratada como prova de conexão externa.
+- `tests/fe14-30-mcp-copy-integrity.test.ts` protege as mensagens permitidas e rejeita os claims anteriores.
+- EVIDENCE: Prettier e `git diff --check` -> PASS; Vitest local -> `NOT_VERIFIED` por `apps/web/node_modules` sem `vitest`; CI executou 57 arquivos e 179 testes, com 179 PASS no SHA `6cc64ba`.
+- EVIDENCE: Frontend gate [50482105432](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105432) e Backend gate [50482105447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105447) -> `success`.
+- Revisão adversarial: McClintock the 2nd e Banach the 2nd orientaram o escopo; duas falhas de matcher por quebra de linha foram corrigidas e retestadas.
+- Pendente: confirmação server-side/MFA, permissão específica de overview, conector externo real e homologação WCAG. O indicador global permanece `44%` provisório.

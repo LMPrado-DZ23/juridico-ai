@@ -1366,3 +1366,13 @@ pendentes.
 
 PRÓXIMO PASSO: corrigir a linguagem e os estados da Central MCP para descrever
 somente o que a API atual comprova, sem ampliar o contrato.
+
+## FE-14-30 — Central MCP sem claims não comprovadas
+
+EVIDENCE: a Central passou a exibir somente linguagem compatível com o overview e o registry MCP autenticados. O teste `apps/web/tests/fe14-30-mcp-copy-integrity.test.ts` rejeita textos de conexão externa, OAuth exclusivo, operação geral e aprovação humana não comprovados. SHA `6cc64ba`; Frontend gate `50482105432` e Backend gate `50482105447` -> `success`, com 179 testes frontend PASS no CI.
+
+REVISÃO: McClintock the 2nd e Banach the 2nd forneceram os achados adversariais; as duas primeiras falhas foram reproduzidas como fragilidade de matcher perante quebra de linha e corrigidas sem alteração de contrato.
+
+NÃO VERIFICADO: Vitest local não iniciou por instalação sem `apps/web/node_modules/vitest`; CI executou a suíte completa. Confirmação server-side/MFA, permissão de overview, conector externo e WCAG permanecem pendentes.
+
+PRÓXIMO PASSO: avançar para a próxima lacuna somente após definir contrato autorizado; estado textual não é prova de integração externa.
