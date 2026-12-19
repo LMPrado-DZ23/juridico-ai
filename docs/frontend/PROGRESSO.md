@@ -1110,5 +1110,6 @@ não aumenta o percentual verificado.
 - A rota pública de planos deixou de renderizar `ShieldCheck` como se fosse o logo. O cabeçalho agora usa `/dz23-juridico-logo.png`, o mesmo asset integrado na landing e na casca autenticada.
 - Login, registro, recuperação de senha, redefinição de senha e callback Google agora exibem o logo oficial, eliminando a variação visual entre as páginas de acesso.
 - Ícones `ShieldCheck` usados em estados de segurança, permissão ou evidência não foram removidos; somente o uso indevido como identidade visual foi corrigido.
-- EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `2 testes PASS`; suíte Web `78 arquivos / 251 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- Manifest PWA, apple-touch-icon e structured data Organization também apontam para os assets oficiais, substituindo a referência legada ao favicon no branding principal.
+- EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `3 testes PASS`; suíte Web anterior `78 arquivos / 251 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` para as superfícies de marca auditadas; `NOT_VERIFIED` para inspeção autenticada em ambiente com Supabase configurado. O indicador global permanece `44%` provisório.

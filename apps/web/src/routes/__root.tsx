@@ -161,7 +161,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.json" },
       {
         rel: "apple-touch-icon",
-        href: "/favicon.ico",
+        href: "/dz23-juridico-mark.png",
       },
     ],
     scripts: [
@@ -172,7 +172,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: "DZ23 Jurídico.IA",
           url: "https://www.dz23juridico.com.br",
-          logo: "https://www.dz23juridico.com.br/favicon.ico",
+          logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.png",
           sameAs: [],
           description:
             "Plataforma brasileira de inteligência artificial jurídica para escritórios de advocacia.",

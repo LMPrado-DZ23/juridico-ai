@@ -29,4 +29,15 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     expect(plans).not.toContain("ShieldCheck");
     expect(plans).toContain('alt="DZ23 Jurídico.IA"');
   });
+
+  it("mantém PWA e structured data apontando para a identidade oficial", () => {
+    const root = read("src/routes/__root.tsx");
+    const manifest = read("public/manifest.json");
+
+    expect(root).toContain("/dz23-juridico-mark.png");
+    expect(root).toContain("/dz23-juridico-logo.png");
+    expect(manifest).toContain("/dz23-juridico-mark.png");
+    expect(manifest).toContain('"type": "image/png"');
+    expect(manifest).not.toContain("/favicon.ico");
+  });
 });
