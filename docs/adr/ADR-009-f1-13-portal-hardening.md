@@ -1,6 +1,6 @@
 # ADR-009 — F1-13: hardening do Portal com rollback e planos de consulta
 
-**Status:** PARTIAL — verificado localmente; revisão do diff externo pendente
+**Status:** PARTIAL — verificado localmente e no CI; homologação de piloto pendente
 
 **Data:** 2026-12-18
 

@@ -549,8 +549,12 @@ Bearer, ausência de `tenant_id`/`client_id` e Axe sem violações; suíte web -
 EVIDENCE: contraste do agrupador do menu corrigido após Axe detectar `2.77:1`;
 o rótulo passou a usar a cor sem transparência do token de texto secundário.
 
-NÃO VERIFICADO: CI do novo SHA, E2E de logout/reautenticação com revogação real,
-homologação visual autenticada independente em desktop/tablet/mobile, benchmark
+EVIDENCE: GitHub Actions do SHA `7506963` verdes nos runs Frontend `50428999748`
+e `50428994422`, Backend `50428999710` e `50428994460`; a reexecução do job
+Lighthouse também passou no run `50428999748`.
+
+NÃO VERIFICADO: E2E de logout/reautenticação com revogação real, homologação
+visual autenticada independente em desktop/tablet/mobile, benchmark
 com volume de piloto, backup/restore e Supabase remoto. RISCOS RESIDUAIS:
 offset continua sujeito a salto/repetição sob concorrência; o endpoint
 administrativo de clientes permanece sem paginação; o namespace de cache ainda
