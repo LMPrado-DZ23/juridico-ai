@@ -610,3 +610,25 @@ EVIDENCE: `uv run --project apps/api pytest apps/api/tests/integration/test_f2_0
 NÃO VERIFICADO: upload multipart, armazenamento de objetos, hash calculado pelo
 servidor, enumeração/worker OCR, URLs assinadas, quotas e processamento real.
 Esta fatia não declara upload funcional.
+
+## F2-02 — sessão multipart tenant-scoped e adaptador local
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `100%`
+(4/4 critérios locais: sessão idempotente, partes retomáveis, finalização com
+hash server-side e isolamento negativo entre tenants).
+
+EVIDENCE: migration `007_f2_02_upload_sessions.up.sql` cria sessões e partes
+com RLS `ENABLE/FORCE`, unicidade de idempotência por tenant e FK composta.
+`POST /casos/{case_id}/uploads`, `PUT /uploads/{id}/parts/{n}` e
+`POST /uploads/{id}/complete` validam identidade, tamanho, sequência, retry e
+SHA-256 calculado no servidor.
+
+EVIDENCE: `uv run --project apps/api pytest apps/api/tests/integration/test_f2_02_upload_api.py -m integration -q`
+-> `3 passed`; cobertura inclui retry igual idempotente, retry divergente 409,
+parte ausente 409, nome inseguro 422 e caso do Tenant B inacessível para
+identidade A.
+
+NÃO VERIFICADO: S3/MinIO presigned, object storage de produção, limpeza de
+expirados/órfãos, quotas, antivírus, object lock/retention, worker OCR,
+enumeração, E2E browser do upload e revisão independente pós-correção. O
+adaptador local é evidência de protocolo, não prontidão de produção.

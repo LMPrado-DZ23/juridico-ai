@@ -1,4 +1,6 @@
+import tempfile
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AnyHttpUrl, Field, model_validator
@@ -21,6 +23,12 @@ class Settings(BaseSettings):
     oidc_algorithm: Literal["RS256", "RS384", "RS512", "ES256", "ES384", "ES512"] = "RS256"
     database_url: str | None = None
     cors_allowed_origins: str = ""
+    upload_storage_root: str = ""
+    upload_session_ttl_seconds: int = Field(default=3600, ge=60, le=86_400)
+    upload_max_part_bytes: int = Field(default=8 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024)
+    upload_max_file_bytes: int = Field(
+        default=2 * 1024 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024
+    )
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":
@@ -47,6 +55,16 @@ class Settings(BaseSettings):
         """Allowlist explícita para o navegador; vazia mantém CORS fechado."""
 
         return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]
+
+    @property
+    def upload_root(self) -> Path:
+        """Raiz do adaptador local; S3/MinIO será um adaptador posterior."""
+
+        return (
+            Path(self.upload_storage_root)
+            if self.upload_storage_root
+            else Path(tempfile.gettempdir()) / "dz23-juridico-ai-uploads"
+        )
 
 
 @lru_cache
