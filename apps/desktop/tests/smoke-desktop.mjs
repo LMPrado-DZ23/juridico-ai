@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +77,13 @@ for (const capabilityPath of capabilityFiles) {
 }
 
 assertFile(path.join(tauriRoot, "icons", "icon.ico"), "Ícone desktop");
+const desktopIcon = readFileSync(path.join(tauriRoot, "icons", "icon.ico"));
+assert.equal(desktopIcon.length > 0, true, "Ícone desktop vazio");
+assert.equal(
+  createHash("sha256").update(desktopIcon).digest("hex").toUpperCase(),
+  "296C658D25A217CDC909D26EE6387D002CE3C33AD9FE244E48D9AF4B65F2156A",
+  "Ícone desktop não corresponde ao asset oficial verificado",
+);
 
 assert.ok(existsSync(distRoot), `Artefato desktop ausente: ${distRoot}. Execute o build antes do smoke test.`);
 const indexPath = path.join(distRoot, "index.html");

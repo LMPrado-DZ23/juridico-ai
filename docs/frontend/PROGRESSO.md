@@ -1139,3 +1139,12 @@ não aumenta o percentual verificado.
 - Nenhuma regra de sessão, aprovação, MFA, tenant ou contrato de API foi alterada; a mudança é visual e compartilhada por componente.
 - EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile test` -> `12/12 PASS`; verificação de hash do asset -> PASS; build nativo/emulador iOS/Android permanece `NOT_VERIFIED` conforme README.
 - Percentual do bloco: `100%` na integração visual local do mobile; `NOT_VERIFIED` para execução nativa em dispositivos/emuladores e E2E nativo. O indicador global permanece `44%` provisório.
+
+## FE-18-03 — ícone oficial no shell desktop
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para o asset nativo e o shell seguro do desktop.
+- O `apps/desktop/src-tauri/icons/icon.ico` legado, gerado a partir da antiga marca “DZ23 Enterprise”, foi substituído por um `.ico` derivado do mark oficial. A prévia rasterizada foi inspecionada e exibe o escudo DZ23 oficial sem wordmark antigo.
+- O smoke test desktop agora valida arquivo não vazio e SHA-256 do ícone oficial, impedindo regressão silenciosa para o asset legado.
+- EVIDENCE: `npm run build:desktop` -> PASS; `npm --workspace apps/desktop run test` -> PASS (`18 arquivos em dist`); `validate-scaffold.ps1` -> PASS; hash do `.ico` -> `296C658D25A217CDC909D26EE6387D002CE3C33AD9FE244E48D9AF4B65F2156A`.
+- Limitação: Tauri CLI/WebView nativo, empacotamento e assinatura continuam `NOT_VERIFIED`; `bundle.active` permanece `false` por segurança.
+- Percentual do bloco: `100%` no asset e smoke local do shell desktop; `NOT_VERIFIED` para execução nativa/empacotamento. O indicador global permanece `44%` provisório.
