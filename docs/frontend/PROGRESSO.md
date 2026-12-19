@@ -1113,3 +1113,12 @@ não aumenta o percentual verificado.
 - Manifest PWA, apple-touch-icon e structured data Organization também apontam para os assets oficiais, substituindo a referência legada ao favicon no branding principal.
 - EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `3 testes PASS`; suíte Web anterior `78 arquivos / 251 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` para as superfícies de marca auditadas; `NOT_VERIFIED` para inspeção autenticada em ambiente com Supabase configurado. O indicador global permanece `44%` provisório.
+
+## FE-04-18 — consolidação da auditoria visual pública
+
+- Estado: `PARTIAL / PUBLIC_LOCAL_VERIFIED`; a landing pública foi capturada e inspecionada em desktop, tablet e celular. A homologação interna autenticada permanece `NOT_VERIFIED`.
+- Evidência visual aceita: `.playwright-mcp/landing-desktop.png`, `.playwright-mcp/landing-tablet-fixed-top.png` e `.playwright-mcp/landing-mobile.png`. Os arquivos são evidência local não versionada, conforme as invariantes do projeto.
+- Resultado público: logo oficial visível no header e rodapé, hero e prévia sintética coerentes, navegação tablet corrigida para menu compacto, debate/governança/MCP/piloto com linguagem honesta e sem aparência genérica de chatbot.
+- Smoke público: `/` e `/planos` carregaram com títulos corretos. `/auth/login` não pôde ser homologado localmente porque o ambiente não fornece `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY/ANON_KEY`; o retorno `500` foi preservado como limitação ambiental.
+- Gates acumulados da fase: Frontend [50544988400](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50544988400) e Backend [50544988327](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50544988327) -> `success`.
+- Percentual do bloco: `100%` na evidência pública; `NOT_VERIFIED` para autenticação local, telas internas em sessão real e homologação visual completa. O indicador global permanece `44%` provisório.
