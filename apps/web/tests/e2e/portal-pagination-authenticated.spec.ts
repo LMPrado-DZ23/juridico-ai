@@ -179,7 +179,9 @@ function installRuntimeMonitors(page: Page) {
     }
   });
   page.on("requestfailed", (request) => {
-    failedRequests.push(`${request.method()} ${request.url()} — ${request.failure()?.errorText ?? "falha de transporte"}`);
+    failedRequests.push(
+      `${request.method()} ${request.url()} — ${request.failure()?.errorText ?? "falha de transporte"}`,
+    );
   });
   return { pageErrors, consoleErrors, failedResponses, failedRequests, serverErrors };
 }
