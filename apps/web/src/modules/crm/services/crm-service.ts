@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Client, ClientTimeline, ClientFilters, ClientFormData } from "../types";
+import type { Json } from "@/integrations/supabase/types";
 import { getLogger } from "@/services/logger";
 
 const logger = getLogger("CRMService");
@@ -123,7 +124,7 @@ export const crmService = {
         phone_whatsapp: formData.phone_whatsapp,
         status: formData.status,
         category: formData.category,
-        address: formData.address as any,
+        address: formData.address as Json,
       })
       .select()
       .single();
@@ -168,7 +169,7 @@ export const crmService = {
         phone_whatsapp: formData.phone_whatsapp,
         status: formData.status,
         category: formData.category,
-        address: formData.address as any,
+        address: formData.address as Json,
       })
       .eq("id", id)
       .select()

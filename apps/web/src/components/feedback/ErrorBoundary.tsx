@@ -17,8 +17,14 @@ interface State {
 }
 
 const isDev =
-  (typeof import.meta !== "undefined" && (import.meta as any).env?.DEV === true) ||
+  (typeof import.meta !== "undefined" && import.meta.env?.DEV === true) ||
   (typeof process !== "undefined" && process.env?.NODE_ENV !== "production");
+
+declare global {
+  interface Window {
+    __currentUserId?: string | null;
+  }
+}
 
 export class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
@@ -41,7 +47,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
         typeof window !== "undefined"
           ? window.location.pathname + window.location.search
           : undefined,
-      user: typeof window !== "undefined" ? ((window as any).__currentUserId ?? null) : null,
+      user: typeof window !== "undefined" ? (window.__currentUserId ?? null) : null,
       at: new Date().toISOString(),
     };
 

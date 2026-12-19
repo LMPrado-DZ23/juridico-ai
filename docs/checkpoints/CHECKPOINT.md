@@ -1609,4 +1609,11 @@ credenciais ao frontend.
 - Objetivo: remover casts explícitos de serviços de infraestrutura e respeitar os tipos reais do Supabase.
 - Alterações: `coreService` usa o schema de `documents`, automações usam `Json` e inserts tipados, e o QueryClient trata erros como `unknown`.
 - Evidência: typecheck Web PASS; lint focalizado PASS; inventário esperado após a remoção: `59` erros e `7` avisos (`52` `no-explicit-any`).
+
+## Checkpoint frontend — FE-01 serviços jurídicos, cofre, CRM e Projuris
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: remover escapes de tipagem em serviços de domínio sem alterar contratos de produto.
+- Alterações: pesquisa jurídica, cofre documental, CRM, sincronização Projuris e ErrorBoundary passaram a usar `unknown`, `Json` e contratos do schema; upload preserva o contrato real de `documents` (`file_size`, sem campos inexistentes).
+- Evidência: typecheck Web PASS; lint focalizado PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint executado via API -> `37` erros, `7` avisos e `31` `no-explicit-any`; `git diff --check` PASS.
+- Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 - Pendências: eliminar os 52 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

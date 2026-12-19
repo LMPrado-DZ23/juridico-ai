@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const vaultService = {
   async listDocuments(companyId: string) {
     const { data, error } = await supabase
-      .from("documents" as any)
+      .from("documents")
       .select("*")
       .eq("company_id", companyId)
       .is("deleted_at", null);
@@ -12,21 +12,20 @@ export const vaultService = {
   },
 
   async uploadToVault(file: File, companyId: string, userId: string) {
+    void userId;
     const filePath = `${companyId}/${crypto.randomUUID()}-${file.name}`;
     const { error: uploadError } = await supabase.storage.from("vault").upload(filePath, file);
 
     if (uploadError) throw uploadError;
 
     const { data, error } = await supabase
-      .from("documents" as any)
+      .from("documents")
       .insert({
         company_id: companyId,
-        user_id: userId,
         name: file.name,
         file_path: filePath,
         file_type: file.type,
-        size_bytes: file.size,
-        storage_provider: "supabase",
+        file_size: file.size,
       })
       .select()
       .single();

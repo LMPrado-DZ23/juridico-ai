@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export interface LegalResource {
   id: string;
@@ -12,7 +13,7 @@ export interface LegalResource {
 }
 
 export const legalResearchService = {
-  async search(query: string, filters: any = {}) {
+  async search(query: string, filters: Record<string, Json> = {}) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -53,14 +54,14 @@ export const legalResearchService = {
         .or(`summary.ilike.%${query}%,content.ilike.%${query}%,number.ilike.%${query}%`)
         .limit(10);
 
-      return (fallback || []).map((r: any) => ({
+      return (fallback || []).map((r) => ({
         id: r.id,
         title: `${r.number || "N/A"} - ${r.tribunal}`,
-        content: r.summary || r.content,
-        source_link: r.source_link,
+        content: r.summary || r.content || "",
+        source_link: r.source_link ?? undefined,
         document_date: r.document_date,
         tribunal: r.tribunal,
-        legal_basis: r.legal_basis,
+        legal_basis: r.legal_basis ?? undefined,
         relevance: 0.75,
       }));
     }

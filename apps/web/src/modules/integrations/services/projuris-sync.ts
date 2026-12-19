@@ -10,7 +10,12 @@ export class ProjurisSyncService {
     this.client = new ProjurisClient(companyId, supabase);
   }
 
-  private async logSync(entityType: string, status: string, stats: any = {}, error?: string) {
+  private async logSync(
+    entityType: string,
+    status: string,
+    stats: Partial<Record<"processed" | "created" | "updated" | "duration", number>> = {},
+    error?: string,
+  ) {
     await supabase.from("projuris_sync_logs").insert({
       company_id: this.companyId,
       entity_type: entityType,
@@ -73,9 +78,14 @@ export class ProjurisSyncService {
 
       stats.duration = Date.now() - startTime;
       await this.logSync("client", "success", stats);
-    } catch (error: any) {
+    } catch (error: unknown) {
       stats.duration = Date.now() - startTime;
-      await this.logSync("client", "failure", stats, error.message);
+      await this.logSync(
+        "client",
+        "failure",
+        stats,
+        error instanceof Error ? error.message : "Erro desconhecido na sincronização de clientes",
+      );
       throw error;
     }
   }
@@ -146,9 +156,14 @@ export class ProjurisSyncService {
 
       stats.duration = Date.now() - startTime;
       await this.logSync("process", "success", stats);
-    } catch (error: any) {
+    } catch (error: unknown) {
       stats.duration = Date.now() - startTime;
-      await this.logSync("process", "failure", stats, error.message);
+      await this.logSync(
+        "process",
+        "failure",
+        stats,
+        error instanceof Error ? error.message : "Erro desconhecido na sincronização de processos",
+      );
       throw error;
     }
   }
