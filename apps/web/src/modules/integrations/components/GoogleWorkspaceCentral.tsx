@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +12,70 @@ import {
   RefreshCw,
   AlertCircle,
 } from "lucide-react";
+import {
+  googleApiClient,
+  GoogleIntegrationError,
+  GoogleIntegrationStatusResponse,
+  GoogleScopesResponse,
+  GoogleAuditResponse,
+  GOOGLE_STATUS_LABELS,
+  toGoogleIntegrationError,
+} from "@/integrations/google";
 
 export function GoogleWorkspaceCentral() {
+  const unavailableStatusLabel = "Integração indisponível";
+  const [status, setStatus] = useState<GoogleIntegrationStatusResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [error, setError] = useState<GoogleIntegrationError | null>(null);
+  const [scopes, setScopes] = useState<GoogleScopesResponse["scopes"]>([]);
+  const [audit, setAudit] = useState<GoogleAuditResponse["events"]>([]);
+
+  useEffect(() => {
+    let active = true;
+    googleApiClient
+      .getStatus()
+      .then(async (response) => {
+        if (!active) return;
+        setStatus(response);
+        if (response.status === "conectado" || response.status === "sincronizado") {
+          const [scopeResponse, auditResponse] = await Promise.all([
+            googleApiClient.getScopes(),
+            googleApiClient.getAudit(),
+          ]);
+          if (active) {
+            setScopes(scopeResponse.scopes);
+            setAudit(auditResponse.events);
+          }
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(toGoogleIntegrationError(cause));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const runConnectionAction = async (action: () => Promise<unknown>) => {
+    setActionLoading(true);
+    setError(null);
+    try {
+      await action();
+      const next = await googleApiClient.getStatus();
+      setStatus(next);
+    } catch (cause) {
+      setError(toGoogleIntegrationError(cause));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const currentStatus = status?.status ?? "indisponivel";
+  const isConnected = currentStatus === "conectado" || currentStatus === "sincronizado";
   const integrations = [
     {
       id: "google_mail",
@@ -58,11 +121,111 @@ export function GoogleWorkspaceCentral() {
           role="status"
           aria-live="polite"
         >
-          Integração indisponível
+          {loading
+            ? "Verificando integração"
+            : currentStatus === "indisponivel"
+              ? unavailableStatusLabel
+              : GOOGLE_STATUS_LABELS[currentStatus]}
         </Badge>
         <span className="sr-only">
           Nenhum escopo OAuth está solicitado ou aprovado neste estado.
         </span>
+      </div>
+
+      <div className="space-y-3" role="status" aria-live="polite">
+        {error ? (
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+            {error.message}
+          </p>
+        ) : null}
+        <p className="text-sm text-muted-foreground">
+          A empresa é determinada pela identidade autenticada no servidor. Nenhum token é exibido,
+          armazenado no navegador ou aceito de formulário.
+        </p>
+        {status?.account_email ? (
+          <p className="text-sm">Conta autorizada: {status.account_email}</p>
+        ) : null}
+        {status?.last_sync_at ? (
+          <p className="text-xs text-muted-foreground">
+            Última atualização: {new Date(status.last_sync_at).toLocaleString("pt-BR")}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={currentStatus === "indisponivel" || actionLoading || isConnected}
+            onClick={() => void runConnectionAction(googleApiClient.connect)}
+          >
+            Conectar Google Workspace
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!isConnected || actionLoading}
+            onClick={() => void runConnectionAction(googleApiClient.disconnect)}
+          >
+            Desconectar
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={!isConnected || actionLoading}
+            onClick={() => {
+              if (window.confirm("Revogar o acesso Google desta empresa?")) {
+                void runConnectionAction(googleApiClient.revoke);
+              }
+            }}
+          >
+            Revogar acesso
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Escopos autorizados</CardTitle>
+            <CardDescription>Somente escopos devolvidos pelo backend autenticado.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {scopes.length ? (
+              <ul className="space-y-2 text-sm">
+                {scopes.map((scope) => (
+                  <li key={scope.name} className="flex justify-between gap-4">
+                    <span>{scope.description}</span>
+                    <span className={scope.granted ? "text-emerald-700" : "text-amber-700"}>
+                      {scope.granted ? "Concedido" : "Ausente"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Nenhum escopo foi confirmado.</p>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Auditoria da integração</CardTitle>
+            <CardDescription>Histórico somente leitura devolvido pelo servidor.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {audit.length ? (
+              <ul className="space-y-2 text-sm">
+                {audit.slice(0, 5).map((event) => (
+                  <li key={event.id}>
+                    <span className="font-medium">{event.action}</span> — {event.detail}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Nenhum evento de auditoria confirmado.
+              </p>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -101,11 +264,16 @@ export function GoogleWorkspaceCentral() {
                 <Button
                   size="sm"
                   className="rounded-full h-8 px-4 flex items-center gap-2"
-                  disabled
+                  disabled={currentStatus === "indisponivel" || actionLoading}
+                  onClick={() => void runConnectionAction(googleApiClient.connect)}
                   aria-label={`Conectar ${integration.name} indisponível`}
                 >
                   <ExternalLink size={14} />
-                  Conectar — indisponível
+                  {actionLoading
+                    ? "Conectando…"
+                    : currentStatus === "indisponivel"
+                      ? "Conectar — indisponível"
+                      : "Conectar"}
                 </Button>
               </div>
             </CardContent>

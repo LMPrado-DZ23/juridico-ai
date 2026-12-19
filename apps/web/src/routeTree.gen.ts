@@ -57,6 +57,7 @@ import { Route as ConfiguracoesDiagnosticoRouteImport } from './routes/configura
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google-callback'
 import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as IaGestoraIndexRouteImport } from './routes/ia/gestora/index'
 import { Route as ConfiguracoesProjurisAdvIndexRouteImport } from './routes/configuracoes/projuris-adv/index'
@@ -306,6 +307,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
+  id: '/google-callback',
+  path: '/google-callback',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -348,6 +354,7 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/google-callback': typeof AuthGoogleCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -403,6 +410,7 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/google-callback': typeof AuthGoogleCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -459,6 +467,7 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/auth/google-callback': typeof AuthGoogleCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
@@ -516,6 +525,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
+    | '/auth/google-callback'
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
@@ -571,6 +581,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
+    | '/auth/google-callback'
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
+    | '/auth/google-callback'
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
@@ -1059,6 +1071,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/auth/google-callback': {
+      id: '/auth/google-callback'
+      path: '/google-callback'
+      fullPath: '/auth/google-callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     '/auth/forgot-password': {
       id: '/auth/forgot-password'
       path: '/forgot-password'
@@ -1099,6 +1118,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthRouteRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -1106,6 +1126,7 @@ interface AuthRouteRouteChildren {
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,

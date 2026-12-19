@@ -14,6 +14,7 @@ import {
 } from "../../components/ui/card";
 import { toast } from "sonner";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
+import { googleOAuth } from "@/integrations/google";
 
 export const Route = createFileRoute("/auth/login")({
   beforeLoad: async () => {
@@ -44,6 +45,8 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -75,6 +78,19 @@ function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    setGoogleError(null);
+    try {
+      await googleOAuth.startLogin();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Não foi possível iniciar o Google.";
+      setGoogleError(message);
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-md shadow-xl border-none">
@@ -93,6 +109,14 @@ function LoginPage() {
                 className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
               >
                 {submitError}
+              </p>
+            ) : null}
+            {googleError ? (
+              <p
+                role="alert"
+                className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+              >
+                {googleError}
               </p>
             ) : null}
             <div className="space-y-2">
@@ -144,6 +168,24 @@ function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
+            <Button
+              className="w-full h-11"
+              type="button"
+              variant="outline"
+              disabled={loading || googleLoading}
+              onClick={() => void handleGoogleLogin()}
+            >
+              {googleLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {googleLoading ? "Abrindo autorização Google…" : "Continuar com Google"}
+            </Button>
+            <div
+              className="flex items-center gap-3 text-xs text-muted-foreground"
+              aria-hidden="true"
+            >
+              <span className="h-px flex-1 bg-border" />
+              <span>ou use e-mail e senha</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
             <Button className="w-full font-bold h-11" type="submit" disabled={loading}>
               {loading ? (
                 <>
