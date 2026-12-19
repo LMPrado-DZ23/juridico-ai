@@ -738,3 +738,25 @@ NÃO VERIFICADO: S3/MinIO, sandbox de processo, antivírus, OCR, inventário de
 páginas, retry/backoff, fila justa, deduplicação por empresa e benchmark de
 capacidade. A extração local não é evidência de prontidão de produção para
 objetos remotos ou conteúdo malicioso.
+
+## F2-08 — inventário determinístico de páginas
+
+STATUS: `🌗 PARTIAL / CI_VERIFIED`; progresso verificado da fatia: `100%`
+(job tenant-scoped, parser local de PDF/imagem e publicação de páginas pendentes
+executados no CI).
+
+EVIDENCE: dependência `pypdf==7.4.1` fixada no `pyproject.toml` e `uv.lock`.
+Migration `012_f2_08_page_inventory_jobs.up.sql` cria jobs com RLS, lease e
+fencing token. `page_inventory.py` conta páginas de PDF, trata imagem suportada
+como uma página, cria `f201_document_pages` idempotentemente em `pendente` e
+marca o documento como `enumerado` somente após a persistência.
+
+EVIDENCE: o teste
+`test_page_inventory_enumerates_pdf_without_marking_pages_ready` gerou um PDF
+de duas páginas, executou o job contra PostgreSQL real e verificou duas linhas
+`pendente` e job `completed`. Backend gates `50443441425`/`50443444940` e
+Frontend gates `50443441539`/`50443444949` -> `success` no commit `70f52e3`.
+
+NÃO VERIFICADO: OCR, texto por página, confiança/coordenadas, parser de TIFF
+multi-página, S3/MinIO, sandbox, antivírus, fila justa e benchmark de autos
+grandes. Enumeração concluída não equivale a página processada.
