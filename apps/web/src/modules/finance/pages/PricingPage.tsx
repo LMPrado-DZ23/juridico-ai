@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function PricingPage() {
   return (
-    <div className="space-y-6 py-8" aria-labelledby="billing-unavailable-title">
+    <div className="space-y-6 py-8" aria-labelledby="billing-unavailable-title" role="status">
       <Card className="border-amber-300/60 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-950/30">
         <CardHeader>
           <CardTitle id="billing-unavailable-title" className="flex items-center gap-2 text-lg">
