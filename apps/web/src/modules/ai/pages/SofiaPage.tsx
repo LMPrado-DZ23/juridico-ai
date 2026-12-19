@@ -15,7 +15,6 @@ import {
   Users,
   Wallet,
   Brain,
-  Zap,
   Sparkles,
   ArrowRight,
   TrendingUp,
@@ -50,6 +49,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import type { Json } from "@/integrations/supabase/types";
 
 type SofiaChatResponse = {
@@ -65,6 +65,7 @@ export default function SofiaPage() {
   const [input, setInput] = useState("");
   const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
   const isMobile = useIsMobile();
+  const online = useOnlineStatus();
 
   const { data: conversations, isLoading: loadingConvs } = useAIConversations();
   const { data: messages } = useAIMessages(selectedConvId || undefined);
@@ -96,6 +97,12 @@ export default function SofiaPage() {
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!online) {
+      toast.error("Sofia indisponível offline", {
+        description: "Nenhuma consulta ou mensagem foi enviada sem conexão.",
+      });
+      return;
+    }
     if (!input.trim()) {
       toast.error("Mensagem vazia", {
         description: "Por favor, digite uma pergunta para a Sofia.",
@@ -166,18 +173,15 @@ export default function SofiaPage() {
   const currentConv = conversations?.find((c) => c.id === selectedConvId);
 
   return (
-    <div
-      className={cn(
-        "flex gap-4 animate-in fade-in duration-500",
-        isMobile ? "flex-col" : "h-[calc(100vh-8rem)]",
-      )}
-    >
+    <div className={cn("flex gap-4", isMobile ? "flex-col" : "h-[calc(100vh-8rem)]")}>
       {/* Sidebar - Conversas */}
       {(!isMobile || !selectedConvId) && (
         <div className={cn("flex flex-col gap-4", isMobile ? "w-full" : "w-80")}>
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Bot className="text-primary h-6 w-6" />
+            <h1 className="flex items-center gap-3 font-serif text-2xl font-semibold">
+              <span className="flex h-9 w-9 items-center justify-center border border-primary/20 bg-primary/5">
+                <Bot className="h-5 w-5 text-primary" />
+              </span>
               Sofia
             </h1>
             <Button size="icon" variant="ghost" onClick={handleNewChat}>
@@ -190,12 +194,12 @@ export default function SofiaPage() {
             <Input placeholder="Buscar conversas..." className="pl-10 h-9" />
           </div>
 
-          <Card className="flex-1 flex flex-col overflow-hidden">
+          <Card className="flex flex-1 flex-col overflow-hidden rounded-md shadow-none">
             <ScrollArea className={cn("flex-1", isMobile ? "max-h-[50vh]" : "")}>
               <div className="p-2 space-y-1">
                 <div className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center justify-between">
                   Memória Contextual
-                  <Brain className="h-3 w-3 text-primary animate-pulse" />
+                  <Brain className="h-3 w-3 text-primary" />
                 </div>
                 <div className="px-3 pb-2">
                   <p className="text-[10px] text-muted-foreground italic">
@@ -263,7 +267,7 @@ export default function SofiaPage() {
 
       {/* Main Chat Area */}
       {(!isMobile || selectedConvId) && (
-        <Card className="flex-1 flex flex-col overflow-hidden min-h-[500px]">
+        <Card className="flex min-h-[500px] flex-1 flex-col overflow-hidden rounded-md shadow-none">
           {selectedConvId ? (
             <>
               <div className="p-4 border-b flex items-center justify-between bg-card">
@@ -273,14 +277,13 @@ export default function SofiaPage() {
                       <ChevronLeft size={20} />
                     </Button>
                   )}
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-primary/20 bg-primary/5">
                     <Bot className="h-6 w-6 text-primary" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-semibold truncate">{currentConv?.title}</h3>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full bg-green-500" />
-                      Sofia Core v1.0
+                    <p className="text-xs text-muted-foreground">
+                      Assistência jurídica · verifique respostas e fontes
                     </p>
                   </div>
                 </div>
@@ -307,7 +310,7 @@ export default function SofiaPage() {
                     >
                       <div
                         className={cn(
-                          "h-8 w-8 rounded-full flex items-center justify-center shrink-0 border",
+                          "flex h-8 w-8 shrink-0 items-center justify-center border",
                           msg.role === "assistant" ? "bg-primary/10 text-primary" : "bg-muted",
                         )}
                       >
@@ -325,9 +328,9 @@ export default function SofiaPage() {
                       >
                         <div
                           className={cn(
-                            "p-3 md:p-4 rounded-2xl text-sm leading-relaxed",
+                            "rounded-md border p-3 text-sm leading-relaxed md:p-4",
                             msg.role === "assistant"
-                              ? "bg-card border shadow-sm"
+                              ? "bg-card"
                               : "bg-primary text-primary-foreground",
                           )}
                         >
@@ -357,7 +360,7 @@ export default function SofiaPage() {
                           selectedProcessId && ctx.label === "Processos" ? "default" : "outline"
                         }
                         size="sm"
-                        className="h-7 text-[10px] gap-1 shrink-0 rounded-full"
+                        className="h-7 shrink-0 gap-1 rounded-md text-[10px]"
                         onClick={() => {
                           if (ctx.label === "Processos") {
                             const pId = prompt("ID do Processo para vincular:");
@@ -378,7 +381,7 @@ export default function SofiaPage() {
                   <form onSubmit={handleSend} className="relative">
                     <Input
                       placeholder="Pergunte à Sofia..."
-                      className="pr-12 py-5 rounded-xl shadow-sm focus-visible:ring-primary"
+                      className="rounded-md py-5 pr-12 shadow-none focus-visible:ring-primary"
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                     />
@@ -386,47 +389,46 @@ export default function SofiaPage() {
                       type="submit"
                       size="icon"
                       className="absolute right-2 top-1.5 h-8 w-8 rounded-lg"
-                      disabled={!input.trim() || sendMessage.isPending}
+                      disabled={!online || !input.trim() || sendMessage.isPending}
                     >
                       <Send className="h-4 w-4" />
                     </Button>
                   </form>
                   <p className="text-[9px] text-center text-muted-foreground">
-                    Sofia Core v1.0 • Verifique informações importantes.
+                    As respostas dependem do serviço autorizado. Verifique informações importantes.
                   </p>
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 md:p-8 bg-gradient-to-b from-background to-primary/5">
+            <div className="flex flex-1 flex-col items-center justify-center border-l border-border p-6 md:p-8">
               <div className="max-w-4xl w-full space-y-8 md:space-y-12">
                 <div className="text-center space-y-4">
-                  <div className="relative inline-block">
-                    <div className="h-20 w-20 md:h-24 md:w-24 rounded-3xl bg-primary/10 flex items-center justify-center animate-pulse">
-                      <Bot className="h-10 w-10 md:h-12 md:w-12 text-primary" />
-                    </div>
-                    <div className="absolute -top-2 -right-2 h-7 w-7 md:h-8 md:w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center animate-bounce shadow-lg">
-                      <Zap className="h-4 w-4" />
-                    </div>
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-black tracking-tighter">Sofia IA</h2>
-                  <p className="text-muted-foreground text-sm md:text-lg max-w-xl mx-auto">
-                    Sua assistente jurídica enterprise em tempo real.
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                    Assistência / análise jurídica
+                  </p>
+                  <h2 className="font-serif text-3xl font-semibold tracking-tight md:text-4xl">
+                    Sofia
+                  </h2>
+                  <p className="mx-auto max-w-xl text-sm text-muted-foreground md:text-base">
+                    Consulte o ambiente autorizado e mantenha a revisão humana sobre cada resposta.
                   </p>
                 </div>
 
                 <form onSubmit={handleSend} className="relative max-w-2xl mx-auto">
                   <Input
                     placeholder="Pergunte à Sofia..."
-                    className="pr-12 py-6 rounded-xl shadow-sm focus-visible:ring-primary bg-background"
+                    className="rounded-md bg-background py-6 pr-12 shadow-none focus-visible:ring-primary"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                   />
                   <Button
                     type="submit"
                     size="icon"
-                    className="absolute right-2 top-2 h-9 w-9 rounded-lg"
-                    disabled={!input.trim() || createConv.isPending || sendMessage.isPending}
+                    className="absolute right-2 top-2 h-9 w-9 rounded-md"
+                    disabled={
+                      !online || !input.trim() || createConv.isPending || sendMessage.isPending
+                    }
                   >
                     <Send className="h-4 w-4" />
                   </Button>
@@ -434,7 +436,7 @@ export default function SofiaPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                   <Card
-                    className="p-4 md:p-6 hover:shadow-xl transition-all cursor-pointer border-primary/20 bg-card/50 backdrop-blur-sm group"
+                    className="cursor-pointer rounded-md border-primary/20 p-4 shadow-none transition-colors hover:border-primary/40 md:p-6 group"
                     onClick={handleNewChat}
                   >
                     <Plus className="h-6 w-6 md:h-8 md:w-8 text-primary mb-3 md:mb-4 group-hover:scale-110 transition-transform" />
@@ -445,7 +447,7 @@ export default function SofiaPage() {
                   </Card>
 
                   <Card
-                    className="p-4 md:p-6 hover:shadow-xl transition-all cursor-pointer border-primary/20 bg-card/50 backdrop-blur-sm group"
+                    className="cursor-pointer rounded-md border-primary/20 p-4 shadow-none transition-colors hover:border-primary/40 md:p-6 group"
                     onClick={() => navigate({ to: "/jurisprudencia" })}
                   >
                     <Scale className="h-6 w-6 md:h-8 md:w-8 text-primary mb-3 md:mb-4 group-hover:scale-110 transition-transform" />
@@ -456,7 +458,7 @@ export default function SofiaPage() {
                   </Card>
 
                   <Card
-                    className="p-4 md:p-6 hover:shadow-xl transition-all cursor-pointer border-primary/20 bg-card/50 backdrop-blur-sm group"
+                    className="cursor-pointer rounded-md border-primary/20 p-4 shadow-none transition-colors hover:border-primary/40 md:p-6 group"
                     onClick={() => navigate({ to: "/relatorios" })}
                   >
                     <TrendingUp className="h-6 w-6 md:h-8 md:w-8 text-primary mb-3 md:mb-4 group-hover:scale-110 transition-transform" />
@@ -467,9 +469,9 @@ export default function SofiaPage() {
                   </Card>
                 </div>
 
-                <div className="bg-primary/5 border border-primary/10 rounded-2xl p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
+                <div className="flex flex-col items-center justify-between gap-4 border border-primary/10 bg-primary/5 p-4 md:flex-row md:gap-6 md:p-6">
                   <div className="flex items-center gap-4">
-                    <div className="h-10 w-10 md:h-12 md:w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-primary/20 bg-primary/10 md:h-12 md:w-12">
                       <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-primary" />
                     </div>
                     <div>
@@ -479,7 +481,7 @@ export default function SofiaPage() {
                       </p>
                     </div>
                   </div>
-                  <Button disabled className="rounded-full gap-2 px-6 w-full md:w-auto">
+                  <Button disabled className="w-full gap-2 rounded-md px-6 md:w-auto">
                     Agenda — indisponível <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>

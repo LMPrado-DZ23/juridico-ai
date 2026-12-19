@@ -1058,3 +1058,11 @@ não aumenta o percentual verificado.
 - `useDocuments` e `useDataRooms` passaram a aceitar `enabled`, evitando chamadas quando a conexão está indisponível.
 - EVIDENCE: `fe16-14-sofia-documents-visual-integrity.test.ts` e testes de integridade existentes -> PASS; suíte Web `72 arquivos / 240 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na composição visual e honestidade fail-closed; `NOT_VERIFIED` para inspeção visual autenticada e operação real de Sofia/documentos. O indicador global permanece `44%` provisório.
+
+## FE-04-11 — Sofia conversacional com linguagem de análise jurídica
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a composição visual, revisão humana e bloqueio offline; o motor de resposta continua dependente do serviço autorizado existente.
+- A SofiaPage deixou de usar bolhas `rounded-2xl`, gradiente, robô pulsante, badge animado e a marca genérica `Sofia Core v1.0`. A tela agora usa `Assistência / análise jurídica`, apresenta Sofia como assistência revisável e informa que as respostas dependem do serviço autorizado.
+- Mensagens, avatares, contexto e campo de consulta adotam bordas e geometria sóbrias. A ação de envio fica desabilitada offline e o handler também bloqueia a tentativa, sem enviar consulta ou mensagem.
+- EVIDENCE: `fe16-15-sofia-chat-visual-integrity.test.ts` e `fe14-sofia-chat-integrity.test.ts` -> PASS; suíte Web `73 arquivos / 242 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na linguagem visual e honestidade offline; `NOT_VERIFIED` para inspeção visual autenticada, origem FastAPI/MCP e homologação do motor de resposta. O indicador global permanece `44%` provisório.
