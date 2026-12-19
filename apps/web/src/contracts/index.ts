@@ -571,6 +571,18 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     test: "Integração registra uma parte uma única vez; E2E presigned ainda pendente.",
   },
   {
+    id: "upload.reconcile-expired",
+    method: "POST",
+    path: "/api/v1/uploads/reconcile-expired",
+    sensitive: true,
+    verifiedAgainstApi: false,
+    expectedContract: "UploadReconcileResponse",
+    policy: "Somente admin_empresa do tenant ativo pode disparar reconciliação; quota e cleanup são server-side.",
+    expectedError: "403 sem portal:manage; 503 quando o storage externo não consegue abortar multipart.",
+    dependency: "F2-04 quota transacional e outbox de cleanup; scheduler de produção ainda pendente.",
+    test: "Integração expira sessão, libera reserva e conclui cleanup local; scheduler automático ainda pendente.",
+  },
+  {
     id: "caso.ler",
     method: "GET",
     path: "/api/v1/casos/{casoId}",

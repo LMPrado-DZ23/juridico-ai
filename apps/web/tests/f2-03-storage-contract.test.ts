@@ -14,6 +14,7 @@ describe("contrato frontend de storage F2-03", () => {
       "upload.sessao",
       "upload.presign-part",
       "upload.register-part",
+      "upload.reconcile-expired",
     ]);
     expect(operations.every((operation) => operation.sensitive)).toBe(true);
     expect(source("src/modules/documents/services/multipart-upload.ts")).toContain(

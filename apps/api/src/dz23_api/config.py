@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     upload_max_file_bytes: int = Field(
         default=2 * 1024 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024
     )
+    upload_tenant_max_bytes: int = Field(default=20 * 1024 * 1024 * 1024, ge=1)
+    upload_tenant_max_files: int = Field(default=500, ge=1)
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":

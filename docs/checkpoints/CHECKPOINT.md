@@ -652,3 +652,24 @@ NÃO VERIFICADO: endpoint S3/MinIO real, IAM/policies, CORS do bucket, KMS,
 lifecycle/abort de multipart abandonado, checksum SHA-256 do objeto completo,
 E2E browser com PUT presigned, quotas, antivírus, OCR e revisão independente.
 O fake S3 comprova o contrato do adapter, não a disponibilidade do provider.
+
+## F2-04 — quota tenant-scoped e reconciliação de uploads
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `100%`
+(4/4 critérios locais: reserva transacional, rejeição de overage, expiração com
+liberação idempotente e cleanup local por outbox).
+
+EVIDENCE: migration `009_f2_04_upload_reconciliation.up.sql` cria quota e fila
+de cleanup com RLS `ENABLE/FORCE`. A criação bloqueia concorrência com
+`FOR UPDATE`, reserva bytes/arquivos no servidor e responde `429` quando excede
+o limite. A reconciliação marca expirados, libera a reserva uma única vez e
+processa limpeza local ou abort S3/MinIO.
+
+EVIDENCE: integração F2-02/F2-04 -> `6 passed`, incluindo overage de quota,
+sessão expirada, tarefa `completed` e autorização `admin_empresa`; contrato web
+F2-03/F2-04, Ruff e typecheck -> PASS.
+
+NÃO VERIFICADO: scheduler/worker automático, backoff e alertas, provider S3 real,
+IAM/CORS/KMS/lifecycle, quotas administráveis por plano, antivírus, OCR,
+benchmark concorrente e revisão independente. O endpoint de reconciliação é um
+executor operacional, não prova que o agendamento de produção esteja ligado.

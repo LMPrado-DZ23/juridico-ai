@@ -11,8 +11,9 @@ from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from .config import get_settings
+from .reconciliation import run_reconciliation
 from .storage import build_object_storage
-from .tenant_context import CasesWriteContext, TenantContext
+from .tenant_context import CasesWriteContext, PortalManageContext, TenantContext
 
 ALLOWED_SUFFIXES = {".pdf", ".pdfa", ".tif", ".tiff", ".jpg", ".jpeg", ".png", ".zip"}
 IDEMPOTENCY_PATTERN = re.compile(r"^[A-Za-z0-9._:-]{16,255}$")
@@ -76,6 +77,14 @@ class UploadPartRegisterRequest(BaseModel):
     size_bytes: int = Field(ge=0)
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     etag: str = Field(min_length=1, max_length=255)
+
+
+class UploadReconcileResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expired_sessions: int
+    cleanup_completed: int
+    cleanup_failed: int
 
 
 router = APIRouter(prefix="/api/v1", tags=["upload"])
@@ -172,6 +181,36 @@ def create_upload(
             status_code=status.HTTP_200_OK,
             media_type="application/json",
         )
+    context.connection.execute(
+        """
+        INSERT INTO f204_upload_quotas
+            (tenant_id, max_bytes, max_files)
+        VALUES (current_setting('app.tenant_id', true)::uuid, %s, %s)
+        ON CONFLICT (tenant_id) DO NOTHING
+        """,
+        (settings.upload_tenant_max_bytes, settings.upload_tenant_max_files),
+    )
+    quota = context.connection.execute(
+        """
+        SELECT max_bytes, max_files, reserved_bytes, reserved_files
+        FROM f204_upload_quotas
+        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+        FOR UPDATE
+        """
+    ).fetchone()
+    assert quota is not None
+    if quota[2] + payload.size_bytes > quota[0] or quota[3] + 1 > quota[1]:
+        _reject(request, 429, "A quota de ingestão do tenant foi atingida.")
+    context.connection.execute(
+        """
+        UPDATE f204_upload_quotas
+        SET reserved_bytes = reserved_bytes + %s,
+            reserved_files = reserved_files + 1,
+            updated_at = now()
+        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+        """,
+        (payload.size_bytes,),
+    )
     upload_id = uuid4()
     document_id = uuid4()
     expires_at = datetime.now(UTC) + timedelta(seconds=settings.upload_session_ttl_seconds)
@@ -465,4 +504,16 @@ def complete_upload(
         state="completed",
         server_sha256=server_sha256,
         size_bytes=row[3],
+    )
+
+
+@router.post("/uploads/reconcile-expired", response_model=UploadReconcileResponse)
+def reconcile_expired_uploads_endpoint(
+    context: PortalManageContext,
+) -> UploadReconcileResponse:
+    result = run_reconciliation(context.connection, context.tenant_id, get_settings())
+    return UploadReconcileResponse(
+        expired_sessions=result.expired_sessions,
+        cleanup_completed=result.cleanup_completed,
+        cleanup_failed=result.cleanup_failed,
     )

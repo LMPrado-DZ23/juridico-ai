@@ -34,14 +34,21 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute((migration_root / "006_f2_01_documents_inventory.up.sql").read_text())
         conn.execute((migration_root / "007_f2_02_upload_sessions.up.sql").read_text())
         conn.execute((migration_root / "008_f2_03_object_storage.up.sql").read_text())
+        conn.execute((migration_root / "009_f2_04_upload_reconciliation.up.sql").read_text())
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_documents TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT ON f201_document_pages TO dz23_f102_app")
         conn.execute(
             "GRANT SELECT, INSERT, UPDATE ON f202_upload_sessions, f202_upload_parts "
             "TO dz23_f102_app"
         )
+        conn.execute(
+            "GRANT SELECT, INSERT, UPDATE ON f204_upload_quotas, f204_upload_cleanup_tasks "
+            "TO dz23_f102_app"
+        )
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute("DROP TABLE IF EXISTS f204_upload_cleanup_tasks CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f204_upload_quotas CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_parts CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_sessions CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
@@ -203,3 +210,61 @@ def test_s3_presign_register_and_complete_are_tenant_scoped(
     os.environ.pop("DZ23_UPLOAD_STORAGE_BACKEND", None)
     os.environ.pop("DZ23_UPLOAD_S3_BUCKET", None)
     get_settings.cache_clear()
+
+
+def test_upload_quota_is_reserved_server_side_and_rejects_overage(upload_database: None):
+    with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE f204_upload_quotas SET max_bytes = 1024 WHERE tenant_id = %s",
+            (TENANT_A,),
+        )
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    response = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-04-quota-overage"},
+        json={"file_name": "peticao.pdf", "size_bytes": 2048, "total_parts": 2},
+    )
+    assert response.status_code == 429
+    with psycopg.connect(_admin_url()) as conn:
+        conn.execute(
+            "UPDATE f204_upload_quotas SET max_bytes = 21474836480 WHERE tenant_id = %s",
+            (TENANT_A,),
+        )
+
+
+def test_reconciliation_expires_session_releases_quota_and_cleans_local_task(
+    upload_database: None,
+):
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    create = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-04-reconcile-01"},
+        json={"file_name": "expirado.pdf", "size_bytes": 1024, "total_parts": 1},
+    )
+    assert create.status_code == 201
+    upload_id = create.json()["id"]
+    with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute(
+            "UPDATE f202_upload_sessions "
+            "SET expires_at = now() - interval '1 minute' WHERE id = %s",
+            (upload_id,),
+        )
+    admin_headers = _headers(subject="admin-a", tenant_id=TENANT_A, scope="portal:manage")
+    reconciled = _client().post("/api/v1/uploads/reconcile-expired", headers=admin_headers)
+    assert reconciled.status_code == 200
+    assert reconciled.json()["expired_sessions"] >= 1
+    assert reconciled.json()["cleanup_completed"] >= 1
+    with psycopg.connect(_admin_url()) as conn:
+        state = conn.execute(
+            "SELECT state, quota_released_at FROM f202_upload_sessions WHERE id = %s",
+            (upload_id,),
+        ).fetchone()
+        task = conn.execute(
+            "SELECT state FROM f204_upload_cleanup_tasks WHERE session_id = %s",
+            (upload_id,),
+        ).fetchone()
+    assert state[0] == "expired"
+    assert state[1] is not None
+    assert task == ("completed",)
