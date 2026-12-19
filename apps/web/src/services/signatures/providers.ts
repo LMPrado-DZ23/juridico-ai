@@ -1,46 +1,36 @@
-import { supabase } from "@/integrations/supabase/client";
+import { IntegrationDisabledError } from "@/components/feedback/IntegrationDisabledBanner";
 import { SignatureProvider, SignatureResponse } from "./types";
 
-// Real implementation for Production - Calling Edge Functions
-export class ZapSignProvider implements SignatureProvider {
-  name: 'zapsign' = 'zapsign';
+const unavailable = () => new IntegrationDisabledError("Sign Engine");
 
-  async createSignature(payload: any): Promise<SignatureResponse> {
-    const { data, error } = await supabase.functions.invoke('zapsign-integration', {
-      body: { action: 'create', ...payload }
-    });
-    if (error) throw error;
-    return {
-      id: data.external_id || crypto.randomUUID(),
-      external_id: data.external_id,
-      status: data.status || 'pending',
-      url: data.preview_url,
-      preview_url: data.preview_url
-    };
+export class ZapSignProvider implements SignatureProvider {
+  name: "zapsign" = "zapsign";
+
+  async createSignature(_payload: {
+    document_name: string;
+    pdf_base64?: string;
+    signers: Array<{ name: string; email: string }>;
+  }): Promise<SignatureResponse> {
+    throw unavailable();
   }
 
-  async getSignatureStatus(external_id: string): Promise<SignatureResponse> {
-    const { data, error } = await supabase.functions.invoke('zapsign-integration', {
-      body: { action: 'status', external_id }
-    });
-    if (error) throw error;
-    return {
-      id: external_id,
-      external_id,
-      status: data.status,
-      url: data.url
-    };
+  async getSignatureStatus(_externalId: string): Promise<SignatureResponse> {
+    throw unavailable();
   }
 }
 
 export class ClickSignProvider implements SignatureProvider {
-  name: 'clicksign' = 'clicksign';
+  name: "clicksign" = "clicksign";
 
-  async createSignature(_payload: any): Promise<SignatureResponse> {
-    throw new Error("Integração ClickSign em configuração. Disponível em breve.");
+  async createSignature(_payload: {
+    document_name: string;
+    pdf_base64?: string;
+    signers: Array<{ name: string; email: string }>;
+  }): Promise<SignatureResponse> {
+    throw unavailable();
   }
 
-  async getSignatureStatus(_external_id: string): Promise<SignatureResponse> {
-    throw new Error("Integração ClickSign em configuração. Disponível em breve.");
+  async getSignatureStatus(_externalId: string): Promise<SignatureResponse> {
+    throw unavailable();
   }
 }
