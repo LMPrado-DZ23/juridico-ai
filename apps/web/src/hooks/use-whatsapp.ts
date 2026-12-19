@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { whatsappService } from "../services/whatsapp/whatsapp-service";
 import { toast } from "sonner";
 
@@ -24,15 +24,11 @@ export function useWhatsAppTemplates() {
 }
 
 export function useSendWhatsApp() {
-  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: any) => whatsappService.sendMessage(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['whatsapp-messages'] });
-      toast.success("Mensagem enviada com sucesso");
-    },
-    onError: (err: any) => {
-      toast.error("Erro ao enviar mensagem", { description: err.message });
+    mutationFn: (payload: Parameters<typeof whatsappService.sendMessage>[0]) =>
+      whatsappService.sendMessage(payload),
+    onError: (err: Error) => {
+      toast.error("Envio indisponível", { description: err.message });
     }
   });
 }
