@@ -576,8 +576,9 @@ function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-3 text-xs text-muted-foreground">
                 <p>
-                  Não há servidor MCP no projeto. Conexões, escopos autorizados e credenciais de
-                  ferramenta serão configurados no backend, nunca no navegador.
+                  A Central MCP já possui interface e contratos operacionais limitados. Novas
+                  conexões, escopos e credenciais permanecem bloqueados até autorização
+                  tenant-scoped no backend; nenhum segredo é configurado no navegador.
                 </p>
               </CardContent>
             </Card>
