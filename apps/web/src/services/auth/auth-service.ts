@@ -39,7 +39,7 @@ export const authService = {
 
       console.log("[AuthService] Profile data found:", {
         id: data.id,
-        role: (data.role as any)?.name,
+        role: (data.role as { name?: string } | null)?.name,
         company: data.company_id,
         file: "src/services/auth/auth-service.ts",
         line: 38,
@@ -58,12 +58,14 @@ export const authService = {
           .eq("role_id", data.role_id);
 
         if (permData) {
-          permissions = permData.map((p) => (p.permission as any).name);
+          permissions = permData
+            .map((p) => (p.permission as { name?: string } | null)?.name)
+            .filter((name): name is string => Boolean(name));
         }
       }
 
       return {
-        ...(data as any),
+        ...(data as unknown as UserProfile),
         permissions,
       } as UserProfile;
     } catch (err) {

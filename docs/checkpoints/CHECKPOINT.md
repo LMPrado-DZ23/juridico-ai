@@ -1596,3 +1596,10 @@ credenciais ao frontend.
 - Alterações: erros de mutação usam `unknown` com mensagem segura; séries de receita, distribuição e produtividade têm contratos de dados explícitos.
 - Evidência: inventário `eslint . --format json` -> `71` erros e `7` avisos (`64` `no-explicit-any`); typecheck Web PASS; lint focalizado PASS.
 - Pendências: eliminar os 64 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## Checkpoint frontend — FE-01 serviço de autenticação
+
+- Objetivo: remover casts explícitos inseguros do serviço de autenticação sem alterar o contrato de sessão ou permissões.
+- Alterações: role e permissões são extraídos com tipos estreitos, permissões ausentes são filtradas e o perfil é convertido via `unknown` para o contrato `UserProfile`.
+- Evidência: typecheck Web PASS; lint focalizado `src/services/auth/auth-service.ts` PASS; inventário esperado após a remoção: `68` erros e `7` avisos (`61` `no-explicit-any`).
+- Pendências: eliminar os 61 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
