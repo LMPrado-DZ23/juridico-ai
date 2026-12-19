@@ -1582,3 +1582,10 @@ credenciais ao frontend.
 - Alterações: contratos de metadata passaram a `unknown`/`Json`; logger normaliza contexto serializável; workflow ganhou `WorkflowRunInput`; marketplace usa tipos de item/categoria e inserts compatíveis com o schema; entrevista e formulário CRM usam tipos de mensagem/campos; o artefato MCP gerado permanece excluído do lint e validado pelo gerador.
 - Evidência: inventário `eslint . --format json` -> `89` erros e `7` avisos (`82` `no-explicit-any`); `npm --workspace apps/web run typecheck` PASS; lint focalizado dos arquivos da fatia PASS, exceto aviso preexistente de dependência do hook CRM registrado; CI do commit anterior `778f96c` Frontend e Backend `success`.
 - Pendências: eliminar os 82 `no-explicit-any` restantes e os avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## Checkpoint frontend — FE-01 telemetria e serviços AI
+
+- Objetivo: fortalecer os contratos de telemetria e AI sem aceitar `any` explícito nem ampliar o escopo funcional.
+- Alterações: metadata usa `Json`, inserts de auditoria/FinOps usam o schema tipado, contexto de Sofia e mensagens AI têm normalização de tipos, e erros de mutação usam `unknown` com mensagem segura.
+- Evidência: inventário `eslint . --format json` -> `79` erros e `7` avisos (`72` `no-explicit-any`); typecheck Web PASS; lint focalizado PASS; CI do commit `843dfa3` Frontend e Backend `success`.
+- Pendências: eliminar os 72 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

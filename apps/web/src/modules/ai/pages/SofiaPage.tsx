@@ -50,13 +50,14 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useIsMobile } from "@/hooks/use-mobile";
+import type { Json } from "@/integrations/supabase/types";
 
 type SofiaChatResponse = {
   content?: unknown;
-  metadata?: {
-    confidence?: unknown;
-  };
+  metadata?: Json;
 };
+
+type SofiaMetadata = { confidence?: Json; [key: string]: Json | undefined };
 
 export default function SofiaPage() {
   const { profile } = useAuth();
@@ -139,7 +140,13 @@ export default function SofiaPage() {
         throw new Error("A Sofia não retornou uma resposta verificável.");
       }
 
-      const confidence = response.metadata?.confidence;
+      const metadata: SofiaMetadata | undefined =
+        response.metadata &&
+        typeof response.metadata === "object" &&
+        !Array.isArray(response.metadata)
+          ? response.metadata
+          : undefined;
+      const confidence = metadata?.confidence;
       const confidenceScore =
         typeof confidence === "number" && Number.isFinite(confidence) ? confidence : undefined;
 
@@ -148,7 +155,7 @@ export default function SofiaPage() {
         content: response.content,
         role: "assistant",
         confidence_score: confidenceScore,
-        metadata: response.metadata,
+        metadata,
       });
     } catch (err) {
       console.error("Sofia Error:", err);

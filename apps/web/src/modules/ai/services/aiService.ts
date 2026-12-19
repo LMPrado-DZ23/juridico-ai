@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { AIConversation, AIMessage, AIFolder, AIContext, AIMemory } from "../types";
+import type { Json } from "@/integrations/supabase/types";
 
 export const aiService = {
   // Folders
@@ -83,7 +84,7 @@ export const aiService = {
     latency_ms?: number;
     feedback_status?: string;
     feedback_comment?: string;
-    metadata?: any;
+    metadata?: Json;
   }) {
     const { data, error } = await supabase.from("ai_messages").insert(message).select().single();
     if (error) throw error;
@@ -116,7 +117,7 @@ export const aiService = {
     conversation_id: string;
     entity_type: string;
     entity_id: string;
-    content_snapshot?: any;
+    content_snapshot?: Json;
   }) {
     const { data, error } = await supabase.from("ai_context").insert(context).select().single();
     if (error) throw error;
@@ -145,7 +146,7 @@ export const aiService = {
     document_id?: string;
     relevance_score?: number;
     expires_at?: string;
-    metadata?: any;
+    metadata?: Json;
   }) {
     const { data, error } = await supabase.from("ai_memories").insert(memory).select().single();
     if (error) throw error;

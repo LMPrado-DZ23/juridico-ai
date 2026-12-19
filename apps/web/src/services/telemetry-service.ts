@@ -1,11 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export type TelemetryEvent = {
   module: string;
   action: string;
   user_id?: string;
   company_id?: string;
-  metadata?: any;
+  metadata?: Json;
   status?: "success" | "error" | "warning";
   entity_type?: string;
   entity_id?: string;
@@ -17,7 +18,7 @@ export type FinOpsEvent = {
   quantity: number;
   cost_estimated?: number;
   company_id?: string;
-  metadata?: any;
+  metadata?: Json;
 };
 
 export const telemetryService = {
@@ -34,9 +35,11 @@ export const telemetryService = {
         .eq("id", user.id)
         .single();
 
+      if (!profile?.company_id) return;
+
       const { error } = await supabase.from("core_audit_logs").insert({
         user_id: user.id,
-        company_id: profile?.company_id || null,
+        company_id: profile.company_id,
         entity_type: event.entity_type || event.module,
         entity_id: event.entity_id || crypto.randomUUID(),
         action: event.action,
@@ -45,7 +48,7 @@ export const telemetryService = {
           metadata: event.metadata || {},
         },
         user_agent: typeof window !== "undefined" ? window.navigator.userAgent : null,
-      } as any);
+      });
 
       if (error) console.error("Telemetry Error:", error);
     } catch (err) {
@@ -76,7 +79,7 @@ export const telemetryService = {
         quantity: event.quantity || 0,
         cost_estimated: event.cost_estimated ?? 0,
         metadata: event.metadata || {},
-      } as any);
+      });
 
       if (error) console.error("FinOps Log Error:", error);
     } catch (err) {

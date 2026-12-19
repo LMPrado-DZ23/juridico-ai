@@ -3,6 +3,17 @@ import { aiService } from "../services/aiService";
 import { telemetryService } from "@/services/telemetry-service";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import type { Json } from "@/integrations/supabase/types";
+
+type AIMessageMetadata = {
+  provider?: string;
+  latency_ms?: number;
+  [key: string]: Json | undefined;
+};
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
+}
 
 export function useAIConversations() {
   const { profile } = useAuth();
@@ -46,8 +57,8 @@ export function useCreateConversation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
-    onError: (error: any) => {
-      toast.error("Erro ao criar conversa", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao criar conversa", { description: errorMessage(error) });
     },
   });
 }
@@ -62,7 +73,7 @@ export function useSendMessage() {
       content: string;
       role: string;
       confidence_score?: number;
-      metadata?: any;
+      metadata?: AIMessageMetadata;
     }) => {
       if (!profile?.company_id) throw new Error("Não autenticado");
 
@@ -106,8 +117,8 @@ export function useSendMessage() {
       queryClient.invalidateQueries({ queryKey: ["ai-messages", variables.conversation_id] });
       queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
-    onError: (error: any) => {
-      toast.error("Erro ao enviar mensagem", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao enviar mensagem", { description: errorMessage(error) });
     },
   });
 }
