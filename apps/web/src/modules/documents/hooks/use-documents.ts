@@ -3,10 +3,11 @@ import { documentService } from "../services/document-service";
 import { DocumentFilters, DocumentUploadData } from "../types";
 import { toast } from "sonner";
 
-export function useDocuments(filters: DocumentFilters = {}) {
+export function useDocuments(filters: DocumentFilters = {}, enabled = true) {
   return useQuery({
     queryKey: ["documents", filters],
     queryFn: () => documentService.listDocuments(filters),
+    enabled,
     retry: false,
   });
 }

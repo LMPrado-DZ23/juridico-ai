@@ -1049,3 +1049,12 @@ não aumenta o percentual verificado.
 - A matriz do piloto passou a provar o estado offline do painel administrativo e da matriz de provas.
 - EVIDENCE: `fe16-13-admin-evidence-visual-integrity.test.ts` e matriz do piloto -> PASS; suíte Web `71 arquivos / 238 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na identidade visual e honestidade offline; `NOT_VERIFIED` para inspeção visual autenticada, contratos administrativos reais e validação de citações em ambiente integrado. O indicador global permanece `44%` provisório.
+
+## FE-04-10 — Sofia e Central Documental sem vitrine genérica de IA
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a composição visual e estados offline; execução real da Sofia, upload, OCR, Data Room e download continuam condicionados aos contratos autorizados.
+- O Centro de Comando deixou de usar saudação promocional, marca d'água de robô, backdrop blur, elevação exagerada e linguagem de “resultado em tempo real”. Agora se apresenta como `Centro de trabalho`, com Sofia explicitamente tratada como módulo de apoio e os dados vinculados ao tenant-scoped.
+- A Central Documental ganhou abertura editorial de custódia, tabs lineares, busca/filtros e superfícies sóbrias. Upload, OCR, download e Data Room continuam bloqueados sem contrato; offline pausa as consultas sem exibir vazio enganoso.
+- `useDocuments` e `useDataRooms` passaram a aceitar `enabled`, evitando chamadas quando a conexão está indisponível.
+- EVIDENCE: `fe16-14-sofia-documents-visual-integrity.test.ts` e testes de integridade existentes -> PASS; suíte Web `72 arquivos / 240 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na composição visual e honestidade fail-closed; `NOT_VERIFIED` para inspeção visual autenticada e operação real de Sofia/documentos. O indicador global permanece `44%` provisório.

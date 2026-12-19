@@ -133,26 +133,28 @@ export function SofiaCommandCenter() {
   const firstName = profile?.full_name ? profile.full_name.split(" ")[0] : "Doutor(a)";
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
-      {/* Header Premium */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-          Bom dia, <span className="text-primary">{firstName}</span>.
-        </h1>
-        <p className="text-lg text-muted-foreground font-medium">
-          O que você deseja realizar hoje com a{" "}
-          <span className="text-primary font-bold">Sofia IA</span>?
+    <div className="space-y-7">
+      <header className="flex flex-col gap-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Visão do piloto / {firstName}
         </p>
-      </div>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+          Centro de trabalho
+        </h1>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Acesse processos, autos, debate e aprovações a partir do ambiente autorizado. Sofia IA é
+          um módulo de apoio; os dados exibidos dependem do serviço tenant-scoped.
+        </p>
+      </header>
 
       {/* Ações Rápidas - Grid Enterprise */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {quickActions.map((action) => (
           <Link key={action.title} to={action.path} className="group block">
-            <Card className="h-full cursor-pointer hover:shadow-2xl hover:-translate-y-1 transition-all border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl">
+            <Card className="h-full cursor-pointer rounded-md shadow-none transition-colors hover:border-primary/40">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-colors">
-                  <action.icon className="h-5 w-5 text-primary group-hover:text-white" />
+                <div className="flex h-9 w-9 items-center justify-center border border-primary/20 bg-primary/5">
+                  <action.icon className="h-5 w-5 text-primary" />
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1" />
               </CardHeader>
@@ -169,17 +171,15 @@ export function SofiaCommandCenter() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* KPIs Consolidados */}
-        <Card className="lg:col-span-2 border-none shadow-xl bg-slate-900 text-white overflow-hidden relative">
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-            <Bot className="h-32 w-32" />
-          </div>
+        <Card className="lg:col-span-2 rounded-md shadow-none">
           <CardHeader>
             <CardTitle className="text-xl font-bold flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
               Visão do piloto
             </CardTitle>
-            <CardDescription className="text-slate-400">
-              Visão executiva de resultados em tempo real.
+            <CardDescription>
+              Indicadores retornados pelo serviço autorizado; sem resposta, o valor permanece não
+              informado.
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-4">
@@ -191,7 +191,7 @@ export function SofiaCommandCenter() {
                   </p>
                   <div className="flex items-center gap-2">
                     <kpi.icon className={cn("h-4 w-4", kpi.color)} />
-                    <span className="text-xl font-black">{kpi.value}</span>
+                    <span className="text-xl font-semibold">{kpi.value}</span>
                   </div>
                 </div>
               ))}
@@ -205,8 +205,8 @@ export function SofiaCommandCenter() {
                 </IntegrationUnavailableNotice>
               ) : (
                 <IntegrationUnavailableNotice>
-                  Insights automáticos da Sofia serão exibidos somente após análise autorizada do
-                  tenant. Nenhum alerta é gerado ou apresentado pela interface de forma simulada.
+                  Os indicadores e insights só serão exibidos após análise autorizada do tenant.
+                  Nenhum alerta é gerado ou apresentado pela interface de forma simulada.
                 </IntegrationUnavailableNotice>
               )}
             </div>
@@ -214,7 +214,7 @@ export function SofiaCommandCenter() {
         </Card>
 
         {/* Uso do Plano Premium */}
-        <Card className="border-slate-200 dark:border-slate-800 shadow-lg">
+        <Card className="rounded-md shadow-none">
           <CardHeader>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <Zap className="h-5 w-5 text-primary" />
@@ -229,7 +229,7 @@ export function SofiaCommandCenter() {
             </IntegrationUnavailableNotice>
             <Button
               variant="outline"
-              className="w-full border-primary/20 text-primary hover:bg-primary/5 font-bold"
+              className="w-full border-primary/20 text-primary hover:bg-primary/5"
               onClick={() => navigate({ to: "/configuracoes/planos" })}
             >
               Gerenciar Assinatura

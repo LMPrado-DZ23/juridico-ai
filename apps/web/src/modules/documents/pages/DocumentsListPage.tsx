@@ -36,12 +36,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Plus, Lock } from "lucide-react";
+import { Plus, Lock, WifiOff } from "lucide-react";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 export function DocumentsListPage() {
+  const online = useOnlineStatus();
   const [search, setSearch] = useState("");
-  const { data: documents, isLoading, isError: documentsError } = useDocuments({ search });
-  const { data: dataRooms, isLoading: loadingDataRooms, isError: dataRoomsError } = useDataRooms();
+  const { data: documents, isLoading, isError: documentsError } = useDocuments({ search }, online);
+  const {
+    data: dataRooms,
+    isLoading: loadingDataRooms,
+    isError: dataRoomsError,
+  } = useDataRooms(online);
 
   const getFileIcon = (fileType: string | null) => {
     if (!fileType) return <FileText className="h-5 w-5 text-muted-foreground" />;
@@ -63,30 +69,50 @@ export function DocumentsListPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Central Documental</h1>
-          <p className="text-muted-foreground">
-            Gestão de arquivos, versões e documentos do escritório.
+    <div className="space-y-7 px-4 py-6 sm:px-6 lg:py-8">
+      <header className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Arquivo / Custódia documental
+          </p>
+          <h1 className="font-serif text-3xl font-semibold tracking-tight">Central Documental</h1>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Inventário de arquivos, versões e áreas seguras do escritório. Upload, OCR e download
+            permanecem bloqueados até o contrato documental ser homologado.
           </p>
         </div>
-        <Button
-          className="w-full sm:w-auto rounded-full"
-          disabled
-          title="API de ingestão multipart ainda não disponível"
-        >
-          <Upload className="mr-2 h-4 w-4" />
-          Upload indisponível
-        </Button>
-      </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+            {online ? (
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+            )}
+            {online ? "Conexão disponível" : "Sem conexão · consultas pausadas"}
+          </div>
+          <Button
+            className="w-full rounded-md sm:w-auto"
+            disabled
+            title="API de ingestão multipart ainda não disponível"
+          >
+            <Upload className="mr-2 h-4 w-4" />
+            Upload indisponível
+          </Button>
+        </div>
+      </header>
 
       <Tabs defaultValue="central" className="w-full">
-        <TabsList className="mb-4">
-          <TabsTrigger value="central" className="gap-2">
+        <TabsList className="mb-4 h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
+          <TabsTrigger
+            value="central"
+            className="gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
             <FileText className="h-4 w-4" /> Central de Arquivos
           </TabsTrigger>
-          <TabsTrigger value="dataroom" className="gap-2">
+          <TabsTrigger
+            value="dataroom"
+            className="gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
             <Shield className="h-4 w-4" /> Data Room Seguro
           </TabsTrigger>
         </TabsList>
@@ -97,14 +123,14 @@ export function DocumentsListPage() {
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar por nome, conteúdo ou tags..."
-                className="pl-10 rounded-full bg-card shadow-sm"
+                className="rounded-md bg-card pl-10 shadow-none"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <Button
               variant="outline"
-              className="rounded-full"
+              className="rounded-md"
               disabled
               title="Filtros avançados ainda não possuem contrato operacional"
             >
@@ -113,7 +139,7 @@ export function DocumentsListPage() {
             </Button>
           </div>
 
-          <div className="rounded-xl border bg-card overflow-hidden shadow-sm">
+          <div className="overflow-hidden rounded-md border bg-card shadow-none">
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow>
@@ -133,6 +159,17 @@ export function DocumentsListPage() {
                       className="h-32 text-center text-muted-foreground italic"
                     >
                       Carregando documentos...
+                    </TableCell>
+                  </TableRow>
+                ) : !online ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-32 text-center">
+                      <p className="font-medium text-foreground">
+                        Central Documental pausada offline
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Nenhuma consulta documental foi iniciada sem conexão.
+                      </p>
                     </TableCell>
                   </TableRow>
                 ) : documentsError ? (
@@ -251,8 +288,16 @@ export function DocumentsListPage() {
               Array(3)
                 .fill(0)
                 .map((_, i) => <div key={i} className="h-48 bg-muted animate-pulse rounded-xl" />)
+            ) : !online ? (
+              <div className="col-span-full border border-dashed bg-muted/20 py-12 text-center">
+                <WifiOff className="mx-auto mb-4 h-10 w-10 text-muted-foreground opacity-40" />
+                <p className="font-medium text-foreground">Data Room pausado offline</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Nenhuma consulta de área segura foi iniciada sem conexão.
+                </p>
+              </div>
             ) : dataRoomsError ? (
-              <div className="col-span-full py-12 text-center bg-muted/20 border-2 border-dashed rounded-xl">
+              <div className="col-span-full border border-dashed bg-muted/20 py-12 text-center">
                 <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
                 <p className="font-medium text-foreground">Data Room indisponível</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -261,7 +306,7 @@ export function DocumentsListPage() {
                 </p>
               </div>
             ) : dataRooms?.length === 0 ? (
-              <div className="col-span-full py-12 text-center bg-muted/20 border-2 border-dashed rounded-xl">
+              <div className="col-span-full border border-dashed bg-muted/20 py-12 text-center">
                 <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
                 <p className="text-muted-foreground">Nenhum Data Room ativo.</p>
                 <Button
@@ -277,7 +322,7 @@ export function DocumentsListPage() {
               dataRooms?.map((room) => (
                 <Card
                   key={room.id}
-                  className="group hover:shadow-md transition-all overflow-hidden border-2 border-transparent hover:border-primary/20"
+                  className="group overflow-hidden rounded-md shadow-none transition-colors border-primary/20 hover:border-primary/40"
                 >
                   <CardHeader className="p-5 border-b bg-muted/30">
                     <div className="flex items-center justify-between mb-2">

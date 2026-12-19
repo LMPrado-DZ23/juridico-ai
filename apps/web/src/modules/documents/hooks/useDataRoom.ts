@@ -24,10 +24,11 @@ export interface DataRoom {
   folders: DataRoomFolder[];
 }
 
-export function useDataRooms() {
+export function useDataRooms(enabled = true) {
   return useQuery({
     queryKey: ["data-rooms"],
     queryFn: async (): Promise<DataRoom[]> => unavailable(),
+    enabled,
     retry: false,
   });
 }
