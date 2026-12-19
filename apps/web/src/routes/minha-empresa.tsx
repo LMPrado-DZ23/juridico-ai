@@ -38,6 +38,7 @@ function CompanyUnavailable() {
         <CardContent className="text-sm text-muted-foreground">
           A tela será habilitada somente com DTO mínimo, permissão específica de leitura e edição,
           validação de CNPJ, auditoria e testes de isolamento entre empresas.
+          <p className="mt-2">Status não verificado.</p>
         </CardContent>
       </Card>
     </div>
