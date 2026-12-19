@@ -1454,3 +1454,30 @@ produto e WCAG independente permanecem pendentes.
 PRÓXIMO PASSO: em fatia própria, decidir se schemas de entrada/saída devem ser
 incluídos no manifesto ou se serão protegidos por contratos versionados
 separados, sem declarar equivalência além do que o gate comprova.
+
+## FE-14-34 — Invariantes completas do descriptor MCP
+
+EVIDENCE: `McpTool` passou a ser a fonte dos defaults operacionais do descriptor
+e `tools_for_scopes` não repete mais modo, fronteira, versão, limites,
+idempotência ou logging de hashes. O manifesto TypeScript gerado inclui
+descrição, `requiredScope`, `write`, `requiresHumanApproval`, `tenantScoped`,
+modo, fronteira, versão, limites, idempotência e hashes. `McpToolSchema` exige
+os metadados publicados e compara cada campo com o manifesto. Mypy, Ruff,
+formatação, 19 testes backend, typecheck frontend e 11 testes frontend focados
+-> PASS. SHA final `f6d4d9b`; Backend gate `50489147459` e Frontend gate
+`50489147440` -> `success`, incluindo os gates E2E, RLS, Lighthouse, Web,
+Desktop e Mobile.
+
+REVISÃO: as auditorias de arquitetura e segurança identificaram que o Zod
+descartava metadados de segurança e que o backend repetia defaults fora do
+registry. A implementação fechou essas duas divergências sem criar aprovação
+humana fictícia ou ampliar autorização.
+
+NÃO VERIFICADO: o manifesto ainda não representa schemas completos de entrada e
+saída nem prova equivalência de todos os payloads `kind` do formulário com
+Pydantic. MFA/alçada/aprovação server-side, conector externo, identidade
+FastAPI real na rota de produto e WCAG independente permanecem pendentes.
+
+PRÓXIMO PASSO: criar corpus sintético de request/response MCP e testar a
+transformação do formulário TypeScript para os modelos Pydantic, sem dados reais
+e sem declarar cobertura além dos casos incluídos no corpus.

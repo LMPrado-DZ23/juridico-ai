@@ -879,3 +879,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50487964036](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964036) e Frontend gate [50487964035](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964035) -> `success` no SHA `956a3b1`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
 - Revisão adversarial: Hilbert the 2nd auditou a arquitetura e o risco de manifesto incompleto; Jason the 2nd auditou tenant scope, escopos e escrita; Beauvoir the 2nd auditou o ponto do gate no CI. As recomendações de geração temporária, consumo efetivo dos metadados e preservação fail-closed foram incorporadas.
 - Pendente: o manifesto ainda cobre nomes e metadados básicos, não schemas completos de request/response nem MFA/alçada server-side. Conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem pendentes. O indicador global permanece `44%` provisório.
+
+## FE-14-34 — Invariantes completas do descriptor MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de derivar e validar, a partir do registry, os metadados operacionais do descriptor: descrição, escopo, leitura/escrita, aprovação declarada, tenant scope, modo, fronteira, versão, limites, idempotência e hashes.
+- `McpTool` passou a carregar os valores do descriptor; `tools_for_scopes` deixou de repetir defaults independentes. O manifesto gerado inclui esses campos e `McpToolSchema` exige e compara os campos publicados pela API com `MCP_TOOL_METADATA`.
+- A matriz frontend deixou de aceitar descriptor incompleto ou semanticamente divergente; a regra continua fail-closed e não transforma a checkbox da UI em aprovação server-side.
+- EVIDENCE: mypy do módulo MCP -> PASS; Ruff check/format -> PASS; backend -> 19 testes PASS; TypeScript typecheck -> PASS; testes frontend focados -> 11 PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50489147459](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147459) e Frontend gate [50489147440](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147440) -> `success` no SHA `f6d4d9b`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
+- Revisão adversarial: as auditorias de arquitetura e segurança identificaram perda silenciosa de metadados no Zod e defaults duplicados no backend; ambos foram incorporados ao contrato verificável.
+- Pendente: schemas completos de request/response, matriz cross-language de payloads, MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG. O indicador global permanece `44%` provisório.
