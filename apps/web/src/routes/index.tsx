@@ -96,7 +96,7 @@ function Header() {
             className="h-12 w-auto max-w-[240px] object-contain object-left"
           />
         </a>
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {links.map(([label, href]) => (
             <a
               key={href}
@@ -107,7 +107,7 @@ function Header() {
             </a>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <Link to="/auth/login" className="px-3 py-2 text-sm text-[#415166] hover:text-[#10263a]">
             Entrar
           </Link>
@@ -118,7 +118,7 @@ function Header() {
           </Button>
         </div>
         <button
-          className="rounded-md p-2 text-[#10263a] md:hidden"
+          className="rounded-md p-2 text-[#10263a] lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
         >
@@ -126,7 +126,7 @@ function Header() {
         </button>
       </div>
       {open && (
-        <nav className="border-t border-[#d9dee5] px-5 py-4 md:hidden">
+        <nav className="border-t border-[#d9dee5] px-5 py-4 lg:hidden">
           {links.map(([label, href]) => (
             <a
               key={href}

@@ -1094,3 +1094,12 @@ não aumenta o percentual verificado.
 - BI, Financeiro e Sofia Gestora receberam abertura editorial e títulos específicos do negócio, preservando os estados fail-closed e sem criar números, recomendações ou integrações fictícias.
 - EVIDENCE: `fe16-18-shell-dashboard-visual-integrity.test.ts` -> `2 testes PASS` após correção de resíduo textual em comentário; suíte Web `76 arquivos / 248 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na casca e nas superfícies auditadas; `NOT_VERIFIED` para inspeção visual autenticada, responsividade em sessão real e integração operacional dos módulos. O indicador global permanece `44%` provisório.
+
+## FE-04-15 — evidência visual pública e correção de breakpoint do header
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a landing pública nos viewports desktop, tablet e mobile; sessão autenticada real continua `NOT_VERIFIED`.
+- A captura pública encontrou um problema objetivo em `768px`: a navegação desktop comprimía os links e o texto `Debate multi-IA`. O header agora mantém a navegação desktop apenas em `lg` e usa o menu compacto até esse breakpoint.
+- Capturas inspecionadas: `.playwright-mcp/landing-desktop.png`, `.playwright-mcp/landing-tablet-fixed-top.png` e `.playwright-mcp/landing-mobile.png`. A composição pública preservou logo, hero, prévia sintética, debate, governança, MCP planejado, piloto e rodapé.
+- Smoke público: `/` carregou com título correto e sem erros de renderização; `/planos` carregou com título correto. `/auth/login` retornou `500` local porque `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY/ANON_KEY` não estão configuradas neste ambiente; isso é limitação ambiental registrada, não foi convertido em PASS.
+- EVIDENCE: `fe16-19-public-responsive-visual-integrity.test.ts` -> `1 teste PASS`; suíte Web `77 arquivos / 249 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS; inspeção visual manual das três capturas -> PASS para a landing pública.
+- Percentual do bloco: `100%` na responsividade pública auditada; `NOT_VERIFIED` para login sem variáveis Supabase locais e para inspeção visual autenticada. O indicador global permanece `44%` provisório.
