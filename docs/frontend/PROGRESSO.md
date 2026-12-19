@@ -1005,3 +1005,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte Web `66 arquivos / 228 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - EVIDENCE: teste estrutural `fe16-08-process-sofia-integrity.test.ts` -> PASS; CI Frontend [50530502213](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50530502213) e Backend [50530502184](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50530502184) -> `success` no SHA `195b6e1`, incluindo a nova jornada autenticada de `/processos` contra o seed FastAPI/PostgreSQL, além de Web, Desktop, Mobile, axe/keyboard e Lighthouse.
 - Percentual do bloco: `100%` na integridade local e nos estados fail-closed; `NOT_VERIFIED` para a jornada autenticada real, inspeção visual de sessão autenticada e isolamento tenant-scoped em ambiente integrado. O indicador global permanece `44%` provisório.
+
+## FE-04-05 — sala de debate sem aparência operacional falsa
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a preparação visual e honestidade do estado bloqueado; motor de debate real: `NOT_IMPLEMENTED / BLOCKED_BY_BACKEND_CONTRACT`.
+- A sala deixou de executar consultas e mutações para endpoints de debate não publicados. Agora apresenta uma composição editorial com os papéis Defesa, Crítico, Avaliador e Auditor e explica exatamente o que falta: contrato tenant-scoped, catálogo autorizado, fontes versionadas, limites de custo e aprovação humana.
+- Não há mais selects, botões de iniciar/pausar/cancelar, consumo, mensagens ou custos sem resposta real do servidor. Isso remove uma superfície que parecia funcional, mas não tinha backend verificável.
+- A matriz de estados registra como `not_proven` loading, erro, forbidden, offline e completude da sala, porque nenhum request é iniciado enquanto o contrato não estiver homologado; a lacuna não é convertida em PASS.
+- Auditoria Product Design atual: `design-audit-pilot.md`. A captura do navegador confirmou a parede de sessão em `/processos`; a ficha autenticada não pôde ser capturada localmente sem identidade autorizada.
+- EVIDENCE: suíte Web `67 arquivos / 230 testes PASS`; foco Debate/matriz `25 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` no escopo fail-closed e preparação visual; `NOT_VERIFIED` para homologação visual autenticada e integração real do motor. O indicador global permanece `44%` provisório.

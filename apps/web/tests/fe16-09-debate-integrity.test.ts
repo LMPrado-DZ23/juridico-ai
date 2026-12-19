@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const source = readFileSync(
+  resolve(process.cwd(), "src/modules/legal-process/components/DebateRoomTab.tsx"),
+  "utf8",
+);
+
+describe("FE-16-09 integridade da sala de debate", () => {
+  it("não apresenta o motor de debate como operacional sem contrato homologado", () => {
+    expect(source).toContain("Debate planejado, ainda não homologado");
+    expect(source).toContain("Nenhuma rodada foi executada");
+    expect(source).toContain("Contrato FastAPI tenant-scoped");
+    expect(source).not.toContain("api/v1/debates");
+    expect(source).not.toContain("useMutation");
+    expect(source).not.toContain("provedoresQuery");
+  });
+
+  it("mantém os quatro papéis como informação de produto, sem controles fictícios", () => {
+    expect(source).toContain('name: "Defesa"');
+    expect(source).toContain('name: "Crítico"');
+    expect(source).toContain('name: "Avaliador"');
+    expect(source).toContain('name: "Auditor"');
+    expect(source).toContain("Papéis planejados do debate");
+    expect(source).toContain("Fontes versionadas");
+  });
+});
