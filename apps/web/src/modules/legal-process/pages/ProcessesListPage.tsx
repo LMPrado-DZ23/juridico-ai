@@ -34,13 +34,10 @@ import { Process } from "../types";
 import { ApiClientError } from "@/services/api-client";
 import { downloadCsv } from "@/lib/csv";
 
-type PrazoFiltro = "" | "atrasados" | "7" | "30";
-
 export function ProcessesListPage() {
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
-  const [prazo, setPrazo] = useState<PrazoFiltro>("");
   const [assunto, setAssunto] = useState("");
   const [filters, setFilters] = useState({
     status: "",
@@ -63,7 +60,6 @@ export function ProcessesListPage() {
         ? filters.responsible_id
         : undefined,
     court: filters.court.trim() ? filters.court.trim() : undefined,
-    prazo: prazo || undefined,
     subject: assunto && assunto !== "all" ? assunto : undefined,
   });
 
@@ -87,7 +83,7 @@ export function ProcessesListPage() {
 
   const processosVisiveis = useMemo(() => {
     const lista = processes || [];
-    // A filtragem de prazo e assunto é feita pela API; não duplicamos regras no cliente.
+    // A filtragem de assunto é feita pela API; não duplicamos regras no cliente.
     return lista;
   }, [processes]);
 
@@ -114,10 +110,10 @@ export function ProcessesListPage() {
       p.subject?.name || p.subject_id || "",
       new Date(p.created_at).toLocaleDateString("pt-BR"),
     ]);
-    const started = downloadCsv(
-      `processos_${new Date().toISOString().split("T")[0]}.csv`,
-      [headers, ...rows],
-    );
+    const started = downloadCsv(`processos_${new Date().toISOString().split("T")[0]}.csv`, [
+      headers,
+      ...rows,
+    ]);
     if (started) toast.success("Download dos processos iniciado.");
     else toast.error("Não foi possível iniciar o download dos processos.");
   };
@@ -140,7 +136,6 @@ export function ProcessesListPage() {
 
   const limparFiltros = () => {
     setSearch("");
-    setPrazo("");
     setAssunto("");
     setFilters({ status: "", priority: "", responsible_id: "", court: "" });
   };
@@ -211,18 +206,6 @@ export function ProcessesListPage() {
             <SelectItem value="active">Ativo</SelectItem>
             <SelectItem value="suspended">Suspenso</SelectItem>
             <SelectItem value="archived">Arquivado</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Select value={prazo} onValueChange={(val) => setPrazo(val as PrazoFiltro)}>
-          <SelectTrigger className="w-[170px] rounded-full" aria-label="Filtrar por prazo">
-            <SelectValue placeholder="Prazo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos os prazos</SelectItem>
-            <SelectItem value="atrasados">Prazos atrasados</SelectItem>
-            <SelectItem value="7">Vence em 7 dias</SelectItem>
-            <SelectItem value="30">Vence em 30 dias</SelectItem>
           </SelectContent>
         </Select>
 

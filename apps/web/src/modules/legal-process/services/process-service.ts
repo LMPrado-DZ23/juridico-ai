@@ -101,7 +101,6 @@ export const processService = {
         ["responsible_id", filters.responsible_id],
         ["court", filters.court],
         ["subject", filters.subject],
-        ["prazo", filters.prazo],
       ];
       entries.forEach(([key, value]) => {
         if (value?.trim()) params.set(key, value.trim());

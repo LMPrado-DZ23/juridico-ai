@@ -17,7 +17,6 @@ export interface ProcessFilters {
   responsible_id?: string;
   court?: string;
   subject?: string;
-  prazo?: "atrasados" | "7" | "30";
 }
 
 const ProcessRelationSchema = z
