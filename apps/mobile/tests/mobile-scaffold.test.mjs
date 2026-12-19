@@ -40,7 +40,7 @@ test('sessão segura rejeita conteúdo inválido e conectividade desconhecida é
   const app = await readFile(resolve(root, 'App.tsx'), 'utf8');
   assert.match(session, /Date\.parse/);
   assert.match(session, /clearSession/);
-  assert.match(network, /status: isOnline === null \? 'unknown'/);
+  assert.match(network, /status: isOnline === null \? ["']unknown["']/);
   assert.match(app, /Conexão não verificada/);
 });
 

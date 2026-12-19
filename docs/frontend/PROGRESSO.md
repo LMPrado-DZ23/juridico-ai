@@ -573,3 +573,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/fe17-04-portal-session-state.test.ts` -> 2 testes PASS; suíte web -> `37 arquivos / 120 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS local.
 - EVIDENCE: Backend gate `50447617514` e Frontend gate `50447617526` no commit `e6a1d80` -> `success`; os workflows executaram PostgreSQL/RLS, E2E autenticado tenant A/B, web com axe/Lighthouse, mobile e desktop.
 - Pendente: contrato FastAPI do Portal, vínculo identidade→cliente no servidor, ACL por cliente, E2E tenant A/B, upload/download reais e homologação visual.
+
+## FE-15-06 — ciclo de vida de conectividade no mobile
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de cleanup do listener e anúncio acessível dos estados locais.
+- `useNetworkStatus` agora mantém uma referência de montagem, remove explicitamente a inscrição do NetInfo no unmount e ignora eventos posteriores. `StatePanel` torna estados de erro anunciáveis sem transformar indisponibilidade em sucesso.
+- EVIDENCE: `tests/mobile-runtime.test.mjs` -> 2 testes PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> 11 testes PASS; Prettier focalizado e `git diff --check` -> PASS.
+- Pendente: lint/build/E2E nativo, VoiceOver/TalkBack, API FastAPI operacional, MFA real e homologação Android/iOS.
