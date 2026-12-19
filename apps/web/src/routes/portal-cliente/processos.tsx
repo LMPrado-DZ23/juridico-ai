@@ -60,7 +60,7 @@ export function PortalProcessPagination({
   );
 }
 
-export function PortalProcesses() {
+function PortalProcesses() {
   return (
     <PortalRouteGuard>
       <PortalProcessesContent />

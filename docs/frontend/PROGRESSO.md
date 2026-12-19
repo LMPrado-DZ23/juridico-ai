@@ -8,7 +8,7 @@ não aumenta o percentual verificado.
 
 - Projeto: `PARTIAL`
 - Percentual verificado da missão: `44%` (indicador operacional provisório: FE-01, FE-03, FE-04, FE-05, FE-06, FE-07, FE-08, FE-09, FE-10, FE-11 e FE-13 possuem evidências locais; o percentual não foi recalculado nesta fatia e não representa homologação global)
-- Site: `SITE_VERIFICADO` para a superfície pública local (Chromium, WebKit, mobile-chromium e axe); Lighthouse publicado ainda pendente
+- Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
 - Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — jornada de aprovação, sessão segura, resumo, trilha e página citada sob demanda; 7 testes estruturais e typecheck PASS
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
@@ -64,7 +64,7 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run build` e `npm run typecheck` -> PASS, exit code 0.
 - EVIDENCE: lint restrito às rotas públicas, middleware e E2E -> PASS, exit code 0.
 - Corrigido: dependência pública de autenticação na rota `/planos`, middleware SSR que chamava `next()` duas vezes, landmarks duplicados, zoom desabilitado e contraste insuficiente no rodapé.
-- Pendente: Lighthouse com alvo mínimo 95, inspeção visual documentada e validação contra ambiente publicado.
+- Pendente: inspeção visual autenticada documentada e validação contra ambiente publicado.
 
 ## FE-04 — lista de casos
 
@@ -1168,3 +1168,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npx expo-doctor` -> `19/20 checks PASS`; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile test` -> `12/12 PASS`; `npx expo export --platform android --output-dir ../../artifacts/mobile-export-android` -> PASS, bundle HBC Android `1.7 MB` e asset oficial `110 KB`.
 - Limitação: o único check restante do Expo Doctor é a existência de `pnpm-lock.yaml` junto com `package-lock.json`; o arquivo não rastreado foi preservado conforme as invariantes. `npm audit` reportou `4 vulnerabilities` no grafo instalado; não foi executado `audit fix --force` para evitar atualização destrutiva ou fora do escopo.
 - Percentual do bloco: `100%` para alinhamento de dependências e export Android local; `NOT_VERIFIED` para emulador, builds iOS/Android nativos, acessibilidade assistida real e API FastAPI/MFA. O indicador global permanece `44%` provisório.
+
+## FE-04-21 — remoção de aviso de code-splitting no Portal
+
+- Estado: `LOCAL_VERIFIED`; a mudança é restrita à exportação interna de componente da rota e não altera o comportamento funcional do Portal.
+- `PortalProcesses` deixou de ser exportado pelo arquivo de rota, eliminando o aviso do TanStack Router sobre componente que não podia ser code-split e reduzindo ruído do gate E2E.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; `git diff --check` -> PASS. O E2E cross-browser e Lighthouse do commit anterior permanecem evidência remota válida para a mesma superfície, mas precisam ser repetidos para este SHA.
+- Percentual do bloco: `100%` no ajuste local; CI do novo SHA pendente. O indicador global permanece `44%` provisório.
