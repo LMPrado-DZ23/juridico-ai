@@ -745,3 +745,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50471665066](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665066) e Backend gate [50471665071](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665071) -> `success` no SHA `ee2c432`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Pauli auditou a superfície principal, Zeno auditou consumidores e Ohm auditou contratos FastAPI/MCP, permissões e MFA. As auditorias confirmaram que não existe contrato real de assinatura/aprovação/MFA para reativação.
 - Pendente: Sign Engine tenant-scoped real, DTOs versionados, hash canônico, MFA, idempotência, reconciliação, máquina de estados, trilha append-only, testes A/B e homologação visual/assistiva. O bloqueio é deliberado e não equivale a implementação operacional.
+
+## FE-14-22 — Workflow e Agenda fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir consultas, mutações, status e ações legadas sem contrato oficial para Workflow e Agenda.
+- `/workflow` e `/agenda` exigem, respectivamente, `workflow.view` e `agenda.view`, exibem indisponibilidade explícita e não executam queries, mutations, polling ou ações de negócio.
+- Foram removidas das páginas as derivações client-side de tenant, listas fictícias, checklists, filtros e controles sem contrato verificável; serviços legados permanecem fora do caminho de execução até definição autorizada do backend.
+- EVIDENCE: `tests/fe14-22-workflow-agenda-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50472536767](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536767) e Backend gate [50472536755](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536755) -> `success` no SHA `400572e`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Wegener e Pasteur auditaram Workflow/Agenda e contratos; Ampere auditou a Agenda e confirmou ausência de contrato FastAPI/MCP, riscos de `company_id` client-side e estados incompletos. Nenhum contrato foi inventado.
+- Pendente: contratos FastAPI/MCP tenant-scoped, autorização server-side, paginação, máquina de estados, idempotência, realtime/polling autorizado, testes A/B, estados completos, acessibilidade e homologação visual/assistiva. O indicador global permanece `44%` provisório.

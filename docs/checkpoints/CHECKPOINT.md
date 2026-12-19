@@ -1183,3 +1183,24 @@ testes A/B e homologação visual/assistiva.
 
 PRÓXIMO PASSO: auditar e fechar Workflow/Agenda ou iniciar a definição autorizada
 do contrato backend de identidade e Sign Engine; não reativar ações legadas.
+
+## FE-14-22 — Workflow e Agenda
+
+EVIDENCE: `/workflow` e `/agenda` exigem `workflow.view`/`agenda.view`, não
+consultam Supabase nem executam mutations, polling ou ações sem contrato. O teste
+`tests/fe14-22-workflow-agenda-integrity.test.ts` tem 3 testes focados PASS no CI.
+`git diff --check` e Prettier -> PASS; teste local -> `NOT_VERIFIED` por ausência
+local de dependências. SHA final `400572e`; Frontend gate `50472536767` e
+Backend gate `50472536755` -> `success`. Web, Desktop, Mobile, E2E autenticado
+MCP, typecheck, testes, build e Lighthouse passaram.
+
+REVISÃO: Wegener e Pasteur auditaram Workflow/Agenda e contratos; Ampere auditou
+Agenda e confirmou ausência de contrato FastAPI/MCP suficiente. Nenhum contrato
+foi inventado.
+
+NÃO VERIFICADO: contratos tenant-scoped, autorização server-side, paginação,
+estados, idempotência, realtime/polling autorizado, testes A/B, acessibilidade e
+homologação visual/assistiva.
+
+PRÓXIMO PASSO: auditar a superfície de aprovações/minutas e bloquear entradas
+legadas sem contrato; manter Workflow/Agenda indisponíveis até contrato real.
