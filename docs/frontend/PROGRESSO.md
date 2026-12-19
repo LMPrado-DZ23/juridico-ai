@@ -23,10 +23,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run lint` -> FAIL, exit code 1, 13.329 problemas herdados.
 - EVIDENCE: `npm run typecheck` -> PASS, exit code 0, após tipagem do ErrorComponent e migração para sitemap estático público.
 - EVIDENCE: `npm install --save-dev vitest @playwright/test @testing-library/react @testing-library/jest-dom jsdom @axe-core/playwright` -> PASS, exit code 0.
-- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop smoke PASS.
+- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop build + smoke PASS.
 - EVIDENCE: `npm run test:e2e` -> PASS, exit code 0, Web público 21/21 em Chromium/WebKit/mobile-chromium + Mobile 11/11; 21 casos autenticados skipped sem ambiente.
 - EVIDENCE: `npm run typecheck` -> PASS, exit code 0, Web + Mobile + Desktop.
-- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop smoke PASS.
+- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop build + smoke PASS.
 - EVIDENCE: `npm run test:e2e` -> PASS, exit code 0, Web público 21/21 em Chromium/WebKit/mobile-chromium e Mobile 11/11; 21 testes autenticados ficaram skipped por ausência de ambiente autenticado.
 - EVIDENCE: `npm run build` -> PASS, exit code 0, build Web + casca Desktop; avisos de chunk/carga dinâmica permanecem registrados.
 - EVIDENCE: `BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e mobile-chromium; axe sem violações na home.

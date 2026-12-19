@@ -1565,5 +1565,5 @@ credenciais ao frontend.
 
 - Objetivo: fazer os scripts raiz verificarem Web, Mobile e Desktop sem declarar builds nativos ou lint global como concluídos.
 - Alterações: `package.json` passou a compor build Web/Desktop, typecheck dos três apps, testes Web/Mobile/Desktop e E2E Web/Mobile; ADR-0001 e ACEITE.csv foram atualizados.
-- Evidência: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop smoke); `npm run build` PASS (Web + Desktop).
+- Evidência: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop build + smoke); `npm run build` PASS (Web + Desktop).
 - Pendências: lint global Web continua FAIL com 13.329 problemas herdados; Mobile nativo, E2E autenticado completo e Lighthouse ainda não foram homologados.
