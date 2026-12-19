@@ -3,6 +3,10 @@ import { crmService } from "../services/crm-service";
 import { ClientFilters, ClientFormData } from "../types";
 import { toast } from "sonner";
 
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
+}
+
 export function useClients(filters: ClientFilters = {}) {
   return useQuery({
     queryKey: ["clients", filters],
@@ -34,8 +38,8 @@ export function useCreateClient() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       toast.success("Cliente cadastrado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao cadastrar cliente", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao cadastrar cliente", { description: errorMessage(error) });
     },
   });
 }
@@ -50,8 +54,8 @@ export function useUpdateClient() {
       queryClient.invalidateQueries({ queryKey: ["client", data.id] });
       toast.success("Cliente atualizado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao atualizar cliente", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao atualizar cliente", { description: errorMessage(error) });
     },
   });
 }
@@ -64,8 +68,8 @@ export function useDeleteClient() {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       toast.success("Cliente removido com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao remover cliente", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao remover cliente", { description: errorMessage(error) });
     },
   });
 }

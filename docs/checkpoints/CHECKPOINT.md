@@ -1589,3 +1589,10 @@ credenciais ao frontend.
 - Alterações: metadata usa `Json`, inserts de auditoria/FinOps usam o schema tipado, contexto de Sofia e mensagens AI têm normalização de tipos, e erros de mutação usam `unknown` com mensagem segura.
 - Evidência: inventário `eslint . --format json` -> `79` erros e `7` avisos (`72` `no-explicit-any`); typecheck Web PASS; lint focalizado PASS; CI do commit `843dfa3` Frontend e Backend `success`.
 - Pendências: eliminar os 72 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## Checkpoint frontend — FE-01 hooks e visualização de dados
+
+- Objetivo: remover tipagens explícitas inseguras de hooks de contratos/CRM e componentes de gráficos.
+- Alterações: erros de mutação usam `unknown` com mensagem segura; séries de receita, distribuição e produtividade têm contratos de dados explícitos.
+- Evidência: inventário `eslint . --format json` -> `71` erros e `7` avisos (`64` `no-explicit-any`); typecheck Web PASS; lint focalizado PASS.
+- Pendências: eliminar os 64 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

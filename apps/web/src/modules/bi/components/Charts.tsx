@@ -15,7 +15,15 @@ import {
 
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8", "#82ca9d"];
 
-export const RevenueEvolutionChart = ({ data }: { data: any[] }) => (
+type RevenuePoint = { month_year: string; revenue: number; expense: number };
+type DistributionPoint = { label: string; value: number; name?: string };
+type ProductivityPoint = {
+  lawyer_name: string;
+  tasks_completed: number;
+  tasks_pending: number;
+};
+
+export const RevenueEvolutionChart = ({ data }: { data: RevenuePoint[] }) => (
   <Card className="col-span-4">
     <CardHeader>
       <CardTitle>Evolução Financeira (Receita vs Despesa)</CardTitle>
@@ -38,7 +46,7 @@ export const RevenueEvolutionChart = ({ data }: { data: any[] }) => (
   </Card>
 );
 
-export const DistributionPieChart = ({ data, title }: { data: any[]; title: string }) => (
+export const DistributionPieChart = ({ data, title }: { data: DistributionPoint[]; title: string }) => (
   <Card className="col-span-2">
     <CardHeader>
       <CardTitle>{title}</CardTitle>
@@ -52,7 +60,7 @@ export const DistributionPieChart = ({ data, title }: { data: any[]; title: stri
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+              label={({ name, percent }) => `${name} (${((percent ?? 0) * 100).toFixed(0)}%)`}
               outerRadius={80}
               fill="#8884d8"
               dataKey="value"
@@ -70,7 +78,7 @@ export const DistributionPieChart = ({ data, title }: { data: any[]; title: stri
   </Card>
 );
 
-export const ProductivityLawyerChart = ({ data }: { data: any[] }) => (
+export const ProductivityLawyerChart = ({ data }: { data: ProductivityPoint[] }) => (
   <Card className="col-span-4">
     <CardHeader>
       <CardTitle>Produtividade por Advogado (Tarefas)</CardTitle>

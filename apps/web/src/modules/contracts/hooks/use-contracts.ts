@@ -3,6 +3,10 @@ import { contractService } from "../services/contract-service";
 import { ContractFilters, ContractCreateData } from "../types";
 import { toast } from "sonner";
 
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
+}
+
 export function useContracts(filters: ContractFilters = {}) {
   return useQuery({
     queryKey: ["contracts", filters],
@@ -41,8 +45,8 @@ export function useCreateContract() {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       toast.success("Contrato criado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao criar contrato", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao criar contrato", { description: errorMessage(error) });
     },
   });
 }
@@ -62,8 +66,8 @@ export function useUpdateContract() {
       queryClient.invalidateQueries({ queryKey: ["contract", data.id] });
       toast.success("Contrato atualizado");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao atualizar contrato", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao atualizar contrato", { description: errorMessage(error) });
     },
   });
 }
@@ -76,8 +80,8 @@ export function useDeleteContract() {
       queryClient.invalidateQueries({ queryKey: ["contracts"] });
       toast.success("Contrato removido com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao remover contrato", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao remover contrato", { description: errorMessage(error) });
     },
   });
 }
