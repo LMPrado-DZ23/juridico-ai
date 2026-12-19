@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiClientError } from "@/services/api-client";
 import { useAuth } from "@/hooks/use-auth";
+import { PORTAL_PROCESS_PAGE_SIZE } from "../contracts/portal";
 import { portalService } from "../services/portal-service";
 
 /**
@@ -29,9 +30,11 @@ function useUnavailableQuery<T>(queryKey: readonly string[]) {
 }
 
 export function usePortalData() {
-  const { loading, isAuthenticated } = useAuth();
+  const { loading, isAuthenticated, user, profile } = useAuth();
+  const portalContextKey = user?.id ?? "anonymous";
+  const companyContextKey = profile?.company_id ?? "unresolved-company";
   return useQuery({
-    queryKey: ["portal-summary"],
+    queryKey: ["portal-summary", portalContextKey, companyContextKey],
     queryFn: portalService.getSummary,
     enabled: portalQueryEnabled(loading, isAuthenticated),
     retry: false,
@@ -39,11 +42,20 @@ export function usePortalData() {
   });
 }
 
-export function usePortalProcesses() {
-  const { loading, isAuthenticated } = useAuth();
+export function usePortalProcesses(page = 1) {
+  const { loading, isAuthenticated, user, profile } = useAuth();
+  const pageNumber = Math.max(1, Math.trunc(page));
+  const offset = (pageNumber - 1) * PORTAL_PROCESS_PAGE_SIZE;
+  const portalContextKey = user?.id ?? "anonymous";
+  const companyContextKey = profile?.company_id ?? "unresolved-company";
+
   return useQuery({
-    queryKey: ["portal-processes"],
-    queryFn: portalService.getProcesses,
+    queryKey: ["portal-processes", portalContextKey, companyContextKey, pageNumber],
+    queryFn: () =>
+      portalService.getProcesses({
+        limit: PORTAL_PROCESS_PAGE_SIZE,
+        offset,
+      }),
     enabled: portalQueryEnabled(loading, isAuthenticated),
     retry: false,
     staleTime: 30_000,

@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from psycopg.errors import UniqueViolation
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -94,6 +94,36 @@ class CaseClientLink(BaseModel):
     client_id: UUID
     legacy_client_id: str | None = None
     portal_publication_status: str
+
+
+_PROBLEM_RESPONSE_SCHEMA = {
+    "content": {
+        "application/problem+json": {
+            "schema": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["type", "title", "status", "code", "detail", "request_id"],
+                "properties": {
+                    "type": {"type": "string", "format": "uri"},
+                    "title": {"type": "string"},
+                    "status": {"type": "integer"},
+                    "code": {"type": "string"},
+                    "detail": {"type": "string"},
+                    "request_id": {"type": "string"},
+                    "fields": {"type": "array", "items": {"type": "object"}},
+                },
+            }
+        }
+    }
+}
+
+_PORTAL_ERROR_RESPONSES = {
+    code: {
+        "description": "Problema HTTP sem detalhes internos; consulte request_id para suporte.",
+        **_PROBLEM_RESPONSE_SCHEMA,
+    }
+    for code in (400, 401, 403, 404, 409, 422, 503)
+}
 
 
 def _active_clients(context: TenantContext) -> list[tuple[UUID, str]]:
@@ -186,7 +216,7 @@ def _record_access_event(
 router = APIRouter(prefix="/api/v1/portal", tags=["portal"])
 
 
-@router.get("/resumo", response_model=PortalSummary)
+@router.get("/resumo", response_model=PortalSummary, responses=_PORTAL_ERROR_RESPONSES)
 def get_portal_summary(context: PortalReadContext) -> PortalSummary:
     clients = _require_portal_clients(context)
     process_count = int(
@@ -199,8 +229,22 @@ def get_portal_summary(context: PortalReadContext) -> PortalSummary:
     )
 
 
-@router.get("/processos", response_model=PortalProcessList)
-def list_portal_processes(context: PortalReadContext) -> PortalProcessList:
+@router.get("/processos", response_model=PortalProcessList, responses=_PORTAL_ERROR_RESPONSES)
+def list_portal_processes(
+    context: PortalReadContext,
+    limit: int = Query(
+        default=100,
+        ge=1,
+        le=100,
+        description="Quantidade máxima de processos retornados nesta página.",
+    ),
+    offset: int = Query(
+        default=0,
+        ge=0,
+        le=100_000,
+        description="Quantidade de processos já percorridos a partir da ordenação estável.",
+    ),
+) -> PortalProcessList:
     _require_portal_clients(context)
     scope = _process_scope_sql()
     total = int(context.connection.execute("SELECT count(*) " + scope).fetchone()[0])
@@ -210,7 +254,8 @@ def list_portal_processes(context: PortalReadContext) -> PortalProcessList:
                c.status, c.priority, c.created_at, c.updated_at
         """
         + scope
-        + " ORDER BY c.updated_at DESC, c.id DESC LIMIT 100"
+        + " ORDER BY c.updated_at DESC, c.id DESC LIMIT %s OFFSET %s",
+        (limit, offset),
     ).fetchall()
     return PortalProcessList(
         items=[
@@ -231,7 +276,12 @@ def list_portal_processes(context: PortalReadContext) -> PortalProcessList:
     )
 
 
-@router.post("/clientes", response_model=ClientItem, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/clientes",
+    response_model=ClientItem,
+    status_code=status.HTTP_201_CREATED,
+    responses=_PORTAL_ERROR_RESPONSES,
+)
 def provision_client(payload: ClientCreate, context: PortalManageContext) -> ClientItem:
     if payload.legacy_client_id:
         exists = context.connection.execute(
@@ -276,7 +326,7 @@ def _grant_item(row: tuple[object, ...]) -> PortalGrantItem:
     return PortalGrantItem.model_validate(dict(zip(fields, row, strict=True)))
 
 
-@router.get("/clientes", response_model=list[ClientItem])
+@router.get("/clientes", response_model=list[ClientItem], responses=_PORTAL_ERROR_RESPONSES)
 def list_clients(context: PortalManageContext) -> list[ClientItem]:
     rows = context.connection.execute(
         """
@@ -293,6 +343,7 @@ def list_clients(context: PortalManageContext) -> list[ClientItem]:
     "/clientes/{client_id}/acessos",
     response_model=PortalGrantItem,
     status_code=status.HTTP_201_CREATED,
+    responses=_PORTAL_ERROR_RESPONSES,
 )
 def provision_portal_access(
     client_id: UUID,
@@ -351,6 +402,7 @@ def provision_portal_access(
     "/clientes/{client_id}/acessos/{user_id}/revogar",
     status_code=status.HTTP_204_NO_CONTENT,
     response_model=None,
+    responses=_PORTAL_ERROR_RESPONSES,
 )
 def revoke_portal_access(client_id: UUID, user_id: str, context: PortalManageContext) -> None:
     _require_active_client(context, client_id)
@@ -370,7 +422,11 @@ def revoke_portal_access(client_id: UUID, user_id: str, context: PortalManageCon
     )
 
 
-@router.post("/clientes/{client_id}/revogar", response_model=ClientItem)
+@router.post(
+    "/clientes/{client_id}/revogar",
+    response_model=ClientItem,
+    responses=_PORTAL_ERROR_RESPONSES,
+)
 def revoke_client(client_id: UUID, context: PortalManageContext) -> ClientItem:
     client = context.connection.execute(
         """
@@ -400,7 +456,11 @@ def revoke_client(client_id: UUID, context: PortalManageContext) -> ClientItem:
     return _client_item(client)
 
 
-@router.post("/clientes/{client_id}/processos/{case_id}/vincular", response_model=CaseClientLink)
+@router.post(
+    "/clientes/{client_id}/processos/{case_id}/vincular",
+    response_model=CaseClientLink,
+    responses=_PORTAL_ERROR_RESPONSES,
+)
 def link_case_to_client(
     client_id: UUID, case_id: UUID, context: PortalManageContext
 ) -> CaseClientLink:

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const PORTAL_PROCESS_PAGE_SIZE = 20;
+
 export const PortalSummarySchema = z
   .object({
     context: z.object({ display_name: z.string().min(1) }).strict(),
@@ -21,13 +23,21 @@ export const PortalProcessItemSchema = z
   })
   .strict();
 
-export const PortalProcessListSchema = z
+export const PortalProcessPageSchema = z
   .object({
     items: z.array(PortalProcessItemSchema),
     total: z.number().int().nonnegative(),
   })
-  .strict();
+  .strict()
+  .refine((page) => page.items.length <= page.total, {
+    message: "A página contém mais itens do que o total informado pela API.",
+    path: ["items"],
+  });
+
+// Nome legado mantido para não quebrar consumidores do contrato F1-11.
+export const PortalProcessListSchema = PortalProcessPageSchema;
 
 export type PortalSummary = z.infer<typeof PortalSummarySchema>;
 export type PortalProcessItem = z.infer<typeof PortalProcessItemSchema>;
-export type PortalProcessList = z.infer<typeof PortalProcessListSchema>;
+export type PortalProcessPage = z.infer<typeof PortalProcessPageSchema>;
+export type PortalProcessList = PortalProcessPage;

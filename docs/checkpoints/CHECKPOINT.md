@@ -501,3 +501,24 @@ orquestrador em banco isolado, homologação visual, paginação do Portal,
 OpenAPI formal de erros e execução da migração Supabase em projeto remoto.
 A decisão de cardinalidade N:N e o backfill de `client_id` para `client_uuid`
 permanecem propostas, não `owner-signed-off`.
+
+## F1-12 — paginação e contrato de erros do Portal
+
+STATUS: `🌗 EM_IMPLEMENTACAO`; progresso verificado do bloco: `80%`.
+
+EVIDENCE: `GET /api/v1/portal/processos` aceita `limit` 1–100 e `offset` 0–100.000,
+usa SQL parametrizado e ordenação `updated_at DESC, id DESC`; os endpoints Portal
+e publicação declaram `400/401/403/404/409/422/503` com
+`application/problem+json`. Integração Portal PostgreSQL -> `18 passed`; API
+unitária/contrato -> `17 passed`; web focalizado -> `11 passed`; Ruff, compileall
+e typecheck -> PASS.
+
+EVIDENCE: frontend envia somente os parâmetros de paginação permitidos, inclui
+usuário/empresa no namespace das queries e oferece navegação acessível com
+estado de atualização; nenhum `tenant_id` ou `client_id` é aceito como autoridade.
+
+NÃO VERIFICADO: CI do novo SHA, build completo, E2E autenticado específico com
+navegação de páginas, EXPLAIN com volume representativo, homologação visual e
+rollback. RISCO RESIDUAL: offset pode repetir ou pular itens se o conjunto mudar
+entre requisições; ADR-008 registra a evolução para cursor keyset. O endpoint
+administrativo de clientes continua sem paginação e está fora desta fatia.

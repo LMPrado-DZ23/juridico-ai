@@ -67,6 +67,36 @@ class PortalPublicationResponse(BaseModel):
     status: Literal["not_published", "published", "revoked"]
 
 
+_PROBLEM_RESPONSE_SCHEMA = {
+    "content": {
+        "application/problem+json": {
+            "schema": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["type", "title", "status", "code", "detail", "request_id"],
+                "properties": {
+                    "type": {"type": "string", "format": "uri"},
+                    "title": {"type": "string"},
+                    "status": {"type": "integer"},
+                    "code": {"type": "string"},
+                    "detail": {"type": "string"},
+                    "request_id": {"type": "string"},
+                    "fields": {"type": "array", "items": {"type": "object"}},
+                },
+            }
+        }
+    }
+}
+
+_PORTAL_ERROR_RESPONSES = {
+    code: {
+        "description": "Problema HTTP sem detalhes internos; consulte request_id para suporte.",
+        **_PROBLEM_RESPONSE_SCHEMA,
+    }
+    for code in (400, 401, 403, 404, 409, 422, 503)
+}
+
+
 class CaseCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -503,6 +533,7 @@ def archive_case(case_id: UUID, context: CasesWriteContext) -> None:
 @router.post(
     "/casos/{case_id}/portal-publicacao",
     response_model=PortalPublicationResponse,
+    responses=_PORTAL_ERROR_RESPONSES,
 )
 def set_portal_publication(
     case_id: UUID,

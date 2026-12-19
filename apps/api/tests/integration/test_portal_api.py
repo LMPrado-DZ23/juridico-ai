@@ -218,6 +218,73 @@ def test_admin_can_give_same_user_a_second_client_and_publish_case(f103_portal_d
     assert listed.json()["total"] == 2
 
 
+def test_portal_processes_pagination_is_stable_and_tenant_scoped(f103_portal_database: None):
+    headers = _headers(subject="reader-a", tenant_id=TENANT_A, scope="portal:read")
+    baseline = _client().get("/api/v1/portal/processos", headers=headers)
+    assert baseline.status_code == 200
+    baseline_total = baseline.json()["total"]
+    case_id = uuid4()
+
+    with psycopg.connect(_admin_url()) as conn:
+        conn.execute(
+            """
+            INSERT INTO f102_cases
+                (id, tenant_id, title, status, priority, client_uuid,
+                 portal_publication_status, portal_published_at, portal_published_by)
+            VALUES (%s, %s, 'Caso A página 2', 'active', 'low', %s, 'published', now(), 'admin-a')
+            """,
+            (case_id, TENANT_A, CLIENT_A),
+        )
+
+    try:
+        first = _client().get("/api/v1/portal/processos?limit=1&offset=0", headers=headers)
+        second = _client().get("/api/v1/portal/processos?limit=1&offset=1", headers=headers)
+        repeated_first = _client().get("/api/v1/portal/processos?limit=1&offset=0", headers=headers)
+
+        assert first.status_code == second.status_code == repeated_first.status_code == 200
+        assert first.json()["total"] == second.json()["total"] == baseline_total + 1
+        assert len(first.json()["items"]) == len(second.json()["items"]) == 1
+        assert first.json()["items"] == repeated_first.json()["items"]
+        assert first.json()["items"][0]["id"] != second.json()["items"][0]["id"]
+        assert all(
+            "tenant_id" not in item and "client_id" not in item for item in first.json()["items"]
+        )
+    finally:
+        with psycopg.connect(_admin_url()) as conn:
+            conn.execute(
+                "DELETE FROM f102_cases WHERE id = %s AND tenant_id = %s",
+                (case_id, TENANT_A),
+            )
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["limit=0", "limit=101", "offset=-1", "offset=100001", "limit=1.5"],
+)
+def test_portal_processes_rejects_invalid_pagination(query: str, f103_portal_database: None):
+    response = _client().get(
+        f"/api/v1/portal/processos?{query}",
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="portal:read"),
+    )
+    assert response.status_code == 400
+    body = response.json()
+    assert body["code"] == "malformed_request"
+    assert "Traceback" not in response.text
+
+
+def test_portal_processes_requires_authentication(f103_portal_database: None):
+    response = _client().get("/api/v1/portal/processos")
+    assert response.status_code == 401
+    assert response.headers["content-type"].startswith("application/problem+json")
+    assert "Traceback" not in response.text
+
+    wrong_role = _client().get(
+        "/api/v1/portal/processos",
+        headers=_headers(subject="admin-a", tenant_id=TENANT_A, scope="casos:read"),
+    )
+    assert wrong_role.status_code == 403
+
+
 def test_management_rejects_wrong_role_and_cross_tenant_client(f103_portal_database: None):
     headers = _headers(subject="admin-a", tenant_id=TENANT_A, scope="portal:manage")
     wrong_role = _client().post(

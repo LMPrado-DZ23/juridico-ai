@@ -62,7 +62,7 @@ describe("F1-11 — contrato frontend do Portal", () => {
     });
 
     expect(apiRequestMock.mock.calls[0]?.[0]).toBe("/api/v1/portal/resumo");
-    expect(apiRequestMock.mock.calls[1]?.[0]).toBe("/api/v1/portal/processos");
+    expect(apiRequestMock.mock.calls[1]?.[0]).toBe("/api/v1/portal/processos?limit=20&offset=0");
     expect(apiRequestMock.mock.calls[0]?.[1]).toMatchObject({ method: "GET" });
     expect(apiRequestMock.mock.calls[1]?.[1]).toMatchObject({ method: "GET" });
   });

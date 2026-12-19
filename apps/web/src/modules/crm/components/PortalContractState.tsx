@@ -67,6 +67,34 @@ function errorCopy(error: unknown) {
         icon: AlertCircle,
       };
     }
+    if (error.kind === "not_found") {
+      return {
+        title: "Portal não encontrado",
+        description: "O recurso solicitado não está disponível para esta identidade.",
+        icon: AlertCircle,
+      };
+    }
+    if (error.kind === "conflict") {
+      return {
+        title: "Conflito ao consultar o Portal",
+        description: "O estado do Portal mudou. Atualize a consulta e tente novamente.",
+        icon: AlertCircle,
+      };
+    }
+    if (error.kind === "validation") {
+      return {
+        title: "Consulta inválida",
+        description: "A API rejeitou os parâmetros da consulta. Nenhum dado foi exibido.",
+        icon: AlertCircle,
+      };
+    }
+    if (error.kind === "rate_limited") {
+      return {
+        title: "Limite temporário atingido",
+        description: "Aguarde alguns instantes antes de tentar novamente.",
+        icon: AlertCircle,
+      };
+    }
     if (error.kind === "unavailable" || error.kind === "server") {
       return {
         title: "Portal indisponível",
