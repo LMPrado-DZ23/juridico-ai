@@ -877,3 +877,27 @@ executada nesta fatia.
 NÃO VERIFICADO: contratos FastAPI e autorização server-side para partes,
 prazos, honorários, tarefas e anotações; E2E específico da ficha e homologação
 visual/assistiva. O bloco não equivale a `FRONTEND_10_DE_10`.
+
+## FE-16-07 — ficha sem dados fictícios de valor ou cliente
+
+STATUS: `🌗 self-verified / CI_VERIFIED`; progresso verificado da fatia: `100%`
+no escopo de impedir fallback monetário enganoso e navegação para cliente sem
+identificador verificável.
+
+EVIDENCE: valor nulo/ausente exibe `Não informado`; zero explícito permanece
+zero; o link do cliente só existe com `client_id` e nome, e ausência mostra
+`Não vinculado`. `tests/fe16-07-process-data-integrity.test.ts` + regressão
+focalizada -> 3 arquivos/6 testes; suíte web -> 40 arquivos/126 testes;
+typecheck, ESLint, Prettier, build e `git diff --check` -> PASS local.
+
+EVIDENCE: commit `97acfdd`; Frontend gate `50453923819` e Backend gate
+`50453923862` -> `success`; gates de PR `50453927727` e `50453927680` ->
+`success`.
+
+REVISÃO: auto-revisão adversarial local; a capacidade de novos subagentes estava
+no limite da sessão e revisão independente externa não foi executada nesta
+fatia.
+
+NÃO VERIFICADO: contratos FastAPI e autorização server-side do domínio, E2E
+específico da ficha e homologação visual/assistiva. O bloco não equivale a
+`FRONTEND_10_DE_10`.

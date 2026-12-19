@@ -611,3 +611,12 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/fe16-process-actions-integrity.test.ts` + `tests/fe16-process-details-integrity.test.ts` -> 2 arquivos / 4 testes PASS; suíte web -> `39 arquivos / 124 testes PASS`; ESLint focalizado, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
 - EVIDENCE: Frontend gate `50452274232` e Backend gate `50452274191` no commit `cefc648` -> `success`; Web job `155672891618`, E2E `155672891610`, Mobile `155672891650` e Desktop `155672891308` concluíram com sucesso.
 - Pendente: contratos FastAPI e autorização server-side para partes, prazos, honorários, tarefas e anotações; E2E específico da ficha, revisão independente externa e homologação visual/assistiva.
+
+## FE-16-07 — ficha sem dados fictícios de valor ou cliente
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir fallback monetário enganoso e navegação para cliente sem identificador verificável.
+- Valor da causa nulo ou ausente agora aparece como `Não informado`; valor zero explicitamente retornado continua sendo formatado como zero. O link do cliente só é renderizado quando há `client_id` e nome; caso contrário, a ficha mostra `Não vinculado` sem rota vazia.
+- EVIDENCE: `tests/fe16-07-process-data-integrity.test.ts` + regressão focalizada -> 3 arquivos / 6 testes PASS; suíte web -> `40 arquivos / 126 testes PASS`; ESLint, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50453923819` e Backend gate `50453923862` no commit `97acfdd` -> `success`; gates de PR `50453927727` e `50453927680` também -> `success`.
+- Pendente: contratos FastAPI e autorização server-side do domínio, E2E específico da ficha, revisão independente externa e homologação visual/assistiva.
