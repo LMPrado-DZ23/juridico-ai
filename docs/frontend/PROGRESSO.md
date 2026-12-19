@@ -633,3 +633,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: E2E público com servidor local -> 20/21 PASS; um cenário de foco do skip-link falhou somente no WebKit e não é tocado por esta fatia; CI permanece gate obrigatório.
 - Revisão adversarial: identificou e confirmou os acessos Supabase/Storage, `company_id` no cliente, estados vazios ambíguos e botões mortos antes da correção; revisão independente pós-correção externa ainda não executada.
 - Pendente: contrato FastAPI tenant-scoped real, autorização server-side, E2E autenticado da Central, revisão independente externa e homologação visual/assistiva.
+
+## FE-14-14 — rota Google Workspace sem contrato OAuth
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de fechar a superfície sem contrato OAuth verificável.
+- A rota deixou de consultar Supabase diretamente durante o carregamento e o banner duplicado foi removido. A página mantém OAuth, abas dependentes e botões de conexão explicitamente indisponíveis; nenhum endpoint, token ou sincronização foi inventado.
+- EVIDENCE: `tests/fe14-14-google-workspace.test.ts` -> 3 testes estruturais PASS; verificação estática do fail-closed e `git diff --check` PASS. A execução local completa ficou `NOT_VERIFIED` porque o `pnpm exec` tentou reinstalar dependência privada ausente (`@dz23/contracts`) no registry.
+- EVIDENCE: Frontend gate `50458193697` e Backend gate `50458193559` no SHA `d0ff03c` -> `success`; os gates corretivos concluíram Web, Mobile, Desktop e E2E autenticado com sucesso.
+- Revisão adversarial: auditoria independente identificou ausência de guarda de autenticação/tenant, estado fixo de desconectado, escopos hardcoded, dois `h1` e responsividade de abas. Esta fatia corrigiu somente a duplicidade e dependência legada verificáveis; os achados de contrato/autorização permanecem pendentes.
+- Pendente: guarda autenticada/tenant-scoped real, contrato FastAPI OAuth com menor privilégio, máquina de estados do conector, E2E por papel/tenant e homologação visual/assistiva.

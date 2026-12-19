@@ -927,3 +927,24 @@ NÃO VERIFICADO: contrato FastAPI genérico de documentos/Data Room, autorizaç�
 server-side, E2E autenticado tenant A/B da Central, homologação visual/assistiva
 e revisão independente pós-correção. O bloco não equivale a
 `FRONTEND_10_DE_10` ou `PRONTO_PARA_PILOTO`.
+## FE-14-14 — rota Google Workspace sem contrato OAuth
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de remover a consulta Supabase sem efeito e a duplicidade visual da rota.
+
+EVIDENCE: rota sem importação Supabase, `beforeLoad` ou banner duplicado; central
+mantém ações de conexão e abas dependentes desabilitadas e declara que tokens não
+são simulados. `tests/fe14-14-google-workspace.test.ts` -> 3 testes estruturais;
+verificação estática e `git diff --check` PASS. Execução local completa não foi
+verificada porque o `pnpm exec` tentou buscar `@dz23/contracts` do registry
+público e recebeu 404.
+
+EVIDENCE: SHA `d0ff03c`; Frontend `50458193697` e Backend `50458193559` ->
+`success`, incluindo Web, Mobile, Desktop e E2E autenticado.
+
+REVISÃO: auditoria independente apontou que autenticação/tenant, escopos mínimos,
+estado do conector, hierarquia de headings e responsividade ainda exigem contrato
+ou homologação específica. Esses pontos permanecem NÃO VERIFICADOS.
+
+PRÓXIMO PASSO: selecionar a próxima superfície legada pelo inventário, sem ativar
+OAuth antes do contrato FastAPI tenant-scoped.
