@@ -21,6 +21,7 @@ export function ContractsListPage() {
           <AlertDescription>
             A API tenant-scoped de contratos e armazenamento privado ainda não está disponível.
             Nenhum contrato, cliente, processo, arquivo, status ou ação é consultado diretamente pelo navegador.
+            Assinatura indisponível até existir contrato oficial.
           </AlertDescription>
         </Alert>
         <Card>

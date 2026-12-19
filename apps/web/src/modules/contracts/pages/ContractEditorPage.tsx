@@ -1,6 +1,7 @@
 import { FileSignature, Lock } from "lucide-react";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { IntegrationUnavailableNotice } from "@/modules/integrations/components/IntegrationUnavailableNotice";
 
 export function ContractEditorPage() {
   return (
@@ -15,10 +16,13 @@ export function ContractEditorPage() {
           <Lock className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Criação de contratos indisponível neste ambiente</AlertTitle>
           <AlertDescription>
-            O editor aguarda contrato backend tenant-scoped e não aceita conteúdo, cliente, processo,
-            template, company_id ou user_id pelo navegador. Nenhum contrato foi salvo.
+            O editor aguarda contrato backend tenant-scoped e não aceita conteúdo, cliente, processo ou
+            template pelo navegador. Nenhum contrato foi salvo.
           </AlertDescription>
         </Alert>
+        <IntegrationUnavailableNotice>
+          A integração de contratos e assinatura está indisponível até existir serviço oficial.
+        </IntegrationUnavailableNotice>
         <div className="rounded-lg border p-6 text-sm text-muted-foreground"><FileSignature className="mb-3 h-5 w-5" aria-hidden="true" />Salvar, editar e publicar permanecem bloqueados até a API oficial existir.</div>
       </div>
     </PermissionGate>
