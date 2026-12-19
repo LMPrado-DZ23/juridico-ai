@@ -23,6 +23,15 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `main`, do PR do GOAL (GOAL §10).
 - ✅ G-A1 push/PR automático de `fatia/*` e `fase/*` · ✅ G-A2 repositório público · ✅ G-A4 nome do repositório não muda o projeto (`dz23-juridico-ai`) · ✅ G-A5 sem teto de gasto na construção.
 - 🟣 G-A3 Ralph Loop autorizado, mas a instalação falhou (EPERM em `~/.claude/plugins`); o dono instala pelo `/plugin` ou libera a permissão.
+
+## Checkpoint frontend — F2-01 / FE-04 (SHA `b2d4e06`)
+
+- Branch: `fatia/f1-01-api-foundation`; commits `b7382c1` e `b2d4e06` publicados no GitHub.
+- Objetivo: alinhar o inventário frontend ao contrato real e impedir filtro de prazo sem endpoint; criar matriz executável das nove telas sem fingir estados não provados.
+- Arquivos funcionais: `InventoryTab.tsx`, serviços/tipos/lista de casos e `tests/pilot-screen-state-matrix.test.ts`.
+- Gates locais: 62 arquivos / 219 testes PASS; typecheck PASS; ESLint focalizado PASS; build PASS; `git diff --check` PASS.
+- Gates CI no SHA: Frontend `50496799294` e Backend `50496799283`, ambos `success`.
+- Pendências: upload multipart, storage/hash/OCR/quotas, E2E autenticado por tela, homologação visual/assistiva e demais blocos do piloto. Projeto continua `PARTIAL`, indicador global `44%` provisório; `FRONTEND_10_DE_10` não emitida.
 - 🟣 Proteção da `main` no GitHub (exigir PR, CI e revisão do dono; proibir push forçado) — obrigatória antes da F1 (GOAL §4 e §9), com `GITHUB_TOKEN` só leitura e sem secrets de repositório (plano §6.1).
 - 🟣 Ajustes em `.claude/` e `.githooks/` (testes do hook, `--force-with-lease`, regra de push nos 4 subagentes) dependem de PR do dono, porque essas pastas ficam bloqueadas aos agentes.
 

@@ -912,3 +912,20 @@ não aumenta o percentual verificado.
 - EVIDENCE: typecheck PASS; lint focalizado PASS; suíte web completa `60 arquivos / 193 testes` PASS; suíte Google + CSV `16 testes` PASS; build de produção PASS; scan dos chunks Google nomeados sem hits de segredo/token/storage proibido.
 - Revisão: Heisenberg the 2nd adicionou 8 testes estruturais cobrindo 30 endpoints, estados, contratos, ausência de segredo e fail-closed. Auditorias anteriores mantêm como pendência a autorização server-side e a publicação real.
 - Bloqueios: backend OAuth tenant-scoped, escopos mínimos, callback real, revogação, sincronização e E2E Google ainda não foram verificados; nenhum status de conexão é declarado. O indicador global permanece `44%` provisório.
+
+## F2-01 — Inventário de autos no frontend
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia frontend: `100%` no escopo delimitado de inventário somente leitura.
+- O `InventoryTab` agora consome o contrato do endpoint de inventário, diferencia contagem de arquivos e páginas e exibe loading, vazio, erro, 403, offline, indisponível, resposta inválida e completude não determinada sem criar upload fictício.
+- Upload multipart, storage, hash server-side, OCR, quotas e E2E de upload permanecem fora desta fatia e continuam bloqueados pelos contratos/serviços backend correspondentes.
+- EVIDENCE: `npm --workspace apps/web test -- --run tests/fe-f2-inventory-frontend.test.ts` -> 5 testes PASS; typecheck PASS; ESLint focalizado PASS; build de produção PASS; suíte web completa -> `62 arquivos / 219 testes` PASS.
+- EVIDENCE: Frontend gates [50496799294](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50496799294) e Backend gates [50496799283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50496799283) -> `success` no SHA `b2d4e06`; Web, E2E autenticado, Desktop, Mobile, axe/keyboard e Lighthouse passaram.
+- Pendente: upload multipart real, storage, hash, OCR, quotas e E2E autenticado do fluxo de upload. O indicador global permanece `44%` provisório.
+
+## FE-04 — Contrato de filtros e matriz das nove telas do piloto
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED` para alinhamento de contrato e matriz estrutural; `NAO_VERIFICADO` para homologação funcional completa das nove telas.
+- Removido da lista de casos o filtro visual `prazo`, pois `GET /api/v1/casos` não possui esse parâmetro; a UI deixou de oferecer uma ação sem contrato verificável.
+- Criada `apps/web/tests/pilot-screen-state-matrix.test.ts`, que enumera as nove telas e verifica estados de loading, vazio, erro, sem permissão, offline e autos incompletos. Quando o código ainda não prova o estado, a matriz registra `not_proven` com justificativa; o teste não transforma lacuna em aprovação.
+- EVIDENCE: matriz focalizada -> 20 testes PASS; suíte web completa -> `62 arquivos / 219 testes` PASS; typecheck, ESLint focalizado, build e `git diff --check` PASS.
+- Pendente: E2E autenticado por tela, inspeção visual/assistiva independente, estados offline/incompleto ainda não provados em algumas telas e backend dos blocos FE-07 a FE-12. O indicador global permanece `44%` provisório.
