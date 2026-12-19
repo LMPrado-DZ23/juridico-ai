@@ -160,8 +160,8 @@ const screens: ScreenAcceptance[] = [
         pattern: /forbidden|sem permissão|PermissionGate|indisponível/i,
       },
       offline: {
-        kind: "not_proven",
-        reason: "O painel ainda não diferencia offline de indisponibilidade administrativa.",
+        kind: "explicit",
+        pattern: /Sem conexão|offline|alterações pausadas/i,
       },
       incomplete: {
         kind: "not_proven",

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
 import { apiRequest } from "@/services/api-client";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
   MatrizPayloadSchema,
   PesquisaResponseSchema,
@@ -160,6 +161,7 @@ function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) 
 }
 
 export function EvidenceMatrixTab({ processId }: { processId: string }) {
+  const online = useOnlineStatus();
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
     queryFn: () =>
@@ -167,6 +169,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         schema: MatrizPayloadSchema,
       }),
     retry: false,
+    enabled: online,
   });
 
   const [citacao, setCitacao] = useState({
@@ -249,6 +252,21 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
   return (
     <div className="space-y-6">
+      <div className="border-b border-border pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Evidência / fundamentação
+        </p>
+        <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+          Relação revisável entre alegações, provas e citações. O servidor define os estados; a tela
+          não transforma ausência de fonte em confirmação.
+        </p>
+      </div>
+      {!online ? (
+        <BlocoIndisponivel
+          titulo="Matriz indisponível offline"
+          erro={new Error("Sem conexão. Nenhuma consulta ou validação foi iniciada.")}
+        />
+      ) : null}
       {matriz.data?.autos_incompletos ? (
         <div
           className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
@@ -258,8 +276,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         </div>
       ) : null}
 
-      <Card className="shadow-sm">
-        <CardHeader className="border-b bg-muted/20 pb-3">
+      <Card className="rounded-md shadow-none">
+        <CardHeader className="border-b bg-muted/10 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
           </CardTitle>
@@ -277,7 +295,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {matriz.isLoading ? (
+          {!online ? null : matriz.isLoading ? (
             <div
               className="flex items-center gap-2 py-8 text-sm text-muted-foreground"
               role="status"
@@ -358,8 +376,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm">
-        <CardHeader className="border-b bg-muted/20 pb-3">
+      <Card className="rounded-md shadow-none">
+        <CardHeader className="border-b bg-muted/10 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm">
             <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
             exportação
@@ -415,8 +433,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm">
-        <CardHeader className="border-b bg-muted/20 pb-3">
+      <Card className="rounded-md shadow-none">
+        <CardHeader className="border-b bg-muted/10 pb-3">
           <CardTitle className="text-sm">Validar citação (RQ-05)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
@@ -460,9 +478,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           />
           <Button
             size="sm"
-            className="rounded-full"
+            className="rounded-md"
             onClick={validarCitacao}
-            disabled={validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
+            disabled={!online || validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
           >
             {validando ? "Validando…" : "Enviar ao validador"}
           </Button>
@@ -489,8 +507,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm">
-        <CardHeader className="border-b bg-muted/20 pb-3">
+      <Card className="rounded-md shadow-none">
+        <CardHeader className="border-b bg-muted/10 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm">
             <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
           </CardTitle>
@@ -524,7 +542,12 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))}
             />
           </div>
-          <Button size="sm" className="rounded-full" onClick={pesquisar} disabled={pesquisando}>
+          <Button
+            size="sm"
+            className="rounded-md"
+            onClick={pesquisar}
+            disabled={!online || pesquisando}
+          >
             {pesquisando ? "Buscando…" : "Buscar"}
           </Button>
           <p className="text-xs text-muted-foreground">

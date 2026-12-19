@@ -13,6 +13,7 @@ import {
   Lock,
   CheckCircle2,
   AlertCircle,
+  WifiOff,
 } from "lucide-react";
 import { PermissionGate } from "../../components/auth/PermissionGate";
 import { useAuth } from "../../hooks/use-auth";
@@ -56,6 +57,7 @@ import {
 } from "../../components/ui/select";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useOnlineStatus } from "../../hooks/use-online-status";
 
 export const Route = createFileRoute("/configuracoes/")({
   head: () => ({
@@ -81,6 +83,7 @@ type AdminUser = {
 
 function SettingsPage() {
   const { profile, loading } = useAuth();
+  const online = useOnlineStatus();
   const [inviteEmail, setInviteEmail] = useState("");
   const [selectedRole, setSelectedRole] = useState("");
   const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
@@ -131,58 +134,98 @@ function SettingsPage() {
 
   return (
     <PermissionGate permission="settings.view">
-      <div className="space-y-6 animate-in fade-in duration-500">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
-            <p className="text-muted-foreground">
-              Gerencie as preferências e configurações do seu sistema.
+      <div className="space-y-7 px-4 py-6 sm:px-6 lg:py-8">
+        <header className="flex flex-col gap-5 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+              Controles / Administração
+            </p>
+            <h1 className="font-serif text-3xl font-semibold tracking-tight">Configurações</h1>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Permissões, política de dados e integrações do ambiente. Alterações administrativas
+              dependem de contrato autorizado no servidor.
             </p>
           </div>
-        </div>
+          <div
+            className="flex items-center gap-2 text-xs text-muted-foreground"
+            role="status"
+            aria-live="polite"
+          >
+            {online ? (
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+            )}
+            {online ? "Conexão disponível" : "Sem conexão · alterações pausadas"}
+          </div>
+        </header>
 
         {adminDataUnavailable && (
-          <Alert>
+          <Alert className="rounded-md border-l-4 border-l-warning">
             <Lock className="h-4 w-4" />
             <AlertTitle>Administração indisponível neste ambiente</AlertTitle>
             <AlertDescription>
               Usuários, papéis, cotas, orçamento e provedores só serão exibidos ou alterados após a
               API autorizada disponibilizar os contratos administrativos. Nenhum dado é fabricado ou
-              gravado pelo navegador.
+              gravado pelo navegador. {online ? "" : "Sem conexão: nenhuma chamada será iniciada."}
             </AlertDescription>
           </Alert>
         )}
 
         <Tabs defaultValue="usuarios" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 h-auto gap-1 bg-muted/50">
-            <TabsTrigger value="usuarios" className="flex items-center gap-2">
+          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
+            <TabsTrigger
+              value="usuarios"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               <UsersIcon size={16} /> Usuários
             </TabsTrigger>
-            <TabsTrigger value="permissoes" className="flex items-center gap-2">
+            <TabsTrigger
+              value="permissoes"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               <Shield size={16} /> Permissões
             </TabsTrigger>
-            <TabsTrigger value="planos" className="flex items-center gap-2">
+            <TabsTrigger
+              value="planos"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               <CreditCard size={16} /> Planos
             </TabsTrigger>
-            <TabsTrigger value="provedores" className="flex items-center gap-2">
+            <TabsTrigger
+              value="provedores"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               Provedores
             </TabsTrigger>
-            <TabsTrigger value="dados" className="flex items-center gap-2">
+            <TabsTrigger
+              value="dados"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               Política de dados
             </TabsTrigger>
-            <TabsTrigger value="cotas" className="flex items-center gap-2">
+            <TabsTrigger
+              value="cotas"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               Cotas
             </TabsTrigger>
-            <TabsTrigger value="auditoria" className="flex items-center gap-2">
+            <TabsTrigger
+              value="auditoria"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               Auditoria
             </TabsTrigger>
-            <TabsTrigger value="mcp" className="flex items-center gap-2">
+            <TabsTrigger
+              value="mcp"
+              className="flex items-center gap-2 rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+            >
               MCP
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="usuarios" className="mt-6 space-y-6">
-            <Card className="border-none shadow-sm bg-card overflow-hidden">
+            <Card className="rounded-md shadow-none bg-card overflow-hidden">
               <CardHeader className="pb-2 bg-muted/20">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Utilização de Seats
@@ -219,7 +262,7 @@ function SettingsPage() {
               <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                 <DialogTrigger asChild>
                   <Button
-                    className="gap-2 rounded-full"
+                    className="gap-2 rounded-md"
                     disabled={adminDataUnavailable || isLimitReached}
                     onClick={(e) => {
                       if (isLimitReached) {
@@ -277,7 +320,7 @@ function SettingsPage() {
               </Dialog>
             </div>
 
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <Table>
                 <TableHeader className="bg-muted/30">
                   <TableRow>
@@ -382,7 +425,7 @@ function SettingsPage() {
                   Defina o que cada membro pode visualizar e editar.
                 </p>
               </div>
-              <Button disabled className="gap-2 rounded-full opacity-50 cursor-not-allowed">
+              <Button disabled className="gap-2 rounded-md opacity-50 cursor-not-allowed">
                 Novo Papel
               </Button>
             </div>
@@ -397,10 +440,7 @@ function SettingsPage() {
                 </Card>
               )}
               {rolePermissions?.map((role) => (
-                <Card
-                  key={role.id}
-                  className="border-none shadow-sm hover:shadow-md transition-shadow"
-                >
+                <Card key={role.id} className="rounded-md shadow-none transition-colors">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-md flex items-center justify-between">
                       {role.name}
@@ -443,20 +483,20 @@ function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="planos" className="mt-6">
-            <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-primary/20">
+            <div className="flex flex-col items-center justify-center border border-dashed border-primary/20 bg-card p-12 text-center">
               <AlertCircle size={40} className="text-primary/20 mb-4" />
               <h3 className="text-xl font-bold mb-2">Página de Planos</h3>
               <p className="text-muted-foreground max-w-md mb-6">
                 Planos, faturas, limites e checkout permanecem indisponíveis até que a API de
                 assinatura tenant-scoped seja autorizada e homologada.
               </p>
-              <Button asChild className="rounded-full px-8">
+              <Button asChild className="rounded-md px-8">
                 <Link to="/configuracoes/planos">Acessar Detalhes do Plano</Link>
               </Button>
             </div>
           </TabsContent>
           <TabsContent value="provedores" className="mt-6 space-y-4">
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Provedores de inferência
@@ -484,7 +524,7 @@ function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="dados" className="mt-6 space-y-4">
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Política de dados e sigilo
@@ -520,7 +560,7 @@ function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="cotas" className="mt-6 space-y-4">
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Cotas da empresa
@@ -543,7 +583,7 @@ function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="auditoria" className="mt-6 space-y-4">
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Auditoria
@@ -565,7 +605,7 @@ function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="mcp" className="mt-6 space-y-4">
-            <Card className="border-none shadow-sm">
+            <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
                   Central MCP
