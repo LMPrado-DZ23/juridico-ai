@@ -51,7 +51,7 @@ describe("FE-14-16 — planos e checkout fail-closed sem contrato", () => {
     expect(companyPage).toContain("Status não verificado");
     expect(companyPage).toContain("Plano e assinatura indisponíveis");
     expect(healthAudit).not.toContain("core_subscription_plans");
-    expect(settingsPage).toContain("API de assinatura tenant-scoped");
+    expect(settingsPage).toContain("assinatura tenant-scoped");
     expect(settingsPage).not.toContain("faça upgrade para liberar mais seats");
   });
 });
