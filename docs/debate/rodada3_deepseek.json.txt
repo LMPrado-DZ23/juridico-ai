@@ -1,0 +1,63 @@
+{
+  "revisor": "DeepSeek",
+  "nota": 9.2,
+  "aprova": true,
+  "status_rodada2": [
+    {
+      "id": "REV-R2-01",
+      "status": "resolvida",
+      "comentario": "A §Q cria inventário de páginas, aviso de escopo parcial e bloqueio de fechamento do Grafo, debate, minuta final, aprovação e exportação até contabilização integral. Páginas falhas ou ilegíveis exigem aceite humano específico, justificativa, MFA e registro no manifesto, com citação da limitação."
+    },
+    {
+      "id": "REV-R2-02",
+      "status": "resolvida",
+      "comentario": "A §R restringe a deduplicação ao tenant, proíbe índice global, usa HMAC com chave própria da empresa, limita a reutilização em novo processo à extração neutra e exige teste negativo contra inferência entre empresas."
+    },
+    {
+      "id": "REV-R2-03",
+      "status": "resolvida",
+      "comentario": "A §S amplia o RQ-17 para processo sintético de 20.000 páginas, 500 arquivos e 20 GB, exigindo p95 de conclusão, pico de memória, custo e taxa de falha por página; se o limite não for comprovado, E9 deve ser reduzido."
+    },
+    {
+      "id": "REV-R2-04",
+      "status": "resolvida",
+      "comentario": "A §Y separa RQ-05 determinístico de RQ-05b semântico, alinha RQ-09 à tabela de estados da §H e registra na matriz viva a versão do plano que originou cada requisito."
+    },
+    {
+      "id": "REV-R2-05",
+      "status": "resolvida",
+      "comentario": "A §X separa chaves de conteúdo, backups, auditoria/WORM e pseudonimização; a destruição só ocorre sem legal hold e após prazos de retenção, nunca atinge a chave de auditoria e preserva hashes e metadados verificáveis."
+    }
+  ],
+  "objecoes": [
+    {
+      "id": "DS-R3-01",
+      "severidade": "media",
+      "secao": "§Q (Completude do corpus) e §T (ZIP)",
+      "problema": "O inventário da §Q é definido por página. Um arquivo aceito que não possa ser aberto, tenha contagem de páginas indeterminada ou resulte em zero páginas pode não entrar corretamente no denominador e permitir falsa leitura de '100% contabilizado', omitindo documento inteiro.",
+      "proposta": "Criar inventário também no nível de arquivo, com estados como aceito, enumerado, falhou e ilegível. Bloquear o fechamento enquanto houver arquivo aceito não enumerado ou não reconhecido; tratar zero páginas como falha até validação ou aceite humano específico."
+    },
+    {
+      "id": "DS-R3-02",
+      "severidade": "media",
+      "secao": "§T (ZIP) versus §A/§S (capacidade)",
+      "problema": "O limite de descompactação de até 3× o arquivo comprimido pode impedir ZIPs legítimos de autos cujo conteúdo ultrapasse essa razão, mesmo dentro do limite anunciado de 20 GB por processo, gerando conflito entre a proteção contra zip bomb e a capacidade prometida.",
+      "proposta": "Alinhar os limites ao E9 e ao teste de 20 GB. Usar combinação de tamanho absoluto, número de entradas, profundidade, tempo e inspeção de razão/entropia, permitindo exceção controlada para ZIPs legítimos sem abrir caminho para zip bombs."
+    },
+    {
+      "id": "DS-R3-03",
+      "severidade": "baixa",
+      "secao": "§F (Prova da decisão humana) e §W (MFA sem fadiga)",
+      "problema": "A §F ainda diz que MFA de reforço é obrigatório para aprovar e exportar, enquanto a §W permite reutilizar o MFA por até 2 horas para aprovações comuns. A prevalência da §W resolve o conflito, mas o texto pode gerar casos de teste contraditórios.",
+      "proposta": "Atualizar §F para 'MFA de reforço recente', remetendo à §W, e deixar explícito que atos com liberação especial sempre exigem novo MFA, sem janela."
+    },
+    {
+      "id": "DS-R3-04",
+      "severidade": "baixa",
+      "secao": "§Z (Caminho crítico) e §B da v1.4 (linha de base)",
+      "problema": "A §Z acrescenta 2 semanas de folga planejada, mas não esclarece se elas estão contidas na linha de base de 14 ou 24 semanas da v1.4 ou se passam a totalizar 16 ou 26 semanas. Isso pode gerar duas leituras do cronograma.",
+      "proposta": "Declarar explicitamente se a folga integra a linha de base ou se o novo total é 16/26 semanas, e registrar a escolha na decisão E8 e no caminho crítico."
+    }
+  ],
+  "comentario_final": "A v1.5 resolve as cinco objeções da minha rodada 2 e também formaliza o caminho crítico e as hipóteses com dono, fechando a lacuna que restava em REV-06. A janela de MFA da §W não contradiz a exigência de evidência da decisão humana: atos mais sensíveis exigem MFA novo sem janela e cada aprovação referencia o evento de MFA que a autorizou. Não restam objeções críticas ou altas; as pendências são médias/baixas de consistência e execução. Aprovo a v1.5."
+}

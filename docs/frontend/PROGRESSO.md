@@ -1,0 +1,950 @@
+# Progresso do frontend
+
+Percentual é calculado como requisitos obrigatórios verificados com evidência real
+divididos pelo total de requisitos obrigatórios da missão. Implementação sem teste
+não aumenta o percentual verificado.
+
+## Estado atual
+
+- Projeto: `PARTIAL`
+- Percentual verificado da missão: `44%` (indicador operacional provisório: FE-01, FE-03, FE-04, FE-05, FE-06, FE-07, FE-08, FE-09, FE-10, FE-11 e FE-13 possuem evidências locais; o percentual não foi recalculado nesta fatia e não representa homologação global)
+- Site: `SITE_VERIFICADO` para a superfície pública local (Chromium, WebKit, mobile-chromium e axe); Lighthouse publicado ainda pendente
+- Web piloto: `NAO_VERIFICADO`
+- Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — jornada de aprovação, sessão segura, resumo, trilha e página citada sob demanda; 7 testes estruturais e typecheck PASS
+- Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
+- Promessa `FRONTEND_10_DE_10`: não emitida
+
+## FE-01 — baseline e ferramentas
+
+- Estado: `🌗 PARTIAL`
+- Aceite: instalar dependências e executar build, lint, typecheck e testes sem mascarar falhas.
+- EVIDENCE: `npm ci --no-audit --no-fund` -> PASS, exit code 0, `apps/web`.
+- EVIDENCE: `npm run build` -> PASS, exit code 0, `.output/` gerado; avisos do bundler permanecem registrados.
+- EVIDENCE: `npm run lint` -> FAIL, exit code 1, 13.329 problemas herdados.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0, após tipagem do ErrorComponent e migração para sitemap estático público.
+- EVIDENCE: `npm install --save-dev vitest @playwright/test @testing-library/react @testing-library/jest-dom jsdom @axe-core/playwright` -> PASS, exit code 0.
+- EVIDENCE: `npm test` -> PASS, exit code 0, 1 arquivo e 3 testes aprovados.
+- EVIDENCE: `npm run test:e2e` -> PASS técnico, exit code 0, zero testes coletados; não equivale a E2E de produto.
+- EVIDENCE: `BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e mobile-chromium; axe sem violações na home.
+- EVIDENCE: `npx eslint src/start.ts src/routes/__root.tsx src/routes/index.tsx src/routes/planos.tsx src/routes/privacidade.tsx src/routes/termos.tsx tests/e2e/public-site.spec.ts` -> PASS, exit code 0, sem erros ou avisos.
+- EVIDENCE: `npx playwright screenshot --device=Desktop Chrome ...` e `--device=iPhone 13 ...` -> PASS, artefatos `apps/web/test-results/home-desktop.png` e `home-mobile.png` inspecionados visualmente.
+- Bloqueios: lint global continua FAIL com problemas herdados fora da fatia; E2E das telas autenticadas, inspeção visual formal e Lighthouse ainda pendentes.
+- Próximo passo: FE-04 a FE-12 (telas do piloto), usando o cliente comum e sem inventar backend.
+
+## FE-03 — cliente único de API e estados de erro
+
+- Estado: `🌗 PARTIAL`
+- Implementação: `100%` da fatia local; integração verificada em um fluxo de inventário.
+- EVIDENCE: `npm test` -> PASS, exit code 0, 2 arquivos e 15 testes aprovados.
+- EVIDENCE: `npx eslint src/services/api-client.ts tests/api-client.test.ts src/modules/legal-process/components/InventoryTab.tsx` -> PASS, exit code 0.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- Cobertura: 401, 403, 404, 409, 422, 429, 5xx, offline, timeout/abort, resposta inválida e URL absoluta rejeitada.
+- Integração: `InventoryTab` usa `apiRequest` e permanece indisponível sem backend; nenhum tenant/company id é escolhido pelo cliente.
+- Pendente: migração progressiva dos demais módulos, contrato confrontado com a API FastAPI real e testes de autorização contra backend.
+
+## FE-13 — site público, SEO técnico e CRO
+
+- Estado: `✅ LOCAL_VERIFIED`
+- Implementação: `100%` da fatia; verificação local: `100%` dos critérios executados.
+- EVIDENCE: `npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e perfil mobile.
+- EVIDENCE: `@axe-core/playwright` na home -> PASS, zero violações reportadas.
+- EVIDENCE: `npm run build` e `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: lint restrito às rotas públicas, middleware e E2E -> PASS, exit code 0.
+- Corrigido: dependência pública de autenticação na rota `/planos`, middleware SSR que chamava `next()` duas vezes, landmarks duplicados, zoom desabilitado e contraste insuficiente no rodapé.
+- Pendente: Lighthouse com alvo mínimo 95, inspeção visual documentada e validação contra ambiente publicado.
+
+## FE-04 — lista de casos
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` da fatia de leitura e estados; integração real com a API ainda bloqueada pela ausência do backend FastAPI.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 3 arquivos e 18 testes aprovados; inclui contrato da lista em `tests/process-list.test.ts`.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npx eslint src/modules/legal-process/types/index.ts src/modules/legal-process/services/process-service.ts src/modules/legal-process/hooks/use-process.ts src/modules/legal-process/pages/ProcessesListPage.tsx` -> PASS, exit code 0.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; avisos de bundler existentes permanecem registrados.
+- Correção: filtros de busca, status, prioridade, responsável, tribunal, assunto e prazo são enviados ao endpoint `/api/v1/casos`; nenhum `company_id` é aceito ou enviado pelo cliente.
+- Estados: loading, vazio, erro genérico, 403, offline e endpoint ausente possuem mensagens distintas; resposta é validada por Zod antes de renderizar.
+- Pendente: confronto do contrato com a API real, testes de isolamento entre tenants, E2E autenticado, paginação/contagem real e homologação visual responsiva.
+
+### Correção incremental de acessibilidade e submissão — formulário de caso
+
+- Labels do formulário agora têm associação explícita com os controles (`htmlFor`/`id`), inclusive nos selects Radix.
+- O título e a descrição do diálogo distinguem criação de edição.
+- O botão de submissão é desabilitado durante criação **ou** atualização, evitando duplo envio local.
+- Tipagem dos campos do formulário foi fortalecida e os `any` explícitos removidos do componente.
+- EVIDENCE: `npm --workspace apps/web exec -- eslint src/modules/legal-process/components/ProcessFormDialog.tsx` -> PASS; `npm run typecheck` -> PASS; `npm test -- --run` -> PASS (9 arquivos, 40 testes); `git diff --check` -> PASS.
+
+## FE-05 — detalhes do caso
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` do núcleo de leitura e dos estados da tela; abas auxiliares permanecem parcialmente legadas.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 3 arquivos e 19 testes aprovados; inclui validação do contrato de detalhe.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npx eslint src/modules/legal-process/types/index.ts src/modules/legal-process/services/process-service.ts src/modules/legal-process/pages/ProcessDetailsPage.tsx tests/process-list.test.ts` -> PASS, exit code 0.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos com avisos de bundler já conhecidos.
+- Correção: `useProcess` consulta `GET /api/v1/casos/{casoId}` via `apiRequest`, com resposta validada por `ProcessDetailSchema`; o tenant não é recebido da URL nem enviado pelo cliente.
+- Estados: carregamento, 403, offline, 404, erro genérico e tentativa de repetição foram implementados; ações sem contrato de escrita exibem indisponibilidade em vez de persistir diretamente pelo frontend.
+- Pendente: migrar eventos, prazos, partes, honorários, tarefas e anotações para contratos FastAPI verificados; E2E autenticado, teste de isolamento entre tenants e inspeção visual formal.
+
+## FE-06 — upload e inventário
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` da proteção de interface e do inventário somente leitura; upload real permanece `BLOCKED_BY_BACKEND`.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 4 arquivos e 22 testes aprovados.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npx eslint src/modules/legal-process/components/InventoryTab.tsx src/modules/documents/services/multipart-upload.ts tests/inventory-upload.test.ts` -> PASS, exit code 0.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos.
+- Correção: removido o fallback de upload direto ao Supabase Storage e a montagem de caminhos com `company_id` no navegador; sem sessão multipart assinada da API, nenhuma parte é enviada e nenhum progresso é simulado.
+- Inventário: o contrato aceita contadores separados de arquivos e páginas; sem esses contadores, a UI exibe `Completude não determinada` e não declara autos completos.
+- Pendente: API de URL assinada de uso único, multipart retomável, hash server-side, versionamento imutável, cota transacional, estimativa real de páginas/tempo/custo, progresso E2E, falhas de rede e teste de isolamento entre tenants.
+
+## FE-07 — matriz de provas
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` do contrato de leitura, estados visuais e bloqueio consultivo de exportação; homologação jurídica e integração real pendentes.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 5 arquivos e 26 testes aprovados; inclui matriz, citação e pesquisa.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npx eslint src/modules/legal-process/components/EvidenceMatrixTab.tsx src/modules/legal-process/contracts/evidence-matrix.ts tests/evidence-matrix.test.ts` -> PASS, exit code 0, sem warnings.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos.
+- Correção: `EvidenceMatrixTab` usa `apiRequest` para matriz, validação e pesquisa; respostas são rejeitadas antes da renderização quando não correspondem ao contrato Zod.
+- Regra preservada: estado de citação vem somente do validador; estados não confirmados, indisponíveis, revogados, inexistentes ou contraditórios mantêm o portão de exportação bloqueado.
+- Pendente: confrontar endpoints com API FastAPI real, validar pertinência humana, link funcional para páginas de autos, E2E autenticado, isolamento entre tenants e exportação server-side autorizada.
+
+## FE-08 — sala de debate
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` da configuração, estados e controles consultivos; execução real permanece dependente do gateway backend.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 6 arquivos e 29 testes aprovados; inclui contratos de provedores e sessão.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npx eslint src/modules/legal-process/components/DebateRoomTab.tsx src/modules/legal-process/contracts/debate.ts tests/debate.test.ts` -> PASS, exit code 0, sem warnings.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos.
+- Correção: removido o cliente customizado que lia token Supabase e fazia `fetch`; a sala usa `apiRequest`, `credentials` da sessão e schemas Zod para provedores, sessão, mensagens, custos e intervenções.
+- Segurança funcional: papéis distintos, teto de rodadas, teto de reais, teto opcional de tokens, idempotency key, pausa, retomada, cancelamento, divergência de modelo e atribuição indevida do Auditor continuam bloqueados/alertados.
+- Pendente: gateway real, validação de provedores distintos server-side, medição real de custo/tokens, cancelamento idempotente, E2E autenticado e teste negativo entre tenants.
+
+## FE-09 — editor de minuta e portão de citações
+
+- Estado: `🌗 PARTIAL`
+- Implementação local: `100%` da migração do fluxo para o cliente comum e das proteções consultivas; integração real permanece dependente do serviço FastAPI.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 7 arquivos e 32 testes aprovados.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npm --workspace apps/web exec eslint ...` -> PASS após formatação, sem erros nos arquivos da fatia.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos; avisos conhecidos do bundler permanecem registrados.
+- Correção: modelos, minutas, versões e mutações usam `apiRequest` com schemas Zod; foram removidas leituras/escritas diretas no Supabase e a geração/fallback fictício da Sofia.
+- Regra de exportação: a tela exige estado aprovado, citações `CONFIRMADA`/`SUBSTITUÍVEL`, sinal explícito de exportabilidade e autorização do servidor; não assina, protocola nem gera arquivo localmente.
+- Estados: citações ausentes são exibidas como não informadas e mantêm exportação bloqueada; indisponibilidade da API não cria minuta ou versão local.
+- Pendente: confrontar endpoints `/api/v1/minutas*` com a API real, editor rico com referências clicáveis vindas do servidor, E2E autenticado, aprovação/MFA, isolamento entre tenants e homologação visual.
+
+## FE-10 — fila de aprovação, decisão e manifesto
+
+- Estado: `🌗 PARTIAL`
+- Progresso do bloco: `85%` da implementação local; integração autorizada e aprovação/devolução completas permanecem pendentes.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 7 arquivos e 32 testes aprovados; inclui `tests/draft.test.ts`.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npm --workspace apps/web exec eslint src/modules/legal-documents/pages/LegalDraftsPage.tsx src/modules/legal-documents/contracts/draft.ts src/routes/__root.tsx src/routes/aprovacoes.tsx src/routes/debate.tsx src/routes/auditoria/index.tsx` -> PASS, sem erros.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; client, SSR e Nitro concluídos após editor, contratos estritos e metadados SEO; avisos conhecidos do bundler permanecem registrados.
+- EVIDENCE: `E2E_START_SERVER=1 npm --workspace apps/web run test:e2e -- --project=mobile-chromium` -> PASS, 5/5; a rodada isolada foi usada após falha intermitente do servidor compartilhado em execução paralela.
+- Correção: fila, resposta de decisão humana, manifesto, revisão e exportação usam schemas Zod específicos; payload arbitrário não é renderizado como fila ou manifesto válido.
+- Correção: exportação fail-closed, idempotência nas ações sensíveis, MFA/hash não digitáveis, abertura da versão exata da fila, editor controlado por estado e referências relativas vindas do servidor.
+- Segurança de interface: a tela continua sem conceder aprovação, sem criar MFA, sem assinar, sem protocolar e sem fabricar link/arquivo de exportação.
+- Pendente: endpoint real, validação server-side de sessão/papel/alçada/OAB/MFA/hash canônico, concorrência/replay, aprovação e devolução distintas, teste negativo entre tenants, E2E autenticado e revisão independente final.
+
+## SEO/CRO — correções verificadas
+
+- Estado: `🌗 PARTIAL`
+- Correção: imagem social `public/og-image.svg`, `og:image`/`twitter:image`, favicon existente no root, `robots.txt` para superfícies internas e `noindex` em aprovação/debate/auditoria, autenticação e configurações.
+- Correção: skip link foi movido para antes do cabeçalho; CTAs públicos foram alinhados para `Solicitar participação no piloto`, sem prometer contato inexistente.
+- Segurança de cadastro: removida a associação client-side de convite via `company_id`/`role_id`; o navegador não grava vínculo de empresa e aguarda serviço autorizado.
+- EVIDENCE: E2E público -> PASS isolado em Chromium, WebKit e mobile-chromium, 5/5 por projeto; axe sem violações na home em cada execução isolada.
+- Pendente: analytics com consentimento, canal real de contato, Lighthouse, teclado em todos os navegadores, zoom 200%, leitor de tela e inspeção visual publicada.
+
+## FE-11 — auditoria, privacidade e trilha somente leitura
+
+- Estado: `🌗 PARTIAL`
+- Progresso do bloco: `75%` da implementação local; integração autorizada, isolamento e exportação real permanecem dependentes do backend.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 9 arquivos e 40 testes aprovados; inclui `tests/audit.test.ts` e os contratos MCP.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npm --workspace apps/web exec eslint src/modules/audit/contracts/audit.ts src/modules/audit/pages/AuditPage.tsx tests/audit.test.ts` -> PASS, exit code 0.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; avisos conhecidos de bundling permanecem registrados.
+- Correção: trilha, integridade, solicitações de titulares, registro de privacidade, chaves e isolamento usam `apiRequest` e contratos Zod; a exportação usa `Idempotency-Key` e resposta validada.
+- Regra preservada: a tela é somente leitura e não decide tenant, permissão, MFA, assinatura, ancoragem ou exportação localmente.
+- Pendente: confrontar contratos com FastAPI, testar 401/403/tenant A-B, paginação/exportação real, E2E autenticado e homologação LGPD/visual.
+
+## FE-12 — painel administrativo
+
+- Estado: `🌗 PARTIAL`
+- Progresso do bloco: `70%` da implementação local de UX e estados; contratos administrativos, autorização e dados reais permanecem pendentes.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 9 arquivos e 40 testes aprovados.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npm --workspace apps/web exec eslint src/routes/configuracoes/index.tsx` -> PASS, exit code 0.
+- EVIDENCE: `npm run build` -> PASS, exit code 0; avisos de bundling conhecidos permanecem registrados.
+- Correção: removido acesso direto ao Supabase, envio de `company_id` pelo cliente e mutações locais de convite, papel e remoção de acesso.
+- UX: a tela informa indisponibilidade administrativa no topo, exibe estados vazios honestos e mantém todas as ações bloqueadas sem contrato FastAPI registrado.
+- Correção adicional: hooks React foram movidos para antes dos retornos condicionais, eliminando violação de Rules of Hooks.
+- Pendente: registrar contratos FastAPI de usuários, papéis, provedores, cotas e orçamento; implementar chamadas autenticadas, testes de 401/403/tenant, E2E e homologação por persona P5.
+
+## FE-15 a FE-17 — mobile no piloto
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `implementação local ampliada`; a matriz móvel ainda não tem todos os requisitos verificáveis e a integração real continua pendente.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS, exit code 0.
+- EVIDENCE: `npm --workspace apps/mobile run test` -> PASS, 7 testes estruturais; não é E2E nativo.
+- Correção local: sessão agora valida token e expiração antes de permanecer no SecureStore; conteúdo inválido é removido.
+- Correção local: conectividade distingue `unknown`, `online` e `offline`; a UI não anuncia offline antes de conhecer o estado.
+- Correção adicional: `StoredSessionSchema` do pacote `@dz23/contracts` é usado em runtime pelo SecureStore; web e mobile deixam de manter validações divergentes para a sessão.
+- Correção adicional: jornada móvel agora cobre login orientado por sessão segura, fila baseada somente em resposta da API, hash canônico, MFA server-side, aprovação/devolução bloqueadas sem evidência, resumo, contadores separados de completude, trilha somente leitura e página citada sob demanda.
+- EVIDENCE: CI GitHub Actions run `50290017052` -> PASS nos jobs web, mobile e desktop; mobile typecheck e testes -> PASS.
+- EVIDENCE: `npm install --ignore-scripts` -> concluído; o workspace resolve `@dz23/contracts` por link local. A instalação reportou vulnerabilidades no grafo existente, registradas como risco, sem executar `npm audit fix`.
+- Pendente: API FastAPI, autenticação/MFA, navegação real, tratamento HTTP, retry/reconexão, Detox/Maestro, Android, iOS, acessibilidade assistiva e performance.
+
+### FE-15-03 — expiração explícita da janela MFA
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da validade local da decisão após MFA.
+- A janela `validUntil` devolvida pelo servidor agora é mantida somente em memória; quando expira, o evento MFA é removido, as ações de aprovar/devolver ficam desabilitadas e a interface pede nova validação.
+- A tela informa ao usuário até quando o MFA permanece válido, sem criar ou prorrogar a autorização localmente.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `8/8 PASS`; Prettier focado -> PASS; `git diff --check` -> PASS.
+- Pendente: MFA/FastAPI real, concorrência/replay server-side, E2E nativo, Keychain/Keystore real e leitor de tela em dispositivo.
+
+### FE-15-04 — semântica acessível da fila móvel
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da semântica estática e do estado anunciável da decisão.
+- A fila, o resumo e a trilha não agrupam mais seus `ScrollView` com `accessible`, evitando ocultar campos e botões internos da árvore de acessibilidade.
+- Os títulos principais recebem papel de cabeçalho; os botões de decisão usam a validade real `mfaIsValid`; painéis de estado anunciam alterações por `accessibilityLiveRegion="polite"`.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `8/8 PASS`; Prettier focado e `git diff --check` -> PASS.
+- Pendente: VoiceOver/TalkBack, foco nativo, teclado físico, Dynamic Type, alto contraste e build em dispositivo/emulador.
+
+### FE-15-05 — contraste dos estados desabilitados
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo do contraste estático dos controles desabilitados.
+- Botão de login e ação primária de aprovação deixam de usar texto branco sobre fundo neutro desabilitado; o texto passa a usar a cor de primeiro plano quando o controle está bloqueado.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> `9/9 PASS`; Prettier focado e `git diff --check` -> PASS.
+- Pendente: medição em dispositivo, modo escuro, alto contraste e preferências nativas de acessibilidade.
+
+## FE-16-01 — ficha do caso sem consultas legadas ou vazios fictícios
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção das consultas Supabase relacionadas sem contrato FastAPI verificado.
+- `processService` não consulta mais `process_parties`, `process_events`, `process_reminders` ou `process_fees`; até existir contrato autorizado, esses dados falham fechado com indisponibilidade tenant-scoped.
+- `ProcessDetailsPage` não consulta mais tarefas/anotações diretamente, não atualiza tarefas pelo navegador e não transforma ausência de contrato em “nenhuma tarefa” ou “nenhuma anotação”. Os controles ficam explicitamente indisponíveis.
+- EVIDENCE: `tests/fe16-process-details-integrity.test.ts` -> 2 testes PASS; suíte web -> `25 arquivos / 87 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: contratos FastAPI relacionados, visualizador de autos por página, inventário completo, E2E autenticado tenant A/B e ações autorizadas de tarefas/anotações.
+
+## FE-16-02 — fronteiras legadas restantes do domínio de processos
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de dados fictícios e consultas Supabase legadas do visualizador de autos, sincronização e lookups de formulário.
+- `AutosViewer` não mantém listas locais vazias nem oferece paginação, zoom, revisão ou referências como se houvesse documento; exibe indisponibilidade explícita até existir contrato FastAPI tenant-scoped.
+- `processSyncService` não consulta mais `process_sources`, `process_updates` ou `process_sync_logs`; todas as operações falham fechado com `ApiClientError(unavailable)` enquanto o contrato autorizado não existir.
+- `useProcessClasses` e `useProcessSubjects` não consultam mais `process_classes` ou `process_subjects`; os selects não recebem opções artificiais e comunicam a indisponibilidade pelo erro da query.
+- EVIDENCE: `fe16-autos-viewer.test.tsx` -> 2 testes PASS; `process-sync-service.test.ts` -> 5 testes PASS; `fe16-process-lookups-integrity.test.ts` -> 2 testes PASS; typecheck, ESLint focalizado, Prettier e `git diff --check` -> PASS.
+- Pendente: contratos FastAPI reais de autos/OCR/referências/sincronização/lookups, inventário e upload tenant-scoped, E2E autenticado A/B e revisão visual/assistiva.
+
+## FE-16-05 — inventário sem completude fictícia em resposta 0/0
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir falso positivo de autos completos quando a API devolve resposta sem arquivos ou páginas contabilizáveis.
+- `inventarioTemEvidencia` exige algum arquivo, página ou contador positivo antes que a UI possa declarar “Sem pendências no inventário”. Uma resposta `0/0` agora exibe completude indeterminada e não é tratada como processamento concluído.
+- EVIDENCE: `tests/inventory-upload.test.ts` -> `5/5 PASS`; typecheck, ESLint focalizado, Prettier focalizado e `git diff --check` -> PASS.
+- Pendente: rota FastAPI real, schema compartilhado, estados server-side de ingestão, upload multipart, tenant isolation e E2E autenticado.
+
+## FE-17-02 — Central Documental sem ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir que a Central Documental comunique capacidades operacionais sem contrato verificado.
+- O diálogo de upload informa indisponibilidade da sessão multipart tenant-scoped e mantém o botão de envio bloqueado; seleção local não inicia transporte nem simula progresso, pausa, retomada ou conclusão.
+- A lista documental deixa filtros, exclusão e criação/ações de Data Room desabilitados enquanto não houver contratos autorizados e handlers reais. O botão de upload da central também não abre uma jornada falsa.
+- EVIDENCE: `tests/fe17-document-actions-integrity.test.ts` -> `2/2 PASS`; typecheck, ESLint focalizado, Prettier focalizado e `git diff --check` -> PASS.
+- Pendente: API multipart real, categorias/clientes/documentos via FastAPI, Data Room tenant-scoped, confirmação administrativa de exclusão e E2E autenticado.
+
+## Contratos compartilhados web/mobile
+
+- Estado: `🌗 PARTIAL`
+- Progresso do bloco: `não calculado` — o pacote cobre sessão, fila de aprovação, decisão humana e estados de citação, mas a compatibilidade com a API FastAPI ainda não foi homologada.
+- Implementação: `packages/contracts/src/index.ts` concentra schemas Zod e tipos inferidos; web reutiliza os contratos de minuta e mobile reutiliza a validação de sessão em runtime.
+- EVIDENCE: `npm test -- --run` -> PASS, exit code 0, 9 arquivos e 40 testes; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> PASS, 7/7; lint focado -> PASS; `git diff --check` -> PASS.
+- Pendente: contrato OpenAPI/FastAPI versionado, testes de contrato contra servidor real, compatibilidade de release e validação de payloads de decisão em ambiente autorizado.
+
+## MCP operacional tenant-scoped — atualização de requisito
+
+- A definição aplicada nesta fatia é operacional: a IA pode executar ferramentas de leitura e escrita controlada, não apenas consultar dados.
+- O tenant é derivado da identidade autenticada em cada chamada; a IA não escolhe empresa por payload.
+- A central agora explicita escopos, limites, idempotência, auditoria por hashes e a diferença entre solicitar aprovação e aprovar.
+- Cada descriptor de ferramenta exige `executionMode=OPERACIONAL`, `tenantScoped=true` e `approvalBoundary=HUMANO_AUTENTICADO`; chamadas e respostas com tenant forjado são rejeitadas por schema/teste.
+- O registry de ferramentas agora é obrigatório no overview MCP; a Central não apresenta uma lista hardcoded como capacidade concedida. Ferramentas exibidas vêm do servidor, com escopos, limites e idempotência validados.
+- Ferramentas de escrita previstas no contrato local: `iniciar_debate`, `cancelar_debate`, `criar_rascunho` e `solicitar_aprovacao`.
+- Ainda não verificado: execução contra servidor MCP/FastAPI real, OAuth, RLS, testes negativos entre tenants e efeitos persistidos das operações.
+
+## Revisão independente — tentativa inconclusiva
+
+- Foi solicitada revisão independente de UX/UI/CRO, SEO/acessibilidade, segurança tenant-scoped e QA.
+- A execução planejou quatro chamadas, mas todas as respostas retornadas foram apenas `#`; Gemini exigiu cobrança, DeepSeek não retornou conteúdo válido e Qwen sofreu timeout. O roteamento fez failover para um único provedor/modelo.
+- Resultado: `NOT_VERIFIED`; não foi usado como aprovação, evidência de qualidade ou substituto da revisão exigida pelo GOAL.
+
+## SEO técnico — correção incremental
+
+- As rotas privadas de autenticação agora recebem `noindex, nofollow` também pelo layout `/auth`; `/auth/reset-password` ganhou título e metadados próprios.
+- EVIDENCE: inspeção direcionada das rotas públicas e privadas confirmou canonical em `/`, `/planos`, `/privacidade` e `/termos`, `noindex` em login, cadastro, recuperação e reset, além de `robots.txt` bloqueando superfícies autenticadas.
+
+## FE-14 — revisão de integrações fora do piloto
+
+- A Central Google Workspace deixou de afirmar `OAuth 2.0 Ativo` sem evidência e deixou de simular conexão com `setTimeout`.
+- Enquanto o conector autorizado não existir, a interface exibe `Integração indisponível`, explica que nenhum token ou permissão é simulado e mantém os controles de conexão desabilitados.
+- EVIDENCE: lint focalizado do componente, `npm run typecheck` e `npm test -- --run` -> PASS (9 arquivos, 40 testes).
+- Pendente: feature flag de integração, contrato FastAPI/OAuth real e E2E autorizado; não foi criado conector fictício.
+
+- Sofia Gestora também foi colocada atrás de estado honesto de indisponibilidade: a superfície padrão não consulta nem exibe indicadores executivos simulados; a superfície legada futura não possui mais `setTimeout` de análise nem mensagens de sucesso fabricadas.
+- EVIDENCE: lint focalizado e `npm run typecheck` -> PASS; busca direcionada não encontrou `setTimeout`, `OAuth 2.0 Ativo` ou mensagem de conclusão simulada nos componentes revisados.
+- Pendente: contrato de análise, autorização por tenant, dados reais e revisão de segurança antes de reativar a superfície.
+
+## Regressão de dependências React
+
+- Causa raiz: duas versões de `@types/react` no monorepo (`19.2.0` no root e `19.2.16` no web) criavam tipos `Ref` incompatíveis.
+- Correção: versões alinhadas e `overrides` no root para `@types/react@19.2.16` e `@types/react-dom@19.2.3`.
+- EVIDENCE: `npm run typecheck` -> PASS; `npm test -- --run` -> PASS, 9 arquivos/40 testes; `npm run build` -> PASS; mobile typecheck e 4 testes -> PASS.
+
+## FE-18 a FE-19 — desktop Tauri
+
+## Rodada de publicação incremental — FE-14, FE-16 e FE-18
+
+- FE-14 — integrações Google honestas: `100%` da correção frontend local prevista; OAuth, contrato FastAPI e E2E autorizado permanecem pendentes.
+- FE-16 — servidor E2E público serializado: `100%` da alteração de configuração; execução cross-browser completa continua `NOT_VERIFIED` neste ambiente.
+- FE-18 — smoke test desktop seguro: `100%` do teste estático/local previsto; CLI Tauri, WebView nativo, empacotamento e assinatura continuam pendentes.
+- EVIDENCE: commit `cf60682` publicado e CI run `50295471328` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: commit `6fe5113` publicado e CI run `50295848188` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: commit `59d0904` publicado e CI run `50296621309` -> PASS nos jobs Web, Mobile e Desktop.
+- EVIDENCE: `npm --workspace apps/desktop test` -> PASS, smoke desktop seguro com 13 arquivos em `dist` e 1 capability sem permissões.
+
+## FE-20 — E2E público, axe e teclado no CI
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `100%` da cobertura automatizada adicionada ao gate frontend.
+- O workflow agora instala Chromium, inicia o dev server SSR, executa as cinco verificações públicas existentes e o fluxo de skip link por teclado; axe continua obrigatório na home.
+- O job desktop também executa o smoke test depois do build.
+- EVIDENCE: CI GitHub Actions run `50303010137` -> PASS em Web, Mobile e Desktop; Web incluiu typecheck, 40 testes, lint, build, instalação Chromium, binding Linux do parser, E2E público/axe/teclado.
+- EVIDENCE: execução local direcionada `--project=chromium --grep teclado` -> PASS; fluxo focou o skip link e o elemento `main`.
+- Correção de ambiente: o binding opcional `@oxc-parser/binding-linux-x64-gnu@0.120.0` é materializado no runner Linux porque o lockfile raiz foi produzido em Windows e não o instalava via `npm ci`.
+- Pendente: execução cross-browser WebKit/mobile no CI, Lighthouse, homologação visual publicada e E2E autenticado contra FastAPI real.
+
+## FE-21 — E2E público cross-browser
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `100%` da matriz pública automatizada prevista para Chromium, WebKit e viewport mobile.
+- O workflow instala Chromium e WebKit e executa os cenários públicos em `chromium`, `webkit` e `mobile-chromium`, incluindo axe e navegação por teclado.
+- EVIDENCE: CI GitHub Actions run `50303836904` -> PASS em Web, Mobile e Desktop; job Web concluído em 2m05s com todos os três projetos Playwright.
+- Pendente: Lighthouse, inspeção visual formal/publicada e fluxos autenticados contra backend real.
+
+## FE-22 a FE-25 — orçamento Lighthouse e caminho público
+
+- FE-22 — `100%` da configuração do gate Lighthouse implementada, mas bloco reprovado: run `50307013216` encontrou performance `0,93` (orçamento `0,95`).
+- FE-23 — `100%` da tentativa de lazy-load da autenticação implementada, mas bloco reprovado: run `50309302238` encontrou performance `0,83`.
+- FE-24 — `100%` da redução de carga Supabase implementada, mas bloco reprovado: run `50311803452` encontrou performance `0,84`.
+- FE-25 — `100%` do bloco de separação da casca autenticada implementado e verificado; `SidebarLayout` passou a ser carregado somente fora das rotas públicas.
+- EVIDENCE: commits `fa38ee9`, `4881e85`, `fa0f813` e `4155a1e` publicados em `fatia/fe-01-baseline`.
+- EVIDENCE: CI GitHub Actions run `50313816816` -> PASS em Web, Mobile e Desktop; Web passou typecheck, testes, lint focado, build, E2E Chromium/WebKit/mobile, axe, teclado e Lighthouse.
+- EVIDENCE: logs do Lighthouse no run `50313816816` não contêm falha de `categories.performance`; o gate concluiu PASS com orçamento mínimo `0,95`.
+- Pendente: inspeção visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
+
+## FE-26 e FE-27 — invariantes públicos e carregamento sob demanda
+
+- FE-26 — `100%` dos checks de runtime/overflow implementados e verificados localmente (Chromium e mobile 2/2), mas o bloco de CI foi reprovado somente pelo Lighthouse (`0,90`); não foi contado como verde.
+- FE-27 — `100%` do bloco de adiamento dos componentes globais implementado e verificado; `Toaster`, `CookieBanner` e `OnboardingTour` deixaram de ser imports estáticos do caminho inicial.
+- EVIDENCE: commit `89d3aa4` e run `50318079855` — typecheck, testes, lint, build, E2E e demais gates verdes; Lighthouse reprovado em `0,90`.
+- EVIDENCE: commit `8f4cc3b` e run `50320454169` -> PASS em Web, Mobile e Desktop; Web incluiu os 7 E2E públicos por projeto, axe, teclado e Lighthouse com orçamento mínimo `0,95`.
+- Pendente: visual formal/publicada, E2E autenticado contra FastAPI real, RLS/isolamento negativo entre tenants e revisão independente.
+
+## FE-28 — evidências visuais e Lighthouse preservadas no CI
+
+- Progresso do bloco: `100%` implementado e verificado.
+- O teste público captura `landing.png` em cada projeto Playwright; o workflow publica `test-results`, `playwright-report` e `.lighthouseci` como artefato `public-frontend-evidence`, inclusive quando um gate falha.
+- EVIDENCE: commit `2f48b34`; run `50323472985` -> PASS em Web, Mobile e Desktop; upload de artefatos executado após E2E/Lighthouse.
+- Inspeção local: screenshot Chromium da landing renderizou navegação, hero, CTAs, recursos, disponibilidade, planos e rodapé sem erro visível.
+- Pendente: homologação visual formal por sessão independente, comparação contra critérios aprovados e validação em ambiente publicado.
+
+## FE-29 — contrato de dependências Expo no CI
+
+- Progresso do bloco: `100%` implementado e verificado no escopo do gate de dependências mobile.
+- O job Mobile agora executa `npx --yes expo@58.1.4 install --check` antes do typecheck e dos testes estruturais, usando a mesma versão de Expo declarada no workspace.
+- EVIDENCE: execução local -> `Dependencies are up to date`; `npm run typecheck --workspace apps/mobile` -> PASS; `npm test --workspace apps/mobile` -> PASS (7/7).
+- Nota de diagnóstico: `expo-doctor@1.21.9` reportou expectativas de outro ciclo de SDK (React Native `0.88.2`, React `19.3.0`, TypeScript `6.0.3`), enquanto o projeto fixa Expo `58.1.4`; esse resultado não foi usado para alterar dependências incompatíveis com o contrato do Expo 58.
+- Pendente: execução Expo em emulador/WebView nativo, builds Android/iOS, E2E nativo e integração FastAPI/MCP/OAuth/RLS reais.
+
+## FE-30 — Lighthouse sobre build de produção
+
+- Estado: `✅ CI_VERIFIED / PARTIAL`
+- Diagnóstico: o run `50327380572` falhou duas vezes no mesmo commit somente no Lighthouse, com performance `0,65` e depois `0,91`; typecheck, testes, lint, build, E2E, Mobile e Desktop permaneceram verdes.
+- Diagnóstico adicional: `vite preview` foi testado sobre o build, mas o SSR retornou HTTP `500` para `/` no runner; essa alternativa foi revertida.
+- Correção vigente: o Lighthouse permanece em `vite dev`, porém reconhece a linha estável `Local:` do Vite e não aguarda falsamente 240s. O orçamento permanece `0,95`; nenhum critério foi reduzido.
+- Infraestrutura do gate: `apps/web/scripts/lighthouse-server.mjs` inicia o Vite, aquece `/` por polling HTTP e só emite `LHCI_READY` após resposta 2xx; o Lighthouse volta a usar a configuração desktop padrão e o score continua obrigado a ser `>=0,95`.
+- EVIDENCE: commit `5f38ba6da5a1a3afd5ffd173cb2fd022d3ae9593`; CI GitHub Actions run `50335141713` -> PASS em Web, Mobile e Desktop.
+- EVIDENCE: job Web `155272876584` executou `21 passed` no E2E público, iniciou o launcher com `LHCI_READY`, concluiu `Run #1...done`, processou todas as asserções Lighthouse sem falhas e publicou `.lighthouseci`; duração do job: `2m50s`.
+- Resultado do bloco: `100%` no escopo do gate Lighthouse/CI; o pipeline confirmou typecheck, testes, lint, build, E2E cross-browser, axe, teclado, Lighthouse, contrato Expo e smoke desktop.
+- Pendente fora do escopo deste bloco: homologação visual independente, E2E autenticado contra FastAPI real, MCP/OAuth/RLS/isolamento entre tenants, builds nativos e revisão independente.
+
+## F1-01 — fundação FastAPI, identidade e RLS de teste
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso da fatia: `80%` no escopo implementado; runtime FastAPI, validação JWT local, registro MCP server-driven, fundação RLS e gate CI Python/PostgreSQL foram implementados e verificados.
+- EVIDENCE: `uv run --project apps/api pytest` -> PASS, `7 passed`; `ruff check` e `ruff format --check` -> PASS; `uv lock --check` e build de wheel -> PASS.
+- EVIDENCE: PostgreSQL 17 real em container, `uv run --project apps/api pytest apps/api/tests/integration -m integration` -> PASS, `4 passed`; role `dz23_test_app` sem `BYPASSRLS`, leitura A/B isolada, inserção forjada e mudança de tenant bloqueadas por policies.
+- EVIDENCE: `apps/api/src/dz23_api/auth.py` valida assinatura, issuer, audience, expiração, `sub`, `tenant_id` e escopos; `mcp.py` só anuncia ferramentas permitidas pelo escopo e marca todas como tenant-scoped.
+- EVIDENCE: workflow `Backend gates` em `50341536903` e checks do PR #3 (`50342213471` + `50342213529`) -> PASS; CI executa Ruff, testes de API e PostgreSQL 17 real com RLS, além dos gates Web/Mobile/Desktop.
+- Limite honesto: o `tenant_id` do token ainda é um claim transitório; membership persistida, OIDC/JWKS, PKCE, MFA, casos persistidos, rota HTTP ligada ao PostgreSQL, integração real do frontend, MCP com efeitos e CI Python ainda não estão verificados.
+- Revisão adversarial: três subagentes confirmaram que contratos frontend não provam backend, que tenant aninhado no input MCP exige schemas específicos e que RLS real é obrigatório; nenhum aprovou a fatia como produção.
+- EVIDENCE: commit `517f4d3ebe6fc7621165c6f679048fa5925e77cc`; CI GitHub Actions run `50339044018` (reexecução) -> PASS em Web, Mobile e Desktop; Web concluiu Lighthouse em `2m22s`.
+- Observação de CI: a primeira execução do mesmo SHA encontrou Lighthouse `0,92`; a reexecução encontrou PASS. Isso é registrado como variabilidade do gate, não como evidência de melhoria de performance.
+
+## F1-02 — membership server-side, casos e RLS através da API
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`.
+- Progresso do bloco: `71%` (`15/21` requisitos da matriz); não
+  equivale a `F1_CONCLUIDA`, integração completa ou prontidão para piloto.
+- Implementado: migration reversível `f102_tenants`/`f102_memberships`/
+  `f102_cases`, papéis com deny-by-default, membership resolvida pelo `sub`,
+  contexto transacional RLS, `GET /api/v1/casos`, detalhe, criação,
+  responsáveis e registry MCP condicionado a membership/papel/escopo.
+- EVIDENCE: `uv run --project apps/api pytest apps/api/tests/test_api.py` ->
+  `7 passed`; PostgreSQL real -> `uv run --project apps/api pytest
+  apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
+  `uv lock --check` e `git diff --check` -> PASS.
+- EVIDENCE: testes HTTP A/B cobrem listagem, IDOR por ID, claim forjado,
+  membership única/múltipla, criação sem `tenant_id`, papel leitor, FK de
+  responsável e ausência de membership no registry MCP.
+- ADR: `docs/adr/ADR-002-f102-membership-cases-rls.md`.
+- Matriz de aceite: `docs/checkpoints/F1-02-REQUISITOS.md`; itens `NOT_RUN` não
+  foram convertidos em PASS.
+- Revisão independente: três subagentes encontraram problemas críticos na
+  proposta inicial; migration, handlers, testes HTTP e autorização MCP foram
+  adicionados. Isso é revisão técnica interna, não aprovação externa.
+- NÃO VERIFICADO: OIDC/JWKS, PKCE, MFA, revogação de sessão, pool, paginação
+  por cursor, migração `company_id/processes` do Supabase, mutações de escrita
+  do frontend e execução MCP com efeitos/idempotência/auditoria.
+
+- Estado: `🌗 PARTIAL / LOCAL_VERIFIED`
+- Progresso do bloco: `85%` da implementação e verificação local; a execução do instalador/WebView pelo CLI Tauri, assinatura e integração real continuam não verificadas.
+- Correção local: criado `apps/desktop/src-tauri/icons/icon.ico` a partir do favicon já versionado do web; não foi introduzido um asset externo.
+- Correção local: criado `apps/desktop/web/index.html`, entrypoint React, configuração Vite dedicada e workspace `apps/desktop`; `frontendDist` agora aponta para `../dist`, que resolve para `apps/desktop/dist`.
+- Correção de acabamento: a configuração Vite desktop reutiliza `apps/web/public`, garantindo `favicon.ico` e os assets públicos no bundle (`Test-Path apps/desktop/dist/favicon.ico` -> PASS).
+- Otimização local: vendors (`react`, `tanstack`, `radix`) e módulos da aplicação foram separados em chunks; o entrypoint caiu para aproximadamente 130 KB e o maior chunk para aproximadamente 1,34 MB, sem avisos de ciclos circulares. O aviso de chunk acima de 1 MB permanece registrado para uma próxima otimização por rota.
+- EVIDENCE: `npm run build:desktop` com variáveis sintéticas não secretas -> PASS, exit code 0; `apps/desktop/dist/index.html`, CSS e JS foram gerados.
+- EVIDENCE: smoke test via navegador no `http://127.0.0.1:4178/` -> PASS para a shell pública; título, skip link, navegação, CTAs, seções de recursos, disponibilidade, planos e aviso de cookies foram renderizados.
+- EVIDENCE: sem configuração Supabase, a mesma shell exibiu o estado de erro honesto `supabaseUrl is required` com ação de recuperação; não houve tela falsa de sucesso.
+- EVIDENCE: `cargo metadata --no-deps --format-version 1` -> PASS; `cargo fmt --check` -> PASS; `cargo check --offline` -> PASS; `cargo test --offline` -> PASS (0 testes declarados, 0 falhas); validador do scaffold -> PASS.
+- EVIDENCE: `cargo-tauri --version` -> `NOT_FOUND`; o CLI Tauri não está disponível neste ambiente e não foi instalado automaticamente.
+- EVIDENCE: `cargo test --offline` emite warning do linker MinGW sobre múltiplos manifests; o warning não falhou o comando e permanece como risco de toolchain.
+- EVIDENCE: experimento isolado com `index.html` apontando para o client chunk gerado -> HTTP 200, porém a página ficou sem título/conteúdo e registrou `Cannot read properties of undefined (reading 'get')` duas vezes; o protótipo foi removido.
+- EVIDENCE: tentativa de build isolado com `spa.enabled` e shell `/index.html` -> FAIL no prerender com `TypeError: matchedRoutes is not iterable`; a configuração experimental foi revertida, mantendo o build web normal inalterado.
+- Controles positivos: `capabilities/default.json` sem permissões nativas; nenhum plugin shell/fs/dialog/process/http; CSP sem `unsafe-eval`.
+- Pendente: executar o CLI Tauri/empacotamento completo no ambiente disponível, validar WebView nativo em Windows, revisar warning do linker, assinatura/notarização e integração backend/autenticação.
+
+## FE-31 — autenticação sem vazamento de dados no cliente
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da tela de login.
+- Correção: removidos logs de e-mail, mensagem interna de erro, usuário autenticado e prefixo de access token; nenhum segredo ou dado pessoal de autenticação é enviado ao console.
+- Correção: removido atraso artificial de `setTimeout` antes da navegação; o redirecionamento ocorre após a confirmação do provedor.
+- UX: falhas de credencial e indisponibilidade do serviço exibem mensagens genéricas em `role=alert`, preservando detalhes somente no provedor.
+- EVIDENCE: Prettier, ESLint focalizado, `npm --workspace apps/web run typecheck`, suíte web (`13 arquivos / 70 testes PASS`) e build de produção -> PASS.
+- Pendente: E2E com IdP/OIDC/PKCE real, MFA e revogação de sessão; esses itens não podem ser considerados verificados sem ambiente autorizado.
+
+## Auditorias paralelas — mobile e desktop
+
+- Mobile: auditoria somente leitura identificou MOB-01 a MOB-09; o scaffold é
+  fail-closed, mas a API, `401`/expiração, janela MFA, acessibilidade nativa,
+  E2E e build de plataforma ainda não têm evidência suficiente.
+- Desktop: auditoria somente leitura identificou D-01 a D-08; capabilities
+  mínimas e compilação Rust passaram, mas CSP, armazenamento de sessão, logs,
+  CLI/build Tauri, lint/typecheck e smoke funcional permanecem parciais.
+- Nenhum auditor editou arquivos, fez commit, push ou PR. Os achados não são
+  tratados como PASS nem como bloqueio do bloco FE-31.
+
+## FE-14-02 — remoção de simulação de IA e login duplicado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da limpeza de superfícies herdadas.
+- Removida a implementação que aguardava artificialmente e anexava uma cláusula jurídica fictícia ao clicar em “Melhorar com Sofia”. O editor agora informa que o serviço autorizado está indisponível.
+- Removida `apps/web/src/pages/auth/LoginPage.tsx`, que não possuía consumidores; a rota oficial permanece em `apps/web/src/routes/auth/login.tsx`.
+- EVIDENCE: `tests/fe14-legacy-cleanup.test.ts` -> 2 testes PASS; suíte web -> `14 arquivos / 72 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: substituir outros serviços Supabase legados por contratos FastAPI quando os endpoints autorizados existirem; nenhum desses serviços foi declarado integrado nesta fatia.
+
+## FE-14-03 — remoção de métricas executivas demonstrativas
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de números fixos do dashboard executivo.
+- `ExecutiveDashboard` deixou de renderizar documentos, receita, risco, uso e economia hardcoded; a rota agora informa indisponibilidade até existir contrato de métricas autorizado e tenant-scoped.
+- EVIDENCE: `tests/fe14-executive-dashboard.test.ts` -> 1 teste PASS; suíte web -> `15 arquivos / 73 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
+- Gate global de lint permanece FAIL preexistente fora do escopo: `npm run lint` reporta 11.953 erros históricos em superfícies não alteradas nesta fatia.
+- Pendente: implementar contrato backend de métricas executivas e realizar inspeção visual/autenticada com dados reais.
+
+## FE-14-04 — remoção de telemetria de negócio demonstrativa
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção de gráficos e indicadores fixos de telemetria.
+- `BusinessTelemetryDashboard` deixou de renderizar funil, MRR, CAC, LTV, churn, retenção, distribuição de planos e insights hardcoded; o selo falso `Live Telemetry Active` também foi removido.
+- EVIDENCE: `tests/fe14-business-telemetry.test.ts` -> 1 teste PASS; suíte web -> `16 arquivos / 74 testes PASS`; typecheck, ESLint focalizado, Prettier e build PASS.
+- Pendente: implementar contrato backend de telemetria tenant-scoped e realizar E2E/autorização/homologação visual com dados reais.
+
+## FE-14-05 — Centro de Comando sem fallback silencioso ou status fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de honestidade dos estados do Centro de Comando.
+- `useExecutiveDashboard` deixou de usar `Promise.race`, timeout e objeto de zeros como fallback; falhas agora chegam ao estado de erro do React Query.
+- `SofiaCommandCenter` deixou de exibir insight fixo, `OPERACIONAL`, `PROTEGIDO` e progresso 100% sem verificação. Valores ausentes aparecem como `—` e a interface comunica indisponibilidade do serviço autorizado.
+- EVIDENCE: `tests/fe14-command-center.test.ts` -> 1 teste PASS; suíte web -> `17 arquivos / 75 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: substituir a consulta Supabase legada por contrato FastAPI tenant-scoped, validar estados com sessão autenticada e homologar visualmente.
+
+## FE-14-06 — BI sem dados parciais ou fallback para zero
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção da superfície BI não autorizada.
+- `BiDashboardPage` deixou de chamar RPCs Supabase legados diretamente, renderizar arrays vazios como gráficos e exportar CSV parcial com valores indefinidos. A rota informa indisponibilidade até existir contrato FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe14-bi-dashboard.test.ts` -> 1 teste PASS; suíte web -> `18 arquivos / 76 testes PASS`; ESLint focalizado, Prettier, typecheck e build PASS.
+- Pendente: implementar contrato BI oficial, sessão autenticada, isolamento A/B, exportação validada e homologação visual.
+
+## FE-14-07 — relatórios sem sucesso fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade dos relatórios Sofia/Beta e da exportação genérica.
+- `SofiaMetricsDashboard` e `BetaUsageDashboard` deixaram de consultar/renderizar telemetria legada ou declarar gateway online, provedores e métricas sem fonte autorizada.
+- `reportService.exportReport` deixou de retornar `true` sem produzir arquivo; agora informa indisponibilidade até existir contrato oficial com artefato validado.
+- EVIDENCE: `tests/fe14-reports-integrity.test.ts` -> 1 teste PASS; suíte web -> `19 arquivos / 77 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato oficial de telemetria/exportação, sessão autenticada, isolamento A/B e homologação visual.
+
+## FE-14-08 — exports CSV honestos e conteúdo preservado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da integridade dos downloads locais de CRM, Financeiro e Processos.
+- A geração CSV foi centralizada em `src/lib/csv.ts`, com escaping de delimitadores, aspas e quebras de linha, BOM UTF-8 e revogação do object URL após iniciar o download.
+- As três telas agora bloqueiam exportação durante carregamento, após erro de consulta ou sem registros; o toast comunica apenas que o download foi iniciado, sem afirmar persistência em disco.
+- EVIDENCE: `tests/fe14-csv-export.test.ts` -> 2 testes PASS; suíte web -> `20 arquivos / 79 testes PASS`; ESLint do helper/teste, typecheck e `git diff --check` -> PASS; build verificado no mesmo estado funcional.
+- Pendente: contrato de exportação server-side tenant-scoped, autenticação, isolamento A/B e homologação visual do arquivo baixado em navegador real.
+
+## FE-14-09 — Sofia Gestora sem superfície legada fictícia
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção da superfície legada não consumida.
+- `SofiaManagerDashboard` mantém somente o estado explícito de indisponibilidade até existir contrato autorizado, dados do tenant e execução de IA verificável.
+- `SofiaManagerLiveDashboard` foi removido junto com os hooks Supabase/RPC e componentes órfãos; métricas fixas de score, receita e risco não permanecem no bundle da rota.
+- EVIDENCE: `tests/fe14-sofia-manager.test.ts` -> 2 testes PASS; suíte web -> `21 arquivos / 81 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, autenticação, execução verificável, isolamento A/B e homologação visual.
+
+## FE-14-10 — análises Sofia sem confiança ou fontes fabricadas
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade da resposta de análise.
+- `useGenerateAnalysis` deixou de sortear `trust_score`, exigir conteúdo não verificável ou inserir a fonte genérica “Contexto Legal Geral”; confiança ausente é persistida como `null` e fontes só são persistidas quando retornadas e validadas.
+- `SofiaEnterpriseCentral` exibe `—` quando a confiança não veio do backend e só exibe o indicador verde quando há valor real.
+- EVIDENCE: `tests/fe14-sofia-analysis-integrity.test.ts` -> 2 testes PASS; suíte web -> `22 arquivos / 83 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, fontes verificáveis, autenticação, isolamento A/B e homologação visual.
+
+## FE-14-11 — chat Sofia sem confiança padrão ou alerta processual fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de honestidade do chat e das ações rápidas da Sofia.
+- `SofiaPage` agora exige conteúdo textual verificável, preserva `confidence_score` somente quando retornado pelo motor e não usa mais o fallback `0.95`.
+- A sugestão fixa de processos com prazos críticos foi removida; a ação de agenda permanece desabilitada até existir contexto autorizado e verificável.
+- EVIDENCE: `tests/fe14-sofia-chat-integrity.test.ts` -> 1 teste PASS; suíte web -> `23 arquivos / 84 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de IA tenant-scoped, autenticação, contexto processual verificável, isolamento A/B e homologação visual.
+
+## FE-14-12 — central Enterprise sem contexto ou ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo da remoção da superfície Enterprise legada sem contrato verificável.
+- `SofiaEnterpriseCentral` agora comunica indisponibilidade até existir contrato FastAPI tenant-scoped, sessão autenticada, fontes verificáveis e autorização por ação.
+- Foram removidos contexto fixo de tribunais, contagem de agentes, progresso `100%`, monitoramento `24/7` e botões sem handlers reais; a rota não simula agentes, métricas, recomendações ou configurações.
+- EVIDENCE: `tests/fe14-sofia-enterprise-integrity.test.ts` e atualização de `tests/fe14-sofia-analysis-integrity.test.ts`; suíte web -> `24 arquivos / 85 testes PASS`; ESLint focalizado, Prettier, typecheck, build e `git diff --check` -> PASS.
+- Pendente: contrato FastAPI de agentes/contexto, autorização por ação, autenticação, isolamento A/B, integração MCP operacional e homologação visual.
+
+## FE-17-03 — Portal do Cliente sem escopo legado ou sucesso fictício
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de remoção das consultas e mutações legadas do Portal.
+- O hook do Portal agora falha fechado com `ApiClientError("unavailable")`; nenhuma tela descobre cliente por e-mail, usa `client_id` como autoridade ou grava diretamente no Supabase.
+- As sete rotas exibem estado acessível de indisponibilidade; documentos, notificações e financeiro não executam consultas sem contrato FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe17-portal-integrity.test.ts` -> 3 testes PASS; suíte web -> 30 arquivos / 103 testes PASS; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS.
+- Pendente: endpoints FastAPI de Portal, vínculo identidade→cliente no servidor, ACL por cliente, guard de rota, E2E tenant A/B, upload/download reais e homologação visual.
+
+## FE-17-04 — guard de sessão nas sete rotas do Portal
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo do guard frontend de sessão e indisponibilidade.
+- `PortalRouteGuard` impede a montagem do conteúdo e dos hooks das sete rotas quando a sessão está sendo validada ou ausente; exibe estado acessível, move o foco para o bloqueio e oferece link explícito para o login. Com sessão autenticada, as rotas seguem os contratos já existentes; os módulos sem contrato continuam indisponíveis, sem dados fictícios ou confirmação de mutação.
+- EVIDENCE: `tests/fe17-04-portal-session-state.test.ts` -> 2 testes PASS; suíte web -> `37 arquivos / 120 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS local.
+- EVIDENCE: Backend gate `50447617514` e Frontend gate `50447617526` no commit `e6a1d80` -> `success`; os workflows executaram PostgreSQL/RLS, E2E autenticado tenant A/B, web com axe/Lighthouse, mobile e desktop.
+- Pendente: contrato FastAPI do Portal, vínculo identidade→cliente no servidor, ACL por cliente, E2E tenant A/B, upload/download reais e homologação visual.
+
+## FE-15-06 — ciclo de vida de conectividade no mobile
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo de cleanup do listener e anúncio acessível dos estados locais.
+- `useNetworkStatus` agora mantém uma referência de montagem, remove explicitamente a inscrição do NetInfo no unmount e ignora eventos posteriores. `StatePanel` torna estados de erro anunciáveis sem transformar indisponibilidade em sucesso.
+- EVIDENCE: `tests/mobile-runtime.test.mjs` -> 2 testes PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> 11 testes PASS; Prettier focalizado e `git diff --check` -> PASS.
+- EVIDENCE: Frontend gate `50448349795` e Backend gate `50448349719` no commit `a667c75` -> `success`; o workflow mobile executou contrato Expo, typecheck e testes estruturais junto dos gates web, E2E autenticado e desktop.
+- Pendente: lint/build/E2E nativo, VoiceOver/TalkBack, API FastAPI operacional, MFA real e homologação Android/iOS.
+
+## FE-18-02 — typecheck e contrato estrutural do Desktop
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo do gate estático do entrypoint web desktop e das invariantes de shell seguro.
+- `apps/desktop/web/tsconfig.json` e o script `typecheck` verificam o entrypoint `main.tsx` separado do typecheck do web. O smoke test e o validador PowerShell exigem bundle nativo desativado até homologação e rejeitam `connect-src` com origem HTTPS genérica; a CSP foi reduzida a `connect-src 'self'` até existir allowlist de API aprovada.
+- EVIDENCE: `npm --workspace apps/desktop run typecheck` -> PASS; `npm --workspace apps/desktop run build` -> PASS; `npm --workspace apps/desktop test` -> PASS; `validate-scaffold.ps1` -> PASS.
+- EVIDENCE: Frontend gate `50449230995` e Backend gate `50449231051` no commit `b0d1a1b` -> `success`; o job Desktop executou typecheck dedicado, build, validação do scaffold e smoke seguro.
+- Pendente: cargo-tauri/WebView2, `cargo check`, build nativo Windows, armazenamento seguro de sessão, allowlist de API decidida, assinatura e distribuição.
+
+## FE-14-13 — FinOps sem consultas legadas ou medição fictícia
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo da integridade da superfície FinOps e do serviço de relatórios.
+- `FinOpsDashboard` deixou de consultar diretamente `finops_dashboard` e `finops_usage_logs` via Supabase, remover gráficos sem contrato e comunicar indisponibilidade até existir API FastAPI tenant-scoped com medição, conciliação e limites verificáveis.
+- `reportService.generateData` e `reportService.exportReport` agora falham fechados até existir contrato oficial e arquivo validado; nenhum caminho de leitura/exportação legado pode afirmar sucesso.
+- EVIDENCE: `tests/fe14-finops-integrity.test.ts` -> 2 testes PASS; suíte web -> `38 arquivos / 122 testes PASS`; ESLint focalizado, Prettier, `npm --workspace apps/web run typecheck`, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50450630749` e Backend gate `50450630759` no commit `68c90e6` -> `success`; o CI passou por Web, E2E autenticado tenant A/B, Mobile, Desktop e Lighthouse.
+- Revisão adversarial local: busca dirigida não encontrou `finops_dashboard` ou `finops_usage_logs` na superfície de relatórios; o teste existente de integridade detectou uma expectativa textual incompatível no primeiro ensaio, que foi corrigida e retestada antes do commit.
+- Pendente: contrato FastAPI de FinOps tenant-scoped, medição conciliada com fatura, autorização real, E2E autenticado específico da rota e homologação visual/assistiva. Este bloco não declara RQ-12 atendido.
+
+## FE-16-06 — ficha do caso sem ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade dos controles sem contrato verificável.
+- Ações de partes, gerenciamento de partes, criação de prazos e ações de honorários agora ficam desabilitadas com rótulos acessíveis e explicação explícita de indisponibilidade até existirem contratos FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe16-process-actions-integrity.test.ts` + `tests/fe16-process-details-integrity.test.ts` -> 2 arquivos / 4 testes PASS; suíte web -> `39 arquivos / 124 testes PASS`; ESLint focalizado, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50452274232` e Backend gate `50452274191` no commit `cefc648` -> `success`; Web job `155672891618`, E2E `155672891610`, Mobile `155672891650` e Desktop `155672891308` concluíram com sucesso.
+- Pendente: contratos FastAPI e autorização server-side para partes, prazos, honorários, tarefas e anotações; E2E específico da ficha, revisão independente externa e homologação visual/assistiva.
+
+## FE-16-07 — ficha sem dados fictícios de valor ou cliente
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir fallback monetário enganoso e navegação para cliente sem identificador verificável.
+- Valor da causa nulo ou ausente agora aparece como `Não informado`; valor zero explicitamente retornado continua sendo formatado como zero. O link do cliente só é renderizado quando há `client_id` e nome; caso contrário, a ficha mostra `Não vinculado` sem rota vazia.
+- EVIDENCE: `tests/fe16-07-process-data-integrity.test.ts` + regressão focalizada -> 3 arquivos / 6 testes PASS; suíte web -> `40 arquivos / 126 testes PASS`; ESLint, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50453923819` e Backend gate `50453923862` no commit `97acfdd` -> `success`; gates de PR `50453927727` e `50453927680` também -> `success`.
+- Pendente: contratos FastAPI e autorização server-side do domínio, E2E específico da ficha, revisão independente externa e homologação visual/assistiva.
+
+## FE-17-05 — Central Documental fail-closed e sem Storage legado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir leitura/download legado sem contrato operacional verificável.
+- A rota `/documentos/` agora falha fechada: consultas documentais, Data Room, auditoria, compartilhamento, upload legado e URLs de Storage não executam Supabase diretamente.
+- A UI distingue indisponibilidade de carregamento e não apresenta download, OCR, versões, visualização, compartilhamento, histórico ou revogação como ações operacionais sem contrato.
+- O Data Room usa tipos explícitos e não afirma `Seguro`/`Criptografado` sem resposta autorizada do servidor.
+- EVIDENCE: `tests/fe17-05-central-documental.test.ts` + `tests/fe17-document-actions-integrity.test.ts` -> 2 arquivos / 7 testes PASS; suíte web -> 41 arquivos / 131 testes PASS.
+- EVIDENCE: `npm --workspace apps/web run typecheck`, ESLint focalizado, Prettier, `npm --workspace apps/web run build` e `git diff --check` -> PASS local.
+- EVIDENCE: E2E público com servidor local -> 20/21 PASS; um cenário de foco do skip-link falhou somente no WebKit e não é tocado por esta fatia; CI permanece gate obrigatório.
+- Revisão adversarial: identificou e confirmou os acessos Supabase/Storage, `company_id` no cliente, estados vazios ambíguos e botões mortos antes da correção; revisão independente pós-correção externa ainda não executada.
+- Pendente: contrato FastAPI tenant-scoped real, autorização server-side, E2E autenticado da Central, revisão independente externa e homologação visual/assistiva.
+
+## FE-14-14 — rota Google Workspace sem contrato OAuth
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de fechar a superfície sem contrato OAuth verificável.
+- A rota deixou de consultar Supabase diretamente durante o carregamento e o banner duplicado foi removido. A página mantém OAuth, abas dependentes e botões de conexão explicitamente indisponíveis; nenhum endpoint, token ou sincronização foi inventado.
+- EVIDENCE: `tests/fe14-14-google-workspace.test.ts` -> 3 testes estruturais PASS; verificação estática do fail-closed e `git diff --check` PASS. A execução local completa ficou `NOT_VERIFIED` porque o `pnpm exec` tentou reinstalar dependência privada ausente (`@dz23/contracts`) no registry.
+- EVIDENCE: Frontend gate `50458193697` e Backend gate `50458193559` no SHA `d0ff03c` -> `success`; os gates corretivos concluíram Web, Mobile, Desktop e E2E autenticado com sucesso.
+- Revisão adversarial: auditoria independente identificou ausência de guarda de autenticação/tenant, estado fixo de desconectado, escopos hardcoded, dois `h1` e responsividade de abas. Esta fatia corrigiu somente a duplicidade e dependência legada verificáveis; os achados de contrato/autorização permanecem pendentes.
+- Pendente: guarda autenticada/tenant-scoped real, contrato FastAPI OAuth com menor privilégio, máquina de estados do conector, E2E por papel/tenant e homologação visual/assistiva.
+
+## FE-15-07 — Central WhatsApp fail-closed sem contrato operacional
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir operações WhatsApp fictícias ou acesso Supabase legado.
+- A rota e o serviço não consultam mais Supabase nem derivam `company_id`. A Central não renderiza instâncias, mensagens, templates, formulário de envio, configuração ou automações sem contrato autorizado; a indisponibilidade é explícita e acessível.
+- O hook não exibe sucesso de envio; o serviço lança erro de domínio `WhatsAppUnavailableError` e preserva a mensagem de indisponibilidade. Nenhum endpoint, token, status ou envio foi inventado.
+- EVIDENCE: `tests/fe15-07-whatsapp-integrity.test.ts` -> 4 testes estruturais PASS no CI; verificação estática local e `git diff --check` PASS. Execução local completa ficou `NOT_VERIFIED` porque o `pnpm exec` tentou reinstalar `@dz23/contracts` no registry público e recebeu 404.
+- EVIDENCE: Frontend gate `50459466351` e Backend gate `50459461788` no SHA `6879ce8` -> `success`; Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B passaram.
+- Revisão adversarial: duas auditorias independentes confirmaram Supabase direto, formulário que sempre falhava, ações sem handler, estados vazios ambíguos, `any`, risco de PII em log e acessibilidade incompleta; a fatia fechou a superfície inteira sem ativar contrato inexistente.
+- Pendente: contrato FastAPI/MCP WhatsApp tenant-scoped, autorização por papel/tenant, idempotência, confirmação do provedor, histórico real e homologação visual/assistiva quando o conector for habilitado.
+
+## FE-13-08 — OCR fail-closed sem contrato operacional
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir consultas, mutações e confirmações fictícias de OCR.
+- A rota e o serviço não consultam mais Supabase nem executam derivação client-side de tenant. Extrações, sugestões, validação, cadastro, confiança e processamento não são renderizados como dados operacionais.
+- O serviço usa `OCRUnavailableError`; os hooks não exibem toast de sucesso, não fazem retry automático e não refazem consultas ao recuperar foco. O widget apresenta indisponibilidade explícita e nenhum botão fictício.
+- EVIDENCE: `tests/fe13-08-ocr-integrity.test.ts` -> 4 testes estruturais PASS no CI; verificação estática local e `git diff --check` PASS. Execução local completa ficou `NOT_VERIFIED` porque o `pnpm exec` tentou reinstalar `@dz23/contracts` no registry público e recebeu 404.
+- EVIDENCE: Frontend gate `50460612090` e Backend gate `50460612072` no SHA `ee664df` -> `success`; Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B passaram.
+- Revisão adversarial: inspeção do fluxo confirmou Supabase direto, `company_id`, toast de validação/aceite, cadastro automático fictício e estados vazios ambíguos; a superfície foi fechada sem inventar contrato backend.
+- Pendente: contrato FastAPI/MCP OCR tenant-scoped, autorização por papel/tenant, processamento assíncrono real, validação de saída, auditoria, limites de custo e homologação visual/assistiva.
+
+## FE-14-15 — Financeiro operacional fail-closed sem contrato tenant-scoped
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir leitura, mutação, exportação e confirmação financeira fictícias.
+- A rota Financeiro, o serviço e os hooks não consultam mais Supabase nem derivam `company_id` no cliente. Consultas ficam desabilitadas e mutações falham com `FinanceUnavailableError` até existir contrato operacional autorizado.
+- A tela não apresenta saldo, transações, exportação, lançamento, edição, exclusão ou pagamento como operacionais. O diálogo legado foi reduzido a uma mensagem de indisponibilidade acessível.
+- EVIDENCE: `tests/fe14-15-finance-integrity.test.ts` -> 3 testes estruturais PASS no CI; `git diff --check` PASS. Execução local completa não foi verificada neste ambiente por dependência privada `@dz23/contracts` ausente no registry público.
+- EVIDENCE: Frontend gate `50461593707` e Backend gate `50461593811` no SHA `a927314` -> `success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B.
+- Revisão adversarial: inventário confirmou Supabase direto, derivação client-side de tenant, toasts de sucesso e controles financeiros sem contrato. Esta fatia fechou a superfície operacional sem inventar endpoints ou dados.
+- Pendente: contrato FastAPI/MCP financeiro tenant-scoped, autorização server-side, integridade transacional, idempotência, auditoria, exportação validada e homologação visual/assistiva. Planos/checkout permanecem fora desta fatia.
+
+## FE-14-16 — Planos, assinatura e checkout fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir catálogo, status de assinatura, checkout e confirmações fictícias ou legadas.
+- `PricingPage`, rota de planos e `billingService` não consultam Supabase, não derivam `company_id`, não mostram preços/benefícios e não redirecionam para checkout. O serviço falha com `BillingUnavailableError` até existir contrato autorizado.
+- As superfícies adjacentes também foram alinhadas: `minha-empresa` não consulta `subscription_usage_stats`, não mostra “Assinatura Verificada” nem limites default; `health-audit` deixou de testar `core_subscription_plans`; Configurações informa que planos, faturas, limites e checkout estão indisponíveis.
+- EVIDENCE: `tests/fe14-16-billing-integrity.test.ts` -> 4 testes focados PASS; suíte Web -> 46 arquivos / 149 testes PASS; typecheck, lint focalizado, build, `git diff --check`, E2E autenticado, Mobile, Desktop e Lighthouse -> PASS no CI.
+- EVIDENCE: Frontend gate `50463153148` e Backend gate `50463153146` no SHA `ae9b2a8` -> `success`.
+- Revisões adversariais independentes confirmaram a superfície fail-closed e registraram riscos da Edge Function Stripe que impedem ativação futura: autorização de cobrança, allowlist de origem, idempotência, validação de catálogo, confirmação por webhook e CORS. Esses riscos não foram mascarados nem corrigidos como se fossem frontend.
+- Pendente: contrato FastAPI/MCP de billing, autorização server-side com permissão específica, catálogo/preço server-side, idempotência, allowlist de redirect, confirmação de webhook, estados de pagamento, testes negativos A/B e homologação visual/assistiva. O checkout continua deliberadamente não implementado.
+
+## FE-14-17 — Projuris fail-closed sem contrato operacional
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir credenciais, sincronização, histórico e sucesso fictícios no frontend.
+- A rota e a página Projuris não consultam mais Supabase, não derivam `company_id`, não solicitam credenciais e não oferecem salvar, sincronizar, escopos ou histórico. A indisponibilidade é explícita e acessível até existir contrato tenant-scoped autorizado.
+- EVIDENCE: `tests/fe14-17-projuris-integrity.test.ts` foi adicionado; `git diff --check` -> PASS. Execução local do teste ficou `NOT_VERIFIED` porque `pnpm exec` tentou baixar `@dz23/contracts` do registry público e recebeu 404.
+- EVIDENCE: commits `2734e2c` e `6267c5a` publicados em `fatia/f1-01-api-foundation`; Frontend gate `50464670779` (#242) e Backend gate `50464670808` (#207) -> `success` no commit `6267c5a`, com Web, E2E autenticado, Mobile, Desktop e Lighthouse executados.
+- Revisão adversarial: auditorias paralelas cobriram Projuris, configurações/MCP e integrações; o achado crítico desta fatia foi a contradição entre banner de indisponibilidade e formulário operacional, corrigida na superfície da rota.
+- Pendente: contrato FastAPI/MCP Projuris tenant-scoped, autorização server-side, armazenamento seguro de credenciais, sincronização idempotente, reconciliação, auditoria, E2E por papel/tenant e homologação visual/assistiva.
+
+## FE-14-18 — componentes e serviços Google fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir controles, consultas, mutações e escopos OAuth fictícios nos componentes e serviços Google.
+- Os quatro componentes de configurações Google renderizam indisponibilidade explícita e acessível. Os quatro serviços não consultam Supabase, não derivam `company_id`, não executam mutações e lançam erro de domínio até existir contrato OAuth autorizado.
+- A central Google não exibe escopos hardcoded, mantém status indisponível acessível e evita heading duplicado. Nenhum endpoint, token, evento, arquivo, contato, e-mail ou configuração foi inventado.
+- EVIDENCE: `tests/fe14-18-google-components-integrity.test.ts` adicionado; `git diff --check` -> PASS. A execução local completa permanece `NOT_VERIFIED` pela dependência privada `@dz23/contracts` ausente no registry público.
+- EVIDENCE: Frontend gate [#248](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465896424) e Backend gate [#213](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465899025) -> `success` no SHA `100c87b`; gate de PR Frontend #249 também -> `success`.
+- Revisão adversarial: agentes Avicenna, Godel e Tesla auditaram componentes, serviços/consumidores e testes/contratos antes da implementação. A fatia não ativa OAuth nem inventa autorização tenant-scoped.
+- Pendente: contrato FastAPI/MCP OAuth tenant-scoped, menor privilégio, autorização server-side, máquina de estados, E2E por papel/tenant e homologação visual/assistiva. Código legado fora da superfície fechada requer auditoria posterior.
+
+## FE-14-19 — Configurações Master e Diagnóstico fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir acesso administrativo não guardado, status operacionais fictícios e leitura direta de logs sensíveis sem contrato backend.
+- `/configuracoes/master` agora exige `master.view` via `PermissionGate` e renderiza indisponibilidade explícita. Foram removidos os indicadores `ATIVO`, alegações de RSA/AES ativas, métricas ambíguas e abas sem conteúdo verificável.
+- `/configuracoes/diagnostico` agora exige `settings.diagnostic` via `PermissionGate` e não consulta Supabase, `auth_event_logs`, metadata, URLs, identificadores ou polling. O painel permanece bloqueado até existir contrato backend tenant-scoped com minimização e redaction.
+- A aba MCP de Configurações foi alinhada à Central MCP existente; não afirma mais que não há servidor MCP no projeto.
+- EVIDENCE: `tests/fe14-19-master-diagnostic-integrity.test.ts` adicionado; `git diff --check` -> PASS. No CI, typecheck, testes, lint focalizado, build, E2E autenticado MCP, Mobile, Desktop e Lighthouse concluíram com sucesso.
+- EVIDENCE: commits `5c1821a`, `a2a89b0` e `8a01adf` publicados. Frontend gate [#256](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819347) e Backend gate [#221](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819322) -> `success`; gates de PR Frontend [#257](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822672) e Backend [#222](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822666) -> `success`.
+- Revisão adversarial: Hegel auditou Master e Diagnóstico; Volta auditou segurança/privacidade do Diagnóstico; Locke auditou contratos, MCP e lacunas de testes. Nenhum endpoint administrativo novo foi inventado.
+- Pendente: contratos FastAPI/MCP para Core Engine, Vault, Sign, Workflow e Diagnóstico; autorização server-side real, DTO redigido, isolamento tenant, testes negativos por papel/tenant, E2E específico e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-20A — Conta, empresa e convites fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir operações legadas de empresa/perfil/convite sem contrato oficial.
+- `/minha-empresa` não consulta nem altera Supabase, não deriva `company_id`, não exibe UUID de tenant e mostra indisponibilidade explícita até existir API FastAPI tenant-scoped.
+- `/perfil` não altera usuário, não publica avatar, não dispara redefinição de senha nem confirma sucesso sem contrato de identidade; a tela exige `settings.view` e mantém estados acessíveis de loading/sem permissão/indisponível.
+- Registro com token de convite não consulta `user_invites` nem aceita convite no navegador; o fluxo informa que validação e consumo transacional aguardam serviço autorizado.
+- EVIDENCE: `tests/fe14-20-account-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local ficou `NOT_VERIFIED` porque `vitest` não está instalado no workspace local.
+- EVIDENCE: Frontend gate [50470042226](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042226) e Backend gate [50470042233](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042233) -> `success` no SHA `a1b9e1c`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Feynman auditou conta/empresa/convites, Archimedes auditou Sign Engine e Aristotle auditou Workflow/Agenda. O próximo backend necessário está documentado, sem contratos inventados.
+- Pendente: contrato FastAPI de `/me`, empresa, memberships, convites e avatar privado; autorização server-side, DTOs mínimos, hash/consumo idempotente de convite, RLS, testes A/B, MFA e homologação visual/assistiva.
+
+## FE-14-21 — Sign Engine fail-closed e entradas legadas bloqueadas
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir assinatura, atualização, cancelamento, consulta de provedor e emissão de certificado sem contrato oficial.
+- `/assinaturas`, `SignatureManager`, hooks e providers não consultam Supabase, não expõem signatários, e-mails, IDs, URLs, provedores ou status e não executam mutações.
+- `ContractsListPage` não cria `contract_signatures`, não envia `company_id`, não usa e-mail sintético e apresenta a ação como indisponível.
+- `coreService`, `useCoreSign` e `contractIAService` não chamam mais ZapSign nem confirmam certificado/assinatura; a operação falha explicitamente como indisponível.
+- A Edge Function legada `zapsign-integration` retorna `503 application/problem+json` e não aceita mais `external_id`, API key ou chamada ao provedor.
+- EVIDENCE: `tests/fe14-21-signature-integrity.test.ts` -> 5 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50471665066](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665066) e Backend gate [50471665071](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665071) -> `success` no SHA `ee2c432`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Pauli auditou a superfície principal, Zeno auditou consumidores e Ohm auditou contratos FastAPI/MCP, permissões e MFA. As auditorias confirmaram que não existe contrato real de assinatura/aprovação/MFA para reativação.
+- Pendente: Sign Engine tenant-scoped real, DTOs versionados, hash canônico, MFA, idempotência, reconciliação, máquina de estados, trilha append-only, testes A/B e homologação visual/assistiva. O bloqueio é deliberado e não equivale a implementação operacional.
+
+## FE-14-22 — Workflow e Agenda fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir consultas, mutações, status e ações legadas sem contrato oficial para Workflow e Agenda.
+- `/workflow` e `/agenda` exigem, respectivamente, `workflow.view` e `agenda.view`, exibem indisponibilidade explícita e não executam queries, mutations, polling ou ações de negócio.
+- Foram removidas das páginas as derivações client-side de tenant, listas fictícias, checklists, filtros e controles sem contrato verificável; serviços legados permanecem fora do caminho de execução até definição autorizada do backend.
+- EVIDENCE: `tests/fe14-22-workflow-agenda-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50472536767](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536767) e Backend gate [50472536755](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536755) -> `success` no SHA `400572e`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Wegener e Pasteur auditaram Workflow/Agenda e contratos; Ampere auditou a Agenda e confirmou ausência de contrato FastAPI/MCP, riscos de `company_id` client-side e estados incompletos. Nenhum contrato foi inventado.
+- Pendente: contratos FastAPI/MCP tenant-scoped, autorização server-side, paginação, máquina de estados, idempotência, realtime/polling autorizado, testes A/B, estados completos, acessibilidade e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-23 — Minutas e Aprovações fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir chamadas, mutações e sucessos aparentes para minutas, fila de aprovação, revisão, manifesto e exportação sem contrato oficial.
+- `LegalDraftsPage`, usada por `/aprovacoes` e `/pecas-juridicas`, agora exige `draft.view`, exibe indisponibilidade explícita e não consulta hooks, serviços, API, Supabase ou dados de clientes/processos.
+- Foram removidos da página ativa criação, edição, carregamento de versões, decisão humana, nova revisão, manifesto e exportação; serviços/hooks legados continuam fora do caminho de execução até contrato backend real.
+- EVIDENCE: `tests/fe14-23-legal-drafts-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50473557848](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557848) e Backend gate [50473557884](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557884) -> `success` no SHA `67cf7e2`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Bernoulli auditou aprovações; Godel the 2nd auditou LegalDrafts; Nietzsche auditou contratos, API, MCP e testes. As revisões confirmaram ausência de endpoints FastAPI/MCP e riscos residuais em Contratos/IA Contratual, sem contrato inventado.
+- Pendente: contrato FastAPI/MCP de minuta e aprovação, DTOs versionados, escopos server-side, MFA, alçada, hash canônico, idempotência, trilha append-only, invalidação após edição, exportação autorizada, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-24 — Contratos fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir listagem, criação, detalhe, download, Storage direto e ações contratuais sem contrato FastAPI/MCP oficial.
+- `/contratos`, `/contratos/novo` e `/contratos/:contractId` agora exigem `contract.view`/`contract.create`, exibem indisponibilidade explícita e não consultam hooks, serviços, Supabase, Storage ou dados de tenant.
+- Nenhum contrato é criado, editado, excluído, baixado ou enviado para assinatura pela superfície ativa; o `SignatureManager` permanece fail-closed.
+- EVIDENCE: `tests/fe14-24-contracts-integrity.test.ts` -> 2 testes focados PASS no CI; testes legados ajustados após primeira falha de compatibilidade dos avisos; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50474909280](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909280) e Backend gate [50474909291](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909291) -> `success` no SHA `e6566f9`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Hegel the 2nd auditou Contratos; Plato the 2nd auditou Sofia Contratual; Franklin the 2nd auditou API, MCP e consumidores. Confirmaram ausência de contrato oficial e riscos em serviços/hooks/IA legados, sem contrato inventado.
+- Pendente: contratos FastAPI/MCP, DTOs, Storage privado autorizado, escopos server-side, tenant derivado da identidade, idempotência, concorrência, auditoria, análise IA estruturada, limites de custo, prompt injection, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-25 — Sofia Contratual fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir entrevista, análise, seleção de cláusulas, geração de minuta, score de risco e auditoria direta sem contrato oficial.
+- `SofiaInterview` agora exige `ai.view`, mostra indisponibilidade explícita e não usa `useContractInterview`, `useGenerateMinuta`, Supabase ou Edge Function.
+- `ContractAgentTab` não consulta análise, não exibe score/cláusulas e não executa ações de agente; a superfície aguarda API/MCP com resposta estruturada e auditoria verificável.
+- EVIDENCE: `tests/fe14-25-sofia-integrity.test.ts` -> 2 testes focados PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50475777363](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777363) e Backend gate [50475777447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777447) -> `success` no SHA `b8bd572`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Plato the 2nd auditou Sofia, e as auditorias Hegel the 2nd/Franklin the 2nd do bloco anterior confirmaram os consumidores legados. Não foram inventados endpoints, ferramentas MCP ou resultados de IA.
+- Pendente: contratos FastAPI/MCP, DTOs, escopos server-side, tenant derivado da identidade, validação estruturada, prompt injection, redaction, limites de custo/tokens, timeouts, idempotência, auditoria append-only, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-26 — Central MCP alinhada ao registry real
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir catálogo operacional hardcoded e instruções MCP não comprovadas.
+- A Central usa o overview autenticado e renderiza apenas descriptors devolvidos pelo registry; o runtime permanece limitado às duas ferramentas verificadas (`consultar_processo` e `atualizar_processo`).
+- A interface não exibe mais `python -m dz23_mcp`, snippets de conexão ou afirmação de operação externa sem contrato comprovado; configuração/teste ficam como aguardando ou não confirmado quando o overview ainda não validou o servidor.
+- EVIDENCE: `tests/fe14-26-mcp-registry-integrity.test.ts` -> testes estruturais PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50477303347](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303347) e Backend gate [50477303371](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303371) -> `success` no SHA `8228ecb`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Cicero the 2nd e Euclid the 2nd auditaram API/UX; Meitner the 2nd executou auditoria somente leitura. Confirmaram que o registry real possui duas ferramentas e identificaram contratos planejados legados fora do runtime.
+- Pendente: alinhar o catálogo compartilhado planejado ao registry operacional, tornar `configured/tested` semanticamente comprovado pela API, implementar adaptador/endpoint de cliente se aprovado, confirmação server-side para escrita, testes de igualdade registry/dispatch e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-27 — Contrato compartilhado MCP alinhado ao registry
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir que contratos compartilhados aceitem ferramentas MCP planejadas como capacidade operacional.
+- `MCP_READ_TOOLS` e `MCP_WRITE_TOOLS` agora contêm somente `consultar_processo` e `atualizar_processo`; `McpToolNameSchema` é reutilizado pelo request, descriptor, formulário e resposta.
+- O tipo legado `McpConnectionSchema`, que expunha `tenantId` e não tinha consumidor ativo, foi removido. O overview usa exclusivamente `McpConnectionViewSchema`, sem autoridade de tenant no cliente.
+- O teste compartilhado valida as duas allowlists e rejeita a matriz de ferramentas planejadas (processos, documentos, jurisprudência, debates, minutas e aprovações).
+- EVIDENCE: `tests/shared-contracts.test.ts` e `tests/fe14-26-mcp-registry-integrity.test.ts` -> testes focados PASS no CI; Prettier e `git diff --check` -> PASS; execução local de Vitest -> `NOT_VERIFIED` por instalação local inconsistente, mas execução no GitHub passou.
+- EVIDENCE: Frontend gate [50479015232](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015232) e Backend gate [50479015219](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015219) -> `success` no SHA `44cd104`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Wegener the 2nd, Boole the 2nd e Raman the 2nd auditaram consumidores, alinhamento API/contratos e UX/segurança. Confirmaram a correção da divergência de allowlist e mantiveram como pendências separadas a semântica de conexão, confirmação server-side, permissão de rota, E2E da rota de produto e homologação WCAG.
+- Pendente: teste estrutural backend `registry = schemas = dispatch`, eliminação de fallback implícito no dispatch, decisão formal sobre confirmação humana da escrita, autorização server-side equivalente a `settings.view`, isolamento de `/e2e/mcp` em produção e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-28 — Gate backend do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de tornar verificável a correspondência entre registry, schemas de entrada, definições, handlers e exposição por escopo.
+- `TOOL_DEFINITIONS`, `TOOL_INPUT_SCHEMAS` e `TOOL_HANDLERS` agora são mapas explícitos; o executor não usa mais fallback `else` para escolher schema ou handler. Divergência estrutural falha com erro de configuração e não encaminha para escrita.
+- `tests/test_mcp_registry_contract.py` verifica unicidade, igualdade com `McpToolName`, presença de definição/schema/handler, metadados tenant-scoped e matriz de exposição (`casos:read`, `casos:write`, ambos e escopo não relacionado).
+- EVIDENCE: Ruff check/format -> PASS; `uv run --project apps/api pytest apps/api/tests/test_api.py apps/api/tests/test_mcp_registry_contract.py -q` -> 17 testes PASS localmente; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50479987516](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987516) e Frontend gate [50479987552](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987552) -> `success` no SHA `96f88f7`; RLS PostgreSQL, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão: Boole the 2nd identificou a duplicação e os critérios do gate; implementação Codex adicionou o mapa explícito e a suíte estrutural. A validação CI independente confirmou que a refatoração preservou os fluxos existentes.
+- Pendente: fonte única absoluta sem duplicação do `Literal` do backend, testes de igualdade payload completo entre `/ferramentas` e `/overview`, rejeição HTTP de ferramenta desconhecida sem efeito colateral, confirmação server-side/MFA, autorização de `settings.view`, semântica de conexão externa e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-29 — Igualdade dos endpoints do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de provar que `/api/v1/mcp/ferramentas` e `overview.tools` retornam o mesmo payload para a mesma identidade, tenant e escopos.
+- Adicionado teste de integração parametrizado para `casos:read`, `casos:write` e ambos os escopos. O teste compara o payload completo, não apenas nomes, incluindo descrição, escopos, tipo, limites, idempotência, hashes e versão.
+- EVIDENCE: Ruff check/format -> PASS; suíte local sem `DZ23_TEST_DATABASE_URL` -> `SKIP` explícito; CI executou PostgreSQL real e passou; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50480718473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718473) e Frontend gate [50480718464](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718464) -> `success` no SHA `c95c3ba`; PostgreSQL RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Banach the 2nd auditou a fixture, o JWT sintético, a membership e o teste parametrizado; McClintock the 2nd auditou a linguagem e a semântica da Central para o próximo bloco.
+- Pendente: remover afirmações textuais de aprovação humana, OAuth exclusivo e conexão externa testada; confirmação server-side/MFA, permissão de overview e homologação WCAG continuam fora deste bloco. O indicador global permanece `44%` provisório.
+
+## FE-14-30 — Central MCP sem claims não comprovadas
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de alinhar a linguagem da Central MCP ao contrato retornado pela API, sem afirmar conexão externa, OAuth exclusivo, operação geral ou aprovação humana não comprovada.
+- A Central agora usa `Registry MCP autenticado disponível`, descreve o overview como resposta da API e explicita que a interface não concede aprovação nem altera a autorização do servidor.
+- Os estados foram apresentados como `Overview recebido`, `Resposta da API` e `Horário do overview`; a URL não é tratada como prova de conexão externa.
+- `tests/fe14-30-mcp-copy-integrity.test.ts` protege as mensagens permitidas e rejeita os claims anteriores.
+- EVIDENCE: Prettier e `git diff --check` -> PASS; Vitest local -> `NOT_VERIFIED` por `apps/web/node_modules` sem `vitest`; CI executou 57 arquivos e 179 testes, com 179 PASS no SHA `6cc64ba`.
+- EVIDENCE: Frontend gate [50482105432](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105432) e Backend gate [50482105447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105447) -> `success`.
+- Revisão adversarial: McClintock the 2nd e Banach the 2nd orientaram o escopo; duas falhas de matcher por quebra de linha foram corrigidas e retestadas.
+- Pendente: confirmação server-side/MFA, permissão específica de overview, conector externo real e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-31 — Autorização explícita da Central MCP e matriz negativa
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir acesso direto não autorizado ao catálogo MCP, fechar a validação server-side da escrita vazia e distinguir estados de autorização na rota de produto.
+- O backend criou o escopo `mcp:read`, concedido somente a `admin_empresa` e `advogado`, e passou a exigi-lo em `/overview`, `/ferramentas` e `/executar`; `leitor_cliente` e tokens sem o escopo recebem `403`.
+- `atualizar_processo` rejeita `patch` vazio com `422` antes de persistir resultado MCP ou auditoria.
+- A rota real `/configuracoes/mcp` diferencia sessão ausente, erro ao carregar autorização e ausência de permissão; oferece retorno ao login para sessão ausente. O harness `/e2e/mcp` permanece condicionado exclusivamente à flag sintética de E2E.
+- A matriz adicionada cobre escopo MCP ausente, role sem capacidade, ferramenta desconhecida sem persistência e patch vazio sem persistência; a fixture E2E inclui `mcp:read`.
+- EVIDENCE: Ruff check/format -> PASS; testes unitários backend -> 17 PASS; integração PostgreSQL local -> `SKIP` explícito por `DZ23_TEST_DATABASE_URL` ausente; typecheck/Vitest local -> `NOT_VERIFIED` por dependências web incompletas.
+- EVIDENCE: Backend gate [50484771473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771473) e Frontend gate [50484771389](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771389) -> `success` no SHA `2f7bd0b`; PostgreSQL/RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Lovelace the 2nd identificou a ausência de autorização server-side e o patch vazio; Feynman the 2nd auditou a fronteira frontend/backend; Curie the 2nd definiu a matriz negativa. O CI encontrou e corrigiu uma expectativa de status (`400` para ferramenta desconhecida) e uma incompatibilidade do harness com o gate de sessão, ambos retestados verdes.
+- Pendente: MFA/aprovação para campos de negócio, política de alçada, conector externo real, E2E da rota de produto com identidade FastAPI real e homologação WCAG independente. O indicador global permanece `44%` provisório.
+
+## FE-14-32 — Nomes do registry MCP tipados estaticamente
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de eliminar o `Literal` dinâmico inválido para análise estática e tipar o nome das ferramentas e mapas de dispatch com `McpToolName`.
+- O backend agora usa constantes `Final` para `consultar_processo` e `atualizar_processo`, mantém `McpToolName` estaticamente conhecido e aplica o alias nos registros, definições, schemas e handlers. O comportamento Pydantic/OpenAPI foi preservado.
+- EVIDENCE: `mypy --no-incremental --follow-imports=skip apps/api/src/dz23_api/mcp.py` -> PASS; Ruff check/format -> PASS; testes focados backend -> 17 PASS; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50486226566](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226566) e Frontend gate [50486226560](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226560) -> `success` no SHA `f2ea13d`.
+- Revisão adversarial: a auditoria identificou que `Literal[*TOOL_NAMES]` funcionava em runtime, mas falhava no `mypy`; a correção foi aplicada e retestada antes do push. A auditoria também registrou que a sincronização automática Python/TypeScript continua fora deste bloco.
+- Pendente: fonte única ou gate cross-language backend/frontend, consolidação de schema/handler em especificação canônica, MFA/alçada, conector externo e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-33 — Gate cross-language do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de fazer o contrato TypeScript de nomes e metadados básicos ser gerado deterministicamente a partir do `TOOL_REGISTRY` Python e verificado no CI.
+- Adicionado gerador offline `apps/api/scripts/generate_mcp_registry_contract.py`, com renderer em `apps/api/src/dz23_api/mcp_contract.py`, e artefato rastreado `apps/web/src/contracts/mcp-registry.generated.ts`. O frontend importa as allowlists e metadados gerados; o `McpToolSchema` usa os metadados para validar categoria, escopo obrigatório e tenant scope.
+- O Backend gate regenera o contrato em arquivo temporário e compara bytes com `cmp`, sem modificar o checkout. A suíte estrutural backend também verifica a correspondência do artefato e os metadados de segurança.
+- EVIDENCE: Ruff check/format -> PASS; backend -> 19 testes PASS; TypeScript typecheck -> PASS; testes frontend focados -> 11 PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50487964036](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964036) e Frontend gate [50487964035](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50487964035) -> `success` no SHA `956a3b1`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
+- Revisão adversarial: Hilbert the 2nd auditou a arquitetura e o risco de manifesto incompleto; Jason the 2nd auditou tenant scope, escopos e escrita; Beauvoir the 2nd auditou o ponto do gate no CI. As recomendações de geração temporária, consumo efetivo dos metadados e preservação fail-closed foram incorporadas.
+- Pendente: o manifesto ainda cobre nomes e metadados básicos, não schemas completos de request/response nem MFA/alçada server-side. Conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem pendentes. O indicador global permanece `44%` provisório.
+
+## FE-14-34 — Invariantes completas do descriptor MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de derivar e validar, a partir do registry, os metadados operacionais do descriptor: descrição, escopo, leitura/escrita, aprovação declarada, tenant scope, modo, fronteira, versão, limites, idempotência e hashes.
+- `McpTool` passou a carregar os valores do descriptor; `tools_for_scopes` deixou de repetir defaults independentes. O manifesto gerado inclui esses campos e `McpToolSchema` exige e compara os campos publicados pela API com `MCP_TOOL_METADATA`.
+- A matriz frontend deixou de aceitar descriptor incompleto ou semanticamente divergente; a regra continua fail-closed e não transforma a checkbox da UI em aprovação server-side.
+- EVIDENCE: mypy do módulo MCP -> PASS; Ruff check/format -> PASS; backend -> 19 testes PASS; TypeScript typecheck -> PASS; testes frontend focados -> 11 PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50489147459](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147459) e Frontend gate [50489147440](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147440) -> `success` no SHA `f6d4d9b`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
+- Revisão adversarial: as auditorias de arquitetura e segurança identificaram perda silenciosa de metadados no Zod e defaults duplicados no backend; ambos foram incorporados ao contrato verificável.
+- Pendente: schemas completos de request/response, matriz cross-language de payloads, MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-35 — Corpus cross-language de request/response MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo delimitado de provar os casos sintéticos incluídos no corpus compartilhado.
+- `packages/contracts/fixtures/mcp-contract-corpus.json` agora contém casos válidos e inválidos de formulário UI → payload API e respostas válidas/inválidas API → UI.
+- O frontend valida o corpus com `McpOperationFormRequestSchema`, remove `kind` antes do wire payload e rejeita campos de tenant e casos inválidos sem casts amplos; o backend valida os mesmos payloads com os schemas Pydantic.
+- A resposta MCP agora exige hashes SHA-256 em hexadecimal minúsculo e `result.case`; o executor aplica `maxBytes` e persiste `input_schema_version` derivada do descriptor.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; Vitest focado -> 12 testes PASS; Ruff check/format -> PASS; pytest focado -> 23 testes PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50490725731](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725731) e Frontend gate [50490725725](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725725) -> `success` no SHA `77f5053`, incluindo PostgreSQL/RLS, E2E MCP A/B, Web, Desktop, Mobile, E2E público, axe, Lighthouse e SEO.
+- Revisão adversarial: Socrates the 2nd identificou divergências de política e lacunas do corpus; Dirac the 2nd auditou a cobertura e confirmou que a implementação é parcial fora dos casos incluídos. As lacunas foram registradas, não mascaradas.
+- Riscos e pendências: `idempotencyKey` ainda exige UUID no frontend, mas aceita string de 1–200 no backend; `title: null` também possui semântica divergente; `maxItems` não tem semântica independente exercitada; MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem fora deste bloco. O indicador global permanece `44%` provisório.
+
+## FE-36-GOOGLE — Preparação profissional para Google OAuth e Workspace
+
+- Estado: `🌗 LOCAL_VERIFIED`; progresso do bloco: `100%` no escopo de preparação frontend e `BLOQUEADO_POR_BACKEND` para funcionamento real.
+- Criada a fronteira única `apps/web/src/integrations/google/`, com contratos Zod, cliente API, OAuth, Calendar, Gmail, Drive, Contacts, estados de integração e erros normalizados.
+- A tela de login possui `Continuar com Google`, loading, prevenção de duplo clique e mensagens acessíveis. A autorização só pode começar pela URL emitida pelo backend; nenhum client secret, token ou URL fixa é criado no frontend.
+- O painel Google Workspace exibe somente status, conta, última sincronização, escopos e auditoria devolvidos por resposta válida; conectar, desconectar e revogar permanecem indisponíveis sem backend autorizado.
+- EVIDENCE: typecheck PASS; lint focalizado PASS; suíte web completa `60 arquivos / 193 testes` PASS; suíte Google + CSV `16 testes` PASS; build de produção PASS; scan dos chunks Google nomeados sem hits de segredo/token/storage proibido.
+- Revisão: Heisenberg the 2nd adicionou 8 testes estruturais cobrindo 30 endpoints, estados, contratos, ausência de segredo e fail-closed. Auditorias anteriores mantêm como pendência a autorização server-side e a publicação real.
+- Bloqueios: backend OAuth tenant-scoped, escopos mínimos, callback real, revogação, sincronização e E2E Google ainda não foram verificados; nenhum status de conexão é declarado. O indicador global permanece `44%` provisório.
+
+## F2-01 — Inventário de autos no frontend
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia frontend: `100%` no escopo delimitado de inventário somente leitura.
+- O `InventoryTab` agora consome o contrato do endpoint de inventário, diferencia contagem de arquivos e páginas e exibe loading, vazio, erro, 403, offline, indisponível, resposta inválida e completude não determinada sem criar upload fictício.
+- Upload multipart, storage, hash server-side, OCR, quotas e E2E de upload permanecem fora desta fatia e continuam bloqueados pelos contratos/serviços backend correspondentes.
+- EVIDENCE: `npm --workspace apps/web test -- --run tests/fe-f2-inventory-frontend.test.ts` -> 5 testes PASS; typecheck PASS; ESLint focalizado PASS; build de produção PASS; suíte web completa -> `62 arquivos / 219 testes` PASS.
+- EVIDENCE: Frontend gates [50496799294](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50496799294) e Backend gates [50496799283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50496799283) -> `success` no SHA `b2d4e06`; Web, E2E autenticado, Desktop, Mobile, axe/keyboard e Lighthouse passaram.
+- Pendente: upload multipart real, storage, hash, OCR, quotas e E2E autenticado do fluxo de upload. O indicador global permanece `44%` provisório.
+
+## FE-04 — Contrato de filtros e matriz das nove telas do piloto
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED` para alinhamento de contrato e matriz estrutural; `NAO_VERIFICADO` para homologação funcional completa das nove telas.
+- Removido da lista de casos o filtro visual `prazo`, pois `GET /api/v1/casos` não possui esse parâmetro; a UI deixou de oferecer uma ação sem contrato verificável.
+- Criada `apps/web/tests/pilot-screen-state-matrix.test.ts`, que enumera as nove telas e verifica estados de loading, vazio, erro, sem permissão, offline e autos incompletos. Quando o código ainda não prova o estado, a matriz registra `not_proven` com justificativa; o teste não transforma lacuna em aprovação.
+- EVIDENCE: matriz focalizada -> 20 testes PASS; suíte web completa -> `62 arquivos / 219 testes` PASS; typecheck, ESLint focalizado, build e `git diff --check` PASS.
+- Pendente: E2E autenticado por tela, inspeção visual/assistiva independente, estados offline/incompleto ainda não provados em algumas telas e backend dos blocos FE-07 a FE-12. O indicador global permanece `44%` provisório.
+
+## F2-02 — UX e acessibilidade da Central Documental
+
+- Estado: `🌗 LOCAL_VERIFIED` para a subfatia de UX/acessibilidade; integração multipart: `NOT_IMPLEMENTED / BLOCKED_BY_CONTRACT_INTEGRATION`.
+- A seleção de arquivo agora é operável por teclado (`Enter`/`Espaço`), possui nome/descrição acessíveis, aceita `.pdfa` de forma coerente com a allowlist e nomeia o botão de remoção.
+- Os selects de categoria, cliente e processo possuem associação explícita entre rótulo e controle. A Central não afirma mais `Criptografado` sem campo validado pelo servidor; exibe linguagem neutra de contrato.
+- O botão de upload continua desabilitado. Não foram ativados sessão multipart, PUT binário, presign, ETag, retomada, cancelamento ou finalização porque os contratos atuais ainda não fecham storage local/S3, metadados e CORS de forma verificável.
+- EVIDENCE: `tests/f2-02-ux-a11y.test.ts`, `tests/inventory-upload.test.ts` e `tests/f2-03-storage-contract.test.ts` -> `3 arquivos / 9 testes PASS`; ESLint focalizado, typecheck e `git diff --check` -> PASS.
+- EVIDENCE: suíte web completa -> `63 arquivos / 222 testes PASS`; build de produção -> PASS; Frontend gates [50500026730](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026730) e [50500022542](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022542), Backend gates [50500026703](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026703) e [50500022568](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022568) -> `success` no SHA `145f933`; Web, E2E autenticado, Desktop, Mobile, axe/keyboard e Lighthouse passaram.
+- Revisões independentes F2-02 convergiram em 2 achados altos e lacunas médias de integração, tenant-scoping dos lookups, retry, cancelamento e E2E. O indicador global permanece `44%` provisório.
+
+### F2-02 — contrato multipart e transporte frontend (implementação parcial)
+
+- Estado: `🌗 IMPLEMENTED / LOCAL_VERIFIED parcial`; integração PostgreSQL/E2E e S3 real: `NOT_VERIFIED`.
+- Backend publica `dz23.multipart.v1`, `storage_backend`, `part_size_bytes`, resume por `GET /uploads/{id}`, cancelamento idempotente por `DELETE`, comparação de payload na mesma `Idempotency-Key`, estados fail-closed e CORS para `PUT`/`DELETE`/`Idempotency-Key`; a migration `014_f2_02_upload_part_size` persiste o tamanho decidido pelo servidor.
+- Frontend possui cliente binário autenticado, cliente presigned sem bearer, schemas Zod, AbortController, retry limitado por parte, captura de ETag e serviço de resume/cancel. Metadados não contratados continuam rejeitados antes da rede; a UI permanece desabilitada até a validação dos metadados e do E2E.
+- EVIDENCE: API contract/storage -> 20 testes PASS; frontend focal -> 23 testes PASS; typecheck, ESLint, Ruff e `git diff --check` PASS. Suíte web completa -> 64 arquivos / 225 testes PASS e build de produção PASS.
+- ABSENCE: integração F2-02 PostgreSQL -> 12 testes `skipped` por `DZ23_TEST_DATABASE_URL` ausente; S3/MinIO real, hash server-side no S3, versionamento/object lock, MIME/magic bytes, metadados tenant-scoped e E2E browser multipart ainda não foram verificados.
+- CI final do SHA `370c1fc`: Frontend gates [50504234836](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234836) e [50504228505](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228505); Backend gates [50504234759](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234759) e [50504228551](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228551), todos `success`.

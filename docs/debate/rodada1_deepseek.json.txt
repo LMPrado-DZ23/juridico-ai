@@ -1,0 +1,99 @@
+{
+  "revisor": "Revisor Independente",
+  "nota": 7.0,
+  "aprova": false,
+  "objecoes": [
+    {
+      "id": "REV-01",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §11, §13, §14 e Proposta v1.2 §11 (E6)",
+      "problema": "Há contradição operacional entre a autorização E6, limitada a leitura e testes locais, e os portões da F0, que exigem entrevistas com 5–8 escritórios, contratação de advogado e assessoria, cotações de APIs, contato com provedores e negociação de casos reais. Sem separar esses escopos, a equipe ou bloqueia a F0 ou realiza ações externas sem autorização explícita.",
+      "proposta": "Dividir a F0 em F0-A (local/somente leitura, sem dados reais nem ação externa) e F0-B (ações externas autorizadas), com lista de ações permitidas, limites de gasto, tratamento de dados, responsável e prazo; substituir E6 por duas autorizações distintas e registrar a decisão do dono antes de qualquer contato externo."
+    },
+    {
+      "id": "REV-02",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §7 e §10",
+      "problema": "A seção LGPD identifica papéis, mas não operacionaliza pontos essenciais para dados jurídicos sigilosos: inventário/ROPA, autorização e lista de suboperadores, transferência internacional e região efetiva dos provedores, encarregado/DPO, prazo e responsabilidade pelo atendimento ao titular, retenção e eliminação em backups, dados de terceiros, dados sensíveis, incidentes e eventual controle da DZ23 sobre telemetria ou melhoria do produto. 'Preferência por processamento no Brasil' não é mecanismo jurídico de transferência.",
+      "proposta": "Na F0, produzir mapa de fluxo de dados e ROPA, matriz de retenção por categoria, DPA com cláusulas de auditoria, suboperadores e transferência internacional, política de legal hold e eliminação verificável inclusive em backups, designação de encarregado, fluxo de incidente e DSAR com prazos legais, e avaliar com assessoria se a DZ23 é operadora ou controladora em cada tratamento. Proibir treinamento e retenção por provedor sem configuração e contrato verificados; nenhum provedor entra em produção sem essa evidência."
+    },
+    {
+      "id": "REV-03",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §5 (T-05 e T-09) e §2 (RQ-08)",
+      "problema": "A aprovação vinculada a hash e a trilha encadeada por hash no mesmo banco não bastam para alegar imutabilidade ou não repúdio: administradores podem recalcular a cadeia, não há assinatura criptográfica, âncora externa, WORM, separação de funções, step-up de autenticação, verificação da identidade/OAB do aprovador nem registro versionado de modelo, prompt e estado das citações. O diferencial central “prova que o advogado decidiu” fica contestável.",
+      "proposta": "Definir trilha append-only assinada no servidor com chave gerenciada, opção de WORM/object lock e ancoragem periódica externa; impedir exclusão por administradores; exigir MFA step-up e sessão recente para aprovar/exportar; verificar usuário e OAB; registrar manifesto completo da versão aprovada (documento, citações, modelos, prompts, versões, horário e IP); testar adulteração, replay e restauração de backup."
+    },
+    {
+      "id": "REV-04",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §3 e §11",
+      "problema": "O preço proposto é incompatível com o volume e o custo declarados. Com 40–80 casos/semana, são 160–320 casos/mês; mesmo no modelo único (R$ 3–12/caso) o custo variável seria R$ 480–3.840/mês, e com debate em todos os casos (R$ 9–37) seria R$ 1.440–11.840/mês, antes de suporte e infraestrutura, contra R$ 400–900 por assento com cota não definida. Também não há margem bruta, custo p95, mix de debate nem tratamento de excedente.",
+      "proposta": "Substituir a faixa de preço por cenários de unit economics: cota mínima, preço por excedente, percentual de casos com debate, custo p95, margem bruta alvo e limite de perda por conta. Validar disposição a pagar nas entrevistas da F0 e só aprovar E4 com orçamento de construção, operação e contingência; se a margem não fechar, reduzir escopo ou redefinir preço antes do piloto."
+    },
+    {
+      "id": "REV-05",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §6 e §9",
+      "problema": "O protocolo de avaliação não tem poder estatístico declarado: 60 sintéticos e 30 reais divididos em treino/validação/teste deixam um conjunto pequeno; 'diferença estatisticamente defensável' e detecção ≥95% não podem ser concluídas com segurança. Também falta endpoint primário, unidade de análise, poder amostral, adjudicação, limiar mínimo de kappa e controle de múltiplas comparações. Além disso, 'fora de contexto' não é detectável por validador determinístico, como sugere RQ-05.",
+      "proposta": "Pré-registrar endpoints primários e unidade de análise (caso, citação ou erro plantado), intervalo de confiança, regra de decisão, adjudicação entre avaliadores e kappa mínimo. Dimensionar amostra para o efeito mínimo relevante ou rotular a avaliação como exploratória; separar validação determinística de existência/vigência/página da revisão semântica de contexto; limitar alegações de superioridade ao que o desenho permitir e publicar resultados negativos."
+    },
+    {
+      "id": "REV-06",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §4, §8, §13, §14 e §15",
+      "problema": "O próprio critério de 10/10 exige que cada hipótese tenha método e prazo e que os portões tenham responsável, mas a §13 não atribui responsável nem data a nenhum dos oito portões. O cronograma de 14 semanas depende de decisões ainda abertas (E1–E8), APIs licenciadas, segundo avaliador, casos reais, segurança, RIPD e disponibilidade integral de equipe; não há caminho crítico, folgas nem critérios de parada.",
+      "proposta": "Transformar a §13 em tabela com responsável, prazo, evidência e consequência do não fechamento; incluir dono e data para cada hipótese [H]; definir caminho crítico e buffers; condicionar o cronograma à decisão E8 e ao orçamento E4/E7; adotar 20–26 semanas como linha de base quando a equipe for reduzida; bloquear o piloto se advogado revisor, RIPD, pentest e restauração testada não estiverem concluídos."
+    },
+    {
+      "id": "REV-07",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §5 e §10; Proposta v1.2 §5",
+      "problema": "O modelo de ameaças é bom, mas a linha de base de segurança está incompleta para dados jurídicos sigilosos: não há requisitos explícitos de criptografia em trânsito e repouso, KMS/rotação, segregação de chaves, SAST/SCA/DAST, gestão de vulnerabilidades, pentest com bloqueio de achados altos/críticos, resposta e simulação de incidentes, segurança da cadeia de suprimentos e filtro de egresso contra exfiltração por prompt injection. MFA aparece apenas para papéis privilegiados, sem exigência específica em aprovação e exportação.",
+      "proposta": "Criar uma seção de requisitos mínimos de segurança verificáveis no piloto: TLS, criptografia em repouso e backups com KMS, rotação de segredos, menor privilégio, SAST/SCA/DAST no CI, pentest pré-piloto com remediação de altos/críticos, allowlist de egresso e ferramentas, proteção contra SSRF, simulação de incidente e registro de exceções aceitas formalmente pelo dono."
+    },
+    {
+      "id": "REV-08",
+      "severidade": "alta",
+      "secao": "Plano Mestre v1.3 §2 (RQ-05/RQ-06), §8 e §13; Proposta v1.2 §7",
+      "problema": "RQ-05 e RQ-06 são P0, mas a fonte autoritativa de legislação vigente e precedentes ainda é hipótese: DataJud fornece metadados, APIs de inteiro teor dependem de E7 e o conector de legislação ainda será avaliado. Não há política para os estados INDISPONÍVEL/NÃO CONFIRMADA: bloquear toda exportação pode inviabilizar trabalho legítimo, enquanto permitir exceção sem regra pode anular o controle. A meta de validar cobertura e atualização fica sem critério de saída.",
+      "proposta": "Definir registro de fontes com licença, cobertura, frequência de atualização, versão e nível de confiança; fixar regra de exportação por estado (por exemplo, bloqueio para revogada/inexistente e tratamento específico para indisponível/não confirmada); exigir que qualquer exceção seja humana, justificada e auditada; incluir plano de contingência se E7 não for aprovado e critério objetivo para declarar o validador apto ao piloto."
+    },
+    {
+      "id": "REV-09",
+      "severidade": "media",
+      "secao": "Proposta v1.2 §3 e §9; Plano Mestre v1.3 §15",
+      "problema": "O objetivo de 'superar a Enter em critérios medidos' não tem definição operacional: faltam critérios, pesos, casos equivalentes, método de coleta, limiar de superioridade e regra para quando não houver acesso autorizado. Sem isso, não se sabe o que precisa ser demonstrado nem como evitar alegação comparativa não sustentada.",
+      "proposta": "Pré-registrar um scorecard comparativo com critérios mensuráveis e pesos (qualidade jurídica, rastreabilidade, segurança, custo, latência, acessibilidade), protocolo cego e casos equivalentes. Se não houver acesso autorizado à Enter, declarar que a comparação não será feita e proibir a alegação externa de superioridade; separar critérios internos verificáveis de critérios comparativos."
+    },
+    {
+      "id": "REV-10",
+      "severidade": "media",
+      "secao": "Plano Mestre v1.3 §6 e §10",
+      "problema": "Há ambiguidade entre usar '30 casos reais anonimizados' na avaliação e a regra de que 'dados reais só existem em produção'. Também não está claro se são anonimizados ou pseudonimizados, quem os acessa, em qual ambiente, por quanto tempo e como se previne reidentificação.",
+      "proposta": "Definir ambiente de avaliação segregado e política específica para dados reais cedidos, distinguindo anonimização de pseudonimização; exigir base jurídica e autorização documentadas, minimização, controle de acesso nominativo, proibição de reidentificação, prazo de descarte e revisão jurídica antes de qualquer uso fora de produção."
+    },
+    {
+      "id": "REV-11",
+      "severidade": "media",
+      "secao": "Plano Mestre v1.3 §7 e §11; Proposta v1.2 §3",
+      "problema": "A análise OAB ainda é principiológica. Não há revisão específica de publicidade e comparação com concorrente, promessa de resultado, interface que possa sugerir prática de advocacia, responsabilidade pela minuta, uso de 'prova que o advogado decidiu' em material comercial e regras de prospecção do piloto. O posicionamento e os claims comerciais podem gerar risco mesmo com a decisão humana registrada.",
+      "proposta": "Incluir no sign-off jurídico da F0 revisão dos termos de uso, disclaimers, fluxo de aprovação e todos os claims comerciais, incluindo comparações com a Enter. Definir linguagem proibida, responsabilidade do advogado habilitado, ausência de promessa de resultado e limites de comunicação com escritórios do piloto, verificando as regras vigentes da OAB antes de publicar."
+    },
+    {
+      "id": "REV-12",
+      "severidade": "media",
+      "secao": "Plano Mestre v1.3 §10 e §11",
+      "problema": "O piloto tem metas de disponibilidade e backup, mas não define suporte, onboarding, janela de manutenção, escalonamento, status de incidentes nem se o produto pode ser usado como controle de prazo. RPO de 24 h pode ser incompatível com prazos processuais, e a falha de um provedor pode ocorrer perto de um prazo.",
+      "proposta": "Definir SLA e suporte do piloto, horário de manutenção, canal e escalonamento, procedimento para indisponibilidade de provedor e aviso explícito de que o sistema não substitui controle oficial de prazos. Alinhar RPO/RTO ao risco do piloto ou restringir o uso a tarefas sem prazo fatal até que a continuidade seja comprovada por teste de restauração e simulação de falha."
+    }
+  ],
+  "pontos_fortes": [
+    "A arquitetura trata o tenant como derivado da identidade, usa RLS e prevê testes negativos entre empresas, além de não aceitar tenant no payload.",
+    "O plano separa proposta de modelo, validação determinística e decisão humana, com bloqueio de aprovação automática e necessidade de hash da versão.",
+    "O modelo de ameaças STRIDE é útil e cobre injeção de instruções, vazamento entre tenants, abuso de custo, adulteração e indisponibilidade de provedor.",
+    "A postura de licenciamento é cautelosa: fixa commits, reconfere licenças na F0 e não presume uso comercial de licenças restritivas.",
+    "O roadmap em dois trilhos e a avaliação cega são escolhas melhores do que prometer superioridade sem medição; o texto reconhece explicitamente que a superioridade sobre a Enter não está demonstrada."
+  ],
+  "comentario_final": "O plano é tecnicamente ambicioso e tem boas bases de isolamento, decisão humana e licenciamento, mas ainda não está em 10/10: há várias lacunas de severidade alta em autorização da F0, LGPD/suboperadores, prova auditável da decisão, economia, avaliação estatística, segurança e dependência de fontes de citações. Não há objeção de severidade crítica; ainda assim, não aprovo a execução até que as objeções altas sejam resolvidas e os portões da F0 recebam responsável, prazo e evidência."
+}

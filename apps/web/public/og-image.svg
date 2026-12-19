@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">DZ23 Jurídico.IA</title>
+  <desc id="desc">Inteligência jurídica com decisão humana e trilha auditável.</desc>
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <circle cx="1020" cy="90" r="280" fill="#312e81" opacity=".7"/>
+  <circle cx="1100" cy="560" r="240" fill="#4f46e5" opacity=".35"/>
+  <path d="M120 136h72l36 68 36-68h72l-72 132v122h-72V268z" fill="#a5b4fc"/>
+  <text x="120" y="430" fill="#fff" font-family="Arial, sans-serif" font-size="56" font-weight="700">DZ23 Jurídico.IA</text>
+  <text x="120" y="492" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="30">Inteligência jurídica com decisão humana</text>
+  <text x="120" y="540" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="24">Rastreabilidade · citações verificadas · auditoria</text>
+</svg>

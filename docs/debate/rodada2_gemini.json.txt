@@ -1,0 +1,66 @@
+```json
+{
+  "revisor": "Gemini",
+  "nota": 9.5,
+  "aprova": true,
+  "status_rodada1": [
+    {
+      "id": "GEM-01",
+      "status": "resolvida",
+      "comentario": "Validador temporal foi adequadamente bifurcado nas três regras processuais, materiais e vinculantes (Seção G)."
+    },
+    {
+      "id": "GEM-02",
+      "status": "resolvida",
+      "comentario": "Tratado perfeitamente na Seção D com a imposição de pseudonimização no gateway e flag 'segredo_de_justica' vinculada ao roteamento."
+    },
+    {
+      "id": "GEM-03",
+      "status": "resolvida",
+      "comentario": "A nova matriz de liberação humana com justificativa (Seção H) fornece a flexibilidade necessária em caso de prazos fatais sem abrir mão da segurança."
+    },
+    {
+      "id": "GEM-04",
+      "status": "resolvida",
+      "comentario": "A restrição do debate exclusivamente sobre a síntese do Grafo do Caso e trechos citados (Seção A) mitiga o problema de teto de contexto."
+    },
+    {
+      "id": "GEM-05",
+      "status": "resolvida",
+      "comentario": "Adoção do teste de carga e a previsão formal de particionamento (Seção E) acatam integralmente o risco levantado para a arquitetura multi-tenant."
+    },
+    {
+      "id": "GEM-06",
+      "status": "resolvida",
+      "comentario": "Inclusão do caminho alternativo de acesso autorizado (via cliente e revisão jurídica estrita de termos) na Seção K soluciona o bloqueio cego do benchmark."
+    },
+    {
+      "id": "GEM-07",
+      "status": "resolvida",
+      "comentario": "O marco da 'Semana 0' (Seção B) resolve perfeitamente a indefinição temporal antes do disparo oficial da F0."
+    },
+    {
+      "id": "GEM-08",
+      "status": "resolvida",
+      "comentario": "A vinculação da aprovação à representação do JSON canônico em vez do binário DOCX mutável (Seção F) elimina a geração de falsos positivos."
+    }
+  ],
+  "objecoes": [
+    {
+      "id": "GEM-R2-01",
+      "severidade": "media",
+      "secao": "Seção F (Prova da decisão humana)",
+      "problema": "A exigência de 'MFA de reforço (step-up) obrigatório para aprovar e para exportar' gerará uma extrema fadiga de autenticação para o advogado P1 (que manipula 40-80 casos/semana), somando até 160 desafios semanais, o que causa incompatibilidade com a agilidade demandada no contencioso de massa.",
+      "proposta": "Substituir a validação MFA a cada ação por um 'MFA de sessão sensível' baseado em janela temporal (ex: token step-up de aprovação válido por 2 a 4 horas) ou anomalia de contexto (troca de IP/dispositivo). Isso garante a vinculação inegável de identidade sem engessar o volume operacional."
+    },
+    {
+      "id": "GEM-R2-02",
+      "severidade": "media",
+      "secao": "Seção A (Autos grandes)",
+      "problema": "A construção do Grafo do Caso por sumarização 'hierárquica' em processos anômalos (20.000 páginas) exigirá extração estruturada do índice de peças antes de invocar o LLM. Sem isso, o RAG perderá coerência global (lost in the middle em escala). Além disso, processar 20.000 páginas em sumarização iterativa estourará silenciosamente o orçamento 'sublinear' estimado em módicos R$ 2 a R$ 15 por caso na fase de extração.",
+      "proposta": "Explicitar que o motor utilizará um módulo determinístico de 'Classificação de Peças / Document Layout Analysis' pré-RAG. Adicionalmente, atrelar uma precificação dinâmica na fase de Extração (substituindo o teto cego de R$ 15) que escale em cascata com volumes anômalos acima de 5.000 páginas."
+    }
+  ],
+  "comentario_final": "O Plano Mestre v1.4 apresenta robusta evolução e atende plenamente ao rigor cobrado na Rodada 1. O autor equacionou falhas críticas em direito intertemporal, regras rígidas que causariam perdas de prazo e riscos graves de transferência internacional LGPD ao enviar PII para fora da fronteira. Como as 8 objeções da minha revisão anterior foram plenamente mitigadas e as novas vulnerabilidades da expansão (autos grandes) incidem essencialmente sobre balanceamento de UX (fadiga MFA) e tetos orçamentários sob limite anômalo, classifico o documento como apto. Voto pela APROVAÇÃO, recomendando atenção pontual às objeções médias na fase de execução."
+}
+```

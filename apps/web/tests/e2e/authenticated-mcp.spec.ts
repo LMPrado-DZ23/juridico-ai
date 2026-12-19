@@ -1,0 +1,150 @@
+import { createHmac } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+
+test.skip(
+  process.env.E2E_AUTHENTICATED !== "1",
+  "Executado somente com FastAPI, PostgreSQL e seed sintético do E2E autenticado.",
+);
+
+const SUPABASE_STORAGE_KEY = "sb-example-auth-token";
+const JWT_SECRET = process.env.DZ23_JWT_SECRET ?? "e2e-only-secret-that-is-long-enough-123456";
+const ISSUER = process.env.DZ23_JWT_ISSUER ?? "https://issuer.test";
+const AUDIENCE = process.env.DZ23_JWT_AUDIENCE ?? "juridico-ai-api";
+const TENANT_A = process.env.DZ23_E2E_TENANT_A ?? "00000000-0000-4000-8000-0000000000a1";
+const TENANT_B = process.env.DZ23_E2E_TENANT_B ?? "00000000-0000-4000-8000-0000000000b1";
+const CASE_A = process.env.DZ23_E2E_CASE_A ?? "00000000-0000-4000-8000-0000000000c1";
+
+function base64Url(value: string | Buffer) {
+  return Buffer.from(value).toString("base64url");
+}
+
+function token(subject: string, tenantId: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: subject,
+      tenant_id: tenantId,
+      scope: "mcp:read casos:read casos:write",
+      iss: ISSUER,
+      aud: AUDIENCE,
+      iat: now,
+      exp: now + 900,
+    }),
+  );
+  const signature = createHmac("sha256", JWT_SECRET)
+    .update(`${header}.${payload}`)
+    .digest("base64url");
+  return `${header}.${payload}.${signature}`;
+}
+
+async function prepareAuthenticatedPage(page: Page, subject: string, tenantId: string) {
+  const accessToken = token(subject, tenantId);
+  await page.route("**/rest/v1/**", async (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname.endsWith("/users")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/vnd.pgrst.object+json",
+        headers: { "Content-Range": "0-0/1" },
+        body: JSON.stringify({
+          id: subject,
+          company_id: tenantId,
+          role_id: "e2e-role-advogado",
+          role: { id: "e2e-role-advogado", name: "ADVOGADO" },
+        }),
+      });
+      return;
+    }
+    if (pathname.endsWith("/role_permissions")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([{ permissions: { name: "settings.view" } }]),
+      });
+      return;
+    }
+    if (pathname.endsWith("/feature_flags")) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+      return;
+    }
+    if (pathname.endsWith("/core_audit_logs")) {
+      await route.fulfill({ status: 201, contentType: "application/json", body: "{}" });
+      return;
+    }
+    await route.continue();
+  });
+  await page.addInitScript(
+    ({ key, accessToken: sessionToken, subject: sessionSubject }) => {
+      const expiresAt = Math.floor(Date.now() / 1000) + 900;
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          access_token: sessionToken,
+          token_type: "bearer",
+          expires_in: 900,
+          expires_at: expiresAt,
+          refresh_token: `e2e-refresh-${sessionSubject}`,
+          user: {
+            id: sessionSubject,
+            aud: "authenticated",
+            role: "authenticated",
+            email: `${sessionSubject}@e2e.invalid`,
+            app_metadata: {},
+            user_metadata: {},
+          },
+        }),
+      );
+    },
+    { key: SUPABASE_STORAGE_KEY, accessToken, subject },
+  );
+}
+
+async function dismissFirstRunOverlays(page: Page) {
+  const skipTour = page.getByRole("button", { name: "Pular tour", exact: true });
+  if (await skipTour.count()) await skipTour.click({ timeout: 1_000 }).catch(() => undefined);
+  const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
+  if (await rejectCookies.count())
+    await rejectCookies.click({ timeout: 1_000 }).catch(() => undefined);
+}
+
+test.describe("Central MCP autenticada", () => {
+  test("executa leitura real no FastAPI/PostgreSQL para o tenant A", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    const operation = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/mcp/executar") && response.request().method() === "POST",
+    );
+    await page.goto("/e2e/mcp");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("confirmado pelo contrato da API")).toBeVisible();
+    await page.getByLabel("ID do processo").fill(CASE_A);
+    await page.getByRole("button", { name: "Executar com a sessão atual" }).click();
+    const response = await operation;
+    expect(response.status()).toBe(200);
+    await expect(page.getByText("Operação concluída pela API autenticada.")).toBeVisible();
+    await expect(page.locator("pre").first()).toContainText("Caso E2E A");
+  });
+
+  test("impede leitura do caso A quando a sessão pertence ao tenant B", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-b", TENANT_B);
+    const operation = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/mcp/executar") && response.request().method() === "POST",
+    );
+    await page.goto("/e2e/mcp");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByLabel("ID do processo").fill(CASE_A);
+    await page.getByRole("button", { name: "Executar com a sessão atual" }).click();
+    const response = await operation;
+    expect(response.status()).toBe(404);
+    await expect(page.getByText("O recurso solicitado não foi encontrado.")).toBeVisible();
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+  });
+});

@@ -1,0 +1,24 @@
+{
+  "name": "DZ23 Jurídico.IA",
+  "short_name": "DZ23 Jurídico",
+  "description": "Ferramentas digitais de apoio ao trabalho jurídico, com revisão humana.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any"
+    }
+  ],
+  "orientation": "portrait",
+  "scope": "/",
+  "apple-mobile-web-app-capable": "yes",
+  "apple-mobile-web-app-status-bar-style": "black-translucent",
+  "categories": ["business", "productivity", "legal"],
+  "lang": "pt-BR",
+  "dir": "ltr"
+}
