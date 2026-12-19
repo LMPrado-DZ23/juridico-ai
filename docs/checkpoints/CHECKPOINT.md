@@ -1567,3 +1567,4 @@ credenciais ao frontend.
 - Alterações: `package.json` passou a compor build Web/Desktop, typecheck dos três apps, testes Web/Mobile/Desktop e E2E Web/Mobile; ADR-0001 e ACEITE.csv foram atualizados.
 - Evidência: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop build + smoke); `npm run build` PASS (Web + Desktop).
 - Pendências: lint global Web continua FAIL com 13.329 problemas herdados; Mobile nativo, E2E autenticado completo e Lighthouse ainda não foram homologados.
+- CI do SHA `1f70a58`: Frontend [50507783046](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783046) e [50507778925](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778925); Backend [50507783041](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783041) e [50507778913](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778913), todos `success`.

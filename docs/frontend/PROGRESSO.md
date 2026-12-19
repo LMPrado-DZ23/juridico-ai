@@ -41,6 +41,7 @@ não aumenta o percentual verificado.
 - `package.json` agora explicita `build:web`, `build:desktop`, `typecheck:web/mobile/desktop`, `test:web/mobile/desktop` e `test:e2e:web/mobile`.
 - EVIDENCE: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop smoke); `npm run build` PASS (Web + Desktop).
 - Limite: o lint agregado continua somente Web porque Mobile/Expo não possui configuração lint validada; `npm run lint` continua FAIL global pelos problemas herdados registrados acima.
+- CI do SHA `1f70a58`: Frontend [50507783046](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783046) e [50507778925](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778925); Backend [50507783041](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783041) e [50507778913](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778913), todos `success`.
 
 ## FE-03 — cliente único de API e estados de erro
 
