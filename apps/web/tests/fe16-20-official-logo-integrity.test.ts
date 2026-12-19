@@ -56,6 +56,8 @@ describe("FE-04-16 identidade oficial DZ23", () => {
 
     expect(existsSync(resolve(process.cwd(), "public/dz23-juridico-hero-office.webp"))).toBe(true);
     expect(landing).toContain('src="/dz23-juridico-hero-office.webp"');
-    expect(landing).toContain('alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"');
+    expect(landing).toContain(
+      'alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"',
+    );
   });
 });
