@@ -15,6 +15,8 @@ describe("FE-14-26: Central MCP alinhada ao registry real", () => {
     expect(page).not.toContain("solicitar_aprovacao");
     expect(page).not.toContain("minutas.solicitar_aprovacao");
     expect(page).not.toContain("supabase");
+    expect(page).not.toContain("python -m dz23_mcp");
+    expect(page).not.toContain("stdio local");
   });
 
   it("mantém o cliente operacional limitado às duas ferramentas verificadas", () => {

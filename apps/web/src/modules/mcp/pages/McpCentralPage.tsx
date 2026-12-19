@@ -3,7 +3,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import {
   Table,
   TableBody,
@@ -31,26 +30,6 @@ const ENDPOINT = "/api/v1/mcp/overview";
 function formatDate(value: string) {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? value : d.toLocaleString("pt-BR");
-}
-
-function stdioSnippet(baseUrl: string) {
-  return JSON.stringify(
-    {
-      mcpServers: {
-        dz23: {
-          command: "python",
-          args: ["-m", "dz23_mcp"],
-          env: { DZ23_API_URL: baseUrl },
-        },
-      },
-    },
-    null,
-    2,
-  );
-}
-
-function httpSnippet(baseUrl: string) {
-  return JSON.stringify({ mcpServers: { dz23: { type: "http", url: baseUrl } } }, null, 2);
 }
 
 function errorTitle(kind: ApiErrorKind | undefined) {
@@ -242,14 +221,13 @@ export function McpCentralPage() {
         </Button>
       </div>
 
-      <Alert>
+      <Alert variant={serverReady ? "default" : "destructive"}>
         <Plug className="h-4 w-4" />
-        <AlertTitle>MCP operacional e tenant-scoped</AlertTitle>
+        <AlertTitle>{serverReady ? "MCP operacional e tenant-scoped" : "Verificação do MCP pendente"}</AlertTitle>
         <AlertDescription>
-          A IA pode executar ferramentas de leitura e operações de escrita controlada em nome do
-          fluxo autorizado. Cada chamada é limitada à empresa da identidade autenticada, aos escopos
-          concedidos e aos limites do contrato; o tenant não é escolhido por parâmetro enviado pela
-          IA.
+          {serverReady
+            ? "A IA pode executar somente ferramentas devolvidas pelo registry autenticado. Cada chamada é limitada à empresa da identidade autenticada, aos escopos concedidos e aos limites do contrato; o tenant não é escolhido por parâmetro enviado pela IA."
+            : "A execução permanece bloqueada até o overview autenticado confirmar configuração, URL e teste do servidor. Nenhuma capacidade operacional é presumida pela interface."}
         </AlertDescription>
       </Alert>
 
@@ -276,12 +254,12 @@ export function McpCentralPage() {
         <CardContent className="space-y-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground">Configurado:</span>
-            <Badge variant={data?.configured ? "default" : "secondary"}>
-              {data?.configured ? "sim" : "não"}
+            <Badge variant={state === "ready" && data?.configured ? "default" : "secondary"}>
+              {state === "loading" ? "aguardando" : data?.configured ? "sim" : "não confirmado"}
             </Badge>
             <span className="text-muted-foreground">Testado:</span>
-            <Badge variant={serverReady ? "default" : "secondary"}>
-              {serverReady ? "sim" : "não"}
+            <Badge variant={state === "loading" ? "secondary" : serverReady ? "default" : "secondary"}>
+              {state === "loading" ? "aguardando" : serverReady ? "sim" : "não confirmado"}
             </Badge>
             <span className="text-muted-foreground">Último teste:</span>
             <span>{data?.lastTestAt ? formatDate(data.lastTestAt) : "—"}</span>
@@ -623,45 +601,18 @@ export function McpCentralPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Instruções de conexão</CardTitle>
-          <CardDescription>stdio local e Streamable HTTP remoto.</CardDescription>
+          <CardTitle>Integração de clientes</CardTitle>
+          <CardDescription>Instruções de conexão só serão exibidas quando houver um contrato implementado e validado.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {!serverReady && (
-            <Alert>
-              <ShieldAlert className="h-4 w-4" />
-              <AlertTitle>Instruções indisponíveis</AlertTitle>
-              <AlertDescription>
-                A URL só é exibida quando o servidor MCP está configurado e o teste real passou.
-                Enquanto isso, nenhum comando de conexão é mostrado.
-              </AlertDescription>
-            </Alert>
-          )}
-          {serverReady && data?.baseUrl && (
-            <>
-              <div>
-                <p className="mb-2 text-sm font-medium">
-                  Claude Code / Claude Desktop (stdio local)
-                </p>
-                <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs">
-                  {stdioSnippet(data.baseUrl)}
-                </pre>
-              </div>
-              <Separator />
-              <div>
-                <p className="mb-2 text-sm font-medium">
-                  Codex e outros clientes (Streamable HTTP remoto)
-                </p>
-                <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs">
-                  {httpSnippet(data.baseUrl)}
-                </pre>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                A autorização é a mesma da API; o cliente obtém o token pelo fluxo OAuth oficial.
-                Esta tela não guarda nem exibe tokens.
-              </p>
-            </>
-          )}
+          <Alert>
+            <ShieldAlert className="h-4 w-4" />
+            <AlertTitle>Sem instrução de cliente publicada</AlertTitle>
+            <AlertDescription>
+              O repositório não comprova um adaptador stdio versionado nem um endpoint MCP remoto
+              dedicado para clientes externos. A Central não exibe comandos ou URLs inferidos.
+            </AlertDescription>
+          </Alert>
         </CardContent>
       </Card>
 
