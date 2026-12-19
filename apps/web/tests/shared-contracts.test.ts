@@ -8,6 +8,7 @@ import {
   MCP_READ_TOOLS,
   MCP_WRITE_TOOLS,
   McpOperationRequestSchema,
+  McpToolNameSchema,
   McpToolSchema,
 } from "@/contracts";
 import {
@@ -54,6 +55,38 @@ describe("contratos compartilhados web/mobile", () => {
     ).toBe(false);
     expect(MCP_READ_TOOLS).toEqual(["consultar_processo"]);
     expect(MCP_WRITE_TOOLS).toEqual(["atualizar_processo"]);
+  });
+
+  it("rejeita a matriz de ferramentas MCP planejadas como capacidade operacional", () => {
+    const plannedTools = [
+      "casos.consultar",
+      "buscar_processos",
+      "listar_documentos",
+      "ler_pagina",
+      "buscar_evidencias",
+      "consultar_matriz_provas",
+      "buscar_legislacao",
+      "buscar_precedentes",
+      "validar_citacao",
+      "consultar_debate",
+      "minutas.solicitar_aprovacao",
+      "iniciar_debate",
+      "cancelar_debate",
+      "criar_rascunho",
+      "solicitar_aprovacao",
+    ];
+
+    for (const tool of plannedTools) {
+      expect(McpToolNameSchema.safeParse(tool).success, tool).toBe(false);
+      expect(
+        McpOperationRequestSchema.safeParse({
+          tool,
+          input: {},
+          idempotencyKey: "idempotencia-sintetica",
+        }).success,
+        tool,
+      ).toBe(false);
+    }
   });
 
   it("exige origem de tenant autenticada no overview MCP", () => {
