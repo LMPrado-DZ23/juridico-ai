@@ -28,7 +28,9 @@ describe("FE-14-16 — planos e checkout fail-closed sem contrato", () => {
     expect(page).toContain("Planos e assinatura indisponíveis");
     expect(page).toContain('role="status"');
     expect(page).toContain("Nenhum plano, preço, benefício, assinatura atual, checkout");
-    expect(page).not.toMatch(/Assinar Agora|Começar Grátis|MAIS POPULAR|Segurança de Nível Bancário/);
+    expect(page).not.toMatch(
+      /Assinar Agora|Começar Grátis|MAIS POPULAR|Segurança de Nível Bancário/,
+    );
     expect(page).not.toMatch(/toast\.(success|info)\s*\(/);
     expect(service).toContain("BillingUnavailableError");
   });
