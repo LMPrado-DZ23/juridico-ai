@@ -3,6 +3,9 @@ import { Lock } from "lucide-react";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
+const DIAGNOSTIC_UNAVAILABLE_DETAILS =
+  "Nenhum log, URL, identificador, metadata ou polling foi executado.";
+
 export const Route = createFileRoute("/configuracoes/diagnostico")({
   component: DiagnosticPage,
 });
@@ -16,7 +19,8 @@ function DiagnosticUnavailable() {
         <AlertTitle>Diagnóstico indisponível neste ambiente</AlertTitle>
         <AlertDescription>
           Os eventos de autenticação não são carregados no navegador enquanto não existir um
-          contrato backend tenant-scoped com autorização, minimização e redaction de dados. {"Nenhum log, URL, identificador, metadata ou polling foi executado."}
+          contrato backend tenant-scoped com autorização, minimização e redaction de dados.{" "}
+          {DIAGNOSTIC_UNAVAILABLE_DETAILS}
         </AlertDescription>
       </Alert>
     </div>

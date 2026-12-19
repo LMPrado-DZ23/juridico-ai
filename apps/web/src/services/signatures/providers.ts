@@ -4,7 +4,7 @@ import { SignatureProvider, SignatureResponse } from "./types";
 const unavailable = () => new IntegrationDisabledError("Sign Engine");
 
 export class ZapSignProvider implements SignatureProvider {
-  name: "zapsign" = "zapsign";
+  name = "zapsign" as const;
 
   async createSignature(_payload: {
     document_name: string;
@@ -20,7 +20,7 @@ export class ZapSignProvider implements SignatureProvider {
 }
 
 export class ClickSignProvider implements SignatureProvider {
-  name: "clicksign" = "clicksign";
+  name = "clicksign" as const;
 
   async createSignature(_payload: {
     document_name: string;

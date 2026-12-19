@@ -1621,7 +1621,7 @@ credenciais ao frontend.
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: concluir a tipagem dos contratos internos sem inventar a tabela Marketplace ausente no schema gerado.
 - Alterações: telemetria usa `Json` e sessão autenticada; criação de contrato resolve `company_id` pelo perfil autenticado; histórico jurídico e checklists usam contratos JSON/relacionais; cliente Supabase, agenda, automações, rota IA, health audit e assinaturas removeram escapes de tipo.
-- Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint -> `7` erros, `7` avisos e `1` `no-explicit-any`; `git diff --check` PASS.
+- Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); `npm --workspace apps/web exec -- eslint .` -> `11` erros e `7` avisos no inventário amplo, sendo 10 em Edge Functions fora do escopo e 1 `require()` legado em `tailwind.config.ts`; `src` não possui erros; `git diff --check` PASS.
 - ABSENCE: contrato tipado para `marketplace_templates` não existe em `apps/web/src/integrations/supabase/types.ts`; a busca foi feita por `marketplace_templates` no schema gerado. O escape permanece até o contrato de dados ser definido e gerado.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 

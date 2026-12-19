@@ -46,7 +46,13 @@ export const RevenueEvolutionChart = ({ data }: { data: RevenuePoint[] }) => (
   </Card>
 );
 
-export const DistributionPieChart = ({ data, title }: { data: DistributionPoint[]; title: string }) => (
+export const DistributionPieChart = ({
+  data,
+  title,
+}: {
+  data: DistributionPoint[];
+  title: string;
+}) => (
   <Card className="col-span-2">
     <CardHeader>
       <CardTitle>{title}</CardTitle>
