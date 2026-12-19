@@ -24,7 +24,7 @@ describe("FE-14-26: Central MCP alinhada ao registry real", () => {
     const contract = read("src/modules/mcp/contracts/mcp.ts");
 
     expect(service).toContain("/api/v1/mcp/executar");
-    expect(contract).toContain('z.enum(["consultar_processo", "atualizar_processo"])');
+    expect(contract).toContain("McpToolNameSchema");
     expect(contract).not.toContain("criar_rascunho");
     expect(contract).not.toContain("solicitar_aprovacao");
     expect(contract).not.toContain("tenantId");
