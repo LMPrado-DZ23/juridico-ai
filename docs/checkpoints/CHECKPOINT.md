@@ -802,3 +802,26 @@ NÃO VERIFICADO: Tesseract real no ambiente, renderização OCR de PDF, corpus
 rotulado, calibração de confiança, OCR em TIFF multipágina, sandbox,
 antivírus, S3/MinIO e benchmark de capacidade. Não há declaração de OCR
 operacional até o binário e o corpus serem homologados.
+
+## F2-11 — renderização controlada de página PDF para OCR
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `80%`
+(renderer local, orçamento de pixels, limpeza por contexto temporário e
+integração no caminho OCR foram verificados; OCR real ainda depende de
+Tesseract e corpus homologado).
+
+EVIDENCE: `pdf_render.py` usa `pypdfium2` e Pillow para renderizar somente a
+página solicitada em PNG. DPI, número de página, existência do arquivo e
+orçamento máximo de pixels são validados antes da renderização. O processamento
+PDF cria staging temporário e passa a imagem ao `TesseractOcrEngine`; o caminho
+de imagem continua direto. Configuração inclui
+`DZ23_PDF_RENDER_DPI` e `DZ23_PDF_RENDER_MAX_PIXELS`.
+
+EVIDENCE: `test_pdf_render.py` verificou PNG e dimensões esperadas e rejeição
+por orçamento de pixels; Ruff, pytest direcionado, compileall e
+`git diff --check` -> PASS local.
+
+NÃO VERIFICADO: execução do Tesseract no runner, idiomas OCR, corpus jurídico
+rotulado, calibração de confiança, PDFs adversariais, TIFF multipágina,
+S3/MinIO, sandbox, antivírus e benchmark. A fatia não declara OCR operacional
+sem essas verificações.

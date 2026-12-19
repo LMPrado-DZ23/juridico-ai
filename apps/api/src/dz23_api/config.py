@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     ocr_timeout_seconds: int = Field(default=120, ge=1, le=600)
     ocr_max_output_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     ocr_min_confidence: float = Field(default=0.70, ge=0, le=1)
+    pdf_render_dpi: int = Field(default=200, ge=72, le=600)
+    pdf_render_max_pixels: int = Field(default=25_000_000, ge=1_000_000)
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":

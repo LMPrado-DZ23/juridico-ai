@@ -12,6 +12,8 @@ dependencies = [
   "psycopg[binary]==3.2.3",
   "uvicorn[standard]==0.34.0",
   "pypdf==7.4.1",
+  "pypdfium2==5.15.2",
+  "pillow==11.1.0",
 ]
 
 [dependency-groups]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import tempfile
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -9,7 +10,8 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
-from .ocr import OcrUnavailable, TesseractOcrEngine
+from .ocr import TesseractOcrEngine
+from .pdf_render import render_pdf_page
 
 TEXT_LAYER_MIN_CHARS = 20
 
@@ -156,14 +158,32 @@ def process_page_job(
                     (job.job_id, tenant_id, job.fencing_token),
                 )
                 return "blocked_ocr"
+            source_path = _local_document_path(settings, tenant_id, document[1])
             image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
-            if Path(document[0]).suffix.lower() not in image_suffixes:
-                raise OcrUnavailable("OCR de PDF exige renderer de página configurado")
-            result = TesseractOcrEngine(
-                settings.ocr_tesseract_binary,
-                settings.ocr_timeout_seconds,
-                settings.ocr_max_output_bytes,
-            ).recognize(_local_document_path(settings, tenant_id, document[1]))
+            rendered_path = None
+            if Path(document[0]).suffix.lower() in image_suffixes:
+                ocr_path = source_path
+            else:
+                with tempfile.TemporaryDirectory(prefix="dz23-ocr-") as temp_dir:
+                    rendered = render_pdf_page(
+                        source_path,
+                        job.page_number,
+                        Path(temp_dir),
+                        dpi=settings.pdf_render_dpi,
+                        max_pixels=settings.pdf_render_max_pixels,
+                    )
+                    rendered_path = rendered.path
+                    result = TesseractOcrEngine(
+                        settings.ocr_tesseract_binary,
+                        settings.ocr_timeout_seconds,
+                        settings.ocr_max_output_bytes,
+                    ).recognize(rendered_path)
+            if rendered_path is None:
+                result = TesseractOcrEngine(
+                    settings.ocr_tesseract_binary,
+                    settings.ocr_timeout_seconds,
+                    settings.ocr_max_output_bytes,
+                ).recognize(ocr_path)
             low_confidence = (
                 result.confidence is None or result.confidence < settings.ocr_min_confidence
             )
