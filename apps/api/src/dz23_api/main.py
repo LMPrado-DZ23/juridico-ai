@@ -25,8 +25,14 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.cors_origins,
             allow_credentials=True,
-            allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
-            allow_headers=["Accept", "Authorization", "Content-Type", "X-Request-ID"],
+            allow_methods=["DELETE", "GET", "POST", "PUT", "PATCH", "OPTIONS"],
+            allow_headers=[
+                "Accept",
+                "Authorization",
+                "Content-Type",
+                "Idempotency-Key",
+                "X-Request-ID",
+            ],
         )
     app.add_exception_handler(_PrincipalHTTPError, principal_exception_handler)
     app.add_exception_handler(ProblemHTTPError, problem_exception_handler)

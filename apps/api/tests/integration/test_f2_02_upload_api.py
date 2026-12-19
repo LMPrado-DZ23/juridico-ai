@@ -61,6 +61,7 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute((migration_root / "011_f2_07_zip_extraction.up.sql").read_text())
         conn.execute((migration_root / "012_f2_08_page_inventory_jobs.up.sql").read_text())
         conn.execute((migration_root / "013_f2_09_selective_page_processing.up.sql").read_text())
+        conn.execute((migration_root / "014_f2_02_upload_part_size.up.sql").read_text())
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_documents TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_document_pages TO dz23_f102_app")
         conn.execute(
@@ -109,6 +110,11 @@ def test_upload_is_idempotent_resumable_and_hashes_on_server(upload_database: No
     )
     assert create.status_code == 201
     session = create.json()
+    assert session["storage_backend"] == "local"
+    assert session["part_size_bytes"] == 1024
+    assert session["total_parts"] == 2
+    assert session["expiration"] == session["expires_at"]
+    assert session["protocolo"] == "dz23.multipart.v1"
     repeated = _client().post(
         f"/api/v1/casos/{case_id}/uploads",
         headers={**headers, "Idempotency-Key": "f2-02-idempotency-01"},
@@ -139,6 +145,69 @@ def test_upload_is_idempotent_resumable_and_hashes_on_server(upload_database: No
     assert completed.status_code == 200
     assert completed.json()["server_sha256"] == hashlib.sha256(first + second).hexdigest()
     assert completed.json()["size_bytes"] == 2048
+
+
+def test_upload_replay_compares_payload_and_resume_is_tenant_scoped(upload_database: None):
+    case_id = _case_id(TENANT_A)
+    headers_a = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    key = "f2-02-contract-replay-01"
+    payload = {"file_name": "resume.pdf", "size_bytes": 1024, "total_parts": 1}
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers_a, "Idempotency-Key": key},
+        json=payload,
+    )
+    assert created.status_code == 201
+    upload_id = created.json()["id"]
+
+    different = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers_a, "Idempotency-Key": key},
+        json={**payload, "file_name": "outro.pdf"},
+    )
+    assert different.status_code == 409
+
+    assert (
+        _client()
+        .put(
+            f"/api/v1/uploads/{upload_id}/parts/1",
+            headers=headers_a,
+            content=b"R" * 1024,
+        )
+        .status_code
+        == 200
+    )
+    resumed = _client().get(f"/api/v1/uploads/{upload_id}", headers=headers_a)
+    assert resumed.status_code == 200
+    assert resumed.json()["parts"][0]["part_number"] == 1
+    assert resumed.json()["parts"][0]["size_bytes"] == 1024
+
+    headers_b = _headers(subject="user-b", tenant_id=TENANT_B, scope="casos:write")
+    hidden = _client().get(f"/api/v1/uploads/{upload_id}", headers=headers_b)
+    assert hidden.status_code == 404
+
+
+def test_upload_cancel_is_idempotent_stateful_and_blocks_late_part(upload_database: None):
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-02-contract-cancel-01"},
+        json={"file_name": "cancelar.pdf", "size_bytes": 1024, "total_parts": 1},
+    )
+    assert created.status_code == 201
+    upload_id = created.json()["id"]
+
+    cancelled = _client().delete(f"/api/v1/uploads/{upload_id}", headers=headers)
+    assert cancelled.status_code == 200
+    assert cancelled.json()["state"] == "cancelled"
+    repeated = _client().delete(f"/api/v1/uploads/{upload_id}", headers=headers)
+    assert repeated.status_code == 200
+    assert repeated.json()["state"] == "cancelled"
+    late_part = _client().put(
+        f"/api/v1/uploads/{upload_id}/parts/1", headers=headers, content=b"C" * 1024
+    )
+    assert late_part.status_code == 409
 
 
 def test_upload_rejects_different_retry_and_cross_tenant_case(upload_database: None):

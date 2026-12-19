@@ -3,8 +3,10 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal, NoReturn
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
@@ -17,6 +19,7 @@ from .tenant_context import CasesWriteContext, PortalManageContext, TenantContex
 
 ALLOWED_SUFFIXES = {".pdf", ".pdfa", ".tif", ".tiff", ".jpg", ".jpeg", ".png", ".zip"}
 IDEMPOTENCY_PATTERN = re.compile(r"^[A-Za-z0-9._:-]{16,255}$")
+UPLOAD_PROTOCOL = "dz23.multipart.v1"
 
 
 class UploadCreateRequest(BaseModel):
@@ -37,6 +40,11 @@ class UploadSessionResponse(BaseModel):
     size_bytes: int
     total_parts: int
     expires_at: datetime
+    expiration: datetime
+    storage_backend: Literal["local", "s3"]
+    part_size_bytes: int
+    protocolo: Literal["dz23.multipart.v1"]
+    protocol: Literal["dz23.multipart.v1"]
     part_url_template: str
 
 
@@ -48,6 +56,19 @@ class UploadPartResponse(BaseModel):
     size_bytes: int
     sha256: str
     already_present: bool
+
+
+class UploadPartStateResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    part_number: int
+    size_bytes: int
+    sha256: str
+    etag: str | None = None
+
+
+class UploadResumeResponse(UploadSessionResponse):
+    parts: list[UploadPartStateResponse]
 
 
 class UploadCompleteResponse(BaseModel):
@@ -90,7 +111,24 @@ class UploadReconcileResponse(BaseModel):
 router = APIRouter(prefix="/api/v1", tags=["upload"])
 
 
-def _reject(request: Request, status_code: int, detail: str) -> None:
+@dataclass(frozen=True, slots=True)
+class UploadSessionRow:
+    id: UUID
+    document_id: UUID
+    case_id: UUID
+    file_name: str
+    size_bytes: int
+    total_parts: int
+    state: str
+    expires_at: datetime
+    storage_backend: str
+    provider_upload_id: str | None
+    storage_key: str
+    part_size_bytes: int
+    quota_released_at: datetime | None
+
+
+def _reject(request: Request, status_code: int, detail: str) -> NoReturn:
     raise HTTPException(status_code=status_code, detail=detail)
 
 
@@ -111,31 +149,119 @@ def _safe_name(file_name: str) -> str:
     return name
 
 
-def _session_row(context: TenantContext, upload_id: UUID):
-    return context.connection.execute(
-        """
-        SELECT id, document_id, original_name, declared_size_bytes, total_parts,
-               state, expires_at, storage_backend, provider_upload_id
-        FROM f202_upload_sessions
-        WHERE id = %s AND tenant_id = current_setting('app.tenant_id', true)::uuid
-        """,
-        (upload_id,),
-    ).fetchone()
-
-
-def _response(row, request: Request) -> UploadSessionResponse:
-    return UploadSessionResponse(
+def _session_from_tuple(row) -> UploadSessionRow:
+    return UploadSessionRow(
         id=row[0],
         document_id=row[1],
-        file_name=row[2],
-        size_bytes=row[3],
-        total_parts=row[4],
-        state=row[5],
-        expires_at=row[6],
+        case_id=row[2],
+        file_name=row[3],
+        size_bytes=row[4],
+        total_parts=row[5],
+        state=row[6],
+        expires_at=row[7],
+        storage_backend=row[8],
+        provider_upload_id=row[9],
+        storage_key=row[10],
+        part_size_bytes=row[11],
+        quota_released_at=row[12],
+    )
+
+
+def _session_row(
+    context: TenantContext, upload_id: UUID, *, for_update: bool = False
+) -> UploadSessionRow | None:
+    row = context.connection.execute(
+        """
+        SELECT id, document_id, case_id, original_name, declared_size_bytes, total_parts,
+               state, expires_at, storage_backend, provider_upload_id, storage_key,
+               part_size_bytes, quota_released_at
+        FROM f202_upload_sessions
+        WHERE id = %s AND tenant_id = current_setting('app.tenant_id', true)::uuid
+        """ + (" FOR UPDATE" if for_update else ""),
+        (upload_id,),
+    ).fetchone()
+    return None if row is None else _session_from_tuple(row)
+
+
+def _session_by_idempotency(
+    context: TenantContext, idempotency_key: str
+) -> UploadSessionRow | None:
+    row = context.connection.execute(
+        """
+        SELECT id, document_id, case_id, original_name, declared_size_bytes, total_parts,
+               state, expires_at, storage_backend, provider_upload_id, storage_key,
+               part_size_bytes, quota_released_at
+        FROM f202_upload_sessions
+        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND idempotency_key = %s
+        FOR UPDATE
+        """,
+        (idempotency_key,),
+    ).fetchone()
+    return None if row is None else _session_from_tuple(row)
+
+
+def _response(row: UploadSessionRow, request: Request) -> UploadSessionResponse:
+    return UploadSessionResponse(
+        id=row.id,
+        document_id=row.document_id,
+        file_name=row.file_name,
+        size_bytes=row.size_bytes,
+        total_parts=row.total_parts,
+        state=row.state,
+        expires_at=row.expires_at,
+        storage_backend=row.storage_backend,
+        part_size_bytes=row.part_size_bytes,
+        expiration=row.expires_at,
+        protocolo=UPLOAD_PROTOCOL,
+        protocol=UPLOAD_PROTOCOL,
         part_url_template=str(
-            request.url_for("upload_part", upload_id=row[0], part_number=0)
+            request.url_for(
+                "upload_part" if row.storage_backend == "local" else "presign_upload_part",
+                upload_id=row.id,
+                part_number=0,
+            )
         ).replace("/0", "/{part_number}"),
     )
+
+
+def _resume_response(
+    context: TenantContext, row: UploadSessionRow, request: Request
+) -> UploadResumeResponse:
+    parts = context.connection.execute(
+        """
+        SELECT part_number, size_bytes, sha256, provider_etag
+        FROM f202_upload_parts
+        WHERE session_id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+        ORDER BY part_number
+        """,
+        (row.id,),
+    ).fetchall()
+    session = _response(row, request)
+    return UploadResumeResponse(
+        **session.model_dump(),
+        parts=[
+            UploadPartStateResponse(
+                part_number=part[0],
+                size_bytes=part[1],
+                sha256=part[2],
+                etag=part[3],
+            )
+            for part in parts
+        ],
+    )
+
+
+def _ensure_active(
+    row: UploadSessionRow, request: Request, *, allow_completed: bool = False
+) -> None:
+    if row.state == "cancelled":
+        _reject(request, 409, "Sessão de upload cancelada.")
+    if row.state == "expired" or row.expires_at <= datetime.now(UTC):
+        _reject(request, 410, "Sessão de upload expirada.")
+    if not allow_completed and row.state == "completed":
+        _reject(request, 409, "Sessão de upload já finalizada.")
 
 
 @router.post("/casos/{case_id}/uploads", response_model=UploadSessionResponse, status_code=201)
@@ -167,15 +293,21 @@ def create_upload(
     ).fetchone()
     if case_exists is None:
         _reject(request, 404, "Caso não encontrado.")
-    existing = context.connection.execute(
-        """
-        SELECT id, document_id, original_name, declared_size_bytes, total_parts, state, expires_at
-        FROM f202_upload_sessions
-        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid AND idempotency_key = %s
-        """,
-        (idempotency_key,),
-    ).fetchone()
+    # Serializa apenas a mesma chave dentro do tenant. A constraint continua sendo
+    # a última barreira, mas o lock evita reservar quota e iniciar multipart duas vezes.
+    context.connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+        (f"{context.tenant_id}:{idempotency_key}",),
+    )
+    existing = _session_by_idempotency(context, idempotency_key)
     if existing is not None:
+        if (
+            existing.case_id != case_id
+            or existing.file_name != file_name
+            or existing.size_bytes != payload.size_bytes
+            or existing.total_parts != payload.total_parts
+        ):
+            _reject(request, 409, "Idempotency-Key já está associada a outro payload.")
         return Response(
             content=_response(existing, request).model_dump_json(),
             status_code=status.HTTP_200_OK,
@@ -232,11 +364,12 @@ def create_upload(
         INSERT INTO f202_upload_sessions
             (id, tenant_id, case_id, document_id, original_name, declared_size_bytes,
             total_parts, idempotency_key, storage_key, storage_backend,
-            provider_upload_id, state, expires_at)
+            provider_upload_id, part_size_bytes, state, expires_at)
         VALUES (%s, current_setting('app.tenant_id', true)::uuid, %s, %s, %s, %s,
-                %s, %s, %s, %s, %s, 'initiated', %s)
-        RETURNING id, document_id, original_name, declared_size_bytes, total_parts,
-                  state, expires_at, storage_backend, provider_upload_id
+                %s, %s, %s, %s, %s, %s, 'initiated', %s)
+        RETURNING id, document_id, case_id, original_name, declared_size_bytes, total_parts,
+                  state, expires_at, storage_backend, provider_upload_id, storage_key,
+                  part_size_bytes, quota_released_at
         """,
         (
             upload_id,
@@ -247,13 +380,78 @@ def create_upload(
             payload.total_parts,
             idempotency_key,
             storage_key,
-            settings.upload_storage_backend,
+            storage.backend,
             provider_upload_id,
+            settings.upload_max_part_bytes,
             expires_at,
         ),
     ).fetchone()
     assert row is not None
-    return _response(row, request)
+    return _response(_session_from_tuple(row), request)
+
+
+@router.get(
+    "/uploads/{upload_id}",
+    response_model=UploadResumeResponse,
+)
+def resume_upload(
+    upload_id: UUID, request: Request, context: CasesWriteContext
+) -> UploadResumeResponse:
+    row = _session_row(context, upload_id)
+    if row is None:
+        _reject(request, 404, "Sessão de upload não encontrada.")
+    _ensure_active(row, request, allow_completed=True)
+    return _resume_response(context, row, request)
+
+
+@router.delete(
+    "/uploads/{upload_id}",
+    response_model=UploadSessionResponse,
+)
+def cancel_upload(
+    upload_id: UUID, request: Request, context: CasesWriteContext
+) -> UploadSessionResponse:
+    row = _session_row(context, upload_id, for_update=True)
+    if row is None:
+        _reject(request, 404, "Sessão de upload não encontrada.")
+    if row.state == "cancelled":
+        return _response(row, request)
+    if row.state == "completed":
+        _reject(request, 409, "Sessão de upload já finalizada.")
+    if row.state == "expired" or row.expires_at <= datetime.now(UTC):
+        _reject(request, 410, "Sessão de upload expirada.")
+    context.connection.execute(
+        """
+        UPDATE f202_upload_sessions
+        SET state = 'cancelled', quota_released_at = COALESCE(quota_released_at, now())
+        WHERE id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND state IN ('initiated', 'uploading')
+        """,
+        (upload_id,),
+    )
+    if row.quota_released_at is None:
+        context.connection.execute(
+            """
+            UPDATE f204_upload_quotas
+            SET reserved_bytes = GREATEST(0, reserved_bytes - %s),
+                reserved_files = GREATEST(0, reserved_files - 1), updated_at = now()
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+            """,
+            (row.size_bytes,),
+        )
+    context.connection.execute(
+        """
+        INSERT INTO f204_upload_cleanup_tasks
+            (tenant_id, session_id, storage_backend, storage_key, provider_upload_id)
+        VALUES (current_setting('app.tenant_id', true)::uuid, %s, %s, %s, %s)
+        ON CONFLICT (tenant_id, session_id) DO NOTHING
+        """,
+        (upload_id, row.storage_backend, row.storage_key, row.provider_upload_id),
+    )
+    cancelled = _session_row(context, upload_id)
+    assert cancelled is not None
+    return _response(cancelled, request)
 
 
 @router.put(
@@ -270,27 +468,32 @@ async def upload_part(
     row = _session_row(context, upload_id)
     if row is None:
         _reject(request, 404, "Sessão de upload não encontrada.")
-    if row[5] == "completed":
-        _reject(request, 409, "Sessão de upload já finalizada.")
-    if row[6] <= datetime.now(UTC):
-        _reject(request, 410, "Sessão de upload expirada.")
-    if part_number < 1 or part_number > row[4]:
+    _ensure_active(row, request)
+    if row.storage_backend != "local":
+        _reject(request, 409, "A sessão usa storage presigned; registre a parte pelo provider.")
+    if part_number < 1 or part_number > row.total_parts:
         _reject(request, 422, "Número de parte fora do intervalo.")
     settings = get_settings()
     declared_length = request.headers.get("content-length")
-    if declared_length is not None and int(declared_length) > settings.upload_max_part_bytes:
+    if declared_length is not None and int(declared_length) > row.part_size_bytes:
         _reject(request, 413, "Parte excede o limite configurado.")
     body = await request.body()
-    if len(body) > settings.upload_max_part_bytes:
+    if len(body) > row.part_size_bytes:
         _reject(request, 413, "Parte excede o limite configurado.")
     digest = hashlib.sha256(body).hexdigest()
     root = settings.upload_root / str(context.tenant_id) / str(upload_id) / "parts"
     root.mkdir(parents=True, exist_ok=True)
     path = root / f"{part_number:08d}.part"
+    context.connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+        (f"{context.tenant_id}:{upload_id}:{part_number}",),
+    )
     existing = context.connection.execute(
         """
         SELECT size_bytes, sha256 FROM f202_upload_parts
-        WHERE session_id = %s AND part_number = %s
+        WHERE session_id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND part_number = %s
         """,
         (upload_id, part_number),
     ).fetchone()
@@ -313,7 +516,13 @@ async def upload_part(
         (upload_id, part_number, len(body), digest),
     )
     context.connection.execute(
-        "UPDATE f202_upload_sessions SET state = 'uploading' WHERE id = %s AND state = 'initiated'",
+        """
+        UPDATE f202_upload_sessions
+        SET state = 'uploading'
+        WHERE id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND state = 'initiated'
+        """,
         (upload_id,),
     )
     return UploadPartResponse(
@@ -328,6 +537,7 @@ async def upload_part(
 @router.post(
     "/uploads/{upload_id}/parts/{part_number}/presign",
     response_model=UploadPresignResponse,
+    name="presign_upload_part",
 )
 def presign_upload_part(
     upload_id: UUID,
@@ -338,18 +548,15 @@ def presign_upload_part(
     row = _session_row(context, upload_id)
     if row is None:
         _reject(request, 404, "Sessão de upload não encontrada.")
-    if row[7] != "s3" or not row[8]:
+    _ensure_active(row, request)
+    if row.storage_backend != "s3" or not row.provider_upload_id:
         _reject(request, 409, "A sessão não usa storage S3/MinIO presigned.")
-    if row[5] == "completed":
-        _reject(request, 409, "Sessão de upload já finalizada.")
-    if row[6] <= datetime.now(UTC):
-        _reject(request, 410, "Sessão de upload expirada.")
-    if part_number < 1 or part_number > row[4]:
+    if part_number < 1 or part_number > row.total_parts:
         _reject(request, 422, "Número de parte fora do intervalo.")
     settings = get_settings()
     url = build_object_storage(settings).presign_part(
-        key=f"{context.tenant_id}/{upload_id}/{row[2]}",
-        upload_id=row[8],
+        key=row.storage_key,
+        upload_id=row.provider_upload_id,
         part_number=part_number,
     )
     return UploadPresignResponse(
@@ -376,18 +583,19 @@ def register_upload_part(
     row = _session_row(context, upload_id)
     if row is None:
         _reject(request, 404, "Sessão de upload não encontrada.")
-    if row[7] != "s3":
+    _ensure_active(row, request)
+    if row.storage_backend != "s3":
         _reject(request, 409, "A sessão não usa storage S3/MinIO presigned.")
-    if row[5] == "completed":
-        _reject(request, 409, "Sessão de upload já finalizada.")
-    if part_number < 1 or part_number > row[4]:
+    if part_number < 1 or part_number > row.total_parts:
         _reject(request, 422, "Número de parte fora do intervalo.")
-    if payload.size_bytes > get_settings().upload_max_part_bytes:
+    if payload.size_bytes > row.part_size_bytes:
         _reject(request, 413, "Parte excede o limite configurado.")
     existing = context.connection.execute(
         """
         SELECT size_bytes, sha256, provider_etag FROM f202_upload_parts
-        WHERE session_id = %s AND part_number = %s
+        WHERE session_id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND part_number = %s
         """,
         (upload_id, part_number),
     ).fetchone()
@@ -410,7 +618,13 @@ def register_upload_part(
         (upload_id, part_number, payload.size_bytes, payload.sha256, payload.etag),
     )
     context.connection.execute(
-        "UPDATE f202_upload_sessions SET state = 'uploading' WHERE id = %s AND state = 'initiated'",
+        """
+        UPDATE f202_upload_sessions
+        SET state = 'uploading'
+        WHERE id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+          AND state = 'initiated'
+        """,
         (upload_id,),
     )
     return UploadPartResponse(
@@ -426,58 +640,76 @@ def register_upload_part(
 def complete_upload(
     upload_id: UUID, request: Request, context: CasesWriteContext
 ) -> UploadCompleteResponse:
-    row = _session_row(context, upload_id)
+    row = _session_row(context, upload_id, for_update=True)
     if row is None:
         _reject(request, 404, "Sessão de upload não encontrada.")
-    if row[5] == "completed":
+    if row.state == "cancelled":
+        _reject(request, 409, "Sessão de upload cancelada.")
+    if row.state == "expired" or row.expires_at <= datetime.now(UTC):
+        _reject(request, 410, "Sessão de upload expirada.")
+    if row.state == "completed":
         document = context.connection.execute(
-            "SELECT server_sha256, size_bytes FROM f201_documents WHERE id = %s", (row[1],)
+            """SELECT server_sha256, size_bytes FROM f201_documents
+               WHERE id = %s
+                 AND tenant_id = current_setting('app.tenant_id', true)::uuid""",
+            (row.document_id,),
         ).fetchone()
         assert document is not None
         return UploadCompleteResponse(
             upload_id=upload_id,
-            document_id=row[1],
+            document_id=row.document_id,
             state="completed",
             server_sha256=document[0],
             size_bytes=document[1],
         )
-    if row[6] <= datetime.now(UTC):
-        _reject(request, 410, "Sessão de upload expirada.")
+    _ensure_active(row, request, allow_completed=True)
     parts = context.connection.execute(
         """
         SELECT part_number, size_bytes, provider_etag FROM f202_upload_parts
-        WHERE session_id = %s ORDER BY part_number
+        WHERE session_id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+        ORDER BY part_number
         """,
         (upload_id,),
     ).fetchall()
-    if len(parts) != row[4] or [part[0] for part in parts] != list(range(1, row[4] + 1)):
+    expected_parts = list(range(1, row.total_parts + 1))
+    if len(parts) != row.total_parts or [part[0] for part in parts] != expected_parts:
         _reject(request, 409, "Todas as partes devem ser enviadas antes da finalização.")
-    if sum(part[1] for part in parts) != row[3]:
+    if sum(part[1] for part in parts) != row.size_bytes:
         _reject(request, 422, "O tamanho recebido não corresponde ao declarado.")
     settings = get_settings()
-    if row[7] == "s3":
-        if not all(part[2] for part in parts) or not row[8]:
+    if row.storage_backend == "s3":
+        if not all(part[2] for part in parts) or not row.provider_upload_id:
             _reject(request, 409, "Todas as partes S3 devem ter ETag registrada.")
         build_object_storage(settings).complete_multipart(
-            key=f"{context.tenant_id}/{upload_id}/{row[2]}",
-            upload_id=row[8],
+            key=row.storage_key,
+            upload_id=row.provider_upload_id,
             parts=[{"PartNumber": part[0], "ETag": part[2]} for part in parts],
         )
         context.connection.execute(
-            "UPDATE f201_documents SET completed_at = now() WHERE id = %s",
-            (row[1],),
+            """
+            UPDATE f201_documents
+            SET completed_at = now()
+            WHERE id = %s
+              AND tenant_id = current_setting('app.tenant_id', true)::uuid
+            """,
+            (row.document_id,),
         )
         context.connection.execute(
-            "UPDATE f202_upload_sessions SET state = 'completed', completed_at = now() "
-            "WHERE id = %s",
+            """
+            UPDATE f202_upload_sessions
+            SET state = 'completed', completed_at = now()
+            WHERE id = %s
+              AND tenant_id = current_setting('app.tenant_id', true)::uuid
+            """,
             (upload_id,),
         )
         return UploadCompleteResponse(
             upload_id=upload_id,
-            document_id=row[1],
+            document_id=row.document_id,
             state="completed",
             server_sha256=None,
-            size_bytes=row[3],
+            size_bytes=row.size_bytes,
         )
     parts_root = settings.upload_root / str(context.tenant_id) / str(upload_id) / "parts"
     final_path = settings.upload_root / str(context.tenant_id) / str(upload_id) / "object"
@@ -491,19 +723,29 @@ def complete_upload(
                     output.write(chunk)
     server_sha256 = digest.hexdigest()
     context.connection.execute(
-        "UPDATE f201_documents SET server_sha256 = %s, completed_at = now() WHERE id = %s",
-        (server_sha256, row[1]),
+        """
+        UPDATE f201_documents
+        SET server_sha256 = %s, completed_at = now()
+        WHERE id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+        """,
+        (server_sha256, row.document_id),
     )
     context.connection.execute(
-        "UPDATE f202_upload_sessions SET state = 'completed', completed_at = now() WHERE id = %s",
+        """
+        UPDATE f202_upload_sessions
+        SET state = 'completed', completed_at = now()
+        WHERE id = %s
+          AND tenant_id = current_setting('app.tenant_id', true)::uuid
+        """,
         (upload_id,),
     )
     return UploadCompleteResponse(
         upload_id=upload_id,
-        document_id=row[1],
+        document_id=row.document_id,
         state="completed",
         server_sha256=server_sha256,
-        size_bytes=row[3],
+        size_bytes=row.size_bytes,
     )
 
 

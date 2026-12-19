@@ -7,6 +7,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+import dz23_api.main as main_module
 from dz23_api import auth
 from dz23_api.config import Settings, get_settings
 from dz23_api.main import app
@@ -100,6 +101,33 @@ def test_cors_origins_are_an_explicit_trimmed_allowlist():
         cors_allowed_origins=" http://127.0.0.1:3000,https://app.example ",
     )
     assert settings.cors_origins == ["http://127.0.0.1:3000", "https://app.example"]
+
+
+def test_cors_allows_multipart_put_and_idempotency_key_only_for_allowlisted_origin(monkeypatch):
+    settings = Settings(
+        jwt_secret="segredo-local-com-mais-de-32-caracteres",
+        jwt_issuer="https://issuer.example",
+        jwt_audience="juridico-ai-api",
+        auth_mode="hmac",
+        cors_allowed_origins="https://app.example",
+    )
+    monkeypatch.setattr(main_module, "get_settings", lambda: settings)
+    cors_client = TestClient(main_module.create_app())
+
+    response = cors_client.options(
+        "/api/v1/uploads/00000000-0000-0000-0000-000000000000/parts/1",
+        headers={
+            "Origin": "https://app.example",
+            "Access-Control-Request-Method": "PUT",
+            "Access-Control-Request-Headers": "authorization,content-type,idempotency-key",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "https://app.example"
+    allowed_headers = response.headers["access-control-allow-headers"].lower()
+    assert "idempotency-key" in allowed_headers
+    assert "authorization" in allowed_headers
 
 
 def test_wrong_issuer_is_rejected():

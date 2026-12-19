@@ -77,9 +77,8 @@ describe("inventário e upload do piloto", () => {
         createUploadController(),
         (snapshot) => snapshots.push(snapshot),
       ),
-    ).rejects.toMatchObject({ kind: "unavailable" });
+    ).rejects.toMatchObject({ kind: "validation" });
 
-    expect(snapshots).toHaveLength(1);
-    expect(snapshots[0]?.percent).toBe(0);
+    expect(snapshots).toHaveLength(0);
   });
 });

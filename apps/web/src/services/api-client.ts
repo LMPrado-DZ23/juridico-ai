@@ -7,9 +7,12 @@ export const API_ERROR_KINDS = [
   "not_found",
   "conflict",
   "validation",
+  "expired",
+  "payload_too_large",
   "rate_limited",
   "server",
   "offline",
+  "aborted",
   "unavailable",
   "invalid_response",
 ] as const;
@@ -34,6 +37,20 @@ export type ApiRequestOptions<T> = Omit<RequestInit, "body" | "headers" | "signa
   body?: unknown;
   headers?: HeadersInit;
   schema: z.ZodType<T>;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+};
+
+export type ApiBinaryRequestOptions<T> = Omit<RequestInit, "body" | "headers" | "signal"> & {
+  body: BodyInit;
+  headers?: HeadersInit;
+  schema: z.ZodType<T>;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+};
+export type SignedBinaryRequestOptions = Omit<RequestInit, "body" | "headers" | "signal"> & {
+  body: BodyInit;
+  headers?: HeadersInit;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
@@ -109,8 +126,12 @@ function errorForStatus(response: Response, body: unknown): ApiClientError {
       );
     case 409:
       return new ApiClientError("conflict", message, 409, undefined, body);
+    case 410:
+      return new ApiClientError("expired", message, 410, undefined, body);
     case 422:
       return new ApiClientError("validation", message, 422, undefined, body);
+    case 413:
+      return new ApiClientError("payload_too_large", message, 413, undefined, body);
     case 429:
       return new ApiClientError(
         "rate_limited",
@@ -136,7 +157,7 @@ function errorForStatus(response: Response, body: unknown): ApiClientError {
 async function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return undefined;
   const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
+  if (contentType.includes("json") || contentType.includes("+json")) {
     return response.json().catch(() => undefined);
   }
   return response.text().catch(() => undefined);
@@ -222,6 +243,170 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
       );
     }
     return parsed.data;
+  } finally {
+    globalThis.clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
+}
+
+async function authenticatedFetch(
+  url: string,
+  options: Omit<RequestInit, "headers" | "signal"> & {
+    headers?: HeadersInit;
+    signal?: AbortSignal;
+    timeoutMs: number;
+  },
+): Promise<Response> {
+  const { headers, signal, timeoutMs, ...requestInit } = options;
+  const controller = new AbortController();
+  let callerAborted = false;
+  const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromCaller = () => {
+    callerAborted = true;
+    controller.abort();
+  };
+  if (signal) {
+    if (signal.aborted) abortFromCaller();
+    signal.addEventListener("abort", abortFromCaller, { once: true });
+  }
+  try {
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.getSession();
+    if (error)
+      throw new ApiClientError(
+        "unauthorized",
+        "Sua sessão não pôde ser validada.",
+        401,
+        undefined,
+        error,
+      );
+    try {
+      return await fetch(url, {
+        ...requestInit,
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+          ...headers,
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (callerAborted)
+        throw new ApiClientError(
+          "aborted",
+          "A solicitação foi cancelada.",
+          undefined,
+          undefined,
+          error,
+        );
+      throw new ApiClientError(
+        "offline",
+        "Não foi possível alcançar o serviço.",
+        undefined,
+        undefined,
+        error,
+      );
+    }
+  } finally {
+    globalThis.clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
+}
+function parseResponse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  return readBody(response).then((body) => {
+    if (!response.ok) throw errorForStatus(response, body);
+    const parsed = schema.safeParse(body);
+    if (!parsed.success)
+      throw new ApiClientError(
+        "invalid_response",
+        "A resposta da API não corresponde ao contrato esperado.",
+        response.status,
+        undefined,
+        parsed.error,
+      );
+    return parsed.data;
+  });
+}
+export async function apiBinaryRequest<T>(
+  path: string,
+  options: ApiBinaryRequestOptions<T>,
+): Promise<T> {
+  const { schema, body, headers, signal, timeoutMs = 60_000, ...requestInit } = options;
+  const response = await authenticatedFetch(requestUrl(path), {
+    ...requestInit,
+    body,
+    headers: { "Content-Type": "application/octet-stream", ...headers },
+    signal,
+    timeoutMs,
+  });
+  return parseResponse(response, schema);
+}
+function signedUrl(url: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new ApiClientError("validation", "A URL assinada não é válida.");
+  }
+  const localDevelopment =
+    import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(parsed.hostname);
+  if (
+    parsed.username ||
+    parsed.password ||
+    parsed.hash ||
+    (parsed.protocol !== "https:" && !localDevelopment)
+  )
+    throw new ApiClientError("validation", "A URL assinada precisa usar HTTPS sem credenciais.");
+  return parsed.toString();
+}
+export async function signedBinaryRequest(
+  url: string,
+  options: SignedBinaryRequestOptions,
+): Promise<Response> {
+  const { body, headers, signal, timeoutMs = 60_000, ...requestInit } = options;
+  const controller = new AbortController();
+  let callerAborted = false;
+  const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromCaller = () => {
+    callerAborted = true;
+    controller.abort();
+  };
+  if (signal) {
+    if (signal.aborted) abortFromCaller();
+    signal.addEventListener("abort", abortFromCaller, { once: true });
+  }
+  try {
+    let response: Response;
+    try {
+      response = await fetch(signedUrl(url), {
+        ...requestInit,
+        body,
+        credentials: "omit",
+        headers,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (callerAborted)
+        throw new ApiClientError(
+          "aborted",
+          "A solicitação foi cancelada.",
+          undefined,
+          undefined,
+          error,
+        );
+      throw new ApiClientError(
+        "offline",
+        "Não foi possível alcançar o storage assinado.",
+        undefined,
+        undefined,
+        error,
+      );
+    }
+    if (!response.ok) throw errorForStatus(response, await readBody(response));
+    return response;
   } finally {
     globalThis.clearTimeout(timeout);
     signal?.removeEventListener("abort", abortFromCaller);
