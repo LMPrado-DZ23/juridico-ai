@@ -20,6 +20,15 @@ import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
+type ClientAddress = {
+  street?: string;
+  number?: string;
+  complement?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+};
+
 export function ClientDetailsPage() {
   const { clientId } = useParams({ from: "/crm/$clientId" });
   const { data: client, isLoading } = useClient(clientId);
@@ -31,7 +40,10 @@ export function ClientDetailsPage() {
     );
   if (!client) return <div className="p-8 text-center">Cliente não encontrado.</div>;
 
-  const address = client.address as any;
+  const address: ClientAddress | null =
+    client.address && typeof client.address === "object" && !Array.isArray(client.address)
+      ? client.address
+      : null;
   const fullAddress = address
     ? `${address.street}, ${address.number} ${address.complement ? "- " + address.complement : ""}, ${address.neighborhood}, ${address.city} - ${address.state}`
     : "Não cadastrado";

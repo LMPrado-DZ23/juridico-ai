@@ -146,7 +146,11 @@ export function CRMPage() {
               clients?.map((client) => (
                 <TableRow key={client.id}>
                   <TableCell className="font-medium">
-                    <Link to={`/crm/${client.id}` as any} className="hover:underline">
+                    <Link
+                      to="/crm/$clientId"
+                      params={{ clientId: client.id }}
+                      className="hover:underline"
+                    >
                       {client.name}
                     </Link>
                     <div className="flex gap-1 mt-1">
@@ -187,7 +191,9 @@ export function CRMPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem asChild>
-                          <Link to={`/crm/${client.id}` as any}>Ver Detalhes</Link>
+                          <Link to="/crm/$clientId" params={{ clientId: client.id }}>
+                            Ver Detalhes
+                          </Link>
                         </DropdownMenuItem>
                         <PermissionGate permission="crm.edit">
                           <DropdownMenuItem onClick={() => handleEdit(client)}>

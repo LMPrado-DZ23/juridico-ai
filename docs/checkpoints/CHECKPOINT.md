@@ -1617,6 +1617,13 @@ credenciais ao frontend.
 - Evidência: typecheck Web PASS; lint focalizado PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint executado via API -> `37` erros, `7` avisos e `31` `no-explicit-any`; `git diff --check` PASS.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 
+## Checkpoint frontend — FE-01 CRM e núcleo imobiliário
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: remover casts arbitrários de rotas, endereço JSON e assinatura do núcleo sem ampliar o escopo do módulo imobiliário.
+- Alterações: links CRM usam rota tipada com `params`; endereço do cliente é estreitado como objeto JSON; signatários usam `unknown[]`; módulo imobiliário reutiliza `Input` do design system e remove helpers locais sem tipagem.
+- Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint -> `18` erros, `7` avisos e `12` `no-explicit-any`; `git diff --check` PASS.
+- Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
+
 ## Checkpoint frontend — FE-01 hooks e janela de chat
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: remover `any` dos hooks de domínio e da renderização de mensagens sem aceitar erro ou payload arbitrário.

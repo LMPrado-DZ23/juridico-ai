@@ -34,7 +34,7 @@ export const useCoreSign = () => {
       companyId,
     }: {
       docId: string;
-      signers: any[];
+      signers: unknown[];
       companyId: string;
     }) => coreService.createSignatureRequest(docId, signers, companyId),
     onSuccess: () => {
