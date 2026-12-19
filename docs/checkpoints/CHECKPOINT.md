@@ -504,7 +504,7 @@ permanecem propostas, não `owner-signed-off`.
 
 ## F1-12 — paginação e contrato de erros do Portal
 
-STATUS: `🌗 EM_IMPLEMENTACAO`; progresso verificado do bloco: `80%`.
+STATUS: `🌗 LOCAL_VERIFIED`; progresso verificado do bloco: `80%`.
 
 EVIDENCE: `GET /api/v1/portal/processos` aceita `limit` 1–100 e `offset` 0–100.000,
 usa SQL parametrizado e ordenação `updated_at DESC, id DESC`; os endpoints Portal
@@ -517,8 +517,13 @@ EVIDENCE: frontend envia somente os parâmetros de paginação permitidos, inclu
 usuário/empresa no namespace das queries e oferece navegação acessível com
 estado de atualização; nenhum `tenant_id` ou `client_id` é aceito como autoridade.
 
-NÃO VERIFICADO: CI do novo SHA, build completo, E2E autenticado específico com
-navegação de páginas, EXPLAIN com volume representativo, homologação visual e
+EVIDENCE: commit `17425b7`; GitHub Actions -> Backend gates `50424467757` e
+`50424477862`, Frontend gates `50424468128` e `50424477863`; todos concluíram
+`success`, incluindo Web, Mobile, Desktop, E2E autenticado MCP tenant A/B,
+axe, teclado, Lighthouse, typecheck, contratos, PostgreSQL e upload de evidências.
+
+NÃO VERIFICADO: E2E autenticado específico com navegação de páginas, EXPLAIN com
+volume representativo, homologação visual e
 rollback. RISCO RESIDUAL: offset pode repetir ou pular itens se o conjunto mudar
 entre requisições; ADR-008 registra a evolução para cursor keyset. O endpoint
 administrativo de clientes continua sem paginação e está fora desta fatia.
