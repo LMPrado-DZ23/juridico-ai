@@ -9,6 +9,7 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
+from .ocr import OcrUnavailable, TesseractOcrEngine
 
 TEXT_LAYER_MIN_CHARS = 20
 
@@ -143,17 +144,58 @@ def process_page_job(
         )
         mode = select_processing_mode(text)
         if mode == "ocr":
+            if not settings.ocr_tesseract_binary:
+                connection.execute(
+                    """
+                    UPDATE f208_page_processing_jobs
+                    SET state = 'blocked_ocr', lease_until = NULL,
+                        last_error = 'OCR engine não configurado; página permanece pendente'
+                    WHERE id = %s AND tenant_id = %s AND state = 'leased'
+                      AND fencing_token = %s
+                    """,
+                    (job.job_id, tenant_id, job.fencing_token),
+                )
+                return "blocked_ocr"
+            image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
+            if Path(document[0]).suffix.lower() not in image_suffixes:
+                raise OcrUnavailable("OCR de PDF exige renderer de página configurado")
+            result = TesseractOcrEngine(
+                settings.ocr_tesseract_binary,
+                settings.ocr_timeout_seconds,
+                settings.ocr_max_output_bytes,
+            ).recognize(_local_document_path(settings, tenant_id, document[1]))
+            low_confidence = (
+                result.confidence is None or result.confidence < settings.ocr_min_confidence
+            )
             connection.execute(
                 """
+                UPDATE f201_document_pages
+                SET status = %s, text_content = %s, text_source = 'ocr',
+                    ocr_confidence = %s, processed_at = now(), processing_error = %s
+                WHERE id = %s AND tenant_id = %s
+                """,
+                (
+                    "ilegivel" if low_confidence else "pronta",
+                    result.text,
+                    result.confidence,
+                    "confiança OCR abaixo do limiar" if low_confidence else None,
+                    job.page_id,
+                    tenant_id,
+                ),
+            )
+            updated = connection.execute(
+                """
                 UPDATE f208_page_processing_jobs
-                SET state = 'blocked_ocr', lease_until = NULL,
-                    last_error = 'OCR engine não configurado; página permanece pendente'
+                SET state = 'completed', completed_at = now(), lease_until = NULL
                 WHERE id = %s AND tenant_id = %s AND state = 'leased'
-                  AND fencing_token = %s
+                  AND fencing_token = %s AND lease_until > now()
+                RETURNING id
                 """,
                 (job.job_id, tenant_id, job.fencing_token),
-            )
-            return "blocked_ocr"
+            ).fetchone()
+            if updated is None:
+                raise ValueError("lease OCR expirou antes da publicação")
+            return "completed"
         updated = connection.execute(
             """
             UPDATE f201_document_pages

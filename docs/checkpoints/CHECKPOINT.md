@@ -781,3 +781,24 @@ executou PDF sem camada de texto contra PostgreSQL real, verificando página
 NÃO VERIFICADO: engine OCR, texto OCR, confiança/coordenadas OCR, TIFF
 multipágina, S3/MinIO, sandbox, antivírus, fila justa e benchmark. A barreira
 `blocked_ocr` é deliberada e não equivale a OCR disponível.
+
+## F2-10 — adapter OCR local e resultado estruturado
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `80%`
+(contrato, parser TSV, limites de execução e estados de confiança verificados;
+execução do binário OCR ainda depende de infraestrutura externa/configuração).
+
+EVIDENCE: `ocr.py` implementa `TesseractOcrEngine` sem shell, com caminho
+absoluto, timeout, limite de saída, ambiente mínimo e parser de TSV para texto,
+confiança e caixas. `page_processing.py` integra o adapter: baixa confiança
+vira `ilegivel`, confiança suficiente vira `pronta`, e ausência de engine vira
+`blocked_ocr` sem alterar a página para pronta. Configuração do servidor inclui
+`DZ23_OCR_TESSERACT_BINARY`, timeout, limite de saída e limiar.
+
+EVIDENCE: `test_ocr.py`, `test_page_processing.py` e `test_zip_safety.py` ->
+`10 passed`; Ruff, compileall e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: Tesseract real no ambiente, renderização OCR de PDF, corpus
+rotulado, calibração de confiança, OCR em TIFF multipágina, sandbox,
+antivírus, S3/MinIO e benchmark de capacidade. Não há declaração de OCR
+operacional até o binário e o corpus serem homologados.
