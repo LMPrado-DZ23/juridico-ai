@@ -177,7 +177,8 @@ def _session_row(
                part_size_bytes, quota_released_at
         FROM f202_upload_sessions
         WHERE id = %s AND tenant_id = current_setting('app.tenant_id', true)::uuid
-        """ + (" FOR UPDATE" if for_update else ""),
+        """
+        + (" FOR UPDATE" if for_update else ""),
         (upload_id,),
     ).fetchone()
     return None if row is None else _session_from_tuple(row)
