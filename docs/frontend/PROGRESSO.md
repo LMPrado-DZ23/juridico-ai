@@ -676,3 +676,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate `50461593707` e Backend gate `50461593811` no SHA `a927314` -> `success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B.
 - Revisão adversarial: inventário confirmou Supabase direto, derivação client-side de tenant, toasts de sucesso e controles financeiros sem contrato. Esta fatia fechou a superfície operacional sem inventar endpoints ou dados.
 - Pendente: contrato FastAPI/MCP financeiro tenant-scoped, autorização server-side, integridade transacional, idempotência, auditoria, exportação validada e homologação visual/assistiva. Planos/checkout permanecem fora desta fatia.
+
+## FE-14-16 — Planos, assinatura e checkout fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir catálogo, status de assinatura, checkout e confirmações fictícias ou legadas.
+- `PricingPage`, rota de planos e `billingService` não consultam Supabase, não derivam `company_id`, não mostram preços/benefícios e não redirecionam para checkout. O serviço falha com `BillingUnavailableError` até existir contrato autorizado.
+- As superfícies adjacentes também foram alinhadas: `minha-empresa` não consulta `subscription_usage_stats`, não mostra “Assinatura Verificada” nem limites default; `health-audit` deixou de testar `core_subscription_plans`; Configurações informa que planos, faturas, limites e checkout estão indisponíveis.
+- EVIDENCE: `tests/fe14-16-billing-integrity.test.ts` -> 4 testes focados PASS; suíte Web -> 46 arquivos / 149 testes PASS; typecheck, lint focalizado, build, `git diff --check`, E2E autenticado, Mobile, Desktop e Lighthouse -> PASS no CI.
+- EVIDENCE: Frontend gate `50463153148` e Backend gate `50463153146` no SHA `ae9b2a8` -> `success`.
+- Revisões adversariais independentes confirmaram a superfície fail-closed e registraram riscos da Edge Function Stripe que impedem ativação futura: autorização de cobrança, allowlist de origem, idempotência, validação de catálogo, confirmação por webhook e CORS. Esses riscos não foram mascarados nem corrigidos como se fossem frontend.
+- Pendente: contrato FastAPI/MCP de billing, autorização server-side com permissão específica, catálogo/preço server-side, idempotência, allowlist de redirect, confirmação de webhook, estados de pagamento, testes negativos A/B e homologação visual/assistiva. O checkout continua deliberadamente não implementado.

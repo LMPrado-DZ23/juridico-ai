@@ -1017,3 +1017,30 @@ homologação visual permanecem NÃO VERIFICADOS.
 
 PRÓXIMO PASSO: auditar planos/checkout e configurações legadas como fatias
 separadas, mantendo efeitos financeiros sem contrato em estado fail-closed.
+
+## FE-14-16 — Planos, assinatura e checkout fail-closed
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir catálogo, status, checkout e confirmação financeira fictícios.
+
+EVIDENCE: `PricingPage`, rota de planos e `billingService` sem Supabase,
+`company_id`, preços, benefícios ou redirecionamento; serviço com
+`BillingUnavailableError`. `minha-empresa` sem `subscription_usage_stats` e sem
+“Assinatura Verificada”; health check sem `core_subscription_plans`; Configurações
+alinhada ao estado indisponível. Teste focalizado 4/4, suíte Web 46 arquivos /
+149 testes, typecheck, lint, build, E2E autenticado, Mobile, Desktop e Lighthouse
+PASS no SHA `ae9b2a8`.
+
+EVIDENCE: Frontend `50463153148` e Backend `50463153146` -> `success`.
+
+REVISÃO: auditorias independentes confirmaram a superfície fail-closed e
+identificaram bloqueadores da Edge Function Stripe para qualquer ativação futura:
+autorização específica de billing, allowlist de origem, idempotência, catálogo
+server-side, confirmação por webhook e CORS. Não há checkout funcional homologado.
+
+NÃO VERIFICADO: contrato FastAPI/MCP de billing, autorização server-side,
+catálogo/preço oficial, idempotência, confirmação de pagamento, estados de
+assinatura, testes negativos A/B, integração Stripe real e homologação visual.
+
+PRÓXIMO PASSO: seguir para a próxima superfície frontend do inventário; não
+reativar planos ou checkout antes de todos os requisitos backend de cobrança.
