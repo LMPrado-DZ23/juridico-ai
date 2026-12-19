@@ -5,6 +5,7 @@ import {
   JurisprudenceFavorite,
   JurisprudenceHistory,
 } from "../types";
+import type { Json } from "@/integrations/supabase/types";
 
 export const jurisprudenceService = {
   async search(filters: JurisprudenceFilters, userId: string, companyId: string) {
@@ -64,7 +65,7 @@ export const jurisprudenceService = {
     user_id: string;
     company_id: string;
     query: string;
-    filters: any;
+    filters: Record<string, Json | undefined>;
     results_count: number;
   }) {
     const { error } = await supabase.from("jurisprudence_history").insert(history);

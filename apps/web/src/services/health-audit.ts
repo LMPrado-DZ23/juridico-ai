@@ -30,8 +30,11 @@ export async function checkSystemHealth() {
     if (storageError) {
       errors.push({ component: "Storage", error: storageError.message });
     }
-  } catch (fatal: any) {
-    errors.push({ component: "System", error: fatal?.message || "Unknown fatal error" });
+  } catch (fatal: unknown) {
+    errors.push({
+      component: "System",
+      error: fatal instanceof Error ? fatal.message : "Unknown fatal error",
+    });
   }
 
   return {

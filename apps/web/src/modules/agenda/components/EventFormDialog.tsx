@@ -75,7 +75,10 @@ export function EventFormDialog({ open, onOpenChange, event }: EventFormDialogPr
     onOpenChange(false);
   };
 
-  const updateField = (field: string, value: any) => {
+  const updateField = <K extends keyof AgendaEventFormData>(
+    field: K,
+    value: AgendaEventFormData[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 

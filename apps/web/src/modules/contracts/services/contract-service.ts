@@ -88,15 +88,24 @@ export const contractService = {
   },
 
   async createContract(data: ContractCreateData): Promise<Contract> {
-    const companyId = (data as any).company_id;
-    if (!companyId) throw new Error("Company profile not found");
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error("Unauthorized");
+
+    const { data: profile } = await supabase
+      .from("users")
+      .select("company_id")
+      .eq("id", user.id)
+      .single();
+    if (!profile) throw new Error("Company profile not found");
 
     const payload = {
       ...data,
       client_id: data.client_id || null,
       process_id: data.process_id || null,
       template_id: data.template_id || null,
-      company_id: companyId,
+      company_id: profile.company_id,
       version: 1,
     };
 

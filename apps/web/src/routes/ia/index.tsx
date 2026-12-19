@@ -11,6 +11,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+interface ChatRoomSummary {
+  id: string;
+  title: string | null;
+  type: string;
+  updated_at: string;
+  client?: { name: string | null } | null;
+  process?: { process_number: string | null } | null;
+  last_message?: Array<{ content: string | null }>;
+}
+
 export const Route = createFileRoute("/ia/")({
   onEnter: () => {
     console.log("IA_LOADED");
@@ -20,7 +30,7 @@ export const Route = createFileRoute("/ia/")({
 });
 
 function CommunicationCenter() {
-  const [activeRoom, setActiveRoom] = useState<any>(null);
+  const [activeRoom, setActiveRoom] = useState<ChatRoomSummary | null>(null);
   const isMobile = useIsMobile();
   const { data: rooms, isLoading } = useChatRooms();
   const [search, setSearch] = useState("");

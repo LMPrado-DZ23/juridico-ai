@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export type BusinessEventType =
   | "visitor_landing"
@@ -11,7 +12,7 @@ export type BusinessEventType =
   | "churn_event";
 
 export const telemetryService = {
-  async track(event: BusinessEventType, metadata: any = {}) {
+  async track(event: BusinessEventType, metadata: Json = {}) {
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -19,7 +20,7 @@ export const telemetryService = {
     // We'll use the existing core_audit_logs for telemetry by marking events
     // This avoids creating new tables while providing the needed data
     await supabase.from("core_audit_logs").insert({
-      company_id: (session?.user as any)?.user_metadata?.company_id || null,
+      company_id: session?.user.user_metadata?.company_id || null,
       user_id: session?.user?.id || null,
       entity_type: "telemetry",
       entity_id: crypto.randomUUID(),

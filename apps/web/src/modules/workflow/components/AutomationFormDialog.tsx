@@ -19,6 +19,9 @@ import {
 import { Plus, Trash2, Zap } from "lucide-react";
 import { useCreateAutomation } from "../hooks/useAutomations";
 import { Badge } from "@/components/ui/badge";
+import type { Json } from "@/integrations/supabase/types";
+
+type DraftAction = { action_type: string; action_config: Json };
 
 interface AutomationFormDialogProps {
   open: boolean;
@@ -42,7 +45,7 @@ export function AutomationFormDialog({ open, onOpenChange }: AutomationFormDialo
   const createAutomation = useCreateAutomation();
   const [name, setName] = useState("");
   const [triggerType, setTriggerType] = useState("");
-  const [actions, setActions] = useState<any[]>([]);
+  const [actions, setActions] = useState<DraftAction[]>([]);
 
   const handleAddAction = () => {
     setActions([...actions, { action_type: "", action_config: {} }]);
@@ -54,7 +57,9 @@ export function AutomationFormDialog({ open, onOpenChange }: AutomationFormDialo
 
   const handleUpdateAction = (index: number, type: string) => {
     const newActions = [...actions];
-    newActions[index].action_type = type;
+    const action = newActions[index];
+    if (!action) return;
+    action.action_type = type;
     setActions(newActions);
   };
 

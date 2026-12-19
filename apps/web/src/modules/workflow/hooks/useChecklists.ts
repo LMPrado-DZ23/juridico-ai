@@ -55,7 +55,7 @@ export function useCreateChecklistFromTemplate() {
       if (cError) throw cError;
 
       // 3. Create items
-      const items = template.items.map((item: any) => ({
+      const items = template.items.map((item) => ({
         checklist_id: checklist.id,
         title: item.title,
         description: item.description,

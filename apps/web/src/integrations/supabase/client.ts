@@ -1,6 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
+declare global {
+  interface Window {
+    __supabase?: ReturnType<typeof createSupabaseClient>;
+  }
+}
+
 function createSupabaseClient() {
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
   const SUPABASE_PUBLISHABLE_KEY =
@@ -24,7 +30,7 @@ function createSupabaseClient() {
   });
 
   if (typeof window !== "undefined") {
-    (window as any).__supabase = client;
+    window.__supabase = client;
   }
 
   return client;

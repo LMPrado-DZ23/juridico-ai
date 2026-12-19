@@ -7,7 +7,7 @@ export interface SignatureResponse {
   url?: string;
   preview_url?: string;
   hash?: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 export interface SignatureProvider {
