@@ -602,3 +602,12 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate `50450630749` e Backend gate `50450630759` no commit `68c90e6` -> `success`; o CI passou por Web, E2E autenticado tenant A/B, Mobile, Desktop e Lighthouse.
 - Revisão adversarial local: busca dirigida não encontrou `finops_dashboard` ou `finops_usage_logs` na superfície de relatórios; o teste existente de integridade detectou uma expectativa textual incompatível no primeiro ensaio, que foi corrigida e retestada antes do commit.
 - Pendente: contrato FastAPI de FinOps tenant-scoped, medição conciliada com fatura, autorização real, E2E autenticado específico da rota e homologação visual/assistiva. Este bloco não declara RQ-12 atendido.
+
+## FE-16-06 — ficha do caso sem ações fictícias
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de integridade dos controles sem contrato verificável.
+- Ações de partes, gerenciamento de partes, criação de prazos e ações de honorários agora ficam desabilitadas com rótulos acessíveis e explicação explícita de indisponibilidade até existirem contratos FastAPI tenant-scoped.
+- EVIDENCE: `tests/fe16-process-actions-integrity.test.ts` + `tests/fe16-process-details-integrity.test.ts` -> 2 arquivos / 4 testes PASS; suíte web -> `39 arquivos / 124 testes PASS`; ESLint focalizado, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50452274232` e Backend gate `50452274191` no commit `cefc648` -> `success`; Web job `155672891618`, E2E `155672891610`, Mobile `155672891650` e Desktop `155672891308` concluíram com sucesso.
+- Pendente: contratos FastAPI e autorização server-side para partes, prazos, honorários, tarefas e anotações; E2E específico da ficha, revisão independente externa e homologação visual/assistiva.

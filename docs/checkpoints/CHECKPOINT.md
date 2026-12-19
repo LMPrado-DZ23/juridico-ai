@@ -854,3 +854,26 @@ executada nesta fatia.
 NÃO VERIFICADO: contrato FastAPI de FinOps, autorização real, conciliação de
 fatura, E2E específico da rota, homologação visual/assistiva e atendimento do
 RQ-12. O bloco não equivale a `PRONTO_PARA_PILOTO`.
+
+## FE-16-06 — ficha do caso sem ações fictícias
+
+STATUS: `🌗 self-verified / CI_VERIFIED`; progresso verificado da fatia: `100%`
+no escopo de integridade dos controles sem contrato verificável.
+
+EVIDENCE: ações de partes, gerenciamento de partes, criação de prazos e ações
+de honorários foram desabilitadas com títulos e nomes acessíveis explícitos;
+`tests/fe16-process-actions-integrity.test.ts` +
+`tests/fe16-process-details-integrity.test.ts` -> 2 arquivos/4 testes; suíte
+web -> 39 arquivos/124 testes; typecheck, ESLint focalizado, Prettier, build e
+`git diff --check` -> PASS local.
+
+EVIDENCE: commit `cefc648`; Frontend gates `50452274232` e Backend gates
+`50452274191` -> `success`; Web `155672891618`, E2E `155672891610`, Mobile
+`155672891650` e Desktop `155672891308` -> `success`.
+
+REVISÃO: auto-revisão adversarial local; revisão independente externa não foi
+executada nesta fatia.
+
+NÃO VERIFICADO: contratos FastAPI e autorização server-side para partes,
+prazos, honorários, tarefas e anotações; E2E específico da ficha e homologação
+visual/assistiva. O bloco não equivale a `FRONTEND_10_DE_10`.
