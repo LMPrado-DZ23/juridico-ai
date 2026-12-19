@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiClientError, apiRequest } from "@/services/api-client";
-import { Lock, RefreshCw } from "lucide-react";
+import { FileText, Lock, RefreshCw } from "lucide-react";
 import { inventarioTemEvidencia } from "./inventory-integrity";
 
 /**
@@ -102,16 +102,42 @@ function ContagemCard({
   contabilizados: number;
   total: number;
 }) {
+  const percentual = total > 0 ? Math.min(100, Math.round((contabilizados / total) * 100)) : null;
+
   return (
     <div
-      className="rounded-lg border bg-card p-3"
+      className="rounded-md border bg-card p-4"
       aria-label={`Contagem de ${label.toLowerCase()}`}
     >
-      <span className="text-muted-foreground">{label}</span>
-      <p className="mt-1 text-lg font-semibold">
-        {contabilizados} de {total}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        {percentual !== null && (
+          <span className="text-xs font-medium text-primary" aria-label={`${percentual}%`}>
+            {percentual}%
+          </span>
+        )}
+      </div>
+      <p className="mt-2 text-xl font-semibold tracking-tight">
+        {contabilizados}{" "}
+        <span className="text-sm font-normal text-muted-foreground">de {total}</span>
       </p>
-      <span className="text-xs text-muted-foreground">contabilizados pelo servidor</span>
+      <div
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label={`Completude de ${label.toLowerCase()}`}
+        aria-valuemin={0}
+        aria-valuemax={total || 1}
+        aria-valuenow={contabilizados}
+        aria-valuetext={percentual === null ? "não determinado" : `${percentual}%`}
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width]"
+          style={{ width: `${percentual === null ? 0 : percentual}%` }}
+        />
+      </div>
+      <span className="mt-2 block text-xs text-muted-foreground">
+        {percentual === null ? "Total não informado pelo servidor" : "contabilizado pelo servidor"}
+      </span>
     </div>
   );
 }
@@ -231,11 +257,11 @@ export function InventoryTab({ processId }: { processId: string }) {
             />
           </div>
 
-          <div className="rounded-xl border bg-card">
+          <div className="overflow-hidden rounded-md border bg-card">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/30">
                 <TableRow>
-                  <TableHead>Arquivo</TableHead>
+                  <TableHead className="w-[42%]">Arquivo</TableHead>
                   <TableHead>Aceito</TableHead>
                   <TableHead>Enumerado</TableHead>
                   <TableHead>Falhou</TableHead>
@@ -255,11 +281,29 @@ export function InventoryTab({ processId }: { processId: string }) {
                 ) : (
                   data.arquivos.map((arquivo) => (
                     <TableRow key={arquivo.nome}>
-                      <TableCell className="font-medium">{arquivo.nome}</TableCell>
-                      <TableCell>{arquivo.aceito}</TableCell>
-                      <TableCell>{arquivo.enumerado}</TableCell>
-                      <TableCell>{arquivo.falhou}</TableCell>
-                      <TableCell>{arquivo.ilegivel}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <FileText
+                            className="h-4 w-4 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate" title={arquivo.nome}>
+                            {arquivo.nome}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell aria-label={`${arquivo.aceito} aceito`}>
+                        {arquivo.aceito}
+                      </TableCell>
+                      <TableCell aria-label={`${arquivo.enumerado} enumerado`}>
+                        {arquivo.enumerado}
+                      </TableCell>
+                      <TableCell aria-label={`${arquivo.falhou} com falha`}>
+                        {arquivo.falhou}
+                      </TableCell>
+                      <TableCell aria-label={`${arquivo.ilegivel} ilegível`}>
+                        {arquivo.ilegivel}
+                      </TableCell>
                     </TableRow>
                   ))
                 )}
@@ -267,9 +311,9 @@ export function InventoryTab({ processId }: { processId: string }) {
             </Table>
           </div>
 
-          <div className="rounded-xl border bg-card">
+          <div className="overflow-hidden rounded-md border bg-card">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead>Páginas pendentes</TableHead>
                   <TableHead>Em processamento</TableHead>

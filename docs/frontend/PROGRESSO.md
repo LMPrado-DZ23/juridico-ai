@@ -1015,3 +1015,11 @@ não aumenta o percentual verificado.
 - Auditoria Product Design atual: `design-audit-pilot.md`. A captura do navegador confirmou a parede de sessão em `/processos`; a ficha autenticada não pôde ser capturada localmente sem identidade autorizada.
 - EVIDENCE: suíte Web `67 arquivos / 230 testes PASS`; foco Debate/matriz `25 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` no escopo fail-closed e preparação visual; `NOT_VERIFIED` para homologação visual autenticada e integração real do motor. O indicador global permanece `44%` provisório.
+
+## FE-04-06 — leitura editorial do inventário de autos
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para apresentação e acessibilidade da resposta de inventário; upload, OCR, storage e processamento continuam fora deste bloco.
+- Os contadores agora têm hierarquia visual, proporção acessível e texto explícito de origem server-side. Quando o total é zero, a interface informa que a proporção não foi determinada; não converte `0/0` em completude.
+- A tabela de arquivos ganhou ícone, truncamento seguro com nome completo em `title`, cabeçalho mais legível e rótulos acessíveis por contagem. Os valores continuam sendo os números devolvidos pela API.
+- EVIDENCE: suíte Web `68 arquivos / 232 testes PASS`; foco inventário/matriz `32 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` no acabamento visual e leitura fail-closed; `NOT_VERIFIED` para upload real, OCR, storage e captura visual autenticada. O indicador global permanece `44%` provisório.
