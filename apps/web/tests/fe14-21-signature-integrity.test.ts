@@ -31,6 +31,7 @@ describe("FE-14-21: Sign Engine fail-closed", () => {
   it("não mantém fronteira Supabase, company_id ou api_key nos serviços", () => {
     const files = [
       "src/hooks/use-signatures.ts",
+      "src/modules/signatures/hooks/use-signatures.ts",
       "src/modules/signatures/services/signature-service.ts",
       "src/services/signatures/signature-service.ts",
       "src/services/signatures/providers.ts",
@@ -43,5 +44,30 @@ describe("FE-14-21: Sign Engine fail-closed", () => {
     expect(files).not.toContain("company_id");
     expect(files).not.toContain("api_key");
     expect(files).not.toContain("functions.invoke");
+  });
+
+  it("fecha entradas secundárias da lista de contratos e do Core", () => {
+    const contracts = read("src/modules/contracts/pages/ContractsListPage.tsx");
+    const core = read("src/modules/core/services/coreService.ts");
+    const coreHook = read("src/modules/core/hooks/useCore.ts");
+
+    expect(contracts).toContain("Assinatura indisponível");
+    expect(contracts).not.toContain("contract_signatures");
+    expect(contracts).not.toContain("email@pendente.com");
+    expect(contracts).not.toContain("company_id: profile.company_id");
+    expect(core).toContain("IntegrationDisabledError");
+    expect(core).not.toContain("zapsign-integration");
+    expect(coreHook).not.toContain("Solicitação de assinatura enviada");
+  });
+
+  it("mantém a Edge Function legada sem efeito operacional", () => {
+    const edge = read("supabase/functions/zapsign-integration/index.ts");
+
+    expect(edge).toContain("status: 503");
+    expect(edge).toContain("Sign Engine indisponível");
+    expect(edge).toContain("application/problem+json");
+    expect(edge).not.toContain("ZAPSIGN_API_KEY");
+    expect(edge).not.toContain("external_id");
+    expect(edge).not.toContain("api.zapsign.com.br");
   });
 });

@@ -2,61 +2,42 @@ import { useState } from "react";
 import { useContracts } from "../hooks/use-contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Filter, MoreHorizontal, FileSignature, Clock, Download, PenTool, Loader2 } from "lucide-react";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
+import {
+  Search,
+  Plus,
+  Filter,
+  MoreHorizontal,
+  FileSignature,
+  Clock,
+  Download,
+  PenTool,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { toast } from "sonner";
 import { useDeleteContract } from "../hooks/use-contracts";
-import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export function ContractsListPage() {
   const [search, setSearch] = useState("");
-  const [isSigning, setIsSigning] = useState<string | null>(null);
-  const { profile } = useAuth();
   const { data: contracts, isLoading } = useContracts({ search });
   const deleteContract = useDeleteContract();
-
-  const handleRequestSignature = async (contract: any) => {
-    if (!profile?.id) return;
-    
-    setIsSigning(contract.id);
-    try {
-      const { error } = await supabase
-        .from('contract_signatures')
-        .insert({ 
-          contract_id: contract.id, 
-          status: 'pending', 
-          company_id: profile.company_id,
-          provider: 'manual',
-          signer_email: contract.client?.email || 'email@pendente.com'
-        } as any);
-
-      if (error) throw error;
-      toast.success("Solicitação de assinatura enviada!");
-    } catch (error) {
-      console.error("Erro ao solicitar assinatura:", error);
-      toast.error("Erro ao solicitar assinatura.");
-    } finally {
-      setIsSigning(null);
-    }
-  };
 
   const handleDownloadPDF = async (contract: any) => {
     const metadata = (contract.metadata as any) || {};
@@ -68,12 +49,10 @@ export function ContractsListPage() {
     }
 
     try {
-      const { data } = supabase.storage
-        .from('documents')
-        .getPublicUrl(filePath);
-      
+      const { data } = supabase.storage.from("documents").getPublicUrl(filePath);
+
       if (data?.publicUrl) {
-        window.open(data.publicUrl, '_blank');
+        window.open(data.publicUrl, "_blank");
       }
     } catch (error) {
       console.error("Erro ao obter URL do PDF:", error);
@@ -89,11 +68,18 @@ export function ContractsListPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'signed': return <Badge className="bg-green-500/10 text-green-600 border-green-200">Assinado</Badge>;
-      case 'pending': return <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-200">Pendente</Badge>;
-      case 'expired': return <Badge className="bg-red-500/10 text-red-600 border-red-200">Expirado</Badge>;
-      case 'draft': return <Badge variant="secondary">Rascunho</Badge>;
-      default: return <Badge variant="outline">{status}</Badge>;
+      case "signed":
+        return <Badge className="bg-green-500/10 text-green-600 border-green-200">Assinado</Badge>;
+      case "pending":
+        return (
+          <Badge className="bg-yellow-500/10 text-yellow-600 border-yellow-200">Pendente</Badge>
+        );
+      case "expired":
+        return <Badge className="bg-red-500/10 text-red-600 border-red-200">Expirado</Badge>;
+      case "draft":
+        return <Badge variant="secondary">Rascunho</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
     }
   };
 
@@ -122,8 +108,8 @@ export function ContractsListPage() {
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Buscar por título ou cliente..." 
+          <Input
+            placeholder="Buscar por título ou cliente..."
             className="pl-10 rounded-full bg-card shadow-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -167,10 +153,15 @@ export function ContractsListPage() {
                     <div className="flex items-center gap-3">
                       <FileSignature className="h-5 w-5 text-primary" />
                       <div className="flex flex-col min-w-0">
-                        <Link to={`/contratos/${contract.id}` as any} className="font-semibold text-foreground hover:underline truncate max-w-[250px]">
+                        <Link
+                          to={`/contratos/${contract.id}` as any}
+                          className="font-semibold text-foreground hover:underline truncate max-w-[250px]"
+                        >
                           {contract.title}
                         </Link>
-                        <span className="text-[10px] text-muted-foreground uppercase">{contract.template?.name || 'Manual'}</span>
+                        <span className="text-[10px] text-muted-foreground uppercase">
+                          {contract.template?.name || "Manual"}
+                        </span>
                       </div>
                     </div>
                   </TableCell>
@@ -178,18 +169,20 @@ export function ContractsListPage() {
                     {contract.client ? (
                       <div className="flex flex-col">
                         <span className="font-medium">{contract.client.name}</span>
-                        {contract.process && <span className="text-[10px] text-muted-foreground">Processo: {contract.process.process_number}</span>}
+                        {contract.process && (
+                          <span className="text-[10px] text-muted-foreground">
+                            Processo: {contract.process.process_number}
+                          </span>
+                        )}
                       </div>
-                    ) : '-'}
+                    ) : (
+                      "-"
+                    )}
                   </TableCell>
-                  <TableCell>
-                    {getStatusBadge(contract.status)}
-                  </TableCell>
-                  <TableCell className="text-sm font-mono">
-                    v{contract.version}
-                  </TableCell>
+                  <TableCell>{getStatusBadge(contract.status)}</TableCell>
+                  <TableCell className="text-sm font-mono">v{contract.version}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {format(new Date(contract.created_at), 'dd/MM/yyyy')}
+                    {format(new Date(contract.created_at), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -203,20 +196,19 @@ export function ContractsListPage() {
                           <Link to={`/contratos/${contract.id}` as any}>Visualizar</Link>
                         </DropdownMenuItem>
                         <PermissionGate permission="contract.approve">
-                          <DropdownMenuItem onClick={() => handleRequestSignature(contract)} disabled={isSigning === contract.id}>
-                            {isSigning === contract.id ? (
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                              <PenTool className="mr-2 h-4 w-4" />
-                            )}
-                            Solicitar Assinatura
+                          <DropdownMenuItem disabled>
+                            <PenTool className="mr-2 h-4 w-4" />
+                            Assinatura indisponível
                           </DropdownMenuItem>
                         </PermissionGate>
                         <DropdownMenuItem onClick={() => handleDownloadPDF(contract)}>
                           <Download className="mr-2 h-4 w-4" />
                           Baixar PDF
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(contract.id)}>
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => handleDelete(contract.id)}
+                        >
                           Excluir
                         </DropdownMenuItem>
                         <DropdownMenuItem>
