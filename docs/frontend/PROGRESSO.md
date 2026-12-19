@@ -690,10 +690,10 @@ não aumenta o percentual verificado.
 
 ## FE-14-17 — Projuris fail-closed sem contrato operacional
 
-- Estado: `🟡 LOCAL_VERIFIED / CI_PENDING`
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
 - Progresso do bloco: `100%` no escopo de impedir credenciais, sincronização, histórico e sucesso fictícios no frontend.
 - A rota e a página Projuris não consultam mais Supabase, não derivam `company_id`, não solicitam credenciais e não oferecem salvar, sincronizar, escopos ou histórico. A indisponibilidade é explícita e acessível até existir contrato tenant-scoped autorizado.
 - EVIDENCE: `tests/fe14-17-projuris-integrity.test.ts` foi adicionado; `git diff --check` -> PASS. Execução local do teste ficou `NOT_VERIFIED` porque `pnpm exec` tentou baixar `@dz23/contracts` do registry público e recebeu 404.
-- EVIDENCE: commit `2734e2c` publicado em `fatia/f1-01-api-foundation`; consulta dos runs ficou temporariamente `BLOCKED_BY_EXTERNAL_DEPENDENCY` por rate limit da API GitHub. CI não foi declarado verde sem leitura do resultado.
+- EVIDENCE: commits `2734e2c` e `6267c5a` publicados em `fatia/f1-01-api-foundation`; Frontend gate `50464670779` (#242) e Backend gate `50464670808` (#207) -> `success` no commit `6267c5a`, com Web, E2E autenticado, Mobile, Desktop e Lighthouse executados.
 - Revisão adversarial: auditorias paralelas cobriram Projuris, configurações/MCP e integrações; o achado crítico desta fatia foi a contradição entre banner de indisponibilidade e formulário operacional, corrigida na superfície da rota.
 - Pendente: contrato FastAPI/MCP Projuris tenant-scoped, autorização server-side, armazenamento seguro de credenciais, sincronização idempotente, reconciliação, auditoria, E2E por papel/tenant e homologação visual/assistiva.
