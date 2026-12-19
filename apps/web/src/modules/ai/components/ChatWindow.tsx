@@ -18,6 +18,17 @@ import { format } from "date-fns";
 import { memo } from "react";
 import { cn } from "../../../lib/utils";
 
+interface ChatMessageView {
+  id: string;
+  user_id?: string | null;
+  role?: string | null;
+  content?: string | null;
+  created_at: string;
+  user?: { full_name: string | null } | null;
+  confidence_score?: number | null;
+  feedback_status?: string | null;
+}
+
 interface ChatWindowProps {
   roomId: string;
   roomTitle: string;
@@ -34,6 +45,7 @@ export const ChatWindow = memo(
     const updateFeedback = useUpdateMessageFeedback();
 
     const messages = isAI ? aiMessages : chatMessages;
+    const renderedMessages = (messages ?? []) as ChatMessageView[];
     const isLoading = isAI ? loadingAI : loadingChat;
 
     const [newMessage, setNewMessage] = useState("");
@@ -87,12 +99,12 @@ export const ChatWindow = memo(
               <div className="text-center py-8 italic text-muted-foreground">
                 Carregando mensagens...
               </div>
-            ) : messages?.length === 0 ? (
+            ) : renderedMessages.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 Nenhuma mensagem ainda. Comece a conversa!
               </div>
             ) : (
-              messages?.map((msg: any) => {
+              renderedMessages.map((msg) => {
                 const isMine = msg.user_id === currentUser?.id || msg.role === "user";
                 const isAIResponse = msg.role === "assistant";
 
@@ -146,7 +158,7 @@ export const ChatWindow = memo(
                           )}
                         </div>
                       )}
-                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                      <div className="whitespace-pre-wrap">{msg.content ?? ""}</div>
 
                       {isAIResponse && !msg.feedback_status && (
                         <div className="mt-3 pt-3 border-t border-blue-200 flex items-center gap-2">

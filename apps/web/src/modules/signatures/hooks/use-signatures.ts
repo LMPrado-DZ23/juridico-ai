@@ -33,8 +33,10 @@ export function useRequestSignature() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["signatures"] });
     },
-    onError: (error: any) => {
-      toast.error("Erro ao solicitar assinatura", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao solicitar assinatura", {
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+      });
     },
   });
 }

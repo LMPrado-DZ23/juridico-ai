@@ -51,8 +51,10 @@ export const useGenerateMinuta = () => {
         description: "O Certificado de Evidência inicial foi emitido.",
       });
     },
-    onError: (err: any) => {
-      toast.error("Erro ao gerar minuta: " + err.message);
+    onError: (err: unknown) => {
+      toast.error(
+        "Erro ao gerar minuta: " + (err instanceof Error ? err.message : "Erro desconhecido"),
+      );
     },
   });
 };

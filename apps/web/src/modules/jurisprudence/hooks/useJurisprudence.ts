@@ -57,8 +57,10 @@ export function useToggleFavorite() {
       queryClient.invalidateQueries({ queryKey: ["jurisprudence"] });
       toast.success(isFavorite ? "Adicionado aos favoritos" : "Removido dos favoritos");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao favoritar: " + error.message);
+    onError: (error: unknown) => {
+      toast.error(
+        "Erro ao favoritar: " + (error instanceof Error ? error.message : "Erro desconhecido"),
+      );
     },
   });
 }

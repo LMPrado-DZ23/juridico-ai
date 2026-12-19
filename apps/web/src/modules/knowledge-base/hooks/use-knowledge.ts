@@ -32,8 +32,10 @@ export function useCreateKnowledgeDocument() {
         "Documento enviado! A Sofia está processando e aprenderá com ele em instantes.",
       );
     },
-    onError: (error: any) => {
-      toast.error("Erro ao adicionar documento", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao adicionar documento", {
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+      });
     },
   });
 }

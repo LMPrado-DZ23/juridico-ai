@@ -19,8 +19,10 @@ export function useExportReport() {
         `Relatório de ${variables.type} exportado com sucesso em ${variables.format.toUpperCase()}`,
       );
     },
-    onError: (error: any) => {
-      toast.error("Erro ao exportar relatório", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao exportar relatório", {
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+      });
     },
   });
 }

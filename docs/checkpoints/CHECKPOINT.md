@@ -1617,6 +1617,13 @@ credenciais ao frontend.
 - Evidência: typecheck Web PASS; lint focalizado PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint executado via API -> `37` erros, `7` avisos e `31` `no-explicit-any`; `git diff --check` PASS.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 
+## Checkpoint frontend — FE-01 hooks e janela de chat
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: remover `any` dos hooks de domínio e da renderização de mensagens sem aceitar erro ou payload arbitrário.
+- Alterações: erros de mutação usam `unknown`; `ChatWindow` renderiza um contrato explícito de mensagem; mensagens vazias e campos opcionais são tratados de modo seguro.
+- Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint -> `24` erros, `7` avisos e `18` `no-explicit-any`; `git diff --check` PASS.
+- Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
+
 ## Checkpoint frontend — FE-01 chat e agenda
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: remover tipagem implícita dos hooks de chat e agenda sem aceitar payloads arbitrários.
