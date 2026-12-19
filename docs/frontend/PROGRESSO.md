@@ -890,3 +890,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50489147459](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147459) e Frontend gate [50489147440](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50489147440) -> `success` no SHA `f6d4d9b`, incluindo PostgreSQL/RLS, E2E MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
 - Revisão adversarial: as auditorias de arquitetura e segurança identificaram perda silenciosa de metadados no Zod e defaults duplicados no backend; ambos foram incorporados ao contrato verificável.
 - Pendente: schemas completos de request/response, matriz cross-language de payloads, MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-35 — Corpus cross-language de request/response MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo delimitado de provar os casos sintéticos incluídos no corpus compartilhado.
+- `packages/contracts/fixtures/mcp-contract-corpus.json` agora contém casos válidos e inválidos de formulário UI → payload API e respostas válidas/inválidas API → UI.
+- O frontend valida o corpus com `McpOperationFormRequestSchema`, remove `kind` antes do wire payload e rejeita campos de tenant e casos inválidos sem casts amplos; o backend valida os mesmos payloads com os schemas Pydantic.
+- A resposta MCP agora exige hashes SHA-256 em hexadecimal minúsculo e `result.case`; o executor aplica `maxBytes` e persiste `input_schema_version` derivada do descriptor.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; Vitest focado -> 12 testes PASS; Ruff check/format -> PASS; pytest focado -> 23 testes PASS; Prettier e `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50490725731](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725731) e Frontend gate [50490725725](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725725) -> `success` no SHA `77f5053`, incluindo PostgreSQL/RLS, E2E MCP A/B, Web, Desktop, Mobile, E2E público, axe, Lighthouse e SEO.
+- Revisão adversarial: Socrates the 2nd identificou divergências de política e lacunas do corpus; Dirac the 2nd auditou a cobertura e confirmou que a implementação é parcial fora dos casos incluídos. As lacunas foram registradas, não mascaradas.
+- Riscos e pendências: `idempotencyKey` ainda exige UUID no frontend, mas aceita string de 1–200 no backend; `title: null` também possui semântica divergente; `maxItems` não tem semântica independente exercitada; MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem fora deste bloco. O indicador global permanece `44%` provisório.

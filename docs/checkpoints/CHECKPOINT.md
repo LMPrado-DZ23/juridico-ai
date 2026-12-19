@@ -1481,3 +1481,30 @@ FastAPI real na rota de produto e WCAG independente permanecem pendentes.
 PRÓXIMO PASSO: criar corpus sintético de request/response MCP e testar a
 transformação do formulário TypeScript para os modelos Pydantic, sem dados reais
 e sem declarar cobertura além dos casos incluídos no corpus.
+
+## FE-14-35 — Corpus cross-language de request/response MCP
+
+ESTADO: `LOCAL_VERIFIED / CI_VERIFIED`; progresso do bloco `100%` no escopo dos
+casos sintéticos versionados em `packages/contracts/fixtures/mcp-contract-corpus.json`.
+
+IMPLEMENTAÇÃO: o corpus cobre dois requests válidos, dois inválidos por tentativa
+de injetar tenant e uma resposta válida com duas respostas inválidas. O frontend
+valida a entrada com Zod, transforma `kind` em payload snake_case e rejeita os
+casos inválidos; o backend valida os mesmos `apiInput` com Pydantic. A resposta
+Pydantic exige hashes SHA-256 e `result.case`. O executor aplica `maxBytes` e
+persiste a versão de schema do descriptor.
+
+EVIDENCE: typecheck web, 12 testes frontend focados, Ruff check/format, 23 testes
+backend focados, Prettier e `git diff --check` -> PASS. SHA `77f5053`; Backend
+gate `50490725731` e Frontend gate `50490725725` -> `success`, incluindo RLS,
+E2E autenticado MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
+
+REVISÃO: Socrates the 2nd e Dirac the 2nd fizeram auditoria adversarial. Foram
+mantidas como riscos explícitos a divergência de política de `idempotencyKey`, a
+semântica divergente de `title: null`, a ausência de teste independente de
+`maxItems`, MFA/alçada/aprovação server-side, conector externo, identidade
+FastAPI real na rota de produto e WCAG independente.
+
+PRÓXIMO PASSO: decidir formalmente as políticas divergentes e ampliar o corpus
+somente após essa decisão, sem tratar os casos sintéticos como integração
+completa ou homologação global. O indicador global permanece `44%` provisório.
