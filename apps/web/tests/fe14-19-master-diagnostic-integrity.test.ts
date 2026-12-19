@@ -10,6 +10,7 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
 
     expect(master).toContain('permission="master.view"');
     expect(master).toContain("Core Engine indisponível");
+    expect(master).toContain('role="status"');
     expect(master).not.toContain("ATIVO");
     expect(master).not.toContain("RSA/AES ativas");
     expect(master).not.toContain('defaultValue="overview"');
@@ -22,6 +23,7 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
 
     expect(diagnostic).toContain('permission="settings.diagnostic"');
     expect(diagnostic).toContain("Diagnóstico indisponível");
+    expect(diagnostic).toContain('role="status"');
     expect(diagnostic).toContain("Nenhum log, URL, identificador, metadata ou polling");
     expect(diagnostic).not.toContain("supabase");
     expect(diagnostic).not.toContain("auth_event_logs");
