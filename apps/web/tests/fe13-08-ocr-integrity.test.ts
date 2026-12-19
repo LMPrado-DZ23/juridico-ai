@@ -31,7 +31,9 @@ describe("FE-13-08 — OCR fail-closed sem contrato", () => {
     const widget = source("src/modules/ocr/components/OCRWidget.tsx");
 
     expect(widget).toContain("OCR indisponível");
-    expect(widget).toContain("Nenhuma extração, confiança, sugestão, validação, cadastro ou processamento");
+    expect(widget).toContain(
+      "Nenhuma extração, confiança, sugestão, validação, cadastro ou processamento",
+    );
     expect(widget).not.toContain("Confirmar Extração");
     expect(widget).not.toContain("Novo Cliente Detectado");
     expect(widget).not.toContain("98% Match");
