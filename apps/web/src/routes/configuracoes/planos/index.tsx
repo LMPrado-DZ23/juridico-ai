@@ -1,11 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PricingPage } from '@/modules/finance/pages/PricingPage';
-import { supabase } from "@/integrations/supabase/client";
+import { createFileRoute } from "@tanstack/react-router";
+import { PricingPage } from "@/modules/finance/pages/PricingPage";
 
-export const Route = createFileRoute('/configuracoes/planos/')({
-  beforeLoad: async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-  },
+export const Route = createFileRoute("/configuracoes/planos/")({
   component: PricingPage,
 });

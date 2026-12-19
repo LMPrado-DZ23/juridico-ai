@@ -1,26 +1,18 @@
-import { supabase } from "@/integrations/supabase/client";
+export const BILLING_UNAVAILABLE_MESSAGE =
+  "Assinatura indisponível: o serviço ainda não possui contrato operacional tenant-scoped autorizado neste ambiente.";
+
+export class BillingUnavailableError extends Error {
+  constructor() {
+    super(BILLING_UNAVAILABLE_MESSAGE);
+    this.name = "BillingUnavailableError";
+  }
+}
+
+const unavailable = async (): Promise<never> => {
+  throw new BillingUnavailableError();
+};
 
 export const billingService = {
-  async getSubscription(companyId: string) {
-    const { data, error } = await supabase
-      .from('core_subscriptions')
-      .select(`
-        *,
-        plan:core_subscription_plans(*)
-      `)
-      .eq('company_id', companyId)
-      .maybeSingle(); // Better than single() to avoid 406
-    
-    if (error) throw error;
-    return data;
-  },
-
-  async createCheckout(companyId: string, planId: string, cycle: 'monthly' | 'yearly') {
-    const { data, error } = await supabase.functions.invoke('stripe-checkout', {
-      body: { companyId, planId, billingCycle: cycle }
-    });
-    
-    if (error) throw error;
-    return data;
-  }
+  getSubscription: (_companyId: string) => unavailable(),
+  createCheckout: (_companyId: string, _planId: string, _cycle: "monthly" | "yearly") => unavailable(),
 };
