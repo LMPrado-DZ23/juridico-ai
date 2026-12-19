@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PortalQueryError, PortalSessionState } from "@/modules/crm/components/PortalContractState";
+import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
 import { usePortalData } from "@/modules/crm/hooks/use-portal";
 import { usePortalProcesses } from "@/modules/crm/hooks/use-portal";
 
@@ -10,6 +11,14 @@ export const Route = createFileRoute("/portal-cliente/")({
 });
 
 function PortalDashboard() {
+  return (
+    <PortalRouteGuard>
+      <PortalDashboardContent />
+    </PortalRouteGuard>
+  );
+}
+
+function PortalDashboardContent() {
   const { loading, isAuthenticated } = useAuth();
   const summary = usePortalData();
   const processes = usePortalProcesses();

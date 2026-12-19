@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PORTAL_PROCESS_PAGE_SIZE } from "@/modules/crm/contracts/portal";
 import { PortalQueryError, PortalSessionState } from "@/modules/crm/components/PortalContractState";
+import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
 import { usePortalProcesses } from "@/modules/crm/hooks/use-portal";
 
 export const Route = createFileRoute("/portal-cliente/processos")({
@@ -60,6 +61,14 @@ export function PortalProcessPagination({
 }
 
 export function PortalProcesses() {
+  return (
+    <PortalRouteGuard>
+      <PortalProcessesContent />
+    </PortalRouteGuard>
+  );
+}
+
+function PortalProcessesContent() {
   const [page, setPage] = useState(1);
   const { loading, isAuthenticated } = useAuth();
   const query = usePortalProcesses(page);

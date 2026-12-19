@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalContractState } from "@/modules/crm/components/PortalContractState";
+import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
 import { usePortalNotifications } from "@/modules/crm/hooks/use-portal";
 
 export const Route = createFileRoute("/portal-cliente/notificacoes")({
@@ -7,6 +8,14 @@ export const Route = createFileRoute("/portal-cliente/notificacoes")({
 });
 
 function PortalNotifications() {
+  return (
+    <PortalRouteGuard>
+      <PortalNotificationsContent />
+    </PortalRouteGuard>
+  );
+}
+
+function PortalNotificationsContent() {
   usePortalNotifications();
   return (
     <section className="space-y-6" aria-labelledby="portal-notifications-title">

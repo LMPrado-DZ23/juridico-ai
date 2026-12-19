@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalContractState } from "@/modules/crm/components/PortalContractState";
+import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
 import { usePortalContracts } from "@/modules/crm/hooks/use-portal";
 
 export const Route = createFileRoute("/portal-cliente/contratos")({
@@ -7,6 +8,14 @@ export const Route = createFileRoute("/portal-cliente/contratos")({
 });
 
 function PortalContracts() {
+  return (
+    <PortalRouteGuard>
+      <PortalContractsContent />
+    </PortalRouteGuard>
+  );
+}
+
+function PortalContractsContent() {
   usePortalContracts();
   return (
     <section className="space-y-6" aria-labelledby="portal-contracts-title">
