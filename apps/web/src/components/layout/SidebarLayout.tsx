@@ -379,7 +379,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
         <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center shadow-none">
-          <ShieldCheck className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
+          <img
+            src="/dz23-juridico-mark.png"
+            alt="DZ23 Jurídico.IA"
+            className="mx-auto h-14 w-auto object-contain"
+          />
           <h1 className="text-xl font-semibold text-foreground">Sessão necessária</h1>
           <p className="text-sm leading-6 text-muted-foreground">
             Entre com uma identidade autorizada para acessar a aplicação jurídica.

@@ -40,4 +40,14 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     expect(manifest).toContain('"type": "image/png"');
     expect(manifest).not.toContain("/favicon.ico");
   });
+
+  it("não reintroduz a marca legada em estados globais de autenticação", () => {
+    const root = read("src/routes/__root.tsx");
+    const sidebar = read("src/components/layout/SidebarLayout.tsx");
+
+    expect(root).toContain('{ rel: "icon", type: "image/png", href: "/dz23-juridico-mark.png" }');
+    expect(sidebar).toContain('src="/dz23-juridico-mark.png"');
+    expect(sidebar).toContain('alt="DZ23 Jurídico.IA"');
+    expect(sidebar).not.toContain('<ShieldCheck className="mx-auto');
+  });
 });

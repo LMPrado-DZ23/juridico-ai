@@ -1122,3 +1122,12 @@ não aumenta o percentual verificado.
 - Smoke público: `/` e `/planos` carregaram com títulos corretos. `/auth/login` não pôde ser homologado localmente porque o ambiente não fornece `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY/ANON_KEY`; o retorno `500` foi preservado como limitação ambiental.
 - Gates acumulados da fase: Frontend [50544988400](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50544988400) e Backend [50544988327](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50544988327) -> `success`.
 - Percentual do bloco: `100%` na evidência pública; `NOT_VERIFIED` para autenticação local, telas internas em sessão real e homologação visual completa. O indicador global permanece `44%` provisório.
+
+## FE-04-19 — eliminação das últimas referências visuais legadas
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para os assets e estados globais auditados.
+- `apps/web/public/favicon.ico` era um asset legado distinto da identidade atual (`DZ23 Enterprise`) e foi removido. O head global agora declara `/dz23-juridico-mark.png` como favicon oficial, além do manifest e do apple-touch-icon já alinhados.
+- O estado global de sessão necessária em `SidebarLayout` deixou de usar `ShieldCheck` como marca e passou a renderizar o mark oficial com proporção preservada. Os `ShieldCheck` restantes continuam sendo ícones semânticos de segurança/evidência, não logos.
+- EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `4 testes PASS`; `npx eslint src/routes/__root.tsx src/components/layout/SidebarLayout.tsx tests/fe16-20-official-logo-integrity.test.ts` -> PASS; `npm run typecheck` -> PASS; `npm run build` -> PASS; `git diff --check` -> PASS.
+- Limitação: `npm run lint` global continua `FAIL` por 11 erros preexistentes em Edge Functions e `tailwind.config.ts`, fora dos arquivos desta fatia; o lint focalizado dos arquivos alterados passou.
+- Percentual do bloco: `100%` para a eliminação das referências legadas encontradas; `NOT_VERIFIED` para homologação visual autenticada em ambiente Supabase configurado. O indicador global permanece `44%` provisório.
