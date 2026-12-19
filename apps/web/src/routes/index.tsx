@@ -539,7 +539,7 @@ function LandingPage() {
     <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-hidden">
       <a
         href="#conteudo-principal"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="absolute left-4 top-4 z-50 -translate-y-[200%] rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-indigo-300"
       >
         Pular para o conteúdo principal
       </a>
