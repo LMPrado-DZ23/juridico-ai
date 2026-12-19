@@ -94,7 +94,7 @@ function PlanosPage() {
             </span>
           </Link>
           <img
-            src="/dz23-juridico-logo.png"
+            src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
             className="h-10 w-auto max-w-[190px] object-contain object-center"
           />

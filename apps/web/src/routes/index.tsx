@@ -91,7 +91,7 @@ function Header() {
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
         <a href="#conteudo-principal" className="flex items-center gap-3 text-[#10263a]">
           <img
-            src="/dz23-juridico-logo.png"
+            src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
             className="h-12 w-auto max-w-[240px] object-contain object-left"
           />
@@ -277,7 +277,23 @@ function Hero() {
             configuração do ambiente.
           </p>
         </div>
-        <CasePreview />
+        <div className="relative min-h-[520px] overflow-hidden border border-[#d9dee5] bg-[#0c2236] p-3 sm:p-5 lg:min-h-[560px] lg:p-6">
+          <img
+            src="/dz23-juridico-hero-office.webp"
+            alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"
+            width="1536"
+            height="1024"
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,24,39,.18),rgba(8,24,39,.72)_58%,rgba(8,24,39,.94))]"
+          />
+          <div className="relative flex h-full min-h-[494px] items-end">
+            <CasePreview />
+          </div>
+        </div>
       </div>
       <div className="border-t border-[#d9dee5]">
         <div className="mx-auto flex max-w-7xl flex-wrap gap-x-10 gap-y-3 px-5 py-5 text-xs text-[#526174] lg:px-8">
@@ -520,7 +536,7 @@ function Footer() {
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <img
-          src="/dz23-juridico-logo.png"
+          src="/dz23-juridico-logo.webp"
           alt="DZ23 Jurídico.IA"
           className="h-12 w-auto max-w-[240px] object-contain object-left"
         />

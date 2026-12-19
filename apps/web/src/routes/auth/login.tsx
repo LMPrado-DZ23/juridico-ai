@@ -96,7 +96,7 @@ function LoginPage() {
       <Card className="w-full max-w-md shadow-xl border-none">
         <CardHeader className="space-y-1 text-center">
           <img
-            src="/dz23-juridico-logo.png"
+            src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
             className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-contain"
           />

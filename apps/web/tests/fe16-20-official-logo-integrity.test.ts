@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -19,7 +19,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
 
     for (const file of files) {
       const source = read(file);
-      expect(source, file).toContain('src="/dz23-juridico-logo.png"');
+      expect(source, file).toContain('src="/dz23-juridico-logo.webp"');
     }
   });
 
@@ -35,7 +35,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     const manifest = read("public/manifest.json");
 
     expect(root).toContain("/dz23-juridico-mark.png");
-    expect(root).toContain("/dz23-juridico-logo.png");
+    expect(root).toContain("/dz23-juridico-logo.webp");
     expect(manifest).toContain("/dz23-juridico-mark.png");
     expect(manifest).toContain('"type": "image/png"');
     expect(manifest).not.toContain("/favicon.ico");
@@ -49,5 +49,13 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     expect(sidebar).toContain('src="/dz23-juridico-mark.png"');
     expect(sidebar).toContain('alt="DZ23 Jurídico.IA"');
     expect(sidebar).not.toContain('<ShieldCheck className="mx-auto');
+  });
+
+  it("mantém a imagem editorial da hero disponível e referenciada", () => {
+    const landing = read("src/routes/index.tsx");
+
+    expect(existsSync(resolve(process.cwd(), "public/dz23-juridico-hero-office.webp"))).toBe(true);
+    expect(landing).toContain('src="/dz23-juridico-hero-office.webp"');
+    expect(landing).toContain('alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"');
   });
 });

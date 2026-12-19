@@ -173,7 +173,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: "DZ23 Jurídico.IA",
           url: "https://www.dz23juridico.com.br",
-          logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.png",
+          logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.webp",
           sameAs: [],
           description:
             "Plataforma brasileira de inteligência artificial jurídica para escritórios de advocacia.",

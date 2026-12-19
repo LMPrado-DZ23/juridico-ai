@@ -1148,3 +1148,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run build:desktop` -> PASS; `npm --workspace apps/desktop run test` -> PASS (`18 arquivos em dist`); `validate-scaffold.ps1` -> PASS; hash do `.ico` -> `296C658D25A217CDC909D26EE6387D002CE3C33AD9FE244E48D9AF4B65F2156A`.
 - Limitação: Tauri CLI/WebView nativo, empacotamento e assinatura continuam `NOT_VERIFIED`; `bundle.active` permanece `false` por segurança.
 - Percentual do bloco: `100%` no asset e smoke local do shell desktop; `NOT_VERIFIED` para execução nativa/empacotamento. O indicador global permanece `44%` provisório.
+
+## FE-04-20 — hero editorial com imagem real de contexto jurídico
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a composição pública da hero em desktop e mobile; Lighthouse após esta alteração e homologação autenticada continuam `NOT_VERIFIED` até o CI concluir.
+- A hero passou a usar uma imagem editorial de ambiente jurídico contemporâneo, com autos, pasta e computador, em vez de depender somente de uma prévia sintética sobre fundo abstrato. A imagem é demonstração visual, não representa cliente, caso ou resultado real.
+- A referência de direção foi a narrativa visual orientada a casos, processo e governança observada no site [GetEnter](https://www.getenter.ai/), sem copiar marca, layout ou assets. O asset foi gerado localmente com a skill de geração de imagem e convertido para WebP (~101 KB), com `width`, `height`, `fetchPriority` e `alt` descritivo.
+- A imagem recebeu overlay escuro para preservar contraste da prévia jurídica e mantém `object-cover` responsivo. Em 390px não houve overflow horizontal; em 1440px a composição foi inspecionada visualmente e preservou a hierarquia editorial, a marca oficial e os CTAs.
+- O asset da wordmark também foi otimizado para WebP (~95 KB), preservando o PNG oficial do mark para favicon, PWA e contextos que exigem PNG.
+- A instalação de `npx impeccable install` foi executada por solicitação explícita do proprietário. Os arquivos gerados por essa ferramenta permanecem fora da entrega de produto desta fatia e não foram usados como evidência de homologação.
+- EVIDENCE: `fe16-20-official-logo-integrity.test.ts` + `fe16-19-public-responsive-visual-integrity.test.ts` -> `5 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; inspeção Playwright em `1440x900` e `390x844` -> PASS para carregamento da imagem, proporção e ausência de overflow; `npm --workspace apps/web run lint` -> `FAIL` por 11 problemas preexistentes fora do trecho alterado; Lighthouse desta versão -> `NOT_VERIFIED`.
+- Percentual do bloco: `100%` para a integração editorial pública e os critérios locais verificados; `NOT_VERIFIED` para Lighthouse, autenticação Supabase e homologação das telas internas. O indicador global permanece `44%` provisório.

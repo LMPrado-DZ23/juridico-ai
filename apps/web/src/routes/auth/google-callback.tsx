@@ -45,7 +45,7 @@ function GoogleCallbackPage() {
         aria-live="polite"
       >
         <img
-          src="/dz23-juridico-logo.png"
+          src="/dz23-juridico-logo.webp"
           alt="DZ23 Jurídico.IA"
           className="h-12 w-auto max-w-[190px] object-contain object-left"
         />

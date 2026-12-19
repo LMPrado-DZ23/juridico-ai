@@ -58,7 +58,7 @@ export function ForgotPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <img
-            src="/dz23-juridico-logo.png"
+            src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
             className="mb-3 h-12 w-auto max-w-[190px] object-contain object-left"
           />
