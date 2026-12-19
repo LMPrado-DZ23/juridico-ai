@@ -521,7 +521,7 @@ export type EnvironmentId = keyof typeof ENVIRONMENT_POLICY;
 
 export type BackendOperation = {
   id: string;
-  method: "GET" | "POST" | "PATCH" | "DELETE";
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
   sensitive: boolean;
   /** false = ainda não confrontado com a API FastAPI real. Nada aqui é assumido como existente. */
@@ -534,6 +534,42 @@ export type BackendOperation = {
 };
 
 export const BACKEND_OPERATIONS: BackendOperation[] = [
+  {
+    id: "upload.sessao",
+    method: "POST",
+    path: "/api/v1/casos/{casoId}/uploads",
+    sensitive: true,
+    verifiedAgainstApi: false,
+    expectedContract: "UploadSessionResponse",
+    policy: "O tenant e a chave de storage são derivados no servidor; o navegador nunca escolhe bucket ou tenant.",
+    expectedError: "409 para idempotência conflitante; 413 para limite; 422 para nome ou partes inválidas.",
+    dependency: "FastAPI F2-02/F2-03; storage local ou S3/MinIO presigned configurado.",
+    test: "Integração PostgreSQL com idempotência, tamanho e nome seguro; E2E presigned ainda pendente.",
+  },
+  {
+    id: "upload.presign-part",
+    method: "POST",
+    path: "/api/v1/uploads/{uploadId}/parts/{partNumber}/presign",
+    sensitive: true,
+    verifiedAgainstApi: false,
+    expectedContract: "UploadPresignResponse",
+    policy: "URL curta e emitida somente para sessão do tenant autenticado; nunca persistir URL ou credencial no frontend.",
+    expectedError: "404 sessão inexistente; 409 backend não-S3 ou sessão concluída; 410 sessão expirada.",
+    dependency: "F2-03 ObjectStorage S3/MinIO com credenciais de runtime.",
+    test: "Fake S3 valida operação upload_part e ETag; teste contra storage real ainda pendente.",
+  },
+  {
+    id: "upload.register-part",
+    method: "POST",
+    path: "/api/v1/uploads/{uploadId}/parts/{partNumber}/register",
+    sensitive: true,
+    verifiedAgainstApi: false,
+    expectedContract: "UploadPartResponse",
+    policy: "ETag, tamanho e hash são metadados registrados para a sessão autenticada; retry divergente falha fechado.",
+    expectedError: "409 metadados divergentes; 413 parte acima do limite; 422 parte fora da sessão.",
+    dependency: "F2-03 migration 008 e callback explícito após PUT presigned.",
+    test: "Integração registra uma parte uma única vez; E2E presigned ainda pendente.",
+  },
   {
     id: "caso.ler",
     method: "GET",

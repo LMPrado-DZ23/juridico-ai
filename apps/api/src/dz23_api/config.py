@@ -24,6 +24,13 @@ class Settings(BaseSettings):
     database_url: str | None = None
     cors_allowed_origins: str = ""
     upload_storage_root: str = ""
+    upload_storage_backend: Literal["local", "s3"] = "local"
+    upload_s3_bucket: str = ""
+    upload_s3_region: str = "us-east-1"
+    upload_s3_endpoint_url: str | None = None
+    upload_s3_access_key_id: str | None = None
+    upload_s3_secret_access_key: str | None = Field(default=None, repr=False)
+    upload_s3_presign_ttl_seconds: int = Field(default=900, ge=60, le=3600)
     upload_session_ttl_seconds: int = Field(default=3600, ge=60, le=86_400)
     upload_max_part_bytes: int = Field(default=8 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024)
     upload_max_file_bytes: int = Field(
@@ -48,6 +55,8 @@ class Settings(BaseSettings):
             and (self.jwt_jwks_url.username is not None or self.jwt_jwks_url.password is not None)
         ):
             raise ValueError("A URL JWKS não pode conter credenciais")
+        if self.upload_storage_backend == "s3" and not self.upload_s3_bucket.strip():
+            raise ValueError("DZ23_UPLOAD_S3_BUCKET é obrigatório quando o storage é s3")
         return self
 
     @property

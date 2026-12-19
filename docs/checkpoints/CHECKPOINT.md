@@ -632,3 +632,23 @@ NÃO VERIFICADO: S3/MinIO presigned, object storage de produção, limpeza de
 expirados/órfãos, quotas, antivírus, object lock/retention, worker OCR,
 enumeração, E2E browser do upload e revisão independente pós-correção. O
 adaptador local é evidência de protocolo, não prontidão de produção.
+
+## F2-03 — object storage S3/MinIO e URLs presigned
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `100%`
+(4/4 critérios locais: adapter provider, persistência do multipart, rotas de
+presign/registro/finalização e contrato frontend fail-closed).
+
+EVIDENCE: `boto3==1.43.87` foi adicionado ao ambiente da API. O
+`ObjectStorage` suporta backend local e S3; a migration 008 persiste
+`storage_backend`, `provider_upload_id` e `provider_etag`. As rotas presign,
+register e complete usam a sessão/tenant derivados no servidor.
+
+EVIDENCE: `uv run --project apps/api pytest apps/api/tests/test_storage.py -q`
+-> `2 passed`; integração F2-02 com migration 008 -> `4 passed`; contrato web
+F2-03 -> `1 passed`; Ruff, typecheck e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: endpoint S3/MinIO real, IAM/policies, CORS do bucket, KMS,
+lifecycle/abort de multipart abandonado, checksum SHA-256 do objeto completo,
+E2E browser com PUT presigned, quotas, antivírus, OCR e revisão independente.
+O fake S3 comprova o contrato do adapter, não a disponibilidade do provider.

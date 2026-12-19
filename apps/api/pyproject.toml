@@ -5,6 +5,7 @@ description = "API FastAPI modular do DZ23 Jurídico AI"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi==0.115.6",
+  "boto3==1.43.87",
   "PyJWT[crypto]==2.10.1",
   "pydantic==2.10.5",
   "pydantic-settings==2.7.1",
