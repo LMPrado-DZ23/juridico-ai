@@ -2,8 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const read = (relativePath: string) =>
-  readFileSync(resolve(process.cwd(), relativePath), "utf8");
+const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), "utf8");
 
 describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
   it("protege Core Engine e não afirma operação sem contrato", () => {
