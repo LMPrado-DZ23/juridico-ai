@@ -224,7 +224,7 @@ export function McpCentralPage() {
       <Alert variant={serverReady ? "default" : "destructive"}>
         <Plug className="h-4 w-4" />
         <AlertTitle>
-          {serverReady ? "MCP operacional e tenant-scoped" : "Verificação do MCP pendente"}
+          {serverReady ? "Registry MCP autenticado disponível" : "Verificação do MCP pendente"}
         </AlertTitle>
         <AlertDescription>
           {serverReady
@@ -250,30 +250,29 @@ export function McpCentralPage() {
             <Plug className="h-4 w-4" /> Estado do servidor
           </CardTitle>
           <CardDescription>
-            URL e conexão só aparecem quando configuradas e testadas.
+            O overview informa o estado retornado pela API MCP. Ele não comprova uma conexão externa
+            enquanto não houver um conector implementado e verificado.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted-foreground">Configurado:</span>
-            <Badge variant={state === "ready" && data?.configured ? "default" : "secondary"}>
-              {state === "loading" ? "aguardando" : data?.configured ? "sim" : "não confirmado"}
+            <span className="text-muted-foreground">Overview recebido:</span>
+            <Badge variant={state === "ready" ? "default" : "secondary"}>
+              {state === "loading" ? "aguardando" : state === "ready" ? "sim" : "não"}
             </Badge>
-            <span className="text-muted-foreground">Testado:</span>
-            <Badge
-              variant={state === "loading" ? "secondary" : serverReady ? "default" : "secondary"}
-            >
-              {state === "loading" ? "aguardando" : serverReady ? "sim" : "não confirmado"}
+            <span className="text-muted-foreground">Resposta da API:</span>
+            <Badge variant={state === "ready" ? "default" : "secondary"}>
+              {state === "loading" ? "aguardando" : state === "ready" ? "sim" : "não"}
             </Badge>
-            <span className="text-muted-foreground">Último teste:</span>
-            <span>{data?.lastTestAt ? formatDate(data.lastTestAt) : "—"}</span>
+            <span className="text-muted-foreground">Horário do overview:</span>
+            <span>{state === "ready" && data?.lastTestAt ? formatDate(data.lastTestAt) : "—"}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-muted-foreground">URL:</span>
             <span>
               {serverReady
                 ? data?.baseUrl
-                : "não exibida — servidor não configurado ou não testado"}
+                : "não exibida — o overview não confirmou um contrato de conexão externa"}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -286,9 +285,9 @@ export function McpCentralPage() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground">
-            A autorização é compartilhada com a API. O OAuth valida emissor, audiência, validade e
-            escopos. A empresa vem da identidade autenticada em cada chamada; tentativas de escolher
-            tenant por payload são ignoradas ou rejeitadas.
+            A API valida a credencial configurada, a identidade autenticada, a membership, o papel e
+            os escopos efetivos da sessão. A empresa vem da identidade autenticada; o tenant não é
+            escolhido pela interface.
           </p>
         </CardContent>
       </Card>
@@ -593,9 +592,9 @@ export function McpCentralPage() {
                 <Lock className="h-4 w-4" />
                 <AlertTitle>Sem aprovação por agente</AlertTitle>
                 <AlertDescription>
-                  Não existe ferramenta de aprovação em nome de humano. A IA pode iniciar, cancelar
-                  ou criar operações permitidas e solicitar revisão; a decisão final continua sendo
-                  sempre humana e autenticada.
+                  A IA só pode executar as ferramentas retornadas pelo registry MCP autenticado
+                  nesta sessão. Esta interface não concede aprovação nem altera a autorização do
+                  servidor.
                 </AlertDescription>
               </Alert>
             </TabsContent>
