@@ -13,7 +13,7 @@ from .database import get_connection
 from .errors import ProblemHTTPError, problem_response
 
 ROLE_SCOPES: dict[str, frozenset[str]] = {
-    "admin_empresa": frozenset({"casos:read", "casos:write"}),
+    "admin_empresa": frozenset({"casos:read", "casos:write", "portal:manage"}),
     "advogado": frozenset({"casos:read", "casos:write"}),
     "leitor_cliente": frozenset({"portal:read"}),
 }
@@ -113,6 +113,7 @@ def get_tenant_context(
         )
 
     _set_transaction_context(connection, subject=principal.subject, tenant_id=tenant_id)
+    connection.execute("SELECT set_config('app.role', %s, true)", (role,))
     return TenantContext(
         connection=connection,
         subject=principal.subject,
@@ -125,4 +126,7 @@ def get_tenant_context(
 CasesReadContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["casos:read"])]
 CasesWriteContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["casos:write"])]
 PortalReadContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["portal:read"])]
+PortalManageContext = Annotated[
+    TenantContext, Security(get_tenant_context, scopes=["portal:manage"])
+]
 McpRegistryContext = Annotated[TenantContext, Security(get_tenant_context)]

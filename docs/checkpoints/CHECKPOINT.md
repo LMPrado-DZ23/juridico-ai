@@ -481,3 +481,20 @@ EVIDENCE: FE-27 (`8f4cc3b`) adiou `Toaster`, `CookieBanner` e `OnboardingTour` n
 STATUS: FE-27 concluído em `100%` no escopo do bloco. Último SHA de código `8f4cc3b`; documentação será publicada em bloco separado e revalidada pelo pipeline.
 EVIDENCE: FE-28 (`2f48b34`) captura `landing.png` por projeto Playwright e publica `test-results`, `playwright-report` e `.lighthouseci` como `public-frontend-evidence`; run `50323472985` -> PASS, incluindo o upload.
 STATUS: FE-28 concluído em `100%` no escopo do bloco. Artefatos de evidência estão preservados no GitHub Actions; isso não equivale à homologação visual independente ou ambiente publicado.
+
+## F1-11 — cliente canônico, publicação e integração Portal
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso verificado do bloco: `80%` do escopo formalizado.
+
+EVIDENCE: ADR-007 define o contrato provisório: `f103_clients`, grants N:N,
+`client_uuid`, publicação explícita e lifecycle server-side. Migration 005,
+rotas FastAPI de cliente/grant/publicação, políticas legadas tenant-safe e
+frontend Portal foram implementados. API unitária -> `15 PASS`; integração
+PostgreSQL sintética -> `36 PASS`, incluindo os `11` testes F1-11; web ->
+`33 arquivos / 112 testes PASS`; typecheck, Ruff, compileall e build -> PASS.
+
+NÃO VERIFICADO: CI do novo commit, rollback `up/down/up` reproduzido pelo
+orquestrador em banco isolado, homologação visual, paginação do Portal,
+OpenAPI formal de erros e execução da migração Supabase em projeto remoto.
+A decisão de cardinalidade N:N e o backfill de `client_id` para `client_uuid`
+permanecem propostas, não `owner-signed-off`.

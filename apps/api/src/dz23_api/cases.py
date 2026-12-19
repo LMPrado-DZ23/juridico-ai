@@ -3,10 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from .tenant_context import CasesReadContext, CasesWriteContext, TenantContext
@@ -51,6 +51,20 @@ class CaseDetail(CaseItem):
 class CaseList(BaseModel):
     items: list[CaseItem]
     total: int
+
+
+class PortalPublicationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["not_published", "published", "revoked"]
+
+
+class PortalPublicationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: UUID
+    client_uuid: UUID | None = None
+    status: Literal["not_published", "published", "revoked"]
 
 
 class CaseCreate(BaseModel):
@@ -483,6 +497,99 @@ def archive_case(case_id: UUID, context: CasesWriteContext) -> None:
         action="case.archived",
         before_state=before_state,
         after_state=_audit_state(context.connection, case_id),
+    )
+
+
+@router.post(
+    "/casos/{case_id}/portal-publicacao",
+    response_model=PortalPublicationResponse,
+)
+def set_portal_publication(
+    case_id: UUID,
+    payload: PortalPublicationRequest,
+    context: CasesWriteContext,
+) -> PortalPublicationResponse:
+    current = context.connection.execute(
+        """
+        SELECT client_uuid, portal_publication_status, deleted_at
+        FROM f102_cases
+        WHERE tenant_id = current_setting('app.tenant_id', true)::uuid AND id = %s
+        """,
+        (case_id,),
+    ).fetchone()
+    if current is None:
+        raise HTTPException(status_code=404, detail="Caso não encontrado.")
+    client_uuid, current_status, deleted_at = current
+    if payload.status == "published":
+        if client_uuid is None:
+            raise HTTPException(
+                status_code=422,
+                detail="Associe o processo a um cliente canônico antes de publicar.",
+            )
+        if deleted_at is not None:
+            raise HTTPException(
+                status_code=422, detail="Processo arquivado não pode ser publicado."
+            )
+        client = context.connection.execute(
+            """
+            SELECT 1 FROM f103_clients
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid
+              AND id = %s AND status = 'active'
+            """,
+            (client_uuid,),
+        ).fetchone()
+        if client is None:
+            raise HTTPException(status_code=422, detail="O cliente canônico não está ativo.")
+        context.connection.execute(
+            """
+            UPDATE f102_cases
+            SET portal_publication_status = 'published',
+                portal_published_at = now(), portal_published_by = %s,
+                portal_revoked_at = NULL, portal_revoked_by = NULL,
+                updated_at = now()
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid AND id = %s
+            """,
+            (context.subject, case_id),
+        )
+        action = "case.portal_published"
+    elif payload.status == "revoked":
+        if current_status != "published":
+            raise HTTPException(
+                status_code=422, detail="Somente um processo publicado pode ser revogado."
+            )
+        context.connection.execute(
+            """
+            UPDATE f102_cases
+            SET portal_publication_status = 'revoked',
+                portal_revoked_at = now(), portal_revoked_by = %s,
+                updated_at = now()
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid AND id = %s
+            """,
+            (context.subject, case_id),
+        )
+        action = "case.portal_publication_revoked"
+    else:
+        context.connection.execute(
+            """
+            UPDATE f102_cases
+            SET portal_publication_status = 'not_published',
+                portal_published_at = NULL, portal_published_by = NULL,
+                portal_revoked_at = NULL, portal_revoked_by = NULL,
+                updated_at = now()
+            WHERE tenant_id = current_setting('app.tenant_id', true)::uuid AND id = %s
+            """,
+            (case_id,),
+        )
+        action = "case.portal_unpublished"
+    _record_audit(
+        context,
+        case_id=case_id,
+        action=action,
+        before_state=None,
+        after_state={"portal_publication_status": payload.status, "client_uuid": client_uuid},
+    )
+    return PortalPublicationResponse(
+        case_id=case_id, client_uuid=client_uuid, status=payload.status
     )
 
 
