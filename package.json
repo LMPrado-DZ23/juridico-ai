@@ -23,7 +23,7 @@
     "test": "npm run test:web && npm run test:mobile && npm run test:desktop",
     "test:web": "npm --workspace apps/web run test",
     "test:mobile": "npm --workspace apps/mobile run test",
-    "test:desktop": "npm --workspace apps/desktop run test",
+    "test:desktop": "npm run build:desktop && npm --workspace apps/desktop run test",
     "test:e2e": "npm run test:e2e:web && npm run test:e2e:mobile",
     "test:e2e:web": "npm --workspace apps/web run test:e2e",
     "test:e2e:mobile": "npm --workspace apps/mobile run test:e2e"
