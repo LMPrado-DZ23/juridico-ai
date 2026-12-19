@@ -580,4 +580,5 @@ não aumenta o percentual verificado.
 - Progresso do bloco: `100%` no escopo de cleanup do listener e anúncio acessível dos estados locais.
 - `useNetworkStatus` agora mantém uma referência de montagem, remove explicitamente a inscrição do NetInfo no unmount e ignora eventos posteriores. `StatePanel` torna estados de erro anunciáveis sem transformar indisponibilidade em sucesso.
 - EVIDENCE: `tests/mobile-runtime.test.mjs` -> 2 testes PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run test` -> 11 testes PASS; Prettier focalizado e `git diff --check` -> PASS.
+- EVIDENCE: Frontend gate `50448349795` e Backend gate `50448349719` no commit `a667c75` -> `success`; o workflow mobile executou contrato Expo, typecheck e testes estruturais junto dos gates web, E2E autenticado e desktop.
 - Pendente: lint/build/E2E nativo, VoiceOver/TalkBack, API FastAPI operacional, MFA real e homologação Android/iOS.
