@@ -1,7 +1,7 @@
 # ADR-011 — F2-01 inventário tenant-scoped de autos
 
-**Status:** aceito para a fatia F2-01  
-**Data:** 19/12/2026  
+**Status:** aceito para a fatia F2-01
+**Data:** 19/12/2026
 
 ## Contexto
 
