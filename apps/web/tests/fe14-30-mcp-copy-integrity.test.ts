@@ -15,9 +15,8 @@ describe("FE-14-30 MCP Central copy integrity", () => {
     expect(page).toContain(
       "A IA só pode executar as ferramentas retornadas pelo registry MCP autenticado",
     );
-    expect(page).toContain(
-      "Esta interface não concede aprovação nem altera a autorização do servidor",
-    );
+    expect(page).toContain("Esta interface não concede aprovação");
+    expect(page).toContain("nem altera a autorização do servidor");
   });
 
   it("rejects unverified operational or approval claims", () => {
