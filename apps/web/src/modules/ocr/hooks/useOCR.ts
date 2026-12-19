@@ -20,8 +20,13 @@ export function useValidateExtraction() {
 
 export function useHandleSuggestion() {
   return useMutation({
-    mutationFn: ({ suggestionId, status }: { suggestionId: string; status: "accepted" | "rejected" }) =>
-      ocrService.handleSuggestion(suggestionId, status),
+    mutationFn: ({
+      suggestionId,
+      status,
+    }: {
+      suggestionId: string;
+      status: "accepted" | "rejected";
+    }) => ocrService.handleSuggestion(suggestionId, status),
     retry: false,
   });
 }

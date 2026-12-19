@@ -37,14 +37,20 @@ export class ErrorBoundary extends React.Component<Props, State> {
       message: error?.message,
       stack: error?.stack,
       componentStack: errorInfo?.componentStack,
-      route: typeof window !== "undefined" ? window.location.pathname + window.location.search : undefined,
-      user: typeof window !== "undefined" ? (window as any).__currentUserId ?? null : null,
+      route:
+        typeof window !== "undefined"
+          ? window.location.pathname + window.location.search
+          : undefined,
+      user: typeof window !== "undefined" ? ((window as any).__currentUserId ?? null) : null,
       at: new Date().toISOString(),
     };
-    // eslint-disable-next-line no-console
+
     console.error("[ErrorBoundary]", diag);
     logger.error("Boundary caught error", diag);
-    reportLovableError(error, { boundary: this.props.name || "custom_error_boundary", extra: errorInfo });
+    reportLovableError(error, {
+      boundary: this.props.name || "custom_error_boundary",
+      extra: errorInfo,
+    });
   }
 
   reset = () => {
@@ -67,7 +73,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <p className="text-sm text-muted-foreground mt-2 max-w-xl">
             {error.message || "Erro desconhecido"}
           </p>
-          <p className="text-xs text-muted-foreground mt-1">Rota: <code>{route}</code></p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Rota: <code>{route}</code>
+          </p>
 
           {isDev && (
             <details className="mt-4 text-left max-w-2xl w-full">
@@ -93,7 +101,9 @@ export class ErrorBoundary extends React.Component<Props, State> {
               Tentar novamente
             </button>
             <button
-              onClick={() => { if (typeof window !== "undefined") window.location.reload(); }}
+              onClick={() => {
+                if (typeof window !== "undefined") window.location.reload();
+              }}
               className="px-4 py-2 border rounded-md text-sm hover:bg-accent"
             >
               Recarregar

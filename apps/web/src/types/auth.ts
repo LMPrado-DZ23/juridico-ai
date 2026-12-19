@@ -1,14 +1,14 @@
 import { User } from "@supabase/supabase-js";
 
-export type UserRole = 
-  | 'Super Admin' 
-  | 'Administrador' 
-  | 'Sócio' 
-  | 'Advogado' 
-  | 'Estagiário' 
-  | 'Financeiro' 
-  | 'Atendimento' 
-  | 'Cliente';
+export type UserRole =
+  | "Super Admin"
+  | "Administrador"
+  | "Sócio"
+  | "Advogado"
+  | "Estagiário"
+  | "Financeiro"
+  | "Atendimento"
+  | "Cliente";
 
 export interface UserProfile {
   id: string;
@@ -35,4 +35,3 @@ export interface AuthState {
   isAdmin: boolean;
   permissions: string[];
 }
-

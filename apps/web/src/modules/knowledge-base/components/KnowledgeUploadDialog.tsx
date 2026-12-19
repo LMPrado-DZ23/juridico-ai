@@ -35,7 +35,7 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
     title: "",
     description: "",
     category: "Jurisprudência" as KnowledgeCategory,
-    tags: ""
+    tags: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,8 +47,11 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
         title: formData.title || selectedFile.name,
         category: formData.category,
         description: formData.description,
-        tags: formData.tags.split(",").map(t => t.trim()).filter(t => t !== ""),
-        file: selectedFile
+        tags: formData.tags
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t !== ""),
+        file: selectedFile,
       });
       onOpenChange(false);
       resetForm();
@@ -80,7 +83,7 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div 
+          <div
             className="border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer hover:bg-muted/50 transition-colors relative"
             onClick={() => fileInputRef.current?.click()}
           >
@@ -88,10 +91,10 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
               <div className="flex flex-col items-center gap-2">
                 <FileIcon className="h-10 w-10 text-primary" />
                 <span className="text-sm font-medium">{selectedFile.name}</span>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="absolute top-2 right-2" 
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2"
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedFile(null);
@@ -107,10 +110,10 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
                 <p className="text-xs text-muted-foreground mt-1">PDF, DOCX, TXT (Max. 10MB)</p>
               </>
             )}
-            <input 
-              type="file" 
-              className="hidden" 
-              ref={fileInputRef} 
+            <input
+              type="file"
+              className="hidden"
+              ref={fileInputRef}
               onChange={handleFileChange}
               accept=".pdf,.docx,.txt"
             />
@@ -118,19 +121,21 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
 
           <div className="space-y-2">
             <Label htmlFor="title">Título do Documento</Label>
-            <Input 
-              id="title" 
-              value={formData.title} 
-              onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))}
+            <Input
+              id="title"
+              value={formData.title}
+              onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
               placeholder="Opcional - usa o nome do arquivo se vazio"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="category">Categoria</Label>
-            <Select 
-              value={formData.category} 
-              onValueChange={(val: KnowledgeCategory) => setFormData(prev => ({ ...prev, category: val }))}
+            <Select
+              value={formData.category}
+              onValueChange={(val: KnowledgeCategory) =>
+                setFormData((prev) => ({ ...prev, category: val }))
+              }
             >
               <SelectTrigger>
                 <SelectValue />
@@ -148,28 +153,30 @@ export function KnowledgeUploadDialog({ open, onOpenChange }: KnowledgeUploadDia
 
           <div className="space-y-2">
             <Label htmlFor="description">Descrição / Resumo</Label>
-            <Textarea 
-              id="description" 
-              value={formData.description} 
-              onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            <Textarea
+              id="description"
+              value={formData.description}
+              onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Breve resumo do conteúdo..."
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="tags">Tags (separadas por vírgula)</Label>
-            <Input 
-              id="tags" 
-              value={formData.tags} 
-              onChange={e => setFormData(prev => ({ ...prev, tags: e.target.value }))}
+            <Input
+              id="tags"
+              value={formData.tags}
+              onChange={(e) => setFormData((prev) => ({ ...prev, tags: e.target.value }))}
               placeholder="civil, execucao, tese"
             />
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={createDocument.isPending || !selectedFile}>
-              {createDocument.isPending ? 'Enviando...' : 'Fazer Upload'}
+              {createDocument.isPending ? "Enviando..." : "Fazer Upload"}
             </Button>
           </DialogFooter>
         </form>

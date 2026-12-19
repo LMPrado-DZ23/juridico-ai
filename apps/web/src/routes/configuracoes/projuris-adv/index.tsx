@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import ProjurisIntegrationPage from '@/modules/integrations/pages/ProjurisIntegration';
-import { IntegrationDisabledBanner } from '@/components/feedback/IntegrationDisabledBanner';
+import { createFileRoute } from "@tanstack/react-router";
+import ProjurisIntegrationPage from "@/modules/integrations/pages/ProjurisIntegration";
+import { IntegrationDisabledBanner } from "@/components/feedback/IntegrationDisabledBanner";
 
-export const Route = createFileRoute('/configuracoes/projuris-adv/')({
+export const Route = createFileRoute("/configuracoes/projuris-adv/")({
   component: ProjurisWrapper,
 });
 

@@ -1,12 +1,12 @@
 import { Database } from "@/integrations/supabase/types";
 
-export type CalendarEvent = Database['public']['Tables']['calendar_events']['Row'] & {
-  client?: { id: string, name: string } | null;
-  process?: { id: string, title: string, process_number: string | null } | null;
-  assigned_to_user?: { id: string, full_name: string } | null;
+export type CalendarEvent = Database["public"]["Tables"]["calendar_events"]["Row"] & {
+  client?: { id: string; name: string } | null;
+  process?: { id: string; title: string; process_number: string | null } | null;
+  assigned_to_user?: { id: string; full_name: string } | null;
 };
 
-export type EventType = 'hearing' | 'meeting' | 'deadline' | 'task';
+export type EventType = "hearing" | "meeting" | "deadline" | "task";
 
 export interface AgendaFilters {
   start?: string;

@@ -4,13 +4,11 @@ import { telemetryService } from "@/services/telemetry-service";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 
-
-
 export function useAIConversations() {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['ai-conversations', profile?.id],
+    queryKey: ["ai-conversations", profile?.id],
     queryFn: () => {
       if (!profile?.id) return [];
       return aiService.getConversations(profile.id);
@@ -21,7 +19,7 @@ export function useAIConversations() {
 
 export function useAIMessages(conversationId?: string) {
   return useQuery({
-    queryKey: ['ai-messages', conversationId],
+    queryKey: ["ai-messages", conversationId],
     queryFn: () => {
       if (!conversationId) return [];
       return aiService.getMessages(conversationId);
@@ -41,17 +39,16 @@ export function useCreateConversation() {
         ...data,
         user_id: profile.id,
         company_id: profile.company_id,
-        model_provider: 'local',
-        model_name: 'sofia-core-v1'
+        model_provider: "local",
+        model_name: "sofia-core-v1",
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai-conversations'] });
+      queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
     onError: (error: any) => {
       toast.error("Erro ao criar conversa", { description: error.message });
-    }
-
+    },
   });
 }
 
@@ -60,61 +57,66 @@ export function useSendMessage() {
   const { profile } = useAuth();
 
   return useMutation({
-    mutationFn: async (data: { conversation_id: string; content: string; role: string; confidence_score?: number; metadata?: any }) => {
+    mutationFn: async (data: {
+      conversation_id: string;
+      content: string;
+      role: string;
+      confidence_score?: number;
+      metadata?: any;
+    }) => {
       if (!profile?.company_id) throw new Error("Não autenticado");
-      
+
       const result = await aiService.saveMessage({
         ...data,
-        company_id: profile.company_id
+        company_id: profile.company_id,
       });
 
       // Log FinOps usage for AI
       telemetryService.logFinOps({
-        provider: data.metadata?.provider || 'openai',
-        resource_type: 'token_usage',
+        provider: data.metadata?.provider || "openai",
+        resource_type: "token_usage",
         quantity: Math.ceil(data.content.length / 4),
-        metadata: { conversation_id: data.conversation_id, latency_ms: data.metadata?.latency_ms }
+        metadata: { conversation_id: data.conversation_id, latency_ms: data.metadata?.latency_ms },
       });
 
       // Log telemetry for Sofia
-      if (data.role === 'user') {
+      if (data.role === "user") {
         telemetryService.logActivity({
-          module: 'AI',
-          action: 'send_message',
-          metadata: { conversation_id: data.conversation_id }
+          module: "AI",
+          action: "send_message",
+          metadata: { conversation_id: data.conversation_id },
         });
       } else {
         // Sofia performance log
         telemetryService.logActivity({
-          module: 'AI',
-          action: 'assistant_response',
-          status: 'success',
-          metadata: { 
-            conversation_id: data.conversation_id, 
+          module: "AI",
+          action: "assistant_response",
+          status: "success",
+          metadata: {
+            conversation_id: data.conversation_id,
             confidence: data.confidence_score,
-            latency: data.metadata?.latency_ms
-          }
+            latency: data.metadata?.latency_ms,
+          },
         });
       }
 
       return result;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['ai-messages', variables.conversation_id] });
-      queryClient.invalidateQueries({ queryKey: ['ai-conversations'] });
+      queryClient.invalidateQueries({ queryKey: ["ai-messages", variables.conversation_id] });
+      queryClient.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
     onError: (error: any) => {
       toast.error("Erro ao enviar mensagem", { description: error.message });
-    }
+    },
   });
-
 }
 
 export function useAIFolders() {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['ai-folders', profile?.id],
+    queryKey: ["ai-folders", profile?.id],
     queryFn: () => {
       if (!profile?.id) return [];
       return aiService.getFolders(profile.id);
@@ -127,13 +129,13 @@ export function useContextualMemories(params: { client_id?: string; process_id?:
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['ai-memories', profile?.id, params],
+    queryKey: ["ai-memories", profile?.id, params],
     queryFn: () => {
       if (!profile?.id || !profile?.company_id) return [];
       return aiService.getContextualMemories({
         company_id: profile.company_id,
         user_id: profile.id,
-        ...params
+        ...params,
       });
     },
     enabled: !!profile?.id && !!profile?.company_id,
@@ -147,11 +149,11 @@ export function useUpdateMessageFeedback() {
     mutationFn: (data: { messageId: string; status: string; comment?: string }) => {
       return aiService.updateMessageFeedback(data.messageId, {
         status: data.status,
-        comment: data.comment
+        comment: data.comment,
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai-messages'] });
+      queryClient.invalidateQueries({ queryKey: ["ai-messages"] });
     },
   });
 }
@@ -164,7 +166,7 @@ export function useSaveMemory() {
       return aiService.saveMemory(data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ai-memories'] });
+      queryClient.invalidateQueries({ queryKey: ["ai-memories"] });
     },
   });
 }

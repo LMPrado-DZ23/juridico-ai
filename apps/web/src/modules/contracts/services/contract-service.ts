@@ -1,5 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
-import { Contract, ContractTemplate, ContractHistory, ContractFilters, ContractCreateData } from "../types";
+import {
+  Contract,
+  ContractTemplate,
+  ContractHistory,
+  ContractFilters,
+  ContractCreateData,
+} from "../types";
 import { getLogger } from "@/services/logger";
 
 const logger = getLogger("ContractService");
@@ -8,23 +14,25 @@ export const contractService = {
   async listContracts(filters: ContractFilters = {}): Promise<Contract[]> {
     try {
       let query = supabase
-        .from('contracts')
-        .select(`
+        .from("contracts")
+        .select(
+          `
           *,
           client:clients(id, name),
           process:processes(id, title, process_number),
           template:contract_templates(id, name)
-        `)
-        .is('deleted_at', null);
+        `,
+        )
+        .is("deleted_at", null);
 
       if (filters.search) {
         query = query.or(`title.ilike.%${filters.search}%`);
       }
 
-      if (filters.status) query = query.eq('status', filters.status);
-      if (filters.client_id) query = query.eq('client_id', filters.client_id);
+      if (filters.status) query = query.eq("status", filters.status);
+      if (filters.client_id) query = query.eq("client_id", filters.client_id);
 
-      const { data, error } = await query.order('created_at', { ascending: false });
+      const { data, error } = await query.order("created_at", { ascending: false });
 
       if (error) throw error;
       return data as unknown as Contract[];
@@ -36,14 +44,16 @@ export const contractService = {
 
   async getContract(id: string): Promise<Contract | null> {
     const { data, error } = await supabase
-      .from('contracts')
-      .select(`
+      .from("contracts")
+      .select(
+        `
         *,
         client:clients(id, name),
         process:processes(id, title, process_number),
         template:contract_templates(id, name)
-      `)
-      .eq('id', id)
+      `,
+      )
+      .eq("id", id)
       .single();
 
     if (error) throw error;
@@ -52,25 +62,27 @@ export const contractService = {
 
   async listTemplates(): Promise<ContractTemplate[]> {
     const { data, error } = await supabase
-      .from('contract_templates')
-      .select('*')
-      .is('deleted_at', null)
-      .order('name');
-    
+      .from("contract_templates")
+      .select("*")
+      .is("deleted_at", null)
+      .order("name");
+
     if (error) throw error;
     return data;
   },
 
   async getHistory(contractId: string): Promise<ContractHistory[]> {
     const { data, error } = await supabase
-      .from('contract_history')
-      .select(`
+      .from("contract_history")
+      .select(
+        `
         *,
         created_by_user:users(full_name)
-      `)
-      .eq('contract_id', contractId)
-      .order('version', { ascending: false });
-    
+      `,
+      )
+      .eq("contract_id", contractId)
+      .order("version", { ascending: false });
+
     if (error) throw error;
     return data as unknown as ContractHistory[];
   },
@@ -85,11 +97,11 @@ export const contractService = {
       process_id: data.process_id || null,
       template_id: data.template_id || null,
       company_id: companyId,
-      version: 1
+      version: 1,
     };
 
     const { data: contract, error } = await supabase
-      .from('contracts')
+      .from("contracts")
       .insert(payload)
       .select()
       .single();
@@ -100,11 +112,14 @@ export const contractService = {
     return contract as unknown as Contract;
   },
 
-  async updateContract(id: string, data: Partial<ContractCreateData> & { version?: number }): Promise<Contract> {
+  async updateContract(
+    id: string,
+    data: Partial<ContractCreateData> & { version?: number },
+  ): Promise<Contract> {
     const { data: updatedContract, error } = await supabase
-      .from('contracts')
+      .from("contracts")
       .update(data)
-      .eq('id', id)
+      .eq("id", id)
       .select()
       .single();
 
@@ -115,17 +130,17 @@ export const contractService = {
   async processTemplate(content: string, vars: Record<string, string>): Promise<string> {
     let processed = content;
     Object.entries(vars).forEach(([key, value]) => {
-      processed = processed.replace(new RegExp(`{{${key}}}`, 'g'), value || '');
+      processed = processed.replace(new RegExp(`{{${key}}}`, "g"), value || "");
     });
     return processed;
   },
 
   async deleteContract(id: string): Promise<void> {
     const { error } = await supabase
-      .from('contracts')
+      .from("contracts")
       .update({ deleted_at: new Date().toISOString() })
-      .eq('id', id);
+      .eq("id", id);
 
     if (error) throw error;
-  }
+  },
 };

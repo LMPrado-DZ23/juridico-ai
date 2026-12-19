@@ -1,5 +1,9 @@
 import { useState, useEffect } from "react";
-import { useCreateWorkflowRun, useUpdateWorkflowRun, useWorkflowStages } from "../hooks/useWorkflow";
+import {
+  useCreateWorkflowRun,
+  useUpdateWorkflowRun,
+  useWorkflowStages,
+} from "../hooks/useWorkflow";
 import { useProcesses } from "@/modules/legal-process/hooks/use-process";
 import { useContracts } from "@/modules/contracts/hooks/use-contracts";
 import { Button } from "@/components/ui/button";
@@ -36,8 +40,8 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
   const { data: contracts } = useContracts();
 
   const [formData, setFormData] = useState<any>({
-    status: 'active' as WorkflowStatus,
-    priority: 'medium' as WorkflowPriority,
+    status: "active" as WorkflowStatus,
+    priority: "medium" as WorkflowPriority,
   });
 
   useEffect(() => {
@@ -50,12 +54,12 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
           responsible_id: run.responsible_id || undefined,
           status: run.status,
           priority: run.priority,
-          due_date: run.due_date ? new Date(run.due_date).toISOString().split('T')[0] : undefined,
+          due_date: run.due_date ? new Date(run.due_date).toISOString().split("T")[0] : undefined,
         });
       } else {
         setFormData({
-          status: 'active' as WorkflowStatus,
-          priority: 'medium' as WorkflowPriority,
+          status: "active" as WorkflowStatus,
+          priority: "medium" as WorkflowPriority,
           current_stage_id: stages?.[0]?.id,
         });
       }
@@ -82,7 +86,7 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{run ? 'Editar Fluxo' : 'Iniciar Novo Fluxo'}</DialogTitle>
+          <DialogTitle>{run ? "Editar Fluxo" : "Iniciar Novo Fluxo"}</DialogTitle>
           <DialogDescription>
             Gerencie o acompanhamento de processos ou contratos.
           </DialogDescription>
@@ -91,14 +95,19 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
         <form onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="space-y-2">
             <Label>Vincular Processo</Label>
-            <Select value={formData.process_id || ''} onValueChange={(val) => updateField('process_id', val === 'none' ? undefined : val)}>
+            <Select
+              value={formData.process_id || ""}
+              onValueChange={(val) => updateField("process_id", val === "none" ? undefined : val)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione um processo" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Nenhum</SelectItem>
-                {processes?.map(p => (
-                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                {processes?.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.title}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -106,14 +115,19 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
 
           <div className="space-y-2">
             <Label>Ou Vincular Contrato</Label>
-            <Select value={formData.contract_id || ''} onValueChange={(val) => updateField('contract_id', val === 'none' ? undefined : val)}>
+            <Select
+              value={formData.contract_id || ""}
+              onValueChange={(val) => updateField("contract_id", val === "none" ? undefined : val)}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione um contrato" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Nenhum</SelectItem>
-                {contracts?.map(c => (
-                  <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                {contracts?.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.title}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -122,20 +136,28 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Estágio Atual</Label>
-              <Select value={formData.current_stage_id || ''} onValueChange={(val) => updateField('current_stage_id', val)}>
+              <Select
+                value={formData.current_stage_id || ""}
+                onValueChange={(val) => updateField("current_stage_id", val)}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
-                  {stages?.map(s => (
-                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  {stages?.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.name}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Prioridade</Label>
-              <Select value={formData.priority} onValueChange={(val) => updateField('priority', val)}>
+              <Select
+                value={formData.priority}
+                onValueChange={(val) => updateField("priority", val)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -151,17 +173,21 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
 
           <div className="space-y-2">
             <Label>Data Limite</Label>
-            <Input 
-              type="date" 
-              value={formData.due_date || ''} 
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateField('due_date', e.target.value)} 
+            <Input
+              type="date"
+              value={formData.due_date || ""}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                updateField("due_date", e.target.value)
+              }
             />
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={createRun.isPending || updateRun.isPending}>
-              {run ? 'Atualizar' : 'Iniciar'}
+              {run ? "Atualizar" : "Iniciar"}
             </Button>
           </DialogFooter>
         </form>

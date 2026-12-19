@@ -51,10 +51,11 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
+import type { LucideIcon } from "lucide-react";
 
 type MenuItem = {
   title: string;
-  icon: any;
+  icon: LucideIcon;
   path: string;
   permissions?: string[];
   flag?: string;
@@ -333,7 +334,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const location = useLocation();
   const navigate = useNavigate();
 
-  const roleName = profile?.role?.name;
+  const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
 
   const menuGroups = useMemo(() => getMenuGroups(roleName, flags), [roleName, flags]);
@@ -352,7 +353,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
-      navigate({ to: match.path as any });
+      navigate({ to: match.path as never });
     }
 
     setSearchQuery("");
@@ -631,7 +632,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 variant="ghost"
                 size="icon"
                 aria-label="Notificações do portal do cliente"
-                onClick={() => navigate({ to: "/portal-cliente/notificacoes" as any })}
+                onClick={() => navigate({ to: "/portal-cliente/notificacoes" as never })}
               >
                 <Bell size={20} aria-hidden="true" />
               </Button>

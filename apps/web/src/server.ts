@@ -24,7 +24,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
-  
+
   // If it's a 500 error but not JSON, it's likely a serious crash
   if (!contentType.includes("application/json")) {
     console.error("NON_JSON_500_ERROR:", response.status, await response.text());
@@ -41,7 +41,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
   const capturedError = consumeLastCapturedError();
   console.error("SSR_FATAL_ERROR:", capturedError ?? new Error(`h3 swallowed SSR error: ${body}`));
-  
+
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },

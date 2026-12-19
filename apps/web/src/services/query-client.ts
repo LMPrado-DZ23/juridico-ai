@@ -11,7 +11,7 @@ export const createQueryClient = () => {
         staleTime: 1000 * 60 * 5, // 5 minutes
         gcTime: 1000 * 60 * 30, // 30 minutes (replaces cacheTime)
         refetchOnWindowFocus: false, // Prevents aggressive refetching
-        refetchOnReconnect: 'always',
+        refetchOnReconnect: "always",
         retry: (failureCount, error: any) => {
           // Don't retry on auth or validation errors
           if (error?.type === "unauthorized" || error?.type === "validation") return false;

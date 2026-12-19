@@ -16,8 +16,8 @@ export function IntegrationDisabledBanner({ integration }: Props) {
           {integration ? `Integração ${integration} em configuração` : "Integração em configuração"}
         </p>
         <p className="text-sm opacity-90">
-          Esta integração está em fase final de configuração e será liberada em breve.
-          As ações de sincronização estão temporariamente indisponíveis.
+          Esta integração está em fase final de configuração e será liberada em breve. As ações de
+          sincronização estão temporariamente indisponíveis.
         </p>
       </div>
     </div>

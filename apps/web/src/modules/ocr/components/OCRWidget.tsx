@@ -17,14 +17,13 @@ export function OCRWidget({ documentId: _documentId }: OCRWidgetProps) {
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-amber-950 dark:text-amber-100">
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            O serviço de processamento ainda não possui contrato operacional autorizado neste
-            ambiente.
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />O serviço de
+            processamento ainda não possui contrato operacional autorizado neste ambiente.
           </p>
           <p className="text-amber-900/80 dark:text-amber-100/80">
-            Nenhuma extração, confiança, sugestão, validação, cadastro ou processamento é
-            consultado ou simulado. A funcionalidade será liberada somente após a integração
-            tenant-scoped ser homologada.
+            Nenhuma extração, confiança, sugestão, validação, cadastro ou processamento é consultado
+            ou simulado. A funcionalidade será liberada somente após a integração tenant-scoped ser
+            homologada.
           </p>
         </CardContent>
       </Card>

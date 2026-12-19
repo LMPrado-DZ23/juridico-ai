@@ -4,14 +4,16 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function useMarketplaceCategories() {
   return useQuery({
-    queryKey: ['marketplace-categories'],
+    queryKey: ["marketplace-categories"],
     queryFn: () => marketplaceService.listCategories(),
   });
 }
 
-export function useMarketplaceItems(filters: { category_id?: string; type?: MarketplaceItemType; search?: string } = {}) {
+export function useMarketplaceItems(
+  filters: { category_id?: string; type?: MarketplaceItemType; search?: string } = {},
+) {
   return useQuery({
-    queryKey: ['marketplace-items', filters],
+    queryKey: ["marketplace-items", filters],
     queryFn: () => marketplaceService.listItems(filters),
   });
 }
@@ -19,7 +21,7 @@ export function useMarketplaceItems(filters: { category_id?: string; type?: Mark
 export function useMarketplaceFavorites() {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ['marketplace-favorites', user?.id],
+    queryKey: ["marketplace-favorites", user?.id],
     queryFn: () => {
       if (!user?.id) return [];
       return marketplaceService.getFavorites(user.id);
@@ -38,7 +40,7 @@ export function useToggleFavorite() {
       return marketplaceService.toggleFavorite(itemId, user.id, isFavorite);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['marketplace-favorites'] });
+      queryClient.invalidateQueries({ queryKey: ["marketplace-favorites"] });
     },
   });
 }
@@ -48,12 +50,20 @@ export function useRateItem() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: ({ itemId, rating, comment }: { itemId: string; rating: number; comment?: string }) => {
+    mutationFn: ({
+      itemId,
+      rating,
+      comment,
+    }: {
+      itemId: string;
+      rating: number;
+      comment?: string;
+    }) => {
       if (!user?.id) throw new Error("Não autenticado");
       return marketplaceService.rateItem(itemId, user.id, rating, comment);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['marketplace-items'] });
+      queryClient.invalidateQueries({ queryKey: ["marketplace-items"] });
     },
   });
 }

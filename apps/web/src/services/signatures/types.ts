@@ -1,9 +1,9 @@
-export type SignatureProviderName = 'zapsign' | 'clicksign';
+export type SignatureProviderName = "zapsign" | "clicksign";
 
 export interface SignatureResponse {
   id: string;
   external_id: string;
-  status: 'pending' | 'signed' | 'rejected' | 'error' | 'canceled' | 'expired';
+  status: "pending" | "signed" | "rejected" | "error" | "canceled" | "expired";
   url?: string;
   preview_url?: string;
   hash?: string;
@@ -17,6 +17,6 @@ export interface SignatureProvider {
     pdf_base64?: string;
     signers: Array<{ name: string; email: string }>;
   }): Promise<SignatureResponse>;
-  
+
   getSignatureStatus(external_id: string): Promise<SignatureResponse>;
 }

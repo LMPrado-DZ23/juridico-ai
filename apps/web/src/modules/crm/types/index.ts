@@ -1,15 +1,15 @@
 import { Database } from "@/integrations/supabase/types";
 
-export type Client = Database['public']['Tables']['clients']['Row'] & {
-  legal_entity?: Database['public']['Tables']['legal_entities']['Row'] | null;
-  tags?: Database['public']['Tables']['client_tags']['Row'][];
+export type Client = Database["public"]["Tables"]["clients"]["Row"] & {
+  legal_entity?: Database["public"]["Tables"]["legal_entities"]["Row"] | null;
+  tags?: Database["public"]["Tables"]["client_tags"]["Row"][];
   phone_celular?: string | null;
   phone_whatsapp?: string | null;
 };
 
-export type LegalEntity = Database['public']['Tables']['legal_entities']['Row'];
+export type LegalEntity = Database["public"]["Tables"]["legal_entities"]["Row"];
 
-export type ClientTimeline = Database['public']['Tables']['client_timeline']['Row'] & {
+export type ClientTimeline = Database["public"]["Tables"]["client_timeline"]["Row"] & {
   user?: { full_name: string } | null;
 };
 
@@ -17,7 +17,7 @@ export interface ClientFilters {
   search?: string;
   status?: string;
   category?: string;
-  type?: 'individual' | 'company';
+  type?: "individual" | "company";
   tag?: string;
 }
 
@@ -29,7 +29,7 @@ export interface ClientFormData {
   phone_whatsapp: string;
   status: string;
   category: string;
-  type: 'individual' | 'company';
+  type: "individual" | "company";
   // Individual fields
   cpf?: string;
   rg?: string;
@@ -53,4 +53,3 @@ export interface ClientFormData {
     zip: string;
   };
 }
-

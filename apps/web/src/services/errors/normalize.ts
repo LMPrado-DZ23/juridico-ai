@@ -13,11 +13,13 @@ export const normalizeError = (error: unknown): ApplicationError => {
   // Supabase/PostgREST error check
   if (error != null && typeof error === "object" && "code" in error && "message" in error) {
     const pgError = error as { code: string; message: string };
-    
+
     // Common Postgres error codes
-    if (pgError.code === "23505") return new ApplicationError("conflict", "Já existe um registro com estes dados", error);
+    if (pgError.code === "23505")
+      return new ApplicationError("conflict", "Já existe um registro com estes dados", error);
     if (pgError.code === "PGRST116") return ApplicationError.notFound("Registro não encontrado");
-    if (pgError.code === "42501") return ApplicationError.forbidden("Permissão negada no banco de dados");
+    if (pgError.code === "42501")
+      return ApplicationError.forbidden("Permissão negada no banco de dados");
   }
 
   if (error instanceof Error) {

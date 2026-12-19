@@ -4,21 +4,25 @@ import { toast } from "sonner";
 
 export function useWhatsAppInstances() {
   return useQuery({
-    queryKey: ['whatsapp-instances'],
+    queryKey: ["whatsapp-instances"],
     queryFn: () => whatsappService.listInstances(),
   });
 }
 
-export function useWhatsAppMessages(filters?: { client_id?: string; process_id?: string; contract_id?: string }) {
+export function useWhatsAppMessages(filters?: {
+  client_id?: string;
+  process_id?: string;
+  contract_id?: string;
+}) {
   return useQuery({
-    queryKey: ['whatsapp-messages', filters],
+    queryKey: ["whatsapp-messages", filters],
     queryFn: () => whatsappService.listMessages(filters),
   });
 }
 
 export function useWhatsAppTemplates() {
   return useQuery({
-    queryKey: ['whatsapp-templates'],
+    queryKey: ["whatsapp-templates"],
     queryFn: () => whatsappService.listTemplates(),
   });
 }
@@ -29,6 +33,6 @@ export function useSendWhatsApp() {
       whatsappService.sendMessage(payload),
     onError: (err: Error) => {
       toast.error("Envio indisponível", { description: err.message });
-    }
+    },
   });
 }

@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { LegalResearchCentral } from "../components/LegalResearchCentral";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Search, 
-  Star, 
-  History as HistoryIcon,
-  Library,
-  BadgeCheck
-} from "lucide-react";
+import { Search, Star, History as HistoryIcon, Library, BadgeCheck } from "lucide-react";
 import { useJurisprudenceHistory, useJurisprudenceFavorites } from "../hooks/useJurisprudence";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,12 +22,16 @@ export default function JurisprudencePage() {
           </div>
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Biblioteca e Jurisprudência</h1>
-            <p className="text-muted-foreground">Motor de busca inteligente com protocolo de fundamentação Sofia.</p>
+            <p className="text-muted-foreground">
+              Motor de busca inteligente com protocolo de fundamentação Sofia.
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2 text-primary bg-primary/5 px-4 py-2 rounded-full border border-primary/10">
           <BadgeCheck size={18} />
-          <span className="text-xs font-black uppercase tracking-tighter">Sofia Legal Research Ativo</span>
+          <span className="text-xs font-black uppercase tracking-tighter">
+            Sofia Legal Research Ativo
+          </span>
         </div>
       </div>
 
@@ -64,17 +62,28 @@ export default function JurisprudencePage() {
                 <Card key={fav.id} className="rounded-2xl hover:shadow-md transition-all">
                   <CardHeader>
                     <div className="flex justify-between items-start">
-                      <Badge variant="outline" className="text-[10px]">{fav.document?.tribunal}</Badge>
+                      <Badge variant="outline" className="text-[10px]">
+                        {fav.document?.tribunal}
+                      </Badge>
                       <Star className="h-4 w-4 text-yellow-500 fill-current" />
                     </div>
-                    <CardTitle className="text-base line-clamp-2 mt-2">{fav.document?.class}</CardTitle>
-                    <CardDescription className="text-[10px] uppercase font-bold">{fav.document?.number}</CardDescription>
+                    <CardTitle className="text-base line-clamp-2 mt-2">
+                      {fav.document?.class}
+                    </CardTitle>
+                    <CardDescription className="text-[10px] uppercase font-bold">
+                      {fav.document?.number}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <p className="text-xs text-muted-foreground line-clamp-3 italic bg-muted/30 p-3 rounded-lg">
                       {fav.document?.summary}
                     </p>
-                    <Button variant="ghost" className="w-full mt-4 text-[10px] font-bold uppercase rounded-full">Abrir Íntegra</Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full mt-4 text-[10px] font-bold uppercase rounded-full"
+                    >
+                      Abrir Íntegra
+                    </Button>
                   </CardContent>
                 </Card>
               ))
@@ -93,17 +102,26 @@ export default function JurisprudencePage() {
               {history && history.length > 0 ? (
                 <div className="divide-y">
                   {history.map((item) => (
-                    <div key={item.id} className="p-6 hover:bg-muted/30 transition-colors flex items-center justify-between">
+                    <div
+                      key={item.id}
+                      className="p-6 hover:bg-muted/30 transition-colors flex items-center justify-between"
+                    >
                       <div className="flex items-center gap-4">
                         <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
                           <Search className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div>
-                          <p className="font-bold text-sm">{item.query || "Pesquisa por contexto"}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase">{format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}</p>
+                          <p className="font-bold text-sm">
+                            {item.query || "Pesquisa por contexto"}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground uppercase">
+                            {format(new Date(item.created_at), "dd/MM/yyyy HH:mm")}
+                          </p>
                         </div>
                       </div>
-                      <Badge variant="secondary" className="text-[10px]">{item.results_count} resultados</Badge>
+                      <Badge variant="secondary" className="text-[10px]">
+                        {item.results_count} resultados
+                      </Badge>
                     </div>
                   ))}
                 </div>

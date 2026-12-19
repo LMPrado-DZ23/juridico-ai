@@ -10,11 +10,17 @@ export function CookieBanner() {
     if (typeof window === "undefined") return;
     try {
       if (!window.localStorage.getItem(STORAGE_KEY)) setVisible(true);
-    } catch { /* SSR/safari private */ }
+    } catch {
+      /* SSR/safari private */
+    }
   }, []);
 
   const decide = (value: "accepted" | "rejected") => {
-    try { window.localStorage.setItem(STORAGE_KEY, value); } catch { /* ignore */ }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, value);
+    } catch {
+      /* ignore */
+    }
     setVisible(false);
   };
 
@@ -29,10 +35,12 @@ export function CookieBanner() {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-foreground/90">
-          Usamos cookies essenciais para o funcionamento da plataforma e cookies analíticos para melhorar sua experiência. Leia a{" "}
+          Usamos cookies essenciais para o funcionamento da plataforma e cookies analíticos para
+          melhorar sua experiência. Leia a{" "}
           <Link to="/privacidade" className="text-primary underline-offset-2 hover:underline">
             Política de Privacidade
-          </Link>.
+          </Link>
+          .
         </p>
         <div className="flex shrink-0 gap-2">
           <button

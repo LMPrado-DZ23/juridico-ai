@@ -14,5 +14,6 @@ const unavailable = async (): Promise<never> => {
 
 export const billingService = {
   getSubscription: (_companyId: string) => unavailable(),
-  createCheckout: (_companyId: string, _planId: string, _cycle: "monthly" | "yearly") => unavailable(),
+  createCheckout: (_companyId: string, _planId: string, _cycle: "monthly" | "yearly") =>
+    unavailable(),
 };

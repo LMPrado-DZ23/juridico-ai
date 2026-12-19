@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 export function useAgenda(filters: AgendaFilters = {}) {
   return useQuery({
-    queryKey: ['agenda', filters],
+    queryKey: ["agenda", filters],
     queryFn: () => agendaService.listEvents(filters),
   });
 }
@@ -15,26 +15,26 @@ export function useCreateAgendaEvent() {
   return useMutation({
     mutationFn: (data: AgendaEventFormData) => agendaService.createEvent(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['agenda'] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
       toast.success("Evento agendado com sucesso");
     },
     onError: (error: any) => {
       toast.error("Erro ao agendado evento", { description: error.message });
-    }
+    },
   });
 }
 
 export function useUpdateAgendaEvent() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string, data: Partial<AgendaEventFormData> }) => 
+    mutationFn: ({ id, data }: { id: string; data: Partial<AgendaEventFormData> }) =>
       agendaService.updateEvent(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['agenda'] });
+      queryClient.invalidateQueries({ queryKey: ["agenda"] });
       toast.success("Evento atualizado com sucesso");
     },
     onError: (error: any) => {
       toast.error("Erro ao atualizar evento", { description: error.message });
-    }
+    },
   });
 }

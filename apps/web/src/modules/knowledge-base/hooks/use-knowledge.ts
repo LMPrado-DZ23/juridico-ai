@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function useKnowledgeDocuments(filters: KnowledgeFilters = {}) {
   return useQuery({
-    queryKey: ['knowledge-documents', filters],
+    queryKey: ["knowledge-documents", filters],
     queryFn: () => knowledgeService.listDocuments(filters),
   });
 }
@@ -17,18 +17,23 @@ export function useCreateKnowledgeDocument() {
     mutationFn: (data: KnowledgeUploadData) => knowledgeService.uploadDocument(data),
     onSuccess: (result) => {
       // Disparar indexação em background
-      supabase.functions.invoke('process-knowledge-document', {
-        body: { document_id: result.id }
-      }).then(() => {
-        // Invalidar query para atualizar status na tela
-        queryClient.invalidateQueries({ queryKey: ['knowledge-documents'] })
-      }).catch(console.error)
+      supabase.functions
+        .invoke("process-knowledge-document", {
+          body: { document_id: result.id },
+        })
+        .then(() => {
+          // Invalidar query para atualizar status na tela
+          queryClient.invalidateQueries({ queryKey: ["knowledge-documents"] });
+        })
+        .catch(console.error);
 
-      queryClient.invalidateQueries({ queryKey: ['knowledge-documents'] });
-      toast.success("Documento enviado! A Sofia está processando e aprenderá com ele em instantes.");
+      queryClient.invalidateQueries({ queryKey: ["knowledge-documents"] });
+      toast.success(
+        "Documento enviado! A Sofia está processando e aprenderá com ele em instantes.",
+      );
     },
     onError: (error: any) => {
       toast.error("Erro ao adicionar documento", { description: error.message });
-    }
+    },
   });
 }

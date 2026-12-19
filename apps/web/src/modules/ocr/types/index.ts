@@ -1,6 +1,6 @@
-export type ExtractionType = 'RG' | 'CPF' | 'CNH' | 'Contract' | 'Petition' | 'Receipt' | 'Other';
-export type OCRStatus = 'pending' | 'processing' | 'completed' | 'failed';
-export type SuggestionStatus = 'pending' | 'accepted' | 'rejected';
+export type ExtractionType = "RG" | "CPF" | "CNH" | "Contract" | "Petition" | "Receipt" | "Other";
+export type OCRStatus = "pending" | "processing" | "completed" | "failed";
+export type SuggestionStatus = "pending" | "accepted" | "rejected";
 
 export interface OCRProcessingLog {
   id: string;
@@ -31,7 +31,7 @@ export interface OCRSuggestion {
   id: string;
   company_id: string;
   extraction_id: string;
-  target_entity: 'client' | 'process';
+  target_entity: "client" | "process";
   suggested_data: Record<string, any>;
   status: SuggestionStatus;
   created_at: string;

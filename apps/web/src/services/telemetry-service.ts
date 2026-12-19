@@ -6,7 +6,7 @@ export type TelemetryEvent = {
   user_id?: string;
   company_id?: string;
   metadata?: any;
-  status?: 'success' | 'error' | 'warning';
+  status?: "success" | "error" | "warning";
   entity_type?: string;
   entity_id?: string;
 };
@@ -23,26 +23,28 @@ export type FinOpsEvent = {
 export const telemetryService = {
   async logActivity(event: TelemetryEvent) {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data: profile } = await supabase
-        .from('users')
-        .select('company_id')
-        .eq('id', user.id)
+        .from("users")
+        .select("company_id")
+        .eq("id", user.id)
         .single();
 
-      const { error } = await supabase.from('core_audit_logs').insert({
+      const { error } = await supabase.from("core_audit_logs").insert({
         user_id: user.id,
         company_id: profile?.company_id || null,
         entity_type: event.entity_type || event.module,
         entity_id: event.entity_id || crypto.randomUUID(),
         action: event.action,
         new_data: {
-          status: event.status || 'success',
-          metadata: event.metadata || {}
+          status: event.status || "success",
+          metadata: event.metadata || {},
         },
-        user_agent: typeof window !== 'undefined' ? window.navigator.userAgent : null
+        user_agent: typeof window !== "undefined" ? window.navigator.userAgent : null,
       } as any);
 
       if (error) console.error("Telemetry Error:", error);
@@ -53,30 +55,32 @@ export const telemetryService = {
 
   async logFinOps(event: FinOpsEvent) {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
 
       const { data: profile } = await supabase
-        .from('users')
-        .select('company_id')
-        .eq('id', user.id)
+        .from("users")
+        .select("company_id")
+        .eq("id", user.id)
         .single();
 
       if (!profile?.company_id) return;
 
-      const { error } = await supabase.from('finops_usage_logs').insert({
+      const { error } = await supabase.from("finops_usage_logs").insert({
         company_id: profile.company_id,
         user_id: user.id,
-        provider: event.provider || 'unknown',
-        resource_type: event.resource_type || 'unknown',
+        provider: event.provider || "unknown",
+        resource_type: event.resource_type || "unknown",
         quantity: event.quantity || 0,
         cost_estimated: event.cost_estimated ?? 0,
-        metadata: event.metadata || {}
+        metadata: event.metadata || {},
       } as any);
 
       if (error) console.error("FinOps Log Error:", error);
     } catch (err) {
       console.error("FinOps Service Failed:", err);
     }
-  }
+  },
 };

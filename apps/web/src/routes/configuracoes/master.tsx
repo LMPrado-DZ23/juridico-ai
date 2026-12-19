@@ -22,9 +22,9 @@ function MasterUnavailable() {
         <Lock className="h-4 w-4" />
         <AlertTitle>Core Engine indisponível neste ambiente</AlertTitle>
         <AlertDescription>
-          Vault, Sign Engine, Workflow Engine, auditoria e gerenciamento de chaves não
-          possuem contrato backend autorizado para esta sessão. Nenhum status operacional,
-          métrica, segredo ou ação administrativa é exibido pelo navegador.
+          Vault, Sign Engine, Workflow Engine, auditoria e gerenciamento de chaves não possuem
+          contrato backend autorizado para esta sessão. Nenhum status operacional, métrica, segredo
+          ou ação administrativa é exibido pelo navegador.
         </AlertDescription>
       </Alert>
 

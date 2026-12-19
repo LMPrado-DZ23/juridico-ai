@@ -13,8 +13,8 @@ export function WhatsAppCentral() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-amber-950 dark:text-amber-100">
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            O conector WhatsApp ainda não possui contrato operacional autorizado neste ambiente.
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />O conector
+            WhatsApp ainda não possui contrato operacional autorizado neste ambiente.
           </p>
           <p className="text-amber-900/80 dark:text-amber-100/80">
             Nenhuma instância, mensagem, template, token ou status de entrega é consultado ou

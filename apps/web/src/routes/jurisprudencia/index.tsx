@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router';
-import JurisprudencePage from '@/modules/jurisprudence/pages/JurisprudencePage';
+import { createFileRoute } from "@tanstack/react-router";
+import JurisprudencePage from "@/modules/jurisprudence/pages/JurisprudencePage";
 
-export const Route = createFileRoute('/jurisprudencia/')({
+export const Route = createFileRoute("/jurisprudencia/")({
   component: JurisprudencePage,
 });

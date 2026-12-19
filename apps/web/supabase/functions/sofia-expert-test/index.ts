@@ -21,7 +21,10 @@ serve(async (req) => {
       });
     }
 
-    const terms = query.toLowerCase().split(" ").filter((w: string) => w.length > 2);
+    const terms = query
+      .toLowerCase()
+      .split(" ")
+      .filter((w: string) => w.length > 2);
 
     // Fetch a bounded working set instead of the whole table.
     const { data: legalDocs, error } = await supabase
@@ -31,12 +34,14 @@ serve(async (req) => {
     if (error) throw error;
 
     const doc =
-      legalDocs?.find((d: any) =>
-        terms.some((term: string) => d.content?.toLowerCase().includes(term)) ||
-        terms.some((term: string) => d.law_name?.toLowerCase().includes(term)),
+      legalDocs?.find(
+        (d: any) =>
+          terms.some((term: string) => d.content?.toLowerCase().includes(term)) ||
+          terms.some((term: string) => d.law_name?.toLowerCase().includes(term)),
       ) ?? legalDocs?.[0];
 
-    let responseContent = "Não encontrei uma base legal específica para sua dúvida nos documentos atuais.";
+    let responseContent =
+      "Não encontrei uma base legal específica para sua dúvida nos documentos atuais.";
     let confidence = "0%";
 
     if (doc) {

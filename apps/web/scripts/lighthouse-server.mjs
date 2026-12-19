@@ -8,22 +8,26 @@ const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 // materially different performance profile from the deployable frontend.
 // This build uses Nitro's Cloudflare preset, so Wrangler is the supported local
 // runtime for the generated SSR artifact (see `.output/nitro.json`).
-const server = spawn(npmCommand, [
-  "exec",
-  "--yes",
-  "wrangler",
-  "--",
-  "--cwd",
-  ".output",
-  "dev",
-  "--local",
-  "--ip",
-  "127.0.0.1",
-  "--port",
-  port,
-], {
-  stdio: ["ignore", "pipe", "pipe"],
-});
+const server = spawn(
+  npmCommand,
+  [
+    "exec",
+    "--yes",
+    "wrangler",
+    "--",
+    "--cwd",
+    ".output",
+    "dev",
+    "--local",
+    "--ip",
+    "127.0.0.1",
+    "--port",
+    port,
+  ],
+  {
+    stdio: ["ignore", "pipe", "pipe"],
+  },
+);
 
 server.stdout.on("data", (chunk) => process.stdout.write(`[vite] ${chunk}`));
 server.stderr.on("data", (chunk) => process.stderr.write(`[vite] ${chunk}`));

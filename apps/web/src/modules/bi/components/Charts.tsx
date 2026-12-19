@@ -1,10 +1,19 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
-  PieChart, Pie, Cell 
-} from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8", "#82ca9d"];
 
 export const RevenueEvolutionChart = ({ data }: { data: any[] }) => (
   <Card className="col-span-4">
@@ -29,7 +38,7 @@ export const RevenueEvolutionChart = ({ data }: { data: any[] }) => (
   </Card>
 );
 
-export const DistributionPieChart = ({ data, title }: { data: any[], title: string }) => (
+export const DistributionPieChart = ({ data, title }: { data: any[]; title: string }) => (
   <Card className="col-span-2">
     <CardHeader>
       <CardTitle>{title}</CardTitle>

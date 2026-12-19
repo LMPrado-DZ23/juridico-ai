@@ -1,17 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useCallback, useMemo } from 'react';
-import { useChatRooms } from '@/hooks/use-chat';
-import { ChatWindow } from '@/modules/ai/components/ChatWindow';
-import { SofiaEnterpriseCentral } from '@/modules/ai/components/SofiaEnterpriseCentral';
-import SofiaPage from '@/modules/ai/pages/SofiaPage';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Search, Plus, MessageSquare, Users, Gavel, Bot, Brain, ChevronLeft } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/lib/utils';
+import { useState, useCallback, useMemo } from "react";
+import { useChatRooms } from "@/hooks/use-chat";
+import { ChatWindow } from "@/modules/ai/components/ChatWindow";
+import { SofiaEnterpriseCentral } from "@/modules/ai/components/SofiaEnterpriseCentral";
+import SofiaPage from "@/modules/ai/pages/SofiaPage";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Search, Plus, MessageSquare, Users, Gavel, Bot, Brain, ChevronLeft } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-export const Route = createFileRoute('/ia/')({
+export const Route = createFileRoute("/ia/")({
   onEnter: () => {
     console.log("IA_LOADED");
     console.log("[Route /ia] APP_READY: Communication Center accessed");
@@ -25,16 +25,24 @@ function CommunicationCenter() {
   const { data: rooms, isLoading } = useChatRooms();
   const [search, setSearch] = useState("");
 
-  const filteredRooms = useMemo(() => rooms?.filter(r => 
-    r.title?.toLowerCase().includes(search.toLowerCase()) || 
-    r.type.toLowerCase().includes(search.toLowerCase())
-  ), [rooms, search]);
+  const filteredRooms = useMemo(
+    () =>
+      rooms?.filter(
+        (r) =>
+          r.title?.toLowerCase().includes(search.toLowerCase()) ||
+          r.type.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [rooms, search],
+  );
 
   const getRoomIcon = useCallback((type: string) => {
     switch (type) {
-      case 'internal': return <Users className="h-4 w-4" />;
-      case 'client': return <MessageSquare className="h-4 w-4" />;
-      default: return <MessageSquare className="h-4 w-4" />;
+      case "internal":
+        return <Users className="h-4 w-4" />;
+      case "client":
+        return <MessageSquare className="h-4 w-4" />;
+      default:
+        return <MessageSquare className="h-4 w-4" />;
     }
   }, []);
 
@@ -46,17 +54,28 @@ function CommunicationCenter() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <Tabs defaultValue="chat-sofia" className="w-full" onValueChange={handleTabChange}>
-        <TabsList className={cn(
-          "grid w-full mb-8 bg-muted/50 p-1 rounded-xl",
-          isMobile ? "grid-cols-1 h-auto" : "grid-cols-3 max-w-[600px]"
-        )}>
-          <TabsTrigger value="sofia" className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+        <TabsList
+          className={cn(
+            "grid w-full mb-8 bg-muted/50 p-1 rounded-xl",
+            isMobile ? "grid-cols-1 h-auto" : "grid-cols-3 max-w-[600px]",
+          )}
+        >
+          <TabsTrigger
+            value="sofia"
+            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             <Bot size={16} /> Sofia Enterprise
           </TabsTrigger>
-          <TabsTrigger value="chat-sofia" className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="chat-sofia"
+            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             <Brain size={16} /> Sofia Chat
           </TabsTrigger>
-          <TabsTrigger value="chat" className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+          <TabsTrigger
+            value="chat"
+            className="rounded-lg gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+          >
             <MessageSquare size={16} /> Central de Chat
           </TabsTrigger>
         </TabsList>
@@ -70,16 +89,10 @@ function CommunicationCenter() {
         </TabsContent>
 
         <TabsContent value="chat" className="mt-0">
-          <div className={cn(
-            "flex gap-6",
-            isMobile ? "flex-col" : "h-[calc(100vh-18rem)]"
-          )}>
+          <div className={cn("flex gap-6", isMobile ? "flex-col" : "h-[calc(100vh-18rem)]")}>
             {/* Sidebar de Conversas */}
             {(!isMobile || !activeRoom) && (
-              <div className={cn(
-                "flex flex-col gap-4",
-                isMobile ? "w-full" : "w-80"
-              )}>
+              <div className={cn("flex flex-col gap-4", isMobile ? "w-full" : "w-80")}>
                 <div className="flex items-center justify-between">
                   <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
                   <Button size="icon" variant="ghost" className="rounded-full">
@@ -89,18 +102,20 @@ function CommunicationCenter() {
 
                 <div className="relative">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Buscar conversas..." 
+                  <Input
+                    placeholder="Buscar conversas..."
                     className="pl-10 rounded-full bg-card"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
 
-                <div className={cn(
-                  "flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar",
-                  isMobile ? "max-h-[60vh]" : ""
-                )}>
+                <div
+                  className={cn(
+                    "flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar",
+                    isMobile ? "max-h-[60vh]" : "",
+                  )}
+                >
                   {isLoading ? (
                     <div className="space-y-2">
                       {[1, 2, 3, 4, 5].map((i) => (
@@ -114,7 +129,9 @@ function CommunicationCenter() {
                       ))}
                     </div>
                   ) : filteredRooms?.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">Nenhuma conversa encontrada.</div>
+                    <div className="text-center py-8 text-muted-foreground">
+                      Nenhuma conversa encontrada.
+                    </div>
                   ) : (
                     filteredRooms?.map((room) => (
                       <div
@@ -122,9 +139,9 @@ function CommunicationCenter() {
                         onClick={() => setActiveRoom(room)}
                         className={cn(
                           "p-4 rounded-xl border cursor-pointer transition-all hover:shadow-sm transform-gpu",
-                          activeRoom?.id === room.id 
-                            ? "bg-primary/5 border-primary ring-1 ring-primary/20" 
-                            : "bg-card hover:bg-muted/50"
+                          activeRoom?.id === room.id
+                            ? "bg-primary/5 border-primary ring-1 ring-primary/20"
+                            : "bg-card hover:bg-muted/50",
                         )}
                       >
                         <div className="flex items-start justify-between mb-1">
@@ -133,11 +150,11 @@ function CommunicationCenter() {
                               {getRoomIcon(room.type)}
                             </div>
                             <span className="font-bold text-sm truncate max-w-[120px]">
-                              {room.title || room.client?.name || 'Conversa'}
+                              {room.title || room.client?.name || "Conversa"}
                             </span>
                           </div>
                           <span className="text-[10px] text-muted-foreground">
-                            {room.updated_at ? new Date(room.updated_at).toLocaleDateString() : ''}
+                            {room.updated_at ? new Date(room.updated_at).toLocaleDateString() : ""}
                           </span>
                         </div>
                         {room.process && (
@@ -146,7 +163,7 @@ function CommunicationCenter() {
                           </div>
                         )}
                         <p className="text-xs text-muted-foreground line-clamp-1 italic">
-                          {room.last_message?.[0]?.content || 'Nenhuma mensagem...'}
+                          {room.last_message?.[0]?.content || "Nenhuma mensagem..."}
                         </p>
                       </div>
                     ))
@@ -159,26 +176,29 @@ function CommunicationCenter() {
             {(!isMobile || activeRoom) && (
               <div className="flex-1 flex flex-col h-full min-h-[500px]">
                 {isMobile && activeRoom && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="self-start mb-4 gap-2" 
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="self-start mb-4 gap-2"
                     onClick={() => setActiveRoom(null)}
                   >
                     <ChevronLeft size={16} /> Voltar para lista
                   </Button>
                 )}
                 {activeRoom ? (
-                  <ChatWindow 
-                    roomId={activeRoom.id} 
-                    roomTitle={activeRoom.title || activeRoom.client?.name || 'Conversa'} 
+                  <ChatWindow
+                    roomId={activeRoom.id}
+                    roomTitle={activeRoom.title || activeRoom.client?.name || "Conversa"}
                   />
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-center bg-muted/10 rounded-xl border-2 border-dashed min-h-[300px]">
                     <MessageSquare className="h-16 w-16 text-muted-foreground opacity-20 mb-4" />
-                    <h3 className="text-lg font-bold text-muted-foreground">Central de Comunicação</h3>
+                    <h3 className="text-lg font-bold text-muted-foreground">
+                      Central de Comunicação
+                    </h3>
                     <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-                      Selecione uma conversa ao lado para visualizar as mensagens ou iniciar um novo chat.
+                      Selecione uma conversa ao lado para visualizar as mensagens ou iniciar um novo
+                      chat.
                     </p>
                   </div>
                 )}

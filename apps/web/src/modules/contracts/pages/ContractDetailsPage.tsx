@@ -6,8 +6,16 @@ export function ContractDetailsPage() {
   return (
     <PermissionGate
       permission="contract.view"
-      loadingFallback={<div className="py-8" role="status" aria-live="polite">Validando permissão para o contrato…</div>}
-      fallback={<div className="py-8" role="alert">Você não possui permissão para acessar este contrato.</div>}
+      loadingFallback={
+        <div className="py-8" role="status" aria-live="polite">
+          Validando permissão para o contrato…
+        </div>
+      }
+      fallback={
+        <div className="py-8" role="alert">
+          Você não possui permissão para acessar este contrato.
+        </div>
+      }
     >
       <div className="space-y-6">
         <h1 className="text-3xl font-bold tracking-tight">Detalhes do contrato</h1>
@@ -15,11 +23,14 @@ export function ContractDetailsPage() {
           <Lock className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Detalhes indisponíveis neste ambiente</AlertTitle>
           <AlertDescription>
-            A consulta do contrato e do arquivo privado aguarda API e Storage autorizados. Nenhum dado,
-            URL, download, assinatura ou atualização é executado diretamente pelo navegador.
+            A consulta do contrato e do arquivo privado aguarda API e Storage autorizados. Nenhum
+            dado, URL, download, assinatura ou atualização é executado diretamente pelo navegador.
           </AlertDescription>
         </Alert>
-        <div className="rounded-lg border p-6 text-sm text-muted-foreground"><FileSignature className="mb-3 h-5 w-5" aria-hidden="true" />A tela permanece bloqueada para evitar exposição ou mutação sem contrato verificável.</div>
+        <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+          <FileSignature className="mb-3 h-5 w-5" aria-hidden="true" />A tela permanece bloqueada
+          para evitar exposição ou mutação sem contrato verificável.
+        </div>
       </div>
     </PermissionGate>
   );

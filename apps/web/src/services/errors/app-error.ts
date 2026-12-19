@@ -5,7 +5,7 @@ export class ApplicationError extends Error implements AppError {
     public type: AppErrorType,
     public message: string,
     public originalError?: unknown,
-    public code?: string
+    public code?: string,
   ) {
     super(message);
     this.name = "ApplicationError";

@@ -14,5 +14,5 @@ export const authGuard = {
   // Preparation for future granular permissions
   hasPermission(userPermissions: string[], requiredPermission: string): boolean {
     return userPermissions.includes(requiredPermission);
-  }
+  },
 };

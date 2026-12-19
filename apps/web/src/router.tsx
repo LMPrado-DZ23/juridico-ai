@@ -11,7 +11,7 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    defaultPreload: 'intent', // Preload on hover/focus
+    defaultPreload: "intent", // Preload on hover/focus
     defaultPreloadStaleTime: 1000 * 60 * 2, // 2 minutes stale time for preloads
   });
 

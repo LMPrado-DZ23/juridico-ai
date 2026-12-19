@@ -1,4 +1,19 @@
-export type Tribunal = 'STF' | 'STJ' | 'TST' | 'TSE' | 'STM' | 'TRF1' | 'TRF2' | 'TRF3' | 'TRF4' | 'TRF5' | 'TRF6' | 'TJSP' | 'TJRJ' | 'TJMG' | 'TJRS';
+export type Tribunal =
+  | "STF"
+  | "STJ"
+  | "TST"
+  | "TSE"
+  | "STM"
+  | "TRF1"
+  | "TRF2"
+  | "TRF3"
+  | "TRF4"
+  | "TRF5"
+  | "TRF6"
+  | "TJSP"
+  | "TJRJ"
+  | "TJMG"
+  | "TJRS";
 
 export interface JurisprudenceDocument {
   id: string;

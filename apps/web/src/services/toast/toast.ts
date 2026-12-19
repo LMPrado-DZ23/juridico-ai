@@ -14,8 +14,8 @@ export const notify = {
   error: (message: string, error?: unknown) => {
     const logMsg = error instanceof Error ? error.message : "Unknown error";
     logger.error(`Error toast: ${message}`, { error: logMsg });
-    toast.error(message, { 
-      description: error instanceof Error ? error.message : undefined 
+    toast.error(message, {
+      description: error instanceof Error ? error.message : undefined,
     });
   },
   info: (message: string, description?: string) => {
@@ -26,14 +26,14 @@ export const notify = {
     logger.warn(`Warning toast: ${message}`);
     toast.warning(message, { description });
   },
-  promise: <T,>(
+  promise: <T>(
     promise: Promise<T>,
     messages: {
       loading: string;
       success: (data: T) => string;
       error: (err: unknown) => string;
-    }
+    },
   ) => {
     return toast.promise(promise, messages);
-  }
+  },
 };

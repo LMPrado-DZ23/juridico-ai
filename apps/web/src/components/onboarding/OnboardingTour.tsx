@@ -16,28 +16,32 @@ const STEPS: Step[] = [
   {
     icon: Sparkles,
     title: "Bem-vindo ao DZ23 Jurídico.IA",
-    description: "Sua plataforma enterprise de IA jurídica. Em 4 passos rápidos você conhece o essencial.",
+    description:
+      "Sua plataforma enterprise de IA jurídica. Em 4 passos rápidos você conhece o essencial.",
     cta: "Começar",
     to: "/dashboard",
   },
   {
     icon: MessageSquare,
     title: "Sofia IA — sua assistente jurídica",
-    description: "Pergunte sobre legislação, jurisprudência, gere peças e analise contratos com fundamentação legal automática.",
+    description:
+      "Pergunte sobre legislação, jurisprudência, gere peças e analise contratos com fundamentação legal automática.",
     cta: "Conhecer a Sofia",
     to: "/ia",
   },
   {
     icon: FileSignature,
     title: "Contratos & Assinaturas",
-    description: "Crie contratos a partir de modelos, edite e envie para assinatura eletrônica com trilha de auditoria.",
+    description:
+      "Crie contratos a partir de modelos, edite e envie para assinatura eletrônica com trilha de auditoria.",
     cta: "Ver contratos",
     to: "/contratos",
   },
   {
     icon: CreditCard,
     title: "Escolha seu plano",
-    description: "Você começa no plano Free. Faça upgrade quando precisar de mais clientes, processos e tokens de IA.",
+    description:
+      "Você começa no plano Free. Faça upgrade quando precisar de mais clientes, processos e tokens de IA.",
     cta: "Ver planos",
     to: "/configuracoes/planos",
   },
@@ -55,11 +59,17 @@ export function OnboardingTour() {
         const t = window.setTimeout(() => setOpen(true), 600);
         return () => window.clearTimeout(t);
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   const close = () => {
-    try { window.localStorage.setItem(STORAGE_KEY, "1"); } catch { /* ignore */ }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, "1");
+    } catch {
+      /* ignore */
+    }
     setOpen(false);
   };
 

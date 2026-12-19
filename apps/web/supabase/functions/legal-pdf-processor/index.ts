@@ -45,7 +45,7 @@ serve(async (req) => {
 
       const embeddingResp = await fetch("https://api.openai.com/v1/embeddings", {
         method: "POST",
-        headers: { "Authorization": `Bearer ${openaiApiKey}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${openaiApiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ input: articleText.trim(), model: "text-embedding-3-small" }),
       });
       if (!embeddingResp.ok) {

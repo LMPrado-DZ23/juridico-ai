@@ -7,19 +7,19 @@ export function useContractAnalysis(contractId?: string) {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['contract-analysis', contractId],
+    queryKey: ["contract-analysis", contractId],
     queryFn: async () => {
       if (!contractId || !profile) return null;
-      
+
       const analysis = await contractAgentService.analyzeContract(contractId);
-      
+
       await contractAgentService.auditAgentAction(
-        'analysis',
+        "analysis",
         contractId,
         profile.id,
-        profile.company_id
+        profile.company_id,
       );
-      
+
       return analysis;
     },
     enabled: !!contractId && !!profile,
@@ -31,21 +31,21 @@ export function useContractAgentAction() {
   const { profile } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ action, contractId }: { action: string, contractId: string }) => {
+    mutationFn: async ({ action, contractId }: { action: string; contractId: string }) => {
       if (!profile) throw new Error("Não autenticado");
-      
+
       await contractAgentService.auditAgentAction(
         action,
         contractId,
         profile.id,
-        profile.company_id
+        profile.company_id,
       );
-      
+
       return true;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['contract-analysis', variables.contractId] });
+      queryClient.invalidateQueries({ queryKey: ["contract-analysis", variables.contractId] });
       toast.success("Ação processada pela Sofia Contratual");
-    }
+    },
   });
 }

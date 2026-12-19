@@ -3,6 +3,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 type AuthSession = Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"];
+type AuthProfile = {
+  id: string;
+  email?: string;
+  full_name?: string;
+  avatar_url?: string;
+  company_id: string;
+  role_id: string;
+  role?: { name?: string | null } | null;
+};
+type ProfileQueryResult = { data: AuthProfile | null; error: Error | null };
+type PermissionQueryResult = {
+  data: Array<{ permissions?: { name?: string | null } | null }> | null;
+  error: Error | null;
+};
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([
@@ -89,13 +103,13 @@ export function useAuth() {
     queryFn: async () => {
       if (!user?.id) return null;
 
-      const result = await withTimeout<any>(
+      const result = await withTimeout<ProfileQueryResult | null>(
         Promise.resolve(
           supabase
             .from("users")
             .select("*, role:roles(id, name)")
             .eq("id", user.id)
-            .maybeSingle() as any,
+            .maybeSingle() as unknown as Promise<ProfileQueryResult>,
         ),
         3500,
         null,
@@ -121,12 +135,12 @@ export function useAuth() {
     queryFn: async () => {
       if (!profileData?.role_id) return [];
 
-      const result = await withTimeout<any>(
+      const result = await withTimeout<PermissionQueryResult | null>(
         Promise.resolve(
           supabase
             .from("role_permissions")
             .select("permissions(name)")
-            .eq("role_id", (profileData as any).role_id) as any,
+            .eq("role_id", profileData.role_id) as unknown as Promise<PermissionQueryResult>,
         ),
         2500,
         null,
@@ -135,7 +149,7 @@ export function useAuth() {
       if (!result) throw new Error("PERMISSIONS_TIMEOUT");
       if (result.error) throw result.error;
 
-      const mapped = result.data?.map((p: any) => p.permissions?.name).filter(Boolean) || [];
+      const mapped = result.data?.map((p) => p.permissions?.name).filter(Boolean) || [];
       return mapped;
     },
     enabled: !!profileData?.role_id,
@@ -143,7 +157,7 @@ export function useAuth() {
     retry: false,
   });
 
-  const profile = profileData as any;
+  const profile = profileData;
 
   // Troca de empresa: limpa todo o cache de dados para não vazar informação entre empresas.
   useEffect(() => {

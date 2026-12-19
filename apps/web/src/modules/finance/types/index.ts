@@ -1,18 +1,18 @@
 import { Database } from "@/integrations/supabase/types";
 
-export type FinancialTransaction = Database['public']['Tables']['financial_transactions']['Row'] & {
-  category?: { id: string, name: string, type: string } | null;
-  client?: { id: string, name: string } | null;
-  process?: { id: string, title: string, process_number: string | null } | null;
-  account?: { id: string, name: string } | null;
+export type FinancialTransaction = Database["public"]["Tables"]["financial_transactions"]["Row"] & {
+  category?: { id: string; name: string; type: string } | null;
+  client?: { id: string; name: string } | null;
+  process?: { id: string; title: string; process_number: string | null } | null;
+  account?: { id: string; name: string } | null;
 };
 
-export type FinancialAccount = Database['public']['Tables']['financial_accounts']['Row'];
-export type FinancialCategory = Database['public']['Tables']['financial_categories']['Row'];
+export type FinancialAccount = Database["public"]["Tables"]["financial_accounts"]["Row"];
+export type FinancialCategory = Database["public"]["Tables"]["financial_categories"]["Row"];
 
-export type PaymentMethod = 'pix' | 'boleto' | 'transfer' | 'card' | 'cash';
-export type TransactionStatus = 'pending' | 'paid' | 'overdue' | 'cancelled';
-export type TransactionType = 'income' | 'expense';
+export type PaymentMethod = "pix" | "boleto" | "transfer" | "card" | "cash";
+export type TransactionStatus = "pending" | "paid" | "overdue" | "cancelled";
+export type TransactionType = "income" | "expense";
 
 export interface FinanceFilters {
   start_date?: string;

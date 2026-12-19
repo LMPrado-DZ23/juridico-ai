@@ -18,12 +18,12 @@ export const useContractInterview = (blueprintId: string) => {
 
       try {
         const { data: existing } = await supabase
-          .from('core_contract_interviews')
-          .select('*')
-          .eq('blueprint_id', blueprintId)
-          .eq('user_id', profile.id)
-          .eq('status', 'in_progress')
-          .order('updated_at', { ascending: false })
+          .from("core_contract_interviews")
+          .select("*")
+          .eq("blueprint_id", blueprintId)
+          .eq("user_id", profile.id)
+          .eq("status", "in_progress")
+          .order("updated_at", { ascending: false })
           .limit(1)
           .maybeSingle();
 
@@ -35,7 +35,7 @@ export const useContractInterview = (blueprintId: string) => {
           const newInterview = await contractIAService.createInterview(
             blueprintId,
             profile.company_id,
-            profile.id
+            profile.id,
           );
           setInterviewId(newInterview.id);
         }
@@ -53,27 +53,34 @@ export const useContractInterview = (blueprintId: string) => {
       if (!interviewId || !profile) throw new Error("Entrevista não inicializada");
 
       setIsProcessing(true);
-      
-      const { data: aiResult, error: aiError } = await supabase.functions.invoke('sofia-rag-engine', {
-        body: {
-          action: 'extract_entities',
-          query: message,
-          context: collectedData,
-          company_id: profile.company_id
-        }
-      });
+
+      const { data: aiResult, error: aiError } = await supabase.functions.invoke(
+        "sofia-rag-engine",
+        {
+          body: {
+            action: "extract_entities",
+            query: message,
+            context: collectedData,
+            company_id: profile.company_id,
+          },
+        },
+      );
 
       if (aiError) throw aiError;
 
       const newData = { ...collectedData, ...(aiResult?.extracted_data || {}) };
-      const updatedHistory = [...history, { role: 'user', content: message }, { role: 'assistant', content: aiResult?.reply || "Entendido. Prossiga." }];
-      
+      const updatedHistory = [
+        ...history,
+        { role: "user", content: message },
+        { role: "assistant", content: aiResult?.reply || "Entendido. Prossiga." },
+      ];
+
       await contractIAService.updateInterviewData(interviewId, newData);
-      
+
       await supabase
-        .from('core_contract_interviews')
+        .from("core_contract_interviews")
         .update({ conversation_history: updatedHistory })
-        .eq('id', interviewId);
+        .eq("id", interviewId);
 
       return { newData, updatedHistory };
     },
@@ -85,20 +92,20 @@ export const useContractInterview = (blueprintId: string) => {
     onError: (err: any) => {
       toast.error("Erro no processamento da Sofia: " + err.message);
       setIsProcessing(false);
-    }
+    },
   });
 
   const calculateRisk = useCallback(() => {
     let score = 0;
     const valor = Number(collectedData.valor_aluguel) || 0;
     if (valor > 10000) score += 30;
-    if (collectedData.garantia === 'nenhuma') score += 50;
+    if (collectedData.garantia === "nenhuma") score += 50;
     const prazo = Number(collectedData.prazo_meses) || 0;
     if (prazo > 0 && prazo < 12) score += 20;
-    
-    if (score > 70) return 'Alto';
-    if (score > 30) return 'Médio';
-    return 'Baixo';
+
+    if (score > 70) return "Alto";
+    if (score > 30) return "Médio";
+    return "Baixo";
   }, [collectedData]);
 
   return {
@@ -107,6 +114,6 @@ export const useContractInterview = (blueprintId: string) => {
     history,
     sendMessage: processMessageMutation.mutateAsync,
     isProcessing,
-    riskLevel: calculateRisk()
+    riskLevel: calculateRisk(),
   };
 };

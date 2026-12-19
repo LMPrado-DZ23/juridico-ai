@@ -17,7 +17,7 @@ export interface Page<T> {
   totalPages: number;
 }
 
-export const emptyPage = <T,>(params: PageParams): Page<T> => ({
+export const emptyPage = <T>(params: PageParams): Page<T> => ({
   data: [],
   totalCount: 0,
   page: params.page,

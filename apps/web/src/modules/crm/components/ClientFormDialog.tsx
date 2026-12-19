@@ -35,31 +35,31 @@ interface ClientFormDialogProps {
 export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialogProps) {
   const createClient = useCreateClient();
   const updateClient = useUpdateClient();
-  const [type, setType] = useState<'individual' | 'company'>('individual');
+  const [type, setType] = useState<"individual" | "company">("individual");
   const [formData, setFormData] = useState<Partial<ClientFormData>>({});
-  
-  const { data: cepData, isFetching: isFetchingCep } = useViaCep(formData.address?.zip || '');
-  const { data: cnpjData, isFetching: isFetchingCnpj } = useCnpj(formData.cnpj || '');
+
+  const { data: cepData, isFetching: isFetchingCep } = useViaCep(formData.address?.zip || "");
+  const { data: cnpjData, isFetching: isFetchingCnpj } = useCnpj(formData.cnpj || "");
 
   useEffect(() => {
     if (cepData) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         address: {
           ...prev.address!,
-          street: cepData.logradouro || prev.address?.street || '',
-          neighborhood: cepData.bairro || prev.address?.neighborhood || '',
-          city: cepData.localidade || prev.address?.city || '',
-          state: cepData.uf || prev.address?.state || '',
-        }
+          street: cepData.logradouro || prev.address?.street || "",
+          neighborhood: cepData.bairro || prev.address?.neighborhood || "",
+          city: cepData.localidade || prev.address?.city || "",
+          state: cepData.uf || prev.address?.state || "",
+        },
       }));
       toast.success("Endereço preenchido automaticamente");
     }
   }, [cepData]);
 
   useEffect(() => {
-    if (cnpjData && type === 'company') {
-      setFormData(prev => ({
+    if (cnpjData && type === "company") {
+      setFormData((prev) => ({
         ...prev,
         name: (cnpjData as any).razao_social || cnpjData.nome || prev.name,
         trade_name: (cnpjData as any).nome_fantasia || cnpjData.fantasia || prev.trade_name,
@@ -67,13 +67,13 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
         phone: cnpjData.telefone || prev.phone,
         address: {
           ...prev.address!,
-          street: cnpjData.logradouro || prev.address?.street || '',
-          number: cnpjData.numero || prev.address?.number || '',
-          neighborhood: cnpjData.bairro || prev.address?.neighborhood || '',
-          city: cnpjData.municipio || prev.address?.city || '',
-          state: cnpjData.uf || prev.address?.state || '',
-          zip: cnpjData.cep?.replace(/\D/g, '') || prev.address?.zip || '',
-        }
+          street: cnpjData.logradouro || prev.address?.street || "",
+          number: cnpjData.numero || prev.address?.number || "",
+          neighborhood: cnpjData.bairro || prev.address?.neighborhood || "",
+          city: cnpjData.municipio || prev.address?.city || "",
+          state: cnpjData.uf || prev.address?.state || "",
+          zip: cnpjData.cep?.replace(/\D/g, "") || prev.address?.zip || "",
+        },
       }));
       toast.success("Dados da empresa preenchidos automaticamente");
     }
@@ -81,46 +81,46 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
 
   const resetForm = () => {
     if (client) {
-      setType(client.legal_entity?.type === 'company' ? 'company' : 'individual');
+      setType(client.legal_entity?.type === "company" ? "company" : "individual");
       setFormData({
         name: client.name,
-        email: client.email || '',
-        phone: client.phone || '',
-        phone_celular: client.phone_celular || '',
-        phone_whatsapp: client.phone_whatsapp || '',
+        email: client.email || "",
+        phone: client.phone || "",
+        phone_celular: client.phone_celular || "",
+        phone_whatsapp: client.phone_whatsapp || "",
         status: client.status as any,
-        category: client.category || 'Lead',
-        type: client.legal_entity?.type === 'company' ? 'company' : 'individual',
-        cpf: client.legal_entity?.cpf || '',
-        rg: client.legal_entity?.rg || '',
-        cnpj: client.legal_entity?.cnpj || '',
-        trade_name: client.legal_entity?.trade_name || '',
-        responsible_name: client.legal_entity?.responsible_name || '',
-        address: client.address as any || {
-          street: '',
-          number: '',
-          complement: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          zip: '',
-        }
+        category: client.category || "Lead",
+        type: client.legal_entity?.type === "company" ? "company" : "individual",
+        cpf: client.legal_entity?.cpf || "",
+        rg: client.legal_entity?.rg || "",
+        cnpj: client.legal_entity?.cnpj || "",
+        trade_name: client.legal_entity?.trade_name || "",
+        responsible_name: client.legal_entity?.responsible_name || "",
+        address: (client.address as any) || {
+          street: "",
+          number: "",
+          complement: "",
+          neighborhood: "",
+          city: "",
+          state: "",
+          zip: "",
+        },
       });
     } else {
-      setType('individual');
+      setType("individual");
       setFormData({
-        type: 'individual',
-        status: 'active',
-        category: 'Lead',
+        type: "individual",
+        status: "active",
+        category: "Lead",
         address: {
-          street: '',
-          number: '',
-          complement: '',
-          neighborhood: '',
-          city: '',
-          state: '',
-          zip: '',
-        }
+          street: "",
+          number: "",
+          complement: "",
+          neighborhood: "",
+          city: "",
+          state: "",
+          zip: "",
+        },
       });
     }
   };
@@ -133,9 +133,11 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.name?.trim()) {
-      toast.error("Campo obrigatório", { description: "Informe o nome ou razão social do cliente" });
+      toast.error("Campo obrigatório", {
+        description: "Informe o nome ou razão social do cliente",
+      });
       return;
     }
 
@@ -148,13 +150,13 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
   };
 
   const updateField = (field: string, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const updateAddress = (field: string, value: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      address: { ...prev.address!, [field]: value }
+      address: { ...prev.address!, [field]: value },
     }));
   };
 
@@ -172,11 +174,11 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Tipo de Pessoa</Label>
-              <Select 
-                value={type} 
-                onValueChange={(val: 'individual' | 'company') => {
+              <Select
+                value={type}
+                onValueChange={(val: "individual" | "company") => {
                   setType(val);
-                  updateField('type', val);
+                  updateField("type", val);
                 }}
               >
                 <SelectTrigger>
@@ -190,10 +192,10 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
             </div>
             <div className="space-y-2">
               <Label>Nome / Razão Social</Label>
-              <Input 
-                required 
-                value={formData.name || ''} 
-                onChange={e => updateField('name', e.target.value)} 
+              <Input
+                required
+                value={formData.name || ""}
+                onChange={(e) => updateField("name", e.target.value)}
               />
             </div>
           </div>
@@ -206,27 +208,43 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
             </TabsList>
 
             <TabsContent value="basic" className="space-y-4 pt-4">
-              {type === 'individual' ? (
+              {type === "individual" ? (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>CPF</Label>
-                    <Input value={formData.cpf || ''} onChange={e => updateField('cpf', e.target.value)} />
+                    <Input
+                      value={formData.cpf || ""}
+                      onChange={(e) => updateField("cpf", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>RG</Label>
-                    <Input value={formData.rg || ''} onChange={e => updateField('rg', e.target.value)} />
+                    <Input
+                      value={formData.rg || ""}
+                      onChange={(e) => updateField("rg", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>Data de Nascimento</Label>
-                    <Input type="date" value={formData.birth_date || ''} onChange={e => updateField('birth_date', e.target.value)} />
+                    <Input
+                      type="date"
+                      value={formData.birth_date || ""}
+                      onChange={(e) => updateField("birth_date", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>Estado Civil</Label>
-                    <Input value={formData.marital_status || ''} onChange={e => updateField('marital_status', e.target.value)} />
+                    <Input
+                      value={formData.marital_status || ""}
+                      onChange={(e) => updateField("marital_status", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2 col-span-2">
                     <Label>Profissão</Label>
-                    <Input value={formData.occupation || ''} onChange={e => updateField('occupation', e.target.value)} />
+                    <Input
+                      value={formData.occupation || ""}
+                      onChange={(e) => updateField("occupation", e.target.value)}
+                    />
                   </div>
                 </div>
               ) : (
@@ -236,24 +254,33 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
                       <Building2 className="h-4 w-4" />
                       CNPJ {isFetchingCnpj && <Loader2 className="h-3 w-3 animate-spin" />}
                     </Label>
-                    <Input 
+                    <Input
                       placeholder="00.000.000/0000-00"
                       className="rounded-xl border-primary/20 bg-primary/5 focus-visible:ring-primary shadow-inner"
-                      value={formData.cnpj || ''} 
-                      onChange={e => updateField('cnpj', e.target.value)} 
+                      value={formData.cnpj || ""}
+                      onChange={(e) => updateField("cnpj", e.target.value)}
                     />
                   </div>
                   <div className="space-y-2">
                     <Label>Inscrição Estadual</Label>
-                    <Input value={formData.state_registration || ''} onChange={e => updateField('state_registration', e.target.value)} />
+                    <Input
+                      value={formData.state_registration || ""}
+                      onChange={(e) => updateField("state_registration", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>Nome Fantasia</Label>
-                    <Input value={formData.trade_name || ''} onChange={e => updateField('trade_name', e.target.value)} />
+                    <Input
+                      value={formData.trade_name || ""}
+                      onChange={(e) => updateField("trade_name", e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>Responsável</Label>
-                    <Input value={formData.responsible_name || ''} onChange={e => updateField('responsible_name', e.target.value)} />
+                    <Input
+                      value={formData.responsible_name || ""}
+                      onChange={(e) => updateField("responsible_name", e.target.value)}
+                    />
                   </div>
                 </div>
               )}
@@ -263,19 +290,32 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2 col-span-2">
                   <Label>E-mail</Label>
-                  <Input type="email" value={formData.email || ''} onChange={e => updateField('email', e.target.value)} />
+                  <Input
+                    type="email"
+                    value={formData.email || ""}
+                    onChange={(e) => updateField("email", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Telefone Fixo</Label>
-                  <Input value={formData.phone || ''} onChange={e => updateField('phone', e.target.value)} />
+                  <Input
+                    value={formData.phone || ""}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Celular</Label>
-                  <Input value={formData.phone_celular || ''} onChange={e => updateField('phone_celular', e.target.value)} />
+                  <Input
+                    value={formData.phone_celular || ""}
+                    onChange={(e) => updateField("phone_celular", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>WhatsApp</Label>
-                  <Input value={formData.phone_whatsapp || ''} onChange={e => updateField('phone_whatsapp', e.target.value)} />
+                  <Input
+                    value={formData.phone_whatsapp || ""}
+                    onChange={(e) => updateField("phone_whatsapp", e.target.value)}
+                  />
                 </div>
               </div>
             </TabsContent>
@@ -284,44 +324,61 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
               <div className="grid grid-cols-4 gap-4">
                 <div className="space-y-2 col-span-3">
                   <Label>Rua / Logradouro</Label>
-                  <Input value={formData.address?.street || ''} onChange={e => updateAddress('street', e.target.value)} />
+                  <Input
+                    value={formData.address?.street || ""}
+                    onChange={(e) => updateAddress("street", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>Número</Label>
-                  <Input value={formData.address?.number || ''} onChange={e => updateAddress('number', e.target.value)} />
+                  <Input
+                    value={formData.address?.number || ""}
+                    onChange={(e) => updateAddress("number", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label>Bairro</Label>
-                  <Input value={formData.address?.neighborhood || ''} onChange={e => updateAddress('neighborhood', e.target.value)} />
+                  <Input
+                    value={formData.address?.neighborhood || ""}
+                    onChange={(e) => updateAddress("neighborhood", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2 col-span-2">
                   <Label className="flex items-center gap-2 text-primary font-bold">
                     <Search className="h-4 w-4" />
                     CEP {isFetchingCep && <Loader2 className="h-3 w-3 animate-spin" />}
                   </Label>
-                  <Input 
+                  <Input
                     placeholder="00000-000"
                     className="rounded-xl border-primary/20 bg-primary/5 focus-visible:ring-primary shadow-inner"
-                    value={formData.address?.zip || ''} 
-                    onChange={e => updateAddress('zip', e.target.value)} 
+                    value={formData.address?.zip || ""}
+                    onChange={(e) => updateAddress("zip", e.target.value)}
                   />
                 </div>
                 <div className="space-y-2 col-span-3">
                   <Label>Cidade</Label>
-                  <Input value={formData.address?.city || ''} onChange={e => updateAddress('city', e.target.value)} />
+                  <Input
+                    value={formData.address?.city || ""}
+                    onChange={(e) => updateAddress("city", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label>UF</Label>
-                  <Input value={formData.address?.state || ''} onChange={e => updateAddress('state', e.target.value)} />
+                  <Input
+                    value={formData.address?.state || ""}
+                    onChange={(e) => updateAddress("state", e.target.value)}
+                  />
                 </div>
               </div>
             </TabsContent>
           </Tabs>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={createClient.isPending}>
-              {createClient.isPending ? 'Salvando...' : 'Salvar Cliente'}
+              {createClient.isPending ? "Salvando..." : "Salvar Cliente"}
             </Button>
           </DialogFooter>
         </form>

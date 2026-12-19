@@ -7,12 +7,12 @@ export const useContractBlueprints = () => {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['contract-blueprints', profile?.company_id],
+    queryKey: ["contract-blueprints", profile?.company_id],
     queryFn: () => {
       if (!profile?.company_id) return [];
       return contractIAService.listBlueprints(profile.company_id);
     },
-    enabled: !!profile?.company_id
+    enabled: !!profile?.company_id,
   });
 };
 
@@ -26,12 +26,12 @@ export const useStartInterview = () => {
       return contractIAService.createInterview(blueprintId, profile.company_id, profile.id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contract-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ["contract-interviews"] });
       // Redução de atrito: Toast com ação imediata
       toast.success("Entrevista iniciada com Sofia.", {
-        description: "Você pode retomar de onde parou a qualquer momento."
+        description: "Você pode retomar de onde parou a qualquer momento.",
       });
-    }
+    },
   });
 };
 
@@ -40,19 +40,19 @@ export const useGenerateMinuta = () => {
   const { profile } = useAuth();
 
   return useMutation({
-    mutationFn: ({ interviewId, riskProfile }: { interviewId: string, riskProfile: string }) => {
+    mutationFn: ({ interviewId, riskProfile }: { interviewId: string; riskProfile: string }) => {
       if (!profile) throw new Error("Não autenticado");
       return contractIAService.generateDraftV1(interviewId, riskProfile);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['core-vault'] });
-      queryClient.invalidateQueries({ queryKey: ['contract-interviews'] });
+      queryClient.invalidateQueries({ queryKey: ["core-vault"] });
+      queryClient.invalidateQueries({ queryKey: ["contract-interviews"] });
       toast.success("Minuta V1 gerada e armazenada no Vault!", {
-        description: "O Certificado de Evidência inicial foi emitido."
+        description: "O Certificado de Evidência inicial foi emitido.",
       });
     },
     onError: (err: any) => {
       toast.error("Erro ao gerar minuta: " + err.message);
-    }
+    },
   });
 };

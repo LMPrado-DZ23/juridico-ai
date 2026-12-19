@@ -48,7 +48,11 @@ serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ success: true, mode: "production_commercial", document: { id: doc.id, title: doc.title } }),
+      JSON.stringify({
+        success: true,
+        mode: "production_commercial",
+        document: { id: doc.id, title: doc.title },
+      }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (error) {

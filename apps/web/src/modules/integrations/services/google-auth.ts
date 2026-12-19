@@ -5,5 +5,5 @@ export const googleAuthService = {
 
   async handleCallback(_code: string) {
     throw new Error("Integração Google Workspace em configuração. Disponível em breve.");
-  }
+  },
 };

@@ -1,6 +1,6 @@
-export type WorkflowStatus = 'active' | 'paused' | 'completed' | 'cancelled';
-export type WorkflowPriority = 'low' | 'medium' | 'high' | 'critical';
-export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
+export type WorkflowStatus = "active" | "paused" | "completed" | "cancelled";
+export type WorkflowPriority = "low" | "medium" | "high" | "critical";
+export type ApprovalStatus = "pending" | "approved" | "rejected";
 
 export interface WorkflowStage {
   id: string;

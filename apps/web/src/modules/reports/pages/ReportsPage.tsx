@@ -5,15 +5,14 @@ import { ExecutiveDashboard } from "../../core/components/ExecutiveDashboard";
 import { BusinessTelemetryDashboard } from "../../core/components/BusinessTelemetryDashboard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-
-
-
 export function ReportsPage() {
   return (
     <div className="p-8 space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Centro de Inteligência e Relatórios</h1>
-        <p className="text-muted-foreground">Monitoramento executivo e telemetria avançada de todo o ecossistema.</p>
+        <p className="text-muted-foreground">
+          Monitoramento executivo e telemetria avançada de todo o ecossistema.
+        </p>
       </div>
 
       <Tabs defaultValue="sofia" className="with-full">
@@ -33,12 +32,10 @@ export function ReportsPage() {
           <BusinessTelemetryDashboard />
         </TabsContent>
 
-
-        
         <TabsContent value="sofia" className="border rounded-2xl bg-card">
           <SofiaMetricsDashboard />
         </TabsContent>
-        
+
         <TabsContent value="beta" className="border rounded-2xl bg-card">
           <BetaUsageDashboard />
         </TabsContent>

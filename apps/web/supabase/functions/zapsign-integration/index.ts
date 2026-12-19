@@ -12,7 +12,8 @@ serve(async (req) => {
     JSON.stringify({
       type: "https://dz23.invalid/problems/integration-unavailable",
       title: "Sign Engine indisponível",
-      detail: "A integração legada foi desativada até existir contrato tenant-scoped com idempotência, MFA, hash e auditoria.",
+      detail:
+        "A integração legada foi desativada até existir contrato tenant-scoped com idempotência, MFA, hash e auditoria.",
     }),
     { status: 503, headers: { ...corsHeaders, "Content-Type": "application/problem+json" } },
   );

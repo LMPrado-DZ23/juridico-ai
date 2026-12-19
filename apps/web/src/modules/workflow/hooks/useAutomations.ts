@@ -26,10 +26,12 @@ export function useAutomations() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("automations")
-        .select(`
+        .select(
+          `
           *,
           actions:automation_actions(*)
-        `)
+        `,
+        )
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -41,9 +43,14 @@ export function useAutomations() {
 export function useCreateAutomation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: { name: string; trigger_type: string; is_active: boolean; actions: Partial<AutomationAction>[] }) => {
+    mutationFn: async (payload: {
+      name: string;
+      trigger_type: string;
+      is_active: boolean;
+      actions: Partial<AutomationAction>[];
+    }) => {
       const { actions, ...automationData } = payload;
-      
+
       const { data: automation, error: autoError } = await supabase
         .from("automations")
         .insert([automationData as any])

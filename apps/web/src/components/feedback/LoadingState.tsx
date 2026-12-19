@@ -7,14 +7,16 @@ interface LoadingStateProps {
   text?: string;
 }
 
-export function LoadingState({ 
-  className, 
-  variant = "inline", 
-  text = "Carregando..." 
+export function LoadingState({
+  className,
+  variant = "inline",
+  text = "Carregando...",
 }: LoadingStateProps) {
   if (variant === "page") {
     return (
-      <div className={cn("flex min-h-[60vh] flex-col items-center justify-center gap-4", className)}>
+      <div
+        className={cn("flex min-h-[60vh] flex-col items-center justify-center gap-4", className)}
+      >
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
         <p className="text-sm font-medium text-muted-foreground">{text}</p>
       </div>
@@ -23,7 +25,12 @@ export function LoadingState({
 
   if (variant === "section") {
     return (
-      <div className={cn("flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8", className)}>
+      <div
+        className={cn(
+          "flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8",
+          className,
+        )}
+      >
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">{text}</p>
       </div>

@@ -16,8 +16,7 @@ function DiagnosticUnavailable() {
         <AlertTitle>Diagnóstico indisponível neste ambiente</AlertTitle>
         <AlertDescription>
           Os eventos de autenticação não são carregados no navegador enquanto não existir um
-          contrato backend tenant-scoped com autorização, minimização e redaction de dados.
-          Nenhum log, URL, identificador, metadata ou polling foi executado.
+          contrato backend tenant-scoped com autorização, minimização e redaction de dados. {"Nenhum log, URL, identificador, metadata ou polling foi executado."}
         </AlertDescription>
       </Alert>
     </div>

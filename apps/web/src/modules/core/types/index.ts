@@ -5,8 +5,8 @@ export type AuditLog = {
   entity_type: string;
   entity_id: string;
   action: string;
-  old_data: any;
-  new_data: any;
+  old_data: unknown;
+  new_data: unknown;
   ip_address: string | null;
   user_agent: string | null;
   created_at: string;
@@ -22,7 +22,7 @@ export type VaultDocument = {
   file_size: number | null;
   checksum_sha256: string | null;
   is_encrypted: boolean;
-  metadata: any;
+  metadata: Record<string, unknown>;
   version: number;
   parent_id: string | null;
   created_at: string;
@@ -38,15 +38,15 @@ export type CoreSignature = {
   signer_email: string;
   signer_cpf: string | null;
   signing_order: number;
-  status: 'pending' | 'signed' | 'rejected' | 'expired';
+  status: "pending" | "signed" | "rejected" | "expired";
   signature_hash: string | null;
   signed_hash: string | null;
   signed_at: string | null;
   ip_address: string | null;
   user_agent: string | null;
   expires_at: string | null;
-  certificate_payload: any;
-  metadata: any;
+  certificate_payload: Record<string, unknown>;
+  metadata: Record<string, unknown>;
   created_at: string;
 };
 
@@ -56,7 +56,7 @@ export type CoreWorkflow = {
   name: string;
   description: string | null;
   is_active: boolean;
-  metadata: any;
+  metadata: Record<string, unknown>;
   created_at: string;
 };
 
@@ -65,7 +65,7 @@ export type CoreWorkflowStep = {
   workflow_id: string;
   name: string;
   order_index: number;
-  config: any;
+  config: Record<string, unknown>;
   created_at: string;
 };
 
@@ -76,8 +76,8 @@ export type CoreWorkflowRun = {
   current_step_id: string;
   entity_type: string;
   entity_id: string;
-  status: 'active' | 'completed' | 'cancelled';
-  metadata: any;
+  status: "active" | "completed" | "cancelled";
+  metadata: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 };

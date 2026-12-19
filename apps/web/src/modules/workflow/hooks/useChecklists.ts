@@ -19,7 +19,17 @@ export function useChecklistTemplates() {
 export function useCreateChecklistFromTemplate() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ templateId, title, processId, contractId }: { templateId: string, title: string, processId?: string, contractId?: string }) => {
+    mutationFn: async ({
+      templateId,
+      title,
+      processId,
+      contractId,
+    }: {
+      templateId: string;
+      title: string;
+      processId?: string;
+      contractId?: string;
+    }) => {
       // 1. Get template and items
       const { data: template, error: tError } = await supabase
         .from("checklist_templates")
@@ -31,13 +41,15 @@ export function useCreateChecklistFromTemplate() {
       // 2. Create checklist
       const { data: checklist, error: cError } = await supabase
         .from("checklists")
-        .insert([{
-          template_id: templateId,
-          title: title || template.name,
-          process_id: processId,
-          contract_id: contractId,
-          status: 'pending'
-        }])
+        .insert([
+          {
+            template_id: templateId,
+            title: title || template.name,
+            process_id: processId,
+            contract_id: contractId,
+            status: "pending",
+          },
+        ])
         .select()
         .single();
       if (cError) throw cError;
@@ -49,12 +61,10 @@ export function useCreateChecklistFromTemplate() {
         description: item.description,
         is_mandatory: item.is_mandatory,
         sequence_order: item.sequence_order,
-        status: 'pending'
+        status: "pending",
       }));
 
-      const { error: iError } = await supabase
-        .from("checklist_items")
-        .insert(items);
+      const { error: iError } = await supabase.from("checklist_items").insert(items);
       if (iError) throw iError;
 
       return checklist;
@@ -66,7 +76,7 @@ export function useCreateChecklistFromTemplate() {
   });
 }
 
-export function useChecklists(filters?: { processId?: string, contractId?: string }) {
+export function useChecklists(filters?: { processId?: string; contractId?: string }) {
   return useQuery({
     queryKey: ["checklists", filters],
     queryFn: async () => {
@@ -74,7 +84,7 @@ export function useChecklists(filters?: { processId?: string, contractId?: strin
         .from("checklists")
         .select("*, items:checklist_items(*)")
         .order("created_at", { ascending: false });
-      
+
       if (filters?.processId) query = query.eq("process_id", filters.processId);
       if (filters?.contractId) query = query.eq("contract_id", filters.contractId);
 
@@ -88,13 +98,21 @@ export function useChecklists(filters?: { processId?: string, contractId?: strin
 export function useUpdateChecklistItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status, completedBy }: { id: string, status: string, completedBy?: string }) => {
+    mutationFn: async ({
+      id,
+      status,
+      completedBy,
+    }: {
+      id: string;
+      status: string;
+      completedBy?: string;
+    }) => {
       const { error } = await supabase
         .from("checklist_items")
-        .update({ 
-          status, 
-          completed_at: status === 'completed' ? new Date().toISOString() : null,
-          completed_by: completedBy
+        .update({
+          status,
+          completed_at: status === "completed" ? new Date().toISOString() : null,
+          completed_by: completedBy,
         })
         .eq("id", id);
       if (error) throw error;

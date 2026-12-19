@@ -33,41 +33,60 @@ export const dashboardService = {
         hearingsCount,
         pendingContracts,
         signedContracts,
-        financeStats
+        financeStats,
       ] = await Promise.all([
         // Clientes Ativos
-        supabase.from('clients').select('id', { count: 'exact', head: true }).eq('status', 'active').is('deleted_at', null),
-        
+        supabase
+          .from("clients")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active")
+          .is("deleted_at", null),
+
         // Processos Ativos
-        supabase.from('processes').select('id', { count: 'exact', head: true }).eq('status', 'active').is('deleted_at', null),
-        
+        supabase
+          .from("processes")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active")
+          .is("deleted_at", null),
+
         // Prazos da Semana (events type deadline)
-        supabase.from('calendar_events')
-          .select('id', { count: 'exact', head: true })
-          .eq('type', 'deadline')
-          .gte('start_time', now.toISOString())
-          .lte('start_time', endOfWeek.toISOString())
-          .is('deleted_at', null),
-          
+        supabase
+          .from("calendar_events")
+          .select("id", { count: "exact", head: true })
+          .eq("type", "deadline")
+          .gte("start_time", now.toISOString())
+          .lte("start_time", endOfWeek.toISOString())
+          .is("deleted_at", null),
+
         // Audiências (events type hearing)
-        supabase.from('calendar_events')
-          .select('id', { count: 'exact', head: true })
-          .eq('type', 'hearing')
-          .gte('start_time', now.toISOString())
-          .is('deleted_at', null),
-          
+        supabase
+          .from("calendar_events")
+          .select("id", { count: "exact", head: true })
+          .eq("type", "hearing")
+          .gte("start_time", now.toISOString())
+          .is("deleted_at", null),
+
         // Contratos Pendentes
-        supabase.from('contracts').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('deleted_at', null),
-        
+        supabase
+          .from("contracts")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending")
+          .is("deleted_at", null),
+
         // Contratos Assinados
-        supabase.from('contracts').select('id', { count: 'exact', head: true }).eq('status', 'signed').is('deleted_at', null),
+        supabase
+          .from("contracts")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "signed")
+          .is("deleted_at", null),
 
         // Financeiro - Consolidado (Filtering to only relevant transactions)
-        supabase.from('financial_transactions')
-          .select('amount, type, status, transaction_date')
-          .eq('type', 'income')
-          .gte('transaction_date', firstDayOfYear)
-          .is('deleted_at', null)
+        supabase
+          .from("financial_transactions")
+          .select("amount, type, status, transaction_date")
+          .eq("type", "income")
+          .gte("transaction_date", firstDayOfYear)
+          .is("deleted_at", null),
       ]);
 
       // Process Finance Stats
@@ -77,17 +96,17 @@ export const dashboardService = {
       let monthlyRevenue = 0;
       let yearlyRevenue = 0;
 
-      financeStats.data?.forEach(tx => {
+      financeStats.data?.forEach((tx) => {
         const amount = Number(tx.amount);
-        
-        if (tx.type === 'income') {
-          if (tx.status === 'paid') {
+
+        if (tx.type === "income") {
+          if (tx.status === "paid") {
             receivedFees += amount;
             if (tx.transaction_date >= firstDayOfMonth) monthlyRevenue += amount;
             if (tx.transaction_date >= firstDayOfYear) yearlyRevenue += amount;
-          } else if (tx.status === 'pending') {
+          } else if (tx.status === "pending") {
             expectedFees += amount;
-          } else if (tx.status === 'overdue') {
+          } else if (tx.status === "overdue") {
             overdueAmount += amount;
           }
         }
@@ -104,11 +123,11 @@ export const dashboardService = {
         receivedFees,
         overdueAmount,
         monthlyRevenue,
-        yearlyRevenue
+        yearlyRevenue,
       };
     } catch (err) {
       logger.error("Error fetching dashboard stats", { error: err });
       throw err;
     }
-  }
+  },
 };

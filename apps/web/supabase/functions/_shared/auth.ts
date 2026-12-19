@@ -45,10 +45,10 @@ export async function requireUser(req: Request): Promise<AuthResult> {
     return {
       user: null,
       supabase: null,
-      errorResponse: new Response(
-        JSON.stringify({ error: "Unauthorized: invalid token" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      ),
+      errorResponse: new Response(JSON.stringify({ error: "Unauthorized: invalid token" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }),
     };
   }
 
@@ -65,10 +65,7 @@ export async function getUserCompanyId(
 }
 
 /** Returns true if the caller has one of the admin roles for their company. */
-export async function isCompanyAdmin(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<boolean> {
+export async function isCompanyAdmin(supabase: SupabaseClient, userId: string): Promise<boolean> {
   const { data } = await supabase
     .from("users")
     .select("roles(name)")

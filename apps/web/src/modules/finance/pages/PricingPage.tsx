@@ -13,11 +13,13 @@ export function PricingPage() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-amber-950 dark:text-amber-100">
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            O serviço de assinatura ainda não possui contrato operacional tenant-scoped autorizado neste ambiente.
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />O serviço de
+            assinatura ainda não possui contrato operacional tenant-scoped autorizado neste
+            ambiente.
           </p>
           <p className="text-amber-900/80 dark:text-amber-100/80">
-            Nenhum plano, preço, benefício, assinatura atual, checkout, redirecionamento ou pagamento é consultado ou simulado.
+            Nenhum plano, preço, benefício, assinatura atual, checkout, redirecionamento ou
+            pagamento é consultado ou simulado.
           </p>
         </CardContent>
       </Card>
@@ -25,9 +27,12 @@ export function PricingPage() {
       <Card>
         <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
           <CreditCard className="size-10 text-muted-foreground/40" aria-hidden="true" />
-          <p className="font-medium">A contratação aparecerá quando o servidor fornecer o contrato autorizado.</p>
+          <p className="font-medium">
+            A contratação aparecerá quando o servidor fornecer o contrato autorizado.
+          </p>
           <p className="max-w-xl text-sm text-muted-foreground">
-            A liberação depende de catálogo server-side, autorização por tenant, confirmação de pagamento e retorno de checkout validado.
+            A liberação depende de catálogo server-side, autorização por tenant, confirmação de
+            pagamento e retorno de checkout validado.
           </p>
         </CardContent>
       </Card>

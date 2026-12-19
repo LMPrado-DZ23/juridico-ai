@@ -21,7 +21,8 @@ export function DebateListPage() {
         <ShieldAlert className="h-4 w-4" />
         <AlertTitle>Sem permissão</AlertTitle>
         <AlertDescription>
-          Você não tem permissão para ver processos desta empresa. Solicite ao administrador da empresa.
+          Você não tem permissão para ver processos desta empresa. Solicite ao administrador da
+          empresa.
         </AlertDescription>
       </Alert>
     );
@@ -34,7 +35,8 @@ export function DebateListPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Sala de debate</h1>
         <p className="text-muted-foreground">
-          O debate é aberto dentro da ficha do processo. Papéis: Defesa, Crítico, Avaliador e Auditor — sem Juiz.
+          O debate é aberto dentro da ficha do processo. Papéis: Defesa, Crítico, Avaliador e
+          Auditor — sem Juiz.
         </p>
       </div>
 
@@ -42,8 +44,8 @@ export function DebateListPage() {
         <MessageSquare className="h-4 w-4" />
         <AlertTitle>Motor de debate não verificado</AlertTitle>
         <AlertDescription>
-          Esta tela não executa debate, não simula rodadas e não consome tokens. A ficha do processo tenta o
-          serviço de debate e exibe indisponibilidade quando ele não responde.
+          Esta tela não executa debate, não simula rodadas e não consome tokens. A ficha do processo
+          tenta o serviço de debate e exibe indisponibilidade quando ele não responde.
         </AlertDescription>
       </Alert>
 
@@ -57,7 +59,8 @@ export function DebateListPage() {
         <Alert variant="destructive">
           <AlertTitle>Erro ao listar processos</AlertTitle>
           <AlertDescription>
-            Não foi possível consultar os processos autorizados desta empresa. Nenhum processo foi exibido.
+            Não foi possível consultar os processos autorizados desta empresa. Nenhum processo foi
+            exibido.
           </AlertDescription>
         </Alert>
       )}
@@ -66,7 +69,9 @@ export function DebateListPage() {
         <Card>
           <CardHeader>
             <CardTitle>Nenhum processo</CardTitle>
-            <CardDescription>Não há processos autorizados nesta empresa para abrir um debate.</CardDescription>
+            <CardDescription>
+              Não há processos autorizados nesta empresa para abrir um debate.
+            </CardDescription>
           </CardHeader>
         </Card>
       )}

@@ -8,7 +8,7 @@ export function useJurisprudence(filters: JurisprudenceFilters) {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['jurisprudence', filters, profile?.company_id],
+    queryKey: ["jurisprudence", filters, profile?.company_id],
     queryFn: () => {
       if (!profile?.company_id || !profile?.id) return [];
       return jurisprudenceService.search(filters, profile.id, profile.company_id);
@@ -21,7 +21,7 @@ export function useJurisprudenceHistory() {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['jurisprudence-history', profile?.id],
+    queryKey: ["jurisprudence-history", profile?.id],
     queryFn: () => {
       if (!profile?.id) return [];
       return jurisprudenceService.getHistory(profile.id);
@@ -34,7 +34,7 @@ export function useJurisprudenceFavorites() {
   const { profile } = useAuth();
 
   return useQuery({
-    queryKey: ['jurisprudence-favorites', profile?.id],
+    queryKey: ["jurisprudence-favorites", profile?.id],
     queryFn: () => {
       if (!profile?.id) return [];
       return jurisprudenceService.getFavorites(profile.id);
@@ -53,12 +53,12 @@ export function useToggleFavorite() {
       return jurisprudenceService.toggleFavorite(documentId, profile.id, profile.company_id);
     },
     onSuccess: (isFavorite) => {
-      queryClient.invalidateQueries({ queryKey: ['jurisprudence-favorites'] });
-      queryClient.invalidateQueries({ queryKey: ['jurisprudence'] });
+      queryClient.invalidateQueries({ queryKey: ["jurisprudence-favorites"] });
+      queryClient.invalidateQueries({ queryKey: ["jurisprudence"] });
       toast.success(isFavorite ? "Adicionado aos favoritos" : "Removido dos favoritos");
     },
     onError: (error: any) => {
       toast.error("Erro ao favoritar: " + error.message);
-    }
+    },
   });
 }

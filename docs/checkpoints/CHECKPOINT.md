@@ -1568,3 +1568,10 @@ credenciais ao frontend.
 - Evidência: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop build + smoke); `npm run build` PASS (Web + Desktop).
 - Pendências: lint global Web continua FAIL com 13.329 problemas herdados; Mobile nativo, E2E autenticado completo e Lighthouse ainda não foram homologados.
 - CI do SHA `1f70a58`: Frontend [50507783046](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783046) e [50507778925](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778925); Backend [50507783041](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783041) e [50507778913](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778913), todos `success`.
+
+## Checkpoint frontend — FE-01 inventário incremental de lint
+
+- Objetivo: reduzir o ruído de formatação e remover tipagens explícitas inseguras sem declarar o gate global aprovado.
+- Alterações: formatação canônica nos arquivos do frontend e tipagem incremental em contratos centrais, autenticação, integração Projuris, checklist e layout; o teste estático do Diagnóstico foi preservado após a formatação.
+- Evidência: inventário `eslint . --format json` -> `131` erros e `7` avisos; antes desta fatia eram `10.201` problemas. `npm run typecheck` PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop smoke); `npm run build` PASS; `npm run test:e2e` PASS (Web 21 pass/21 skipped por ausência de autenticação e Mobile 11 pass); `git diff --check` PASS.
+- Pendências: os 125 `no-explicit-any` restantes exigem tipagem por domínio em múltiplos módulos; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

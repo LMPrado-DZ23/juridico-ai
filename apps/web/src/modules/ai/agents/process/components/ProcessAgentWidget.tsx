@@ -1,13 +1,12 @@
-import { 
+import {
   Gavel,
-  FileText, 
-  AlertTriangle, 
-
+  FileText,
+  AlertTriangle,
   ChevronRight,
   RefreshCw,
   Clock,
   ClipboardList,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -43,11 +42,13 @@ export function ProcessAgentWidget({ processId }: ProcessAgentWidgetProps) {
             <Gavel className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg">Análise da Sofia</CardTitle>
           </div>
-          <Badge variant="outline" className="bg-background">Sofia Processual v1.0</Badge>
+          <Badge variant="outline" className="bg-background">
+            Sofia Processual v1.0
+          </Badge>
         </div>
         <CardDescription>Resumo executivo e insights gerados automaticamente</CardDescription>
       </CardHeader>
-      
+
       <CardContent className="p-0">
         <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x border-b">
           <div className="p-4 space-y-2">
@@ -90,7 +91,10 @@ export function ProcessAgentWidget({ processId }: ProcessAgentWidgetProps) {
             </h4>
             <div className="space-y-2">
               {analysis.recommendations.map((rec: string, i: number) => (
-                <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-transparent hover:border-primary/20 transition-colors">
+                <div
+                  key={i}
+                  className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-transparent hover:border-primary/20 transition-colors"
+                >
                   <div className="h-5 w-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
                     {i + 1}
                   </div>
@@ -108,7 +112,9 @@ export function ProcessAgentWidget({ processId }: ProcessAgentWidgetProps) {
                 <FileText className="h-4 w-4 text-primary" />
                 Documentos Sugeridos
               </h4>
-              <Button variant="ghost" size="sm" className="h-7 text-[10px]">Ver Todos</Button>
+              <Button variant="ghost" size="sm" className="h-7 text-[10px]">
+                Ver Todos
+              </Button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex items-center justify-between p-3 rounded-md border text-sm hover:bg-accent cursor-pointer group">
@@ -123,7 +129,7 @@ export function ProcessAgentWidget({ processId }: ProcessAgentWidgetProps) {
           </section>
         </div>
       </CardContent>
-      
+
       <div className="p-4 bg-muted/30 flex justify-between items-center border-t">
         <span className="text-[10px] text-muted-foreground italic">
           Sofia acessou 14 movimentações e 5 documentos para esta análise.

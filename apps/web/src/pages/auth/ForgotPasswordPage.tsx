@@ -4,7 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { toast } from "sonner";
 import { getLogger } from "@/services/logger";
 import { ChevronLeft } from "lucide-react";
@@ -19,7 +26,7 @@ export function ForgotPasswordPage() {
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/reset-password`,
@@ -51,25 +58,28 @@ export function ForgotPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <div className="flex items-center mb-2">
-            <Button variant="ghost" size="sm" className="pl-0" onClick={() => navigate({ to: '/auth/login' })}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="pl-0"
+              onClick={() => navigate({ to: "/auth/login" })}
+            >
               <ChevronLeft className="mr-1 h-4 w-4" />
               Voltar ao login
             </Button>
           </div>
           <CardTitle className="text-2xl font-bold">Recuperar senha</CardTitle>
-          <CardDescription>
-            Enviaremos um link para você redefinir sua senha
-          </CardDescription>
+          <CardDescription>Enviaremos um link para você redefinir sua senha</CardDescription>
         </CardHeader>
         <form onSubmit={handleReset}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="seu@email.com" 
-                required 
+              <Input
+                id="email"
+                type="email"
+                placeholder="seu@email.com"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />

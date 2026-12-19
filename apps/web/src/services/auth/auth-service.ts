@@ -10,12 +10,12 @@ export const authService = {
       console.log("[AuthService] getProfile starting...", {
         userId,
         file: "src/services/auth/auth-service.ts",
-        line: 11
+        line: 11,
       });
       const { data, error } = await supabase
-        .from('users')
-        .select('*, role:roles(id, name, company_id)')
-        .eq('id', userId)
+        .from("users")
+        .select("*, role:roles(id, name, company_id)")
+        .eq("id", userId)
         .maybeSingle();
 
       if (error) {
@@ -23,7 +23,7 @@ export const authService = {
           error: error.message,
           userId,
           file: "src/services/auth/auth-service.ts",
-          line: 22
+          line: 22,
         });
         return null;
       }
@@ -32,7 +32,7 @@ export const authService = {
         console.warn("[AuthService] Profile NOT FOUND in public.users", {
           userId,
           file: "src/services/auth/auth-service.ts",
-          line: 30
+          line: 30,
         });
         return null;
       }
@@ -42,27 +42,29 @@ export const authService = {
         role: (data.role as any)?.name,
         company: data.company_id,
         file: "src/services/auth/auth-service.ts",
-        line: 38
+        line: 38,
       });
 
       // Fetch permissions if role exists
       let permissions: string[] = [];
       if (data?.role_id) {
         const { data: permData } = await supabase
-          .from('role_permissions')
-          .select(`
+          .from("role_permissions")
+          .select(
+            `
             permission:permissions(name)
-          `)
-          .eq('role_id', data.role_id);
-        
+          `,
+          )
+          .eq("role_id", data.role_id);
+
         if (permData) {
-          permissions = permData.map(p => (p.permission as any).name);
+          permissions = permData.map((p) => (p.permission as any).name);
         }
       }
 
       return {
         ...(data as any),
-        permissions
+        permissions,
       } as UserProfile;
     } catch (err) {
       logger.error("Unexpected error fetching user profile", { error: err, userId });
@@ -79,6 +81,5 @@ export const authService = {
       logger.error("Error during sign out", { error: err });
       throw err;
     }
-  }
+  },
 };
-

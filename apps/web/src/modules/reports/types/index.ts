@@ -1,12 +1,7 @@
-export type ReportType = 
-  | 'clients' 
-  | 'processes' 
-  | 'finance' 
-  | 'contracts' 
-  | 'deadlines' 
-  | 'productivity';
+export type ReportType =
+  "clients" | "processes" | "finance" | "contracts" | "deadlines" | "productivity";
 
-export type ExportFormat = 'pdf' | 'excel' | 'csv';
+export type ExportFormat = "pdf" | "excel" | "csv";
 
 export interface ReportFilters {
   start_date?: string;
