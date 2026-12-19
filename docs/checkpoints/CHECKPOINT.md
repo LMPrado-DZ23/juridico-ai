@@ -760,3 +760,24 @@ Frontend gates `50443441539`/`50443444949` -> `success` no commit `70f52e3`.
 NÃO VERIFICADO: OCR, texto por página, confiança/coordenadas, parser de TIFF
 multi-página, S3/MinIO, sandbox, antivírus, fila justa e benchmark de autos
 grandes. Enumeração concluída não equivale a página processada.
+
+## F2-09 — processamento seletivo e bloqueio explícito de OCR
+
+STATUS: `🌗 PARTIAL / CI_VERIFIED`; progresso verificado da fatia: `100%`
+(seleção de camada de texto, jobs tenant-scoped e bloqueio seguro de OCR sem
+engine foram executados no CI).
+
+EVIDENCE: migration `013_f2_09_selective_page_processing.up.sql` adiciona
+metadados de texto/confiança e `f208_page_processing_jobs` com RLS, lease e
+fencing token. `page_processing.py` usa a camada de texto do PDF quando há pelo
+menos 20 caracteres normalizados; caso contrário, deixa a página `pendente` e
+marca o job como `blocked_ocr`.
+
+EVIDENCE: `test_selective_processing_blocks_ocr_without_marking_page_ready`
+executou PDF sem camada de texto contra PostgreSQL real, verificando página
+`pendente` e job `blocked_ocr`. Backend gates `50444354808` e Frontend gates
+`50444354778` no commit `3fdfb77` -> `success`.
+
+NÃO VERIFICADO: engine OCR, texto OCR, confiança/coordenadas OCR, TIFF
+multipágina, S3/MinIO, sandbox, antivírus, fila justa e benchmark. A barreira
+`blocked_ocr` é deliberada e não equivale a OCR disponível.
