@@ -939,3 +939,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/f2-02-ux-a11y.test.ts`, `tests/inventory-upload.test.ts` e `tests/f2-03-storage-contract.test.ts` -> `3 arquivos / 9 testes PASS`; ESLint focalizado, typecheck e `git diff --check` -> PASS.
 - EVIDENCE: suíte web completa -> `63 arquivos / 222 testes PASS`; build de produção -> PASS; Frontend gates [50500026730](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026730) e [50500022542](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022542), Backend gates [50500026703](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026703) e [50500022568](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022568) -> `success` no SHA `145f933`; Web, E2E autenticado, Desktop, Mobile, axe/keyboard e Lighthouse passaram.
 - Revisões independentes F2-02 convergiram em 2 achados altos e lacunas médias de integração, tenant-scoping dos lookups, retry, cancelamento e E2E. O indicador global permanece `44%` provisório.
+
+### F2-02 — contrato multipart e transporte frontend (implementação parcial)
+
+- Estado: `🌗 IMPLEMENTED / LOCAL_VERIFIED parcial`; integração PostgreSQL/E2E e S3 real: `NOT_VERIFIED`.
+- Backend publica `dz23.multipart.v1`, `storage_backend`, `part_size_bytes`, resume por `GET /uploads/{id}`, cancelamento idempotente por `DELETE`, comparação de payload na mesma `Idempotency-Key`, estados fail-closed e CORS para `PUT`/`DELETE`/`Idempotency-Key`; a migration `014_f2_02_upload_part_size` persiste o tamanho decidido pelo servidor.
+- Frontend possui cliente binário autenticado, cliente presigned sem bearer, schemas Zod, AbortController, retry limitado por parte, captura de ETag e serviço de resume/cancel. Metadados não contratados continuam rejeitados antes da rede; a UI permanece desabilitada até a validação dos metadados e do E2E.
+- EVIDENCE: API contract/storage -> 20 testes PASS; frontend focal -> 23 testes PASS; typecheck, ESLint, Ruff e `git diff --check` PASS. Suíte web completa -> 64 arquivos / 225 testes PASS e build de produção PASS.
+- ABSENCE: integração F2-02 PostgreSQL -> 12 testes `skipped` por `DZ23_TEST_DATABASE_URL` ausente; S3/MinIO real, hash server-side no S3, versionamento/object lock, MIME/magic bytes, metadados tenant-scoped e E2E browser multipart ainda não foram verificados.

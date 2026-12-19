@@ -1552,3 +1552,10 @@ Calendar, Gmail, Drive ou Contacts funcionando.
 PRÓXIMO PASSO: confirmar os contratos FastAPI com o dono/backend e executar uma
 integração autorizada; até lá, manter a superfície fail-closed e não adicionar
 credenciais ao frontend.
+
+## Checkpoint frontend — F2-02 contrato multipart (implementação parcial)
+
+- Objetivo: fechar o protocolo de sessão/partes/resume/cancel sem ativar a UI antes dos metadados e E2E.
+- Alterações: contrato `dz23.multipart.v1`, migration 014, CORS, idempotência por payload, GET resume, DELETE cancel, estados fail-closed, cliente binário/presigned, AbortController, retry limitado e schemas Zod.
+- Evidência: API contract/storage 20 PASS; frontend focal 23 PASS; typecheck, ESLint, Ruff, build e suíte web local verificados; suíte web completa 64 arquivos / 225 testes PASS; integração F2-02 PostgreSQL `12 skipped` por `DZ23_TEST_DATABASE_URL` ausente.
+- Bloqueios: metadados de categoria/cliente/processo/descrição ainda não possuem contrato FastAPI tenant-scoped; hash server-side S3, ETag validada pelo provider, CORS do bucket, versionamento/object lock, MIME/magic bytes e E2E browser A/B permanecem pendentes. `UPLOAD_CONTRACT_AVAILABLE` continua `false`.
