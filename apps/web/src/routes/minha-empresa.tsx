@@ -36,21 +36,6 @@ function MyCompanyPage() {
     enabled: !!profile?.company_id
   });
 
-  const { data: usage } = useQuery({
-    queryKey: ['subscription-usage', profile?.company_id],
-    queryFn: async () => {
-      if (!profile?.company_id) return null;
-      const { data, error } = await supabase
-        .from('subscription_usage_stats')
-        .select('*')
-        .eq('company_id', profile.company_id)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!profile?.company_id
-  });
-
   useEffect(() => {
     if (company) {
       setName(company.name || '');
@@ -141,19 +126,18 @@ function MyCompanyPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-primary/5">
+        <Card className="border-none shadow-sm bg-muted/30" role="status">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold uppercase tracking-wider text-primary flex items-center gap-2">
               <CreditCard size={16} /> Plano Atual
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-black text-primary uppercase">{usage?.plan_name || 'Individual'}</p>
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 font-bold">
-                {usage ? 'Ativo' : 'Trial'}
-              </Badge>
-            </div>
+            <p className="font-medium">Plano e assinatura indisponíveis</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Nenhum plano, status, fatura ou limite de uso é consultado enquanto não houver contrato
+              server-side autorizado.
+            </p>
           </CardContent>
         </Card>
 
@@ -164,10 +148,10 @@ function MyCompanyPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-1">
-              <p className="text-2xl font-bold">{usage?.current_users || 1} de {usage?.max_users || 1}</p>
-              <p className="text-xs text-muted-foreground italic">Assentos utilizados no escritório</p>
-            </div>
+            <p className="font-medium">Uso de assentos indisponível</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Os limites só serão exibidos após retorno validado do serviço de assinatura.
+            </p>
           </CardContent>
         </Card>
 
@@ -185,7 +169,7 @@ function MyCompanyPage() {
             <div className="space-y-1">
               <span className="text-[10px] font-black uppercase text-muted-foreground">Status da Assinatura</span>
               <div>
-                <Badge className="bg-green-500 hover:bg-green-600">Assinatura Verificada</Badge>
+                <Badge variant="outline">Status não verificado</Badge>
               </div>
             </div>
           </CardContent>

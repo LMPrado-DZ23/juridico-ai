@@ -10,13 +10,7 @@ export async function checkSystemHealth() {
       console.warn("[Health] No active session found.");
     }
 
-    // 2. Database Connectivity check
-    const { error: dbError } = await supabase.from('core_subscription_plans').select('count', { count: 'exact', head: true });
-    if (dbError) {
-      errors.push({ component: 'Database', error: dbError.message });
-    }
-
-    // 3. AI Gateway Health check ( Sofia RAG )
+    // 2. AI Gateway Health check ( Sofia RAG )
     try {
       const { error: aiError } = await supabase.functions.invoke('sofia-rag-engine', {
         body: { query: 'ping', company_id: 'health-check' }
@@ -29,7 +23,7 @@ export async function checkSystemHealth() {
       // AI probe failed
     }
 
-    // 4. Storage Connectivity
+    // 3. Storage Connectivity
     const { error: storageError } = await supabase.storage.listBuckets();
     if (storageError) {
        errors.push({ component: 'Storage', error: storageError.message });

@@ -447,8 +447,8 @@ function SettingsPage() {
               <AlertCircle size={40} className="text-primary/20 mb-4" />
               <h3 className="text-xl font-bold mb-2">Página de Planos</h3>
               <p className="text-muted-foreground max-w-md mb-6">
-                Gerencie sua assinatura, visualize faturas e faça upgrade para liberar mais seats e
-                recursos de IA.
+                Planos, faturas, limites e checkout permanecem indisponíveis até que a API de
+                assinatura tenant-scoped seja autorizada e homologada.
               </p>
               <Button asChild className="rounded-full px-8">
                 <Link to="/configuracoes/planos">Acessar Detalhes do Plano</Link>
