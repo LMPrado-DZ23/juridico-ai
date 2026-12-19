@@ -106,10 +106,7 @@ const screens: ScreenAcceptance[] = [
         kind: "explicit",
         pattern: /forbidden|sem permissão|PermissionGate|indisponível/i,
       },
-      offline: {
-        kind: "not_proven",
-        reason: "A página fail-closed ainda não recebe um estado offline específico.",
-      },
+      offline: { kind: "explicit", pattern: /offline|conexão indisponível|conexão/i },
       incomplete: {
         kind: "not_proven",
         reason: "A página ainda não recebe completude de autos da API.",
@@ -141,8 +138,9 @@ const screens: ScreenAcceptance[] = [
         pattern: /forbidden|sem permissão|PermissionGate|indisponível/i,
       },
       offline: {
-        kind: "not_proven",
-        reason: "A página delegada ainda não recebe um estado offline específico.",
+        kind: "delegated",
+        source: "src/modules/legal-documents/pages/LegalDraftsPage.tsx",
+        pattern: /offline|conexão indisponível|conexão/i,
       },
       incomplete: {
         kind: "not_proven",

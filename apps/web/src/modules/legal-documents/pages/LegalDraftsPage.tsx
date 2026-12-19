@@ -1,13 +1,18 @@
-import { FileText, Lock } from "lucide-react";
+import { FileCheck2, FileText, Lock, WifiOff } from "lucide-react";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 export default function LegalDraftsPage({
-  initialTab: _initialTab = "pecas",
+  initialTab = "pecas",
 }: {
   initialTab?: "pecas" | "fila";
 }) {
+  const online = useOnlineStatus();
+  const isQueue = initialTab === "fila";
+  const surface = isQueue ? "Fila de aprovação" : "Minutas jurídicas";
+
   return (
     <PermissionGate
       permission="draft.view"
@@ -24,33 +29,77 @@ export default function LegalDraftsPage({
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Minutas e Aprovações</h1>
-          <p className="text-muted-foreground">
-            Minutas jurídicas, versões e fila de decisão humana.
-          </p>
+          <div className="flex items-start gap-3">
+            <div className="rounded-md border border-primary/15 bg-primary/5 p-2 text-primary">
+              {isQueue ? (
+                <FileCheck2 className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <FileText className="h-5 w-5" aria-hidden="true" />
+              )}
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">{surface}</h1>
+              <p className="text-muted-foreground">
+                {isQueue
+                  ? "Decisões humanas sobre versões que ainda precisam de contrato autorizado."
+                  : "Preparação de minutas jurídicas, versões e validação antes da revisão humana."}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <Alert role="status" aria-live="polite">
-          <Lock className="h-4 w-4" aria-hidden="true" />
-          <AlertTitle>Minutas e Aprovações indisponíveis neste ambiente</AlertTitle>
+        <Alert role="status" aria-live="polite" variant={online ? "default" : "destructive"}>
+          {online ? (
+            <Lock className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <WifiOff className="h-4 w-4" aria-hidden="true" />
+          )}
+          <AlertTitle>
+            {online
+              ? `Minutas e Aprovações indisponíveis neste ambiente · ${surface}`
+              : `Minutas e Aprovações indisponíveis offline · ${surface}`}
+          </AlertTitle>
           <AlertDescription>
-            A API tenant-scoped de minutas, versões, exportações e decisões humanas ainda não está
-            disponível. Nenhuma minuta, fila, cliente, processo, conteúdo, versão ou decisão é
-            consultada ou alterada diretamente pelo navegador.
+            {online
+              ? "A API tenant-scoped de minutas, versões, exportações e decisões humanas ainda não está disponível."
+              : "A conexão está indisponível. Nenhuma consulta ou ação de aprovação será iniciada."}{" "}
+            Nenhuma minuta, fila, cliente, processo, conteúdo, versão ou decisão é consultada ou
+            alterada diretamente pelo navegador.
           </AlertDescription>
         </Alert>
 
-        <Card>
+        <Card className="border-primary/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" aria-hidden="true" />
-              Operações protegidas
+              {isQueue ? (
+                <FileCheck2 className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <FileText className="h-5 w-5" aria-hidden="true" />
+              )}
+              {isQueue ? "Critérios da fila" : "Preparação protegida"}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            A interface será habilitada somente com contrato FastAPI/MCP versionado, autorização
-            server-side por operação, isolamento entre empresas, controle de versão, idempotência,
-            auditoria e estados completos de erro e recuperação.
+          <CardContent className="space-y-3 text-sm text-muted-foreground">
+            <p>
+              A interface será habilitada somente com contrato FastAPI/MCP versionado, autorização
+              server-side por operação, isolamento entre empresas, controle de versão, idempotência,
+              auditoria e estados completos de erro e recuperação.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {isQueue ? (
+                <>
+                  <li>Versão exata e hash canônico devolvidos pelo serviço autorizado.</li>
+                  <li>Alçada, identidade, MFA e política aplicáveis à decisão.</li>
+                  <li>Manifesto e trilha de auditoria antes de qualquer liberação.</li>
+                </>
+              ) : (
+                <>
+                  <li>Fontes e citações verificadas antes da revisão.</li>
+                  <li>Histórico de versões sem edição silenciosa no navegador.</li>
+                  <li>Aprovação humana separada da geração assistida.</li>
+                </>
+              )}
+            </ul>
           </CardContent>
         </Card>
       </div>

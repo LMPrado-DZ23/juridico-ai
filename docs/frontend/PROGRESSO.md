@@ -1023,3 +1023,12 @@ não aumenta o percentual verificado.
 - A tabela de arquivos ganhou ícone, truncamento seguro com nome completo em `title`, cabeçalho mais legível e rótulos acessíveis por contagem. Os valores continuam sendo os números devolvidos pela API.
 - EVIDENCE: suíte Web `68 arquivos / 232 testes PASS`; foco inventário/matriz `32 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` no acabamento visual e leitura fail-closed; `NOT_VERIFIED` para upload real, OCR, storage e captura visual autenticada. O indicador global permanece `44%` provisório.
+
+## FE-04-07 — editor e fila de aprovação com estados honestos
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para diferenciação visual das superfícies e estados offline; contratos reais de minutas, versões, exportação e decisão humana continuam `NOT_IMPLEMENTED / BLOCKED_BY_BACKEND_CONTRACT`.
+- `/pecas-juridicas` agora se apresenta como `Minutas jurídicas`; `/aprovacoes` como `Fila de aprovação`. O componente compartilhado respeita `initialTab` em vez de exibir o mesmo título e a mesma promessa nas duas rotas.
+- A mensagem online/offline é explícita, nenhuma consulta ou ação de aprovação é iniciada e a fronteira humana inclui versão exata, hash, alçada, MFA, manifesto e trilha de auditoria.
+- A matriz do piloto passou a provar o estado offline dessas duas superfícies sem transformar indisponibilidade em erro operacional falso.
+- EVIDENCE: suíte Web `69 arquivos / 234 testes PASS`; foco editor/fila/matriz `25 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na diferenciação visual e honestidade fail-closed; `NOT_VERIFIED` para operações reais de minuta e aprovação. O indicador global permanece `44%` provisório.
