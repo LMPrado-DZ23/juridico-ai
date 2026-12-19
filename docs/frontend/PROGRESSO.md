@@ -929,3 +929,12 @@ não aumenta o percentual verificado.
 - Criada `apps/web/tests/pilot-screen-state-matrix.test.ts`, que enumera as nove telas e verifica estados de loading, vazio, erro, sem permissão, offline e autos incompletos. Quando o código ainda não prova o estado, a matriz registra `not_proven` com justificativa; o teste não transforma lacuna em aprovação.
 - EVIDENCE: matriz focalizada -> 20 testes PASS; suíte web completa -> `62 arquivos / 219 testes` PASS; typecheck, ESLint focalizado, build e `git diff --check` PASS.
 - Pendente: E2E autenticado por tela, inspeção visual/assistiva independente, estados offline/incompleto ainda não provados em algumas telas e backend dos blocos FE-07 a FE-12. O indicador global permanece `44%` provisório.
+
+## F2-02 — UX e acessibilidade da Central Documental
+
+- Estado: `🌗 LOCAL_VERIFIED` para a subfatia de UX/acessibilidade; integração multipart: `NOT_IMPLEMENTED / BLOCKED_BY_CONTRACT_INTEGRATION`.
+- A seleção de arquivo agora é operável por teclado (`Enter`/`Espaço`), possui nome/descrição acessíveis, aceita `.pdfa` de forma coerente com a allowlist e nomeia o botão de remoção.
+- Os selects de categoria, cliente e processo possuem associação explícita entre rótulo e controle. A Central não afirma mais `Criptografado` sem campo validado pelo servidor; exibe linguagem neutra de contrato.
+- O botão de upload continua desabilitado. Não foram ativados sessão multipart, PUT binário, presign, ETag, retomada, cancelamento ou finalização porque os contratos atuais ainda não fecham storage local/S3, metadados e CORS de forma verificável.
+- EVIDENCE: `tests/f2-02-ux-a11y.test.ts`, `tests/inventory-upload.test.ts` e `tests/f2-03-storage-contract.test.ts` -> `3 arquivos / 9 testes PASS`; ESLint focalizado, typecheck e `git diff --check` -> PASS.
+- Revisões independentes F2-02 convergiram em 2 achados altos e lacunas médias de integração, tenant-scoping dos lookups, retry, cancelamento e E2E. O indicador global permanece `44%` provisório.

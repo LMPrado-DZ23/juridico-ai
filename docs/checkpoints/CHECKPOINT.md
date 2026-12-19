@@ -32,6 +32,13 @@ Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `ma
 - Gates locais: 62 arquivos / 219 testes PASS; typecheck PASS; ESLint focalizado PASS; build PASS; `git diff --check` PASS.
 - Gates CI no SHA: Frontend `50496799294` e Backend `50496799283`, ambos `success`.
 - Pendências: upload multipart, storage/hash/OCR/quotas, E2E autenticado por tela, homologação visual/assistiva e demais blocos do piloto. Projeto continua `PARTIAL`, indicador global `44%` provisório; `FRONTEND_10_DE_10` não emitida.
+
+## Checkpoint frontend — F2-02 UX (SHA `1a7c78c`)
+
+- Objetivo: corrigir acessibilidade e claims da Central Documental sem habilitar um upload cuja integração ainda não é comprovada.
+- Alterações: seleção de arquivo com teclado e descrição; `aria-label` no remover e ações; labels/selects associados; `.pdfa` incluído; afirmação `Criptografado` removida.
+- Evidência local: 3 arquivos / 9 testes PASS; ESLint focalizado, typecheck e `git diff --check` PASS.
+- Bloqueios: multipart real, storage local/S3 explícito, metadados, CORS, retry, cancelamento, tenant-scoped lookups e E2E browser permanecem pendentes. Botão de upload continua desabilitado.
 - 🟣 Proteção da `main` no GitHub (exigir PR, CI e revisão do dono; proibir push forçado) — obrigatória antes da F1 (GOAL §4 e §9), com `GITHUB_TOKEN` só leitura e sem secrets de repositório (plano §6.1).
 - 🟣 Ajustes em `.claude/` e `.githooks/` (testes do hook, `--force-with-lease`, regra de push nos 4 subagentes) dependem de PR do dono, porque essas pastas ficam bloqueadas aos agentes.
 
