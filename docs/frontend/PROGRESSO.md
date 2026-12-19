@@ -33,8 +33,8 @@ não aumenta o percentual verificado.
 - EVIDENCE: `BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e mobile-chromium; axe sem violações na home.
 - EVIDENCE: `npx eslint src/start.ts src/routes/__root.tsx src/routes/index.tsx src/routes/planos.tsx src/routes/privacidade.tsx src/routes/termos.tsx tests/e2e/public-site.spec.ts` -> PASS, exit code 0, sem erros ou avisos.
 - EVIDENCE: `npx playwright screenshot --device=Desktop Chrome ...` e `--device=iPhone 13 ...` -> PASS, artefatos `apps/web/test-results/home-desktop.png` e `home-mobile.png` inspecionados visualmente.
-- Bloqueios: lint global continua FAIL com 11 erros; E2E das telas autenticadas, inspeção visual formal, build/E2E nativos Mobile e Lighthouse ainda pendentes.
-- Próximo passo: FE-04 a FE-12 (telas do piloto), usando o cliente comum e sem inventar backend.
+- Bloqueios: lint amplo continua FAIL com 11 erros nas Edge Functions fora do escopo; E2E das telas autenticadas, inspeção visual das telas autenticadas, build/E2E nativos Mobile e revisão independente ainda pendentes. Lighthouse CI do site público PASS.
+- Próximo passo: FE-04 a FE-12 (telas do piloto), usando o cliente comum e sem inventar backend; iniciar pela inspeção visual/assistiva da lista e detalhes de casos.
 
 ### FE-01 — composição de gates dos apps
 

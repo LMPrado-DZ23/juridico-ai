@@ -1632,6 +1632,13 @@ credenciais ao frontend.
 - Evidência: `npm --workspace apps/web exec -- eslint src` PASS sem erros/avisos; `npm --workspace apps/web run typecheck` PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); `git diff --check` PASS.
 - Limite: lint amplo ainda reporta 11 erros exclusivamente nas Edge Functions, fora do escopo frontend; não foram alteradas.
 
+## Checkpoint frontend — FE-20 evidência visual pública e Lighthouse CI
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: obter evidência renderizada independente para a superfície pública.
+- Evidência CI: run `50519818865`, job Web `155882432823` -> `21 passed` no E2E público em Chromium/WebKit/mobile Chromium; axe, teclado, SEO/robots e overflow passaram; Lighthouse executou sem falha e o artefato `public-frontend-evidence` (`17322617219`) foi publicado.
+- Evidência visual local: screenshots `landing.png` gerados pelos testes em Chromium e mobile Chromium foram inspecionados; hierarquia do hero, CTA, grid de recursos, seções de disponibilidade/planos, footer, menu móvel e ausência de overflow são coerentes com o guia visual.
+- Limite: esta inspeção cobre somente o site público; telas autenticadas, leitor de tela manual, ambiente publicado e comparação visual das nove telas do piloto permanecem NOT_VERIFIED.
+
 ## Checkpoint frontend — FE-01 contratos, telemetria e superfícies auxiliares
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: concluir a tipagem dos contratos internos sem inventar a tabela Marketplace ausente no schema gerado.
