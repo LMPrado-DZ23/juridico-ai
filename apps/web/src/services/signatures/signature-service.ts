@@ -3,6 +3,10 @@ import { IntegrationDisabledError } from "@/components/feedback/IntegrationDisab
 const unavailable = () => new IntegrationDisabledError("Sign Engine");
 
 class SignatureService {
+  async listSignatures(_filters?: unknown): Promise<never> {
+    throw unavailable();
+  }
+
   async sendForSignature(_payload: unknown): Promise<never> {
     throw unavailable();
   }
