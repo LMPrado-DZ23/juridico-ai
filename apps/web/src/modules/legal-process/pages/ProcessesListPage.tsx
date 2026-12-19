@@ -160,7 +160,7 @@ export function ProcessesListPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Processos</h1>
           <p className="text-muted-foreground">
-            Gestão processual completa e acompanhamento de prazos.
+            Casos autorizados da empresa e estado do piloto jurídico.
           </p>
         </div>
         <div className="flex gap-2">
@@ -188,7 +188,7 @@ export function ProcessesListPage() {
           <Input
             placeholder="Buscar por título, número ou cliente..."
             aria-label="Buscar processos por título, número ou cliente"
-            className="rounded-full bg-card pl-10"
+            className="rounded-md bg-card pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -198,7 +198,7 @@ export function ProcessesListPage() {
           value={filters.status}
           onValueChange={(val) => setFilters((prev) => ({ ...prev, status: val }))}
         >
-          <SelectTrigger className="w-[150px] rounded-full" aria-label="Filtrar por status">
+          <SelectTrigger className="w-[150px] rounded-md" aria-label="Filtrar por status">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -213,7 +213,7 @@ export function ProcessesListPage() {
           value={filters.responsible_id}
           onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}
         >
-          <SelectTrigger className="w-[180px] rounded-full" aria-label="Filtrar por responsável">
+          <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por responsável">
             <SelectValue placeholder="Responsável" />
           </SelectTrigger>
           <SelectContent>
@@ -227,7 +227,7 @@ export function ProcessesListPage() {
         </Select>
 
         <Select value={assunto} onValueChange={setAssunto}>
-          <SelectTrigger className="w-[180px] rounded-full" aria-label="Filtrar por assunto">
+          <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por assunto">
             <SelectValue placeholder="Assunto" />
           </SelectTrigger>
           <SelectContent>
@@ -243,12 +243,12 @@ export function ProcessesListPage() {
         <Input
           placeholder="Tribunal"
           aria-label="Filtrar por tribunal"
-          className="w-[160px] rounded-full bg-card"
+          className="w-[160px] rounded-md bg-card"
           value={filters.court}
           onChange={(e) => setFilters((prev) => ({ ...prev, court: e.target.value }))}
         />
 
-        <Button variant="outline" className="rounded-full" onClick={limparFiltros}>
+        <Button variant="outline" className="rounded-md" onClick={limparFiltros}>
           Limpar
         </Button>
       </div>
@@ -257,7 +257,7 @@ export function ProcessesListPage() {
         {processosVisiveis.length} processo(s) exibido(s).
       </p>
 
-      <div className="overflow-hidden rounded-2xl border border-primary/10 bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-primary/10 bg-card shadow-sm">
         <Table>
           <TableHeader className="bg-primary/5">
             <TableRow>

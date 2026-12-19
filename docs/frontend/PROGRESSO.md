@@ -994,3 +994,14 @@ não aumenta o percentual verificado.
 - O título executivo foi ajustado para `Visão do piloto`, sem declarar métricas ou performance operacional sem fonte autorizada.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web exec -- eslint src/modules/core/components/SofiaCommandCenter.tsx` -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` no escopo local de navegação e honestidade visual; autenticação, autorização, dados tenant-scoped e homologação do fluxo autenticado permanecem dependentes dos contratos backend.
+
+## FE-04-04 — ficha do caso fail-closed e lista alinhada ao piloto
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para integridade da interface e estados de falha; homologação visual autenticada e integração FastAPI tenant-scoped permanecem pendentes.
+- Sofia IA na ficha do caso deixou de consumir o serviço legado Supabase e deixou de exibir confiança, horários, movimentações, documentos ou recomendações fictícias. A tela agora informa a indisponibilidade até existir contrato FastAPI tenant-scoped homologado, fontes verificáveis e auditoria da execução.
+- Partes, eventos, lembretes e custos agora exibem estado explícito de indisponibilidade quando seus contratos falham, em vez de parecerem vazios. As anotações ficam desabilitadas enquanto o contrato correspondente não estiver disponível.
+- A lista de processos passou a comunicar “casos autorizados da empresa” e usa controles/bordas mais editoriais, sem promover um filtro de prazo inexistente nem sugerir uma central SaaS genérica.
+- O E2E autenticado ganhou uma verificação de tenant A que espera o caso autorizado e rejeita visualmente a presença do caso do tenant B; a interceptação de responsáveis usa o endpoint FastAPI correto.
+- EVIDENCE: suíte Web `66 arquivos / 228 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- EVIDENCE: teste estrutural `fe16-08-process-sofia-integrity.test.ts` -> PASS; CI autenticado ainda precisa executar a nova jornada de `/processos` contra o seed FastAPI/PostgreSQL.
+- Percentual do bloco: `100%` na integridade local e nos estados fail-closed; `NOT_VERIFIED` para a jornada autenticada real, inspeção visual de sessão autenticada e isolamento tenant-scoped em ambiente integrado. O indicador global permanece `44%` provisório.

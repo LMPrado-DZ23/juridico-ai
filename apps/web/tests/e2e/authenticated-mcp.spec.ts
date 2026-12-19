@@ -40,6 +40,9 @@ function token(subject: string, tenantId: string) {
 
 async function prepareAuthenticatedPage(page: Page, subject: string, tenantId: string) {
   const accessToken = token(subject, tenantId);
+  await page.route("**/api/v1/usuarios/responsaveis", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+  });
   await page.route("**/rest/v1/**", async (route) => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname.endsWith("/users")) {
@@ -146,5 +149,19 @@ test.describe("Central MCP autenticada", () => {
     expect(response.status()).toBe(404);
     await expect(page.getByText("O recurso solicitado não foi encontrado.")).toBeVisible();
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+  });
+
+  test("renderiza a lista de casos somente com o caso autorizado do tenant A", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Caso E2E A")).toBeVisible();
+    await expect(page.getByText("Caso E2E B")).toHaveCount(0);
+    await page.screenshot({
+      path: "test-results/pilot-processes-authenticated.png",
+      fullPage: true,
+    });
   });
 });

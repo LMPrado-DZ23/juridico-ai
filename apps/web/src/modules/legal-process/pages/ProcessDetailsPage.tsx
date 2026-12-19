@@ -43,6 +43,15 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ApiClientError } from "@/services/api-client";
 
+function RelatedUnavailable({ resource }: { resource: string }) {
+  return (
+    <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
+      {resource} indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi
+      carregado.
+    </div>
+  );
+}
+
 export function ProcessDetailsPage() {
   const { processId } = useParams({ from: "/processos/$processId" });
   const {
@@ -52,10 +61,10 @@ export function ProcessDetailsPage() {
     error,
     refetch: refetchProcess,
   } = useProcess(processId);
-  const { data: events } = useProcessEvents(processId);
-  const { data: reminders } = useProcessReminders(processId);
-  const { data: parties } = useProcessParties(processId);
-  const { data: fees } = useProcessFees(processId);
+  const { data: events, isError: eventsUnavailable } = useProcessEvents(processId);
+  const { data: reminders, isError: remindersUnavailable } = useProcessReminders(processId);
+  const { data: parties, isError: partiesUnavailable } = useProcessParties(processId);
+  const { data: fees, isError: feesUnavailable } = useProcessFees(processId);
   const searchParams = useSearch({ strict: false }) as Record<string, string | undefined>;
   const [aba, setAba] = useState<string>(searchParams?.aba ?? "events");
 
@@ -281,7 +290,9 @@ export function ProcessDetailsPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
-              {parties?.length === 0 ? (
+              {partiesUnavailable ? (
+                <RelatedUnavailable resource="Partes" />
+              ) : parties?.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic text-center py-4">
                   Nenhuma parte cadastrada.
                 </p>
@@ -322,7 +333,12 @@ export function ProcessDetailsPage() {
             >
               {[
                 { id: "events", label: "Movimentações", icon: History },
-                { id: "reminders", label: "Prazos", icon: AlertCircle, count: reminders?.length },
+                {
+                  id: "reminders",
+                  label: "Prazos",
+                  icon: AlertCircle,
+                  count: remindersUnavailable ? undefined : reminders?.length,
+                },
                 { id: "fees", label: "Honorários", icon: Wallet },
                 { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
                 { id: "provas", label: "Provas", icon: Scale },
@@ -357,7 +373,9 @@ export function ProcessDetailsPage() {
 
             <TabsContent value="events" className="mt-0">
               <div className="bg-card rounded-xl border shadow-sm p-6">
-                {events?.length === 0 ? (
+                {eventsUnavailable ? (
+                  <RelatedUnavailable resource="Movimentações" />
+                ) : events?.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <History className="h-10 w-10 mx-auto mb-3 opacity-20" />
                     <p>Nenhuma movimentação registrada.</p>
@@ -391,7 +409,9 @@ export function ProcessDetailsPage() {
 
             <TabsContent value="reminders" className="mt-0">
               <div className="grid gap-4">
-                {reminders?.length === 0 ? (
+                {remindersUnavailable ? (
+                  <RelatedUnavailable resource="Prazos" />
+                ) : reminders?.length === 0 ? (
                   <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground">
                     <Calendar className="h-10 w-10 mx-auto mb-3 opacity-20" />
                     <p>Nenhum prazo cadastrado.</p>
@@ -450,7 +470,13 @@ export function ProcessDetailsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {fees?.length === 0 ? (
+                  {feesUnavailable ? (
+                    <TableRow>
+                      <TableCell colSpan={5}>
+                        <RelatedUnavailable resource="Honorários" />
+                      </TableCell>
+                    </TableRow>
+                  ) : fees?.length === 0 ? (
                     <TableRow>
                       <TableCell
                         colSpan={5}
@@ -627,17 +653,20 @@ export function ProcessDetailsPage() {
                     <Textarea
                       placeholder="Digite sua anotação, observação ou análise sobre este processo... Todos os usuários do escritório poderão visualizar."
                       value={newNote}
+                      disabled={annotationsUnavailable}
                       onChange={(e) => setNewNote(e.target.value)}
                       className="min-h-[100px] resize-none"
                     />
                     <div className="flex justify-between items-center">
                       <p className="text-xs text-muted-foreground">
-                        Visível para todos os usuários do escritório
+                        {annotationsUnavailable
+                          ? "A escrita aguarda contrato FastAPI tenant-scoped."
+                          : "Visível para todos os usuários do escritório"}
                       </p>
                       <Button
                         size="sm"
                         onClick={handleSaveAnnotation}
-                        disabled={!newNote.trim()}
+                        disabled={annotationsUnavailable || !newNote.trim()}
                         className="rounded-full"
                       >
                         Salvar Anotação
