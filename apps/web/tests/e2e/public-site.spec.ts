@@ -73,6 +73,19 @@ test.describe("site público", () => {
     expect(body).toContain("Disallow: /auditoria");
   });
 
+  test("não renderiza a área do piloto sem sessão autenticada", async ({ page }) => {
+    await page.goto("/processos");
+    await page.getByRole("button", { name: "Pular tour" }).click({ timeout: 10_000 });
+    await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
+    await expect(page.getByRole("heading", { name: "Processos" })).toHaveCount(0);
+  });
+
   test("não apresenta violações axe na home", async ({ page }) => {
     await page.goto("/");
     const results = await new AxeBuilder({ page }).analyze();

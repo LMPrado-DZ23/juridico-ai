@@ -970,3 +970,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `npm run test:e2e:web` -> `21 passed, 21 skipped` (os skips são cenários autenticados sem credenciais); axe Chromium/WebKit/mobile -> PASS; screenshots desktop/mobile inspecionados; `design-qa.md` -> `final result: passed`.
 - Limitação: `npm run test:e2e:web` emitiu somente o aviso preexistente de code-splitting de `PortalProcesses`; o lint global continua com erros preexistentes em Edge Functions fora do escopo visual.
 - Atualização de marca: logo oficial transparente adicionada em `apps/web/public/dz23-juridico-logo.png` e aplicada ao rodapé público e ao menu lateral autenticado; símbolo compacto permanece no menu recolhido.
+
+## FE-04-02 — guard de sessão para a área autenticada
+
+- Estado: `LOCAL_VERIFIED` para o bloqueio de sessão no shell Web.
+- `SidebarLayout` agora impede a renderização da área do piloto quando não há sessão confirmada e oferece apenas o caminho de login; a ausência de configuração Supabase também falha fechada, sem quebrar a rota com `supabaseUrl is required`.
+- EVIDENCE: `npm run test:e2e:web` -> 24 testes públicos PASS em Chromium/WebKit/mobile-chromium, incluindo o acesso anônimo a `/processos`; 21 cenários autenticados skipped por ausência de credenciais/API real. Typecheck e ESLint focalizado PASS.
+- Limitação: o guard não substitui autorização server-side nem comprova isolamento entre tenants; esses itens permanecem dependentes do backend FastAPI verificado.

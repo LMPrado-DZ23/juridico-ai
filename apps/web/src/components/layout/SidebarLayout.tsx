@@ -376,6 +376,23 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   const noPermissions = !loading && !isAdmin && permissions.length === 0;
 
+  if (!loading && !isAuthenticated) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border bg-card p-8 text-center shadow-sm">
+          <ShieldCheck className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
+          <h1 className="text-xl font-semibold text-foreground">Sessão necessária</h1>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Entre com uma identidade autorizada para acessar a aplicação jurídica.
+          </p>
+          <Button asChild className="w-full">
+            <Link to="/auth/login">Ir para o login</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   const SidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
       <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">

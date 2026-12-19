@@ -18,6 +18,11 @@ type PermissionQueryResult = {
   error: Error | null;
 };
 
+const hasSupabaseConfig = Boolean(
+  import.meta.env.VITE_SUPABASE_URL &&
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
+);
+
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([
     promise,
@@ -33,6 +38,15 @@ export function useAuth() {
 
   useEffect(() => {
     let mounted = true;
+
+    if (!hasSupabaseConfig) {
+      setSession(null);
+      queryClient.setQueryData(["session"], null);
+      setAuthReady(true);
+      return () => {
+        mounted = false;
+      };
+    }
 
     withTimeout(
       supabase.auth.getSession().then(({ data, error }) => {

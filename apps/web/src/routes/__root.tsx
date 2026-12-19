@@ -28,6 +28,11 @@ const OnboardingTour = lazy(() =>
   })),
 );
 
+const hasSupabaseConfig = Boolean(
+  import.meta.env.VITE_SUPABASE_URL &&
+  (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
+);
+
 const SidebarLayout = lazy(() =>
   import("../components/layout/SidebarLayout").then(({ SidebarLayout: Component }) => ({
     default: Component,
@@ -195,7 +200,7 @@ function RootComponent() {
 
   useEffect(() => {
     installGlobalErrorHandlers();
-    if (isPublic) return;
+    if (isPublic || !hasSupabaseConfig) return;
 
     let cleanup: (() => void) | undefined;
     void import("@/integrations/supabase/client").then(({ supabase }) => {
