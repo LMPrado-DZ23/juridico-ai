@@ -708,3 +708,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [#248](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465896424) e Backend gate [#213](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465899025) -> `success` no SHA `100c87b`; gate de PR Frontend #249 também -> `success`.
 - Revisão adversarial: agentes Avicenna, Godel e Tesla auditaram componentes, serviços/consumidores e testes/contratos antes da implementação. A fatia não ativa OAuth nem inventa autorização tenant-scoped.
 - Pendente: contrato FastAPI/MCP OAuth tenant-scoped, menor privilégio, autorização server-side, máquina de estados, E2E por papel/tenant e homologação visual/assistiva. Código legado fora da superfície fechada requer auditoria posterior.
+
+## FE-14-19 — Configurações Master e Diagnóstico fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir acesso administrativo não guardado, status operacionais fictícios e leitura direta de logs sensíveis sem contrato backend.
+- `/configuracoes/master` agora exige `master.view` via `PermissionGate` e renderiza indisponibilidade explícita. Foram removidos os indicadores `ATIVO`, alegações de RSA/AES ativas, métricas ambíguas e abas sem conteúdo verificável.
+- `/configuracoes/diagnostico` agora exige `settings.diagnostic` via `PermissionGate` e não consulta Supabase, `auth_event_logs`, metadata, URLs, identificadores ou polling. O painel permanece bloqueado até existir contrato backend tenant-scoped com minimização e redaction.
+- A aba MCP de Configurações foi alinhada à Central MCP existente; não afirma mais que não há servidor MCP no projeto.
+- EVIDENCE: `tests/fe14-19-master-diagnostic-integrity.test.ts` adicionado; `git diff --check` -> PASS. No CI, typecheck, testes, lint focalizado, build, E2E autenticado MCP, Mobile, Desktop e Lighthouse concluíram com sucesso.
+- EVIDENCE: commits `5c1821a`, `a2a89b0` e `8a01adf` publicados. Frontend gate [#256](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819347) e Backend gate [#221](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819322) -> `success`; gates de PR Frontend [#257](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822672) e Backend [#222](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822666) -> `success`.
+- Revisão adversarial: Hegel auditou Master e Diagnóstico; Volta auditou segurança/privacidade do Diagnóstico; Locke auditou contratos, MCP e lacunas de testes. Nenhum endpoint administrativo novo foi inventado.
+- Pendente: contratos FastAPI/MCP para Core Engine, Vault, Sign, Workflow e Diagnóstico; autorização server-side real, DTO redigido, isolamento tenant, testes negativos por papel/tenant, E2E específico e homologação visual/assistiva. O indicador global permanece `44%` provisório.

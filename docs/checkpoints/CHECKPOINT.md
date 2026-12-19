@@ -1094,3 +1094,33 @@ visual/assistiva. Código legado fora da superfície fechada permanece pendente.
 
 PRÓXIMO PASSO: auditar Configurações Master e Diagnóstico como fatia separada,
 mantendo qualquer operação sem contrato backend em estado fail-closed.
+
+## FE-14-19 — Configurações Master e Diagnóstico fail-closed
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir acesso administrativo não autorizado, estados operacionais
+fictícios e leitura direta de logs sensíveis sem contrato backend.
+
+EVIDENCE: `/configuracoes/master` exige `master.view` e só mostra
+indisponibilidade explícita; `/configuracoes/diagnostico` exige
+`settings.diagnostic` e não consulta Supabase, `auth_event_logs`, metadata, URLs,
+identificadores ou polling. A mensagem MCP da configuração raiz foi alinhada à
+Central MCP existente. Teste estrutural
+`tests/fe14-19-master-diagnostic-integrity.test.ts` adicionado; `git diff --check`
+-> PASS. No CI, typecheck, testes, lint, build, E2E autenticado MCP, Mobile,
+Desktop e Lighthouse -> PASS.
+
+EVIDENCE: SHA final `8a01adf`; Frontend gate #256
+(`50467819347`) e Backend gate #221 (`50467819322`) -> `success`; gates de PR
+Frontend #257 (`50467822672`) e Backend #222 (`50467822666`) -> `success`.
+
+REVISÃO: Hegel auditou Master e Diagnóstico, Volta auditou segurança e
+privacidade do Diagnóstico e Locke auditou contratos, MCP e lacunas de testes.
+Não foi criado endpoint administrativo fictício.
+
+NÃO VERIFICADO: contratos FastAPI/MCP de Core Engine, Vault, Sign, Workflow e
+Diagnóstico; autorização server-side real, DTO redigido, isolamento tenant,
+testes negativos por papel/tenant, E2E específico e homologação visual/assistiva.
+
+PRÓXIMO PASSO: seguir para a próxima superfície do inventário mantendo
+operações administrativas sem contrato em estado fail-closed.
