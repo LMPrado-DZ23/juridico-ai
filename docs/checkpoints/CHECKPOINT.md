@@ -673,3 +673,24 @@ NÃO VERIFICADO: scheduler/worker automático, backoff e alertas, provider S3 re
 IAM/CORS/KMS/lifecycle, quotas administráveis por plano, antivírus, OCR,
 benchmark concorrente e revisão independente. O endpoint de reconciliação é um
 executor operacional, não prova que o agendamento de produção esteja ligado.
+
+## F2-05 — admissão segura de ZIP
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `100%`
+(6/6 critérios locais: leitura em streaming, limite efetivo de bytes,
+traversal/caminho absoluto, symlink, profundidade/entradas e razão de
+compressão).
+
+EVIDENCE: `apps/api/src/dz23_api/zip_safety.py` inspeciona ZIP sem extrair,
+contando os bytes efetivamente lidos por entrada e no total. A política rejeita
+caminhos inseguros, links simbólicos, excesso de entradas, profundidade acima
+do limite, overage comprimido/descompactado e razão de compressão suspeita.
+Os limites são configurações do servidor (`DZ23_UPLOAD_ZIP_*`).
+
+EVIDENCE: `uv run --project apps/api pytest apps/api/tests/test_zip_safety.py -q`
+-> `8 passed`; Ruff e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: extração em worker isolado, reserva de quota por entrada,
+lease/fencing token, publicação de inventário, antivírus, S3/MinIO real,
+reconciliação de órfãos, benchmark de ZIP grande e revisão independente. Esta
+fatia é uma barreira de admissão, não uma declaração de ZIP processado.

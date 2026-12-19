@@ -38,6 +38,13 @@ class Settings(BaseSettings):
     )
     upload_tenant_max_bytes: int = Field(default=20 * 1024 * 1024 * 1024, ge=1)
     upload_tenant_max_files: int = Field(default=500, ge=1)
+    upload_zip_max_compressed_bytes: int = Field(
+        default=2 * 1024 * 1024 * 1024, ge=1, le=2 * 1024 * 1024 * 1024
+    )
+    upload_zip_max_uncompressed_bytes: int = Field(default=20 * 1024 * 1024 * 1024, ge=1)
+    upload_zip_max_entries: int = Field(default=5_000, ge=1)
+    upload_zip_max_depth: int = Field(default=2, ge=1, le=32)
+    upload_zip_max_entry_compression_ratio: float = Field(default=100.0, gt=0)
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":
