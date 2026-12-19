@@ -219,18 +219,31 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
           </Alert>
 
           <div className="space-y-2">
-            <Label>Arquivo</Label>
+            <Label htmlFor="document-file">Arquivo</Label>
             <div
+              role="button"
+              tabIndex={running ? -1 : 0}
+              aria-disabled={running}
+              aria-describedby="document-file-help"
               onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(event) => {
+                if (running) return;
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-muted/50 transition-colors"
             >
               <input
+                id="document-file"
                 type="file"
-                className="hidden"
+                className="sr-only"
                 ref={fileInputRef}
-                accept=".pdf,.tif,.tiff,.jpg,.jpeg,.png,.zip"
+                accept=".pdf,.pdfa,.tif,.tiff,.jpg,.jpeg,.png,.zip"
                 onChange={handleFileSelect}
                 disabled={running}
+                aria-describedby="document-file-help"
               />
               {selectedFile ? (
                 <div className="flex items-center gap-2">
@@ -247,6 +260,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                     size="icon"
                     className="ml-2"
                     disabled={running}
+                    aria-label="Remover arquivo selecionado"
                     onClick={(event) => {
                       event.stopPropagation();
                       setSelectedFile(null);
@@ -267,6 +281,10 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                 </>
               )}
             </div>
+            <p id="document-file-help" className="text-xs text-muted-foreground">
+              Formatos aceitos no piloto: PDF, PDF-A, TIFF, JPEG, PNG ou ZIP. A validação final é
+              feita pelo servidor.
+            </p>
             {validation && (
               <p className="text-sm text-destructive" role="alert">
                 {validation}
@@ -287,13 +305,13 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             </div>
 
             <div className="space-y-2">
-              <Label>Categoria</Label>
+              <Label htmlFor="document-category">Categoria</Label>
               <Select
                 value={formData.category_id}
                 disabled={running}
                 onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger id="document-category">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -307,13 +325,13 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             </div>
 
             <div className="space-y-2">
-              <Label>Cliente</Label>
+              <Label htmlFor="document-client">Cliente</Label>
               <Select
                 value={formData.client_id}
                 disabled={running}
                 onValueChange={(value) => setFormData((prev) => ({ ...prev, client_id: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger id="document-client">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -327,13 +345,13 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             </div>
 
             <div className="space-y-2 col-span-2">
-              <Label>Processo Vinculado</Label>
+              <Label htmlFor="document-process">Processo Vinculado</Label>
               <Select
                 value={formData.process_id}
                 disabled={running}
                 onValueChange={(value) => setFormData((prev) => ({ ...prev, process_id: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger id="document-process">
                   <SelectValue placeholder="Selecione um processo (opcional)" />
                 </SelectTrigger>
                 <SelectContent>

@@ -210,7 +210,11 @@ export function DocumentsListPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Abrir ações do documento ${doc.name}`}
+                            >
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -281,7 +285,7 @@ export function DocumentsListPage() {
                         variant="outline"
                         className="bg-primary/5 text-primary border-primary/20 gap-1 text-[10px]"
                       >
-                        <Lock className="h-3 w-3" /> Criptografado
+                        <Lock className="h-3 w-3" /> Proteção conforme contrato do servidor
                       </Badge>
                       <Button
                         variant="ghost"
@@ -289,6 +293,7 @@ export function DocumentsListPage() {
                         className="h-8 w-8"
                         disabled
                         title="Ações do Data Room ainda não possuem contrato"
+                        aria-label={`Abrir ações do Data Room ${room.name}`}
                       >
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
