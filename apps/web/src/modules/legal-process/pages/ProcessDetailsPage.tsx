@@ -265,7 +265,14 @@ export function ProcessDetailsPage() {
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Partes
               </CardTitle>
-              <Button variant="ghost" size="icon" className="h-6 w-6">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                disabled
+                title="Ações das partes aguardam contrato do backend"
+                aria-label="Ações das partes indisponíveis"
+              >
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </CardHeader>
@@ -289,7 +296,13 @@ export function ProcessDetailsPage() {
                   </div>
                 ))
               )}
-              <Button variant="outline" size="sm" className="w-full text-xs h-8 rounded-full">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full text-xs h-8 rounded-full"
+                disabled
+                title="Gerenciamento de partes aguarda contrato do backend"
+              >
                 Gerenciar Partes
               </Button>
             </CardContent>
@@ -410,7 +423,12 @@ export function ProcessDetailsPage() {
                     </Card>
                   ))
                 )}
-                <Button className="w-full rounded-full border-dashed" variant="outline">
+                <Button
+                  className="w-full rounded-full border-dashed"
+                  variant="outline"
+                  disabled
+                  title="Criação de prazos aguarda contrato do backend"
+                >
                   Adicionar Prazo
                 </Button>
               </div>
@@ -458,7 +476,13 @@ export function ProcessDetailsPage() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="icon">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled
+                            title="Ações de honorários aguardam contrato do backend"
+                            aria-label="Ações de honorários indisponíveis"
+                          >
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </TableCell>
