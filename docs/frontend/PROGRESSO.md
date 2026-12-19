@@ -823,3 +823,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50479987516](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987516) e Frontend gate [50479987552](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987552) -> `success` no SHA `96f88f7`; RLS PostgreSQL, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
 - Revisão: Boole the 2nd identificou a duplicação e os critérios do gate; implementação Codex adicionou o mapa explícito e a suíte estrutural. A validação CI independente confirmou que a refatoração preservou os fluxos existentes.
 - Pendente: fonte única absoluta sem duplicação do `Literal` do backend, testes de igualdade payload completo entre `/ferramentas` e `/overview`, rejeição HTTP de ferramenta desconhecida sem efeito colateral, confirmação server-side/MFA, autorização de `settings.view`, semântica de conexão externa e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-29 — Igualdade dos endpoints do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de provar que `/api/v1/mcp/ferramentas` e `overview.tools` retornam o mesmo payload para a mesma identidade, tenant e escopos.
+- Adicionado teste de integração parametrizado para `casos:read`, `casos:write` e ambos os escopos. O teste compara o payload completo, não apenas nomes, incluindo descrição, escopos, tipo, limites, idempotência, hashes e versão.
+- EVIDENCE: Ruff check/format -> PASS; suíte local sem `DZ23_TEST_DATABASE_URL` -> `SKIP` explícito; CI executou PostgreSQL real e passou; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50480718473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718473) e Frontend gate [50480718464](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50480718464) -> `success` no SHA `c95c3ba`; PostgreSQL RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Banach the 2nd auditou a fixture, o JWT sintético, a membership e o teste parametrizado; McClintock the 2nd auditou a linguagem e a semântica da Central para o próximo bloco.
+- Pendente: remover afirmações textuais de aprovação humana, OAuth exclusivo e conexão externa testada; confirmação server-side/MFA, permissão de overview e homologação WCAG continuam fora deste bloco. O indicador global permanece `44%` provisório.

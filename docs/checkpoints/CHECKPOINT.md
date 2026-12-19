@@ -1343,3 +1343,26 @@ MFA, permissão de overview, conexão externa e homologação WCAG.
 PRÓXIMO PASSO: adicionar comparação de contrato entre os endpoints MCP e
 endurecer os estados/linguagem da Central sem afirmar conexão ou aprovação não
 comprovadas.
+
+## FE-14-29 — Igualdade dos endpoints do registry MCP
+
+EVIDENCE: `apps/api/tests/integration/test_cases_api.py` compara o payload
+completo de `GET /api/v1/mcp/ferramentas` com `GET /api/v1/mcp/overview.tools`
+para a mesma identidade `user-a`, tenant A e três combinações de escopo:
+leitura, escrita e leitura+escrita. Ruff passou; sem banco local a suíte fica
+`SKIP`, mas o PostgreSQL real do CI executou o teste. SHA `c95c3ba`; Backend
+gate `50480718473` e Frontend gate `50480718464` -> `success`, incluindo RLS,
+E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e
+Lighthouse.
+
+REVISÃO: Banach the 2nd confirmou a fixture, autenticação sintética,
+membership, escopos e comparação integral. McClintock the 2nd identificou
+linguagem incompatível na Central para a próxima fatia.
+
+NÃO VERIFICADO: a interface ainda contém linguagem que pode sugerir aprovação
+humana deliberativa, OAuth exclusivo ou conexão externa testada. Confirmação
+server-side/MFA, autorização específica do overview e WCAG permanecem
+pendentes.
+
+PRÓXIMO PASSO: corrigir a linguagem e os estados da Central MCP para descrever
+somente o que a API atual comprova, sem ampliar o contrato.
