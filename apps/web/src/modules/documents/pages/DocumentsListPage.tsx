@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDocuments, useDownloadDocument } from "../hooks/use-documents";
+import { useDocuments } from "../hooks/use-documents";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,22 +35,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
-import { OCRWidget } from "@/modules/ocr/components/OCRWidget";
-import {
-  Dialog as UI_Dialog,
-  DialogContent as UI_DialogContent,
-  DialogHeader as UI_DialogHeader,
-  DialogTitle as UI_DialogTitle,
-} from "@/components/ui/dialog";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Plus, Lock } from "lucide-react";
 
 export function DocumentsListPage() {
   const [search, setSearch] = useState("");
-  const { data: documents, isLoading } = useDocuments({ search });
-  const downloadDocument = useDownloadDocument();
-  const { data: dataRooms, isLoading: loadingDataRooms } = useDataRooms();
-  const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const { data: documents, isLoading, isError: documentsError } = useDocuments({ search });
+  const { data: dataRooms, isLoading: loadingDataRooms, isError: dataRoomsError } = useDataRooms();
 
   const getFileIcon = (fileType: string | null) => {
     if (!fileType) return <FileText className="h-5 w-5 text-muted-foreground" />;
@@ -144,6 +135,16 @@ export function DocumentsListPage() {
                       Carregando documentos...
                     </TableCell>
                   </TableRow>
+                ) : documentsError ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-32 text-center">
+                      <p className="font-medium text-foreground">Central Documental indisponível</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        O contrato seguro de documentos ainda não está disponível. Nenhum dado foi
+                        carregado.
+                      </p>
+                    </TableCell>
+                  </TableRow>
                 ) : documents?.length === 0 ? (
                   <TableRow>
                     <TableCell
@@ -214,19 +215,17 @@ export function DocumentsListPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => downloadDocument.mutate(doc.file_path)}
-                            >
+                            <DropdownMenuItem disabled>
                               <Download className="mr-2 h-4 w-4" />
-                              Download
+                              Download indisponível
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setSelectedDocId(doc.id)}>
+                            <DropdownMenuItem disabled>
                               <Eye className="mr-2 h-4 w-4" />
-                              Análise OCR
+                              OCR indisponível
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setSelectedDocId(doc.id)}>
+                            <DropdownMenuItem disabled>
                               <FileArchive className="mr-2 h-4 w-4" />
-                              Versões
+                              Histórico indisponível
                             </DropdownMenuItem>
                             <DropdownMenuItem className="text-destructive" disabled>
                               Excluir (indisponível)
@@ -248,6 +247,15 @@ export function DocumentsListPage() {
               Array(3)
                 .fill(0)
                 .map((_, i) => <div key={i} className="h-48 bg-muted animate-pulse rounded-xl" />)
+            ) : dataRoomsError ? (
+              <div className="col-span-full py-12 text-center bg-muted/20 border-2 border-dashed rounded-xl">
+                <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
+                <p className="font-medium text-foreground">Data Room indisponível</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  O contrato seguro do Data Room ainda não está disponível. Nenhum dado foi
+                  carregado.
+                </p>
+              </div>
             ) : dataRooms?.length === 0 ? (
               <div className="col-span-full py-12 text-center bg-muted/20 border-2 border-dashed rounded-xl">
                 <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
@@ -299,15 +307,6 @@ export function DocumentsListPage() {
           </div>
         </TabsContent>
       </Tabs>
-
-      <UI_Dialog open={!!selectedDocId} onOpenChange={(open) => !open && setSelectedDocId(null)}>
-        <UI_DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <UI_DialogHeader>
-            <UI_DialogTitle>Resultados da Extração OCR</UI_DialogTitle>
-          </UI_DialogHeader>
-          {selectedDocId && <OCRWidget documentId={selectedDocId} />}
-        </UI_DialogContent>
-      </UI_Dialog>
     </div>
   );
 }
