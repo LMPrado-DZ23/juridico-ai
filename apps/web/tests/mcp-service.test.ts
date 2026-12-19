@@ -8,11 +8,53 @@ import {
   McpOperationResponseSchema,
 } from "../src/modules/mcp/contracts/mcp";
 import { executeMcpOperation } from "../src/modules/mcp/services/mcp-service";
+import corpus from "../../../packages/contracts/fixtures/mcp-contract-corpus.json";
 
 const CASE_ID = "11111111-1111-4111-8111-111111111111";
 const IDEMPOTENCY_KEY = "22222222-2222-4222-8222-222222222222";
 
 describe("serviço de execução MCP", () => {
+  it("mantém o corpus sintético alinhado entre UI e payload da API", async () => {
+    apiRequestMock.mockResolvedValue({
+      operation_id: "33333333-3333-4333-8333-333333333333",
+      tool: "consultar_processo",
+      status: "SUCCEEDED",
+      replayed: false,
+      input_hash: "a".repeat(64),
+      output_hash: "b".repeat(64),
+      result: { case: { id: CASE_ID } },
+    });
+
+    for (const item of corpus.valid) {
+      const request = McpOperationFormRequestSchema.parse({
+        tool: item.tool,
+        input: item.uiInput,
+        idempotencyKey: corpus.idempotencyKey,
+      });
+      await executeMcpOperation(request);
+      expect(apiRequestMock).toHaveBeenLastCalledWith(
+        "/api/v1/mcp/executar",
+        expect.objectContaining({
+          body: {
+            tool: item.tool,
+            input: item.apiInput,
+            idempotencyKey: corpus.idempotencyKey,
+          },
+        }),
+      );
+    }
+
+    for (const item of corpus.invalid) {
+      expect(() =>
+        McpOperationFormRequestSchema.parse({
+          tool: item.tool,
+          input: item.uiInput,
+          idempotencyKey: corpus.idempotencyKey,
+        }),
+      ).toThrow();
+    }
+  });
+
   it("transforma a entrada da UI no payload snake_case aceito pela API", async () => {
     const response = {
       operation_id: "33333333-3333-4333-8333-333333333333",

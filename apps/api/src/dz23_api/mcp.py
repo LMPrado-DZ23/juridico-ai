@@ -108,14 +108,20 @@ class McpUpdateInput(BaseModel):
     patch: CaseUpdate
 
 
+class McpOperationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    case: dict[str, object]
+
+
 class McpOperationResponse(BaseModel):
     operation_id: UUID
     tool: McpToolName
     status: Literal["SUCCEEDED"]
     replayed: bool
-    input_hash: str
-    output_hash: str
-    result: dict[str, object]
+    input_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    output_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+    result: McpOperationResult
 
 
 def _canonical(value: object) -> str:
@@ -129,6 +135,14 @@ def _digest(value: object) -> str:
 def _require_scope(context: TenantContext, scope: str) -> None:
     if scope not in context.scopes:
         raise HTTPException(status_code=403, detail="Permissão insuficiente para a ferramenta MCP.")
+
+
+def _enforce_tool_limits(tool: McpTool, normalized_input: dict[str, object]) -> None:
+    if tool.max_bytes is None:
+        return
+    input_bytes = len(_canonical(normalized_input).encode("utf-8"))
+    if input_bytes > tool.max_bytes:
+        raise HTTPException(status_code=413, detail="Entrada da ferramenta MCP excede o limite.")
 
 
 def _case_for_mcp(context: TenantContext, case_id: UUID) -> CaseDetail:
@@ -288,6 +302,7 @@ def execute_operation(
     except ValidationError as exc:
         raise HTTPException(status_code=400, detail="Entrada da ferramenta MCP inválida.") from exc
     normalized_input = parsed_input.model_dump(mode="json")
+    _enforce_tool_limits(tool_definition, normalized_input)
     input_hash = _digest(normalized_input)
     # Serializa somente a mesma chave/empresa para impedir efeitos duplicados em concorrência.
     context.connection.execute(
@@ -320,7 +335,7 @@ def execute_operation(
            input_schema_version, input_hash, output_hash, event_hash, status, result)
         VALUES (
             %s, current_setting('app.tenant_id', true)::uuid, %s, %s, %s, %s,
-            '1', %s, %s, %s, 'SUCCEEDED', %s::jsonb
+            %s, %s, %s, %s, 'SUCCEEDED', %s::jsonb
         )
         """,
         (
@@ -329,6 +344,7 @@ def execute_operation(
             request_id,
             request.idempotency_key,
             request.tool,
+            tool_definition.input_schema_version,
             input_hash,
             output_hash,
             event_hash,
