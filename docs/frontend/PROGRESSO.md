@@ -1075,3 +1075,13 @@ não aumenta o percentual verificado.
 - O comportamento existente foi preservado: o bloco altera apresentação e honestidade dos estados, sem inventar conexão operacional com IA, jurisprudência ou MCP.
 - EVIDENCE: `fe16-16-research-communication-visual-integrity.test.ts` -> `2 testes PASS`; suíte Web `74 arquivos / 244 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na identidade visual e no afastamento de padrões genéricos; `NOT_VERIFIED` para inspeção visual autenticada, consulta de fontes reais e integração tenant-scoped. O indicador global permanece `44%` provisório.
+
+## FE-04-13 — integrações, relatórios, modelos e planos sem vitrine de IA
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a identidade visual e a honestidade das superfícies; contratos reais de OAuth, telemetria, catálogo, instalação e assinatura continuam condicionados ao backend autorizado.
+- Google Workspace e Projuris agora usam abertura editorial, status de disponibilidade sem badge promocional, tabs lineares e superfícies mais sóbrias. Nenhum token, escopo, sincronização ou conexão é apresentado como confirmado sem resposta do servidor.
+- Relatórios deixaram de usar a composição de “dashboard de inteligência” genérico. A navegação e os títulos agora comunicam leitura executiva, negócio, piloto, custos e Sofia, mantendo os dados bloqueados quando a fonte tenant-scoped não está homologada.
+- O marketplace foi reposicionado como biblioteca de modelos jurídicos: removidos gradientes, “Viral”, “IA Sofia”, sombras de catálogo, animação de download e excesso de pills. O texto informa que os materiais precisam ser revisados antes do uso.
+- Planos e assinatura passaram a comunicar contratação sob consulta e indisponibilidade operacional com geometria editorial, sem escala promocional ou gradiente de pricing SaaS.
+- EVIDENCE: `fe16-17-legacy-surfaces-visual-integrity.test.ts` -> `2 testes PASS`; suíte Web `75 arquivos / 246 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na identidade visual e na honestidade de disponibilidade; `NOT_VERIFIED` para inspeção visual autenticada e homologação de OAuth, telemetria, marketplace e assinatura em ambiente integrado. O indicador global permanece `44%` provisório.

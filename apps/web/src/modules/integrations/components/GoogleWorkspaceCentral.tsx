@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Mail,
   Calendar,
@@ -104,20 +103,22 @@ export function GoogleWorkspaceCentral() {
   ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-7">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <RefreshCw className="h-8 w-8 text-primary" />
-            Integração Google Workspace
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Conexão autorizada
+          </p>
+          <h2 className="font-serif text-2xl font-semibold tracking-tight flex items-center gap-3">
+            <RefreshCw className="h-6 w-6 text-primary" />
+            Estado da integração
           </h2>
-          <p className="text-muted-foreground italic">
-            Conecte sua produtividade jurídica ao ecossistema Google.
+          <p className="text-muted-foreground">
+            Escopos, sincronização e auditoria somente quando devolvidos pelo backend.
           </p>
         </div>
-        <Badge
-          variant="outline"
-          className="text-[10px] uppercase font-bold bg-amber-50 text-amber-700 border-amber-200"
+        <span
+          className="border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-amber-700"
           role="status"
           aria-live="polite"
         >
@@ -126,7 +127,7 @@ export function GoogleWorkspaceCentral() {
             : currentStatus === "indisponivel"
               ? unavailableStatusLabel
               : GOOGLE_STATUS_LABELS[currentStatus]}
-        </Badge>
+        </span>
         <span className="sr-only">
           Nenhum escopo OAuth está solicitado ou aprovado neste estado.
         </span>
@@ -232,10 +233,10 @@ export function GoogleWorkspaceCentral() {
         {integrations.map((integration) => (
           <Card
             key={integration.id}
-            className="group hover:border-primary/50 transition-all overflow-hidden"
+            className="group overflow-hidden rounded-md shadow-none transition-colors hover:border-primary/50"
           >
             <CardHeader className="flex flex-row items-center gap-4 pb-2">
-              <div className="p-3 rounded-2xl bg-muted/50 group-hover:bg-primary/5 transition-colors">
+              <div className="rounded-md border bg-muted/40 p-3 transition-colors group-hover:bg-primary/5">
                 {integration.icon}
               </div>
               <div className="flex-1">
@@ -263,7 +264,7 @@ export function GoogleWorkspaceCentral() {
                 </div>
                 <Button
                   size="sm"
-                  className="rounded-full h-8 px-4 flex items-center gap-2"
+                  className="h-8 rounded-md px-4"
                   disabled={currentStatus === "indisponivel" || actionLoading}
                   onClick={() => void runConnectionAction(googleApiClient.connect)}
                   aria-label={`Conectar ${integration.name} indisponível`}
@@ -281,7 +282,7 @@ export function GoogleWorkspaceCentral() {
         ))}
       </div>
 
-      <Card className="border-primary/20 bg-primary/5">
+      <Card className="rounded-md border-primary/20 bg-primary/5 shadow-none">
         <CardHeader>
           <CardTitle className="text-sm font-bold flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-primary" />

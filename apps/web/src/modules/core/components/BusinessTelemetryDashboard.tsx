@@ -6,9 +6,9 @@ export function BusinessTelemetryDashboard() {
   return (
     <div className="space-y-8 p-8" data-testid="business-telemetry-dashboard">
       <div className="flex flex-col gap-1">
-        <h1 className="flex items-center gap-2 text-3xl font-black tracking-tight">
+        <h1 className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight">
           <BarChart3 className="h-8 w-8 text-primary" aria-hidden="true" />
-          Telemetria de Negócio &amp; Growth
+          Leitura de negócio
         </h1>
         <p className="text-muted-foreground">
           Monitoramento de funil, MRR e unit economics por dados autorizados do tenant.

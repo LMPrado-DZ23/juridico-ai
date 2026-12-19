@@ -11,7 +11,13 @@ import {
 export default function ProjurisIntegrationPage() {
   return (
     <div className="container mx-auto space-y-6 py-6">
-      <Card role="status" aria-live="polite">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Integrações / sistemas jurídicos
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Projuris ADV</h1>
+      </div>
+      <Card className="rounded-md shadow-none" role="status" aria-live="polite">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <LockKeyhole className="size-5" aria-hidden="true" />

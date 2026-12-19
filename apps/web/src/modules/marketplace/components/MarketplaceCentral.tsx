@@ -122,21 +122,24 @@ export function MarketplaceCentral() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-7">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <ShoppingBag className="h-8 w-8 text-primary" />
-            Marketplace Jurídico
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            Biblioteca / modelos de trabalho
+          </p>
+          <h1 className="font-serif text-3xl font-semibold tracking-tight flex items-center gap-3">
+            <ShoppingBag className="h-7 w-7 text-primary" />
+            Modelos jurídicos
           </h1>
-          <p className="text-muted-foreground italic">
-            Acelere seu escritório com templates e fluxos validados pela comunidade.
+          <p className="text-muted-foreground">
+            Materiais para adaptação ao fluxo do escritório. Revise antes de usar.
           </p>
         </div>
         <div className="flex gap-2">
           <Button
             variant="outline"
-            className="rounded-full"
+            className="rounded-md"
             onClick={() =>
               toast.info("Funcionalidade em desenvolvimento", {
                 description: "Seus itens instalados aparecerão aqui em breve.",
@@ -146,7 +149,7 @@ export function MarketplaceCentral() {
             Meus Itens
           </Button>
           <Button
-            className="rounded-full bg-primary/90"
+            className="rounded-md"
             onClick={() =>
               toast.info("Como publicar", {
                 description:
@@ -164,12 +167,12 @@ export function MarketplaceCentral() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar modelos, petições, checklists..."
-            className="pl-10 rounded-xl"
+            className="rounded-md pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Button variant="outline" className="rounded-xl flex items-center gap-2">
+        <Button variant="outline" className="flex items-center gap-2 rounded-md">
           <Filter size={16} /> Filtros
         </Button>
       </div>
@@ -177,7 +180,7 @@ export function MarketplaceCentral() {
       <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
         <Button
           variant={!selectedCategory ? "default" : "outline"}
-          className="rounded-full shrink-0"
+          className="shrink-0 rounded-md"
           onClick={() => setSelectedCategory(undefined)}
         >
           Tudo
@@ -186,7 +189,7 @@ export function MarketplaceCentral() {
           <Button
             key={cat.id}
             variant={selectedCategory === cat.id ? "default" : "outline"}
-            className="rounded-full shrink-0"
+            className="shrink-0 rounded-md"
             onClick={() => setSelectedCategory(cat.id)}
           >
             {cat.name}
@@ -201,12 +204,12 @@ export function MarketplaceCentral() {
             .map((_, i) => (
               <Card
                 key={`skeleton-${i}`}
-                className="rounded-3xl border-2 border-border/50 bg-card/50 overflow-hidden"
+                className="overflow-hidden rounded-md border border-border/50 bg-card/50 shadow-none"
               >
                 <div className="p-5 space-y-4">
                   <div className="flex justify-between items-start">
-                    <Skeleton className="h-6 w-24 rounded-full" />
-                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <Skeleton className="h-6 w-24 rounded-md" />
+                    <Skeleton className="h-8 w-8 rounded-md" />
                   </div>
                   <Skeleton className="h-7 w-3/4" />
                   <div className="space-y-2">
@@ -218,13 +221,13 @@ export function MarketplaceCentral() {
                       <Skeleton className="h-3 w-12" />
                       <Skeleton className="h-5 w-20" />
                     </div>
-                    <Skeleton className="h-9 w-24 rounded-2xl" />
+                    <Skeleton className="h-9 w-24 rounded-md" />
                   </div>
                 </div>
               </Card>
             ))
         ) : !items || items.length === 0 ? (
-          <div className="col-span-full text-center py-20 bg-muted/10 rounded-2xl border-2 border-dashed">
+          <div className="col-span-full rounded-md border border-dashed bg-muted/10 py-20 text-center">
             <ShoppingBag className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
             <p className="text-muted-foreground font-medium">
               Nenhum item encontrado no marketplace.
@@ -250,12 +253,12 @@ export function MarketplaceCentral() {
               <Card
                 key={item.id}
                 className={cn(
-                  "group relative border-2 border-border/50 hover:border-primary/40 transition-all duration-300 hover:shadow-xl overflow-hidden rounded-3xl flex flex-col bg-card/50 backdrop-blur-sm",
+                  "group relative flex flex-col overflow-hidden rounded-md border border-border/50 bg-card/50 transition-colors hover:border-primary/40",
                   isSofia && "hover:border-purple-500/40",
                 )}
               >
                 {isSofia && (
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-primary to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute left-0 top-0 h-1 w-full bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
                 )}
 
                 <CardHeader className="p-5 pb-2">
@@ -264,7 +267,7 @@ export function MarketplaceCentral() {
                       <Badge
                         variant="secondary"
                         className={cn(
-                          "text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1",
+                          "flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
                           isSofia &&
                             "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
                         )}
@@ -274,26 +277,26 @@ export function MarketplaceCentral() {
                       </Badge>
 
                       {isSofia && (
-                        <Badge className="bg-gradient-to-r from-purple-600 to-primary text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border-none">
-                          IA Sofia
+                        <Badge className="rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-primary">
+                          Sofia
                         </Badge>
                       )}
 
                       {isNew && (
                         <Badge
                           variant="outline"
-                          className="bg-green-50 text-green-600 border-green-200 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full dark:bg-green-900/20 dark:text-green-400 dark:border-green-800"
+                          className="rounded-md border-green-200 bg-green-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-green-600 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
                         >
-                          ✨ Novo
+                          Novo
                         </Badge>
                       )}
 
                       {isPopular && (
                         <Badge
                           variant="outline"
-                          className="bg-orange-50 text-orange-600 border-orange-200 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800"
+                          className="rounded-md border-orange-200 bg-orange-50 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-orange-600 dark:border-orange-800 dark:bg-orange-900/20 dark:text-orange-400"
                         >
-                          🔥 Viral
+                          Mais instalado
                         </Badge>
                       )}
                     </div>
@@ -301,7 +304,7 @@ export function MarketplaceCentral() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 rounded-full bg-background/50 backdrop-blur-sm shadow-sm opacity-0 group-hover:opacity-100 transition-all hover:bg-background"
+                      className="h-8 w-8 rounded-md opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted"
                       onClick={() =>
                         toggleFavorite.mutate({
                           itemId: item.id,
@@ -381,13 +384,12 @@ export function MarketplaceCentral() {
                     <Button
                       size="sm"
                       className={cn(
-                        "h-9 rounded-2xl text-xs font-bold px-5 flex items-center gap-2 transition-all shadow-lg shadow-primary/10 hover:shadow-primary/20 hover:-translate-y-0.5 active:translate-y-0",
-                        isSofia &&
-                          "bg-gradient-to-r from-purple-600 to-primary hover:from-purple-700 hover:to-primary border-none",
+                        "h-9 rounded-md px-5 text-xs font-semibold transition-colors",
+                        isSofia && "border border-primary/20",
                       )}
                       onClick={() => handleInstall(item)}
                     >
-                      <Download size={14} className="group-hover:animate-bounce" />
+                      <Download size={14} />
                       Obter
                     </Button>
                   </div>

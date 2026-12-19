@@ -8,7 +8,7 @@ export function BetaUsageDashboard() {
       <div className="flex items-center gap-3">
         <Activity className="h-8 w-8 text-primary" aria-hidden="true" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard de Telemetria Beta</h1>
+          <h1 className="font-serif text-2xl font-semibold tracking-tight">Leitura do piloto</h1>
           <p className="text-muted-foreground">
             Uso e performance retornados pelo serviço oficial do tenant autenticado.
           </p>

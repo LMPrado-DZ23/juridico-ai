@@ -7,40 +7,70 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function ReportsPage() {
   return (
-    <div className="p-8 space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-7 p-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Centro de Inteligência e Relatórios</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Governança / leitura operacional
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">
+          Relatórios e telemetria
+        </h1>
         <p className="text-muted-foreground">
-          Monitoramento executivo e telemetria avançada de todo o ecossistema.
+          Leituras executivas condicionadas a dados autorizados do tenant.
         </p>
       </div>
 
       <Tabs defaultValue="sofia" className="with-full">
-        <TabsList className="grid w-full grid-cols-5 lg:w-[750px] mb-8">
-          <TabsTrigger value="executivo">Dashboard Executivo</TabsTrigger>
-          <TabsTrigger value="telemetria">Telemetria de Negócio</TabsTrigger>
-          <TabsTrigger value="sofia">Telemetria Sofia</TabsTrigger>
-          <TabsTrigger value="beta">Modo Beta</TabsTrigger>
-          <TabsTrigger value="finops">FinOps Jurídico</TabsTrigger>
+        <TabsList className="mb-8 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0 lg:w-[750px]">
+          <TabsTrigger
+            value="executivo"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Executivo
+          </TabsTrigger>
+          <TabsTrigger
+            value="telemetria"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Negócio
+          </TabsTrigger>
+          <TabsTrigger
+            value="sofia"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Sofia
+          </TabsTrigger>
+          <TabsTrigger
+            value="beta"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Piloto
+          </TabsTrigger>
+          <TabsTrigger
+            value="finops"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Custos
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="executivo" className="border rounded-2xl bg-card">
+        <TabsContent value="executivo" className="rounded-md border bg-card">
           <ExecutiveDashboard />
         </TabsContent>
 
-        <TabsContent value="telemetria" className="border rounded-2xl bg-card">
+        <TabsContent value="telemetria" className="rounded-md border bg-card">
           <BusinessTelemetryDashboard />
         </TabsContent>
 
-        <TabsContent value="sofia" className="border rounded-2xl bg-card">
+        <TabsContent value="sofia" className="rounded-md border bg-card">
           <SofiaMetricsDashboard />
         </TabsContent>
 
-        <TabsContent value="beta" className="border rounded-2xl bg-card">
+        <TabsContent value="beta" className="rounded-md border bg-card">
           <BetaUsageDashboard />
         </TabsContent>
 
-        <TabsContent value="finops" className="border rounded-2xl bg-card">
+        <TabsContent value="finops" className="rounded-md border bg-card">
           <FinOpsDashboard />
         </TabsContent>
       </Tabs>

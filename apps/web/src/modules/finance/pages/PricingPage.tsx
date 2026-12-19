@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function PricingPage() {
   return (
     <div className="space-y-6 py-8" aria-labelledby="billing-unavailable-title" role="status">
-      <Card className="border-amber-300/60 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-950/30">
+      <Card className="rounded-md border-amber-300/60 bg-amber-50/60 shadow-none dark:border-amber-500/40 dark:bg-amber-950/30">
         <CardHeader>
           <CardTitle id="billing-unavailable-title" className="flex items-center gap-2 text-lg">
             <ShieldOff className="size-5 text-amber-700" aria-hidden="true" />
@@ -24,7 +24,7 @@ export function PricingPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="rounded-md shadow-none">
         <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
           <CreditCard className="size-10 text-muted-foreground/40" aria-hidden="true" />
           <p className="font-medium">

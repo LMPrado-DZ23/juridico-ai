@@ -8,7 +8,7 @@ export function SofiaMetricsDashboard() {
       <div className="flex items-center gap-3">
         <Brain className="h-8 w-8 text-primary" aria-hidden="true" />
         <div>
-          <h1 className="text-3xl font-black tracking-tighter">DZ23 AI Gateway</h1>
+          <h1 className="font-serif text-2xl font-semibold tracking-tight">Telemetria da Sofia</h1>
           <p className="text-muted-foreground">
             Métricas de orquestração da Sofia retornadas pelo serviço autorizado.
           </p>

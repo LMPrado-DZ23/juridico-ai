@@ -41,11 +41,11 @@ function PricingCard({
 }) {
   return (
     <Card
-      className={`relative flex flex-col h-full overflow-hidden ${highlighted ? "border-2 border-primary shadow-2xl scale-105 z-10" : "border-slate-200"}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-md ${highlighted ? "border-2 border-primary" : "border-slate-200"}`}
     >
       {highlighted && (
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-black px-4 py-1 rounded-b-lg whitespace-nowrap uppercase tracking-widest">
-          MAIS POPULAR
+        <div className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-b-md bg-primary px-4 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
+          PILOTO
         </div>
       )}
       <CardHeader className="text-center pt-10">
@@ -70,7 +70,7 @@ function PricingCard({
       </CardContent>
       <CardFooter className="p-8 pt-0">
         <Button
-          className={`w-full h-12 text-base font-bold rounded-full ${highlighted ? "bg-primary hover:bg-primary/90 text-white" : "border-primary/20 text-primary hover:bg-primary/5"}`}
+          className={`h-12 w-full rounded-md text-base font-semibold ${highlighted ? "bg-primary text-white hover:bg-primary/90" : "border-primary/20 text-primary hover:bg-primary/5"}`}
           variant={highlighted ? "default" : "outline"}
           asChild
         >
@@ -83,7 +83,7 @@ function PricingCard({
 
 function PlanosPage() {
   return (
-    <div className="min-h-screen bg-white font-sans text-slate-900 overflow-x-hidden">
+    <div className="min-h-screen overflow-x-hidden bg-white font-sans text-slate-900">
       {/* Mini Header */}
       <header className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -101,7 +101,7 @@ function PlanosPage() {
         </div>
       </header>
 
-      <main className="py-20 lg:py-32 bg-gradient-to-b from-white to-slate-50/50">
+      <main className="bg-white py-20 lg:py-32">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto mb-24">
             <h1 className="text-5xl lg:text-7xl font-black tracking-tighter text-slate-900 mb-6">
@@ -126,13 +126,15 @@ function PlanosPage() {
             />
           </div>
 
-          <div className="mt-32 text-center max-w-2xl mx-auto border border-dashed border-primary/20 rounded-3xl p-10 bg-white shadow-sm">
-            <h3 className="text-2xl font-black mb-2 tracking-tight">Precisa de algo sob medida?</h3>
+          <div className="mx-auto mt-32 max-w-2xl rounded-md border border-dashed border-primary/20 bg-white p-10 text-center">
+            <h3 className="mb-2 font-serif text-2xl font-semibold tracking-tight">
+              Precisa de algo sob medida?
+            </h3>
             <p className="text-slate-500 font-medium mb-8">
               Oferecemos soluções personalizadas para grandes departamentos jurídicos e tribunais.
             </p>
             <Button
-              className="bg-primary hover:bg-primary/90 text-white font-bold rounded-full px-8 h-12"
+              className="h-12 rounded-md bg-primary px-8 font-semibold text-white hover:bg-primary/90"
               asChild
             >
               <Link to="/auth/register">Solicitar participação no piloto</Link>
