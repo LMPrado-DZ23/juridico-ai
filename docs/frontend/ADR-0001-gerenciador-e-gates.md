@@ -22,6 +22,10 @@ sucesso após alinhar a versão do TanStack Start com Vite 7. O uso de
 
 ## Consequências
 
-- Scripts raiz e do web possuem `build`, `lint`, `typecheck`, `test` e `test:e2e`.
+- Scripts raiz compõem os gates verificáveis de Web, Mobile e Desktop: `build`
+  executa o build Web e a casca Desktop; `typecheck` percorre os três apps;
+  `test` percorre Web, Mobile e o smoke test Desktop; `test:e2e` executa as
+  suítes Playwright Web e estruturais Mobile. O lint permanece explicitamente
+  no Web até existir uma configuração lint nativa dos outros apps.
 - O build atual passa, mas lint e typecheck continuam gates reprovados até correção.
 - Nenhuma dependência externa paga ou serviço real foi adicionado.

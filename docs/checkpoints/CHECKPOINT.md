@@ -1560,3 +1560,10 @@ credenciais ao frontend.
 - Evidência: API contract/storage 20 PASS; frontend focal 23 PASS; typecheck, ESLint, Ruff, build e suíte web local verificados; suíte web completa 64 arquivos / 225 testes PASS; integração F2-02 PostgreSQL `12 skipped` por `DZ23_TEST_DATABASE_URL` ausente.
 - Bloqueios: metadados de categoria/cliente/processo/descrição ainda não possuem contrato FastAPI tenant-scoped; hash server-side S3, ETag validada pelo provider, CORS do bucket, versionamento/object lock, MIME/magic bytes e E2E browser A/B permanecem pendentes. `UPLOAD_CONTRACT_AVAILABLE` continua `false`.
 - CI final do SHA `370c1fc`: Frontend [50504234836](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234836), [50504228505](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228505); Backend [50504234759](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234759), [50504228551](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228551); todos `success`.
+
+## Checkpoint frontend — FE-01 composição dos gates (local)
+
+- Objetivo: fazer os scripts raiz verificarem Web, Mobile e Desktop sem declarar builds nativos ou lint global como concluídos.
+- Alterações: `package.json` passou a compor build Web/Desktop, typecheck dos três apps, testes Web/Mobile/Desktop e E2E Web/Mobile; ADR-0001 e ACEITE.csv foram atualizados.
+- Evidência: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop smoke); `npm run build` PASS (Web + Desktop).
+- Pendências: lint global Web continua FAIL com 13.329 problemas herdados; Mobile nativo, E2E autenticado completo e Lighthouse ainda não foram homologados.

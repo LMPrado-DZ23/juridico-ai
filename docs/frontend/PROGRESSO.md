@@ -23,13 +23,24 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run lint` -> FAIL, exit code 1, 13.329 problemas herdados.
 - EVIDENCE: `npm run typecheck` -> PASS, exit code 0, após tipagem do ErrorComponent e migração para sitemap estático público.
 - EVIDENCE: `npm install --save-dev vitest @playwright/test @testing-library/react @testing-library/jest-dom jsdom @axe-core/playwright` -> PASS, exit code 0.
-- EVIDENCE: `npm test` -> PASS, exit code 0, 1 arquivo e 3 testes aprovados.
-- EVIDENCE: `npm run test:e2e` -> PASS técnico, exit code 0, zero testes coletados; não equivale a E2E de produto.
+- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop smoke PASS.
+- EVIDENCE: `npm run test:e2e` -> PASS, exit code 0, Web público 21/21 em Chromium/WebKit/mobile-chromium + Mobile 11/11; 21 casos autenticados skipped sem ambiente.
+- EVIDENCE: `npm run typecheck` -> PASS, exit code 0, Web + Mobile + Desktop.
+- EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop smoke PASS.
+- EVIDENCE: `npm run test:e2e` -> PASS, exit code 0, Web público 21/21 em Chromium/WebKit/mobile-chromium e Mobile 11/11; 21 testes autenticados ficaram skipped por ausência de ambiente autenticado.
+- EVIDENCE: `npm run build` -> PASS, exit code 0, build Web + casca Desktop; avisos de chunk/carga dinâmica permanecem registrados.
 - EVIDENCE: `BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e mobile-chromium; axe sem violações na home.
 - EVIDENCE: `npx eslint src/start.ts src/routes/__root.tsx src/routes/index.tsx src/routes/planos.tsx src/routes/privacidade.tsx src/routes/termos.tsx tests/e2e/public-site.spec.ts` -> PASS, exit code 0, sem erros ou avisos.
 - EVIDENCE: `npx playwright screenshot --device=Desktop Chrome ...` e `--device=iPhone 13 ...` -> PASS, artefatos `apps/web/test-results/home-desktop.png` e `home-mobile.png` inspecionados visualmente.
-- Bloqueios: lint global continua FAIL com problemas herdados fora da fatia; E2E das telas autenticadas, inspeção visual formal e Lighthouse ainda pendentes.
+- Bloqueios: lint global continua FAIL com problemas herdados fora da fatia; E2E das telas autenticadas, inspeção visual formal, build/E2E nativos Mobile e Lighthouse ainda pendentes.
 - Próximo passo: FE-04 a FE-12 (telas do piloto), usando o cliente comum e sem inventar backend.
+
+### FE-01 — composição de gates dos apps
+
+- Estado: `🌗 LOCAL_VERIFIED`; composição de comandos concluída, homologação nativa ainda `NAO_VERIFICADA`.
+- `package.json` agora explicita `build:web`, `build:desktop`, `typecheck:web/mobile/desktop`, `test:web/mobile/desktop` e `test:e2e:web/mobile`.
+- EVIDENCE: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop smoke); `npm run build` PASS (Web + Desktop).
+- Limite: o lint agregado continua somente Web porque Mobile/Expo não possui configuração lint validada; `npm run lint` continua FAIL global pelos problemas herdados registrados acima.
 
 ## FE-03 — cliente único de API e estados de erro
 
