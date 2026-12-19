@@ -821,6 +821,11 @@ EVIDENCE: `test_pdf_render.py` verificou PNG e dimensões esperadas e rejeição
 por orçamento de pixels; Ruff, pytest direcionado, compileall e
 `git diff --check` -> PASS local.
 
+EVIDENCE: Backend gate `50445809942` e Frontend gate `50445809924` no commit
+`5e0b07e` -> `success`. Os gates incluíram lint/format, testes unitários e
+contratuais, integração PostgreSQL/RLS, E2E autenticado tenant A/B, web,
+mobile, desktop, acessibilidade e Lighthouse conforme os workflows.
+
 NÃO VERIFICADO: execução do Tesseract no runner, idiomas OCR, corpus jurídico
 rotulado, calibração de confiança, PDFs adversariais, TIFF multipágina,
 S3/MinIO, sandbox, antivírus e benchmark. A fatia não declara OCR operacional
