@@ -1,5 +1,5 @@
 export const WHATSAPP_UNAVAILABLE_MESSAGE =
-  "A integração WhatsApp ainda não possui contrato operacional autorizado neste ambiente.";
+  "WhatsApp indisponível: a integração ainda não possui contrato operacional autorizado neste ambiente.";
 
 export class WhatsAppUnavailableError extends Error {
   constructor() {
