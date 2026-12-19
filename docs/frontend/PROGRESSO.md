@@ -571,4 +571,5 @@ não aumenta o percentual verificado.
 - Progresso do bloco: `100%` no escopo do guard frontend de sessão e indisponibilidade.
 - `PortalRouteGuard` impede a montagem do conteúdo e dos hooks das sete rotas quando a sessão está sendo validada ou ausente; exibe estado acessível, move o foco para o bloqueio e oferece link explícito para o login. Com sessão autenticada, as rotas seguem os contratos já existentes; os módulos sem contrato continuam indisponíveis, sem dados fictícios ou confirmação de mutação.
 - EVIDENCE: `tests/fe17-04-portal-session-state.test.ts` -> 2 testes PASS; suíte web -> `37 arquivos / 120 testes PASS`; typecheck, ESLint focalizado, Prettier, build e `git diff --check` -> PASS local.
+- EVIDENCE: Backend gate `50447617514` e Frontend gate `50447617526` no commit `e6a1d80` -> `success`; os workflows executaram PostgreSQL/RLS, E2E autenticado tenant A/B, web com axe/Lighthouse, mobile e desktop.
 - Pendente: contrato FastAPI do Portal, vínculo identidade→cliente no servidor, ACL por cliente, E2E tenant A/B, upload/download reais e homologação visual.
