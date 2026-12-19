@@ -201,15 +201,11 @@ function RootComponent() {
     void import("@/integrations/supabase/client").then(({ supabase }) => {
       const {
         data: { subscription },
-      } = supabase.auth.onAuthStateChange((event, session) => {
-        logger.info(`[Auth Event Root] ${event}`, {
-          userId: session?.user?.id,
-          email: session?.user?.email,
-        });
+      } = supabase.auth.onAuthStateChange((event) => {
+        logger.info(`[Auth Event Root] ${event}`);
         if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
         window.setTimeout(() => {
-          if (event === "SIGNED_OUT") queryClient.clear();
-          else queryClient.invalidateQueries();
+          queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "session" });
           router.invalidate();
         }, 0);
       });

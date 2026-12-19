@@ -15,7 +15,7 @@ from .errors import ProblemHTTPError, problem_response
 ROLE_SCOPES: dict[str, frozenset[str]] = {
     "admin_empresa": frozenset({"casos:read", "casos:write"}),
     "advogado": frozenset({"casos:read", "casos:write"}),
-    "leitor_cliente": frozenset({"casos:read"}),
+    "leitor_cliente": frozenset({"portal:read"}),
 }
 
 
@@ -124,4 +124,5 @@ def get_tenant_context(
 
 CasesReadContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["casos:read"])]
 CasesWriteContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["casos:write"])]
+PortalReadContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["portal:read"])]
 McpRegistryContext = Annotated[TenantContext, Security(get_tenant_context)]

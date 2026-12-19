@@ -39,6 +39,13 @@ def test_health_is_public_and_has_no_identity_claims():
     assert response.json() == {"status": "ok", "service": "api"}
 
 
+def test_bearer_responses_are_marked_private_and_not_cacheable():
+    response = client.get("/health", headers={"Authorization": "Bearer synthetic-test-token"})
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.headers["Vary"] == "Authorization, Cookie"
+
+
 def test_authenticated_identity_is_derived_from_signed_token_not_request_payload():
     response = client.get(
         "/api/v1/mcp/identidade?tenant_id=tenant-b",

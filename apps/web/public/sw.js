@@ -30,9 +30,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   
-  // Skip caching for supabase and external APIs
+  // Dados de API e requisições autenticadas nunca entram no Cache Storage.
   const url = event.request.url;
-  if (url.includes('supabase.co') || url.includes('api.openai.com')) {
+  if (
+    url.includes('supabase.co') ||
+    url.includes('api.openai.com') ||
+    (url.startsWith(self.location.origin + '/api/') && url.startsWith(self.location.origin)) ||
+    event.request.headers.has('Authorization') ||
+    event.request.credentials === 'include'
+  ) {
     return;
   }
 

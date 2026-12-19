@@ -291,6 +291,15 @@ def test_reader_role_cannot_mutate_cases():
     assert response.json()["code"] == "insufficient_permission"
 
 
+def test_reader_role_cannot_read_the_general_case_portfolio():
+    response = _client().get(
+        "/api/v1/casos",
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="casos:read"),
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "insufficient_permission"
+
+
 def test_patch_cannot_fake_archive_transition():
     with psycopg.connect(_admin_url()) as conn:
         case_a = conn.execute(

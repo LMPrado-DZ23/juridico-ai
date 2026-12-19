@@ -12,6 +12,7 @@ from .config import get_settings
 from .database import DatabaseUnavailable
 from .errors import ProblemHTTPError, problem_exception_handler, problem_response
 from .mcp import router as mcp_router
+from .portal import router as portal_router
 
 
 def create_app() -> FastAPI:
@@ -44,6 +45,9 @@ def create_app() -> FastAPI:
         request.state.request_id = request.headers.get("X-Request-ID", str(uuid4()))
         response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
+        if request.headers.get("Authorization", "").startswith("Bearer "):
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["Vary"] = "Authorization, Cookie"
         return response
 
     @app.exception_handler(RequestValidationError)
@@ -82,6 +86,7 @@ def create_app() -> FastAPI:
 
     app.include_router(mcp_router)
     app.include_router(cases_router)
+    app.include_router(portal_router)
     return app
 
 
