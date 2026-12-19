@@ -11,6 +11,7 @@ dependencies = [
   "pydantic-settings==2.7.1",
   "psycopg[binary]==3.2.3",
   "uvicorn[standard]==0.34.0",
+  "pypdf==7.4.1",
 ]
 
 [dependency-groups]
