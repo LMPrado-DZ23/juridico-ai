@@ -591,3 +591,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/desktop run typecheck` -> PASS; `npm --workspace apps/desktop run build` -> PASS; `npm --workspace apps/desktop test` -> PASS; `validate-scaffold.ps1` -> PASS.
 - EVIDENCE: Frontend gate `50449230995` e Backend gate `50449231051` no commit `b0d1a1b` -> `success`; o job Desktop executou typecheck dedicado, build, validação do scaffold e smoke seguro.
 - Pendente: cargo-tauri/WebView2, `cargo check`, build nativo Windows, armazenamento seguro de sessão, allowlist de API decidida, assinatura e distribuição.
+
+## FE-14-13 — FinOps sem consultas legadas ou medição fictícia
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo da integridade da superfície FinOps e do serviço de relatórios.
+- `FinOpsDashboard` deixou de consultar diretamente `finops_dashboard` e `finops_usage_logs` via Supabase, remover gráficos sem contrato e comunicar indisponibilidade até existir API FastAPI tenant-scoped com medição, conciliação e limites verificáveis.
+- `reportService.generateData` e `reportService.exportReport` agora falham fechados até existir contrato oficial e arquivo validado; nenhum caminho de leitura/exportação legado pode afirmar sucesso.
+- EVIDENCE: `tests/fe14-finops-integrity.test.ts` -> 2 testes PASS; suíte web -> `38 arquivos / 122 testes PASS`; ESLint focalizado, Prettier, `npm --workspace apps/web run typecheck`, build de produção e `git diff --check` -> PASS local.
+- EVIDENCE: Frontend gate `50450630749` e Backend gate `50450630759` no commit `68c90e6` -> `success`; o CI passou por Web, E2E autenticado tenant A/B, Mobile, Desktop e Lighthouse.
+- Revisão adversarial local: busca dirigida não encontrou `finops_dashboard` ou `finops_usage_logs` na superfície de relatórios; o teste existente de integridade detectou uma expectativa textual incompatível no primeiro ensaio, que foi corrigida e retestada antes do commit.
+- Pendente: contrato FastAPI de FinOps tenant-scoped, medição conciliada com fatura, autorização real, E2E autenticado específico da rota e homologação visual/assistiva. Este bloco não declara RQ-12 atendido.

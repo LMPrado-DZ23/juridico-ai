@@ -830,3 +830,27 @@ NÃO VERIFICADO: execução do Tesseract no runner, idiomas OCR, corpus jurídic
 rotulado, calibração de confiança, PDFs adversariais, TIFF multipágina,
 S3/MinIO, sandbox, antivírus e benchmark. A fatia não declara OCR operacional
 sem essas verificações.
+
+## FE-14-13 — FinOps sem consultas legadas ou medição fictícia
+
+STATUS: `🌗 self-verified / CI_VERIFIED`; progresso verificado da fatia: `100%`
+no escopo de integridade da superfície de relatórios.
+
+EVIDENCE: `FinOpsDashboard.tsx` não importa mais Supabase, React Query ou
+Recharts e exibe indisponibilidade explícita até haver contrato FastAPI
+tenant-scoped. `report-service.ts` não executa consultas legadas e bloqueia
+leitura/exportação sem arquivo validado. `tests/fe14-finops-integrity.test.ts`
+-> 2 testes; suíte web -> 38 arquivos/122 testes; typecheck, ESLint focalizado,
+Prettier, build e `git diff --check` -> PASS local.
+
+EVIDENCE: commit `68c90e6`; Frontend gates `50450630749` e Backend gates
+`50450630759` -> `success`, incluindo Web, E2E tenant A/B, Mobile, Desktop e
+Lighthouse.
+
+REVISÃO: auto-revisão adversarial local e reteste após falha inicial de
+expectativa textual do teste existente. Revisão externa independente não foi
+executada nesta fatia.
+
+NÃO VERIFICADO: contrato FastAPI de FinOps, autorização real, conciliação de
+fatura, E2E específico da rota, homologação visual/assistiva e atendimento do
+RQ-12. O bloco não equivale a `PRONTO_PARA_PILOTO`.
