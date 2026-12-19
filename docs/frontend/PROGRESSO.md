@@ -1085,3 +1085,12 @@ não aumenta o percentual verificado.
 - Planos e assinatura passaram a comunicar contratação sob consulta e indisponibilidade operacional com geometria editorial, sem escala promocional ou gradiente de pricing SaaS.
 - EVIDENCE: `fe16-17-legacy-surfaces-visual-integrity.test.ts` -> `2 testes PASS`; suíte Web `75 arquivos / 246 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na identidade visual e na honestidade de disponibilidade; `NOT_VERIFIED` para inspeção visual autenticada e homologação de OAuth, telemetria, marketplace e assinatura em ambiente integrado. O indicador global permanece `44%` provisório.
+
+## FE-04-14 — casca autenticada e dashboards sem resíduos de SaaS/IA genérico
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a casca transversal e as superfícies legadas auditadas; homologação visual autenticada em navegador real continua pendente por ausência de identidade autorizada local.
+- A busca global da casca deixou o formato pill, a parede de sessão deixou a sombra arredondada genérica e o estado de carregamento do Centro de Trabalho deixou animação decorativa e skeletons excessivamente arredondados.
+- O Centro de Trabalho não usa mais a linguagem de “gateway Sofia”, “Plano Premium” ou “Gerenciar Assinatura” como promessa de operação. A interface agora informa estado de disponibilidade e encaminha para planos/disponibilidade.
+- BI, Financeiro e Sofia Gestora receberam abertura editorial e títulos específicos do negócio, preservando os estados fail-closed e sem criar números, recomendações ou integrações fictícias.
+- EVIDENCE: `fe16-18-shell-dashboard-visual-integrity.test.ts` -> `2 testes PASS` após correção de resíduo textual em comentário; suíte Web `76 arquivos / 248 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na casca e nas superfícies auditadas; `NOT_VERIFIED` para inspeção visual autenticada, responsividade em sessão real e integração operacional dos módulos. O indicador global permanece `44%` provisório.

@@ -2,8 +2,14 @@ import { Card, CardContent, CardTitle } from "@/components/ui/card";
 
 export function SofiaManagerDashboard() {
   return (
-    <div className="p-6">
-      <Card className="border-amber-200 bg-amber-50/50">
+    <div className="space-y-6 p-6">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Sofia / gestão revisável
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Sofia Gestora</h1>
+      </div>
+      <Card className="rounded-md border-amber-200 bg-amber-50/50 shadow-none">
         <CardContent className="space-y-2 pt-6">
           <CardTitle className="text-base">Sofia Gestora indisponível neste ambiente</CardTitle>
           <p className="text-sm text-muted-foreground">

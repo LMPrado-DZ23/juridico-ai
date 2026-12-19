@@ -27,19 +27,19 @@ export function SofiaCommandCenter() {
 
   if (loading) {
     return (
-      <div className="space-y-8 animate-in fade-in duration-700">
+      <div className="space-y-8">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-6 w-96" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-32 rounded-xl" />
+            <Skeleton key={i} className="h-32 rounded-md" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <Skeleton className="lg:col-span-2 h-64 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="lg:col-span-2 h-64 rounded-md" />
+          <Skeleton className="h-64 rounded-md" />
         </div>
       </div>
     );
@@ -88,7 +88,7 @@ export function SofiaCommandCenter() {
     {
       title: "Sofia IA",
       icon: Bot,
-      description: "Acesse a assistente do ambiente autorizado",
+      description: "Acesse a assistência do ambiente autorizado",
       path: "/ia",
     },
   ] as const;
@@ -213,7 +213,7 @@ export function SofiaCommandCenter() {
           </CardContent>
         </Card>
 
-        {/* Uso do Plano Premium */}
+        {/* Estado de disponibilidade */}
         <Card className="rounded-md shadow-none">
           <CardHeader>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -223,16 +223,15 @@ export function SofiaCommandCenter() {
           </CardHeader>
           <CardContent className="space-y-6">
             <IntegrationUnavailableNotice>
-              O status operacional do gateway Sofia, do provedor de assinaturas e do Vault não é
-              verificado por esta tela. Consulte os módulos de integração correspondentes para obter
-              o estado retornado pelo serviço autorizado.
+              O estado de Sofia, dos serviços de assinatura e do armazenamento não é verificado por
+              esta tela. Consulte os módulos correspondentes para obter o retorno autorizado.
             </IntegrationUnavailableNotice>
             <Button
               variant="outline"
               className="w-full border-primary/20 text-primary hover:bg-primary/5"
               onClick={() => navigate({ to: "/configuracoes/planos" })}
             >
-              Gerenciar Assinatura
+              Ver planos e disponibilidade
             </Button>
           </CardContent>
         </Card>

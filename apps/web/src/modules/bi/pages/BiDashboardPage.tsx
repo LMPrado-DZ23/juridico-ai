@@ -6,9 +6,12 @@ export const BiDashboardPage = () => {
   return (
     <div className="space-y-6 p-6" data-testid="bi-dashboard">
       <div>
-        <h1 className="flex items-center gap-2 text-3xl font-bold">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Governança / indicadores
+        </p>
+        <h1 className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight">
           <BarChart3 className="h-8 w-8 text-primary" aria-hidden="true" />
-          Business Intelligence
+          Indicadores do negócio
         </h1>
         <p className="text-muted-foreground">
           Indicadores de performance e relatórios do tenant autenticado.

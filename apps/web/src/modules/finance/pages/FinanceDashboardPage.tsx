@@ -4,7 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function FinanceDashboardPage() {
   return (
     <div className="space-y-6" aria-labelledby="finance-unavailable-title">
-      <Card className="border-amber-300/60 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-950/30">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          Administração / financeiro
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Financeiro</h1>
+      </div>
+      <Card className="rounded-md border-amber-300/60 bg-amber-50/60 shadow-none dark:border-amber-500/40 dark:bg-amber-950/30">
         <CardHeader>
           <CardTitle id="finance-unavailable-title" className="flex items-center gap-2 text-lg">
             <ShieldOff className="size-5 text-amber-700" aria-hidden="true" />
@@ -22,7 +28,7 @@ export function FinanceDashboardPage() {
           </p>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="rounded-md shadow-none">
         <CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 text-center">
           <Wallet className="size-10 text-muted-foreground/40" aria-hidden="true" />
           <p className="font-medium">

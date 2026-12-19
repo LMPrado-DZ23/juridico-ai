@@ -378,7 +378,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   if (!loading && !isAuthenticated) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-md space-y-4 rounded-2xl border bg-card p-8 text-center shadow-sm">
+        <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center shadow-none">
           <ShieldCheck className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
           <h1 className="text-xl font-semibold text-foreground">Sessão necessária</h1>
           <p className="text-sm leading-6 text-muted-foreground">
@@ -638,7 +638,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               <input
                 placeholder="Buscar processos, documentos, peças…"
                 aria-label="Buscar nos módulos disponíveis"
-                className="w-full pl-10 pr-4 py-2 rounded-full border bg-muted/50 text-sm outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
+                className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
