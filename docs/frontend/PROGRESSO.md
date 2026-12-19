@@ -589,4 +589,5 @@ não aumenta o percentual verificado.
 - Progresso do bloco: `100%` no escopo do gate estático do entrypoint web desktop e das invariantes de shell seguro.
 - `apps/desktop/web/tsconfig.json` e o script `typecheck` verificam o entrypoint `main.tsx` separado do typecheck do web. O smoke test e o validador PowerShell exigem bundle nativo desativado até homologação e rejeitam `connect-src` com origem HTTPS genérica; a CSP foi reduzida a `connect-src 'self'` até existir allowlist de API aprovada.
 - EVIDENCE: `npm --workspace apps/desktop run typecheck` -> PASS; `npm --workspace apps/desktop run build` -> PASS; `npm --workspace apps/desktop test` -> PASS; `validate-scaffold.ps1` -> PASS.
+- EVIDENCE: Frontend gate `50449230995` e Backend gate `50449231051` no commit `b0d1a1b` -> `success`; o job Desktop executou typecheck dedicado, build, validação do scaffold e smoke seguro.
 - Pendente: cargo-tauri/WebView2, `cargo check`, build nativo Windows, armazenamento seguro de sessão, allowlist de API decidida, assinatura e distribuição.
