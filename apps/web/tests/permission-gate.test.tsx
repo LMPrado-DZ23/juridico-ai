@@ -105,6 +105,7 @@ describe("PermissionGate", () => {
     render(
       <PermissionGate
         permission="settings.view"
+        requireAuthenticated
         unauthenticatedFallback={<a href="/auth/login">Ir para o login</a>}
         fallback={<p>Sem permissão</p>}
       >

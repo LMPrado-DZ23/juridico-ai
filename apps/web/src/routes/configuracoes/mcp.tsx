@@ -10,6 +10,7 @@ function McpRoutePage() {
   return (
     <PermissionGate
       permission="settings.view"
+      requireAuthenticated
       loadingFallback={
         <div className="mx-auto max-w-2xl p-6" role="status" aria-live="polite">
           <h1 className="text-xl font-semibold">Validando sua sessão</h1>
