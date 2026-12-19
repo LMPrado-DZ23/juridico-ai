@@ -60,7 +60,9 @@ export function GoogleWorkspaceCentral() {
         >
           Integração indisponível
         </Badge>
-        <span className="sr-only">Nenhum escopo OAuth está solicitado ou aprovado neste estado.</span>
+        <span className="sr-only">
+          Nenhum escopo OAuth está solicitado ou aprovado neste estado.
+        </span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -86,7 +88,9 @@ export function GoogleWorkspaceCentral() {
                   Permissões OAuth
                 </p>
                 <div className="flex flex-wrap gap-1">
-                  <span className="text-xs text-muted-foreground">Disponíveis somente após contrato OAuth autorizado.</span>
+                  <span className="text-xs text-muted-foreground">
+                    Disponíveis somente após contrato OAuth autorizado.
+                  </span>
                 </div>
               </div>
 

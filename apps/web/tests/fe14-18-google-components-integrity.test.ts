@@ -24,8 +24,12 @@ describe("FE-14-18 — componentes e serviços Google fail-closed", () => {
       const content = source(file);
 
       expect(content).toContain("GoogleIntegrationUnavailable");
-      expect(content).not.toMatch(/useQuery|useMutation|toast\.success|onCheckedChange|onClick|defaultChecked/);
-      expect(content).not.toMatch(/Mesclar|Ignorar|Responder|Vincular|Provisionar Pastas|Sincronizar Agora/);
+      expect(content).not.toMatch(
+        /useQuery|useMutation|toast\.success|onCheckedChange|onClick|defaultChecked/,
+      );
+      expect(content).not.toMatch(
+        /Mesclar|Ignorar|Responder|Vincular|Provisionar Pastas|Sincronizar Agora/,
+      );
     }
   });
 
