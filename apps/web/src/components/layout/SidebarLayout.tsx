@@ -15,7 +15,6 @@ import {
   Search,
   User as UserIcon,
   LogOut,
-  Scale,
   FileSignature,
   LayoutGrid,
   MessageSquare,
@@ -398,12 +397,16 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">
         <div className="flex items-center gap-2">
           {collapsed && !isMobileView ? (
-            <Scale className="h-6 w-6 text-primary" aria-hidden="true" />
+            <img
+              src="/dz23-juridico-mark.png"
+              alt="DZ23 Jurídico.IA"
+              className="h-9 w-8 object-contain"
+            />
           ) : (
             <img
               src="/dz23-juridico-logo.png"
               alt="DZ23 Jurídico.IA"
-              className="h-9 w-[176px] object-fill object-left"
+              className="h-12 w-auto max-w-[200px] object-contain object-left"
             />
           )}
           {(!collapsed || isMobileView) && <span className="sr-only">Contencioso cível · JEC</span>}

@@ -5,14 +5,16 @@ import { useEffect, useState } from "react";
  * nenhuma aprovação, liberação ou exportação pode ser concluída sem conexão.
  */
 export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState<boolean>(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
+  // O servidor não conhece o estado de rede do navegador. Começamos online
+  // para que a primeira árvore renderizada seja idêntica no SSR e no cliente;
+  // o estado real é lido somente após a hidratação.
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
     const aoFicarOnline = () => setOnline(true);
     const aoFicarOffline = () => setOnline(false);
 
+    setOnline(navigator.onLine);
     window.addEventListener("online", aoFicarOnline);
     window.addEventListener("offline", aoFicarOffline);
 

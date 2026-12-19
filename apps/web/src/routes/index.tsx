@@ -62,10 +62,17 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-function DemoLabel({ children = "Demonstração ilustrativa" }: { children?: string }) {
+function DemoLabel({
+  children = "Demonstração ilustrativa",
+  dark = false,
+}: {
+  children?: string;
+  dark?: boolean;
+}) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-violet-300/30 bg-violet-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-violet-200">
-      <span className="h-1.5 w-1.5 rounded-full bg-violet-300" />
+    <span
+      className={`inline-flex border-l-2 pl-3 text-[11px] font-semibold uppercase tracking-[0.16em] ${dark ? "border-violet-300 text-violet-200" : "border-violet-600 text-violet-700"}`}
+    >
       {children}
     </span>
   );
@@ -80,39 +87,38 @@ function Header() {
     ["Piloto", "#piloto"],
   ];
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#071827]/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[#d9dee5] bg-[#f7f5f1]">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
-        <a href="#conteudo-principal" className="flex items-center gap-3 text-white">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-500 text-white shadow-lg shadow-violet-500/20">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">
-            DZ23 Jurídico<span className="text-violet-300">.IA</span>
-          </span>
+        <a href="#conteudo-principal" className="flex items-center gap-3 text-[#10263a]">
+          <img
+            src="/dz23-juridico-logo.png"
+            alt="DZ23 Jurídico.IA"
+            className="h-12 w-auto max-w-[240px] object-contain object-left"
+          />
         </a>
         <nav className="hidden items-center gap-7 md:flex">
           {links.map(([label, href]) => (
             <a
               key={href}
               href={href}
-              className="text-sm text-slate-300 transition hover:text-white"
+              className="text-sm text-[#415166] transition hover:text-[#10263a]"
             >
               {label}
             </a>
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
-          <Link to="/auth/login" className="px-3 py-2 text-sm text-slate-300 hover:text-white">
+          <Link to="/auth/login" className="px-3 py-2 text-sm text-[#415166] hover:text-[#10263a]">
             Entrar
           </Link>
-          <Button asChild className="bg-violet-600 text-white hover:bg-violet-500">
+          <Button asChild className="bg-[#10263a] text-white hover:bg-[#173b59]">
             <Link to="/auth/register">
               Solicitar demonstração <ArrowUpRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>
         <button
-          className="rounded-lg p-2 text-slate-200 md:hidden"
+          className="rounded-md p-2 text-[#10263a] md:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
         >
@@ -120,20 +126,20 @@ function Header() {
         </button>
       </div>
       {open && (
-        <nav className="border-t border-white/10 px-5 py-4 md:hidden">
+        <nav className="border-t border-[#d9dee5] px-5 py-4 md:hidden">
           {links.map(([label, href]) => (
             <a
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="block py-3 text-sm text-slate-200"
+              className="block py-3 text-sm text-[#415166]"
             >
               {label}
             </a>
           ))}
           <Link
             to="/auth/register"
-            className="mt-2 block rounded-lg bg-violet-600 px-4 py-3 text-center text-sm font-semibold text-white"
+            className="mt-2 block rounded-md bg-[#10263a] px-4 py-3 text-center text-sm font-semibold text-white"
           >
             Solicitar demonstração
           </Link>
@@ -151,11 +157,10 @@ function CasePreview() {
   ];
   return (
     <div className="relative mx-auto w-full max-w-[590px] lg:ml-auto">
-      <div className="absolute -inset-5 rounded-[2rem] bg-violet-500/10 blur-3xl" />
-      <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0c2236] shadow-2xl shadow-black/30">
+      <div className="relative overflow-hidden border border-[#27445c] bg-[#102b43]">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/20 text-violet-300">
+            <span className="grid h-8 w-8 place-items-center border border-violet-300/30 text-violet-300">
               <FolderKanban className="h-4 w-4" />
             </span>
             <div>
@@ -163,7 +168,7 @@ function CasePreview() {
               <p className="text-[10px] text-slate-400">Inventário de autos e estratégia</p>
             </div>
           </div>
-          <span className="rounded bg-amber-400/10 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-amber-300">
+          <span className="border border-amber-300/40 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-amber-300">
             Sintético
           </span>
         </div>
@@ -182,7 +187,7 @@ function CasePreview() {
             ).map(([Icon, label, count]) => (
               <div
                 key={label as string}
-                className={`mb-2 flex items-center gap-2 rounded-lg px-2 py-2 text-[11px] ${label === "Evidências" ? "bg-violet-500/15 text-violet-200" : "text-slate-400"}`}
+                className={`mb-2 flex items-center gap-2 border-l-2 px-2 py-2 text-[11px] ${label === "Evidências" ? "border-violet-400 bg-violet-500/10 text-violet-200" : "border-transparent text-slate-400"}`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {label}
@@ -200,14 +205,14 @@ function CasePreview() {
               </div>
               <span className="text-[10px] text-violet-300">62% inventariado</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full w-[62%] rounded-full bg-violet-400" />
+            <div className="h-1.5 overflow-hidden bg-white/10">
+              <div className="h-full w-[62%] bg-violet-400" />
             </div>
             <div className="space-y-2">
               {rows.map(([name, status, color]) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[.03] px-3 py-2.5"
+                  className="flex items-center justify-between border border-white/10 bg-white/[.03] px-3 py-2.5"
                 >
                   <span className="flex items-center gap-2 text-[11px] text-slate-200">
                     <FileCheck2 className="h-3.5 w-3.5 text-slate-400" />
@@ -217,7 +222,7 @@ function CasePreview() {
                 </div>
               ))}
             </div>
-            <div className="rounded-lg border border-violet-300/20 bg-violet-400/10 p-3">
+            <div className="border-l-2 border-violet-300 bg-violet-400/10 p-3">
               <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold text-violet-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Sugestão da Sofia IA
@@ -233,7 +238,7 @@ function CasePreview() {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-right text-[10px] text-slate-400">
+      <p className="mt-3 text-right text-[10px] text-[#526174]">
         Prévia visual · serviços ainda não homologados
       </p>
     </div>
@@ -242,50 +247,50 @@ function CasePreview() {
 
 function Hero() {
   return (
-    <section className="overflow-hidden bg-[#071827] text-white">
+    <section className="overflow-hidden border-b border-[#d9dee5] bg-[#f7f5f1] text-[#10263a]">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.88fr_1.12fr] lg:px-8 lg:pb-28 lg:pt-24">
         <div>
           <DemoLabel />
           <h1 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[4.2rem]">
             Inteligência jurídica para decisões{" "}
-            <span className="text-violet-300">fundamentadas.</span>
+            <span className="text-[#5a43bd]">fundamentadas.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+          <p className="mt-6 max-w-lg text-base leading-7 text-[#415166] sm:text-lg">
             Organize processos, analise evidências e compare estratégias jurídicas com inteligência
             multi-IA e revisão humana.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-violet-600 text-white hover:bg-violet-500">
+            <Button asChild size="lg" className="bg-[#10263a] text-white hover:bg-[#173b59]">
               <Link to="/auth/register">
                 Solicitar demonstração <ArrowUpRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
             <a
               href="#plataforma"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-white/20 px-5 text-sm font-medium text-white transition hover:bg-white/10"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-[#9aa6b4] px-5 text-sm font-medium text-[#10263a] transition hover:bg-[#e9edf0]"
             >
               Conhecer a plataforma <ChevronRight className="ml-1 h-4 w-4" />
             </a>
           </div>
-          <p className="mt-6 max-w-md text-xs leading-5 text-slate-400">
+          <p className="mt-6 max-w-md text-xs leading-5 text-[#526174]">
             Em implantação. A disponibilidade de serviços e integrações depende de homologação e
             configuração do ambiente.
           </p>
         </div>
         <CasePreview />
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-10 gap-y-3 px-5 py-5 text-xs text-slate-400 lg:px-8">
+      <div className="border-t border-[#d9dee5]">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-10 gap-y-3 px-5 py-5 text-xs text-[#526174] lg:px-8">
           <span className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-violet-300" />
+            <ShieldCheck className="h-4 w-4 text-[#5a43bd]" />
             Revisão humana por padrão
           </span>
           <span className="flex items-center gap-2">
-            <LockKeyhole className="h-4 w-4 text-violet-300" />
+            <LockKeyhole className="h-4 w-4 text-[#5a43bd]" />
             Governança por tenant
           </span>
           <span className="flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 text-violet-300" />
+            <ClipboardCheck className="h-4 w-4 text-[#5a43bd]" />
             Evidências rastreáveis
           </span>
         </div>
@@ -362,7 +367,7 @@ function DebateSection() {
     <section id="debate" className="bg-[#0c2236] py-24 text-white lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
         <div>
-          <DemoLabel>Debate multi-IA · demonstração</DemoLabel>
+          <DemoLabel dark>Debate multi-IA · demonstração</DemoLabel>
           <h2 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
             Perspectivas diferentes. Uma decisão mais consciente.
           </h2>
@@ -375,13 +380,10 @@ function DebateSection() {
             visível e necessária.
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#071827] p-5 sm:p-7">
+        <div className="border border-white/10 bg-[#071827] p-5 sm:p-7">
           <div className="flex flex-wrap gap-2 border-b border-white/10 pb-5">
             {roles.map(([role]) => (
-              <span
-                key={role}
-                className="rounded-md bg-white/[.06] px-3 py-2 text-xs text-slate-300"
-              >
+              <span key={role} className="border border-white/10 px-3 py-2 text-xs text-slate-300">
                 {role}
               </span>
             ))}
@@ -403,7 +405,7 @@ function DebateSection() {
                 </div>
               </div>
             ))}
-            <div className="rounded-lg border border-violet-300/20 bg-violet-400/10 p-4">
+            <div className="border-l-2 border-violet-300 bg-violet-400/10 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-violet-200">
                 Intervenção do advogado
               </p>
@@ -451,7 +453,7 @@ function GovernanceSection() {
               ))}
             </div>
           </div>
-          <div className="rounded-2xl bg-[#f5f7fb] p-7 lg:p-10">
+          <div className="border border-slate-200 bg-[#f5f7fb] p-7 lg:p-10">
             <div className="flex items-center gap-3">
               <Network className="h-6 w-6 text-violet-600" />
               <h3 className="text-xl font-semibold text-[#10263a]">MCP Universal</h3>
@@ -467,7 +469,7 @@ function GovernanceSection() {
                   className="flex items-center justify-between border-b border-slate-200 py-3 text-sm"
                 >
                   <span className="font-medium text-[#10263a]">{name}</span>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                  <span className="border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
                     Planejado
                   </span>
                 </div>
@@ -520,7 +522,7 @@ function Footer() {
         <img
           src="/dz23-juridico-logo.png"
           alt="DZ23 Jurídico.IA"
-          className="h-10 w-[190px] object-fill object-left"
+          className="h-12 w-auto max-w-[240px] object-contain object-left"
         />
         <p>© 2026 DZ23 Jurídico.IA · Projeto em implantação</p>
         <div className="flex gap-5">

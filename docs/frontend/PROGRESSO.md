@@ -978,6 +978,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run test:e2e:web` -> 24 testes públicos PASS em Chromium/WebKit/mobile-chromium, incluindo o acesso anônimo a `/processos`; 21 cenários autenticados skipped por ausência de credenciais/API real. Typecheck e ESLint focalizado PASS.
 - Limitação: o guard não substitui autorização server-side nem comprova isolamento entre tenants; esses itens permanecem dependentes do backend FastAPI verificado.
 
+## Bloco visual — identidade jurídica sem aparência genérica de IA
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a landing pública e integração visual da marca.
+- A logo horizontal oficial foi recortada ao conteúdo transparente e passou a ser usada sem deformação no cabeçalho, rodapé e menu lateral aberto; o menu recolhido usa o símbolo isolado.
+- A landing deixou de usar glow, painel flutuante com sombra intensa, badge arredondado e superfícies excessivamente “AI SaaS”. O hero agora usa composição editorial marfim/navy, regras tipográficas, bordas retas e uma prévia de dossiê jurídico.
+- O shell autenticado deixou de produzir `Hydration failed` por causa do estado offline não determinístico; `useOnlineStatus` lê `navigator.onLine` após a hidratação.
+- EVIDENCE: screenshots `artifacts/landing-less-ai-desktop-v2.png`, `artifacts/landing-less-ai-mobile-v2.png` e `artifacts/landing-less-ai-full.png` inspecionados; `design-audit.md` -> `final result: passed`; suíte Web local -> `65 arquivos / 227 testes PASS`; E2E público -> `24 PASS / 21 skipped`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` no escopo visual local; homologação autenticada completa, backend tenant-scoped e ambiente publicado permanecem pendentes. O indicador global continua `44%` provisório.
+
 ## FE-04-03 — atalhos do Centro de Comando alinhados ao piloto
 
 - Estado: `IMPLEMENTED / LOCAL_VERIFIED` no escopo de navegação do dashboard.
