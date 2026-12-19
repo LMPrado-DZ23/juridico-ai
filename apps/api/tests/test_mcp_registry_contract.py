@@ -4,6 +4,7 @@ from dz23_api.mcp import (
     TOOL_DEFINITIONS,
     TOOL_HANDLERS,
     TOOL_INPUT_SCHEMAS,
+    TOOL_NAMES,
     TOOL_REGISTRY,
     McpToolName,
     tools_for_scopes,
@@ -15,6 +16,7 @@ def test_mcp_registry_has_unique_names_and_complete_dispatch_contract():
     registry_set = set(registry_names)
 
     assert len(registry_names) == len(registry_set)
+    assert TOOL_NAMES == tuple(registry_names)
     assert registry_set == set(get_args(McpToolName))
     assert registry_set == set(TOOL_DEFINITIONS)
     assert registry_set == set(TOOL_INPUT_SCHEMAS)

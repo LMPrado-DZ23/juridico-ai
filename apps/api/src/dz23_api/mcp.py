@@ -42,6 +42,7 @@ TOOL_REGISTRY: tuple[McpTool, ...] = (
         requires_human_approval=False,
     ),
 )
+TOOL_NAMES = tuple(tool.name for tool in TOOL_REGISTRY)
 TOOL_DEFINITIONS: dict[str, McpTool] = {tool.name: tool for tool in TOOL_REGISTRY}
 
 
@@ -71,7 +72,7 @@ def tools_for_scopes(scopes: frozenset[str] | set[str]) -> list[dict[str, object
     ]
 
 
-McpToolName = Literal["consultar_processo", "atualizar_processo"]
+McpToolName = Literal[*TOOL_NAMES]
 
 
 class McpOperationRequest(BaseModel):
