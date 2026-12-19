@@ -767,3 +767,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50473557848](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557848) e Backend gate [50473557884](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557884) -> `success` no SHA `67cf7e2`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Bernoulli auditou aprovações; Godel the 2nd auditou LegalDrafts; Nietzsche auditou contratos, API, MCP e testes. As revisões confirmaram ausência de endpoints FastAPI/MCP e riscos residuais em Contratos/IA Contratual, sem contrato inventado.
 - Pendente: contrato FastAPI/MCP de minuta e aprovação, DTOs versionados, escopos server-side, MFA, alçada, hash canônico, idempotência, trilha append-only, invalidação após edição, exportação autorizada, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-24 — Contratos fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir listagem, criação, detalhe, download, Storage direto e ações contratuais sem contrato FastAPI/MCP oficial.
+- `/contratos`, `/contratos/novo` e `/contratos/:contractId` agora exigem `contract.view`/`contract.create`, exibem indisponibilidade explícita e não consultam hooks, serviços, Supabase, Storage ou dados de tenant.
+- Nenhum contrato é criado, editado, excluído, baixado ou enviado para assinatura pela superfície ativa; o `SignatureManager` permanece fail-closed.
+- EVIDENCE: `tests/fe14-24-contracts-integrity.test.ts` -> 2 testes focados PASS no CI; testes legados ajustados após primeira falha de compatibilidade dos avisos; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50474909280](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909280) e Backend gate [50474909291](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909291) -> `success` no SHA `e6566f9`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Hegel the 2nd auditou Contratos; Plato the 2nd auditou Sofia Contratual; Franklin the 2nd auditou API, MCP e consumidores. Confirmaram ausência de contrato oficial e riscos em serviços/hooks/IA legados, sem contrato inventado.
+- Pendente: contratos FastAPI/MCP, DTOs, Storage privado autorizado, escopos server-side, tenant derivado da identidade, idempotência, concorrência, auditoria, análise IA estruturada, limites de custo, prompt injection, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.

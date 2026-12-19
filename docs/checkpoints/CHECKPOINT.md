@@ -1227,3 +1227,25 @@ como superfície legada adjacente a auditar.
 
 PRÓXIMO PASSO: auditar e fechar a superfície adjacente de Contratos e IA
 Contratual, preservando o bloqueio de Minutas/Aprovações até contrato real.
+
+## FE-14-24 — Contratos
+
+EVIDENCE: `/contratos`, `/contratos/novo` e `/contratos/:contractId` exigem
+`contract.view`/`contract.create`, exibem indisponibilidade e não consultam hooks,
+serviços, Supabase ou Storage. Nenhuma criação, edição, exclusão, download ou
+assinatura é executada. O teste `tests/fe14-24-contracts-integrity.test.ts` tem 2
+testes focados PASS no CI. `git diff --check` -> PASS; teste local ->
+`NOT_VERIFIED` por ausência local de dependências. SHA final `e6566f9`; Frontend
+gate `50474909280` e Backend gate `50474909291` -> `success`. Web, Desktop,
+Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+
+REVISÃO: Hegel the 2nd auditou Contratos; Plato the 2nd auditou Sofia Contratual;
+Franklin the 2nd auditou API, MCP e consumidores. Confirmaram ausência de contrato
+FastAPI/MCP oficial e riscos legados, sem contrato inventado.
+
+NÃO VERIFICADO: DTOs, Storage privado autorizado, escopos server-side, tenant,
+idempotência, concorrência, auditoria, análise IA estruturada, limites de custo,
+prompt injection, testes A/B e homologação visual/assistiva.
+
+PRÓXIMO PASSO: fechar Sofia Contratual e seus consumidores indiretos (entrevista,
+análise, geração de minuta e auditoria), preservando Contratos fail-closed.
