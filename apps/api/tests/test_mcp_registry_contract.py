@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import get_args
 
 from dz23_api.mcp import (
@@ -9,6 +10,7 @@ from dz23_api.mcp import (
     McpToolName,
     tools_for_scopes,
 )
+from dz23_api.mcp_contract import render_mcp_registry_contract
 
 
 def test_mcp_registry_has_unique_names_and_complete_dispatch_contract():
@@ -36,3 +38,27 @@ def test_mcp_registry_exposure_is_derived_only_from_registered_tools():
     assert {tool["name"] for tool in write_tools} == {"atualizar_processo"}
     assert {tool["name"] for tool in all_tools} == {tool.name for tool in TOOL_REGISTRY}
     assert unrelated_tools == []
+
+
+def test_generated_frontend_contract_matches_backend_registry():
+    generated_path = (
+        Path(__file__).resolve().parents[3]
+        / "apps"
+        / "web"
+        / "src"
+        / "contracts"
+        / "mcp-registry.generated.ts"
+    )
+
+    assert generated_path.read_text(encoding="utf-8") == render_mcp_registry_contract()
+
+
+def test_generated_frontend_contract_preserves_registry_security_metadata():
+    generated = render_mcp_registry_contract()
+
+    for tool in TOOL_REGISTRY:
+        assert tool.name in generated
+        assert f'"requiredScope": "{tool.required_scope}"' in generated
+        assert f'"write": {str(tool.write).lower()}' in generated
+        assert f'"requiresHumanApproval": {str(tool.requires_human_approval).lower()}' in generated
+        assert f'"tenantScoped": {str(tool.tenant_scoped).lower()}' in generated

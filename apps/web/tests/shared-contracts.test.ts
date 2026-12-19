@@ -6,6 +6,7 @@ import {
 } from "@dz23/contracts";
 import {
   MCP_READ_TOOLS,
+  MCP_TOOL_METADATA,
   MCP_WRITE_TOOLS,
   McpOperationRequestSchema,
   McpToolNameSchema,
@@ -53,8 +54,10 @@ describe("contratos compartilhados web/mobile", () => {
         tenantId: "tenant-forcado",
       }).success,
     ).toBe(false);
-    expect(MCP_READ_TOOLS).toEqual(["consultar_processo"]);
-    expect(MCP_WRITE_TOOLS).toEqual(["atualizar_processo"]);
+    expect(MCP_READ_TOOLS).toHaveLength(1);
+    expect(MCP_WRITE_TOOLS).toHaveLength(1);
+    expect(MCP_TOOL_METADATA.consultar_processo.requiredScope).toBe("casos:read");
+    expect(MCP_TOOL_METADATA.atualizar_processo.requiredScope).toBe("casos:write");
   });
 
   it("rejeita a matriz de ferramentas MCP planejadas como capacidade operacional", () => {

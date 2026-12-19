@@ -53,6 +53,15 @@ jobs:
           cache-dependency-glob: apps/api/uv.lock
       - name: Sync locked dependencies
         run: uv sync --locked --project apps/api --group dev
+      - name: Verify generated MCP frontend contract
+        run: |
+          generated_contract="$(mktemp)"
+          trap 'rm -f "$generated_contract"' EXIT
+          uv run --project apps/api \
+            python apps/api/scripts/generate_mcp_registry_contract.py \
+            --output "$generated_contract"
+          cmp --silent "$generated_contract" \
+            apps/web/src/contracts/mcp-registry.generated.ts
       - name: Install PostgreSQL client for backup/restore verification
         run: |
           sudo apt-get update
@@ -62,6 +71,9 @@ jobs:
       - name: Ruff format
         run: uv run --project apps/api ruff format --check apps/api/src apps/api/tests
       - name: Unit and contract tests
-        run: uv run --project apps/api pytest apps/api/tests/test_api.py
+        run: >-
+          uv run --project apps/api pytest
+          apps/api/tests/test_api.py
+          apps/api/tests/test_mcp_registry_contract.py
       - name: PostgreSQL RLS integration tests
         run: uv run --project apps/api pytest apps/api/tests/integration -m integration

@@ -16,6 +16,10 @@
 
 import { z } from "zod";
 
+import { MCP_READ_TOOLS, MCP_TOOL_METADATA, MCP_WRITE_TOOLS } from "./mcp-registry.generated";
+
+export { MCP_READ_TOOLS, MCP_TOOL_METADATA, MCP_WRITE_TOOLS } from "./mcp-registry.generated";
+
 export const CONTRACT_VERSION = "1.0.0" as const;
 
 /* ------------------------------------------------------------------ */
@@ -300,10 +304,6 @@ export type MonthlyReconciliation = z.infer<typeof MonthlyReconciliationSchema>;
 /* MCP                                                                */
 /* ------------------------------------------------------------------ */
 
-export const MCP_READ_TOOLS = ["consultar_processo"] as const;
-
-export const MCP_WRITE_TOOLS = ["atualizar_processo"] as const;
-
 export const MCP_EXECUTION_MODE = "OPERACIONAL" as const;
 export const MCP_TENANT_SOURCE = "IDENTIDADE_AUTENTICADA" as const;
 
@@ -341,21 +341,19 @@ export const McpToolSchema = z
     logsInputOutputHashes: z.literal(true),
   })
   .superRefine((tool, context) => {
-    if (tool.name === "consultar_processo") {
-      if (tool.kind !== "LEITURA" || !tool.scopes.includes("casos:read")) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Descriptor de leitura MCP inconsistente.",
-        });
-      }
+    const metadata = MCP_TOOL_METADATA[tool.name];
+    const expectedKind = metadata.write ? "ESCRITA_CONTROLADA" : "LEITURA";
+    if (tool.kind !== expectedKind || !tool.scopes.includes(metadata.requiredScope)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Descriptor MCP inconsistente com o registry operacional.",
+      });
     }
-    if (tool.name === "atualizar_processo") {
-      if (tool.kind !== "ESCRITA_CONTROLADA" || !tool.scopes.includes("casos:write")) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Descriptor de escrita MCP inconsistente.",
-        });
-      }
+    if (tool.tenantScoped !== metadata.tenantScoped) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Descriptor MCP incompatível com o isolamento tenant-scoped.",
+      });
     }
   });
 export type McpTool = z.infer<typeof McpToolSchema>;
