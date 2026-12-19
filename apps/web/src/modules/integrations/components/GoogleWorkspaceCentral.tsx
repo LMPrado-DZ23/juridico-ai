@@ -19,34 +19,24 @@ export function GoogleWorkspaceCentral() {
       name: "Gmail",
       description: "Sincronize seus e-mails e envie notificações diretamente da plataforma.",
       icon: <Mail className="h-6 w-6 text-red-500" />,
-      scopes: [
-        "https://www.googleapis.com/auth/gmail.modify",
-        "https://www.googleapis.com/auth/gmail.send",
-      ],
     },
     {
       id: "google_calendar",
       name: "Google Calendar",
       description: "Sincronize audiências e prazos processuais com seu calendário Google.",
       icon: <Calendar className="h-6 w-6 text-blue-500" />,
-      scopes: ["https://www.googleapis.com/auth/calendar.events"],
     },
     {
       id: "google_drive",
       name: "Google Drive",
       description: "Anexe documentos do Drive diretamente aos seus processos e contratos.",
       icon: <HardDrive className="h-6 w-6 text-green-600" />,
-      scopes: [
-        "https://www.googleapis.com/auth/drive.file",
-        "https://www.googleapis.com/auth/drive.readonly",
-      ],
     },
     {
       id: "google_contacts",
       name: "Google Contacts",
       description: "Importe e sincronize seus contatos do Google com o CRM Jurídico.",
       icon: <Users className="h-6 w-6 text-yellow-600" />,
-      scopes: ["https://www.googleapis.com/auth/contacts.readonly"],
     },
   ];
 
@@ -54,10 +44,10 @@ export function GoogleWorkspaceCentral() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
             <RefreshCw className="h-8 w-8 text-primary" />
             Integração Google Workspace
-          </h1>
+          </h2>
           <p className="text-muted-foreground italic">
             Conecte sua produtividade jurídica ao ecossistema Google.
           </p>
@@ -65,9 +55,12 @@ export function GoogleWorkspaceCentral() {
         <Badge
           variant="outline"
           className="text-[10px] uppercase font-bold bg-amber-50 text-amber-700 border-amber-200"
+          role="status"
+          aria-live="polite"
         >
           Integração indisponível
         </Badge>
+        <span className="sr-only">Nenhum escopo OAuth está solicitado ou aprovado neste estado.</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -90,14 +83,10 @@ export function GoogleWorkspaceCentral() {
 
               <div className="space-y-2">
                 <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">
-                  Escopos Solicitados
+                  Permissões OAuth
                 </p>
                 <div className="flex flex-wrap gap-1">
-                  {integration.scopes.map((scope, i) => (
-                    <Badge key={i} variant="secondary" className="text-[9px] font-medium py-0 px-2">
-                      {scope.split("/").pop()}
-                    </Badge>
-                  ))}
+                  <span className="text-xs text-muted-foreground">Disponíveis somente após contrato OAuth autorizado.</span>
                 </div>
               </div>
 
