@@ -1173,5 +1173,6 @@ não aumenta o percentual verificado.
 
 - Estado: `LOCAL_VERIFIED`; a mudança é restrita à exportação interna de componente da rota e não altera o comportamento funcional do Portal.
 - `PortalProcesses` deixou de ser exportado pelo arquivo de rota, eliminando o aviso do TanStack Router sobre componente que não podia ser code-split e reduzindo ruído do gate E2E.
-- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; `git diff --check` -> PASS. O E2E cross-browser e Lighthouse do commit anterior permanecem evidência remota válida para a mesma superfície, mas precisam ser repetidos para este SHA.
-- Percentual do bloco: `100%` no ajuste local; CI do novo SHA pendente. O indicador global permanece `44%` provisório.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> 8/8 PASS; `git diff --check` -> PASS. A saída do build não contém mais o aviso `portal-cliente/processos`/code-split.
+- EVIDENCE: GitHub Actions Frontend gates run `50555107292` -> `success` (Web typecheck/testes/lint/build/E2E público/axe/teclado/Lighthouse/evidências, Mobile, Desktop e E2E autenticado MCP); Backend gates run `50555107346` -> `success`, no SHA `03872f85cd9854df663f7a36ec7a3b1e09df7f8c`.
+- Percentual do bloco: `100%` local e CI verificado. O indicador global permanece `44%` provisório.
