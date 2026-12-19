@@ -1,0 +1,32 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+function read(relativePath: string): string {
+  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
+}
+
+describe("FE-04-16 identidade oficial DZ23", () => {
+  it("usa o asset oficial em planos e autenticação", () => {
+    const files = [
+      "src/routes/planos.tsx",
+      "src/routes/auth/login.tsx",
+      "src/routes/auth/register.tsx",
+      "src/pages/auth/ForgotPasswordPage.tsx",
+      "src/pages/auth/ResetPasswordPage.tsx",
+      "src/routes/auth/google-callback.tsx",
+    ];
+
+    for (const file of files) {
+      const source = read(file);
+      expect(source, file).toContain('src="/dz23-juridico-logo.png"');
+    }
+  });
+
+  it("não usa o ícone ShieldCheck como marca na rota pública de planos", () => {
+    const plans = read("src/routes/planos.tsx");
+
+    expect(plans).not.toContain("ShieldCheck");
+    expect(plans).toContain('alt="DZ23 Jurídico.IA"');
+  });
+});

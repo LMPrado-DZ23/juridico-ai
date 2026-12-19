@@ -1103,3 +1103,12 @@ não aumenta o percentual verificado.
 - Smoke público: `/` carregou com título correto e sem erros de renderização; `/planos` carregou com título correto. `/auth/login` retornou `500` local porque `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY/ANON_KEY` não estão configuradas neste ambiente; isso é limitação ambiental registrada, não foi convertido em PASS.
 - EVIDENCE: `fe16-19-public-responsive-visual-integrity.test.ts` -> `1 teste PASS`; suíte Web `77 arquivos / 249 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS; inspeção visual manual das três capturas -> PASS para a landing pública.
 - Percentual do bloco: `100%` na responsividade pública auditada; `NOT_VERIFIED` para login sem variáveis Supabase locais e para inspeção visual autenticada. O indicador global permanece `44%` provisório.
+
+## FE-04-16 — identidade oficial em planos e autenticação
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a aplicação do asset oficial da marca.
+- A rota pública de planos deixou de renderizar `ShieldCheck` como se fosse o logo. O cabeçalho agora usa `/dz23-juridico-logo.png`, o mesmo asset integrado na landing e na casca autenticada.
+- Login, registro, recuperação de senha, redefinição de senha e callback Google agora exibem o logo oficial, eliminando a variação visual entre as páginas de acesso.
+- Ícones `ShieldCheck` usados em estados de segurança, permissão ou evidência não foram removidos; somente o uso indevido como identidade visual foi corrigido.
+- EVIDENCE: `fe16-20-official-logo-integrity.test.ts` -> `2 testes PASS`; suíte Web `78 arquivos / 251 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` para as superfícies de marca auditadas; `NOT_VERIFIED` para inspeção autenticada em ambiente com Supabase configurado. O indicador global permanece `44%` provisório.

@@ -63,6 +63,11 @@ export function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
+          <img
+            src="/dz23-juridico-logo.png"
+            alt="DZ23 Jurídico.IA"
+            className="mb-3 h-12 w-auto max-w-[190px] object-contain object-left"
+          />
           <CardTitle className="text-2xl font-bold">Nova senha</CardTitle>
           <CardDescription>Escolha uma nova senha segura para sua conta</CardDescription>
         </CardHeader>

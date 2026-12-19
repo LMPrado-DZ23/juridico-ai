@@ -115,6 +115,11 @@ function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-md shadow-xl border-none">
         <CardHeader className="space-y-1 text-center">
+          <img
+            src="/dz23-juridico-logo.png"
+            alt="DZ23 Jurídico.IA"
+            className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-contain"
+          />
           <CardTitle className="text-3xl font-black tracking-tighter">Criar Conta</CardTitle>
           <CardDescription>
             {inviteData

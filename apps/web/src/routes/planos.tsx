@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Check, ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../components/ui/card";
 
@@ -93,10 +93,11 @@ function PlanosPage() {
               Voltar
             </span>
           </Link>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-primary" />
-            <span className="font-black text-slate-900 tracking-tight">DZ23 Jurídico.IA</span>
-          </div>
+          <img
+            src="/dz23-juridico-logo.png"
+            alt="DZ23 Jurídico.IA"
+            className="h-10 w-auto max-w-[190px] object-contain object-center"
+          />
           <div className="w-16"></div>
         </div>
       </header>

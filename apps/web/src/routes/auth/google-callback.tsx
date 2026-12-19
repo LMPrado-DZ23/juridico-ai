@@ -44,6 +44,11 @@ function GoogleCallbackPage() {
         role="status"
         aria-live="polite"
       >
+        <img
+          src="/dz23-juridico-logo.png"
+          alt="DZ23 Jurídico.IA"
+          className="h-12 w-auto max-w-[190px] object-contain object-left"
+        />
         <h1 className="text-xl font-semibold">Autorização Google</h1>
         {error ? (
           <>
