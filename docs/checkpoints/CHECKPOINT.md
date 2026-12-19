@@ -1153,3 +1153,33 @@ RLS, testes A/B, MFA e homologação visual/assistiva.
 PRÓXIMO PASSO: definir com o proprietário se o próximo bloco será o contrato
 backend de identidade/empresa/convites ou o fail-closed de Sign Engine/Workflow;
 não reativar superfícies legadas sem contrato aprovado.
+
+## FE-14-21 — Sign Engine fail-closed e entradas legadas bloqueadas
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir assinatura, atualização, cancelamento, consulta de provedor e
+emissão de certificado sem contrato oficial.
+
+EVIDENCE: `/assinaturas`, `SignatureManager`, hooks e providers não consultam
+Supabase, não expõem signatários, e-mails, IDs, URLs, provedores ou status e não
+executam mutações. `ContractsListPage` não cria `contract_signatures`, não envia
+`company_id` e não usa e-mail sintético. `coreService`, `useCoreSign` e
+`contractIAService` não chamam ZapSign. A Edge Function legada retorna `503`
+`application/problem+json` sem aceitar `external_id` ou chamar o provedor.
+
+EVIDENCE: `tests/fe14-21-signature-integrity.test.ts` -> 5 testes focados PASS;
+`git diff --check` e Prettier -> PASS; teste local -> `NOT_VERIFIED` por ausência
+local de dependências. SHA final `ee2c432`; Frontend gate `50471665066` e
+Backend gate `50471665071` -> `success`. Web, Desktop, Mobile, E2E autenticado
+MCP, typecheck, testes, build e Lighthouse passaram.
+
+REVISÃO: Pauli auditou a superfície principal; Zeno auditou consumidores;
+Ohm auditou contratos, permissões e MFA. Nenhum contrato de assinatura,
+aprovação ou MFA foi inventado.
+
+NÃO VERIFICADO: Sign Engine real tenant-scoped, DTOs versionados, hash canônico,
+MFA, idempotência, reconciliação, máquina de estados, trilha append-only,
+testes A/B e homologação visual/assistiva.
+
+PRÓXIMO PASSO: auditar e fechar Workflow/Agenda ou iniciar a definição autorizada
+do contrato backend de identidade e Sign Engine; não reativar ações legadas.

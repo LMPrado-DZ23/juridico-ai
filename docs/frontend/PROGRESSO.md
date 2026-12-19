@@ -732,3 +732,16 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50470042226](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042226) e Backend gate [50470042233](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042233) -> `success` no SHA `a1b9e1c`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Feynman auditou conta/empresa/convites, Archimedes auditou Sign Engine e Aristotle auditou Workflow/Agenda. O próximo backend necessário está documentado, sem contratos inventados.
 - Pendente: contrato FastAPI de `/me`, empresa, memberships, convites e avatar privado; autorização server-side, DTOs mínimos, hash/consumo idempotente de convite, RLS, testes A/B, MFA e homologação visual/assistiva.
+
+## FE-14-21 — Sign Engine fail-closed e entradas legadas bloqueadas
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir assinatura, atualização, cancelamento, consulta de provedor e emissão de certificado sem contrato oficial.
+- `/assinaturas`, `SignatureManager`, hooks e providers não consultam Supabase, não expõem signatários, e-mails, IDs, URLs, provedores ou status e não executam mutações.
+- `ContractsListPage` não cria `contract_signatures`, não envia `company_id`, não usa e-mail sintético e apresenta a ação como indisponível.
+- `coreService`, `useCoreSign` e `contractIAService` não chamam mais ZapSign nem confirmam certificado/assinatura; a operação falha explicitamente como indisponível.
+- A Edge Function legada `zapsign-integration` retorna `503 application/problem+json` e não aceita mais `external_id`, API key ou chamada ao provedor.
+- EVIDENCE: `tests/fe14-21-signature-integrity.test.ts` -> 5 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50471665066](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665066) e Backend gate [50471665071](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50471665071) -> `success` no SHA `ee2c432`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Pauli auditou a superfície principal, Zeno auditou consumidores e Ohm auditou contratos FastAPI/MCP, permissões e MFA. As auditorias confirmaram que não existe contrato real de assinatura/aprovação/MFA para reativação.
+- Pendente: Sign Engine tenant-scoped real, DTOs versionados, hash canônico, MFA, idempotência, reconciliação, máquina de estados, trilha append-only, testes A/B e homologação visual/assistiva. O bloqueio é deliberado e não equivale a implementação operacional.
