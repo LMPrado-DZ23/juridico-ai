@@ -778,3 +778,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50474909280](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909280) e Backend gate [50474909291](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50474909291) -> `success` no SHA `e6566f9`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Hegel the 2nd auditou Contratos; Plato the 2nd auditou Sofia Contratual; Franklin the 2nd auditou API, MCP e consumidores. Confirmaram ausência de contrato oficial e riscos em serviços/hooks/IA legados, sem contrato inventado.
 - Pendente: contratos FastAPI/MCP, DTOs, Storage privado autorizado, escopos server-side, tenant derivado da identidade, idempotência, concorrência, auditoria, análise IA estruturada, limites de custo, prompt injection, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-25 — Sofia Contratual fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir entrevista, análise, seleção de cláusulas, geração de minuta, score de risco e auditoria direta sem contrato oficial.
+- `SofiaInterview` agora exige `ai.view`, mostra indisponibilidade explícita e não usa `useContractInterview`, `useGenerateMinuta`, Supabase ou Edge Function.
+- `ContractAgentTab` não consulta análise, não exibe score/cláusulas e não executa ações de agente; a superfície aguarda API/MCP com resposta estruturada e auditoria verificável.
+- EVIDENCE: `tests/fe14-25-sofia-integrity.test.ts` -> 2 testes focados PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50475777363](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777363) e Backend gate [50475777447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777447) -> `success` no SHA `b8bd572`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Plato the 2nd auditou Sofia, e as auditorias Hegel the 2nd/Franklin the 2nd do bloco anterior confirmaram os consumidores legados. Não foram inventados endpoints, ferramentas MCP ou resultados de IA.
+- Pendente: contratos FastAPI/MCP, DTOs, escopos server-side, tenant derivado da identidade, validação estruturada, prompt injection, redaction, limites de custo/tokens, timeouts, idempotência, auditoria append-only, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.

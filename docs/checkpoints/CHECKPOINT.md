@@ -1249,3 +1249,25 @@ prompt injection, testes A/B e homologação visual/assistiva.
 
 PRÓXIMO PASSO: fechar Sofia Contratual e seus consumidores indiretos (entrevista,
 análise, geração de minuta e auditoria), preservando Contratos fail-closed.
+
+## FE-14-25 — Sofia Contratual
+
+EVIDENCE: `SofiaInterview` exige `ai.view`, exibe indisponibilidade e não usa
+hooks de entrevista/geração, Supabase ou Edge Function. `ContractAgentTab` não
+consulta análise, não exibe score/cláusulas e não executa ação de agente. O teste
+`tests/fe14-25-sofia-integrity.test.ts` tem 2 testes focados PASS no CI.
+`git diff --check` -> PASS; teste local -> `NOT_VERIFIED` por ausência local de
+dependências. SHA final `b8bd572`; Frontend gate `50475777363` e Backend gate
+`50475777447` -> `success`. Web, Desktop, Mobile, E2E autenticado MCP, typecheck,
+testes, build e Lighthouse passaram.
+
+REVISÃO: Plato the 2nd auditou Sofia; Hegel the 2nd e Franklin the 2nd haviam
+confirmado os consumidores legados de Contratos/IA. Nenhum endpoint, ferramenta
+MCP ou resultado de IA foi inventado.
+
+NÃO VERIFICADO: contratos FastAPI/MCP, DTOs, escopos, tenant, validação
+estruturada, prompt injection, redaction, custos/tokens, timeout, idempotência,
+auditoria append-only, testes A/B e homologação visual/assistiva.
+
+PRÓXIMO PASSO: auditar a Central MCP e garantir que ela exponha somente as
+ferramentas realmente registradas pela API atual.
