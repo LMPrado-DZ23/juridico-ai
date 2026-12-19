@@ -1625,6 +1625,13 @@ credenciais ao frontend.
 - Limite: E2E autenticado permanece NOT_VERIFIED, não foi convertido em PASS por ausência de credencial e API autorizadas.
 - Pendências: lint amplo ainda não PASS (Edge Functions e Tailwind legado); inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 
+## Checkpoint frontend — FE-01 Fast Refresh e contratos de componentes base
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: eliminar avisos da aplicação sem desativar regras de lint.
+- Alterações: variantes de Button foram isoladas em módulo não-componente; exports de variantes/hooks internos foram separados ou removidos após busca de consumidores; `ClientFormDialog.resetForm` usa `useCallback` com dependência declarada.
+- Evidência: `npm --workspace apps/web exec -- eslint src` PASS sem erros/avisos; `npm --workspace apps/web run typecheck` PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); `git diff --check` PASS.
+- Limite: lint amplo ainda reporta 11 erros exclusivamente nas Edge Functions, fora do escopo frontend; não foram alteradas.
+
 ## Checkpoint frontend — FE-01 contratos, telemetria e superfícies auxiliares
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: concluir a tipagem dos contratos internos sem inventar a tabela Marketplace ausente no schema gerado.

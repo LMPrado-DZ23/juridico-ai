@@ -42,19 +42,3 @@ export function PermissionGate({
 
   return <>{children}</>;
 }
-
-export function usePermission() {
-  const { permissions, isAdmin } = useAuth();
-
-  const can = (permission: string | string[], requireAll = false) => {
-    if (isAdmin) return true;
-    if (!permissions.length) return false;
-    const requiredPermissions = Array.isArray(permission) ? permission : [permission];
-
-    return requireAll
-      ? requiredPermissions.every((p) => permissions.includes(p))
-      : requiredPermissions.some((p) => permissions.includes(p));
-  };
-
-  return { can };
-}

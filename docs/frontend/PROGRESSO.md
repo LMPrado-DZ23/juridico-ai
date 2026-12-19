@@ -20,7 +20,7 @@ não aumenta o percentual verificado.
 - Aceite: instalar dependências e executar build, lint, typecheck e testes sem mascarar falhas.
 - EVIDENCE: `npm ci --no-audit --no-fund` -> PASS, exit code 0, `apps/web`.
 - EVIDENCE: `npm run build` -> PASS, exit code 0, `.output/` gerado; avisos do bundler permanecem registrados.
-- EVIDENCE: `npm run lint` -> FAIL, exit code 1, 11 erros e 7 avisos no inventário amplo atual. Dez erros estão em `apps/web/supabase/functions/**` (backend fora do escopo desta missão) e um está em `tailwind.config.ts` (`no-require-imports`); o código de aplicação em `src` não tem erros, mas ainda possui 7 avisos de Fast Refresh/hooks.
+- EVIDENCE: `npm run lint` -> FAIL, exit code 1, 11 erros e 0 avisos no inventário amplo atual. Os 11 erros estão em `apps/web/supabase/functions/**` (backend fora do escopo desta missão); `eslint src` PASS sem erros ou avisos.
 - EVIDENCE: `npm run test:e2e -- --project=chromium` -> PASS, exit code 0, 21 testes públicos passados em Chromium/WebKit/mobile Chromium e 21 testes autenticados ignorados por ausência de credencial/API real; axe, teclado, SEO/robots e overflow público PASS. Mobile E2E estrutural: 11/11 PASS.
 - EVIDENCE: `npm run typecheck` -> PASS, exit code 0, após tipagem do ErrorComponent e migração para sitemap estático público.
 - EVIDENCE: `npm install --save-dev vitest @playwright/test @testing-library/react @testing-library/jest-dom jsdom @axe-core/playwright` -> PASS, exit code 0.
@@ -33,7 +33,7 @@ não aumenta o percentual verificado.
 - EVIDENCE: `BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/public-site.spec.ts` -> PASS, exit code 0, 9/9 cenários em Chromium, WebKit e mobile-chromium; axe sem violações na home.
 - EVIDENCE: `npx eslint src/start.ts src/routes/__root.tsx src/routes/index.tsx src/routes/planos.tsx src/routes/privacidade.tsx src/routes/termos.tsx tests/e2e/public-site.spec.ts` -> PASS, exit code 0, sem erros ou avisos.
 - EVIDENCE: `npx playwright screenshot --device=Desktop Chrome ...` e `--device=iPhone 13 ...` -> PASS, artefatos `apps/web/test-results/home-desktop.png` e `home-mobile.png` inspecionados visualmente.
-- Bloqueios: lint global continua FAIL com 11 erros e 7 avisos; E2E das telas autenticadas, inspeção visual formal, build/E2E nativos Mobile e Lighthouse ainda pendentes.
+- Bloqueios: lint global continua FAIL com 11 erros; E2E das telas autenticadas, inspeção visual formal, build/E2E nativos Mobile e Lighthouse ainda pendentes.
 - Próximo passo: FE-04 a FE-12 (telas do piloto), usando o cliente comum e sem inventar backend.
 
 ### FE-01 — composição de gates dos apps
@@ -41,7 +41,7 @@ não aumenta o percentual verificado.
 - Estado: `🌗 LOCAL_VERIFIED`; composição de comandos concluída, homologação nativa ainda `NAO_VERIFICADA`.
 - `package.json` agora explicita `build:web`, `build:desktop`, `typecheck:web/mobile/desktop`, `test:web/mobile/desktop` e `test:e2e:web/mobile`.
 - EVIDENCE: `npm run typecheck` PASS; `npm test` PASS (Web 225, Mobile 11, Desktop smoke); `npm run build` PASS (Web + Desktop).
-- Limite: o lint agregado continua somente Web porque Mobile/Expo não possui configuração lint validada; `npm run lint` continua FAIL global pelos 11 erros e 7 avisos registrados acima. As Edge Functions não foram alteradas por serem backend, conforme o escopo da missão.
+- Limite: o lint agregado continua somente Web porque Mobile/Expo não possui configuração lint validada; `npm run lint` continua FAIL global pelos 11 erros registrados acima. As Edge Functions não foram alteradas por serem backend, conforme o escopo da missão.
 - CI do SHA `1f70a58`: Frontend [50507783046](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783046) e [50507778925](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778925); Backend [50507783041](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507783041) e [50507778913](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50507778913), todos `success`.
 
 ## FE-03 — cliente único de API e estados de erro

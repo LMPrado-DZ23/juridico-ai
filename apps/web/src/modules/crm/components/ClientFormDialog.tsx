@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCreateClient } from "../hooks/use-crm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/select";
 import { ClientFormData, Client } from "../types";
 import { useUpdateClient } from "../hooks/use-crm";
-import { useEffect } from "react";
 import { useViaCep, useCnpj } from "@/hooks/external/use-external-api";
 import { Loader2, Building2, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -103,7 +102,7 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
     }
   }, [cnpjData, type]);
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     if (client) {
       setType(client.legal_entity?.type === "company" ? "company" : "individual");
       setFormData({
@@ -139,13 +138,13 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
         },
       });
     }
-  };
+  }, [client]);
 
   useEffect(() => {
     if (open) {
       resetForm();
     }
-  }, [open, client]);
+  }, [open, resetForm]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
