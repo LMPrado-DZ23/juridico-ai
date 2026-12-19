@@ -28,23 +28,6 @@ import { Textarea } from "@/components/ui/textarea";
 
 const ENDPOINT = "/api/v1/mcp/overview";
 
-const TOOL_DESCRIPTIONS: Record<string, string> = {
-  buscar_processos: "Lista processos da empresa autenticada.",
-  consultar_processo: "Dados de um processo da empresa autenticada.",
-  listar_documentos: "Documentos do processo.",
-  ler_pagina: "Leitura de página, com limite de páginas por chamada.",
-  buscar_evidencias: "Evidências classificadas por peça.",
-  consultar_matriz_provas: "Matriz alegação × prova com estados do validador.",
-  buscar_legislacao: "Legislação com vigência e fonte.",
-  buscar_precedentes: "Precedentes com tribunal, data e modulação.",
-  validar_citacao: "Verificação determinística de existência, vigência, página e trecho.",
-  consultar_debate: "Rodadas, argumentos, objeções e consumo do debate.",
-  iniciar_debate: "Inicia debate permitido; o site acompanha pelo ID.",
-  cancelar_debate: "Cancela debate em andamento.",
-  criar_rascunho: "Cria minuta identificada como rascunho.",
-  solicitar_aprovacao: "Pede revisão humana. Não aprova em nome de humano.",
-};
-
 function formatDate(value: string) {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? value : d.toLocaleString("pt-BR");
@@ -590,7 +573,7 @@ export function McpCentralPage() {
                   <div>
                     <p className="font-mono text-sm">{t.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {TOOL_DESCRIPTIONS[t.name] ?? "Ferramenta descrita pelo registry MCP."}
+                      Ferramenta devolvida pelo registry MCP autenticado.
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Escopos: {t.scopes.join(", ")} · limite: {t.limits.maxItems ?? "sem itens"}{" "}
@@ -615,7 +598,7 @@ export function McpCentralPage() {
                   <div>
                     <p className="font-mono text-sm">{t.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {TOOL_DESCRIPTIONS[t.name] ?? "Ferramenta descrita pelo registry MCP."}
+                      Ferramenta devolvida pelo registry MCP autenticado.
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Escopos: {t.scopes.join(", ")} · idempotente: {t.idempotent ? "sim" : "não"}
