@@ -1616,4 +1616,11 @@ credenciais ao frontend.
 - Alterações: pesquisa jurídica, cofre documental, CRM, sincronização Projuris e ErrorBoundary passaram a usar `unknown`, `Json` e contratos do schema; upload preserva o contrato real de `documents` (`file_size`, sem campos inexistentes).
 - Evidência: typecheck Web PASS; lint focalizado PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint executado via API -> `37` erros, `7` avisos e `31` `no-explicit-any`; `git diff --check` PASS.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
+
+## Checkpoint frontend — FE-01 serviço de contratos IA
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: tipar o serviço de seleção de cláusulas e geração de minuta sem alterar o fluxo de indisponibilidade do Sign Engine.
+- Alterações: `updateInterviewData` usa `Json`; regras de seleção usam o tipo derivado do schema; variáveis coletadas são estreitadas como objeto JSON; cláusulas nulas são ignoradas com segurança.
+- Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint -> `34` erros, `7` avisos e `28` `no-explicit-any`; `git diff --check` PASS.
+- Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 - Pendências: eliminar os 52 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

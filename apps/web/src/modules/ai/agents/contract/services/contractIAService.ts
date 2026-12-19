@@ -2,6 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { LegalClause, ContractInterview } from "../types/contract-ia";
 import { coreService } from "@/modules/core/services/coreService";
 import { IntegrationDisabledError } from "@/components/feedback/IntegrationDisabledBanner";
+import type { Database, Json } from "@/integrations/supabase/types";
+
+type ClauseSelectionWithClause =
+  Database["public"]["Tables"]["core_clause_selection_rules"]["Row"] & {
+    clause: Database["public"]["Tables"]["core_legal_library"]["Row"] | null;
+  };
 
 export const contractIAService = {
   // Motor de Seleção Determinístico
@@ -21,7 +27,7 @@ export const contractIAService = {
       .order("priority", { ascending: true });
 
     if (error) throw error;
-    return data;
+    return (data ?? []) as ClauseSelectionWithClause[];
   },
 
   // Busca de Cláusulas (Biblioteca)
@@ -66,7 +72,7 @@ export const contractIAService = {
     return data as ContractInterview;
   },
 
-  async updateInterviewData(interviewId: string, collectedData: any) {
+  async updateInterviewData(interviewId: string, collectedData: Json) {
     const { data, error } = await supabase
       .from("core_contract_interviews")
       .update({
@@ -123,16 +129,22 @@ export const contractIAService = {
         </div>
     `;
 
-    const variables = (interview.collected_data as Record<string, any>) || {};
+    const variables: Record<string, Json | undefined> =
+      interview.collected_data &&
+      typeof interview.collected_data === "object" &&
+      !Array.isArray(interview.collected_data)
+        ? interview.collected_data
+        : {};
 
-    rules.forEach((rule: any) => {
+    rules.forEach((rule) => {
+      if (!rule.clause) return;
       let clauseContent = rule.clause.content;
 
       // Preenchimento de variáveis
       Object.entries(variables).forEach(([key, val]) => {
         clauseContent = clauseContent.replace(
           new RegExp(`{{${key}}}`, "g"),
-          `<strong>${val}</strong>`,
+          `<strong>${String(val)}</strong>`,
         );
       });
 
