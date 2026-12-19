@@ -21,6 +21,7 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm ci --no-audit --no-fund` -> PASS, exit code 0, `apps/web`.
 - EVIDENCE: `npm run build` -> PASS, exit code 0, `.output/` gerado; avisos do bundler permanecem registrados.
 - EVIDENCE: `npm run lint` -> FAIL, exit code 1, 11 erros e 7 avisos no inventário amplo atual. Dez erros estão em `apps/web/supabase/functions/**` (backend fora do escopo desta missão) e um está em `tailwind.config.ts` (`no-require-imports`); o código de aplicação em `src` não tem erros, mas ainda possui 7 avisos de Fast Refresh/hooks.
+- EVIDENCE: `npm run test:e2e -- --project=chromium` -> PASS, exit code 0, 21 testes públicos passados em Chromium/WebKit/mobile Chromium e 21 testes autenticados ignorados por ausência de credencial/API real; axe, teclado, SEO/robots e overflow público PASS. Mobile E2E estrutural: 11/11 PASS.
 - EVIDENCE: `npm run typecheck` -> PASS, exit code 0, após tipagem do ErrorComponent e migração para sitemap estático público.
 - EVIDENCE: `npm install --save-dev vitest @playwright/test @testing-library/react @testing-library/jest-dom jsdom @axe-core/playwright` -> PASS, exit code 0.
 - EVIDENCE: `npm test` -> PASS, exit code 0, Web 64 arquivos/225 testes, Mobile 11 testes e Desktop build + smoke PASS.

@@ -1617,6 +1617,14 @@ credenciais ao frontend.
 - Evidência: typecheck Web PASS; lint focalizado PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint executado via API -> `37` erros, `7` avisos e `31` `no-explicit-any`; `git diff --check` PASS.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 
+## Checkpoint frontend — FE-01 E2E público e contrato de indisponibilidade
+
+- Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: validar o comportamento renderizado do site público e manter integrações sem contrato em estado honesto.
+- Alterações: Marketplace sem tabela tipada agora falha explicitamente com `IntegrationDisabledError`; diagnóstico mantém mensagem fail-closed; ajustes de lint e contratos não introduzem dados fictícios.
+- Evidência: `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); `npm run test:e2e -- --project=chromium` PASS (21 públicos em Chromium/WebKit/mobile Chromium, 21 autenticados skipped sem credencial/API real); axe, teclado, SEO/robots e overflow público PASS; Mobile E2E estrutural 11/11 PASS.
+- Limite: E2E autenticado permanece NOT_VERIFIED, não foi convertido em PASS por ausência de credencial e API autorizadas.
+- Pendências: lint amplo ainda não PASS (Edge Functions e Tailwind legado); inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
+
 ## Checkpoint frontend — FE-01 contratos, telemetria e superfícies auxiliares
 
 - Projeto: `dz23-juridico-ai`; branch: `fatia/f1-01-api-foundation`; objetivo: concluir a tipagem dos contratos internos sem inventar a tabela Marketplace ausente no schema gerado.
