@@ -1204,3 +1204,26 @@ homologação visual/assistiva.
 
 PRÓXIMO PASSO: auditar a superfície de aprovações/minutas e bloquear entradas
 legadas sem contrato; manter Workflow/Agenda indisponíveis até contrato real.
+
+## FE-14-23 — Minutas e Aprovações
+
+EVIDENCE: `LegalDraftsPage`, usada por `/aprovacoes` e `/pecas-juridicas`, exige
+`draft.view`, não consulta hooks, serviços, API ou Supabase e não oferece criação,
+edição, decisão, revisão, manifesto ou exportação. O teste
+`tests/fe14-23-legal-drafts-integrity.test.ts` tem 3 testes focados PASS no CI.
+`git diff --check` -> PASS; teste local -> `NOT_VERIFIED` por ausência local de
+dependências. SHA final `67cf7e2`; Frontend gate `50473557848` e Backend gate
+`50473557884` -> `success`. Web, Desktop, Mobile, E2E autenticado MCP, typecheck,
+testes, build e Lighthouse passaram.
+
+REVISÃO: Bernoulli auditou aprovações; Godel the 2nd auditou LegalDrafts; Nietzsche
+auditou contratos, API, MCP e testes. Não existem endpoints FastAPI/MCP reais para
+minutas/aprovações no escopo pesquisado; nenhum contrato foi inventado.
+
+NÃO VERIFICADO: DTOs, escopos server-side, MFA, alçada, hash canônico,
+idempotência, trilha append-only, invalidação após edição, exportação autorizada,
+testes A/B e homologação visual/assistiva. Contratos e IA Contratual continuam
+como superfície legada adjacente a auditar.
+
+PRÓXIMO PASSO: auditar e fechar a superfície adjacente de Contratos e IA
+Contratual, preservando o bloqueio de Minutas/Aprovações até contrato real.

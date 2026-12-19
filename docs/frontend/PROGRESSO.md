@@ -756,3 +756,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50472536767](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536767) e Backend gate [50472536755](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50472536755) -> `success` no SHA `400572e`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Wegener e Pasteur auditaram Workflow/Agenda e contratos; Ampere auditou a Agenda e confirmou ausência de contrato FastAPI/MCP, riscos de `company_id` client-side e estados incompletos. Nenhum contrato foi inventado.
 - Pendente: contratos FastAPI/MCP tenant-scoped, autorização server-side, paginação, máquina de estados, idempotência, realtime/polling autorizado, testes A/B, estados completos, acessibilidade e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-23 — Minutas e Aprovações fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir chamadas, mutações e sucessos aparentes para minutas, fila de aprovação, revisão, manifesto e exportação sem contrato oficial.
+- `LegalDraftsPage`, usada por `/aprovacoes` e `/pecas-juridicas`, agora exige `draft.view`, exibe indisponibilidade explícita e não consulta hooks, serviços, API, Supabase ou dados de clientes/processos.
+- Foram removidos da página ativa criação, edição, carregamento de versões, decisão humana, nova revisão, manifesto e exportação; serviços/hooks legados continuam fora do caminho de execução até contrato backend real.
+- EVIDENCE: `tests/fe14-23-legal-drafts-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50473557848](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557848) e Backend gate [50473557884](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50473557884) -> `success` no SHA `67cf7e2`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Bernoulli auditou aprovações; Godel the 2nd auditou LegalDrafts; Nietzsche auditou contratos, API, MCP e testes. As revisões confirmaram ausência de endpoints FastAPI/MCP e riscos residuais em Contratos/IA Contratual, sem contrato inventado.
+- Pendente: contrato FastAPI/MCP de minuta e aprovação, DTOs versionados, escopos server-side, MFA, alçada, hash canônico, idempotência, trilha append-only, invalidação após edição, exportação autorizada, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
