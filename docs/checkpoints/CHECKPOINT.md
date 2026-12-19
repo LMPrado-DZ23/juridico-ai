@@ -1124,3 +1124,32 @@ testes negativos por papel/tenant, E2E específico e homologação visual/assist
 
 PRÓXIMO PASSO: seguir para a próxima superfície do inventário mantendo
 operações administrativas sem contrato em estado fail-closed.
+
+## FE-14-20A — Conta, empresa e convites fail-closed
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir operações legadas de empresa, perfil e convite sem contrato
+oficial.
+
+EVIDENCE: `/minha-empresa` e `/perfil` não consultam nem alteram Supabase, não
+derivam ou exibem `company_id`, não publicam avatar e exigem `settings.view`.
+Registro com token não consulta `user_invites` nem aceita convite no navegador;
+informa indisponibilidade até existir consumo transacional pelo serviço autorizado.
+`tests/fe14-20-account-integrity.test.ts` -> 3 testes focados PASS no CI;
+`git diff --check` e Prettier -> PASS; teste local -> `NOT_VERIFIED` por ausência
+local de `vitest`.
+
+EVIDENCE: SHA final `a1b9e1c`; Frontend gate
+`50470042226` e Backend gate `50470042233` -> `success`. Web, Desktop, Mobile,
+E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+
+REVISÃO: Feynman auditou conta/empresa/convites; Archimedes auditou Sign Engine;
+Aristotle auditou Workflow/Agenda. Nenhum endpoint novo foi inventado.
+
+NÃO VERIFICADO: contrato FastAPI de `/me`, empresa, memberships, convites e
+avatar privado; autorização server-side, DTOs mínimos, hash/consumo idempotente,
+RLS, testes A/B, MFA e homologação visual/assistiva.
+
+PRÓXIMO PASSO: definir com o proprietário se o próximo bloco será o contrato
+backend de identidade/empresa/convites ou o fail-closed de Sign Engine/Workflow;
+não reativar superfícies legadas sem contrato aprovado.

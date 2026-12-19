@@ -720,3 +720,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: commits `5c1821a`, `a2a89b0` e `8a01adf` publicados. Frontend gate [#256](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819347) e Backend gate [#221](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467819322) -> `success`; gates de PR Frontend [#257](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822672) e Backend [#222](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50467822666) -> `success`.
 - Revisão adversarial: Hegel auditou Master e Diagnóstico; Volta auditou segurança/privacidade do Diagnóstico; Locke auditou contratos, MCP e lacunas de testes. Nenhum endpoint administrativo novo foi inventado.
 - Pendente: contratos FastAPI/MCP para Core Engine, Vault, Sign, Workflow e Diagnóstico; autorização server-side real, DTO redigido, isolamento tenant, testes negativos por papel/tenant, E2E específico e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-20A — Conta, empresa e convites fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir operações legadas de empresa/perfil/convite sem contrato oficial.
+- `/minha-empresa` não consulta nem altera Supabase, não deriva `company_id`, não exibe UUID de tenant e mostra indisponibilidade explícita até existir API FastAPI tenant-scoped.
+- `/perfil` não altera usuário, não publica avatar, não dispara redefinição de senha nem confirma sucesso sem contrato de identidade; a tela exige `settings.view` e mantém estados acessíveis de loading/sem permissão/indisponível.
+- Registro com token de convite não consulta `user_invites` nem aceita convite no navegador; o fluxo informa que validação e consumo transacional aguardam serviço autorizado.
+- EVIDENCE: `tests/fe14-20-account-integrity.test.ts` -> 3 testes focados PASS no CI; `git diff --check` e Prettier -> PASS; execução local ficou `NOT_VERIFIED` porque `vitest` não está instalado no workspace local.
+- EVIDENCE: Frontend gate [50470042226](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042226) e Backend gate [50470042233](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50470042233) -> `success` no SHA `a1b9e1c`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Feynman auditou conta/empresa/convites, Archimedes auditou Sign Engine e Aristotle auditou Workflow/Agenda. O próximo backend necessário está documentado, sem contratos inventados.
+- Pendente: contrato FastAPI de `/me`, empresa, memberships, convites e avatar privado; autorização server-side, DTOs mínimos, hash/consumo idempotente de convite, RLS, testes A/B, MFA e homologação visual/assistiva.
