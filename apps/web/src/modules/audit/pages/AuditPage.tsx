@@ -15,9 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Download, Lock, RefreshCw, ShieldCheck } from "lucide-react";
+import { Download, Lock, RefreshCw, ShieldCheck, WifiOff } from "lucide-react";
 import { z } from "zod";
 import { apiRequest, ApiClientError } from "@/services/api-client";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
   AuditExportResponseSchema,
   AuditTrailResponseSchema,
@@ -138,6 +139,7 @@ function shortHash(value: string | null): string {
 }
 
 export function AuditPage() {
+  const online = useOnlineStatus();
   const [filters, setFilters] = useState({ ator: "", acao: "", recurso: "", de: "", ate: "" });
   const [trail, setTrail] = useState<Load<AuditTrailResponse>>({ status: "loading" });
   const [integrity, setIntegrity] = useState<Load<IntegrityEvidence>>({ status: "loading" });
@@ -157,6 +159,13 @@ export function AuditPage() {
 
   const loadTrail = useCallback(async () => {
     setTrail({ status: "loading" });
+    if (!online) {
+      setTrail({
+        status: "unavailable",
+        reason: "Sem conexão. A trilha não é consultada offline.",
+      });
+      return;
+    }
     const params = new URLSearchParams();
     if (filters.ator) params.set("ator", filters.ator);
     if (filters.acao) params.set("acao", filters.acao);
@@ -170,13 +179,33 @@ export function AuditPage() {
         AuditTrailResponseSchema,
       ),
     );
-  }, [filters]);
+  }, [filters, online]);
 
   useEffect(() => {
     void loadTrail();
   }, [loadTrail]);
 
   useEffect(() => {
+    if (!online) {
+      setIntegrity({
+        status: "unavailable",
+        reason: "Sem conexão. Integridade não consultada offline.",
+      });
+      setRequests({
+        status: "unavailable",
+        reason: "Sem conexão. Solicitações não consultadas offline.",
+      });
+      setPrivacy({
+        status: "unavailable",
+        reason: "Sem conexão. Registro não consultado offline.",
+      });
+      setKeys({ status: "unavailable", reason: "Sem conexão. Chaves não consultadas offline." });
+      setIsolation({
+        status: "unavailable",
+        reason: "Sem conexão. Isolamento não consultado offline.",
+      });
+      return;
+    }
     void (async () => {
       setIntegrity(
         await getJson<IntegrityEvidence>("/api/v1/auditoria/integridade", IntegrityEvidenceSchema),
@@ -193,9 +222,16 @@ export function AuditPage() {
         await getJson<IsolationStatus>("/api/v1/privacidade/isolamento", IsolationStatusSchema),
       );
     })();
-  }, []);
+  }, [online]);
 
   const handleExport = async () => {
+    if (!online) {
+      setExportState({
+        status: "done",
+        message: "Sem conexão. Nenhuma solicitação de exportação foi iniciada.",
+      });
+      return;
+    }
     if (exportReason.trim().length < 10) {
       setExportState({
         status: "done",
@@ -227,25 +263,70 @@ export function AuditPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold">Auditoria e privacidade</h1>
-        <p className="text-sm text-muted-foreground">
-          Trilha somente leitura. Administradores não podem reescrever, editar ou apagar eventos.
-        </p>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-7 px-4 py-6 sm:px-6 lg:py-8">
+      <header className="flex flex-col gap-5 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Controles / Governança
+          </p>
+          <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+            Auditoria e privacidade
+          </h1>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Registro de integridade, solicitações de titulares e isolamento do ambiente. A trilha é
+            somente leitura: administradores não podem reescrever, editar ou apagar eventos.
+          </p>
+        </div>
+        <div
+          className="flex items-center gap-2 text-xs text-muted-foreground"
+          role="status"
+          aria-live="polite"
+        >
+          {online ? (
+            <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+          ) : (
+            <WifiOff className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+          )}
+          {online ? "Conexão disponível" : "Sem conexão · leitura remota pausada"}
+        </div>
+      </header>
 
       <Tabs defaultValue="trilha" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="trilha">Trilha</TabsTrigger>
-          <TabsTrigger value="integridade">Integridade</TabsTrigger>
-          <TabsTrigger value="solicitacoes">Solicitações</TabsTrigger>
-          <TabsTrigger value="privacidade">Registro de privacidade</TabsTrigger>
-          <TabsTrigger value="isolamento">Chaves e isolamento</TabsTrigger>
+        <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
+          <TabsTrigger
+            value="trilha"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Trilha
+          </TabsTrigger>
+          <TabsTrigger
+            value="integridade"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Integridade
+          </TabsTrigger>
+          <TabsTrigger
+            value="solicitacoes"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Solicitações
+          </TabsTrigger>
+          <TabsTrigger
+            value="privacidade"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Registro de privacidade
+          </TabsTrigger>
+          <TabsTrigger
+            value="isolamento"
+            className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+          >
+            Chaves e isolamento
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="trilha" className="space-y-4">
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Filtros</CardTitle>
               <CardDescription>
@@ -304,7 +385,7 @@ export function AuditPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Eventos</CardTitle>
               <CardDescription>
@@ -369,7 +450,7 @@ export function AuditPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Exportação autorizada</CardTitle>
               <CardDescription>
@@ -402,7 +483,7 @@ export function AuditPage() {
         </TabsContent>
 
         <TabsContent value="integridade">
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Evidência de integridade</CardTitle>
               <CardDescription>
@@ -459,7 +540,7 @@ export function AuditPage() {
         </TabsContent>
 
         <TabsContent value="solicitacoes">
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Solicitações de titulares</CardTitle>
               <CardDescription>
@@ -524,7 +605,7 @@ export function AuditPage() {
         </TabsContent>
 
         <TabsContent value="privacidade">
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Registro de tratamento</CardTitle>
               <CardDescription>
@@ -594,7 +675,7 @@ export function AuditPage() {
         </TabsContent>
 
         <TabsContent value="isolamento" className="space-y-4">
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Separação de chaves</CardTitle>
               <CardDescription>
@@ -626,7 +707,7 @@ export function AuditPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <CardTitle>Isolamento por camada</CardTitle>
               <CardDescription>

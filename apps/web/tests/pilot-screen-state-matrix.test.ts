@@ -179,8 +179,8 @@ const screens: ScreenAcceptance[] = [
       error: { kind: "explicit", pattern: /status: "unavailable"|role="alert"|erro/i },
       forbidden: { kind: "explicit", pattern: /forbidden|sem permissão|indisponível/i },
       offline: {
-        kind: "not_proven",
-        reason: "A trilha ainda não diferencia offline de indisponibilidade da API.",
+        kind: "explicit",
+        pattern: /Sem conexão|offline|leitura remota pausada/i,
       },
       incomplete: { kind: "explicit", pattern: /incomplet|integridade|bloquead/i },
     },

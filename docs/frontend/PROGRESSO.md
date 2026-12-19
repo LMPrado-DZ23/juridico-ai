@@ -1032,3 +1032,11 @@ não aumenta o percentual verificado.
 - A matriz do piloto passou a provar o estado offline dessas duas superfícies sem transformar indisponibilidade em erro operacional falso.
 - EVIDENCE: suíte Web `69 arquivos / 234 testes PASS`; foco editor/fila/matriz `25 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na diferenciação visual e honestidade fail-closed; `NOT_VERIFIED` para operações reais de minuta e aprovação. O indicador global permanece `44%` provisório.
+
+## FE-04-08 — auditoria com linguagem editorial e estados offline explícitos
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a hierarquia visual, navegação e estado offline; dados reais de auditoria, privacidade e exportação continuam dependentes dos contratos FastAPI autorizados.
+- A tela de auditoria ganhou uma abertura editorial de governança, tipografia serifada para o título, navegação por abas em linha com indicador de seleção e superfícies sem sombra arredondada excessiva. O resultado se afasta do padrão de dashboard SaaS genérico sem perder a densidade necessária para registros técnicos.
+- A conexão do navegador passou a ser comunicada de forma explícita. Sem conexão, trilha, integridade, solicitações, privacidade, chaves e isolamento não fazem consultas remotas; a exportação informa que nenhuma solicitação foi iniciada.
+- EVIDENCE: `fe16-12-audit-visual-integrity.test.ts` e matriz do piloto -> PASS; 22 testes focados PASS; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na hierarquia visual e honestidade dos estados locais; `NOT_VERIFIED` para inspeção visual autenticada, backend real e exportação homologada. O indicador global permanece `44%` provisório.
