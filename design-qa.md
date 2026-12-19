@@ -19,6 +19,7 @@ Reformulação visual da landing pública conforme o briefing do proprietário: 
 - Debate com Defesa, Crítico, Avaliador, Auditor e intervenção explícita do advogado.
 - MCP apresentado como planejado para Claude e Codex, sem declarar conexão operacional.
 - Avisos de implantação e homologação presentes no hero, prévia e piloto.
+- Logo oficial integrada ao rodapé público e à identidade do menu lateral autenticado, com alt text e fallback de símbolo no modo recolhido.
 - Desktop e mobile inspecionados por screenshot; menu mobile e fluxo visual sem overflow horizontal.
 - Axe em Chromium, WebKit e mobile Chromium: 0 violações.
 

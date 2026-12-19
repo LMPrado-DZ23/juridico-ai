@@ -969,3 +969,4 @@ não aumenta o percentual verificado.
 - O conteúdo declara implantação, demonstração ilustrativa e ausência de homologação; Claude e Codex aparecem como integração planejada, sem alegação operacional.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `npm run test:e2e:web` -> `21 passed, 21 skipped` (os skips são cenários autenticados sem credenciais); axe Chromium/WebKit/mobile -> PASS; screenshots desktop/mobile inspecionados; `design-qa.md` -> `final result: passed`.
 - Limitação: `npm run test:e2e:web` emitiu somente o aviso preexistente de code-splitting de `PortalProcesses`; o lint global continua com erros preexistentes em Edge Functions fora do escopo visual.
+- Atualização de marca: logo oficial transparente adicionada em `apps/web/public/dz23-juridico-logo.png` e aplicada ao rodapé público e ao menu lateral autenticado; símbolo compacto permanece no menu recolhido.

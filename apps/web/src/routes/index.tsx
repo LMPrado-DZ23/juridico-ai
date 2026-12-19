@@ -520,7 +520,7 @@ function Footer() {
         <img
           src="/dz23-juridico-logo.png"
           alt="DZ23 Jurídico.IA"
-          className="h-10 w-auto max-w-[190px] object-contain object-left"
+          className="h-10 w-[190px] object-fill object-left"
         />
         <p>© 2026 DZ23 Jurídico.IA · Projeto em implantação</p>
         <div className="flex gap-5">

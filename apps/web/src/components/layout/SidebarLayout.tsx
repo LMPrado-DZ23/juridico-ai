@@ -380,17 +380,16 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
       <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">
         <div className="flex items-center gap-2">
-          <Scale className="h-6 w-6 text-primary" aria-hidden="true" />
-          {(!collapsed || isMobileView) && (
-            <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-primary leading-tight">
-                DZ23 Jurídico.IA
-              </span>
-              <span className="text-[10px] text-muted-foreground font-medium">
-                Contencioso cível · JEC
-              </span>
-            </div>
+          {collapsed && !isMobileView ? (
+            <Scale className="h-6 w-6 text-primary" aria-hidden="true" />
+          ) : (
+            <img
+              src="/dz23-juridico-logo.png"
+              alt="DZ23 Jurídico.IA"
+              className="h-9 w-[176px] object-fill object-left"
+            />
           )}
+          {(!collapsed || isMobileView) && <span className="sr-only">Contencioso cível · JEC</span>}
         </div>
         {!isMobileView && !collapsed && (
           <Button
