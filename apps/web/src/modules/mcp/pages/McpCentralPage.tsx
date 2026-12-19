@@ -223,7 +223,9 @@ export function McpCentralPage() {
 
       <Alert variant={serverReady ? "default" : "destructive"}>
         <Plug className="h-4 w-4" />
-        <AlertTitle>{serverReady ? "MCP operacional e tenant-scoped" : "Verificação do MCP pendente"}</AlertTitle>
+        <AlertTitle>
+          {serverReady ? "MCP operacional e tenant-scoped" : "Verificação do MCP pendente"}
+        </AlertTitle>
         <AlertDescription>
           {serverReady
             ? "A IA pode executar somente ferramentas devolvidas pelo registry autenticado. Cada chamada é limitada à empresa da identidade autenticada, aos escopos concedidos e aos limites do contrato; o tenant não é escolhido por parâmetro enviado pela IA."
@@ -258,7 +260,9 @@ export function McpCentralPage() {
               {state === "loading" ? "aguardando" : data?.configured ? "sim" : "não confirmado"}
             </Badge>
             <span className="text-muted-foreground">Testado:</span>
-            <Badge variant={state === "loading" ? "secondary" : serverReady ? "default" : "secondary"}>
+            <Badge
+              variant={state === "loading" ? "secondary" : serverReady ? "default" : "secondary"}
+            >
               {state === "loading" ? "aguardando" : serverReady ? "sim" : "não confirmado"}
             </Badge>
             <span className="text-muted-foreground">Último teste:</span>
@@ -602,7 +606,10 @@ export function McpCentralPage() {
       <Card>
         <CardHeader>
           <CardTitle>Integração de clientes</CardTitle>
-          <CardDescription>Instruções de conexão só serão exibidas quando houver um contrato implementado e validado.</CardDescription>
+          <CardDescription>
+            Instruções de conexão só serão exibidas quando houver um contrato implementado e
+            validado.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Alert>
