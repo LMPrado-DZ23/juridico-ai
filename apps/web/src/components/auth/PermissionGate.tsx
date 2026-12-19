@@ -6,6 +6,8 @@ interface PermissionGateProps {
   children: React.ReactNode;
   fallback?: React.ReactNode;
   loadingFallback?: React.ReactNode;
+  errorFallback?: React.ReactNode;
+  unauthenticatedFallback?: React.ReactNode;
   requireAll?: boolean;
 }
 
@@ -14,11 +16,15 @@ export function PermissionGate({
   children,
   fallback = null,
   loadingFallback = null,
+  errorFallback,
+  unauthenticatedFallback,
   requireAll = false,
 }: PermissionGateProps) {
-  const { permissions, isAdmin, loading } = useAuth();
+  const { permissions, isAdmin, loading, isAuthenticated, hasProfileError } = useAuth();
 
   if (loading) return <>{loadingFallback}</>;
+  if (hasProfileError) return <>{errorFallback ?? fallback}</>;
+  if (!isAuthenticated) return <>{unauthenticatedFallback ?? fallback}</>;
   if (isAdmin) return <>{children}</>;
   // SECURITY: empty permissions means no access — do NOT grant fallthrough.
 

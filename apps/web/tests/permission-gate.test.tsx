@@ -34,7 +34,13 @@ describe("PermissionGate", () => {
   });
 
   it("mantém deny-by-default quando a sessão não possui a permissão", () => {
-    useAuthMock.mockReturnValue({ loading: false, isAdmin: false, permissions: [] });
+    useAuthMock.mockReturnValue({
+      loading: false,
+      isAuthenticated: true,
+      hasProfileError: false,
+      isAdmin: false,
+      permissions: [],
+    });
 
     render(
       <PermissionGate permission="settings.view" fallback={<p>Sem permissão</p>}>
@@ -60,6 +66,56 @@ describe("PermissionGate", () => {
     );
 
     expect(screen.getByText("Conteúdo protegido")).toBeInTheDocument();
+    expect(screen.queryByText("Sem permissão")).not.toBeInTheDocument();
+  });
+
+  it("distingue falha de autorização de usuário sem permissão", () => {
+    useAuthMock.mockReturnValue({
+      loading: false,
+      isAuthenticated: true,
+      hasProfileError: true,
+      isAdmin: false,
+      permissions: [],
+    });
+
+    render(
+      <PermissionGate
+        permission="settings.view"
+        errorFallback={<p role="alert">Falha ao validar</p>}
+        fallback={<p>Sem permissão</p>}
+      >
+        <p>Conteúdo protegido</p>
+      </PermissionGate>,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Falha ao validar");
+    expect(screen.queryByText("Sem permissão")).not.toBeInTheDocument();
+    expect(screen.queryByText("Conteúdo protegido")).not.toBeInTheDocument();
+  });
+
+  it("oferece recuperação quando não há sessão autenticada", () => {
+    useAuthMock.mockReturnValue({
+      loading: false,
+      isAuthenticated: false,
+      hasProfileError: false,
+      isAdmin: false,
+      permissions: [],
+    });
+
+    render(
+      <PermissionGate
+        permission="settings.view"
+        unauthenticatedFallback={<a href="/auth/login">Ir para o login</a>}
+        fallback={<p>Sem permissão</p>}
+      >
+        <p>Conteúdo protegido</p>
+      </PermissionGate>,
+    );
+
+    expect(screen.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
     expect(screen.queryByText("Sem permissão")).not.toBeInTheDocument();
   });
 });

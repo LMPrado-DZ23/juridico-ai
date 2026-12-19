@@ -134,7 +134,7 @@ def _case_for_mcp(context: TenantContext, case_id: UUID) -> CaseDetail:
 def _update_case_for_mcp(context: TenantContext, payload: McpUpdateInput) -> CaseDetail:
     values = payload.patch.model_dump(exclude_unset=True)
     if not values:
-        return _case_for_mcp(context, payload.case_id)
+        raise HTTPException(status_code=422, detail="A atualização MCP exige ao menos um campo.")
     if isinstance(values.get("status"), str) and values["status"].strip().lower() == "archived":
         raise HTTPException(status_code=422, detail="Use a transição de arquivamento autorizada.")
     before_state = _audit_state(context.connection, payload.case_id)

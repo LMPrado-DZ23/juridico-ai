@@ -25,7 +25,7 @@ function token(subject: string, tenantId: string) {
     JSON.stringify({
       sub: subject,
       tenant_id: tenantId,
-      scope: "casos:read casos:write",
+      scope: "mcp:read casos:read casos:write",
       iss: ISSUER,
       aud: AUDIENCE,
       iat: now,

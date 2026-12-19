@@ -335,7 +335,7 @@ def test_mcp_registry_requires_membership_and_role_before_exposing_tools():
         headers=_headers(
             subject="user-a",
             tenant_id=TENANT_A,
-            scope="casos:read casos:write",
+            scope="mcp:read casos:read casos:write",
         ),
     )
     assert response.status_code == 200
@@ -355,7 +355,9 @@ def test_mcp_registry_requires_membership_and_role_before_exposing_tools():
 def test_mcp_overview_is_real_and_tenant_scoped():
     response = _client().get(
         "/api/v1/mcp/overview",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read casos:write"),
+        headers=_headers(
+            subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read casos:write"
+        ),
     )
     assert response.status_code == 200
     body = response.json()
@@ -372,7 +374,47 @@ def test_mcp_overview_is_real_and_tenant_scoped():
     assert all("tenant_id" not in tool for tool in body["tools"])
 
 
-@pytest.mark.parametrize("scope", ["casos:read", "casos:write", "casos:read casos:write"])
+def test_mcp_registry_requires_explicit_mcp_read_scope_and_role():
+    no_claim = _client().get(
+        "/api/v1/mcp/overview",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read casos:write"),
+    )
+    assert no_claim.status_code == 403
+    assert no_claim.json()["code"] == "insufficient_permission"
+
+    reader = _client().get(
+        "/api/v1/mcp/ferramentas",
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="mcp:read portal:read"),
+    )
+    assert reader.status_code == 403
+    assert reader.json()["code"] == "insufficient_permission"
+
+
+def test_mcp_rejects_unknown_tool_without_persisting_operation():
+    key = "mcp-unknown-tool"
+    response = _client().post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
+        json={
+            "tool": "ferramenta_inexistente",
+            "input": {"case_id": str(uuid4())},
+            "idempotency_key": key,
+        },
+    )
+
+    assert response.status_code == 422
+    with psycopg.connect(_admin_url()) as conn:
+        result = conn.execute(
+            "SELECT 1 FROM f102_mcp_operation_results "
+            "WHERE tenant_id = %s AND idempotency_key = %s",
+            (TENANT_A, key),
+        ).fetchone()
+    assert result is None
+
+
+@pytest.mark.parametrize(
+    "scope", ["mcp:read casos:read", "mcp:read casos:write", "mcp:read casos:read casos:write"]
+)
 def test_mcp_tools_endpoint_matches_overview_for_same_identity(scope: str):
     headers = _headers(subject="user-a", tenant_id=TENANT_A, scope=scope)
 
@@ -397,12 +439,12 @@ def test_mcp_read_is_tenant_scoped_and_replay_is_idempotent():
     client = _client()
     first = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
         json=payload,
     )
     replay = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
         json=payload,
     )
     assert first.status_code == 200
@@ -414,14 +456,14 @@ def test_mcp_read_is_tenant_scoped_and_replay_is_idempotent():
 
     conflict = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:read"),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
         json={**payload, "input": {"case_id": str(uuid4())}},
     )
     assert conflict.status_code == 409
 
     cross_tenant = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-b", tenant_id=TENANT_B, scope="casos:read"),
+        headers=_headers(subject="user-b", tenant_id=TENANT_B, scope="mcp:read casos:read"),
         json={**payload, "idempotency_key": "mcp-read-cross-tenant"},
     )
     assert cross_tenant.status_code == 404
@@ -440,12 +482,12 @@ def test_mcp_update_is_authorized_audited_and_replayed():
     client = _client()
     response = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:write"),
         json=payload,
     )
     replay = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:write"),
         json=payload,
     )
     assert response.status_code == 200
@@ -473,16 +515,43 @@ def test_mcp_update_is_authorized_audited_and_replayed():
 
     reader = client.post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="casos:read"),
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
         json={**payload, "idempotency_key": "mcp-reader-update"},
     )
     assert reader.status_code == 403
 
 
+def test_mcp_update_rejects_empty_patch_without_persisting_operation():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+
+    key = "mcp-update-empty-patch"
+    response = _client().post(
+        "/api/v1/mcp/executar",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:write"),
+        json={
+            "tool": "atualizar_processo",
+            "input": {"case_id": str(case_a), "patch": {}},
+            "idempotency_key": key,
+        },
+    )
+
+    assert response.status_code == 422
+    with psycopg.connect(_admin_url()) as conn:
+        result = conn.execute(
+            "SELECT 1 FROM f102_mcp_operation_results "
+            "WHERE tenant_id = %s AND idempotency_key = %s",
+            (TENANT_A, key),
+        ).fetchone()
+    assert result is None
+
+
 def test_mcp_rejects_tenant_fields_in_tool_input():
     response = _client().post(
         "/api/v1/mcp/executar",
-        headers=_headers(subject="user-a", tenant_id=TENANT_A),
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
         json={
             "tool": "consultar_processo",
             "input": {"case_id": str(uuid4()), "tenant_id": str(TENANT_B)},
@@ -527,7 +596,7 @@ def test_mcp_same_key_concurrent_update_has_one_effect():
     def call() -> tuple[int, dict[str, object]]:
         response = _client().post(
             "/api/v1/mcp/executar",
-            headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write"),
+            headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:write"),
             json=payload,
         )
         return response.status_code, response.json()
