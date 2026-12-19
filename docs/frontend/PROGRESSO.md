@@ -1176,3 +1176,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> 8/8 PASS; `git diff --check` -> PASS. A saída do build não contém mais o aviso `portal-cliente/processos`/code-split.
 - EVIDENCE: GitHub Actions Frontend gates run `50555107292` -> `success` (Web typecheck/testes/lint/build/E2E público/axe/teclado/Lighthouse/evidências, Mobile, Desktop e E2E autenticado MCP); Backend gates run `50555107346` -> `success`, no SHA `03872f85cd9854df663f7a36ec7a3b1e09df7f8c`.
 - Percentual do bloco: `100%` local e CI verificado. O indicador global permanece `44%` provisório.
+
+## FE-04-22 — matriz E2E de bloqueio anônimo do piloto
+
+- Estado: `LOCAL_VERIFIED`; a verificação cobre todas as superfícies protegidas do piloto sem introduzir sessão, mock de API ou dado de negócio.
+- O E2E percorre `/processos`, ficha de caso, `/documentos`, `/debate`, `/pecas-juridicas`, `/aprovacoes`, `/auditoria`, `/configuracoes` e `/configuracoes/mcp`, confirmando `Sessão necessária` e o link `/auth/login` em cada rota.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` para o bloqueio anônimo local; autorização server-side, isolamento entre tenants e jornadas autenticadas continuam `NOT_VERIFIED` fora do ambiente sintético autorizado.

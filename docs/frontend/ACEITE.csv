@@ -12,6 +12,7 @@ FE-13-03,MUST,Páginas legais e planos acessíveis,npx playwright test tests/e2e
 FE-13-04,MUST,Build e typecheck após correções,npm run build; npm run typecheck,exit code 0,PASS,
 FE-13-05,MUST,Lighthouse público >=95,lighthouse CI,GitHub Actions Frontend gates run 50553910046: asserções de performance acessibilidade boas práticas e SEO com minScore 0.95 concluídas sem falhas,PASS,ambiente publicado ainda não homologado
 FE-04-00,MUST,Área autenticada não renderiza conteúdo sem sessão confirmada,public-site.spec.ts + SidebarLayout,Chromium WebKit mobile-chromium: /processos mostra Sessão necessária e link para login; 3/3 PASS,LOCAL_VERIFIED,autorização server-side e isolamento entre tenants dependem da API real
+FE-04-22,MUST,Todas as superfícies do piloto permanecem fechadas sem sessão,tests/e2e/public-site.spec.ts,Chromium: 9/9 rotas protegidas exibem Sessão necessária e link para /auth/login; nenhuma tela do piloto é liberada anonimamente,LOCAL_VERIFIED,permissões server-side e isolamento entre tenants ainda dependem da API real
 FE-03-01,MUST,Cliente comum normaliza erros da API,tests/api-client.test.ts,15 testes PASS incluindo HTTP 401/403/404/409/422/429/5xx/offline/timeout,PASS,
 FE-03-02,MUST,Resposta da API validada por Zod,tests/api-client.test.ts,teste de resposta inválida PASS,PASS,
 FE-03-03,MUST,Inventário não simula dados sem backend,InventoryTab + apiRequest,sem VITE_API_BASE_URL ou resposta válida: estado indisponível,BLOCKED_BY_BACKEND,API FastAPI ainda não disponível

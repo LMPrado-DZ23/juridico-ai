@@ -86,6 +86,33 @@ test.describe("site público", () => {
     await expect(page.getByRole("heading", { name: "Processos" })).toHaveCount(0);
   });
 
+  test("mantém todas as telas do piloto fechadas sem sessão", async ({ page }) => {
+    const protectedPilotRoutes = [
+      "/processos",
+      "/processos/00000000-0000-4000-8000-000000000001",
+      "/documentos",
+      "/debate",
+      "/pecas-juridicas",
+      "/aprovacoes",
+      "/auditoria",
+      "/configuracoes",
+      "/configuracoes/mcp",
+    ];
+
+    for (const route of protectedPilotRoutes) {
+      await page.goto(route);
+      const skipTour = page.getByRole("button", { name: "Pular tour" });
+      if (await skipTour.isVisible().catch(() => false)) {
+        await skipTour.click();
+      }
+      await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+        "href",
+        "/auth/login",
+      );
+    }
+  });
+
   test("não apresenta violações axe na home", async ({ page }) => {
     await page.goto("/");
     const results = await new AxeBuilder({ page }).analyze();
