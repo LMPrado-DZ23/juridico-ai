@@ -1,6 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { Database } from "@/integrations/supabase/types";
+
+type ChatMessageAttachments = Partial<
+  Pick<
+    Database["public"]["Tables"]["chat_messages"]["Insert"],
+    "attachment_name" | "attachment_size" | "attachment_url" | "metadata"
+  >
+>;
+type ChatRoomPayload = Database["public"]["Tables"]["chat_rooms"]["Insert"];
 
 export function useChatRooms(type?: "internal" | "client") {
   return useQuery({
@@ -64,7 +73,7 @@ export function useSendMessage() {
       roomId: string;
       content: string;
       type?: string;
-      attachments?: any;
+      attachments?: ChatMessageAttachments;
     }) => {
       const {
         data: { user },
@@ -103,7 +112,7 @@ export function useSendMessage() {
 export function useCreateChatRoom() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: any) => {
+    mutationFn: async (payload: ChatRoomPayload) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -113,11 +122,13 @@ export function useCreateChatRoom() {
         .eq("id", user?.id || "")
         .single();
 
+      if (!user || !profile) throw new Error("Não autenticado ou perfil não encontrado");
+
       const { data: room, error } = await supabase
         .from("chat_rooms")
         .insert({
           ...payload,
-          company_id: profile?.company_id,
+          company_id: profile.company_id,
         })
         .select()
         .single();
@@ -127,7 +138,7 @@ export function useCreateChatRoom() {
       // Add creator as participant
       await supabase.from("chat_participants").insert({
         room_id: room.id,
-        user_id: user?.id || "",
+        user_id: user.id,
       });
 
       return room;

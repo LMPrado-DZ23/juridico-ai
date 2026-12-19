@@ -18,8 +18,10 @@ export function useCreateAgendaEvent() {
       queryClient.invalidateQueries({ queryKey: ["agenda"] });
       toast.success("Evento agendado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao agendado evento", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao agendar evento", {
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+      });
     },
   });
 }
@@ -33,8 +35,10 @@ export function useUpdateAgendaEvent() {
       queryClient.invalidateQueries({ queryKey: ["agenda"] });
       toast.success("Evento atualizado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao atualizar evento", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao atualizar evento", {
+        description: error instanceof Error ? error.message : "Erro desconhecido",
+      });
     },
   });
 }
