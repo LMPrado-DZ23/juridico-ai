@@ -5,7 +5,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Request, Security
@@ -15,10 +15,14 @@ from .auth import Principal, get_principal
 from .cases import CaseDetail, CaseUpdate, _audit_state, _case_from_row, _case_select, _record_audit
 from .tenant_context import McpRegistryContext, TenantContext
 
+CONSULTAR_PROCESSO: Final = "consultar_processo"
+ATUALIZAR_PROCESSO: Final = "atualizar_processo"
+McpToolName = Literal["consultar_processo", "atualizar_processo"]
+
 
 @dataclass(frozen=True, slots=True)
 class McpTool:
-    name: str
+    name: McpToolName
     description: str
     required_scope: str
     write: bool
@@ -28,14 +32,14 @@ class McpTool:
 
 TOOL_REGISTRY: tuple[McpTool, ...] = (
     McpTool(
-        name="consultar_processo",
+        name=CONSULTAR_PROCESSO,
         description="Consulta um processo da empresa da identidade.",
         required_scope="casos:read",
         write=False,
         requires_human_approval=False,
     ),
     McpTool(
-        name="atualizar_processo",
+        name=ATUALIZAR_PROCESSO,
         description="Atualiza campos permitidos de um processo da empresa da identidade.",
         required_scope="casos:write",
         write=True,
@@ -43,7 +47,7 @@ TOOL_REGISTRY: tuple[McpTool, ...] = (
     ),
 )
 TOOL_NAMES = tuple(tool.name for tool in TOOL_REGISTRY)
-TOOL_DEFINITIONS: dict[str, McpTool] = {tool.name: tool for tool in TOOL_REGISTRY}
+TOOL_DEFINITIONS: dict[McpToolName, McpTool] = {tool.name: tool for tool in TOOL_REGISTRY}
 
 
 router = APIRouter(prefix="/api/v1/mcp", tags=["mcp"])
@@ -70,9 +74,6 @@ def tools_for_scopes(scopes: frozenset[str] | set[str]) -> list[dict[str, object
         for tool in TOOL_REGISTRY
         if tool.required_scope in scopes
     ]
-
-
-McpToolName = Literal[*TOOL_NAMES]
 
 
 class McpOperationRequest(BaseModel):
@@ -204,13 +205,13 @@ def _handle_update(context: TenantContext, payload: McpInput) -> dict[str, objec
     return {"case": _update_case_for_mcp(context, payload).model_dump(mode="json")}
 
 
-TOOL_INPUT_SCHEMAS: dict[str, type[BaseModel]] = {
-    "consultar_processo": McpConsultInput,
-    "atualizar_processo": McpUpdateInput,
+TOOL_INPUT_SCHEMAS: dict[McpToolName, type[BaseModel]] = {
+    CONSULTAR_PROCESSO: McpConsultInput,
+    ATUALIZAR_PROCESSO: McpUpdateInput,
 }
-TOOL_HANDLERS: dict[str, McpHandler] = {
-    "consultar_processo": _handle_consult,
-    "atualizar_processo": _handle_update,
+TOOL_HANDLERS: dict[McpToolName, McpHandler] = {
+    CONSULTAR_PROCESSO: _handle_consult,
+    ATUALIZAR_PROCESSO: _handle_update,
 }
 
 
