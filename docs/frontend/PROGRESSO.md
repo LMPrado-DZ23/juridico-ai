@@ -812,3 +812,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50479015232](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015232) e Backend gate [50479015219](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015219) -> `success` no SHA `44cd104`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Wegener the 2nd, Boole the 2nd e Raman the 2nd auditaram consumidores, alinhamento API/contratos e UX/segurança. Confirmaram a correção da divergência de allowlist e mantiveram como pendências separadas a semântica de conexão, confirmação server-side, permissão de rota, E2E da rota de produto e homologação WCAG.
 - Pendente: teste estrutural backend `registry = schemas = dispatch`, eliminação de fallback implícito no dispatch, decisão formal sobre confirmação humana da escrita, autorização server-side equivalente a `settings.view`, isolamento de `/e2e/mcp` em produção e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-28 — Gate backend do registry MCP
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de tornar verificável a correspondência entre registry, schemas de entrada, definições, handlers e exposição por escopo.
+- `TOOL_DEFINITIONS`, `TOOL_INPUT_SCHEMAS` e `TOOL_HANDLERS` agora são mapas explícitos; o executor não usa mais fallback `else` para escolher schema ou handler. Divergência estrutural falha com erro de configuração e não encaminha para escrita.
+- `tests/test_mcp_registry_contract.py` verifica unicidade, igualdade com `McpToolName`, presença de definição/schema/handler, metadados tenant-scoped e matriz de exposição (`casos:read`, `casos:write`, ambos e escopo não relacionado).
+- EVIDENCE: Ruff check/format -> PASS; `uv run --project apps/api pytest apps/api/tests/test_api.py apps/api/tests/test_mcp_registry_contract.py -q` -> 17 testes PASS localmente; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50479987516](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987516) e Frontend gate [50479987552](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479987552) -> `success` no SHA `96f88f7`; RLS PostgreSQL, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão: Boole the 2nd identificou a duplicação e os critérios do gate; implementação Codex adicionou o mapa explícito e a suíte estrutural. A validação CI independente confirmou que a refatoração preservou os fluxos existentes.
+- Pendente: fonte única absoluta sem duplicação do `Literal` do backend, testes de igualdade payload completo entre `/ferramentas` e `/overview`, rejeição HTTP de ferramenta desconhecida sem efeito colateral, confirmação server-side/MFA, autorização de `settings.view`, semântica de conexão externa e homologação WCAG. O indicador global permanece `44%` provisório.

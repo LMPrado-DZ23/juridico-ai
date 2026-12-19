@@ -1317,3 +1317,29 @@ rota `/e2e/mcp` em produção e WCAG permanecem pendentes.
 
 PRÓXIMO PASSO: criar o gate backend de consistência do registry e eliminar o
 fallback implícito do dispatch, sem ampliar o conjunto de ferramentas.
+
+## FE-14-28 — Gate backend do registry MCP
+
+EVIDENCE: `apps/api/src/dz23_api/mcp.py` passou a manter mapas explícitos de
+definições, schemas e handlers. O executor valida os três mapas antes de
+executar e não tem fallback `else` para encaminhamento de ferramenta. O teste
+`apps/api/tests/test_mcp_registry_contract.py` verifica unicidade, igualdade
+com `McpToolName`, presença de schema/handler, metadados e exposição por
+escopo. Ruff e 17 testes backend locais passaram. SHA `96f88f7`; Backend gate
+`50479987516` e Frontend gate `50479987552` -> `success`, incluindo RLS
+PostgreSQL, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes,
+build e Lighthouse passaram.
+
+REVISÃO: Boole the 2nd definiu os gaps e critérios do contrato; a implementação
+foi integrada pelo orquestrador e validada pelos gates independentes. Nenhuma
+ferramenta nova foi criada e o conjunto operacional permaneceu limitado às
+duas ferramentas reais.
+
+NÃO VERIFICADO: o `Literal` de nomes ainda é uma declaração separada do
+registry, a igualdade completa de payload entre `/ferramentas` e `/overview`
+ainda não tem teste direto, e permanecem pendentes confirmação server-side,
+MFA, permissão de overview, conexão externa e homologação WCAG.
+
+PRÓXIMO PASSO: adicionar comparação de contrato entre os endpoints MCP e
+endurecer os estados/linguagem da Central sem afirmar conexão ou aprovação não
+comprovadas.
