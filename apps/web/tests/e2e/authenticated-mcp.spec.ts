@@ -153,11 +153,21 @@ test.describe("Central MCP autenticada", () => {
 
   test("renderiza a lista de casos somente com o caso autorizado do tenant A", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    const casesResponse = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/v1/casos" &&
+        response.request().method() === "GET",
+    );
     await page.goto("/processos");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText("Caso E2E A")).toBeVisible();
+    const response = await casesResponse;
+    expect(response.status()).toBe(200);
+    const payload = await response.json();
+    const titles = (payload.items ?? payload).map((item: { title: string }) => item.title);
+    expect(titles).toEqual(["Caso E2E A"]);
+    await expect(page.getByText("Caso E2E A")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Caso E2E B")).toHaveCount(0);
     await page.screenshot({
       path: "test-results/pilot-processes-authenticated.png",
