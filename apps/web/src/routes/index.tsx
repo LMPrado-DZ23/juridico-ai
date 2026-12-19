@@ -517,10 +517,11 @@ function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-        <div className="flex items-center gap-2 font-semibold text-[#10263a]">
-          <ShieldCheck className="h-5 w-5 text-violet-600" />
-          DZ23 Jurídico<span className="text-violet-600">.IA</span>
-        </div>
+        <img
+          src="/dz23-juridico-logo.png"
+          alt="DZ23 Jurídico.IA"
+          className="h-10 w-auto max-w-[190px] object-contain object-left"
+        />
         <p>© 2026 DZ23 Jurídico.IA · Projeto em implantação</p>
         <div className="flex gap-5">
           <Link to="/privacidade" className="hover:text-[#10263a]">
