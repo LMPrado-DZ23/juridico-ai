@@ -3,19 +3,15 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Plus,
   FileSearch,
-  PenTool,
-  Database,
-  Home as HomeIcon,
-  DollarSign,
-  Building2,
   ChevronRight,
   Bot,
   Zap,
   ShieldCheck,
   TrendingUp,
   AlertCircle,
+  Gavel,
+  MessageSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -66,46 +62,34 @@ export function SofiaCommandCenter() {
 
   const quickActions = [
     {
-      title: "Criar Contrato",
-      icon: Plus,
-      description: "Sofia gera a minuta para você",
-      path: "/ia",
+      title: "Abrir processos",
+      icon: Gavel,
+      description: "Consulte os casos autorizados da empresa",
+      path: "/processos",
     },
     {
-      title: "Revisar Documento",
+      title: "Inventário de autos",
       icon: FileSearch,
-      description: "Análise de riscos via IA",
-      path: "/ia",
-    },
-    {
-      title: "Enviar Assinatura",
-      icon: PenTool,
-      description: "Sign Engine Enterprise",
-      path: "/assinaturas",
-    },
-    {
-      title: "Consultar Vault",
-      icon: Database,
-      description: "Seu arquivo imutável",
+      description: "Veja documentos e completude do caso",
       path: "/documentos",
     },
     {
-      title: "Gerenciar Locação",
-      icon: HomeIcon,
-      description: "Módulo imobiliário",
-      path: "/imobiliaria",
+      title: "Sala de debate",
+      icon: MessageSquare,
+      description: "Compare perspectivas multi-IA autorizadas",
+      path: "/debate",
     },
     {
-      title: "Cobrança",
-      icon: DollarSign,
-      description: "Recuperação de ativos",
-      path: "/imobiliaria",
+      title: "Fila de aprovações",
+      icon: ShieldCheck,
+      description: "Revise versões antes de decidir",
+      path: "/aprovacoes",
     },
     {
-      title: "Compra e Venda",
-      icon: Building2,
-      description: "Fluxo de transações",
-      path: "/imobiliaria",
+      title: "Sofia IA",
+      icon: Bot,
+      description: "Acesse a assistente do ambiente autorizado",
+      path: "/ia",
     },
   ] as const;
 
@@ -192,7 +176,7 @@ export function SofiaCommandCenter() {
           <CardHeader>
             <CardTitle className="text-xl font-bold flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
-              Performance da Banca
+              Visão do piloto
             </CardTitle>
             <CardDescription className="text-slate-400">
               Visão executiva de resultados em tempo real.

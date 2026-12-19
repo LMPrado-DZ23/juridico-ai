@@ -977,3 +977,11 @@ não aumenta o percentual verificado.
 - `SidebarLayout` agora impede a renderização da área do piloto quando não há sessão confirmada e oferece apenas o caminho de login; a ausência de configuração Supabase também falha fechada, sem quebrar a rota com `supabaseUrl is required`.
 - EVIDENCE: `npm run test:e2e:web` -> 24 testes públicos PASS em Chromium/WebKit/mobile-chromium, incluindo o acesso anônimo a `/processos`; 21 cenários autenticados skipped por ausência de credenciais/API real. Typecheck e ESLint focalizado PASS.
 - Limitação: o guard não substitui autorização server-side nem comprova isolamento entre tenants; esses itens permanecem dependentes do backend FastAPI verificado.
+
+## FE-04-03 — atalhos do Centro de Comando alinhados ao piloto
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` no escopo de navegação do dashboard.
+- Os atalhos visíveis foram reduzidos às superfícies do piloto jurídico: processos, inventário de autos, sala de debate, fila de aprovações e Sofia IA. Referências herdadas a contratos, assinaturas, imobiliária e cobrança não são mais promovidas pelo Centro de Comando.
+- O título executivo foi ajustado para `Visão do piloto`, sem declarar métricas ou performance operacional sem fonte autorizada.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web exec -- eslint src/modules/core/components/SofiaCommandCenter.tsx` -> PASS; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` no escopo local de navegação e honestidade visual; autenticação, autorização, dados tenant-scoped e homologação do fluxo autenticado permanecem dependentes dos contratos backend.
