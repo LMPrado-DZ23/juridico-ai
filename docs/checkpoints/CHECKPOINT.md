@@ -1376,3 +1376,31 @@ REVISÃO: McClintock the 2nd e Banach the 2nd forneceram os achados adversariais
 NÃO VERIFICADO: Vitest local não iniciou por instalação sem `apps/web/node_modules/vitest`; CI executou a suíte completa. Confirmação server-side/MFA, permissão de overview, conector externo e WCAG permanecem pendentes.
 
 PRÓXIMO PASSO: avançar para a próxima lacuna somente após definir contrato autorizado; estado textual não é prova de integração externa.
+
+## FE-14-31 — Autorização explícita da Central MCP e matriz negativa
+
+EVIDENCE: `ROLE_SCOPES` agora contém `mcp:read` para `admin_empresa` e
+`advogado`, e `McpRegistryContext` exige esse escopo em overview, catálogo e
+execução. A API rejeita token sem `mcp:read`, `leitor_cliente`, ferramenta
+desconhecida (`400`) e atualização com patch vazio (`422`) antes de persistir
+resultado. A rota de produto diferencia sessão, erro de autorização e ausência
+de permissão; o harness E2E continua fechado sem `VITE_E2E_AUTHENTICATED=1`.
+SHA final `2f7bd0b`; Backend gate `50484771473` e Frontend gate `50484771389`
+-> `success`, incluindo PostgreSQL/RLS, E2E MCP A/B,  Web, Desktop, Mobile,
+typecheck, testes, build e Lighthouse.
+
+REVISÃO: Lovelace the 2nd encontrou a falha de autorização server-side e o
+patch vazio; Feynman the 2nd auditou a fronteira frontend/backend; Curie the
+2nd definiu negativos de registry, escopo e rota. Duas falhas de CI foram
+reproduzidas: status real `400` para ferramenta desconhecida e incompatibilidade
+do gate de sessão com o harness sintético. Ambas foram corrigidas e retestadas.
+
+NÃO VERIFICADO: integração PostgreSQL local foi `SKIP` sem
+`DZ23_TEST_DATABASE_URL`; dependências web locais não permitem typecheck/Vitest.
+O CI executou os gates reais. MFA/aprovação, política de alçada, conector
+externo, rota de produto com identidade FastAPI real e WCAG independente ainda
+não estão comprovados.
+
+PRÓXIMO PASSO: fechar a decisão de MFA/alçada para escrita de campos de caso ou
+seguir para a próxima superfície do inventário, preservando `mcp:read` como
+autorização server-side independente da UI.

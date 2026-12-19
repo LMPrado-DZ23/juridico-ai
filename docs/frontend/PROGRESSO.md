@@ -845,3 +845,16 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50482105432](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105432) e Backend gate [50482105447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50482105447) -> `success`.
 - Revisão adversarial: McClintock the 2nd e Banach the 2nd orientaram o escopo; duas falhas de matcher por quebra de linha foram corrigidas e retestadas.
 - Pendente: confirmação server-side/MFA, permissão específica de overview, conector externo real e homologação WCAG. O indicador global permanece `44%` provisório.
+
+## FE-14-31 — Autorização explícita da Central MCP e matriz negativa
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir acesso direto não autorizado ao catálogo MCP, fechar a validação server-side da escrita vazia e distinguir estados de autorização na rota de produto.
+- O backend criou o escopo `mcp:read`, concedido somente a `admin_empresa` e `advogado`, e passou a exigi-lo em `/overview`, `/ferramentas` e `/executar`; `leitor_cliente` e tokens sem o escopo recebem `403`.
+- `atualizar_processo` rejeita `patch` vazio com `422` antes de persistir resultado MCP ou auditoria.
+- A rota real `/configuracoes/mcp` diferencia sessão ausente, erro ao carregar autorização e ausência de permissão; oferece retorno ao login para sessão ausente. O harness `/e2e/mcp` permanece condicionado exclusivamente à flag sintética de E2E.
+- A matriz adicionada cobre escopo MCP ausente, role sem capacidade, ferramenta desconhecida sem persistência e patch vazio sem persistência; a fixture E2E inclui `mcp:read`.
+- EVIDENCE: Ruff check/format -> PASS; testes unitários backend -> 17 PASS; integração PostgreSQL local -> `SKIP` explícito por `DZ23_TEST_DATABASE_URL` ausente; typecheck/Vitest local -> `NOT_VERIFIED` por dependências web incompletas.
+- EVIDENCE: Backend gate [50484771473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771473) e Frontend gate [50484771389](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771389) -> `success` no SHA `2f7bd0b`; PostgreSQL/RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Lovelace the 2nd identificou a ausência de autorização server-side e o patch vazio; Feynman the 2nd auditou a fronteira frontend/backend; Curie the 2nd definiu a matriz negativa. O CI encontrou e corrigiu uma expectativa de status (`400` para ferramenta desconhecida) e uma incompatibilidade do harness com o gate de sessão, ambos retestados verdes.
+- Pendente: MFA/aprovação para campos de negócio, política de alçada, conector externo real, E2E da rota de produto com identidade FastAPI real e homologação WCAG independente. O indicador global permanece `44%` provisório.
