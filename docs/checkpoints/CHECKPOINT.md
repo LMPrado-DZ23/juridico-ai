@@ -549,7 +549,7 @@ Bearer, ausência de `tenant_id`/`client_id` e Axe sem violações; suíte web -
 EVIDENCE: contraste do agrupador do menu corrigido após Axe detectar `2.77:1`;
 o rótulo passou a usar a cor sem transparência do token de texto secundário.
 
-EVIDENCE: GitHub Actions do SHA `7506963` verdes nos runs Frontend `50428999748`
+EVIDENCE: GitHub Actions do SHA `640800a` verdes nos runs Frontend `50434390686`
 e `50428994422`, Backend `50428999710` e `50428994460`; a reexecução do job
 Lighthouse também passou no run `50428999748`.
 
@@ -583,7 +583,11 @@ EVIDENCE: suíte de integração PostgreSQL -> `46 passed`; API unitária/contra
 -> `17 passed`; web -> `117 passed`; typecheck, build, Ruff, compileall,
 Prettier e `git diff --check` -> PASS.
 
-NÃO VERIFICADO: CI do novo SHA, revisão independente final, backup/restore em
-Supabase remoto, RPO/RTO medidos, retenção/criptografia/KMS, agendamento de
+EVIDENCE: Backend gates do SHA `06d1289` verde no run `50434152355`; Frontend
+gates do SHA `640800a` verde no run `50434390686`, incluindo E2E autenticado
+tenant A/B, Mobile, Desktop, Web, Axe e Lighthouse.
+
+NÃO VERIFICADO: revisão independente final após a última correção, backup/restore
+em Supabase remoto, RPO/RTO medidos, retenção/criptografia/KMS, agendamento de
 backup e logout/reautenticação OIDC real. O restore local não equivale ao
 restore remoto do piloto.
