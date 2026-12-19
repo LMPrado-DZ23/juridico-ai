@@ -697,10 +697,10 @@ fatia é uma barreira de admissão, não uma declaração de ZIP processado.
 
 ## F2-06 — job ZIP com lease, fencing e quota de saída
 
-STATUS: `🌗 PARTIAL / CI_PENDING`; progresso verificado da fatia: `80%`
-(migration, contrato do serviço e teste de integração preparados; execução
-PostgreSQL local não foi possível porque `DZ23_TEST_DATABASE_URL` não está
-configurada).
+STATUS: `🌗 PARTIAL / CI_VERIFIED`; progresso verificado da fatia: `100%`
+(migration, contrato do serviço e teste de integração executados no PostgreSQL
+real do GitHub Actions; o PostgreSQL local continua indisponível porque
+`DZ23_TEST_DATABASE_URL` não está configurada).
 
 EVIDENCE: migration `010_f2_06_zip_jobs.up.sql` cria `f205_zip_jobs` com RLS,
 lease, contador de tentativas e `fencing_token`; amplia a quota com reservas de
@@ -710,7 +710,9 @@ token vigente.
 
 EVIDENCE: a integração `test_zip_job_fencing_rejects_stale_worker_and_releases_reservation`
 cobre worker antigo, token novo, rejeição do token vencido e liberação da quota.
-Ruff, compileall, `git diff --check` e testes unitários de ZIP -> PASS.
+Ruff, compileall, `git diff --check` e testes unitários de ZIP -> PASS. O
+Backend gates `50441698644` e `50441705028` concluíram `success`, incluindo
+PostgreSQL RLS integration tests.
 
 NÃO VERIFICADO localmente: execução da integração PostgreSQL (`7 skipped` por
 ausência de `DZ23_TEST_DATABASE_URL`). Ainda não há worker físico de extração,
