@@ -591,3 +591,22 @@ NÃO VERIFICADO: revisão independente final após a última correção, backup/
 em Supabase remoto, RPO/RTO medidos, retenção/criptografia/KMS, agendamento de
 backup e logout/reautenticação OIDC real. O restore local não equivale ao
 restore remoto do piloto.
+
+## F2-01 — inventário tenant-scoped de arquivos e páginas
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado da fatia: `100%`
+(4/4 critérios locais: migration/RLS, contrato API, isolamento negativo e
+integração do caminho frontend).
+
+EVIDENCE: migration `006_f2_01_documents_inventory.up.sql` cria documentos e
+páginas com `tenant_id`, FK composta, RLS `ENABLE/FORCE` e estados explícitos.
+`GET /api/v1/casos/{case_id}/inventario` devolve arquivos, estados de páginas e
+contadores separados de completude; o frontend passou a usar esse caminho real.
+
+EVIDENCE: `uv run --project apps/api pytest apps/api/tests/integration/test_f2_01_inventory_api.py -m integration -q`
+-> `2 passed`; o caso do Tenant B consultado com identidade do Tenant A retorna
+404. Ruff, format, compileall e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: upload multipart, armazenamento de objetos, hash calculado pelo
+servidor, enumeração/worker OCR, URLs assinadas, quotas e processamento real.
+Esta fatia não declara upload funcional.

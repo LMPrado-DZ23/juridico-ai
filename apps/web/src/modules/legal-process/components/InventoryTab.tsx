@@ -58,7 +58,7 @@ export const InventarioSchema = z.object({
 type Inventario = z.infer<typeof InventarioSchema>;
 
 async function buscarInventario(processId: string): Promise<Inventario> {
-  return apiRequest(`/api/v1/processos/${processId}/inventario`, {
+  return apiRequest(`/api/v1/casos/${processId}/inventario`, {
     schema: InventarioSchema,
   });
 }

@@ -525,7 +525,7 @@ export type BackendOperation = {
   path: string;
   sensitive: boolean;
   /** false = ainda não confrontado com a API FastAPI real. Nada aqui é assumido como existente. */
-  verifiedAgainstApi: false;
+  verifiedAgainstApi: boolean;
   expectedContract: string;
   policy: string;
   expectedError: string;
@@ -551,12 +551,12 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     method: "GET",
     path: "/api/v1/casos/{casoId}/inventario",
     sensitive: false,
-    verifiedAgainstApi: false,
-    expectedContract: "InventoryItemSchema[]",
+    verifiedAgainstApi: true,
+    expectedContract: "InventoryResponse",
     policy: "Somente leitura; itens incompletos marcados como INCOMPLETO, nunca como COMPLETO.",
-    expectedError: "409 quando os autos estão incompletos e a peça depende deles.",
-    dependency: "Serviço de upload e OCR da API.",
-    test: "Fixture sintética com documento sem páginas finais: completeness deve ser INCOMPLETO.",
+    expectedError: "404 quando o caso não pertence à empresa autenticada; 403 sem permissão.",
+    dependency: "FastAPI F2-01; upload e OCR ainda são dependências posteriores.",
+    test: "Fixture PostgreSQL sintética: documento com página pendente; completude separa arquivos e páginas.",
   },
   {
     id: "provas.matriz",

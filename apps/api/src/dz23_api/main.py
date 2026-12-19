@@ -11,6 +11,7 @@ from .cases import router as cases_router
 from .config import get_settings
 from .database import DatabaseUnavailable
 from .errors import ProblemHTTPError, problem_exception_handler, problem_response
+from .inventory import router as inventory_router
 from .mcp import router as mcp_router
 from .portal import router as portal_router
 
@@ -86,6 +87,7 @@ def create_app() -> FastAPI:
 
     app.include_router(mcp_router)
     app.include_router(cases_router)
+    app.include_router(inventory_router)
     app.include_router(portal_router)
     return app
 
