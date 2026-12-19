@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { McpToolSchema } from "@/contracts";
+import { McpToolNameSchema, McpToolSchema } from "@/contracts";
 
 export const McpTenantSourceSchema = z.literal("IDENTIDADE_AUTENTICADA");
 
@@ -64,7 +64,7 @@ const McpCasePatchSchema = z
 
 export const McpOperationFormRequestSchema = z
   .object({
-    tool: z.enum(["consultar_processo", "atualizar_processo"]),
+    tool: McpToolNameSchema,
     input: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("consulta"), case_id: z.string().uuid() }).strict(),
       z
@@ -87,7 +87,7 @@ export const McpOperationFormRequestSchema = z
 
 export const McpOperationResponseSchema = z.object({
   operation_id: z.string().uuid(),
-  tool: z.enum(["consultar_processo", "atualizar_processo"]),
+  tool: McpToolNameSchema,
   status: z.literal("SUCCEEDED"),
   replayed: z.boolean(),
   input_hash: z.string().regex(/^[a-f0-9]{64}$/),

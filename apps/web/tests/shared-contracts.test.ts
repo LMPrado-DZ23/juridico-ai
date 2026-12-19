@@ -4,7 +4,12 @@ import {
   HumanDecisionResponseSchema,
   StoredSessionSchema,
 } from "@dz23/contracts";
-import { McpOperationRequestSchema, McpToolSchema } from "@/contracts";
+import {
+  MCP_READ_TOOLS,
+  MCP_WRITE_TOOLS,
+  McpOperationRequestSchema,
+  McpToolSchema,
+} from "@/contracts";
 import {
   McpBaseUrlSchema,
   McpOperationResponseSchema,
@@ -34,8 +39,8 @@ describe("contratos compartilhados web/mobile", () => {
   it("mantém chamadas MCP operacionais sem tenant no payload", () => {
     expect(
       McpOperationRequestSchema.safeParse({
-        tool: "criar_rascunho",
-        input: { processoId: "processo-sintetico" },
+        tool: "atualizar_processo",
+        input: { case_id: "caso-sintetico" },
         idempotencyKey: "idempotencia-sintetica",
       }).success,
     ).toBe(true);
@@ -47,6 +52,8 @@ describe("contratos compartilhados web/mobile", () => {
         tenantId: "tenant-forcado",
       }).success,
     ).toBe(false);
+    expect(MCP_READ_TOOLS).toEqual(["consultar_processo"]);
+    expect(MCP_WRITE_TOOLS).toEqual(["atualizar_processo"]);
   });
 
   it("exige origem de tenant autenticada no overview MCP", () => {
@@ -79,12 +86,12 @@ describe("contratos compartilhados web/mobile", () => {
 
   it("exige descriptor MCP operacional, tenant-scoped e com fronteira humana", () => {
     const base = {
-      name: "criar_rascunho",
+      name: "atualizar_processo",
       kind: "ESCRITA_CONTROLADA",
       executionMode: "OPERACIONAL",
       tenantScoped: true,
       approvalBoundary: "HUMANO_AUTENTICADO",
-      scopes: ["minutas:write"],
+      scopes: ["casos:write"],
       inputSchemaVersion: "1",
       limits: { maxItems: 1, maxBytes: 100_000 },
       idempotent: true,
@@ -96,10 +103,11 @@ describe("contratos compartilhados web/mobile", () => {
     expect(
       McpToolSchema.safeParse({
         ...base,
-        name: "atualizar_processo",
+        name: "consultar_processo",
         scopes: ["casos:read"],
       }).success,
     ).toBe(false);
+    expect(McpToolSchema.safeParse({ ...base, name: "criar_rascunho" }).success).toBe(false);
   });
 
   it("aceita resposta operacional com hash e marca replay", () => {

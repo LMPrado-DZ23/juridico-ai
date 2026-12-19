@@ -300,31 +300,16 @@ export type MonthlyReconciliation = z.infer<typeof MonthlyReconciliationSchema>;
 /* MCP                                                                */
 /* ------------------------------------------------------------------ */
 
-export const MCP_READ_TOOLS = [
-  "casos.consultar",
-  "buscar_processos",
-  "consultar_processo",
-  "listar_documentos",
-  "ler_pagina",
-  "buscar_evidencias",
-  "consultar_matriz_provas",
-  "buscar_legislacao",
-  "buscar_precedentes",
-  "validar_citacao",
-  "consultar_debate",
-] as const;
+export const MCP_READ_TOOLS = ["consultar_processo"] as const;
 
-export const MCP_WRITE_TOOLS = [
-  "minutas.solicitar_aprovacao",
-  "atualizar_processo",
-  "iniciar_debate",
-  "cancelar_debate",
-  "criar_rascunho",
-  "solicitar_aprovacao",
-] as const;
+export const MCP_WRITE_TOOLS = ["atualizar_processo"] as const;
 
 export const MCP_EXECUTION_MODE = "OPERACIONAL" as const;
 export const MCP_TENANT_SOURCE = "IDENTIDADE_AUTENTICADA" as const;
+
+/** Nomes operacionais sincronizados com o TOOL_REGISTRY atual da API. */
+export const McpToolNameSchema = z.union([z.enum(MCP_READ_TOOLS), z.enum(MCP_WRITE_TOOLS)]);
+export type McpToolName = z.infer<typeof McpToolNameSchema>;
 
 /**
  * Envelope de uma chamada MCP operacional.
@@ -332,7 +317,7 @@ export const MCP_TENANT_SOURCE = "IDENTIDADE_AUTENTICADA" as const;
  */
 export const McpOperationRequestSchema = z
   .object({
-    tool: z.union([z.enum(MCP_READ_TOOLS), z.enum(MCP_WRITE_TOOLS)]),
+    tool: McpToolNameSchema,
     input: z.record(z.string(), z.unknown()),
     idempotencyKey: z.string().min(1),
   })
@@ -341,7 +326,7 @@ export type McpOperationRequest = z.infer<typeof McpOperationRequestSchema>;
 
 export const McpToolSchema = z
   .object({
-    name: z.union([z.enum(MCP_READ_TOOLS), z.enum(MCP_WRITE_TOOLS)]),
+    name: McpToolNameSchema,
     kind: z.enum(["LEITURA", "ESCRITA_CONTROLADA"]),
     executionMode: z.literal(MCP_EXECUTION_MODE),
     tenantScoped: z.literal(true),
@@ -374,18 +359,6 @@ export const McpToolSchema = z
     }
   });
 export type McpTool = z.infer<typeof McpToolSchema>;
-
-export const McpConnectionSchema = z.object({
-  id: z.string().min(1),
-  client: z.string().min(1),
-  tenantId: z.string().min(1),
-  scopes: z.array(z.string().min(1)),
-  issuedAt: z.string(),
-  expiresAt: z.string().nullable(),
-  revokedAt: z.string().nullable(),
-  tested: z.boolean(),
-});
-export type McpConnection = z.infer<typeof McpConnectionSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Jobs: ID, estados, lease, retry limitado, cancelamento, reconciliação */
@@ -541,8 +514,10 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "UploadSessionResponse",
-    policy: "O tenant e a chave de storage são derivados no servidor; o navegador nunca escolhe bucket ou tenant.",
-    expectedError: "409 para idempotência conflitante; 413 para limite; 422 para nome ou partes inválidas.",
+    policy:
+      "O tenant e a chave de storage são derivados no servidor; o navegador nunca escolhe bucket ou tenant.",
+    expectedError:
+      "409 para idempotência conflitante; 413 para limite; 422 para nome ou partes inválidas.",
     dependency: "FastAPI F2-02/F2-03; storage local ou S3/MinIO presigned configurado.",
     test: "Integração PostgreSQL com idempotência, tamanho e nome seguro; E2E presigned ainda pendente.",
   },
@@ -553,8 +528,10 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "UploadPresignResponse",
-    policy: "URL curta e emitida somente para sessão do tenant autenticado; nunca persistir URL ou credencial no frontend.",
-    expectedError: "404 sessão inexistente; 409 backend não-S3 ou sessão concluída; 410 sessão expirada.",
+    policy:
+      "URL curta e emitida somente para sessão do tenant autenticado; nunca persistir URL ou credencial no frontend.",
+    expectedError:
+      "404 sessão inexistente; 409 backend não-S3 ou sessão concluída; 410 sessão expirada.",
     dependency: "F2-03 ObjectStorage S3/MinIO com credenciais de runtime.",
     test: "Fake S3 valida operação upload_part e ETag; teste contra storage real ainda pendente.",
   },
@@ -565,8 +542,10 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "UploadPartResponse",
-    policy: "ETag, tamanho e hash são metadados registrados para a sessão autenticada; retry divergente falha fechado.",
-    expectedError: "409 metadados divergentes; 413 parte acima do limite; 422 parte fora da sessão.",
+    policy:
+      "ETag, tamanho e hash são metadados registrados para a sessão autenticada; retry divergente falha fechado.",
+    expectedError:
+      "409 metadados divergentes; 413 parte acima do limite; 422 parte fora da sessão.",
     dependency: "F2-03 migration 008 e callback explícito após PUT presigned.",
     test: "Integração registra uma parte uma única vez; E2E presigned ainda pendente.",
   },
@@ -577,9 +556,12 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     sensitive: true,
     verifiedAgainstApi: false,
     expectedContract: "UploadReconcileResponse",
-    policy: "Somente admin_empresa do tenant ativo pode disparar reconciliação; quota e cleanup são server-side.",
-    expectedError: "403 sem portal:manage; 503 quando o storage externo não consegue abortar multipart.",
-    dependency: "F2-04 quota transacional e outbox de cleanup; scheduler de produção ainda pendente.",
+    policy:
+      "Somente admin_empresa do tenant ativo pode disparar reconciliação; quota e cleanup são server-side.",
+    expectedError:
+      "403 sem portal:manage; 503 quando o storage externo não consegue abortar multipart.",
+    dependency:
+      "F2-04 quota transacional e outbox de cleanup; scheduler de produção ainda pendente.",
     test: "Integração expira sessão, libera reserva e conclui cleanup local; scheduler automático ainda pendente.",
   },
   {
@@ -701,7 +683,7 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     path: "/api/v1/mcp/conexoes",
     sensitive: true,
     verifiedAgainstApi: false,
-    expectedContract: "McpConnectionSchema[]",
+    expectedContract: "McpOverviewSchema.connections",
     policy:
       "URL e status conectado só quando configurados e testados. A interface não armazena tokens em texto aberto. Nunca aprovar em nome de humano.",
     expectedError: "503 servidor MCP não configurado; 403 escopo insuficiente.",
