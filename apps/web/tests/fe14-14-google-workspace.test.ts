@@ -20,10 +20,10 @@ describe("FE-14-14 — Google Workspace fail-closed", () => {
     const central = source("src/modules/integrations/components/GoogleWorkspaceCentral.tsx");
 
     expect(page).toContain("OAuth indisponível");
-    expect(page).toMatch(/TabsTrigger[\s\S]*value=\"calendar\"[\s\S]*disabled/);
-    expect(page).toMatch(/TabsTrigger[\s\S]*value=\"contacts\"[\s\S]*disabled/);
-    expect(page).toMatch(/TabsTrigger[\s\S]*value=\"drive\"[\s\S]*disabled/);
-    expect(page).toMatch(/TabsTrigger[\s\S]*value=\"gmail\"[\s\S]*disabled/);
+    expect(page).toMatch(/TabsTrigger[\s\S]*value="calendar"[\s\S]*disabled/);
+    expect(page).toMatch(/TabsTrigger[\s\S]*value="contacts"[\s\S]*disabled/);
+    expect(page).toMatch(/TabsTrigger[\s\S]*value="drive"[\s\S]*disabled/);
+    expect(page).toMatch(/TabsTrigger[\s\S]*value="gmail"[\s\S]*disabled/);
     expect(central).toContain("Integração indisponível");
     expect(central).toMatch(/disabled[\s\S]*Conectar — indisponível/);
     expect(central).toContain("A interface não confirma, armazena ou simula tokens do Google");
