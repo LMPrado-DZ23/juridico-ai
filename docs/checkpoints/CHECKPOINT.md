@@ -492,6 +492,9 @@ rotas FastAPI de cliente/grant/publicação, políticas legadas tenant-safe e
 frontend Portal foram implementados. API unitária -> `15 PASS`; integração
 PostgreSQL sintética -> `36 PASS`, incluindo os `11` testes F1-11; web ->
 `33 arquivos / 112 testes PASS`; typecheck, Ruff, compileall e build -> PASS.
+EVIDENCE: GitHub Actions no SHA `c7a2756` -> Backend `50421627146` e
+`50421634451`, Frontend `50421627115` e `50421634292`; todos os checks do PR
+`#3` -> PASS, incluindo E2E autenticado MCP tenant A/B, Mobile e Desktop.
 
 NÃO VERIFICADO: CI do novo commit, rollback `up/down/up` reproduzido pelo
 orquestrador em banco isolado, homologação visual, paginação do Portal,
