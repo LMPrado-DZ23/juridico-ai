@@ -620,3 +620,16 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/fe16-07-process-data-integrity.test.ts` + regressão focalizada -> 3 arquivos / 6 testes PASS; suíte web -> `40 arquivos / 126 testes PASS`; ESLint, Prettier, typecheck, build de produção e `git diff --check` -> PASS local.
 - EVIDENCE: Frontend gate `50453923819` e Backend gate `50453923862` no commit `97acfdd` -> `success`; gates de PR `50453927727` e `50453927680` também -> `success`.
 - Pendente: contratos FastAPI e autorização server-side do domínio, E2E específico da ficha, revisão independente externa e homologação visual/assistiva.
+
+## FE-17-05 — Central Documental fail-closed e sem Storage legado
+
+- Estado: `🌗 LOCAL_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir leitura/download legado sem contrato operacional verificável.
+- A rota `/documentos/` agora falha fechada: consultas documentais, Data Room, auditoria, compartilhamento, upload legado e URLs de Storage não executam Supabase diretamente.
+- A UI distingue indisponibilidade de carregamento e não apresenta download, OCR, versões, visualização, compartilhamento, histórico ou revogação como ações operacionais sem contrato.
+- O Data Room usa tipos explícitos e não afirma `Seguro`/`Criptografado` sem resposta autorizada do servidor.
+- EVIDENCE: `tests/fe17-05-central-documental.test.ts` + `tests/fe17-document-actions-integrity.test.ts` -> 2 arquivos / 7 testes PASS; suíte web -> 41 arquivos / 131 testes PASS.
+- EVIDENCE: `npm --workspace apps/web run typecheck`, ESLint focalizado, Prettier, `npm --workspace apps/web run build` e `git diff --check` -> PASS local.
+- EVIDENCE: E2E público com servidor local -> 20/21 PASS; um cenário de foco do skip-link falhou somente no WebKit e não é tocado por esta fatia; CI permanece gate obrigatório.
+- Revisão adversarial: identificou e confirmou os acessos Supabase/Storage, `company_id` no cliente, estados vazios ambíguos e botões mortos antes da correção; revisão independente pós-correção externa ainda não executada.
+- Pendente: contrato FastAPI tenant-scoped real, autorização server-side, E2E autenticado da Central, revisão independente externa e homologação visual/assistiva.

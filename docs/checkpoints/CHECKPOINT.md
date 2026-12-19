@@ -901,3 +901,29 @@ fatia.
 NÃO VERIFICADO: contratos FastAPI e autorização server-side do domínio, E2E
 específico da ficha e homologação visual/assistiva. O bloco não equivale a
 `FRONTEND_10_DE_10`.
+
+## FE-17-05 — Central Documental fail-closed e sem Storage legado
+
+STATUS: `🌗 LOCAL_VERIFIED`; progresso verificado da fatia: `100%` no escopo
+frontend de impedir leitura, download e ações documentais sem contrato operacional
+tenant-scoped verificável.
+
+EVIDENCE: `useDataRoom.ts` não consulta Supabase nem grava logs/compartilhamentos;
+`document-service.ts` não consulta tabelas, Storage, `auth` ou deriva
+`company_id`; `DataRoomBrowser.tsx` bloqueia visualização, download,
+compartilhamento, histórico e revogação; `DocumentsListPage.tsx` bloqueia
+download, OCR e versões e diferencia erro de indisponibilidade do estado vazio.
+
+EVIDENCE: `tests/fe17-05-central-documental.test.ts` +
+`tests/fe17-document-actions-integrity.test.ts` -> 2 arquivos / 7 testes PASS;
+suíte web -> 41 arquivos / 131 testes PASS; typecheck, ESLint focalizado,
+Prettier, build de produção e `git diff --check` -> PASS local.
+
+REVISÃO: revisão adversarial independente antes da implementação confirmou os
+achados FE17-05-01 a FE17-05-12; novo agente independente pós-correção ainda
+não foi executado nesta fatia.
+
+NÃO VERIFICADO: contrato FastAPI genérico de documentos/Data Room, autorização
+server-side, E2E autenticado tenant A/B da Central, homologação visual/assistiva
+e revisão independente pós-correção. O bloco não equivale a
+`FRONTEND_10_DE_10` ou `PRONTO_PARA_PILOTO`.
