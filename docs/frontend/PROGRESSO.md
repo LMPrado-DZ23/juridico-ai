@@ -654,3 +654,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate `50459466351` e Backend gate `50459461788` no SHA `6879ce8` -> `success`; Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B passaram.
 - Revisão adversarial: duas auditorias independentes confirmaram Supabase direto, formulário que sempre falhava, ações sem handler, estados vazios ambíguos, `any`, risco de PII em log e acessibilidade incompleta; a fatia fechou a superfície inteira sem ativar contrato inexistente.
 - Pendente: contrato FastAPI/MCP WhatsApp tenant-scoped, autorização por papel/tenant, idempotência, confirmação do provedor, histórico real e homologação visual/assistiva quando o conector for habilitado.
+
+## FE-13-08 — OCR fail-closed sem contrato operacional
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir consultas, mutações e confirmações fictícias de OCR.
+- A rota e o serviço não consultam mais Supabase nem executam derivação client-side de tenant. Extrações, sugestões, validação, cadastro, confiança e processamento não são renderizados como dados operacionais.
+- O serviço usa `OCRUnavailableError`; os hooks não exibem toast de sucesso, não fazem retry automático e não refazem consultas ao recuperar foco. O widget apresenta indisponibilidade explícita e nenhum botão fictício.
+- EVIDENCE: `tests/fe13-08-ocr-integrity.test.ts` -> 4 testes estruturais PASS no CI; verificação estática local e `git diff --check` PASS. Execução local completa ficou `NOT_VERIFIED` porque o `pnpm exec` tentou reinstalar `@dz23/contracts` no registry público e recebeu 404.
+- EVIDENCE: Frontend gate `50460612090` e Backend gate `50460612072` no SHA `ee664df` -> `success`; Web, Mobile, Desktop, Lighthouse e E2E autenticado tenant A/B passaram.
+- Revisão adversarial: inspeção do fluxo confirmou Supabase direto, `company_id`, toast de validação/aceite, cadastro automático fictício e estados vazios ambíguos; a superfície foi fechada sem inventar contrato backend.
+- Pendente: contrato FastAPI/MCP OCR tenant-scoped, autorização por papel/tenant, processamento assíncrono real, validação de saída, auditoria, limites de custo e homologação visual/assistiva.

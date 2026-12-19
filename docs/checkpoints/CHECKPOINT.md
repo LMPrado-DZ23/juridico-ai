@@ -970,3 +970,27 @@ do provedor e homologação visual/assistiva permanecem NÃO VERIFICADOS.
 
 PRÓXIMO PASSO: continuar pelo inventário de integrações/Finanças/OCR, mantendo
 qualquer conector sem contrato em estado fail-closed.
+
+## FE-13-08 — OCR fail-closed sem contrato operacional
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir consultas, mutações e confirmações fictícias de OCR.
+
+EVIDENCE: rota e serviço sem Supabase; nenhum fluxo deriva tenant no cliente. OCR
+widget substituído por estado explícito de indisponibilidade; extrações,
+confiança, sugestões, validação, cadastro e processamento não são exibidos como
+dados reais. Serviço lança `OCRUnavailableError`; hooks sem toast de sucesso,
+retry automático ou refetch em foco. Teste estrutural 4/4 e `git diff --check`
+PASS; execução local completa não verificada por 404 de `@dz23/contracts` no
+registry público.
+
+EVIDENCE: SHA `ee664df`; Frontend `50460612090` e Backend `50460612072` ->
+`success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado.
+
+REVISÃO: inspeção adversarial confirmou Supabase direto, `company_id`, toasts de
+sucesso, cadastro automático fictício e estados vazios ambíguos. Contrato OCR,
+autorização server-side, workers, validação de saída, custo e homologação visual
+permanecem NÃO VERIFICADOS.
+
+PRÓXIMO PASSO: auditar Finanças e rotas de configurações legadas, mantendo os
+fluxos sem contrato em estado fail-closed.
