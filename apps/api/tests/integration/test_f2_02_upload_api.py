@@ -27,6 +27,11 @@ from dz23_api.page_inventory import (
     enqueue_page_inventory,
     enumerate_page_inventory,
 )
+from dz23_api.page_processing import (
+    claim_page_processing,
+    enqueue_page_processing,
+    process_page_job,
+)
 from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
@@ -55,8 +60,9 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute((migration_root / "010_f2_06_zip_jobs.up.sql").read_text())
         conn.execute((migration_root / "011_f2_07_zip_extraction.up.sql").read_text())
         conn.execute((migration_root / "012_f2_08_page_inventory_jobs.up.sql").read_text())
+        conn.execute((migration_root / "013_f2_09_selective_page_processing.up.sql").read_text())
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_documents TO dz23_f102_app")
-        conn.execute("GRANT SELECT, INSERT ON f201_document_pages TO dz23_f102_app")
+        conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_document_pages TO dz23_f102_app")
         conn.execute(
             "GRANT SELECT, INSERT, UPDATE ON f202_upload_sessions, f202_upload_parts "
             "TO dz23_f102_app"
@@ -68,6 +74,7 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f205_zip_jobs TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT ON f206_zip_entries TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f207_page_inventory_jobs TO dz23_f102_app")
+        conn.execute("GRANT SELECT, INSERT, UPDATE ON f208_page_processing_jobs TO dz23_f102_app")
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS f204_upload_cleanup_tasks CASCADE")
@@ -75,6 +82,7 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute("DROP TABLE IF EXISTS f205_zip_jobs CASCADE")
         conn.execute("DROP TABLE IF EXISTS f206_zip_entries CASCADE")
         conn.execute("DROP TABLE IF EXISTS f207_page_inventory_jobs CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f208_page_processing_jobs CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_parts CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_sessions CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
@@ -427,3 +435,54 @@ def test_page_inventory_enumerates_pdf_without_marking_pages_ready(
         ).fetchone()
     assert statuses == [(1, "pendente"), (2, "pendente")]
     assert state == ("completed",)
+
+
+def test_selective_processing_blocks_ocr_without_marking_page_ready(
+    upload_database: None,
+):
+    pdf = io.BytesIO()
+    writer = PdfWriter()
+    writer.add_blank_page(width=612, height=792)
+    writer.write(pdf)
+    payload = pdf.getvalue()
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-09-selective-ocr-01"},
+        json={"file_name": "digitalizado.pdf", "size_bytes": len(payload), "total_parts": 1},
+    )
+    assert created.status_code == 201
+    upload_id = UUID(created.json()["id"])
+    assert (
+        _client()
+        .put(f"/api/v1/uploads/{upload_id}/parts/1", headers=headers, content=payload)
+        .status_code
+        == 200
+    )
+    completed = _client().post(f"/api/v1/uploads/{upload_id}/complete", headers=headers)
+    assert completed.status_code == 200
+    document_id = UUID(completed.json()["document_id"])
+
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        inventory_job = enqueue_page_inventory(conn, TENANT_A, document_id)
+        inventory_claim = claim_page_inventory(conn, TENANT_A, "page-worker-a", lease_seconds=300)
+        assert inventory_claim is not None and inventory_claim.job_id == inventory_job
+        assert enumerate_page_inventory(conn, TENANT_A, inventory_claim, get_settings()) == 1
+        page_id = conn.execute(
+            "SELECT id FROM f201_document_pages WHERE document_id = %s", (document_id,)
+        ).fetchone()[0]
+        processing_job = enqueue_page_processing(conn, TENANT_A, page_id)
+        processing_claim = claim_page_processing(conn, TENANT_A, "ocr-worker-a", lease_seconds=300)
+        assert processing_claim is not None and processing_claim.job_id == processing_job
+        assert process_page_job(conn, TENANT_A, processing_claim, get_settings()) == "blocked_ocr"
+        page = conn.execute(
+            "SELECT status, text_source FROM f201_document_pages WHERE id = %s", (page_id,)
+        ).fetchone()
+        job_state = conn.execute(
+            "SELECT state FROM f208_page_processing_jobs WHERE id = %s", (processing_job,)
+        ).fetchone()
+    assert page == ("pendente", None)
+    assert job_state == ("blocked_ocr",)
