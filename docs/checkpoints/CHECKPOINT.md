@@ -1404,3 +1404,26 @@ não estão comprovados.
 PRÓXIMO PASSO: fechar a decisão de MFA/alçada para escrita de campos de caso ou
 seguir para a próxima superfície do inventário, preservando `mcp:read` como
 autorização server-side independente da UI.
+
+## FE-14-32 — Nomes do registry MCP tipados estaticamente
+
+EVIDENCE: `McpToolName` deixou de usar `Literal[*TOOL_NAMES]`, que falhava no
+`mypy`, e passou a usar valores estáticos com constantes `Final`. `McpTool.name`,
+`TOOL_DEFINITIONS`, `TOOL_INPUT_SCHEMAS` e `TOOL_HANDLERS` agora carregam o
+contrato tipado. Mypy do módulo, Ruff, formatação e 17 testes backend focados ->
+PASS. SHA final `f2ea13d`; Backend gate `50486226566` e Frontend gate
+`50486226560` -> `success`, incluindo os gates de CI do repositório.
+
+REVISÃO: auditorias independentes reproduziram a incompatibilidade de análise
+estática e confirmaram que o runtime Pydantic/OpenAPI permanecia correto. A
+correção foi limitada à tipagem e às referências dos nomes, sem ampliar
+autorização ou capacidade operacional.
+
+NÃO VERIFICADO: este bloco não cria fonte única cross-language; o frontend ainda
+mantém seu contrato TypeScript independente. MFA/alçada, conector externo,
+identidade FastAPI real na rota de produto e WCAG independente permanecem
+pendentes.
+
+PRÓXIMO PASSO: decidir e implementar, em fatia própria, um gate ou manifesto
+versionado de compatibilidade entre registry Python e contrato TypeScript antes
+de adicionar novas ferramentas MCP.

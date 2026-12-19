@@ -858,3 +858,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50484771473](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771473) e Frontend gate [50484771389](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50484771389) -> `success` no SHA `2f7bd0b`; PostgreSQL/RLS, E2E autenticado MCP, Web, Desktop, Mobile, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Lovelace the 2nd identificou a ausência de autorização server-side e o patch vazio; Feynman the 2nd auditou a fronteira frontend/backend; Curie the 2nd definiu a matriz negativa. O CI encontrou e corrigiu uma expectativa de status (`400` para ferramenta desconhecida) e uma incompatibilidade do harness com o gate de sessão, ambos retestados verdes.
 - Pendente: MFA/aprovação para campos de negócio, política de alçada, conector externo real, E2E da rota de produto com identidade FastAPI real e homologação WCAG independente. O indicador global permanece `44%` provisório.
+
+## FE-14-32 — Nomes do registry MCP tipados estaticamente
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de eliminar o `Literal` dinâmico inválido para análise estática e tipar o nome das ferramentas e mapas de dispatch com `McpToolName`.
+- O backend agora usa constantes `Final` para `consultar_processo` e `atualizar_processo`, mantém `McpToolName` estaticamente conhecido e aplica o alias nos registros, definições, schemas e handlers. O comportamento Pydantic/OpenAPI foi preservado.
+- EVIDENCE: `mypy --no-incremental --follow-imports=skip apps/api/src/dz23_api/mcp.py` -> PASS; Ruff check/format -> PASS; testes focados backend -> 17 PASS; `git diff --check` -> PASS.
+- EVIDENCE: Backend gate [50486226566](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226566) e Frontend gate [50486226560](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50486226560) -> `success` no SHA `f2ea13d`.
+- Revisão adversarial: a auditoria identificou que `Literal[*TOOL_NAMES]` funcionava em runtime, mas falhava no `mypy`; a correção foi aplicada e retestada antes do push. A auditoria também registrou que a sincronização automática Python/TypeScript continua fora deste bloco.
+- Pendente: fonte única ou gate cross-language backend/frontend, consolidação de schema/handler em especificação canônica, MFA/alçada, conector externo e homologação WCAG. O indicador global permanece `44%` provisório.
