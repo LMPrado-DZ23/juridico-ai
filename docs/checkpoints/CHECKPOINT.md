@@ -1603,3 +1603,10 @@ credenciais ao frontend.
 - Alterações: role e permissões são extraídos com tipos estreitos, permissões ausentes são filtradas e o perfil é convertido via `unknown` para o contrato `UserProfile`.
 - Evidência: typecheck Web PASS; lint focalizado `src/services/auth/auth-service.ts` PASS; inventário esperado após a remoção: `68` erros e `7` avisos (`61` `no-explicit-any`).
 - Pendências: eliminar os 61 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## Checkpoint frontend — FE-01 core, automações e QueryClient
+
+- Objetivo: remover casts explícitos de serviços de infraestrutura e respeitar os tipos reais do Supabase.
+- Alterações: `coreService` usa o schema de `documents`, automações usam `Json` e inserts tipados, e o QueryClient trata erros como `unknown`.
+- Evidência: typecheck Web PASS; lint focalizado PASS; inventário esperado após a remoção: `59` erros e `7` avisos (`52` `no-explicit-any`).
+- Pendências: eliminar os 52 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

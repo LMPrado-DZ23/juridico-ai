@@ -12,15 +12,22 @@ export const createQueryClient = () => {
         gcTime: 1000 * 60 * 30, // 30 minutes (replaces cacheTime)
         refetchOnWindowFocus: false, // Prevents aggressive refetching
         refetchOnReconnect: "always",
-        retry: (failureCount, error: any) => {
+        retry: (failureCount, error: unknown) => {
           // Don't retry on auth or validation errors
-          if (error?.type === "unauthorized" || error?.type === "validation") return false;
+          if (
+            error &&
+            typeof error === "object" &&
+            "type" in error &&
+            (error.type === "unauthorized" || error.type === "validation")
+          )
+            return false;
           return failureCount < 2;
         },
       },
       mutations: {
-        onError: (error: any) => {
-          const message = error?.message || "Ocorreu um erro ao processar sua solicitação";
+        onError: (error: unknown) => {
+          const message =
+            error instanceof Error ? error.message : "Ocorreu um erro ao processar sua solicitação";
           toast.error(message);
         },
       },

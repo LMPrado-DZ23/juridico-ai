@@ -1,13 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import type { Json } from "@/integrations/supabase/types";
 
 export interface Automation {
   id: string;
   name: string;
   description: string;
   trigger_type: string;
-  trigger_config: any;
+  trigger_config: Json;
   is_active: boolean;
   actions?: AutomationAction[];
 }
@@ -16,9 +17,11 @@ export interface AutomationAction {
   id: string;
   automation_id: string;
   action_type: string;
-  action_config: any;
+  action_config: Json;
   sequence_order: number;
 }
+
+type AutomationActionInput = Pick<AutomationAction, "action_type" | "action_config">;
 
 export function useAutomations() {
   return useQuery({
@@ -47,13 +50,13 @@ export function useCreateAutomation() {
       name: string;
       trigger_type: string;
       is_active: boolean;
-      actions: Partial<AutomationAction>[];
+      actions: AutomationActionInput[];
     }) => {
       const { actions, ...automationData } = payload;
 
       const { data: automation, error: autoError } = await supabase
         .from("automations")
-        .insert([automationData as any])
+        .insert([automationData])
         .select()
         .single();
 
@@ -61,14 +64,15 @@ export function useCreateAutomation() {
 
       if (actions && actions.length > 0) {
         const actionsToInsert = actions.map((action, index) => ({
-          ...action,
+          action_type: action.action_type,
+          action_config: action.action_config,
           automation_id: automation.id,
           sequence_order: index,
         }));
 
         const { error: actionsError } = await supabase
           .from("automation_actions")
-          .insert(actionsToInsert as any);
+          .insert(actionsToInsert);
 
         if (actionsError) throw actionsError;
       }

@@ -1,7 +1,7 @@
 id,prioridade,requisito,teste,evidencia,estado,bloqueio
 FE-01-01,MUST,Dependências instaláveis com lockfile,npm ci,apps/web npm ci exit 0,PASS,
 FE-01-02,MUST,Build de produção executável,npm run build,Web e casca Desktop construídos com exit code 0; avisos de chunk registrados,PASS,
-FE-01-03,MUST,Lint sem erros,npm run lint,,FAIL,68 erros e 7 avisos no inventário atual; predominam 61 no-explicit-any
+FE-01-03,MUST,Lint sem erros,npm run lint,,FAIL,59 erros e 7 avisos no inventário atual; predominam 52 no-explicit-any
 FE-01-04,MUST,Typecheck sem erros,npm run typecheck,Web Mobile e Desktop typecheck com exit code 0,PASS,
 FE-01-05,MUST,Test runner configurado,npm test,Web 225 testes; Mobile 11 testes; Desktop smoke PASS,PASS,
 FE-01-06,MUST,Playwright configurado,npm run test:e2e,Web público 21/21 em Chromium/WebKit/mobile-chromium e Mobile 11/11; 21 casos autenticados skipped sem ambiente,LOCAL_VERIFIED,E2E autenticado completo e Mobile nativo ainda NAO_VERIFICADO

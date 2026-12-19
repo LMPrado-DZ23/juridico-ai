@@ -4,7 +4,7 @@ import { IntegrationDisabledError } from "@/components/feedback/IntegrationDisab
 export const coreService = {
   async generatePdf(
     templateId: string,
-    variables: Record<string, any>,
+    variables: Record<string, unknown>,
     companyId: string,
     userId: string,
   ) {
@@ -23,19 +23,18 @@ export const coreService = {
   },
 
   async uploadToVault(file: File, companyId: string, userId: string) {
+    void userId;
     const filePath = `${companyId}/${crypto.randomUUID()}-${file.name}`;
     const { error: uploadError } = await supabase.storage.from("vault").upload(filePath, file);
     if (uploadError) throw uploadError;
     const { data, error } = await supabase
-      .from("documents" as any)
+      .from("documents")
       .insert({
         company_id: companyId,
-        user_id: userId,
         name: file.name,
         file_path: filePath,
         file_type: file.type,
-        size_bytes: file.size,
-        storage_provider: "supabase",
+        file_size: file.size,
       })
       .select()
       .single();
@@ -43,7 +42,7 @@ export const coreService = {
     return data;
   },
 
-  async createSignatureRequest(docId: string, signers: any[], companyId: string) {
+  async createSignatureRequest(docId: string, signers: unknown[], companyId: string) {
     void docId;
     void signers;
     void companyId;
