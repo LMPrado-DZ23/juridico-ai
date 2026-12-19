@@ -350,15 +350,26 @@ def _verify_rls_visibility(database_dsn: str, admin_dsn: str) -> tuple[int, int]
         return visible_a, visible_b
     finally:
         if role_created:
-            with psycopg.connect(database_dsn, autocommit=True) as conn:
-                conn.execute(
-                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
-                    "WHERE usename = %s AND pid <> pg_backend_pid()",
-                    (role_name,),
-                )
-                conn.execute(sql.SQL("DROP OWNED BY {}").format(sql.Identifier(role_name)))
-            with psycopg.connect(admin_dsn, autocommit=True) as conn:
-                conn.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role_name)))
+            cleanup_errors: list[str] = []
+            try:
+                with psycopg.connect(database_dsn, autocommit=True) as conn:
+                    conn.execute(
+                        "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                        "WHERE usename = %s AND pid <> pg_backend_pid()",
+                        (role_name,),
+                    )
+                    conn.execute(sql.SQL("DROP OWNED BY {}").format(sql.Identifier(role_name)))
+            except Exception as exc:  # pragma: no cover - caminho de falha operacional
+                cleanup_errors.append(f"DROP OWNED da role temporária falhou: {exc}")
+            try:
+                with psycopg.connect(admin_dsn, autocommit=True) as conn:
+                    conn.execute(
+                        sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role_name))
+                    )
+            except Exception as exc:  # pragma: no cover - caminho de falha operacional
+                cleanup_errors.append(f"DROP ROLE temporária falhou: {exc}")
+            if cleanup_errors:
+                raise RuntimeError("; ".join(cleanup_errors))
 
 
 def _run_client(
@@ -455,7 +466,13 @@ def _prepare_client_credentials(
     )
     if completed.returncode != 0:
         detail = completed.stderr.decode("utf-8", errors="replace").strip()
-        raise RuntimeError(f"não foi possível preparar o pgpass temporário: {detail}")
+        cleanup_error = None
+        try:
+            _cleanup_client_credentials(runner, pgpass_path)
+        except Exception as exc:  # pragma: no cover - caminho de falha operacional
+            cleanup_error = str(exc)
+        suffix = f"; limpeza também falhou: {cleanup_error}" if cleanup_error else ""
+        raise RuntimeError(f"não foi possível preparar o pgpass temporário: {detail}{suffix}")
     return safe_dsn, {"PGPASSFILE": pgpass_path}, pgpass_path
 
 
