@@ -789,3 +789,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50475777363](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777363) e Backend gate [50475777447](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50475777447) -> `success` no SHA `b8bd572`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Plato the 2nd auditou Sofia, e as auditorias Hegel the 2nd/Franklin the 2nd do bloco anterior confirmaram os consumidores legados. Não foram inventados endpoints, ferramentas MCP ou resultados de IA.
 - Pendente: contratos FastAPI/MCP, DTOs, escopos server-side, tenant derivado da identidade, validação estruturada, prompt injection, redaction, limites de custo/tokens, timeouts, idempotência, auditoria append-only, testes A/B e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-26 — Central MCP alinhada ao registry real
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo frontend de impedir catálogo operacional hardcoded e instruções MCP não comprovadas.
+- A Central usa o overview autenticado e renderiza apenas descriptors devolvidos pelo registry; o runtime permanece limitado às duas ferramentas verificadas (`consultar_processo` e `atualizar_processo`).
+- A interface não exibe mais `python -m dz23_mcp`, snippets de conexão ou afirmação de operação externa sem contrato comprovado; configuração/teste ficam como aguardando ou não confirmado quando o overview ainda não validou o servidor.
+- EVIDENCE: `tests/fe14-26-mcp-registry-integrity.test.ts` -> testes estruturais PASS no CI; `git diff --check` -> PASS; execução local -> `NOT_VERIFIED` por dependências locais ausentes.
+- EVIDENCE: Frontend gate [50477303347](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303347) e Backend gate [50477303371](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303371) -> `success` no SHA `8228ecb`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Cicero the 2nd e Euclid the 2nd auditaram API/UX; Meitner the 2nd executou auditoria somente leitura. Confirmaram que o registry real possui duas ferramentas e identificaram contratos planejados legados fora do runtime.
+- Pendente: alinhar o catálogo compartilhado planejado ao registry operacional, tornar `configured/tested` semanticamente comprovado pela API, implementar adaptador/endpoint de cliente se aprovado, confirmação server-side para escrita, testes de igualdade registry/dispatch e homologação visual/assistiva. O indicador global permanece `44%` provisório.

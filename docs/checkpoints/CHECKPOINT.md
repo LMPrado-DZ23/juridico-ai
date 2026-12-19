@@ -1271,3 +1271,25 @@ auditoria append-only, testes A/B e homologação visual/assistiva.
 
 PRÓXIMO PASSO: auditar a Central MCP e garantir que ela exponha somente as
 ferramentas realmente registradas pela API atual.
+
+## FE-14-26 — Central MCP
+
+EVIDENCE: a Central usa `/api/v1/mcp/overview` e `/api/v1/mcp/executar`, removeu
+descrições e ferramentas planejadas hardcoded, e não exibe o comando não verificado
+`python -m dz23_mcp`. O teste `tests/fe14-26-mcp-registry-integrity.test.ts`
+passou no CI. SHA final `8228ecb`; Frontend gate `50477303347` e Backend gate
+`50477303371` -> `success`. Web, Desktop, Mobile, E2E autenticado MCP,
+typecheck, testes, build e Lighthouse passaram.
+
+REVISÃO: Cicero the 2nd e Euclid the 2nd auditaram API e frontend; Meitner the
+2nd realizou auditoria adversarial somente leitura. O registry atual foi
+confirmado com duas ferramentas operacionais: `consultar_processo` e
+`atualizar_processo`.
+
+NÃO VERIFICADO: catálogo compartilhado de ferramentas planejadas ainda diverge
+do registry operacional; `configured/tested` depende do contrato atual do
+overview; adaptador externo, confirmação server-side de escrita, igualdade
+registry/dispatch e homologação visual/assistiva permanecem pendentes.
+
+PRÓXIMO PASSO: fechar a divergência do contrato compartilhado sem ampliar o
+runtime, após mapear consumidores e definir o contrato operacional autorizado.
