@@ -372,6 +372,18 @@ def test_mcp_overview_is_real_and_tenant_scoped():
     assert all("tenant_id" not in tool for tool in body["tools"])
 
 
+@pytest.mark.parametrize("scope", ["casos:read", "casos:write", "casos:read casos:write"])
+def test_mcp_tools_endpoint_matches_overview_for_same_identity(scope: str):
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope=scope)
+
+    tools_response = _client().get("/api/v1/mcp/ferramentas", headers=headers)
+    overview_response = _client().get("/api/v1/mcp/overview", headers=headers)
+
+    assert tools_response.status_code == 200
+    assert overview_response.status_code == 200
+    assert tools_response.json() == overview_response.json()["tools"]
+
+
 def test_mcp_read_is_tenant_scoped_and_replay_is_idempotent():
     with psycopg.connect(_admin_url()) as conn:
         case_a = conn.execute(
