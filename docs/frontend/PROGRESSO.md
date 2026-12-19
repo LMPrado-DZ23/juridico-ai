@@ -902,3 +902,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: Backend gate [50490725731](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725731) e Frontend gate [50490725725](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50490725725) -> `success` no SHA `77f5053`, incluindo PostgreSQL/RLS, E2E MCP A/B, Web, Desktop, Mobile, E2E público, axe, Lighthouse e SEO.
 - Revisão adversarial: Socrates the 2nd identificou divergências de política e lacunas do corpus; Dirac the 2nd auditou a cobertura e confirmou que a implementação é parcial fora dos casos incluídos. As lacunas foram registradas, não mascaradas.
 - Riscos e pendências: `idempotencyKey` ainda exige UUID no frontend, mas aceita string de 1–200 no backend; `title: null` também possui semântica divergente; `maxItems` não tem semântica independente exercitada; MFA/alçada/aprovação server-side, conector externo, identidade FastAPI real na rota de produto e homologação WCAG permanecem fora deste bloco. O indicador global permanece `44%` provisório.
+
+## FE-36-GOOGLE — Preparação profissional para Google OAuth e Workspace
+
+- Estado: `🌗 LOCAL_VERIFIED`; progresso do bloco: `100%` no escopo de preparação frontend e `BLOQUEADO_POR_BACKEND` para funcionamento real.
+- Criada a fronteira única `apps/web/src/integrations/google/`, com contratos Zod, cliente API, OAuth, Calendar, Gmail, Drive, Contacts, estados de integração e erros normalizados.
+- A tela de login possui `Continuar com Google`, loading, prevenção de duplo clique e mensagens acessíveis. A autorização só pode começar pela URL emitida pelo backend; nenhum client secret, token ou URL fixa é criado no frontend.
+- O painel Google Workspace exibe somente status, conta, última sincronização, escopos e auditoria devolvidos por resposta válida; conectar, desconectar e revogar permanecem indisponíveis sem backend autorizado.
+- EVIDENCE: typecheck PASS; lint focalizado PASS; suíte web completa `60 arquivos / 193 testes` PASS; suíte Google + CSV `16 testes` PASS; build de produção PASS; scan dos chunks Google nomeados sem hits de segredo/token/storage proibido.
+- Revisão: Heisenberg the 2nd adicionou 8 testes estruturais cobrindo 30 endpoints, estados, contratos, ausência de segredo e fail-closed. Auditorias anteriores mantêm como pendência a autorização server-side e a publicação real.
+- Bloqueios: backend OAuth tenant-scoped, escopos mínimos, callback real, revogação, sincronização e E2E Google ainda não foram verificados; nenhum status de conexão é declarado. O indicador global permanece `44%` provisório.

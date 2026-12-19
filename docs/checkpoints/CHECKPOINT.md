@@ -1508,3 +1508,30 @@ FastAPI real na rota de produto e WCAG independente.
 PRÓXIMO PASSO: decidir formalmente as políticas divergentes e ampliar o corpus
 somente após essa decisão, sem tratar os casos sintéticos como integração
 completa ou homologação global. O indicador global permanece `44%` provisório.
+
+## FE-36-GOOGLE — Preparação profissional para Google OAuth e Workspace
+
+ESTADO: `LOCAL_VERIFIED`; progresso do bloco `100%` no escopo frontend. O
+funcionamento OAuth/Workspace permanece `BLOQUEADO_POR_BACKEND`.
+
+IMPLEMENTAÇÃO: `apps/web/src/integrations/google/` centraliza contratos Zod,
+cliente API e adaptadores para Login, Calendar, Gmail, Drive e Contacts. Os
+estados `indisponivel`, `nao_conectado`, `conectando`, `conectado`,
+`sincronizando`, `sincronizado`, `erro`, `token_expirado`, `revogado`,
+`sem_permissao` e `sessao_expirada` têm rótulos explícitos. A tela de login usa
+somente a URL de autorização devolvida pelo backend; o painel só exibe conta,
+escopos, auditoria e sincronização após resposta validada.
+
+EVIDENCE: typecheck, lint focalizado, build e suíte web completa (60 arquivos,
+193 testes) -> PASS. Testes Google/CSV focados (16 testes) -> PASS. Scan dos
+chunks Google nomeados não encontrou `client_secret`, `service_role`, tokens,
+`localStorage` ou `sessionStorage`. `ACEITE.csv` agora é validado por teste com
+sete colunas e estados permitidos.
+
+NÃO VERIFICADO: API OAuth real, callback, escopos finais, revogação, sincronização,
+MFA, E2E contra Google e publicação externa. Não há declaração de Google Login,
+Calendar, Gmail, Drive ou Contacts funcionando.
+
+PRÓXIMO PASSO: confirmar os contratos FastAPI com o dono/backend e executar uma
+integração autorizada; até lá, manter a superfície fail-closed e não adicionar
+credenciais ao frontend.
