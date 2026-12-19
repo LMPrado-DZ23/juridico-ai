@@ -1033,6 +1033,29 @@ PASS no SHA `ae9b2a8`.
 
 EVIDENCE: Frontend `50463153148` e Backend `50463153146` -> `success`.
 
+## FE-14-17 — Projuris fail-closed
+
+STATUS: `🟡 LOCAL_VERIFIED / CI_PENDING`; progresso da fatia: `100%` no escopo
+frontend de impedir credenciais e ações Projuris fictícias.
+
+EVIDENCE: `ProjurisIntegration.tsx` e a rota não usam Supabase ou `company_id`,
+não solicitam credenciais e não exibem salvar, sincronizar, escopos ou histórico.
+`git diff --check` -> PASS; teste estrutural `tests/fe14-17-projuris-integrity.test.ts`
+adicionado. Execução local ficou NOT_VERIFIED pela dependência privada ausente no
+registry público.
+
+EVIDENCE: commit `2734e2c` publicado na branch `fatia/f1-01-api-foundation`.
+Consulta dos checks GitHub foi BLOCKED_BY_EXTERNAL_DEPENDENCY por rate limit da API;
+CI não foi declarado verde sem evidência.
+
+NÃO VERIFICADO: contrato FastAPI/MCP Projuris, autorização server-side, credenciais
+seguras, sincronização idempotente, reconciliação, E2E por papel/tenant e
+homologação visual/assistiva.
+
+PRÓXIMO PASSO: consultar os checks do SHA `2734e2c` quando a API estiver disponível;
+se verdes, registrar CI_VERIFIED. Só então avançar para a próxima superfície do
+inventário.
+
 REVISÃO: auditorias independentes confirmaram a superfície fail-closed e
 identificaram bloqueadores da Edge Function Stripe para qualquer ativação futura:
 autorização específica de billing, allowlist de origem, idempotência, catálogo

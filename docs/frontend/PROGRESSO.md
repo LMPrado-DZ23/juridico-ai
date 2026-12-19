@@ -687,3 +687,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate `50463153148` e Backend gate `50463153146` no SHA `ae9b2a8` -> `success`.
 - Revisões adversariais independentes confirmaram a superfície fail-closed e registraram riscos da Edge Function Stripe que impedem ativação futura: autorização de cobrança, allowlist de origem, idempotência, validação de catálogo, confirmação por webhook e CORS. Esses riscos não foram mascarados nem corrigidos como se fossem frontend.
 - Pendente: contrato FastAPI/MCP de billing, autorização server-side com permissão específica, catálogo/preço server-side, idempotência, allowlist de redirect, confirmação de webhook, estados de pagamento, testes negativos A/B e homologação visual/assistiva. O checkout continua deliberadamente não implementado.
+
+## FE-14-17 — Projuris fail-closed sem contrato operacional
+
+- Estado: `🟡 LOCAL_VERIFIED / CI_PENDING`
+- Progresso do bloco: `100%` no escopo de impedir credenciais, sincronização, histórico e sucesso fictícios no frontend.
+- A rota e a página Projuris não consultam mais Supabase, não derivam `company_id`, não solicitam credenciais e não oferecem salvar, sincronizar, escopos ou histórico. A indisponibilidade é explícita e acessível até existir contrato tenant-scoped autorizado.
+- EVIDENCE: `tests/fe14-17-projuris-integrity.test.ts` foi adicionado; `git diff --check` -> PASS. Execução local do teste ficou `NOT_VERIFIED` porque `pnpm exec` tentou baixar `@dz23/contracts` do registry público e recebeu 404.
+- EVIDENCE: commit `2734e2c` publicado em `fatia/f1-01-api-foundation`; consulta dos runs ficou temporariamente `BLOCKED_BY_EXTERNAL_DEPENDENCY` por rate limit da API GitHub. CI não foi declarado verde sem leitura do resultado.
+- Revisão adversarial: auditorias paralelas cobriram Projuris, configurações/MCP e integrações; o achado crítico desta fatia foi a contradição entre banner de indisponibilidade e formulário operacional, corrigida na superfície da rota.
+- Pendente: contrato FastAPI/MCP Projuris tenant-scoped, autorização server-side, armazenamento seguro de credenciais, sincronização idempotente, reconciliação, auditoria, E2E por papel/tenant e homologação visual/assistiva.
