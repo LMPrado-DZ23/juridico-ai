@@ -948,3 +948,25 @@ ou homologação específica. Esses pontos permanecem NÃO VERIFICADOS.
 
 PRÓXIMO PASSO: selecionar a próxima superfície legada pelo inventário, sem ativar
 OAuth antes do contrato FastAPI tenant-scoped.
+
+## FE-15-07 — Central WhatsApp fail-closed sem contrato operacional
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir consulta Supabase, derivação de `company_id` e ações fictícias.
+
+EVIDENCE: rota e serviço sem Supabase/`company_id`; Central substituída por estado
+explícito de indisponibilidade; envio, histórico, instâncias, templates,
+configuração e automações não são apresentados como operacionais; hook sem toast
+de sucesso e serviço com `WhatsAppUnavailableError`. Teste estrutural 4/4 e
+`git diff --check` PASS; execução local completa não verificada por 404 de
+`@dz23/contracts` no registry público.
+
+EVIDENCE: SHA `6879ce8`; Frontend `50459466351` e Backend `50459461788` ->
+`success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado.
+
+REVISÃO: duas auditorias independentes confirmaram os riscos da superfície
+legada. Contrato FastAPI/MCP, autorização server-side, idempotência, confirmação
+do provedor e homologação visual/assistiva permanecem NÃO VERIFICADOS.
+
+PRÓXIMO PASSO: continuar pelo inventário de integrações/Finanças/OCR, mantendo
+qualquer conector sem contrato em estado fail-closed.
