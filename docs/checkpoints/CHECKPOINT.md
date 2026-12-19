@@ -39,6 +39,7 @@ Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `ma
 - Alterações: seleção de arquivo com teclado e descrição; `aria-label` no remover e ações; labels/selects associados; `.pdfa` incluído; afirmação `Criptografado` removida.
 - Evidência local: 3 arquivos / 9 testes PASS; ESLint focalizado, typecheck e `git diff --check` PASS.
 - Bloqueios: multipart real, storage local/S3 explícito, metadados, CORS, retry, cancelamento, tenant-scoped lookups e E2E browser permanecem pendentes. Botão de upload continua desabilitado.
+- CI: Frontend gates [50500026730](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026730) e [50500022542](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022542); Backend gates [50500026703](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500026703) e [50500022568](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50500022568), todos `success` para o SHA `145f933`.
 - 🟣 Proteção da `main` no GitHub (exigir PR, CI e revisão do dono; proibir push forçado) — obrigatória antes da F1 (GOAL §4 e §9), com `GITHUB_TOKEN` só leitura e sem secrets de repositório (plano §6.1).
 - 🟣 Ajustes em `.claude/` e `.githooks/` (testes do hook, `--force-with-lease`, regra de push nos 4 subagentes) dependem de PR do dono, porque essas pastas ficam bloqueadas aos agentes.
 
