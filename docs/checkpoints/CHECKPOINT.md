@@ -1067,3 +1067,30 @@ assinatura, testes negativos A/B, integração Stripe real e homologação visua
 
 PRÓXIMO PASSO: seguir para a próxima superfície frontend do inventário; não
 reativar planos ou checkout antes de todos os requisitos backend de cobrança.
+
+## FE-14-18 — componentes e serviços Google fail-closed
+
+STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
+frontend de impedir ações, consultas, mutações e escopos OAuth fictícios.
+
+EVIDENCE: componentes Google Calendar, Contacts, Drive e Gmail renderizam
+indisponibilidade explícita; serviços não usam Supabase, `company_id`, consultas
+ou mutações e falham com erro de domínio. A central não exibe escopos OAuth
+hardcoded e mantém heading/status acessíveis. Teste estrutural
+`tests/fe14-18-google-components-integrity.test.ts` adicionado e
+`git diff --check` -> PASS; suíte local completa ficou NOT_VERIFIED por 404 da
+dependência privada `@dz23/contracts` no registry público.
+
+EVIDENCE: SHA `100c87b`; Frontend gate #248 (`50465896424`) e Backend gate #213
+(`50465899025`) -> `success`; gate de PR Frontend #249 -> `success`.
+
+REVISÃO: Avicenna auditou componentes, Godel auditou serviços/consumidores e
+Tesla auditou testes/contratos antes da implementação. Não foi inventado
+endpoint, token, escopo aprovado ou autorização.
+
+NÃO VERIFICADO: contrato FastAPI/MCP OAuth tenant-scoped, menor privilégio,
+autorização server-side, máquina de estados, E2E por papel/tenant e homologação
+visual/assistiva. Código legado fora da superfície fechada permanece pendente.
+
+PRÓXIMO PASSO: auditar Configurações Master e Diagnóstico como fatia separada,
+mantendo qualquer operação sem contrato backend em estado fail-closed.

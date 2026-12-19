@@ -697,3 +697,14 @@ não aumenta o percentual verificado.
 - EVIDENCE: commits `2734e2c` e `6267c5a` publicados em `fatia/f1-01-api-foundation`; Frontend gate `50464670779` (#242) e Backend gate `50464670808` (#207) -> `success` no commit `6267c5a`, com Web, E2E autenticado, Mobile, Desktop e Lighthouse executados.
 - Revisão adversarial: auditorias paralelas cobriram Projuris, configurações/MCP e integrações; o achado crítico desta fatia foi a contradição entre banner de indisponibilidade e formulário operacional, corrigida na superfície da rota.
 - Pendente: contrato FastAPI/MCP Projuris tenant-scoped, autorização server-side, armazenamento seguro de credenciais, sincronização idempotente, reconciliação, auditoria, E2E por papel/tenant e homologação visual/assistiva.
+
+## FE-14-18 — componentes e serviços Google fail-closed
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir controles, consultas, mutações e escopos OAuth fictícios nos componentes e serviços Google.
+- Os quatro componentes de configurações Google renderizam indisponibilidade explícita e acessível. Os quatro serviços não consultam Supabase, não derivam `company_id`, não executam mutações e lançam erro de domínio até existir contrato OAuth autorizado.
+- A central Google não exibe escopos hardcoded, mantém status indisponível acessível e evita heading duplicado. Nenhum endpoint, token, evento, arquivo, contato, e-mail ou configuração foi inventado.
+- EVIDENCE: `tests/fe14-18-google-components-integrity.test.ts` adicionado; `git diff --check` -> PASS. A execução local completa permanece `NOT_VERIFIED` pela dependência privada `@dz23/contracts` ausente no registry público.
+- EVIDENCE: Frontend gate [#248](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465896424) e Backend gate [#213](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50465899025) -> `success` no SHA `100c87b`; gate de PR Frontend #249 também -> `success`.
+- Revisão adversarial: agentes Avicenna, Godel e Tesla auditaram componentes, serviços/consumidores e testes/contratos antes da implementação. A fatia não ativa OAuth nem inventa autorização tenant-scoped.
+- Pendente: contrato FastAPI/MCP OAuth tenant-scoped, menor privilégio, autorização server-side, máquina de estados, E2E por papel/tenant e homologação visual/assistiva. Código legado fora da superfície fechada requer auditoria posterior.
