@@ -70,16 +70,6 @@ export function GoogleWorkspaceCentral() {
         </Badge>
       </div>
 
-      <Card className="border-amber-200 bg-amber-50/50">
-        <CardContent className="flex items-start gap-3 pt-6 text-sm text-amber-950">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-          <p>
-            O conector OAuth do Google ainda não está ligado ao backend autorizado deste ambiente.
-            Nenhuma conexão, permissão ou token é simulado pela interface.
-          </p>
-        </CardContent>
-      </Card>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {integrations.map((integration) => (
           <Card
