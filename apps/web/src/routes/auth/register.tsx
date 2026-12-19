@@ -45,7 +45,7 @@ function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isValidatingToken, setIsValidatingToken] = useState(false);
-  const [inviteData, setInviteData] = useState<InviteData | null>(null);
+  const [inviteData] = useState<InviteData | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
 
   const search = useSearch({ from: "/auth/register" }) as { token?: string };
