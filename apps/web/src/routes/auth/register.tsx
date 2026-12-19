@@ -52,45 +52,22 @@ function RegisterPage() {
   const token = search.token;
 
   useEffect(() => {
-    const validateToken = async () => {
-      if (!token) return;
-
-      setIsValidatingToken(true);
-      try {
-        const { data: rawInvite, error } = await supabase
-          .from("user_invites" as never)
-          .select("email,expires_at")
-          .eq("token", token)
-          .eq("status", "pending")
-          .single();
-
-        const invite = rawInvite as unknown as InviteData | null;
-
-        if (error || !invite) {
-          setTokenError("Convite inválido ou já utilizado.");
-          return;
-        }
-
-        const expiresAt = invite.expires_at ? new Date(invite.expires_at) : null;
-        if (expiresAt && expiresAt < new Date()) {
-          setTokenError("Este convite expirou.");
-          return;
-        }
-
-        setInviteData(invite);
-        setEmail(invite.email);
-      } catch (err) {
-        setTokenError("Erro ao validar convite.");
-      } finally {
-        setIsValidatingToken(false);
-      }
-    };
-
-    validateToken();
+    if (!token) return;
+    setIsValidatingToken(false);
+    setTokenError(
+      "Convites estão temporariamente indisponíveis até existir validação e consumo transacional pelo serviço autorizado.",
+    );
   }, [token]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (token) {
+      setTokenError(
+        "Não é possível concluir um convite sem o contrato server-side de identidade e membership.",
+      );
+      return;
+    }
 
     if (password !== confirmPassword) {
       toast.error("Senhas não coincidem");
@@ -116,11 +93,7 @@ function RegisterPage() {
         return;
       }
 
-      if (inviteData) {
-        toast.success("Conta criada. O convite aguarda confirmação do serviço autorizado.");
-      } else {
-        toast.success("Conta criada!");
-      }
+      toast.success("Conta criada!");
 
       window.location.href = "/dashboard";
     } catch (err) {
