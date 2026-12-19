@@ -9,12 +9,11 @@ test.describe("site público", () => {
 
     await expect(page).toHaveTitle(/DZ23 Jurídico\.IA/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "IA jurídica com revisão humana",
+      "Inteligência jurídica para decisões fundamentadas.",
     );
-    await expect(page.getByRole("link", { name: "Criar acesso" }).first()).toHaveAttribute(
-      "href",
-      "/auth/register",
-    );
+    await expect(
+      page.getByRole("link", { name: /Solicitar demonstração/ }).first(),
+    ).toHaveAttribute("href", "/auth/register");
     await expect(page.getByText("Sob consulta").first()).toBeVisible();
     await expect(page.getByText("Testar Grátis")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("landing.png"), fullPage: true });

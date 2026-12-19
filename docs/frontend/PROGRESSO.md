@@ -961,3 +961,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: API contract/storage -> 20 testes PASS; frontend focal -> 23 testes PASS; typecheck, ESLint, Ruff e `git diff --check` PASS. Suíte web completa -> 64 arquivos / 225 testes PASS e build de produção PASS.
 - ABSENCE: integração F2-02 PostgreSQL -> 12 testes `skipped` por `DZ23_TEST_DATABASE_URL` ausente; S3/MinIO real, hash server-side no S3, versionamento/object lock, MIME/magic bytes, metadados tenant-scoped e E2E browser multipart ainda não foram verificados.
 - CI final do SHA `370c1fc`: Frontend gates [50504234836](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234836) e [50504228505](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228505); Backend gates [50504234759](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504234759) e [50504228551](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50504228551), todos `success`.
+
+## Bloco visual — landing premium DZ23 Jurídico.IA
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para a landing pública; homologação integral do frontend permanece pendente.
+- A landing foi reformulada com identidade navy/grafite/branco/violeta, hero orientado a decisão, prévia de painel jurídico sintético, seções de autos/provas, debate multi-IA, governança, MCP planejado, Sofia IA e acesso ao piloto.
+- O conteúdo declara implantação, demonstração ilustrativa e ausência de homologação; Claude e Codex aparecem como integração planejada, sem alegação operacional.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `npm run test:e2e:web` -> `21 passed, 21 skipped` (os skips são cenários autenticados sem credenciais); axe Chromium/WebKit/mobile -> PASS; screenshots desktop/mobile inspecionados; `design-qa.md` -> `final result: passed`.
+- Limitação: `npm run test:e2e:web` emitiu somente o aviso preexistente de code-splitting de `PortalProcesses`; o lint global continua com erros preexistentes em Edge Functions fora do escopo visual.
