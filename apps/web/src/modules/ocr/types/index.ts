@@ -19,7 +19,7 @@ export interface DocumentExtraction {
   company_id: string;
   document_id: string;
   extraction_type: ExtractionType;
-  extracted_data: Record<string, any>;
+  extracted_data: Record<string, unknown>;
   confidence_score?: number;
   is_validated: boolean;
   validated_by?: string;
@@ -32,7 +32,7 @@ export interface OCRSuggestion {
   company_id: string;
   extraction_id: string;
   target_entity: "client" | "process";
-  suggested_data: Record<string, any>;
+  suggested_data: Record<string, unknown>;
   status: SuggestionStatus;
   created_at: string;
 }

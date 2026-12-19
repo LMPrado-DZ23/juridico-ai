@@ -27,7 +27,7 @@ import {
   useMarketplaceFavorites,
   useToggleFavorite,
 } from "@/hooks/use-marketplace";
-import { MarketplaceItemType } from "@/services/marketplace-service";
+import { MarketplaceItemType, MarketplaceItemWithCategory } from "@/services/marketplace-service";
 import { cn } from "@/lib/utils";
 
 export function MarketplaceCentral() {
@@ -45,7 +45,7 @@ export function MarketplaceCentral() {
   const { data: favorites } = useMarketplaceFavorites();
   const toggleFavorite = useToggleFavorite();
 
-  const handleInstall = async (item: any) => {
+  const handleInstall = async (item: MarketplaceItemWithCategory) => {
     try {
       // 1. Registrar instalação
       const {
@@ -80,18 +80,18 @@ export function MarketplaceCentral() {
         await supabase.from("contract_templates").insert({
           company_id: profile.company_id,
           name: item.title,
-          description: item.description,
-          content: item.content || "",
-          category: item.category_id,
-        } as any);
+          content:
+            typeof item.content === "string" ? item.content : JSON.stringify(item.content ?? {}),
+          category: item.category_id || "marketplace",
+        });
         toast.success(`"${item.title}" instalado em Contratos > Modelos!`);
       } else if (item.type === "checklist" && item.content) {
         // Instalar como template de checklist
         await supabase.from("checklist_templates").insert({
-          company_id: profile.company_id,
           name: item.title,
           description: item.description,
-        } as any);
+          category: item.category_id || "marketplace",
+        });
         toast.success(`"${item.title}" instalado em Workflow > Checklists!`);
       } else {
         toast.success(`"${item.title}" instalado com sucesso!`);
@@ -231,12 +231,15 @@ export function MarketplaceCentral() {
             </p>
           </div>
         ) : (
-          items.map((item: any) => {
+          items.map((item) => {
             if (!item || !item.id) return null;
-            const content = (item.content || {}) as Record<string, any>;
+            const content = item.content;
             const isSofia =
               item.type === "sofia_template" ||
-              (content && typeof content === "object" && content.blueprint_id);
+              (content !== null &&
+                typeof content === "object" &&
+                !Array.isArray(content) &&
+                "blueprint_id" in content);
             const isPremium = (Number(item.price_estimated) || 0) > 0;
             const isPopular = (Number(item.install_count) || 0) > 100;
             const isNew = item.created_at

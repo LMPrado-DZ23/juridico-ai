@@ -4,12 +4,18 @@ import { contractIAService } from "../services/contractIAService";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+
+interface InterviewMessage {
+  role: "user" | "assistant";
+  content: string;
+}
 
 export const useContractInterview = (blueprintId: string) => {
   const { profile } = useAuth();
   const [interviewId, setInterviewId] = useState<string | null>(null);
-  const [collectedData, setCollectedData] = useState<Record<string, any>>({});
-  const [history, setHistory] = useState<any[]>([]);
+  const [collectedData, setCollectedData] = useState<Record<string, unknown>>({});
+  const [history, setHistory] = useState<InterviewMessage[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -29,8 +35,8 @@ export const useContractInterview = (blueprintId: string) => {
 
         if (existing) {
           setInterviewId(existing.id);
-          setCollectedData((existing.collected_data as Record<string, any>) || {});
-          setHistory((existing.conversation_history as any[]) || []);
+          setCollectedData((existing.collected_data as Record<string, unknown> | null) || {});
+          setHistory((existing.conversation_history as InterviewMessage[] | null) || []);
         } else {
           const newInterview = await contractIAService.createInterview(
             blueprintId,
@@ -68,18 +74,25 @@ export const useContractInterview = (blueprintId: string) => {
 
       if (aiError) throw aiError;
 
-      const newData = { ...collectedData, ...(aiResult?.extracted_data || {}) };
-      const updatedHistory = [
+      const extractedData = aiResult?.extracted_data;
+      const newData = {
+        ...collectedData,
+        ...(extractedData && typeof extractedData === "object" ? extractedData : {}),
+      };
+      const updatedHistory: InterviewMessage[] = [
         ...history,
         { role: "user", content: message },
-        { role: "assistant", content: aiResult?.reply || "Entendido. Prossiga." },
+        {
+          role: "assistant",
+          content: typeof aiResult?.reply === "string" ? aiResult.reply : "Entendido. Prossiga.",
+        },
       ];
 
       await contractIAService.updateInterviewData(interviewId, newData);
 
       await supabase
         .from("core_contract_interviews")
-        .update({ conversation_history: updatedHistory })
+        .update({ conversation_history: updatedHistory as unknown as Json })
         .eq("id", interviewId);
 
       return { newData, updatedHistory };
@@ -89,8 +102,11 @@ export const useContractInterview = (blueprintId: string) => {
       setHistory(data.updatedHistory);
       setIsProcessing(false);
     },
-    onError: (err: any) => {
-      toast.error("Erro no processamento da Sofia: " + err.message);
+    onError: (err: unknown) => {
+      toast.error(
+        "Erro no processamento da Sofia: " +
+          (err instanceof Error ? err.message : "tente novamente."),
+      );
       setIsProcessing(false);
     },
   });

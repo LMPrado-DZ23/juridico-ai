@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { WorkflowRun, WorkflowPriority, WorkflowStatus } from "../types";
+import { WorkflowRun, WorkflowRunInput, WorkflowPriority, WorkflowStatus } from "../types";
 
 interface WorkflowFormDialogProps {
   open: boolean;
@@ -39,7 +39,7 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
   const { data: processes } = useProcesses();
   const { data: contracts } = useContracts();
 
-  const [formData, setFormData] = useState<any>({
+  const [formData, setFormData] = useState<WorkflowRunInput>({
     status: "active" as WorkflowStatus,
     priority: "medium" as WorkflowPriority,
   });
@@ -78,8 +78,8 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
     onOpenChange(false);
   };
 
-  const updateField = (field: string, value: any) => {
-    setFormData((prev: any) => ({ ...prev, [field]: value }));
+  const updateField = <K extends keyof WorkflowRunInput>(field: K, value: WorkflowRunInput[K]) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -156,7 +156,7 @@ export function WorkflowFormDialog({ open, onOpenChange, run }: WorkflowFormDial
               <Label>Prioridade</Label>
               <Select
                 value={formData.priority}
-                onValueChange={(val) => updateField("priority", val)}
+                onValueChange={(val) => updateField("priority", val as WorkflowPriority)}
               >
                 <SelectTrigger>
                   <SelectValue />

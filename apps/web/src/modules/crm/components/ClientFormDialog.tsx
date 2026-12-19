@@ -32,6 +32,30 @@ interface ClientFormDialogProps {
   client?: Client;
 }
 
+const EMPTY_ADDRESS: ClientFormData["address"] = {
+  street: "",
+  number: "",
+  complement: "",
+  neighborhood: "",
+  city: "",
+  state: "",
+  zip: "",
+};
+
+function normalizeAddress(value: Client["address"]): ClientFormData["address"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ...EMPTY_ADDRESS };
+  const address = value as Record<string, unknown>;
+  return {
+    street: typeof address.street === "string" ? address.street : "",
+    number: typeof address.number === "string" ? address.number : "",
+    complement: typeof address.complement === "string" ? address.complement : "",
+    neighborhood: typeof address.neighborhood === "string" ? address.neighborhood : "",
+    city: typeof address.city === "string" ? address.city : "",
+    state: typeof address.state === "string" ? address.state : "",
+    zip: typeof address.zip === "string" ? address.zip : "",
+  };
+}
+
 export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialogProps) {
   const createClient = useCreateClient();
   const updateClient = useUpdateClient();
@@ -61,8 +85,8 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
     if (cnpjData && type === "company") {
       setFormData((prev) => ({
         ...prev,
-        name: (cnpjData as any).razao_social || cnpjData.nome || prev.name,
-        trade_name: (cnpjData as any).nome_fantasia || cnpjData.fantasia || prev.trade_name,
+        name: cnpjData.razao_social || cnpjData.nome || prev.name,
+        trade_name: cnpjData.nome_fantasia || cnpjData.fantasia || prev.trade_name,
         email: cnpjData.email || prev.email,
         phone: cnpjData.telefone || prev.phone,
         address: {
@@ -88,7 +112,7 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
         phone: client.phone || "",
         phone_celular: client.phone_celular || "",
         phone_whatsapp: client.phone_whatsapp || "",
-        status: client.status as any,
+        status: client.status || "active",
         category: client.category || "Lead",
         type: client.legal_entity?.type === "company" ? "company" : "individual",
         cpf: client.legal_entity?.cpf || "",
@@ -96,15 +120,7 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
         cnpj: client.legal_entity?.cnpj || "",
         trade_name: client.legal_entity?.trade_name || "",
         responsible_name: client.legal_entity?.responsible_name || "",
-        address: (client.address as any) || {
-          street: "",
-          number: "",
-          complement: "",
-          neighborhood: "",
-          city: "",
-          state: "",
-          zip: "",
-        },
+        address: normalizeAddress(client.address),
       });
     } else {
       setType("individual");
@@ -149,7 +165,7 @@ export function ClientFormDialog({ open, onOpenChange, client }: ClientFormDialo
     onOpenChange(false);
   };
 
-  const updateField = (field: string, value: any) => {
+  const updateField = <K extends keyof ClientFormData>(field: K, value: ClientFormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 

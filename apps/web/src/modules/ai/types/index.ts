@@ -22,7 +22,7 @@ export interface AIConversation {
   model_provider: AIProvider;
   model_name: string;
   system_prompt?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 }
@@ -44,9 +44,9 @@ export interface AIMessage {
       id: string;
       title: string;
     }>;
-    tool_calls?: any[];
-    tool_results?: any[];
-    [key: string]: any;
+    tool_calls?: unknown[];
+    tool_results?: unknown[];
+    [key: string]: unknown;
   };
   created_at: string;
 }
@@ -56,7 +56,7 @@ export interface AIContext {
   conversation_id: string;
   entity_type: "client" | "process" | "contract" | "finance" | "document";
   entity_id: string;
-  content_snapshot?: any;
+  content_snapshot?: unknown;
   created_at: string;
 }
 
@@ -74,7 +74,7 @@ export interface AIMemory {
   relevance_score: number;
   last_accessed_at: string;
   access_count: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   expires_at?: string;
   created_at: string;
   updated_at: string;

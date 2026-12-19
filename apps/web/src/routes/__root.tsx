@@ -220,7 +220,7 @@ function RootComponent() {
         navigator.serviceWorker
           .register("/sw.js")
           .then((registration) => {
-            logger.info("SW registered: ", registration);
+            logger.info("SW registered", { scope: registration.scope });
           })
           .catch((registrationError) => {
             logger.error("SW registration failed: ", registrationError);

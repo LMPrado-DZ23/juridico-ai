@@ -17,6 +17,21 @@ export interface ViaCepResponse {
   erro?: boolean;
 }
 
+export interface BrasilApiCnpjResponse {
+  razao_social?: string;
+  nome?: string;
+  nome_fantasia?: string;
+  fantasia?: string;
+  email?: string;
+  telefone?: string;
+  logradouro?: string;
+  numero?: string;
+  bairro?: string;
+  municipio?: string;
+  uf?: string;
+  cep?: string;
+}
+
 export const externalApiService = {
   /**
    * Consulta inteligente com Cache e Fallback
@@ -69,10 +84,10 @@ export const externalApiService = {
     }
   },
 
-  async fetchCnpj(cnpj: string) {
+  async fetchCnpj(cnpj: string): Promise<BrasilApiCnpjResponse | null> {
     const cleanCnpj = cnpj.replace(/\D/g, "");
     if (cleanCnpj.length !== 14) return null;
-    const data = await this.fetchBrasilApi("cnpj", cleanCnpj);
+    const data = (await this.fetchBrasilApi("cnpj", cleanCnpj)) as BrasilApiCnpjResponse | null;
     if (data) return data;
     return null;
   },

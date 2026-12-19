@@ -2,6 +2,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { workflowService } from "../services/workflowService";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
+import type { WorkflowRunInput } from "../types";
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
+}
 
 export function useWorkflowStages() {
   const { profile } = useAuth();
@@ -48,13 +53,13 @@ export function useToggleChecklistItem() {
 export function useCreateWorkflowRun() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: any) => workflowService.createWorkflowRun(data),
+    mutationFn: (data: WorkflowRunInput) => workflowService.createWorkflowRun(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflow-runs"] });
       toast.success("Fluxo iniciado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao iniciar fluxo", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao iniciar fluxo", { description: errorMessage(error) });
     },
   });
 }
@@ -62,14 +67,14 @@ export function useCreateWorkflowRun() {
 export function useUpdateWorkflowRun() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) =>
+    mutationFn: ({ id, data }: { id: string; data: WorkflowRunInput }) =>
       workflowService.updateWorkflowRun(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflow-runs"] });
       toast.success("Fluxo atualizado com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao atualizar fluxo", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao atualizar fluxo", { description: errorMessage(error) });
     },
   });
 }
@@ -82,8 +87,8 @@ export function useDeleteWorkflowRun() {
       queryClient.invalidateQueries({ queryKey: ["workflow-runs"] });
       toast.success("Fluxo removido com sucesso");
     },
-    onError: (error: any) => {
-      toast.error("Erro ao remover fluxo", { description: error.message });
+    onError: (error: unknown) => {
+      toast.error("Erro ao remover fluxo", { description: errorMessage(error) });
     },
   });
 }

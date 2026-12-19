@@ -1575,3 +1575,10 @@ credenciais ao frontend.
 - Alterações: formatação canônica nos arquivos do frontend e tipagem incremental em contratos centrais, autenticação, integração Projuris, checklist e layout; o teste estático do Diagnóstico foi preservado após a formatação.
 - Evidência: inventário `eslint . --format json` -> `131` erros e `7` avisos; antes desta fatia eram `10.201` problemas. `npm run typecheck` PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop smoke); `npm run build` PASS; `npm run test:e2e` PASS (Web 21 pass/21 skipped por ausência de autenticação e Mobile 11 pass); `git diff --check` PASS.
 - Pendências: os 125 `no-explicit-any` restantes exigem tipagem por domínio em múltiplos módulos; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## Checkpoint frontend — FE-01 tipagem incremental de domínios
+
+- Objetivo: remover tipagens explícitas inseguras dos domínios de AI, workflow, OCR, CRM e marketplace sem alterar autorização ou inventar integração.
+- Alterações: contratos de metadata passaram a `unknown`/`Json`; logger normaliza contexto serializável; workflow ganhou `WorkflowRunInput`; marketplace usa tipos de item/categoria e inserts compatíveis com o schema; entrevista e formulário CRM usam tipos de mensagem/campos; o artefato MCP gerado permanece excluído do lint e validado pelo gerador.
+- Evidência: inventário `eslint . --format json` -> `89` erros e `7` avisos (`82` `no-explicit-any`); `npm --workspace apps/web run typecheck` PASS; lint focalizado dos arquivos da fatia PASS, exceto aviso preexistente de dependência do hook CRM registrado; CI do commit anterior `778f96c` Frontend e Backend `success`.
+- Pendências: eliminar os 82 `no-explicit-any` restantes e os avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.

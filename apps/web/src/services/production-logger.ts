@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 /**
  * Enterprise Production Logger
@@ -16,13 +17,13 @@ class ProductionLogger {
     return ProductionLogger.instance;
   }
 
-  async log(level: "INFO" | "WARN" | "ERROR" | "FATAL", message: string, context: any = {}) {
+  async log(level: "INFO" | "WARN" | "ERROR" | "FATAL", message: string, context: unknown = {}) {
     const timestamp = new Date().toISOString();
     const {
       data: { session },
     } = await supabase.auth.getSession();
     const userId = session?.user?.id;
-    let companyId = (session?.user as any)?.user_metadata?.company_id || null;
+    let companyId = (session?.user?.user_metadata?.company_id as string | null | undefined) ?? null;
 
     if (userId && !companyId) {
       const { data: profile } = await supabase
@@ -33,11 +34,19 @@ class ProductionLogger {
       companyId = profile?.company_id || null;
     }
 
+    const serializableContext: Json = (() => {
+      try {
+        return JSON.parse(JSON.stringify(context)) as Json;
+      } catch {
+        return String(context);
+      }
+    })();
+
     const payload = {
       timestamp,
       level,
       message,
-      context,
+      context: serializableContext,
       user_id: userId,
       url: window.location.href,
       user_agent: navigator.userAgent,
@@ -70,13 +79,13 @@ class ProductionLogger {
     }
   }
 
-  info(msg: string, ctx?: any) {
+  info(msg: string, ctx?: unknown) {
     this.log("INFO", msg, ctx);
   }
-  warn(msg: string, ctx?: any) {
+  warn(msg: string, ctx?: unknown) {
     this.log("WARN", msg, ctx);
   }
-  error(msg: string, ctx?: any) {
+  error(msg: string, ctx?: unknown) {
     this.log("ERROR", msg, ctx);
   }
 }

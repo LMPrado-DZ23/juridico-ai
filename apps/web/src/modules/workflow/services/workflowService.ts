@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { WorkflowStage } from "../types";
+import { WorkflowRunInput, WorkflowStage } from "../types";
 
 export const workflowService = {
   async getStages(companyId: string) {
@@ -27,7 +27,7 @@ export const workflowService = {
       .eq("company_id", companyId)
       .order("updated_at", { ascending: false });
     if (error) throw error;
-    return data as any[];
+    return data;
   },
 
   async updateRunStage(runId: string, stageId: string) {
@@ -51,7 +51,7 @@ export const workflowService = {
       .eq("workflow_run_id", runId)
       .eq("stage_id", stageId);
     if (error) throw error;
-    return data as any[];
+    return data;
   },
 
   async toggleChecklistItem(itemId: string, isCompleted: boolean, userId: string) {
@@ -80,7 +80,7 @@ export const workflowService = {
     return data;
   },
 
-  async createWorkflowRun(data: any) {
+  async createWorkflowRun(data: WorkflowRunInput) {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -106,7 +106,7 @@ export const workflowService = {
     return run;
   },
 
-  async updateWorkflowRun(id: string, data: any) {
+  async updateWorkflowRun(id: string, data: WorkflowRunInput) {
     const { data: run, error } = await supabase
       .from("workflow_runs")
       .update(data)

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export type MarketplaceItemType =
   | "contract_template"
@@ -19,13 +20,18 @@ export interface MarketplaceItem {
   visibility: MarketplaceVisibility;
   title: string;
   description?: string;
-  content: any;
+  content: Json;
   price_estimated: number;
   tags?: string[];
   avg_rating: number;
   install_count: number;
-  metadata?: any;
+  metadata?: Json;
   created_at: string;
+}
+
+export interface MarketplaceItemWithCategory extends MarketplaceItem {
+  category?: { name: string; slug: string } | null;
+  category_name?: string | null;
 }
 
 export const marketplaceService = {
@@ -37,7 +43,7 @@ export const marketplaceService = {
 
   async listItems(
     filters: { category_id?: string; type?: MarketplaceItemType; search?: string } = {},
-  ) {
+  ): Promise<MarketplaceItemWithCategory[]> {
     let query = supabase
       .from("marketplace_items")
       .select(
@@ -54,7 +60,7 @@ export const marketplaceService = {
 
     const { data, error } = await query;
     if (error) throw error;
-    return data;
+    return (data ?? []) as MarketplaceItemWithCategory[];
   },
 
   async toggleFavorite(itemId: string, userId: string, isFavorite: boolean) {
