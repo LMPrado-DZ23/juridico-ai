@@ -1040,3 +1040,12 @@ não aumenta o percentual verificado.
 - A conexão do navegador passou a ser comunicada de forma explícita. Sem conexão, trilha, integridade, solicitações, privacidade, chaves e isolamento não fazem consultas remotas; a exportação informa que nenhuma solicitação foi iniciada.
 - EVIDENCE: `fe16-12-audit-visual-integrity.test.ts` e matriz do piloto -> PASS; 22 testes focados PASS; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Percentual do bloco: `100%` na hierarquia visual e honestidade dos estados locais; `NOT_VERIFIED` para inspeção visual autenticada, backend real e exportação homologada. O indicador global permanece `44%` provisório.
+
+## FE-04-09 — painel administrativo e matriz de evidências com identidade jurídica
+
+- Estado: `IMPLEMENTED / LOCAL_VERIFIED` para hierarquia visual, estados offline e prevenção de ações sem conexão; contratos administrativos, validador, pesquisa e dados reais continuam dependentes do backend autorizado.
+- Configurações agora usa abertura editorial de administração, abas em linha com indicador de seleção, superfícies sem sombra genérica e botões com geometria mais sóbria. A conexão do navegador é comunicada sem sugerir que disponibilidade de rede equivale a serviço homologado.
+- A matriz de evidências ganhou a seção `Evidência / fundamentação`, bordas e cabeçalhos mais discretos, removeu pills/sombras de dashboard e não inicia consulta, validação ou pesquisa quando offline. Os estados continuam determinados pelo servidor e a ausência de fonte não vira confirmação.
+- A matriz do piloto passou a provar o estado offline do painel administrativo e da matriz de provas.
+- EVIDENCE: `fe16-13-admin-evidence-visual-integrity.test.ts` e matriz do piloto -> PASS; suíte Web `71 arquivos / 238 testes PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Percentual do bloco: `100%` na identidade visual e honestidade offline; `NOT_VERIFIED` para inspeção visual autenticada, contratos administrativos reais e validação de citações em ambiente integrado. O indicador global permanece `44%` provisório.
