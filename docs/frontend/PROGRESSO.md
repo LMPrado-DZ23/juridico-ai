@@ -800,3 +800,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gate [50477303347](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303347) e Backend gate [50477303371](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50477303371) -> `success` no SHA `8228ecb`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
 - Revisão adversarial: Cicero the 2nd e Euclid the 2nd auditaram API/UX; Meitner the 2nd executou auditoria somente leitura. Confirmaram que o registry real possui duas ferramentas e identificaram contratos planejados legados fora do runtime.
 - Pendente: alinhar o catálogo compartilhado planejado ao registry operacional, tornar `configured/tested` semanticamente comprovado pela API, implementar adaptador/endpoint de cliente se aprovado, confirmação server-side para escrita, testes de igualdade registry/dispatch e homologação visual/assistiva. O indicador global permanece `44%` provisório.
+
+## FE-14-27 — Contrato compartilhado MCP alinhado ao registry
+
+- Estado: `🌗 LOCAL_VERIFIED / CI_VERIFIED`
+- Progresso do bloco: `100%` no escopo de impedir que contratos compartilhados aceitem ferramentas MCP planejadas como capacidade operacional.
+- `MCP_READ_TOOLS` e `MCP_WRITE_TOOLS` agora contêm somente `consultar_processo` e `atualizar_processo`; `McpToolNameSchema` é reutilizado pelo request, descriptor, formulário e resposta.
+- O tipo legado `McpConnectionSchema`, que expunha `tenantId` e não tinha consumidor ativo, foi removido. O overview usa exclusivamente `McpConnectionViewSchema`, sem autoridade de tenant no cliente.
+- O teste compartilhado valida as duas allowlists e rejeita a matriz de ferramentas planejadas (processos, documentos, jurisprudência, debates, minutas e aprovações).
+- EVIDENCE: `tests/shared-contracts.test.ts` e `tests/fe14-26-mcp-registry-integrity.test.ts` -> testes focados PASS no CI; Prettier e `git diff --check` -> PASS; execução local de Vitest -> `NOT_VERIFIED` por instalação local inconsistente, mas execução no GitHub passou.
+- EVIDENCE: Frontend gate [50479015232](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015232) e Backend gate [50479015219](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50479015219) -> `success` no SHA `44cd104`; Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes, build e Lighthouse passaram.
+- Revisão adversarial: Wegener the 2nd, Boole the 2nd e Raman the 2nd auditaram consumidores, alinhamento API/contratos e UX/segurança. Confirmaram a correção da divergência de allowlist e mantiveram como pendências separadas a semântica de conexão, confirmação server-side, permissão de rota, E2E da rota de produto e homologação WCAG.
+- Pendente: teste estrutural backend `registry = schemas = dispatch`, eliminação de fallback implícito no dispatch, decisão formal sobre confirmação humana da escrita, autorização server-side equivalente a `settings.view`, isolamento de `/e2e/mcp` em produção e homologação visual/assistiva. O indicador global permanece `44%` provisório.

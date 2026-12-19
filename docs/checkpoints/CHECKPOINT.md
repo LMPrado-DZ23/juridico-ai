@@ -1293,3 +1293,27 @@ registry/dispatch e homologação visual/assistiva permanecem pendentes.
 
 PRÓXIMO PASSO: fechar a divergência do contrato compartilhado sem ampliar o
 runtime, após mapear consumidores e definir o contrato operacional autorizado.
+
+## FE-14-27 — Contrato compartilhado MCP
+
+EVIDENCE: `MCP_READ_TOOLS` e `MCP_WRITE_TOOLS` foram reduzidos às duas
+ferramentas registradas pela API; `McpToolNameSchema` tornou-se a fonte usada
+por request, descriptor, formulário e resposta. `McpConnectionSchema` legado,
+com `tenantId` e sem consumidor ativo, foi removido. A matriz negativa de
+ferramentas planejadas está em `tests/shared-contracts.test.ts` e passou no CI.
+SHA final `44cd104`; Frontend gate `50479015232` e Backend gate `50479015219`
+-> `success`. Web, Desktop, Mobile, E2E autenticado MCP, typecheck, testes,
+build e Lighthouse passaram.
+
+REVISÃO: Wegener the 2nd auditou consumidores; Boole the 2nd auditou a
+igualdade entre API e contratos; Raman the 2nd auditou UX e segurança. A
+allowlist operacional foi confirmada como segura, sem consumidores legítimos
+das ferramentas planejadas.
+
+NÃO VERIFICADO: ainda não há teste estrutural backend que prove
+`registry = schemas = dispatch`; o dispatch mantém condições duplicadas; a
+semântica de `configured/tested`, confirmação server-side, `settings.view`,
+rota `/e2e/mcp` em produção e WCAG permanecem pendentes.
+
+PRÓXIMO PASSO: criar o gate backend de consistência do registry e eliminar o
+fallback implícito do dispatch, sem ampliar o conjunto de ferramentas.
