@@ -402,7 +402,7 @@ def test_mcp_rejects_unknown_tool_without_persisting_operation():
         },
     )
 
-    assert response.status_code == 422
+    assert response.status_code == 400
     with psycopg.connect(_admin_url()) as conn:
         result = conn.execute(
             "SELECT 1 FROM f102_mcp_operation_results "
