@@ -717,3 +717,24 @@ PostgreSQL RLS integration tests.
 NÃO VERIFICADO localmente: execução da integração PostgreSQL (`7 skipped` por
 ausência de `DZ23_TEST_DATABASE_URL`). Ainda não há worker físico de extração,
 sandbox, antivírus, retry/backoff, inventário de páginas ou S3/MinIO real.
+
+## F2-07 — worker local de extração ZIP e manifesto
+
+STATUS: `🌗 PARTIAL / CI_VERIFIED`; progresso verificado da fatia: `100%`
+(extração local, staging tenant-scoped, manifesto e fencing executados no CI).
+
+EVIDENCE: migration `011_f2_07_zip_extraction.up.sql` cria o manifesto
+`f206_zip_entries` com RLS e FK composta por tenant/job. `zip_extractor.py`
+reinspeciona o arquivo, reserva quota, extrai em staging, publica o diretório e
+insere as entradas somente antes de concluir o job. A integração
+`test_zip_worker_extracts_to_tenant_staging_and_publishes_manifest` verificou
+duas entradas, estado `completed` e manifesto persistido.
+
+EVIDENCE: Backend gates `50442584646` e Frontend gates `50442584745` no commit
+`0825216` -> `success`, incluindo PostgreSQL RLS integration tests, E2E tenant
+A/B, Web, Mobile e Desktop.
+
+NÃO VERIFICADO: S3/MinIO, sandbox de processo, antivírus, OCR, inventário de
+páginas, retry/backoff, fila justa, deduplicação por empresa e benchmark de
+capacidade. A extração local não é evidência de prontidão de produção para
+objetos remotos ou conteúdo malicioso.
