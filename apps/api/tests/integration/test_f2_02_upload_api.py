@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import os
+import zipfile
 from pathlib import Path
 from uuid import UUID
 
@@ -19,6 +21,7 @@ from test_cases_api import (  # noqa: F401
 
 import dz23_api.uploads as uploads_module
 from dz23_api.config import get_settings
+from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
     complete_zip_job,
@@ -44,6 +47,7 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute((migration_root / "008_f2_03_object_storage.up.sql").read_text())
         conn.execute((migration_root / "009_f2_04_upload_reconciliation.up.sql").read_text())
         conn.execute((migration_root / "010_f2_06_zip_jobs.up.sql").read_text())
+        conn.execute((migration_root / "011_f2_07_zip_extraction.up.sql").read_text())
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f201_documents TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT ON f201_document_pages TO dz23_f102_app")
         conn.execute(
@@ -55,11 +59,13 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
             "TO dz23_f102_app"
         )
         conn.execute("GRANT SELECT, INSERT, UPDATE ON f205_zip_jobs TO dz23_f102_app")
+        conn.execute("GRANT SELECT, INSERT ON f206_zip_entries TO dz23_f102_app")
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute("DROP TABLE IF EXISTS f204_upload_cleanup_tasks CASCADE")
         conn.execute("DROP TABLE IF EXISTS f204_upload_quotas CASCADE")
         conn.execute("DROP TABLE IF EXISTS f205_zip_jobs CASCADE")
+        conn.execute("DROP TABLE IF EXISTS f206_zip_entries CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_parts CASCADE")
         conn.execute("DROP TABLE IF EXISTS f202_upload_sessions CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
@@ -319,3 +325,48 @@ def test_zip_job_fencing_rejects_stale_worker_and_releases_reservation(
         ).fetchone()
     assert state == ("completed",)
     assert quota == (0, 0)
+
+
+def test_zip_worker_extracts_to_tenant_staging_and_publishes_manifest(
+    upload_database: None,
+):
+    source = io.BytesIO()
+    with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("pecas/peticao.txt", b"conteudo da peticao")
+        archive.writestr("indice.txt", b"indice")
+    payload = source.getvalue()
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-07-zip-extract-01"},
+        json={"file_name": "autos.zip", "size_bytes": len(payload), "total_parts": 1},
+    )
+    assert created.status_code == 201
+    upload_id = UUID(created.json()["id"])
+    assert (
+        _client()
+        .put(f"/api/v1/uploads/{upload_id}/parts/1", headers=headers, content=payload)
+        .status_code
+        == 200
+    )
+    assert (
+        _client().post(f"/api/v1/uploads/{upload_id}/complete", headers=headers).status_code == 200
+    )
+
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        job_id = enqueue_zip_job(conn, TENANT_A, upload_id, f"{TENANT_A}/{upload_id}/autos.zip")
+        job = claim_zip_job(conn, TENANT_A, "extractor-a", lease_seconds=300)
+        assert job is not None and job.job_id == job_id
+        extracted = extract_zip_job(conn, TENANT_A, job, get_settings())
+        assert extracted == 2
+        state = conn.execute("SELECT state FROM f205_zip_jobs WHERE id = %s", (job_id,)).fetchone()
+        entries = conn.execute(
+            "SELECT entry_name, size_bytes FROM f206_zip_entries "
+            "WHERE job_id = %s ORDER BY entry_name",
+            (job_id,),
+        ).fetchall()
+    assert state == ("completed",)
+    assert entries == [("indice.txt", 6), ("pecas/peticao.txt", 19)]
