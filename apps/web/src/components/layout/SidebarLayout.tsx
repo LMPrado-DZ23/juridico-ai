@@ -200,16 +200,86 @@ const LEGACY_MENU: MenuGroup[] = [
   {
     group: "Módulos preservados",
     items: [
-      { title: "Clientes (CRM)", icon: UserIcon, path: "/crm", permissions: ["crm.view"], flag: LEGACY_FLAG, keywords: ["cliente", "crm"] },
-      { title: "Contratos", icon: FileText, path: "/contratos", permissions: ["contract.view"], flag: LEGACY_FLAG, keywords: ["contrato"] },
-      { title: "Assinaturas", icon: FileSignature, path: "/assinaturas", permissions: ["contract.view"], flag: LEGACY_FLAG, keywords: ["assinatura"] },
-      { title: "Financeiro", icon: Wallet, path: "/financeiro", permissions: ["finance.view"], flag: LEGACY_FLAG, keywords: ["financeiro", "pagamento"] },
-      { title: "Imobiliário", icon: Home, path: "/imobiliaria", permissions: ["contract.view"], flag: LEGACY_FLAG, keywords: ["imobil"] },
-      { title: "Marketplace", icon: LayoutGrid, path: "/marketplace", permissions: ["marketplace.view"], flag: LEGACY_FLAG, keywords: ["marketplace"] },
-      { title: "WhatsApp", icon: MessageSquare, path: "/whatsapp", permissions: ["whatsapp.view"], flag: LEGACY_FLAG, keywords: ["whatsapp", "mensagem"] },
-      { title: "Workflow", icon: Zap, path: "/workflow", permissions: ["workflow.view"], flag: LEGACY_FLAG, keywords: ["workflow", "automacao"] },
-      { title: "BI", icon: BarChart3, path: "/bi", permissions: ["report.view"], flag: LEGACY_FLAG, keywords: ["bi", "dashboard"] },
-      { title: "OCR", icon: FolderOpen, path: "/ocr", permissions: ["document.view"], flag: LEGACY_FLAG, keywords: ["ocr"] },
+      {
+        title: "Clientes (CRM)",
+        icon: UserIcon,
+        path: "/crm",
+        permissions: ["crm.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["cliente", "crm"],
+      },
+      {
+        title: "Contratos",
+        icon: FileText,
+        path: "/contratos",
+        permissions: ["contract.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["contrato"],
+      },
+      {
+        title: "Assinaturas",
+        icon: FileSignature,
+        path: "/assinaturas",
+        permissions: ["contract.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["assinatura"],
+      },
+      {
+        title: "Financeiro",
+        icon: Wallet,
+        path: "/financeiro",
+        permissions: ["finance.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["financeiro", "pagamento"],
+      },
+      {
+        title: "Imobiliário",
+        icon: Home,
+        path: "/imobiliaria",
+        permissions: ["contract.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["imobil"],
+      },
+      {
+        title: "Marketplace",
+        icon: LayoutGrid,
+        path: "/marketplace",
+        permissions: ["marketplace.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["marketplace"],
+      },
+      {
+        title: "WhatsApp",
+        icon: MessageSquare,
+        path: "/whatsapp",
+        permissions: ["whatsapp.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["whatsapp", "mensagem"],
+      },
+      {
+        title: "Workflow",
+        icon: Zap,
+        path: "/workflow",
+        permissions: ["workflow.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["workflow", "automacao"],
+      },
+      {
+        title: "BI",
+        icon: BarChart3,
+        path: "/bi",
+        permissions: ["report.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["bi", "dashboard"],
+      },
+      {
+        title: "OCR",
+        icon: FolderOpen,
+        path: "/ocr",
+        permissions: ["document.view"],
+        flag: LEGACY_FLAG,
+        keywords: ["ocr"],
+      },
     ],
   },
 ];
@@ -229,7 +299,10 @@ const PORTAL_MENU: MenuGroup[] = [
   },
 ];
 
-const getMenuGroups = (role: string | undefined, flags: Record<string, boolean> | undefined): MenuGroup[] => {
+const getMenuGroups = (
+  role: string | undefined,
+  flags: Record<string, boolean> | undefined,
+): MenuGroup[] => {
   if (role === "CLIENTE_PORTAL") return PORTAL_MENU;
 
   const groups = [...PILOT_MENU];
@@ -292,7 +365,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const isPublic =
-    location.pathname === "/" || location.pathname === "/planos" || location.pathname.startsWith("/auth");
+    location.pathname === "/" ||
+    location.pathname === "/planos" ||
+    location.pathname.startsWith("/auth");
 
   if (isPublic) {
     return <>{children}</>;
@@ -307,8 +382,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           <Scale className="h-6 w-6 text-primary" aria-hidden="true" />
           {(!collapsed || isMobileView) && (
             <div className="flex flex-col">
-              <span className="font-bold text-sm tracking-tight text-primary leading-tight">DZ23 Jurídico.IA</span>
-              <span className="text-[10px] text-muted-foreground font-medium">Contencioso cível · JEC</span>
+              <span className="font-bold text-sm tracking-tight text-primary leading-tight">
+                DZ23 Jurídico.IA
+              </span>
+              <span className="text-[10px] text-muted-foreground font-medium">
+                Contencioso cível · JEC
+              </span>
             </div>
           )}
         </div>
@@ -331,7 +410,10 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         aria-busy={loading}
       >
         {loading && (
-          <div className="flex items-center gap-2 px-3 py-4 text-xs text-muted-foreground" role="status">
+          <div
+            className="flex items-center gap-2 px-3 py-4 text-xs text-muted-foreground"
+            role="status"
+          >
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             Carregando permissões…
           </div>
@@ -365,14 +447,18 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   title={collapsed && !isMobileView ? item.title : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    isActive ? "bg-accent text-primary font-semibold" : "text-muted-foreground hover:text-foreground",
-                    collapsed && !isMobileView ? "justify-center" : ""
+                    isActive
+                      ? "bg-accent text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground",
+                    collapsed && !isMobileView ? "justify-center" : "",
                   )}
                 >
                   <item.icon
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      isActive
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-foreground",
                     )}
                     aria-hidden="true"
                   />
@@ -401,7 +487,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               aria-label="Abrir meu perfil"
             >
               {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt={profile.full_name} className="h-full w-full object-cover" />
+                <img
+                  src={profile.avatar_url}
+                  alt={profile.full_name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <div className="h-full w-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                   {profile?.full_name?.substring(0, 2).toUpperCase() || "?"}
@@ -413,7 +503,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 <p className="text-sm font-semibold truncate text-foreground group-hover:text-primary transition-colors">
                   {profile?.full_name || "Usuário"}
                 </p>
-                <p className="text-xs text-muted-foreground truncate">{profile?.email || roleName || ""}</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {profile?.email || roleName || ""}
+                </p>
               </Link>
               <Link to="/perfil" className="text-[10px] text-primary hover:underline mt-1 block">
                 Ver perfil
@@ -450,7 +542,10 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 Plano atual
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="text-destructive focus:text-destructive"
+              >
                 <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
                 Sair
               </DropdownMenuItem>
@@ -484,7 +579,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         Pular para o conteúdo principal
       </a>
       {!isMobile && (
-        <aside className={cn("border-r bg-card transition-all duration-300 z-20 shrink-0", collapsed ? "w-16" : "w-64")}>
+        <aside
+          className={cn(
+            "border-r bg-card transition-all duration-300 z-20 shrink-0",
+            collapsed ? "w-16" : "w-64",
+          )}
+        >
           <SidebarContent />
         </aside>
       )}
@@ -506,8 +606,15 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 </SheetContent>
               </Sheet>
             )}
-            <form onSubmit={handleSearch} className="relative w-full max-w-md hidden md:block" role="search">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <form
+              onSubmit={handleSearch}
+              className="relative w-full max-w-md hidden md:block"
+              role="search"
+            >
+              <Search
+                className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
               <input
                 placeholder="Buscar processos, documentos, peças…"
                 aria-label="Buscar nos módulos disponíveis"
@@ -532,10 +639,18 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-10 w-10 rounded-full" aria-label="Menu da conta">
+                <Button
+                  variant="ghost"
+                  className="relative h-10 w-10 rounded-full"
+                  aria-label="Menu da conta"
+                >
                   <div className="h-8 w-8 rounded-full overflow-hidden border">
                     {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt={profile?.full_name || ""} className="h-full w-full object-cover" />
+                      <img
+                        src={profile.avatar_url}
+                        alt={profile?.full_name || ""}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <div className="h-full w-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                         {profile?.full_name?.substring(0, 2).toUpperCase() || "?"}
@@ -577,7 +692,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                     Configurações
                   </DropdownMenuItem>
                 </PermissionGate>
-                <DropdownMenuItem onClick={() => (window.location.href = "mailto:suporte@dz23.com.br")}>
+                <DropdownMenuItem
+                  onClick={() => (window.location.href = "mailto:suporte@dz23.com.br")}
+                >
                   <MessageSquare className="mr-2 h-4 w-4" aria-hidden="true" />
                   Suporte
                 </DropdownMenuItem>
@@ -588,8 +705,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
         <main
           id="conteudo-principal"
-          tabIndex={-1}
-          className="flex-1 overflow-y-auto p-4 md:p-8 bg-muted/10 custom-scrollbar outline-none"
+          tabIndex={0}
+          className="flex-1 overflow-y-auto p-4 md:p-8 bg-muted/10 custom-scrollbar outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px]"
         >
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>

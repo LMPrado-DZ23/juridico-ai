@@ -53,6 +53,10 @@ jobs:
           cache-dependency-glob: apps/api/uv.lock
       - name: Sync locked dependencies
         run: uv sync --locked --project apps/api --group dev
+      - name: Install PostgreSQL client for backup/restore verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
       - name: Ruff lint
         run: uv run --project apps/api ruff check apps/api/src apps/api/tests
       - name: Ruff format

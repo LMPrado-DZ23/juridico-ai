@@ -559,3 +559,31 @@ com volume de piloto, backup/restore e Supabase remoto. RISCOS RESIDUAIS:
 offset continua sujeito a salto/repetição sob concorrência; o endpoint
 administrativo de clientes permanece sem paginação; o namespace de cache ainda
 usa identidade/empresa do perfil como contexto auxiliar, nunca como autoridade.
+
+## F1-14 — backup/restore local e homologação visual autenticada do Portal
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso verificado do bloco: `75%` (3/4
+critérios locais do bloco verificados).
+
+EVIDENCE: `apps/api/scripts/verify_backup_restore.py` cria somente bancos
+temporários `dz23_f114_*`, aplica as migrations, executa `pg_dump` custom-format
+e `pg_restore`, compara schema/colunas/RLS/policies/registros sintéticos e
+verifica isolamento com role não-superuser. Execução local com clientes
+PostgreSQL do container -> exit code 0; dump 53.689 bytes; RLS restaurado com
+tenant A=1 e tenant B=0. O gate foi incluído no workflow backend com instalação
+explícita de `postgresql-client`.
+
+EVIDENCE: E2E autenticado do Portal -> `5 passed` em Chromium, cobrindo
+1280x720, 768x1024 e 390x844, com screenshots nomeados, Axe sem violações,
+console/pageerror sem ocorrências, sem respostas 4xx/5xx e sem `tenant_id` ou
+`client_id` nas requisições. A violação Axe `scrollable-region-focusable` foi
+corrigida tornando os contêineres de rolagem focáveis e rotulando a tabela.
+
+EVIDENCE: suíte de integração PostgreSQL -> `46 passed`; API unitária/contrato
+-> `17 passed`; web -> `117 passed`; typecheck, build, Ruff, compileall,
+Prettier e `git diff --check` -> PASS.
+
+NÃO VERIFICADO: CI do novo SHA, revisão independente final, backup/restore em
+Supabase remoto, RPO/RTO medidos, retenção/criptografia/KMS, agendamento de
+backup e logout/reautenticação OIDC real. O restore local não equivale ao
+restore remoto do piloto.

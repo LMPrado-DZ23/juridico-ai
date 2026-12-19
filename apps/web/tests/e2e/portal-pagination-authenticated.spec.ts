@@ -148,24 +148,40 @@ async function prepareAuthenticatedPage(page: Page) {
 
 async function dismissFirstRunOverlays(page: Page) {
   const skipTour = page.getByRole("button", { name: "Pular tour", exact: true });
-  await skipTour.click({ timeout: 5_000 }).catch(() => undefined);
+  if (await skipTour.count()) {
+    await expect(skipTour).toBeVisible();
+    await skipTour.click();
+  }
 
   const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-  await rejectCookies.click({ timeout: 5_000 }).catch(() => undefined);
+  if (await rejectCookies.count()) {
+    await expect(rejectCookies).toBeVisible();
+    await rejectCookies.click();
+  }
 }
 
 function installRuntimeMonitors(page: Page) {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const failedResponses: string[] = [];
+  const failedRequests: string[] = [];
+  const serverErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
   page.on("response", (response) => {
-    if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
+    if (response.status() >= 400) {
+      failedResponses.push(`${response.status()} ${response.url()}`);
+    }
+    if (response.status() >= 500) {
+      serverErrors.push(`${response.status()} ${response.url()}`);
+    }
   });
-  return { pageErrors, consoleErrors, failedResponses };
+  page.on("requestfailed", (request) => {
+    failedRequests.push(`${request.method()} ${request.url()} — ${request.failure()?.errorText ?? "falha de transporte"}`);
+  });
+  return { pageErrors, consoleErrors, failedResponses, failedRequests, serverErrors };
 }
 
 async function fulfillPortalProcesses(route: Route, items: SyntheticProcess[], total: number) {
@@ -249,6 +265,8 @@ test.describe("Portal autenticado — navegação paginada", () => {
     expect(runtime.pageErrors).toEqual([]);
     expect(runtime.consoleErrors).toEqual([]);
     expect(runtime.failedResponses).toEqual([]);
+    expect(runtime.failedRequests).toEqual([]);
+    expect(runtime.serverErrors).toEqual([]);
     await page.screenshot({
       path: testInfo.outputPath("portal-pagination-page-1.png"),
       fullPage: true,
@@ -310,9 +328,82 @@ test.describe("Portal autenticado — navegação paginada", () => {
     expect(runtime.pageErrors).toEqual([]);
     expect(runtime.consoleErrors).toEqual([]);
     expect(runtime.failedResponses).toEqual([]);
+    expect(runtime.failedRequests).toEqual([]);
+    expect(runtime.serverErrors).toEqual([]);
     await page.screenshot({
       path: testInfo.outputPath("portal-pagination-empty-page.png"),
       fullPage: true,
     });
   });
 });
+
+const AUTHENTICATED_VIEWPORTS = [
+  { name: "desktop", width: 1280, height: 720 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "mobile", width: 390, height: 844 },
+] as const;
+
+for (const viewport of AUTHENTICATED_VIEWPORTS) {
+  test.describe(`Portal autenticado — viewport ${viewport.name}`, () => {
+    test.setTimeout(60_000);
+
+    test(`renderiza o Portal em ${viewport.width}x${viewport.height} sem erros de runtime`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      const runtime = installRuntimeMonitors(page);
+      const requests: PortalRequest[] = [];
+      const items = Array.from({ length: PAGE_SIZE }, (_, index) => syntheticProcess(index + 1));
+
+      await prepareAuthenticatedPage(page);
+      await page.route("**/api/v1/portal/processos*", async (route) => {
+        const request = route.request();
+        requests.push({
+          url: request.url(),
+          method: request.method(),
+          postData: request.postData(),
+          authorization: await request.headerValue("authorization"),
+        });
+        await fulfillPortalProcesses(route, items, items.length);
+      });
+
+      await page.goto("/portal-cliente/processos");
+      await dismissFirstRunOverlays(page);
+      await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(page.getByRole("table")).toBeVisible();
+      await expect(page.getByText("Processo sintético 01")).toBeVisible();
+      await expect(
+        page.getByRole("main").getByText(/20 processos .* contrato do Portal/),
+      ).toBeVisible();
+
+      const layout = await page.evaluate(() => ({
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+      }));
+      expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `portal-authenticated-${viewport.name}-${viewport.width}x${viewport.height}.png`,
+        ),
+        fullPage: true,
+      });
+
+      assertAuthenticatedPortalRequests(requests);
+      expect(runtime.pageErrors).toEqual([]);
+      expect(runtime.consoleErrors).toEqual([]);
+      expect(runtime.failedResponses).toEqual([]);
+      expect(runtime.failedRequests).toEqual([]);
+      expect(runtime.serverErrors).toEqual([]);
+
+      const axeResults = await new AxeBuilder({ page }).analyze();
+      await testInfo.attach(`axe-${viewport.name}-${viewport.width}x${viewport.height}.json`, {
+        body: JSON.stringify(axeResults, null, 2),
+        contentType: "application/json",
+      });
+      expect(axeResults.violations).toEqual([]);
+    });
+  });
+}

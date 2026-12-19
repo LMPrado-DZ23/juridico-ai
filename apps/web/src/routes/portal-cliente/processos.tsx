@@ -143,7 +143,12 @@ export function PortalProcesses() {
               </p>
             )}
           </div>
-          <div className="overflow-x-auto" aria-busy={query.isFetching}>
+          <div
+            className="overflow-x-auto"
+            tabIndex={0}
+            aria-label="Tabela de processos — deslize horizontal para ver todas as colunas"
+            aria-busy={query.isFetching}
+          >
             <table className="w-full min-w-[42rem] text-left text-sm">
               <caption className="sr-only">Processos vinculados à sua identidade</caption>
               <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
