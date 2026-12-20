@@ -499,7 +499,7 @@ não aumenta o percentual verificado.
   responsáveis e registry MCP condicionado a membership/papel/escopo.
 - EVIDENCE: `uv run --project apps/api pytest apps/api/tests/test_api.py` ->
   `7 passed`; PostgreSQL real -> `uv run --project apps/api pytest
-  apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
+apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   `uv lock --check` e `git diff --check` -> PASS.
 - EVIDENCE: testes HTTP A/B cobrem listagem, IDOR por ID, claim forjado,
   membership única/múltipla, criação sem `tenant_id`, papel leitor, FK de

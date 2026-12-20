@@ -34,21 +34,22 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 
 ## Fase F0-A (local, somente leitura)
 
-| Fatia | Estado | Evidência | Revisões |
-|---|---|---|---|
-| G1 Licenças com commit fixado | ⚠️ self-verified, falta revisão independente | `docs/f0/G1_LICENCAS.md` | autor |
-| G5 Fontes de legislação (conector com vigência temporal + licença do acervo ctresb/leis) | ⬜ | — | — |
-| G6 Custo e qualidade com autos sintéticos 1k/5k/20k páginas (sem teto, custo registrado — G-A5) | ⬜ | — | — |
-| Wireframes das 9 telas do piloto (plano §18) | ⬜ | — | — |
-| ROPA preliminar e mapa de fluxo de dados | ⬜ | — | — |
-| Modelo de ameaças detalhado | ⬜ | — | — |
-| 8 pendências da ata: resolvidas no texto do plano único | ✅ texto · ⬜ implementação (F1/F2/F5) | `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` §26 | Codex, Gemini, DeepSeek, Qwen |
-| GOAL (documento único), subagentes, hook e revisor externo | ✅ self-verified | `GOAL.md`, `npm test` (29 testes) | ver `docs/checkpoints/revisoes.md` |
-| Plano mestre em documento único | ✅ self-verified | `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | Codex e DeepSeek aprovam |
-
+| Fatia                                                                                           | Estado                                       | Evidência                                         | Revisões                           |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
+| G1 Licenças com commit fixado                                                                   | ⚠️ self-verified, falta revisão independente | `docs/f0/G1_LICENCAS.md`                          | autor                              |
+| G5 Fontes de legislação (conector com vigência temporal + licença do acervo ctresb/leis)        | ⬜                                           | —                                                 | —                                  |
+| G6 Custo e qualidade com autos sintéticos 1k/5k/20k páginas (sem teto, custo registrado — G-A5) | ⬜                                           | —                                                 | —                                  |
+| Wireframes das 9 telas do piloto (plano §18)                                                    | ⬜                                           | —                                                 | —                                  |
+| ROPA preliminar e mapa de fluxo de dados                                                        | ⬜                                           | —                                                 | —                                  |
+| Modelo de ameaças detalhado                                                                     | ⬜                                           | —                                                 | —                                  |
+| 8 pendências da ata: resolvidas no texto do plano único                                         | ✅ texto · ⬜ implementação (F1/F2/F5)       | `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` §26 | Codex, Gemini, DeepSeek, Qwen      |
+| GOAL (documento único), subagentes, hook e revisor externo                                      | ✅ self-verified                             | `GOAL.md`, `npm test` (29 testes)                 | ver `docs/checkpoints/revisoes.md` |
+| Plano mestre em documento único                                                                 | ✅ self-verified                             | `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md`     | Codex e DeepSeek aprovam           |
 
 ## Decisões do dono (17/12/2026)
+
 Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `main`, do PR do GOAL (GOAL §10).
+
 - ✅ G-A1 push/PR automático de `fatia/*` e `fase/*` · ✅ G-A2 repositório público · ✅ G-A4 nome do repositório não muda o projeto (`dz23-juridico-ai`) · ✅ G-A5 sem teto de gasto na construção.
 - 🟣 G-A3 Ralph Loop autorizado, mas a instalação falhou (EPERM em `~/.claude/plugins`); o dono instala pelo `/plugin` ou libera a permissão.
 
@@ -72,31 +73,33 @@ Dadas pelo dono na conversa; ratificação registrada pelo merge do dono, na `ma
 - 🟣 Ajustes em `.claude/` e `.githooks/` (testes do hook, `--force-with-lease`, regra de push nos 4 subagentes) dependem de PR do dono, porque essas pastas ficam bloqueadas aos agentes.
 
 ## Publicação
+
 - PR #1 (`fatia/f0a-00-goal-e-plano` → `main`) aguardando merge do dono, que ratifica as decisões G-A1 a G-A5.
 
 ## Próxima fatia
+
 F0A-01 — revisão independente do G1; depois F0A-02 (G5, fontes de legislação). Antes de iniciar o loop, itens do GOAL §4.
 
 ## Continuação do trilho frontend (execução local, sem publicação)
 
-| Fatia | Estado | Evidência | Revisões |
-|---|---|---|---|
-| FE-09 editor de minuta | 🌗 self-verified | `docs/frontend/PROGRESSO.md`; `npm test -- --run` (32 testes), `npm run typecheck`, ESLint focado, build web e E2E público isolado | revisão independente pendente |
-| FE-10 fila de aprovação e manifesto | 🌗 self-verified | `apps/web/src/modules/legal-documents/contracts/draft.ts`; `apps/web/tests/draft.test.ts`; 32 testes, typecheck, build e lint focado | revisão adversarial interna executada; aprovação/devolução e backend real pendentes |
-| FE-11 auditoria e privacidade | 🌗 self-verified | `apps/web/src/modules/audit/contracts/audit.ts`; `apps/web/tests/audit.test.ts`; 40 testes, typecheck, build e lint focado | revisão independente e API real pendentes |
-| FE-12 painel administrativo | 🌗 self-verified | `apps/web/src/routes/configuracoes/index.tsx`; 40 testes, typecheck, build e lint focado | contratos administrativos, E2E e revisão independente pendentes |
-| FE-15–17 mobile jornada do piloto | 🌗 self-verified | `apps/mobile/src/screens/LoginScreen.tsx`, `ApprovalQueueScreen.tsx`, `CaseSummaryScreen.tsx`, `CitationPageScreen.tsx`; 7 testes estruturais e typecheck PASS | API/MFA/RLS reais, E2E nativo, builds Android/iOS e backend pendentes |
-| FE-15-03 expiração de MFA no mobile | 🌗 self-verified | `validUntil` do servidor invalida evento e ações após vencimento; 8 testes estruturais e typecheck PASS | MFA/FastAPI real, replay/concorrência server-side, E2E nativo, builds Android/iOS e acessibilidade em dispositivo pendentes |
-| FE-15-04 semântica acessível da fila mobile | 🌗 self-verified | ScrollViews não agrupam controles, cabeçalhos têm semântica, decisão usa `mfaIsValid`, StatePanel anuncia mudanças; 8 testes e typecheck PASS | VoiceOver/TalkBack, foco, teclado físico, Dynamic Type, alto contraste e dispositivo/emulador pendentes |
-| FE-15-05 contraste dos estados desabilitados | 🌗 self-verified | login e aprovação usam texto de primeiro plano em controles desabilitados; 9 testes e typecheck PASS | medição em dispositivo, modo escuro e alto contraste pendentes |
-| FE-16-01 ficha do caso sem consultas legadas | 🌗 self-verified | serviços relacionados e tarefas/anotações não acessam Supabase diretamente; indisponibilidade explícita; suíte web 87/87, typecheck e build PASS | contratos FastAPI relacionados, autos/inventário, E2E autenticado e isolamento A/B pendentes |
-| FE-16-02 fronteiras legadas restantes de processos | 🌗 self-verified | AutosViewer, sincronização e lookups de classe/assunto sem consultas legadas ou dados fictícios; 9 testes focados, typecheck e lint PASS | contratos FastAPI reais, inventário/upload, E2E autenticado A/B e revisão visual pendentes |
-| FE-16-05 inventário sem completude fictícia | 🌗 self-verified | resposta 0/0 sem itens não declara autos completos; 5 testes focados, typecheck e lint PASS | contrato FastAPI de inventário, ingestão real e isolamento A/B pendentes |
-| FE-17-02 Central Documental sem ações fictícias | 🌗 self-verified | upload, filtros, exclusão e Data Room explicitamente indisponíveis/desabilitados sem contrato; 2 testes focados, typecheck e lint PASS | API multipart/documentos/Data Room, confirmação administrativa e E2E A/B pendentes |
-| FE-17-03 Portal do Cliente sem escopo legado ou sucesso fictício | 🌗 self-verified | hook fail-closed e sete rotas sem Supabase, sem client_id frontend e com indisponibilidade acessível; teste estrutural 3/3, suíte web 103/103, typecheck, lint focalizado, Prettier e build PASS | contratos FastAPI Portal, identidade/ACL server-side, guard de rota, E2E A/B, upload/download e homologação visual pendentes |
-| F1-10 Portal backend tenant/client-scoped | 🌗 partial | f103_portal_client_access com FK/RLS; /api/v1/portal/resumo e /processos; leitor_cliente sem casos:read; API unitária 15/15, web 105/105, Ruff, typecheck, lint, Prettier e build PASS; cache privado endurecido | integração PostgreSQL real ainda não executada localmente; CI deve provar A/B; entidade canônica de cliente, cardinalidade, publicação/revogação, contratos restantes e E2E Portal pendentes |
-| Contratos compartilhados web/mobile | 🌗 self-verified | `packages/contracts/src/index.ts`; web 40 testes, mobile 4 testes, typecheck web/mobile, build web e lint focado PASS | contrato OpenAPI/FastAPI, testes contra servidor real e compatibilidade de release pendentes |
-| FE-18–19 desktop Tauri | 🌗 self-verified | 85% local; build estático desktop com chunks, shell no navegador sem erros de console, ícone, `cargo metadata`, `cargo fmt/check/test --offline` e validador PASS | `cargo-tauri` indisponível; empacotamento Tauri, WebView nativo, assinatura, chunk >1 MB e warning de linker pendentes |
+| Fatia                                                            | Estado           | Evidência                                                                                                                                                                                                        | Revisões                                                                                                                                                                                     |
+| ---------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FE-09 editor de minuta                                           | 🌗 self-verified | `docs/frontend/PROGRESSO.md`; `npm test -- --run` (32 testes), `npm run typecheck`, ESLint focado, build web e E2E público isolado                                                                               | revisão independente pendente                                                                                                                                                                |
+| FE-10 fila de aprovação e manifesto                              | 🌗 self-verified | `apps/web/src/modules/legal-documents/contracts/draft.ts`; `apps/web/tests/draft.test.ts`; 32 testes, typecheck, build e lint focado                                                                             | revisão adversarial interna executada; aprovação/devolução e backend real pendentes                                                                                                          |
+| FE-11 auditoria e privacidade                                    | 🌗 self-verified | `apps/web/src/modules/audit/contracts/audit.ts`; `apps/web/tests/audit.test.ts`; 40 testes, typecheck, build e lint focado                                                                                       | revisão independente e API real pendentes                                                                                                                                                    |
+| FE-12 painel administrativo                                      | 🌗 self-verified | `apps/web/src/routes/configuracoes/index.tsx`; 40 testes, typecheck, build e lint focado                                                                                                                         | contratos administrativos, E2E e revisão independente pendentes                                                                                                                              |
+| FE-15–17 mobile jornada do piloto                                | 🌗 self-verified | `apps/mobile/src/screens/LoginScreen.tsx`, `ApprovalQueueScreen.tsx`, `CaseSummaryScreen.tsx`, `CitationPageScreen.tsx`; 7 testes estruturais e typecheck PASS                                                   | API/MFA/RLS reais, E2E nativo, builds Android/iOS e backend pendentes                                                                                                                        |
+| FE-15-03 expiração de MFA no mobile                              | 🌗 self-verified | `validUntil` do servidor invalida evento e ações após vencimento; 8 testes estruturais e typecheck PASS                                                                                                          | MFA/FastAPI real, replay/concorrência server-side, E2E nativo, builds Android/iOS e acessibilidade em dispositivo pendentes                                                                  |
+| FE-15-04 semântica acessível da fila mobile                      | 🌗 self-verified | ScrollViews não agrupam controles, cabeçalhos têm semântica, decisão usa `mfaIsValid`, StatePanel anuncia mudanças; 8 testes e typecheck PASS                                                                    | VoiceOver/TalkBack, foco, teclado físico, Dynamic Type, alto contraste e dispositivo/emulador pendentes                                                                                      |
+| FE-15-05 contraste dos estados desabilitados                     | 🌗 self-verified | login e aprovação usam texto de primeiro plano em controles desabilitados; 9 testes e typecheck PASS                                                                                                             | medição em dispositivo, modo escuro e alto contraste pendentes                                                                                                                               |
+| FE-16-01 ficha do caso sem consultas legadas                     | 🌗 self-verified | serviços relacionados e tarefas/anotações não acessam Supabase diretamente; indisponibilidade explícita; suíte web 87/87, typecheck e build PASS                                                                 | contratos FastAPI relacionados, autos/inventário, E2E autenticado e isolamento A/B pendentes                                                                                                 |
+| FE-16-02 fronteiras legadas restantes de processos               | 🌗 self-verified | AutosViewer, sincronização e lookups de classe/assunto sem consultas legadas ou dados fictícios; 9 testes focados, typecheck e lint PASS                                                                         | contratos FastAPI reais, inventário/upload, E2E autenticado A/B e revisão visual pendentes                                                                                                   |
+| FE-16-05 inventário sem completude fictícia                      | 🌗 self-verified | resposta 0/0 sem itens não declara autos completos; 5 testes focados, typecheck e lint PASS                                                                                                                      | contrato FastAPI de inventário, ingestão real e isolamento A/B pendentes                                                                                                                     |
+| FE-17-02 Central Documental sem ações fictícias                  | 🌗 self-verified | upload, filtros, exclusão e Data Room explicitamente indisponíveis/desabilitados sem contrato; 2 testes focados, typecheck e lint PASS                                                                           | API multipart/documentos/Data Room, confirmação administrativa e E2E A/B pendentes                                                                                                           |
+| FE-17-03 Portal do Cliente sem escopo legado ou sucesso fictício | 🌗 self-verified | hook fail-closed e sete rotas sem Supabase, sem client_id frontend e com indisponibilidade acessível; teste estrutural 3/3, suíte web 103/103, typecheck, lint focalizado, Prettier e build PASS                 | contratos FastAPI Portal, identidade/ACL server-side, guard de rota, E2E A/B, upload/download e homologação visual pendentes                                                                 |
+| F1-10 Portal backend tenant/client-scoped                        | 🌗 partial       | f103_portal_client_access com FK/RLS; /api/v1/portal/resumo e /processos; leitor_cliente sem casos:read; API unitária 15/15, web 105/105, Ruff, typecheck, lint, Prettier e build PASS; cache privado endurecido | integração PostgreSQL real ainda não executada localmente; CI deve provar A/B; entidade canônica de cliente, cardinalidade, publicação/revogação, contratos restantes e E2E Portal pendentes |
+| Contratos compartilhados web/mobile                              | 🌗 self-verified | `packages/contracts/src/index.ts`; web 40 testes, mobile 4 testes, typecheck web/mobile, build web e lint focado PASS                                                                                            | contrato OpenAPI/FastAPI, testes contra servidor real e compatibilidade de release pendentes                                                                                                 |
+| FE-18–19 desktop Tauri                                           | 🌗 self-verified | 85% local; build estático desktop com chunks, shell no navegador sem erros de console, ícone, `cargo metadata`, `cargo fmt/check/test --offline` e validador PASS                                                | `cargo-tauri` indisponível; empacotamento Tauri, WebView nativo, assinatura, chunk >1 MB e warning de linker pendentes                                                                       |
 
 EVIDENCE: o frontend usa `apiRequest` e schemas Zod para minutas, fila, decisão, manifesto e exportação; nenhuma aprovação, MFA, assinatura ou protocolo é concedido localmente.
 ABSENCE: integração FastAPI real, E2E autenticado, isolamento entre tenants e revisão independente ainda não verificados nesta branch.
@@ -649,8 +652,7 @@ páginas com `tenant_id`, FK composta, RLS `ENABLE/FORCE` e estados explícitos.
 contadores separados de completude; o frontend passou a usar esse caminho real.
 
 EVIDENCE: `uv run --project apps/api pytest apps/api/tests/integration/test_f2_01_inventory_api.py -m integration -q`
--> `2 passed`; o caso do Tenant B consultado com identidade do Tenant A retorna
-404. Ruff, format, compileall e `git diff --check` -> PASS.
+-> `2 passed`; o caso do Tenant B consultado com identidade do Tenant A retorna 404. Ruff, format, compileall e `git diff --check` -> PASS.
 
 NÃO VERIFICADO: upload multipart, armazenamento de objetos, hash calculado pelo
 servidor, enumeração/worker OCR, URLs assinadas, quotas e processamento real.
@@ -972,6 +974,7 @@ NÃO VERIFICADO: contrato FastAPI genérico de documentos/Data Room, autorizaç�
 server-side, E2E autenticado tenant A/B da Central, homologação visual/assistiva
 e revisão independente pós-correção. O bloco não equivale a
 `FRONTEND_10_DE_10` ou `PRONTO_PARA_PILOTO`.
+
 ## FE-14-14 — rota Google Workspace sem contrato OAuth
 
 STATUS: `🌗 LOCAL_VERIFIED / CI_VERIFIED`; progresso da fatia: `100%` no escopo
@@ -1431,7 +1434,7 @@ desconhecida (`400`) e atualização com patch vazio (`422`) antes de persistir
 resultado. A rota de produto diferencia sessão, erro de autorização e ausência
 de permissão; o harness E2E continua fechado sem `VITE_E2E_AUTHENTICATED=1`.
 SHA final `2f7bd0b`; Backend gate `50484771473` e Frontend gate `50484771389`
--> `success`, incluindo PostgreSQL/RLS, E2E MCP A/B,  Web, Desktop, Mobile,
+-> `success`, incluindo PostgreSQL/RLS, E2E MCP A/B, Web, Desktop, Mobile,
 typecheck, testes, build e Lighthouse.
 
 REVISÃO: Lovelace the 2nd encontrou a falha de autorização server-side e o
