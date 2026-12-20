@@ -276,3 +276,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE: Frontend gates [50606326433](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326433) e Backend gates [50606326429](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326429) concluíram `success`.
 - EVIDENCE: Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram; o E2E autenticado executou Chromium, Firefox e WebKit.
 - Conclusão: a falha `page-has-heading-one` do SHA `691f6e5` não reproduziu no SHA revertido. Não há base para manter a correção global; permanecem pendentes homologação visual/assistiva independente e a auditoria completa do objetivo.
+
+## Auditoria independente — 20/12/2026
+
+- Foi solicitada revisão adversarial com três revisores para confrontar o plano mestre, `GOAL.md`, `ACEITE.csv` e `PROGRESSO.md`, cobrindo UX/SEO, segurança tenant-scoped, QA e os três frontends.
+- Resultado: `NOT_VERIFIED`. As três respostas retornaram somente `#`; o roteamento registrou cobrança necessária em Gemini, conteúdo inválido em DeepSeek e indisponibilidade/timeout em Qwen, com failover observado para um único provedor/modelo.
+- A tentativa não foi usada como aprovação, evidência de qualidade ou substituto da revisão exigida. A revisão independente continua pendente.
