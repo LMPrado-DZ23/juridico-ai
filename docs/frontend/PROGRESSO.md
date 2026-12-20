@@ -1438,3 +1438,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: testes focados `10/10 PASS`; suíte web completa `92 arquivos / 277 testes PASS`; typecheck, build de produção, ESLint focalizado e `git diff --check` -> PASS. Build manteve apenas avisos conhecidos do bundler sobre `use client`.
 - Limitação: API/Storage documental real, E2E visual, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação documental permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-25 — limpeza fail-closed do Core e telemetria legados
+
+- Estado: `LOCAL_VERIFIED` na fronteira de assinatura, vault e telemetria client-side.
+- `coreService`, `useCore` e as duas variantes de telemetria Supabase foram removidos após busca comprovar ausência de consumidores. A fila de assinaturas continua bloqueada e a Edge Function legada segue sem efeito operacional (`503`).
+- EVIDENCE: testes focados `7/7 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: telemetria/assinatura operacionais reais, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

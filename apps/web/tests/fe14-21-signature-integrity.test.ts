@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -48,16 +48,19 @@ describe("FE-14-21: Sign Engine fail-closed", () => {
 
   it("fecha entradas secundárias da lista de contratos e do Core", () => {
     const contracts = read("src/modules/contracts/pages/ContractsListPage.tsx");
-    const core = read("src/modules/core/services/coreService.ts");
-    const coreHook = read("src/modules/core/hooks/useCore.ts");
 
     expect(contracts).toContain("Assinatura indisponível");
     expect(contracts).not.toContain("contract_signatures");
     expect(contracts).not.toContain("email@pendente.com");
     expect(contracts).not.toContain("company_id: profile.company_id");
-    expect(core).toContain("IntegrationDisabledError");
-    expect(core).not.toContain("zapsign-integration");
-    expect(coreHook).not.toContain("Solicitação de assinatura enviada");
+    expect(existsSync(resolve(process.cwd(), "src/modules/core/services/coreService.ts"))).toBe(
+      false,
+    );
+    expect(existsSync(resolve(process.cwd(), "src/modules/core/hooks/useCore.ts"))).toBe(false);
+    expect(
+      existsSync(resolve(process.cwd(), "src/modules/core/services/telemetryService.ts")),
+    ).toBe(false);
+    expect(existsSync(resolve(process.cwd(), "src/services/telemetry-service.ts"))).toBe(false);
   });
 
   it("mantém a Edge Function legada sem efeito operacional", () => {

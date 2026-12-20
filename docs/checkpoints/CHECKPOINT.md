@@ -1965,3 +1965,18 @@ independente externa não executada.
 
 NÃO VERIFICADO: API/Storage documental real, E2E visual, CI remoto e revisão
 independente.
+
+## FE-20-25 — limpeza fail-closed do Core e telemetria legados
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: busca de consumidores confirmou que `coreService`, `useCore` e as duas
+variantes de telemetria eram órfãos; todos foram removidos. A fila de assinaturas
+permanece indisponível e a Edge Function continua 503 sem segredo. Testes focados
+`7/7 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+
+REVISÃO: auto-revisão de consumidores e reteste da integridade da assinatura.
+Revisão independente externa não executada.
+
+NÃO VERIFICADO: telemetria/assinatura reais, contrato FastAPI/MCP, E2E visual,
+build pós-edição, CI remoto e revisão independente.

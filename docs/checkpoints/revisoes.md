@@ -209,3 +209,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: testes focados `10/10 PASS`, suíte web `92 arquivos / 277 testes`, typecheck, build, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: API/Storage documental, E2E visual, CI remoto e revisão independente permanecem pendentes.
+
+## FE-20-25
+
+- Escopo revisado: remoção de `modules/core/services/coreService.ts`, `modules/core/hooks/useCore.ts`, telemetrias Core/root sem consumidores e teste FE-20-25.
+- Auto-revisão confirmou que a fila de assinaturas não importa os serviços removidos; a Edge Function 503 foi preservada e testada.
+- Evidência local final: testes focados `7/7 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: contratos reais, E2E, build pós-edição e CI remoto permanecem pendentes.
