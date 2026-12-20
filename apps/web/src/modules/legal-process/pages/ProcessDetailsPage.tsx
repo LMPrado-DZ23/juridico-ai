@@ -150,7 +150,7 @@ export function ProcessDetailsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" asChild className="rounded-full h-10 w-10">
+          <Button variant="outline" size="icon" asChild className="h-10 w-10 rounded-md">
             <Link to="/processos" aria-label="Voltar para processos">
               <ChevronLeft className="h-5 w-5" />
             </Link>
@@ -170,13 +170,13 @@ export function ProcessDetailsPage() {
         <div className="flex gap-2">
           <Button
             variant="outline"
-            className="rounded-full"
+            className="rounded-md"
             disabled
             title="Ação aguardando contrato do backend"
           >
             Documentos
           </Button>
-          <Button className="rounded-full" disabled title="Ação aguardando contrato do backend">
+          <Button className="rounded-md" disabled title="Ação aguardando contrato do backend">
             Nova Movimentação
           </Button>
         </div>
@@ -314,7 +314,7 @@ export function ProcessDetailsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full text-xs h-8 rounded-full"
+                className="h-8 w-full rounded-md text-xs"
                 disabled
                 title="Gerenciamento de partes aguarda contrato do backend"
               >
@@ -390,7 +390,7 @@ export function ProcessDetailsPage() {
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center justify-between">
                             <h4 className="font-bold text-foreground">{event.title}</h4>
-                            <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded">
+                            <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
                               {format(new Date(event.event_date), "d 'de' MMM, yyyy", {
                                 locale: ptBR,
                               })}
@@ -420,12 +420,12 @@ export function ProcessDetailsPage() {
                   reminders?.map((reminder) => (
                     <Card
                       key={reminder.id}
-                      className="border-l-4 border-l-primary overflow-hidden shadow-sm"
+                      className="overflow-hidden border border-primary/15 shadow-sm"
                     >
                       <CardContent className="p-5">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-4">
-                            <div className="h-10 w-10 rounded-full bg-primary/5 flex items-center justify-center">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/5">
                               <Calendar className="h-5 w-5 text-primary" />
                             </div>
                             <div>
@@ -438,7 +438,7 @@ export function ProcessDetailsPage() {
                           </div>
                           <Badge
                             variant={reminder.status === "completed" ? "secondary" : "default"}
-                            className="rounded-full"
+                            className="rounded-md"
                           >
                             {reminder.status}
                           </Badge>
@@ -448,7 +448,7 @@ export function ProcessDetailsPage() {
                   ))
                 )}
                 <Button
-                  className="w-full rounded-full border-dashed"
+                  className="w-full rounded-md border-dashed"
                   variant="outline"
                   disabled
                   title="Criação de prazos aguarda contrato do backend"
