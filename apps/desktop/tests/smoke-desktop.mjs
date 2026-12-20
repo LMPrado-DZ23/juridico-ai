@@ -25,6 +25,20 @@ const assertPathInside = (candidatePath, rootPath, description) => {
   );
 };
 
+const parseCsp = (policy) => {
+  const directives = new Map();
+  for (const segment of policy.split(";")) {
+    const tokens = segment.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) continue;
+    const [name, ...sources] = tokens;
+    const normalizedName = name.toLowerCase();
+    assert.match(name, /^[a-z-]+$/i, `Diretiva CSP inválida: ${name}`);
+    assert.equal(directives.has(normalizedName), false, `Diretiva CSP duplicada: ${name}`);
+    directives.set(normalizedName, sources);
+  }
+  return directives;
+};
+
 const configPath = path.join(tauriRoot, "tauri.conf.json");
 const cargoPath = path.join(tauriRoot, "Cargo.toml");
 const capabilitiesDirectory = path.join(tauriRoot, "capabilities");
@@ -35,20 +49,46 @@ assert.equal(config.build?.devUrl, "http://localhost:5173", "devUrl inesperada")
 assert.equal(config.build?.frontendDist, "../dist", "frontendDist inesperado");
 assert.equal(config.bundle?.active, false, "bundle nativo não deve ser ativado sem homologação");
 
+const configuredWindows = config.app?.windows;
+assert.ok(Array.isArray(configuredWindows) && configuredWindows.length > 0, "Nenhuma janela Tauri configurada");
+const configuredWindowLabels = configuredWindows.map((window) => window?.label).filter(Boolean);
+assert.deepEqual(configuredWindowLabels, ["main"], "Apenas a janela principal deve ser permitida nesta fatia");
+
 const csp = String(config.app?.security?.csp ?? "");
-for (const directive of [
-  "default-src 'self'",
-  "base-uri 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'none'",
-  "script-src 'self'",
-  "form-action 'self'",
-]) {
-  assert.ok(csp.includes(directive), `Diretiva CSP ausente: ${directive}`);
+const cspDirectives = parseCsp(csp);
+const expectedCspSources = new Map([
+  ["default-src", ["'self'"]],
+  ["base-uri", ["'self'"]],
+  ["object-src", ["'none'"]],
+  ["frame-ancestors", ["'none'"]],
+  ["script-src", ["'self'"]],
+  ["style-src", ["'self'", "'unsafe-inline'"]],
+  ["img-src", ["'self'", "data:", "blob:"]],
+  ["font-src", ["'self'", "data:"]],
+  ["connect-src", ["'self'"]],
+  ["form-action", ["'self'"]],
+]);
+for (const [directive, sources] of expectedCspSources) {
+  assert.deepEqual(cspDirectives.get(directive), sources, `Política CSP inesperada em ${directive}`);
 }
-assert.doesNotMatch(csp, /unsafe-eval|unsafe-inline\s*(?:;|$)/, "CSP permite código executável inseguro");
-assert.doesNotMatch(csp, /(?:^|\s)\*(?:\s|;|$)/, "CSP contém origem curinga");
-assert.doesNotMatch(csp, /connect-src\s+[^;]*\bhttps:/, "CSP permite qualquer origem HTTPS");
+assert.deepEqual(
+  [...cspDirectives.keys()].sort(),
+  [...expectedCspSources.keys()].sort(),
+  "CSP contém diretiva não aprovada",
+);
+for (const [directive, sources] of cspDirectives) {
+  assert.equal(sources.includes("*"), false, `CSP contém origem curinga em ${directive}`);
+  assert.equal(sources.includes("'unsafe-eval'"), false, `CSP permite unsafe-eval em ${directive}`);
+  assert.equal(sources.includes("'wasm-unsafe-eval'"), false, `CSP permite WASM eval em ${directive}`);
+  if (directive !== "style-src") {
+    assert.equal(sources.includes("'unsafe-inline'"), false, `CSP permite inline em ${directive}`);
+  }
+}
+assert.deepEqual(
+  cspDirectives.get("connect-src"),
+  ["'self'"],
+  "A aplicação desktop não pode abrir conexões arbitrárias; adicione hosts reais somente com revisão",
+);
 
 const forbiddenNativeCapabilities = [
   "tauri-plugin-shell",
@@ -69,6 +109,14 @@ assert.ok(capabilityFiles.length > 0, "Nenhum arquivo de capability foi encontra
 
 for (const capabilityPath of capabilityFiles) {
   const capability = readJson(capabilityPath);
+  assert.equal(capability.identifier, "default", `Capability inesperada: ${path.basename(capabilityPath)}`);
+  assert.equal(capability.local, true, `Capability deve ser local: ${path.basename(capabilityPath)}`);
+  assert.equal(capability.remote, null, `Capability não pode autorizar conteúdo remoto: ${path.basename(capabilityPath)}`);
+  assert.deepEqual(
+    capability.windows ?? [],
+    ["main"],
+    `Capability deve estar limitada à janela main: ${path.basename(capabilityPath)}`,
+  );
   assert.deepEqual(
     capability.permissions ?? [],
     [],
@@ -85,13 +133,18 @@ assert.equal(
   "Ícone desktop não corresponde ao asset oficial verificado",
 );
 
-assert.ok(existsSync(distRoot), `Artefato desktop ausente: ${distRoot}. Execute o build antes do smoke test.`);
+// O Tauri resolve frontendDist relativo ao diretório que contém tauri.conf.json.
+const configuredDist = path.resolve(tauriRoot, config.build.frontendDist);
+assertPathInside(configuredDist, desktopRoot, "frontendDist");
+assert.equal(configuredDist, distRoot, "frontendDist deve apontar para o dist do desktop");
+assert.ok(existsSync(configuredDist), `Artefato desktop ausente: ${configuredDist}. Execute o build antes do smoke test.`);
 const indexPath = path.join(distRoot, "index.html");
 assertFile(indexPath, "index.html do desktop");
 
 const indexHtml = readText(indexPath);
 assert.match(indexHtml, /<html[^>]+lang=["']pt-BR["']/i, "index.html sem idioma pt-BR");
 assert.doesNotMatch(indexHtml, /http:\/\/localhost:5173|file:\/\//i, "index.html contém origem de desenvolvimento");
+assert.doesNotMatch(indexHtml, /<base\b[^>]*href=["'](?:[a-z]+:|\/\/)/i, "index.html contém base remota");
 
 const scriptSources = [...indexHtml.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)].map(
   (match) => match[1],
@@ -132,6 +185,8 @@ assert.ok(distFiles.length > 1, "dist não contém bundles além do index.html")
 for (const filePath of distFiles) {
   const content = readText(filePath);
   assert.doesNotMatch(content, /@tauri-apps\/plugin-(?:shell|fs)\b|tauri-plugin-(?:shell|fs)\b/, `API nativa proibida no bundle: ${filePath}`);
+  assert.doesNotMatch(content, /@tauri-apps\/api\b|@tauri-apps\/plugin-[a-z-]+\b|__TAURI(?:_INTERNALS)?__/, `IPC Tauri não autorizado no bundle: ${filePath}`);
+  assert.doesNotMatch(content, /\bwindow\.open\s*\(/, `Abertura de janela externa não permitida no bundle: ${filePath}`);
 }
 
 console.log(`PASS: smoke desktop seguro (${distFiles.length} arquivos em dist, ${capabilityFiles.length} capability(s) sem permissões).`);

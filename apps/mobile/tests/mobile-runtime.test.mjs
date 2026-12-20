@@ -31,3 +31,38 @@ test("painel de estado é anunciado sem transformar indisponibilidade em sucesso
   assert.match(app, /network\.isOnline !== true/);
   assert.match(app, /Nenhuma ação foi executada/);
 });
+
+test("resposta de decisão do servidor encerra o contexto local e anuncia o resultado", async () => {
+  const app = await readFile(resolve(root, "App.tsx"), "utf8");
+  const queue = await readFile(
+    resolve(root, "src/screens/ApprovalQueueScreen.tsx"),
+    "utf8",
+  );
+  assert.match(app, /const parsedResult = HumanDecisionResponseSchema\.safeParse\(result\)/);
+  assert.match(app, /setDecisionOutcome\(parsedResult\.data\.status\)/);
+  assert.match(app, /setSelectedItem\(undefined\)/);
+  assert.match(app, /setMfaEventId\(undefined\)/);
+  assert.match(app, /decisionOutcome=\{decisionOutcome\}/);
+  assert.match(queue, /Decisão registrada pelo servidor/);
+  assert.match(queue, /removidos da sessão local para impedir repetição/);
+  assert.match(queue, /accessibilityHint="Valida o código MFA com o servidor/);
+});
+
+test("controles que exigem servidor ficam desabilitados quando o celular está offline", async () => {
+  const queue = await readFile(
+    resolve(root, "src/screens/ApprovalQueueScreen.tsx"),
+    "utf8",
+  );
+  const summary = await readFile(
+    resolve(root, "src/screens/CaseSummaryScreen.tsx"),
+    "utf8",
+  );
+  assert.match(queue, /const offline = isOnline !== true/);
+  assert.match(queue, /const decisionDisabled = offline \|\|/);
+  assert.match(queue, /const mfaDisabled = offline \|\|/);
+  assert.match(queue, /disabled=\{mfaDisabled\}/);
+  assert.match(queue, /actionLabel=\{isOnline === true \? 'Tentar novamente' : undefined\}/);
+  assert.match(summary, /disabled=\{isOnline !== true\}/);
+  assert.match(summary, /actionLabel=\{isOnline === true \? 'Tentar novamente' : undefined\}/);
+  assert.match(summary, /Consulta a página citada somente quando a conexão estiver disponível/);
+});

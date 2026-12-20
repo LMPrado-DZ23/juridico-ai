@@ -4,6 +4,8 @@ import { StatePanel } from '../components/StatePanel';
 import type { ApprovalDecision, ApprovalQueueItem } from '../domain/types';
 import { colors, spacing, typography } from '../theme/tokens';
 
+type DecisionOutcome = 'aprovado' | 'devolvido' | 'rejeitado' | 'pendente';
+
 type ApprovalQueueScreenProps = {
   isOnline: boolean | null;
   isLoading: boolean;
@@ -15,6 +17,7 @@ type ApprovalQueueScreenProps = {
   mfaEventId?: string;
   mfaIsValid: boolean;
   mfaValidUntil?: string;
+  decisionOutcome?: DecisionOutcome;
   isMfaLoading: boolean;
   isDecisionSubmitting: boolean;
   mfaErrorMessage?: string;
@@ -37,6 +40,7 @@ export function ApprovalQueueScreen({
   mfaEventId,
   mfaIsValid,
   mfaValidUntil,
+  decisionOutcome,
   isMfaLoading,
   isDecisionSubmitting,
   mfaErrorMessage,
@@ -47,7 +51,9 @@ export function ApprovalQueueScreen({
   onVerifyMfa,
   onDecision,
 }: ApprovalQueueScreenProps) {
-  const decisionDisabled = !mfaIsValid || !selectedItem?.hash_canonico || isDecisionSubmitting;
+  const offline = isOnline !== true;
+  const decisionDisabled = offline || !mfaIsValid || !selectedItem?.hash_canonico || isDecisionSubmitting;
+  const mfaDisabled = offline || !mfaCode.trim() || isMfaLoading || isDecisionSubmitting;
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -70,13 +76,19 @@ export function ApprovalQueueScreen({
           tone="danger"
           title="Não foi possível carregar a fila"
           message={errorMessage}
-          actionLabel="Tentar novamente"
-          onAction={onRetry}
+          actionLabel={isOnline === true ? 'Tentar novamente' : undefined}
+          onAction={isOnline === true ? onRetry : undefined}
         />
       ) : null}
       {isLoading ? <StatePanel title="Carregando fila" message="Buscando somente itens autorizados para a sessão atual." /> : null}
       {!isLoading && !errorMessage && isOnline === true && hasLoaded && items.length === 0 ? (
         <StatePanel title="Fila vazia" message="Não há versões disponíveis para sua identidade neste momento." />
+      ) : null}
+      {decisionOutcome ? (
+        <StatePanel
+          title="Decisão registrada pelo servidor"
+          message={decisionOutcomeMessage(decisionOutcome)}
+        />
       ) : null}
       {isOnline === true && !errorMessage && !isLoading
         ? items.map((item) => (
@@ -86,6 +98,7 @@ export function ApprovalQueueScreen({
                 selected: selectedItem?.minuta_id === item.minuta_id,
               }}
               key={item.minuta_id}
+              accessibilityHint="Abre a ficha e os controles de decisão desta versão."
               onPress={() => onSelect(item)}
               style={[styles.item, selectedItem?.minuta_id === item.minuta_id && styles.itemSelected]}
             >
@@ -121,13 +134,14 @@ export function ApprovalQueueScreen({
           />
           <Pressable
             accessibilityRole="button"
+            accessibilityHint="Valida o código MFA com o servidor antes de liberar uma decisão."
             accessibilityState={{
-              disabled: !mfaCode.trim() || isMfaLoading || isDecisionSubmitting,
+              disabled: mfaDisabled,
               busy: isMfaLoading,
             }}
-            disabled={!mfaCode.trim() || isMfaLoading || isDecisionSubmitting}
+            disabled={mfaDisabled}
             onPress={onVerifyMfa}
-            style={[styles.secondaryAction, (!mfaCode.trim() || isMfaLoading || isDecisionSubmitting) && styles.disabledAction]}
+            style={[styles.secondaryAction, mfaDisabled && styles.disabledAction]}
           >
             <Text style={styles.secondaryActionLabel}>
               {isMfaLoading ? 'Validando MFA…' : mfaEventId ? 'MFA validado pelo servidor' : 'Validar MFA'}
@@ -138,6 +152,7 @@ export function ApprovalQueueScreen({
           <View style={styles.actions}>
             <Pressable
               accessibilityRole="button"
+              accessibilityHint="Envia a devolução ao servidor. O controle fica bloqueado até o MFA ser validado."
               accessibilityState={{
                 disabled: decisionDisabled,
                 busy: isDecisionSubmitting,
@@ -150,6 +165,7 @@ export function ApprovalQueueScreen({
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              accessibilityHint="Envia a aprovação ao servidor. O controle fica bloqueado até o MFA ser validado."
               accessibilityState={{
                 disabled: decisionDisabled,
                 busy: isDecisionSubmitting,
@@ -172,6 +188,19 @@ export function ApprovalQueueScreen({
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.valueOf()) ? 'horário não informado' : date.toLocaleString('pt-BR');
+}
+
+function decisionOutcomeMessage(outcome: DecisionOutcome) {
+  switch (outcome) {
+    case 'aprovado':
+      return 'O servidor confirmou a aprovação. A versão e o evento MFA foram removidos da sessão local para impedir repetição.';
+    case 'devolvido':
+      return 'O servidor confirmou a devolução. A versão e o evento MFA foram removidos da sessão local para impedir repetição.';
+    case 'rejeitado':
+      return 'O servidor rejeitou a decisão. Nenhuma aprovação local foi aplicada e o evento MFA não pode ser reutilizado.';
+    case 'pendente':
+      return 'O servidor registrou a decisão como pendente. Nenhuma aprovação local foi aplicada e o evento MFA não pode ser reutilizado.';
+  }
 }
 
 const styles = StyleSheet.create({

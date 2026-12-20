@@ -1,4 +1,4 @@
-import { HumanDecisionResponseSchema } from '@dz23/contracts';
+import { HumanDecisionResponseSchema, type HumanDecisionResponse } from '@dz23/contracts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
@@ -48,6 +48,7 @@ export default function App() {
   const [mfaError, setMfaError] = useState<string>();
   const [decisionState, setDecisionState] = useState<LoadState>('idle');
   const [decisionError, setDecisionError] = useState<string>();
+  const [decisionOutcome, setDecisionOutcome] = useState<HumanDecisionResponse['status']>();
   const workspaceVersion = useRef(0);
   const caseRequestVersion = useRef(0);
 
@@ -210,6 +211,7 @@ export default function App() {
     setMfaError(undefined);
     setDecisionState('idle');
     setDecisionError(undefined);
+    setDecisionOutcome(undefined);
   }
 
   function handleSelectItem(item: ApprovalQueueItem) {
@@ -225,6 +227,7 @@ export default function App() {
     setMfaIsValid(false);
     setMfaError(undefined);
     setDecisionError(undefined);
+    setDecisionOutcome(undefined);
     void loadCaseData(nextCaseId);
   }
 
@@ -271,12 +274,23 @@ export default function App() {
         decision,
         mfaEventId,
       });
-      if (!HumanDecisionResponseSchema.safeParse(result).success) {
+      const parsedResult = HumanDecisionResponseSchema.safeParse(result);
+      if (!parsedResult.success) {
         setDecisionState('error');
         setDecisionError('A resposta do servidor não corresponde ao contrato de decisão. Nenhuma alteração local foi aplicada.');
         return;
       }
+      setDecisionOutcome(parsedResult.data.status);
       setDecisionState('loaded');
+      setSelectedItem(undefined);
+      setCaseId(undefined);
+      setSummary(undefined);
+      setTrail(undefined);
+      setMfaCode('');
+      setMfaEventId(undefined);
+      setMfaValidUntil(undefined);
+      setMfaIsValid(false);
+      setMfaError(undefined);
       await loadQueue();
     } catch (error) {
       setDecisionState('error');
@@ -356,6 +370,7 @@ export default function App() {
             mfaEventId={mfaEventId}
             mfaIsValid={mfaIsValid}
             mfaValidUntil={mfaValidUntil}
+            decisionOutcome={decisionOutcome}
             onDecision={handleDecision}
             onMfaCodeChange={setMfaCode}
             onRetry={loadQueue}

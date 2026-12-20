@@ -59,7 +59,7 @@ jobs:
       - name: Production build
         run: npm run build
       - name: Install browsers for public E2E
-        run: npm --workspace apps/web exec -- playwright install --with-deps chromium webkit
+        run: npm --workspace apps/web exec -- playwright install --with-deps chromium firefox webkit
       - name: Restore Linux native parser binding
         working-directory: apps/web
         run: npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
@@ -68,7 +68,7 @@ jobs:
           E2E_START_SERVER: "1"
         run: >-
           npm --workspace apps/web run test:e2e --
-          --project=chromium --project=webkit --project=mobile-chromium
+          --project=chromium --project=firefox --project=webkit --project=mobile-chromium
       - name: Lighthouse performance, accessibility and SEO
         run: npx --yes @lhci/cli@0.15.1 autorun --config=./lighthouserc.cjs
         working-directory: apps/web
@@ -138,14 +138,14 @@ jobs:
         run: uv sync --locked --project apps/api --group dev
       - name: Prepare synthetic tenant A/B database
         run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py setup
-      - name: Install Chromium and native parser binding
+      - name: Install Chromium, Firefox and native parser binding
         working-directory: apps/web
         run: |
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox
           npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Run authenticated MCP E2E
         run: >-
-          npm --workspace apps/web run test:e2e -- --project=chromium
+          npm --workspace apps/web run test:e2e -- --project=chromium --project=firefox
           authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts
       - name: Remove synthetic tenant A/B database
         if: always()

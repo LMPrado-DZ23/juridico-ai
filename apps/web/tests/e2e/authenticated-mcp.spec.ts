@@ -109,17 +109,22 @@ async function prepareAuthenticatedPage(
 }
 
 async function dismissFirstRunOverlays(page: Page) {
-  const skipTour = page.getByRole("button", { name: "Pular tour", exact: true });
-  await skipTour.waitFor({ state: "visible", timeout: 5_000 }).catch(() => undefined);
-  if (await skipTour.isVisible().catch(() => false)) {
-    await skipTour.click({ timeout: 5_000 });
-    await expect(skipTour).toHaveCount(0);
-  }
-  const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-  await rejectCookies.waitFor({ state: "visible", timeout: 5_000 }).catch(() => undefined);
-  if (await rejectCookies.isVisible().catch(() => false)) {
-    await rejectCookies.click({ timeout: 5_000 });
-    await expect(rejectCookies).toHaveCount(0);
+  const overlays = [
+    page.getByRole("button", { name: "Pular tour", exact: true }),
+    page.getByRole("button", { name: "Rejeitar", exact: true }),
+  ];
+  for (const overlay of overlays) {
+    // On Firefox the onboarding/cookie UI can mount shortly after the route
+    // becomes interactive. Observe it for a bounded window before continuing;
+    // never force a click through a visible overlay.
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      if (await overlay.isVisible().catch(() => false)) {
+        await overlay.click({ timeout: 5_000 });
+        await expect(overlay).toHaveCount(0);
+        break;
+      }
+      await page.waitForTimeout(250);
+    }
   }
 }
 

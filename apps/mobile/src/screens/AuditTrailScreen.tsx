@@ -35,8 +35,8 @@ export function AuditTrailScreen({ isOnline, isLoading, hasLoaded, trail, errorM
           tone="danger"
           title="Não foi possível carregar a trilha"
           message={errorMessage}
-          actionLabel="Tentar novamente"
-          onAction={onRetry}
+          actionLabel={isOnline === true ? 'Tentar novamente' : undefined}
+          onAction={isOnline === true ? onRetry : undefined}
         />
       ) : null}
       {isLoading ? <StatePanel title="Carregando trilha" message="Consultando eventos somente leitura." /> : null}

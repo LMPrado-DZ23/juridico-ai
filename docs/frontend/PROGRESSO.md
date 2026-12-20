@@ -1229,10 +1229,10 @@ não aumenta o percentual verificado.
 
 ## FE-20-01 — homologação pública responsiva entre navegadores
 
-- Estado: `LOCAL_VERIFIED` para a superfície pública nos projetos Playwright Chromium desktop, Chromium mobile e WebKit desktop.
+- Estado: `LOCAL_VERIFIED` para a superfície pública nos projetos Playwright Chromium desktop, Firefox desktop, Chromium mobile e WebKit desktop.
 - O E2E público confirmou proposta de valor, CTAs, páginas legais, metadados sociais, skip link, bloqueio anônimo das nove rotas do piloto, axe sem violações e ausência de erro de runtime/overflow horizontal. O screenshot real mobile foi inspecionado: logo oficial sem distorção, menu compacto, CTAs legíveis, imagem editorial e avisos de demonstração/implantação preservados.
 - O WebKit expôs uma espera implícita de 5 s insuficiente para a validação assíncrona de sessão na matriz de rotas; o teste passou a declarar `timeout: 10_000` no mesmo critério já usado na rota individual. O requisito não foi relaxado: cada rota ainda precisa exibir `Sessão necessária` e `/auth/login` antes de qualquer conteúdo protegido.
-- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=mobile-chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=webkit tests/e2e/public-site.spec.ts` -> `9/9 PASS`; screenshot mobile em `apps/web/test-results/public-site-site-público-a-c60df-a-de-valor-e-CTAs-coerentes-mobile-chromium/landing.png` inspecionado; o primeiro WebKit executado antes do ajuste falhou somente por timeout, e o reteste focalizado e a suíte completa passaram.
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=firefox tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=mobile-chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=webkit tests/e2e/public-site.spec.ts` -> `9/9 PASS`; screenshot mobile em `apps/web/test-results/public-site-site-público-a-c60df-a-de-valor-e-CTAs-coerentes-mobile-chromium/landing.png` inspecionado; o primeiro WebKit executado antes do ajuste falhou somente por timeout, e o reteste focalizado e a suíte completa passaram.
 - Percentual do bloco: `100%` para homologação pública local nos três projetos executados; telas autenticadas, Supabase real, tenant A/B, mobile nativo, desktop nativo e Lighthouse permanecem `NOT_VERIFIED`.
 
 ## FE-20-02 — gates locais dos clientes mobile e desktop
@@ -1266,5 +1266,29 @@ não aumenta o percentual verificado.
 - O cenário cobre Central Documental, Sala de Debate, Minutas Jurídicas, Fila de Aprovação, Auditoria e Configurações, além dos cenários existentes de MCP, casos, ficha e Portal. A Sala de Debate é validada com permissão `process.view`; Minutas/Fila com `draft.view`; nenhuma resposta de negócio foi fabricada.
 - Os testes confirmam títulos, mensagens de indisponibilidade, portões de completude, controles desabilitados e ausência de execução simulada. A matriz também preserva as provas tenant A/B e os três viewports do Portal.
 - EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium apps/web/tests/e2e/authenticated-mcp.spec.ts apps/web/tests/e2e/portal-pagination-authenticated.spec.ts` -> `13/13 PASS` contra FastAPI + PostgreSQL sintéticos locais autorizados; typecheck e ESLint do teste -> PASS.
-- Limitação: isto não homologa OIDC/MFA/Supabase reais, contratos de documentos/debate/minutas/auditoria em ambiente remoto, leitor de tela, Firefox/WebKit autenticado ou mobile nativo. Esses itens permanecem `NOT_VERIFIED`/`BLOCKED_BY_BACKEND` conforme a matriz.
+- Limitação: isto não homologa OIDC/MFA/Supabase reais, contratos de documentos/debate/minutas/auditoria em ambiente remoto, leitor de tela, WebKit autenticado ou mobile nativo. Esses itens permanecem `NOT_VERIFIED`/`BLOCKED_BY_BACKEND` conforme a matriz. Firefox autenticado foi executado separadamente no FE-20-08.
 - Percentual do bloco: `100%` para as superfícies cobertas pelo E2E local; homologação real, plataformas nativas e revisão visual independente permanecem `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-06 — hardening da jornada móvel de decisão
+
+- Estado: `LOCAL_VERIFIED` para a limpeza de contexto após decisão confirmada, bloqueio explícito de ações offline e estados de acessibilidade do cliente móvel.
+- Depois de uma resposta válida em `HumanDecisionResponseSchema`, o app limpa seleção, caso, resumo, trilha, MFA e janela local antes de recarregar a fila. O resultado anunciado é o retorno confirmado pelo servidor; nenhuma decisão de negócio é simulada no dispositivo. Aprovar, devolver, validar MFA e abrir citação ficam indisponíveis offline, com retry exibido apenas quando há rede.
+- EVIDENCE: `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile test` -> `14/14 PASS`; `npm --workspace apps/mobile run test:e2e` -> `14/14 PASS`; `git diff --check -- apps/mobile` -> PASS.
+- Limitação: build nativo Expo, emuladores Android/iOS, VoiceOver/TalkBack, Maestro/Detox e API/MFA reais permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` para a fatia local verificada; o indicador global permanece `44%` provisório.
+
+## FE-20-07 — hardening de segurança do shell desktop
+
+- Estado: `LOCAL_VERIFIED` para a capability e os gates locais do shell Tauri/Vite.
+- A capability principal restringe a janela a `main`, mantém recursos locais, não concede permissões e não configura endpoint remoto. O smoke test e o validador PowerShell verificam CSP estrita, ausência de wildcard, `unsafe-eval`, `wasm-eval`, `unsafe-inline` indevido, plugins nativos proibidos, `window.open` e IPC não autorizado no bundle.
+- EVIDENCE: `npm --workspace apps/desktop run typecheck` -> PASS; `npm --workspace apps/desktop run build` -> PASS (`3029 módulos`, com avisos conhecidos); `npm --workspace apps/desktop test` -> PASS (`20 arquivos em dist`, `1 capability sem permissões`); `powershell -ExecutionPolicy Bypass -File apps/desktop/tests/validate-scaffold.ps1` -> PASS; `cargo metadata --manifest-path apps/desktop/src-tauri/Cargo.toml --offline --no-deps --format-version 1` -> PASS; `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check` -> PASS; `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --offline` -> PASS; `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --offline` -> PASS (`0 testes Rust`).
+- Limitação: CLI Tauri, WebView nativo, empacotamento/assinatura, autenticação real, smoke em Windows e atualização não foram verificados.
+- Percentual do bloco: `100%` para a fatia local verificada; o indicador global permanece `44%` provisório.
+
+## FE-20-08 — cobertura Firefox pública e autenticada
+
+- Estado: `LOCAL_VERIFIED` para a execução Firefox das superfícies pública e autenticada cobertas pelo Playwright.
+- O projeto Firefox foi adicionado à configuração e ao workflow de frontend. A superfície pública passou em `9/9`; a matriz autenticada passou em `13/13`, incluindo MCP, tenant A/B, ficha, Portal e superfícies do piloto, usando o harness sintético local autorizado. Os overlays de primeira execução são tratados por espera limitada e interação real, sem force click ou relaxamento de critérios.
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=firefox tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `npm --workspace apps/web run test:e2e -- --project=firefox apps/web/tests/e2e/authenticated-mcp.spec.ts apps/web/tests/e2e/portal-pagination-authenticated.spec.ts` -> `13/13 PASS`; typecheck, ESLint focalizado, testes estruturais e `git diff --check` -> PASS.
+- Limitação: o conector GitHub não retornou workflow/status remoto para os commits recentes (`workflow_runs=[]`, `statuses=[]`); OIDC/MFA/Supabase reais, WebKit autenticado, leitor de tela, Lighthouse e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` para a cobertura Firefox local verificada; o indicador global permanece `44%` provisório.

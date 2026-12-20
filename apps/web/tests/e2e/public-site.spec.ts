@@ -20,15 +20,28 @@ test.describe("site público", () => {
   });
 
   test("mantém páginas legais e navegação de planos acessíveis", async ({ page }) => {
-    await page.goto("/planos");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Planos e disponibilidade");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/planos$/);
-
-    await page.goto("/privacidade");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Política de Privacidade");
-
-    await page.goto("/termos");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Termos de Uso");
+    const legalRoutes = [
+      { path: "/planos", heading: "Planos e disponibilidade" },
+      { path: "/privacidade", heading: "Política de Privacidade" },
+      { path: "/termos", heading: "Termos de Uso" },
+    ];
+    for (const legalRoute of legalRoutes) {
+      const legalPage = await page.context().newPage();
+      try {
+        await legalPage.goto(legalRoute.path, { waitUntil: "commit" });
+        await expect(legalPage.getByRole("heading", { level: 1 })).toContainText(
+          legalRoute.heading,
+        );
+        if (legalRoute.path === "/planos") {
+          await expect(legalPage.locator('link[rel="canonical"]')).toHaveAttribute(
+            "href",
+            /\/planos$/,
+          );
+        }
+      } finally {
+        await legalPage.close();
+      }
+    }
   });
 
   test("publica metadados sociais e posiciona o skip link antes da navegação", async ({ page }) => {
@@ -100,18 +113,26 @@ test.describe("site público", () => {
     ];
 
     for (const route of protectedPilotRoutes) {
-      await page.goto(route);
-      const skipTour = page.getByRole("button", { name: "Pular tour" });
-      if (await skipTour.isVisible().catch(() => false)) {
-        await skipTour.click();
+      // Use an isolated page per protected route so auth/onboarding timers from
+      // one navigation cannot leave the next route in an indeterminate state.
+      const routePage = await page.context().newPage();
+      try {
+        await routePage.goto(route);
+        const skipTour = routePage.getByRole("button", { name: "Pular tour" });
+        await skipTour.waitFor({ state: "visible", timeout: 2_000 }).catch(() => undefined);
+        if (await skipTour.isVisible().catch(() => false)) {
+          await skipTour.click();
+        }
+        await expect(routePage.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
+          timeout: 15_000,
+        });
+        await expect(routePage.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+          "href",
+          "/auth/login",
+        );
+      } finally {
+        await routePage.close();
       }
-      await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
-        timeout: 10_000,
-      });
-      await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
-        "href",
-        "/auth/login",
-      );
     }
   });
 

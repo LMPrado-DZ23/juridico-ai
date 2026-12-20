@@ -44,8 +44,8 @@ export function CaseSummaryScreen({
           tone="danger"
           title="Não foi possível carregar o caso"
           message={errorMessage}
-          actionLabel="Tentar novamente"
-          onAction={onRetry}
+          actionLabel={isOnline === true ? 'Tentar novamente' : undefined}
+          onAction={isOnline === true ? onRetry : undefined}
         />
       ) : null}
       {isLoading ? (
@@ -88,7 +88,14 @@ export function CaseSummaryScreen({
             <Text style={styles.label}>Estado da citação</Text>
             <Text style={styles.value}>{summary.citationStatus}</Text>
             {summary.citation ? (
-              <Pressable accessibilityRole="button" onPress={onOpenCitation} style={styles.citationButton}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint="Consulta a página citada somente quando a conexão estiver disponível."
+                accessibilityState={{ disabled: isOnline !== true }}
+                disabled={isOnline !== true}
+                onPress={onOpenCitation}
+                style={[styles.citationButton, isOnline !== true && styles.citationButtonDisabled]}
+              >
                 <Text style={styles.citationButtonLabel}>Abrir página {summary.citation.page}</Text>
               </Pressable>
             ) : (
@@ -140,5 +147,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  citationButtonDisabled: { borderColor: colors.border, opacity: 0.65 },
   citationButtonLabel: { ...typography.body, color: colors.primary, fontWeight: '700' },
 });
