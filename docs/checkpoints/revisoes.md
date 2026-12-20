@@ -206,6 +206,6 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 - Escopo revisado: remoção de `modules/documents/services/vault-service.ts` sem consumidores e criação do teste de fronteira documental.
 - Auto-revisão confirmou que `multipart-upload` permanece consumido pelo diálogo e coberto por testes; portanto não foi removido.
-- Evidência local final: testes focados `10/10 PASS`, ESLint focal e `git diff --check` passaram.
+- Evidência local final: testes focados `10/10 PASS`, suíte web `92 arquivos / 277 testes`, typecheck, build, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
-- Limitação: API/Storage documental, E2E, typecheck/build pós-edição e CI remoto permanecem pendentes.
+- Limitação: API/Storage documental, E2E visual, CI remoto e revisão independente permanecem pendentes.

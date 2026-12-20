@@ -1435,6 +1435,6 @@ não aumenta o percentual verificado.
 
 - Estado: `LOCAL_VERIFIED` na fronteira estrutural da Central Documental.
 - `vault-service.ts` foi removido após comprovação de ausência de consumidores e de acesso Supabase legado. `document-service`, hooks fail-closed, Data Room e `multipart-upload` foram preservados por terem consumidores/testes e contratos de preparação ativos.
-- EVIDENCE: testes focados `10/10 PASS`; ESLint focalizado e `git diff --check` -> PASS.
-- Limitação: API/Storage documental real, E2E visual, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- EVIDENCE: testes focados `10/10 PASS`; suíte web completa `92 arquivos / 277 testes PASS`; typecheck, build de produção, ESLint focalizado e `git diff --check` -> PASS. Build manteve apenas avisos conhecidos do bundler sobre `use client`.
+- Limitação: API/Storage documental real, E2E visual, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação documental permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

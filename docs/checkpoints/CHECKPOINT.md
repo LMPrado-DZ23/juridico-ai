@@ -1957,11 +1957,11 @@ STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso 
 EVIDENCE: busca de consumidores confirmou que `vault-service.ts` era o único
 serviço documental Supabase órfão; ele foi removido. `document-service`, hooks
 fail-closed, Data Room e `multipart-upload` foram preservados por consumidores e
-testes ativos. Testes focados `10/10 PASS`, ESLint focal e `git diff --check`
-passaram.
+testes ativos. Testes focados `10/10 PASS`, suíte web `92 arquivos / 277 testes
+PASS`, typecheck, build de produção, ESLint focal e `git diff --check` passaram.
 
 REVISÃO: auto-revisão de consumidores e dos contratos multipart. Revisão
 independente externa não executada.
 
-NÃO VERIFICADO: API/Storage documental real, E2E visual, typecheck/build
-pós-edição, CI remoto e revisão independente.
+NÃO VERIFICADO: API/Storage documental real, E2E visual, CI remoto e revisão
+independente.
