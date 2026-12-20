@@ -41,7 +41,7 @@ export function RealEstateModule() {
     {
       title: "Renovação",
       icon: History,
-      description: "Aditivos de reajuste (IGPM/IPCA) automatizados.",
+      description: "Aditivos de reajuste (IGPM/IPCA) planejados para validação.",
       count: "—",
     },
     {
