@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -23,13 +24,13 @@ describe("FE-04-12 pesquisa jurídica e comunicação sem padrão SaaS genérico
 
   it("retira bolhas e sombras de chatbot da central de comunicação", () => {
     const route = read("src/routes/ia/index.tsx");
-    const chat = read("src/modules/ai/components/ChatWindow.tsx");
-
     expect(route).toContain("rounded-none border-b-2");
     expect(route).not.toContain("animate-in fade-in");
     expect(route).not.toContain("rounded-xl border cursor-pointer");
-    expect(chat).toContain("rounded-md p-3 text-sm");
-    expect(chat).not.toContain("rounded-2xl");
-    expect(chat).not.toContain("rounded-full bg-background");
+    expect(existsSync(resolve(process.cwd(), "src/modules/ai/components/ChatWindow.tsx"))).toBe(
+      false,
+    );
+    expect(existsSync(resolve(process.cwd(), "src/modules/ai/hooks/useAI.ts"))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), "src/modules/ai/services/aiService.ts"))).toBe(false);
   });
 });

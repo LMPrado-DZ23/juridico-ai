@@ -193,3 +193,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: testes focados `5/5 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: IA real, contrato FastAPI/MCP, E2E, build pós-edição e CI remoto permanecem pendentes.
+
+## FE-20-23
+
+- Escopo revisado: remoção de `ChatWindow.tsx`, `useAI.ts` e `aiService.ts`, atualização da verificação visual da comunicação e teste FE-20-23.
+- Auto-revisão confirmou que a rota `/ia` não importava o chatbot legado e já informava indisponibilidade sem chamadas de modelo.
+- Evidência local final: testes focados `5/5 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: gateway IA, contrato FastAPI/MCP, E2E, build pós-edição e CI remoto permanecem pendentes.

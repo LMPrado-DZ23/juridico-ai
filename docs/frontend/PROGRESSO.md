@@ -1422,3 +1422,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: testes focados `5/5 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Limitação: execução real de IA, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto, revisão independente, prompt-injection e custos permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural e fronteira fail-closed local; IA operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-23 — limpeza fail-closed da Central de Comunicação
+
+- Estado: `LOCAL_VERIFIED` para a rota `/ia`.
+- `ChatWindow`, `useAI` e `aiService` foram removidos após busca comprovar ausência de consumidores; a Central de Comunicação permanece editorial, sem chat, memória, custo ou chamada de modelo simulados.
+- EVIDENCE: testes focados `5/5 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: gateway de IA real, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto, revisão independente e validação de prompt injection permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira estrutural local; comunicação operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
