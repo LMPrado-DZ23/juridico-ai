@@ -104,8 +104,8 @@ const screens: ScreenAcceptance[] = [
       },
       offline: { kind: "explicit", pattern: /offline|conexão indisponível|conexão/i },
       incomplete: {
-        kind: "not_proven",
-        reason: "A página ainda não recebe completude de autos da API.",
+        kind: "explicit",
+        pattern: /completude.*autos|contadores separados|permanece bloqueada/i,
       },
     },
   },
@@ -139,8 +139,9 @@ const screens: ScreenAcceptance[] = [
         pattern: /offline|conexão indisponível|conexão/i,
       },
       incomplete: {
-        kind: "not_proven",
-        reason: "A fila ainda não recebe completude de autos da API.",
+        kind: "delegated",
+        source: "src/modules/legal-documents/pages/LegalDraftsPage.tsx",
+        pattern: /completude.*autos|contadores separados|permanece bloqueada/i,
       },
     },
   },

@@ -1205,3 +1205,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-09-debate-integrity.test.ts` -> `24/24 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`78 arquivos / 256 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
 - REVISÃO: auto-revisão adversarial concluída sem achado crítico/alto. A revisão externa foi tentada com três revisores, mas retornou conteúdo não conclusivo (`#`) após falhas/timeout de provedores; isso não é tratado como aprovação independente.
 - Percentual do bloco: `100%` na explicitação local dos estados; contrato FastAPI, autorização server-side, motor real, custos e E2E autenticado permanecem `BLOCKED_BY_BACKEND`.
+
+## FE-09-06 — portão de completude no editor e na fila
+
+- Estado: `LOCAL_VERIFIED`; editor de minuta e fila de aprovação agora comunicam explicitamente o bloqueio enquanto a completude dos autos não for devolvida pelo servidor.
+- O painel informa que os contadores de arquivos e páginas ainda não estão disponíveis, sem exibir números locais, e afirma que nenhuma minuta final, aprovação ou exportação pode ser liberada pela interface. Como as duas rotas usam `LegalDraftsPage`, o estado é compartilhado e permanece consistente.
+- EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-11-legal-drafts-visual-integrity.test.ts` -> `23/23 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`78 arquivos / 257 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
+- Percentual do bloco: `100%` na comunicação local do portão; contrato server-side de completude, MFA, decisão humana e E2E autenticado permanecem pendentes.

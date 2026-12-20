@@ -68,6 +68,27 @@ export default function LegalDraftsPage({
           </AlertDescription>
         </Alert>
 
+        <Card
+          aria-labelledby="draft-completeness-title"
+          className="border-amber-500/30 bg-amber-500/5"
+        >
+          <CardHeader>
+            <CardTitle id="draft-completeness-title" className="flex items-center gap-2">
+              <Lock className="h-5 w-5 text-amber-700 dark:text-amber-300" aria-hidden="true" />
+              Portão de completude dos autos
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-muted-foreground">
+            <p>
+              A completude ainda não foi verificada pelo servidor. Enquanto o contrato não devolver
+              os contadores separados de arquivos e páginas, esta superfície permanece bloqueada.
+            </p>
+            <p className="font-medium text-foreground">
+              Nenhuma minuta final, aprovação ou exportação pode ser liberada pela interface.
+            </p>
+          </CardContent>
+        </Card>
+
         <Card className="border-primary/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

@@ -26,4 +26,11 @@ describe("FE-16-11 editor e fila de aprovação", () => {
     expect(source).toContain("MFA");
     expect(source).toContain('role="status"');
   });
+
+  it("explicita o portão de completude sem inventar contadores ou liberar ações", () => {
+    expect(source).toContain("Portão de completude dos autos");
+    expect(source).toContain("A completude ainda não foi verificada pelo servidor");
+    expect(source).toContain("contadores separados de arquivos e páginas");
+    expect(source).toContain("Nenhuma minuta final, aprovação ou exportação pode ser liberada");
+  });
 });
