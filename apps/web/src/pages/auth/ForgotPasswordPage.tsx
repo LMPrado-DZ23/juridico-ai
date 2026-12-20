@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
 import { getLogger } from "@/services/logger";
@@ -54,8 +53,8 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <Card className="w-full max-w-md border-slate-200 shadow-sm">
         <CardHeader className="space-y-1">
           <img
             src="/dz23-juridico-logo.webp"
@@ -73,7 +72,7 @@ export function ForgotPasswordPage() {
               Voltar ao login
             </Button>
           </div>
-          <CardTitle className="text-2xl font-bold">Recuperar senha</CardTitle>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Recuperar senha</h1>
           <CardDescription>Enviaremos um link para você redefinir sua senha</CardDescription>
         </CardHeader>
         <form onSubmit={handleReset}>
@@ -91,7 +90,7 @@ export function ForgotPasswordPage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full" type="submit" disabled={loading}>
+            <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
               {loading ? "Enviando..." : "Enviar link de recuperação"}
             </Button>
           </CardFooter>

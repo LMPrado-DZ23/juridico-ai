@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
 import { getLogger } from "@/services/logger";
@@ -60,15 +59,15 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <Card className="w-full max-w-md border-slate-200 shadow-sm">
         <CardHeader className="space-y-1">
           <img
             src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
             className="mb-3 h-12 w-auto max-w-[190px] object-contain object-left"
           />
-          <CardTitle className="text-2xl font-bold">Nova senha</CardTitle>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Nova senha</h1>
           <CardDescription>Escolha uma nova senha segura para sua conta</CardDescription>
         </CardHeader>
         <form onSubmit={handleUpdate}>
@@ -95,7 +94,7 @@ export function ResetPasswordPage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full" type="submit" disabled={loading}>
+            <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
               {loading ? "Atualizando..." : "Atualizar senha"}
             </Button>
           </CardFooter>

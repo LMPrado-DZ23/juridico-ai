@@ -1623,6 +1623,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-42 — recuperação de acesso com consistência editorial
+
+- Estado: `STATIC_VERIFIED` nas rotas `/auth/forgot-password` e `/auth/reset-password`; CI remoto pendente.
+- As duas superfícies passaram a usar h1 semântico visível, fundo institucional claro, card com borda/sombra discreta e botão com proporção consistente, preservando os fluxos Supabase de recuperação e atualização de senha.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-42-password-recovery-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+- Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

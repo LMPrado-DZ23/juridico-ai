@@ -404,3 +404,17 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   homologação visual/assistiva independente permanecem pendentes. A execução
   local segue limitada por `@dz23/contracts` ausente no registry npm
   (`ERR_PNPM_FETCH_404`).
+
+## Verificação estática — FE-20-42
+
+- FE-20-42 refinou `/auth/forgot-password` e `/auth/reset-password`: h1
+  semântico visível, fundo institucional claro, cards com borda/sombra discreta
+  e botões consistentes. Os fluxos Supabase de recuperação e atualização de
+  senha foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-42-password-recovery-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes. A execução
+  local segue limitada por `@dz23/contracts` ausente no registry npm
+  (`ERR_PNPM_FETCH_404`).
