@@ -599,6 +599,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - FE-20-59 adicionou rolagem ao login Mobile dentro do `KeyboardAvoidingView`,
   mantendo os campos acessíveis quando o teclado reduz o viewport.
 - EVIDENCE: teste Node Mobile `2/2 PASS`, validação scaffold Tauri/CSP/permissões
-  `PASS` e `git diff --check` `PASS`.
-- Estado: `STATIC_VERIFIED` parcial. Emulador/dispositivo, typecheck Expo, E2E,
-  CI e homologação assistiva independente permanecem pendentes.
+  `PASS`, `npm run typecheck --workspace apps/mobile` `PASS` e `git diff --check`
+  `PASS`.
+- `npm run lint --workspace apps/mobile`: `NOT_VERIFIED`, pois o executável
+  `apps/web/node_modules/eslint/bin/eslint.js` está ausente.
+- Estado: `STATIC_VERIFIED` parcial. Emulador/dispositivo, lint, E2E, CI e
+  homologação assistiva independente permanecem pendentes.

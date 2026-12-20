@@ -1684,8 +1684,10 @@ não aumenta o percentual verificado.
   com `keyboardShouldPersistTaps="handled"` e conteúdo expansível para que os
   campos, MFA e botão permaneçam alcançáveis em viewport reduzido.
 - EVIDENCE: `node --test apps/mobile/tests/mobile-brand-integrity.test.mjs`
-  `2/2 PASS`; scaffold desktop `PASS`; `git diff --check` `PASS`.
-- Percentual do bloco: `75%` estático/local; o percentual global permanece
+  `2/2 PASS`; `npm run typecheck --workspace apps/mobile` `PASS`;
+  `git diff --check` `PASS`. `npm run lint --workspace apps/mobile` não executou:
+  o ESLint esperado está ausente em `apps/web/node_modules/eslint/bin/eslint.js`.
+- Percentual do bloco: `80%` estático/local; o percentual global permanece
   `24,1%` até CI e homologação.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
