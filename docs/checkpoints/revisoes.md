@@ -290,6 +290,14 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Resultado: `NOT_VERIFIED`. As três respostas retornaram somente `#`; o roteamento registrou cobrança necessária em Gemini, conteúdo inválido em DeepSeek e indisponibilidade/timeout em Qwen, com failover observado para um único provedor/modelo.
 - A tentativa não foi usada como aprovação, evidência de qualidade ou substituto da revisão exigida. A revisão independente continua pendente.
 
+## Verificação CI — SHA `8ee3921`
+
+- A correção tornou explícito o foreground do badge padrão (`text-white` no tema claro e `dark:text-slate-950` no tema escuro), removendo a dependência de resolução variável do token durante o merge do pull request.
+- EVIDENCE: Frontend gates [50617965789](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617965789) e [50617969320](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617969320) concluíram `success` em push e pull request.
+- EVIDENCE: Backend gates [50617965811](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617965811) e [50617969336](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617969336) concluíram `success`.
+- EVIDENCE: Web, Mobile, Desktop, E2E público/Axe/Lighthouse e E2E autenticado MCP tenant A/B passaram; o E2E autenticado executou Chromium, Firefox e WebKit.
+- Resultado: o achado de contraste `4,42:1` no merge e as asserções fixas de retry não reproduziram no SHA `8ee3921`. A missão global continua `PARTIAL` por requisitos externos e homologações ainda não verificadas.
+
 ## Verificação CI — SHA `92f9bd2`
 
 - A correção tornou o hover do badge padrão opaco (`hover:bg-primary`) após o CI anterior detectar contraste variável em Firefox/WebKit quando a cor era composta com alpha.
