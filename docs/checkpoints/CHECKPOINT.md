@@ -1904,3 +1904,18 @@ externa não executada nesta fatia.
 NÃO VERIFICADO: E2E visual desta fatia, build pós-edição, contratos FastAPI/
 Storage reais, CI remoto, OIDC/MFA/Supabase remoto, leitores de tela, clientes
 nativos e revisão independente.
+
+## FE-20-21 — limpeza fail-closed do Projuris legado
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na limpeza estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: busca de consumidores não encontrou uso de `ProjurisClient` ou
+`ProjurisSyncService`; os dois serviços Supabase legados foram removidos. O teste
+estrutural atualizado passou `3/3`, ESLint focal e `git diff --check` passaram.
+
+REVISÃO: auto-revisão de consumidores e inspeção da página Projuris já
+fail-closed. Typecheck/build pós-edição, E2E e revisão independente não foram
+reexecutados nesta microfatia.
+
+NÃO VERIFICADO: contrato Projuris FastAPI real, E2E visual, typecheck/build
+pós-edição, CI remoto e revisão independente.

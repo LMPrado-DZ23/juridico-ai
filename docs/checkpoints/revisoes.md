@@ -177,3 +177,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes focados `4/4 PASS`, typecheck, ESLint focal e `git diff --check` passaram. A tentativa E2E foi bloqueada no bootstrap do serviço sintético por dependência PostgreSQL indisponível.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: E2E visual, build pós-edição, contratos FastAPI/Storage reais, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-21
+
+- Escopo revisado: remoção de `modules/integrations/services/projuris-api.ts` e `projuris-sync.ts`, atualização do teste FE-14-17 e inspeção de consumidores.
+- Auto-revisão confirmou que a página Projuris não importava os serviços e já comunicava indisponibilidade sem ações operacionais.
+- Evidência local: teste `3/3 PASS`, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta microfatia.
+- Limitação: contrato real, E2E, typecheck/build pós-edição e CI remoto permanecem pendentes.

@@ -1406,3 +1406,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: a regressão E2E autenticada foi iniciada com variáveis HMAC válidas, mas falhou antes da inspeção das rotas porque o ambiente sintético não disponibilizou o PostgreSQL/serviço necessário; não foi convertida em PASS.
 - Limitação: E2E visual desta fatia, build após a edição, CI remoto, contrato operacional real, OIDC/MFA/Supabase remoto, leitor de tela, clientes nativos e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira estrutural local; homologação visual e operação real permanecem `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-21 — limpeza fail-closed do Projuris legado
+
+- Estado: `LOCAL_VERIFIED` na superfície de integração já indisponível.
+- Os serviços `projuris-api.ts` e `projuris-sync.ts` foram removidos após comprovação de ausência de consumidores; a página continua sem credenciais, sincronização, histórico ou mutações.
+- EVIDENCE: teste estrutural `3/3 PASS`; ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: contrato Projuris FastAPI real, E2E visual desta alteração, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
