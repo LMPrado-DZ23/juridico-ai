@@ -290,6 +290,14 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Resultado: `NOT_VERIFIED`. As três respostas retornaram somente `#`; o roteamento registrou cobrança necessária em Gemini, conteúdo inválido em DeepSeek e indisponibilidade/timeout em Qwen, com failover observado para um único provedor/modelo.
 - A tentativa não foi usada como aprovação, evidência de qualidade ou substituto da revisão exigida. A revisão independente continua pendente.
 
+## Verificação CI — SHA `7f26090`
+
+- A correção aplica `--primary-foreground` como estilo inline no badge padrão, além da classe semântica, para impedir que a cascata resolva o foreground como `#dadcde` no merge do pull request.
+- EVIDENCE: Frontend gates [50624332526](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624332526) e [50624337770](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624337770) concluíram `success` em push e pull request.
+- EVIDENCE: Backend gates [50624332534](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624332534) e [50624337727](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624337727) concluíram `success`.
+- EVIDENCE: o E2E autenticado tenant A/B concluiu 60 testes aprovados em Chromium, Firefox e WebKit; o contraste anterior não reproduziu.
+- Resultado: a correção de contraste foi validada; a missão global permanece `PARTIAL` por homologações de autenticação real, nativo, leitor de tela, revisão independente e demais requisitos do plano.
+
 ## Verificação CI — SHA `8ee3921`
 
 - A correção tornou explícito o foreground do badge padrão (`text-white` no tema claro e `dark:text-slate-950` no tema escuro), removendo a dependência de resolução variável do token durante o merge do pull request.

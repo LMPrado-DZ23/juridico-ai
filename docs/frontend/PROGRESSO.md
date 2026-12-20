@@ -14,6 +14,14 @@ não aumenta o percentual verificado.
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
 - Promessa `FRONTEND_10_DE_10`: não emitida
 
+### Atualização de verificação — SHA `7f26090`
+
+- EVIDENCE: Frontend gates [50624332526](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624332526) e [50624337770](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624337770) concluíram `success` nos eventos push e pull request.
+- EVIDENCE: Backend gates [50624332534](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624332534) e [50624337727](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50624337727) concluíram `success`.
+- Correção verificada: o badge padrão aplica `--primary-foreground` por estilo inline, eliminando a resolução variável de `text-white` que produzia contraste `4,42:1` no Firefox durante o merge.
+- EVIDENCE: o E2E autenticado MCP executou 60 testes aprovados, com PostgreSQL sintético, tenants A/B e Chromium, Firefox e WebKit; o ciclo final não reportou a violação de contraste anterior.
+- Limitação: uma execução anterior registrou falhas intermitentes de `page-has-heading-one` na matriz visual; este ciclo passou, mas a revisão visual/assistiva manual independente ainda não foi realizada. O projeto continua `PARTIAL`; `FRONTEND_10_DE_10` não foi emitida.
+
 ### Atualização de verificação — SHA `8ee3921`
 
 - EVIDENCE: Frontend gates [50617965789](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617965789) e [50617969320](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50617969320) concluíram `success` nos eventos push e pull request.
