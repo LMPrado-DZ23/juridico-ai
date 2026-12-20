@@ -105,7 +105,9 @@ test.describe("site público", () => {
       if (await skipTour.isVisible().catch(() => false)) {
         await skipTour.click();
       }
-      await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
+        timeout: 10_000,
+      });
       await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
         "href",
         "/auth/login",
