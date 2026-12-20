@@ -1439,6 +1439,14 @@ não aumenta o percentual verificado.
 - Limitação: repositórios operacionais, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+## FE-20-29 — lint do workspace web delimitado ao frontend
+
+- Estado: `LOCAL_VERIFIED` para o gate de lint do frontend web.
+- O script `apps/web lint` deixou de varrer `supabase/functions`, que pertence ao backend e possui gate próprio; agora cobre explicitamente `src` e `tests`, sem desabilitar regras ou excluir código frontend.
+- EVIDENCE: `npm --workspace apps/web run lint` -> PASS, exit code 0, sem erros ou avisos; `git diff --check` -> PASS.
+- Limitação: lint Mobile/Expo, Desktop/Tauri e homologação CI deste novo comando permanecem `NOT_VERIFIED` até a execução dos gates correspondentes.
+- Percentual do bloco: `100%` no escopo do lint web; o indicador global permanece `44%` provisório.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.

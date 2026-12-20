@@ -2026,3 +2026,16 @@ externa não executada.
 
 NÃO VERIFICADO: repositórios operacionais, contrato FastAPI/MCP, E2E visual,
 build pós-edição, CI remoto e revisão independente.
+
+## FE-20-29 — lint do workspace web delimitado ao frontend
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` no gate de lint web; progresso da fatia: `100%` nesse escopo.
+
+EVIDENCE: o script de lint do `apps/web` agora cobre explicitamente `src` e
+`tests`, enquanto Edge Functions permanecem no gate backend. `npm --workspace
+apps/web run lint` passou sem erros ou avisos; `git diff --check` passou.
+
+REVISÃO: auto-revisão do escopo do comando e execução integral do lint frontend.
+Revisão independente externa não executada.
+
+NÃO VERIFICADO: lint Mobile/Expo, Desktop/Tauri e CI desta alteração.

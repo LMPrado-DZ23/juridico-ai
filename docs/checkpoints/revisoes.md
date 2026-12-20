@@ -241,3 +241,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: teste focado `1/1 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: repositórios operacionais, contrato FastAPI/MCP, E2E visual, build pós-edição e CI remoto permanecem pendentes.
+
+## FE-20-29
+
+- Escopo revisado: ajuste exclusivo do script `apps/web` para lintar `src` e `tests`; `supabase/functions` continua coberto pelo workflow backend e não foi silenciado.
+- Auto-revisão executou o comando completo do workspace e confirmou zero erros/avisos no frontend.
+- Evidência local final: `npm --workspace apps/web run lint` e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: lint dos apps nativo/desktop e CI do novo script permanecem pendentes.
