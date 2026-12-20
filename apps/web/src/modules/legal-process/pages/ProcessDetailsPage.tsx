@@ -525,7 +525,7 @@ export function ProcessDetailsPage() {
 
             <TabsContent value="tasks" className="mt-0">
               <div className="space-y-4">
-                <Card className="border-none shadow-sm">
+                <Card className="border border-border shadow-none">
                   <CardHeader className="border-b bg-muted/20 pb-3">
                     <CardTitle className="text-sm flex items-center gap-2">
                       <CheckCircle2 size={16} className="text-primary" /> Nova Tarefa
@@ -575,7 +575,7 @@ export function ProcessDetailsPage() {
                         size="sm"
                         onClick={handleCreateTask}
                         disabled={tasksUnavailable || !newTask.title.trim()}
-                        className="rounded-full"
+                        className="rounded-md"
                       >
                         Adicionar
                       </Button>
@@ -590,7 +590,7 @@ export function ProcessDetailsPage() {
                     </div>
                   ) : (
                     processTasks.map((task) => (
-                      <Card key={task.id} className="border-none shadow-sm">
+                      <Card key={task.id} className="border border-border shadow-none">
                         <CardContent className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             <input
@@ -642,7 +642,7 @@ export function ProcessDetailsPage() {
             <TabsContent value="annotations" className="mt-0">
               <div className="space-y-4">
                 {/* Card para nova anotação */}
-                <Card className="border-none shadow-sm">
+                <Card className="border border-border shadow-none">
                   <CardHeader className="border-b bg-muted/20 pb-3">
                     <CardTitle className="text-sm flex items-center gap-2">
                       <MessageSquare size={16} className="text-primary" />
@@ -667,7 +667,7 @@ export function ProcessDetailsPage() {
                         size="sm"
                         onClick={handleSaveAnnotation}
                         disabled={annotationsUnavailable || !newNote.trim()}
-                        className="rounded-full"
+                        className="rounded-md"
                       >
                         Salvar Anotação
                       </Button>
@@ -691,7 +691,7 @@ export function ProcessDetailsPage() {
                     </div>
                   ) : (
                     annotations.map((ann) => (
-                      <Card key={ann.id} className="border-none shadow-sm bg-muted/10">
+                      <Card key={ann.id} className="border border-border bg-muted/10 shadow-none">
                         <CardContent className="pt-4">
                           <div className="flex items-start gap-3">
                             <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary border border-primary/20 shrink-0">

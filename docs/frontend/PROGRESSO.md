@@ -1651,6 +1651,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-45 — ficha do processo com superfícies internas consistentes
+
+- Estado: `STATIC_VERIFIED` na ficha autenticada de processo; CI remoto pendente.
+- Os cartões internos de tarefas e anotações passaram a usar borda institucional e sombra neutra; ações de criação deixaram o formato de pílula. Avatares circulares e estados fail-closed foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-45-process-details-surface-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; contratos FastAPI tenant-scoped continuam sem operação declarada nesta fatia.
+- Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

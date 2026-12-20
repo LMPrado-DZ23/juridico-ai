@@ -443,3 +443,15 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-45
+
+- FE-20-45 refinou as superfícies internas da ficha de processo: cartões de
+  tarefas e anotações agora usam borda institucional e sombra neutra, e ações
+  de criação não usam formato de pílula. Avatares circulares e mensagens
+  fail-closed foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-45-process-details-surface-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes.
