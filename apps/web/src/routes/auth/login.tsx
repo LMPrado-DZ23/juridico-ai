@@ -92,18 +92,17 @@ function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md shadow-xl border-none">
-        <CardHeader className="space-y-1 text-center">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <Card className="w-full max-w-md border-slate-200 shadow-sm">
+        <CardHeader className="space-y-2 text-left">
           <img
             src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
-            className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-contain"
+            className="mb-3 h-12 w-auto max-w-[210px] object-contain object-left"
           />
-          <h1 className="sr-only">Entrar no DZ23 Jurídico.IA</h1>
-          <CardTitle className="text-3xl font-black tracking-tighter" aria-hidden="true">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             Entrar
-          </CardTitle>
+          </h1>
           <CardDescription>Acesse sua conta DZ23 Jurídico.IA</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>

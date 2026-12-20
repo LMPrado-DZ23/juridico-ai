@@ -1614,3 +1614,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: asserções estáticas da fatia passaram; `git diff --check` e `impeccable detect []` passaram. O primeiro CI executou typecheck e encontrou 101 arquivos/295 testes PASS, 1 teste novo FAIL por asserção ampla sobre o rodapé; a correção restringe a asserção ao padrão ornamental do card. O teste Vitest local não pôde ser executado porque a instalação tentou resolver `@dz23/contracts` no npm e falhou com `ERR_PNPM_FETCH_404`.
 - Limitação: typecheck, suíte completa, build, CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
 - Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
+## FE-20-40 — login com hierarquia editorial e marca consistente
+
+- Estado: `LOCAL_VERIFIED` na composição da rota `/auth/login`; CI remoto desta fatia pendente.
+- O login passou a usar h1 visível único, tipografia sem peso excessivo, card com borda/sombra discreta e marca oficial alinhada ao contêiner, preservando os fluxos de senha e Google OAuth.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram.
+- Limitação: Vitest/typecheck/build/CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
+- Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.

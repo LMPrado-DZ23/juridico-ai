@@ -378,3 +378,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
 - Limitação real: o Vitest/typecheck local não foram executados neste ambiente porque o `pnpm` tentou reinstalar dependências e encontrou `@dz23/contracts` ausente no registry npm (`ERR_PNPM_FETCH_404`).
 - Estado: `LOCAL_VERIFIED` parcial; o primeiro CI falhou exclusivamente no teste novo por asserção ampla que também capturava o rodapé institucional. A correção restringe o teste ao card; novo CI e revisão visual/assistiva independente permanecem pendentes. A missão global continua `PARTIAL`.
+
+## Verificação local — FE-20-40
+
+- FE-20-40 refinou `/auth/login`: h1 visível único, tipografia mais sóbria, card com contêiner institucional discreto e logo oficial alinhada à esquerda.
+- EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
+- Estado: `LOCAL_VERIFIED` parcial; CI remoto e revisão visual/assistiva independente permanecem pendentes. Nenhum contrato de autenticação foi alterado.

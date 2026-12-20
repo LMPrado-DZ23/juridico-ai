@@ -2232,3 +2232,22 @@ foi bloqueada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 
 PRÓXIMO PASSO: executar novo pipeline remoto após a correção da asserção; se
 verde, promover FE-20-39 para `CI_VERIFIED` e selecionar a próxima lacuna visual.
+
+## FE-20-40 — login com hierarquia editorial
+
+STATUS: `LOCAL_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / trabalho local ainda não commitado.
+
+ARQUIVOS: `apps/web/src/routes/auth/login.tsx` e
+`apps/web/tests/fe20-40-login-editorial-integrity.test.ts`.
+
+EVIDENCE: h1 visível único, tipografia sem peso excessivo, card com borda/sombra
+discreta e asset oficial preservado. Asserções estáticas, `git diff --check` e
+Impeccable detect `[]` passaram; autenticação e Google OAuth não foram alterados.
+
+NÃO VERIFICADO: Vitest/typecheck/build/CI remoto desta fatia, E2E visual, leitor
+de tela manual e homologação visual independente.
+
+PRÓXIMO PASSO: executar pipeline remoto após o commit desta fatia; registrar
+FE-20-39 e FE-20-40 com o resultado terminal dos gates.
