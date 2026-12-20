@@ -1376,3 +1376,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `86 arquivos / 266 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 15 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: Workflow operacional real, contrato FastAPI/MCP, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; Workflow operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-18 — fronteira fail-closed do CRM
+
+- Estado: `LOCAL_VERIFIED` para as rotas `/crm` e `/crm/:clientId`.
+- Lista e detalhe deixaram de consultar clientes, entidades legais, timeline, exportação, criação, edição ou exclusão via Supabase. O serviço, diálogo e tipos operacionais sem consumidores foram removidos; o hook compartilhado com Documentos e Processos permanece explicitamente desabilitado (`enabled: false`) e sem rede.
+- As duas superfícies agora exigem `crm.view`, comunicam indisponibilidade e não usam o identificador da rota para inferir dados. A habilitação fica condicionada ao contrato FastAPI tenant-scoped, minimização, autorização server-side e auditoria.
+- EVIDENCE: teste estrutural `1/1 PASS`; typecheck, ESLint focalizado e Prettier -> PASS; build de produção -> PASS com avisos conhecidos do bundler sobre diretivas `use client`; CSV de aceite e `git diff --check` -> PASS.
+- EVIDENCE: suíte web completa -> `87 arquivos / 267 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 17 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: CRM operacional real, contrato FastAPI tenant-scoped, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; CRM operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

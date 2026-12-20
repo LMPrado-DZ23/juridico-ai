@@ -1841,3 +1841,28 @@ externa não executada nesta fatia.
 NÃO VERIFICADO: Workflow operacional real, contrato FastAPI/MCP tenant-scoped,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-18 — fronteira fail-closed do CRM
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local das rotas `/crm` e `/crm/:clientId`.
+
+EVIDENCE: lista e detalhe não montam consultas de clientes, entidades legais,
+timeline, exportação ou mutações Supabase; ambos exigem `crm.view`. Serviço,
+diálogo e tipos operacionais sem consumidores foram removidos. O hook
+compartilhado por Documentos e Processos permanece sem rede e com `enabled:
+false`. Teste estrutural `1/1 PASS`, typecheck, ESLint focal, Prettier, build,
+CSV de aceite e `git diff --check` passaram. Suíte web completa: `87 arquivos /
+267 testes PASS`. A matriz visual autenticada Chromium passou `3/3` em desktop,
+tablet e mobile, percorrendo 17 rotas, incluindo lista e detalhe do CRM, com
+axe, overflow e runtime sem falhas; cleanup do seed foi executado pelo
+`finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. O typecheck encontrou inicialmente dois consumidores reais
+do hook CRM fora do módulo; o hook foi preservado como lookup fail-closed e o
+reteste passou. Revisão independente externa não executada nesta fatia.
+
+NÃO VERIFICADO: CRM operacional real, contrato FastAPI tenant-scoped,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.

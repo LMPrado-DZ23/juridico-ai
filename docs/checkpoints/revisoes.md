@@ -153,3 +153,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes focados `4/4 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `86/86 arquivos` e E2E Chromium `3/3` com 15 rotas após seed sintético autorizado.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: Workflow operacional, contrato FastAPI/MCP tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-18
+
+- Escopo revisado: `apps/web/src/modules/crm/pages/CRMPage.tsx`, `ClientDetailsPage.tsx`, remoção do diálogo/serviço/tipos operacionais, hook compartilhado com lookup desabilitado, teste FE-20-18 e matriz E2E autenticada.
+- Auto-revisão confirmou que lista e detalhe consultavam Supabase e permitiam cadastro, edição, exclusão, exportação e timeline. As duas rotas agora são fail-closed e protegidas por `crm.view`; o identificador do detalhe não gera consulta nem inferência.
+- Evidência local: teste focado `1/1 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `87/87 arquivos` e E2E Chromium `3/3` com 17 rotas após seed sintético autorizado.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: CRM operacional, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
