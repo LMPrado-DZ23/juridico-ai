@@ -40,7 +40,7 @@ function GoogleCallbackPage() {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <section
-        className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6"
+        className="w-full max-w-md space-y-4 rounded-md border border-border bg-card p-6 shadow-none"
         role="status"
         aria-live="polite"
       >

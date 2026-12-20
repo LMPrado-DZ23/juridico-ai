@@ -2536,3 +2536,24 @@ e homologação visual Windows.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-53 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-54 — páginas públicas legais com confiança institucional
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/routes/termos.tsx`,
+`apps/web/src/routes/privacidade.tsx`,
+`apps/web/src/routes/auth/google-callback.tsx` e
+`apps/web/tests/fe20-54-public-legal-editorial-integrity.test.ts`.
+
+EVIDENCE: contexto institucional, h1 moderado, divisores e card OAuth neutro;
+conteúdo, SEO, robots, canonical e retorno OAuth preservados. Asserções
+estáticas, `git diff --check` e Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, E2E OAuth, leitor de tela manual, CI
+remoto e homologação visual independente.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.

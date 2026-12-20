@@ -1723,6 +1723,14 @@ não aumenta o percentual verificado.
 - Limitação: build nativo Tauri, empacotamento, execução WebView e homologação visual em Windows permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto e smoke nativo.
 
+## FE-20-54 — páginas públicas legais com confiança institucional
+
+- Estado: `STATIC_VERIFIED` em Termos, Privacidade e retorno OAuth Google; CI remoto pendente.
+- Termos e Privacidade receberam contexto institucional, h1 com peso moderado e separação editorial; o callback Google recebeu card com borda/sombra neutra. Conteúdo jurídico, metadados SEO, robots, canonical e retorno OAuth foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-54-public-legal-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E OAuth, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

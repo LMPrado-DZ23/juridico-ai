@@ -31,10 +31,13 @@ function PrivacyPage() {
       <Link to="/" className="text-sm text-primary hover:underline">
         ← Voltar
       </Link>
-      <h1 className="mt-6 text-4xl font-bold">Política de Privacidade</h1>
+      <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        Institucional / proteção de dados
+      </p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight">Política de Privacidade</h1>
       <p className="mt-2 text-sm text-muted-foreground">Última atualização: 29 de junho de 2026</p>
 
-      <section className="prose prose-invert mt-8 space-y-6 text-sm leading-relaxed">
+      <section className="prose prose-invert mt-10 space-y-6 border-t border-border pt-8 text-sm leading-relaxed">
         <h2 className="text-xl font-semibold">1. Controlador de Dados</h2>
         <p>
           Esta política explica, em linguagem geral, como o DZ23 Jurídico.IA trata dados pessoais

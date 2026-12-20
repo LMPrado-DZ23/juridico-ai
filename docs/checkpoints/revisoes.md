@@ -542,3 +542,14 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   do scaffold Tauri/CSP/permissões `PASS` e `git diff --check` `PASS`.
 - Estado: `STATIC_VERIFIED` parcial. Build nativo, WebView, empacotamento, CI e
   homologação visual Windows permanecem pendentes.
+
+## Verificação estática — FE-20-54
+
+- FE-20-54 refinou Termos, Privacidade e retorno OAuth Google com contexto
+  institucional, h1 moderado, divisores editoriais e card neutro. Conteúdo
+  jurídico, SEO, robots, canonical e callback foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-54-public-legal-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, E2E OAuth, CI
+  remoto e homologação visual/assistiva independente permanecem pendentes.

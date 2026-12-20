@@ -31,10 +31,13 @@ function TermsPage() {
       <Link to="/" className="text-sm text-primary hover:underline">
         ← Voltar
       </Link>
-      <h1 className="mt-6 text-4xl font-bold">Termos de Uso</h1>
+      <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        Institucional / transparência
+      </p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight">Termos de Uso</h1>
       <p className="mt-2 text-sm text-muted-foreground">Última atualização: 29 de junho de 2026</p>
 
-      <section className="prose prose-invert mt-8 space-y-6 text-sm leading-relaxed">
+      <section className="prose prose-invert mt-10 space-y-6 border-t border-border pt-8 text-sm leading-relaxed">
         <h2 className="text-xl font-semibold">1. Aceitação</h2>
         <p>
           Ao criar conta no DZ23 Jurídico.IA, você concorda com estes Termos e com a{" "}
