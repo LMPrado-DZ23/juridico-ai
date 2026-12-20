@@ -10,6 +10,14 @@ não aumenta o percentual verificado.
 - Percentual verificado da missão: `44%` (indicador operacional provisório; a matriz foi atualizada com evidências posteriores, mas o percentual global ainda não foi recalculado e não representa homologação global)
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
+
+## FE-20-32 — contraste estável dos badges na matriz autenticada
+
+- Estado: `CI_VERIFIED` para o componente compartilhado de badge e a matriz visual autenticada.
+- O `Badge` padrão usa um par explícito de alto contraste (`#173c5a` sobre `#ffffff`) e não interpola cores durante a troca de variante. A transição anterior gerava estados intermediários que o Axe capturava como `1,05:1` em Firefox/WebKit.
+- EVIDENCE: commit `2bc7bbd`; Frontend gates [50628752253](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752253) e Backend gates [50628752205](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752205) concluíram `success`.
+- EVIDENCE: o job E2E autenticado MCP tenant A/B [156222513163](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752253) executou Chromium, Firefox e WebKit com sucesso; Web typecheck/testes/lint/build, E2E público/Axe/teclado, Lighthouse, Mobile e Desktop também passaram.
+- Percentual do bloco: `100%` para a correção e sua verificação no CI; homologação visual independente, leitor de tela, OIDC/MFA real e ambientes nativos continuam fora desta evidência.
 - Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — jornada de aprovação, sessão segura, resumo, trilha e página citada sob demanda; 7 testes estruturais e typecheck PASS
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
 - Promessa `FRONTEND_10_DE_10`: não emitida

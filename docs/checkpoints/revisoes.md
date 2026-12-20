@@ -313,3 +313,10 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE: Backend gates [50615583224](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615583224) e [50615587728](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615587728) concluíram `success`.
 - EVIDENCE: Web, Mobile, Desktop, E2E público/Axe/Lighthouse e E2E autenticado MCP tenant A/B passaram; a matriz autenticada executou Chromium, Firefox e WebKit.
 - Resultado: o achado de contraste do badge e as asserções fixas de retry não reproduziram no SHA `92f9bd2`. A missão global continua `PARTIAL` por requisitos externos e homologações ainda não verificadas.
+
+## Verificação CI — SHA `2bc7bbd`
+
+- O `Badge` padrão deixou de usar `transition-colors`, pois a matriz anterior capturou a interpolação entre variantes como contraste `1,05:1`. O fundo e o foreground permanecem explícitos e estáveis.
+- EVIDENCE: Frontend gates [50628752253](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752253) e Backend gates [50628752205](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752205) concluíram `success`.
+- EVIDENCE: E2E autenticado MCP tenant A/B concluiu com sucesso em Chromium, Firefox e WebKit; o job completo também passou Web, Mobile, Desktop, E2E público/Axe/teclado e Lighthouse.
+- Resultado: a correção de contraste transitório foi verificada no CI. A missão global continua `PARTIAL` por autenticação real, homologação visual/assistiva independente, toolchains nativos e demais requisitos externos do plano.
