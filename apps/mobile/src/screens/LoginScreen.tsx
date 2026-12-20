@@ -30,74 +30,84 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-      <View style={styles.brandBlock}>
-        <BrandMark size={64} />
-        <Text style={styles.eyebrow}>DZ23 Jurídico.IA</Text>
-        <Text style={styles.title}>Acesso seguro</Text>
-        <Text style={styles.intro}>Entre para revisar aprovações com a identidade autenticada. A senha nunca é armazenada no celular.</Text>
-      </View>
-
-      {isOnline === null ? (
-        <StatePanel title="Verificando conexão" message="Aguarde a confirmação da rede para iniciar uma sessão segura." />
-      ) : isOnline === false ? (
-        <StatePanel
-          tone="warning"
-          title="Você está offline"
-          message="O login exige comunicação com o servidor. Nenhuma sessão ou aprovação é criada sem confirmação."
-        />
-      ) : null}
-
-      {errorMessage ? <StatePanel tone="danger" title="Não foi possível entrar" message={errorMessage} /> : null}
-
-      <View style={styles.form}>
-        <TextInput
-          autoCapitalize="none"
-          autoComplete="email"
-          accessibilityLabel="E-mail profissional"
-          editable={!isSubmitting}
-          keyboardType="email-address"
-          onChangeText={setEmail}
-          placeholder="E-mail profissional"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-          textContentType="emailAddress"
-          value={email}
-        />
-        <TextInput
-          accessibilityLabel="Senha"
-          editable={!isSubmitting}
-          onChangeText={setPassword}
-          placeholder="Senha"
-          placeholderTextColor={colors.muted}
-          secureTextEntry
-          style={styles.input}
-          textContentType="password"
-          value={password}
-        />
-        <TextInput
-          accessibilityLabel="Código MFA opcional"
-          editable={!isSubmitting}
-          keyboardType="number-pad"
-          maxLength={8}
-          onChangeText={setMfaCode}
-          placeholder="Código MFA, se solicitado"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-          value={mfaCode}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSubmit, busy: isSubmitting }}
-          disabled={!canSubmit}
-          onPress={submit}
-          style={[styles.submit, !canSubmit && styles.submitDisabled]}
-        >
-          <Text style={[styles.submitLabel, !canSubmit && styles.submitDisabledLabel]}>
-            {isSubmitting ? 'Entrando…' : 'Entrar com segurança'}
+        <View style={styles.brandBlock}>
+          <BrandMark size={64} />
+          <Text style={styles.eyebrow}>DZ23 Jurídico.IA</Text>
+          <Text style={styles.title}>Acesso seguro</Text>
+          <Text style={styles.intro}>
+            Entre para revisar aprovações com a identidade autenticada. A senha nunca é armazenada
+            no celular.
           </Text>
-        </Pressable>
-      </View>
-      <Text style={styles.footnote}>A sessão é mantida somente no armazenamento seguro do sistema e expira conforme o servidor.</Text>
+        </View>
+
+        {isOnline === null ? (
+          <StatePanel
+            title="Verificando conexão"
+            message="Aguarde a confirmação da rede para iniciar uma sessão segura."
+          />
+        ) : isOnline === false ? (
+          <StatePanel
+            tone="warning"
+            title="Você está offline"
+            message="O login exige comunicação com o servidor. Nenhuma sessão ou aprovação é criada sem confirmação."
+          />
+        ) : null}
+
+        {errorMessage ? (
+          <StatePanel tone="danger" title="Não foi possível entrar" message={errorMessage} />
+        ) : null}
+
+        <View style={styles.form}>
+          <TextInput
+            autoCapitalize="none"
+            autoComplete="email"
+            accessibilityLabel="E-mail profissional"
+            editable={!isSubmitting}
+            keyboardType="email-address"
+            onChangeText={setEmail}
+            placeholder="E-mail profissional"
+            placeholderTextColor={colors.muted}
+            style={styles.input}
+            textContentType="emailAddress"
+            value={email}
+          />
+          <TextInput
+            accessibilityLabel="Senha"
+            editable={!isSubmitting}
+            onChangeText={setPassword}
+            placeholder="Senha"
+            placeholderTextColor={colors.muted}
+            secureTextEntry
+            style={styles.input}
+            textContentType="password"
+            value={password}
+          />
+          <TextInput
+            accessibilityLabel="Código MFA opcional"
+            editable={!isSubmitting}
+            keyboardType="number-pad"
+            maxLength={8}
+            onChangeText={setMfaCode}
+            placeholder="Código MFA, se solicitado"
+            placeholderTextColor={colors.muted}
+            style={styles.input}
+            value={mfaCode}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canSubmit, busy: isSubmitting }}
+            disabled={!canSubmit}
+            onPress={submit}
+            style={[styles.submit, !canSubmit && styles.submitDisabled]}
+          >
+            <Text style={[styles.submitLabel, !canSubmit && styles.submitDisabledLabel]}>
+              {isSubmitting ? 'Entrando…' : 'Entrar com segurança'}
+            </Text>
+          </Pressable>
+        </View>
+        <Text style={styles.footnote}>
+          A sessão é mantida somente no armazenamento seguro do sistema e expira conforme o servidor.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
