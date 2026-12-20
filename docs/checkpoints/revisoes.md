@@ -512,3 +512,14 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-51
+
+- FE-20-51 refinou as seis rotas secundárias do Portal do Cliente com kicker
+  contextual, h1 moderado, cabeçalhos institucionais e estados/tabelas mais
+  discretos. `PortalRouteGuard`, hooks e `PortalContractState` foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-51-portal-surfaces-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes.

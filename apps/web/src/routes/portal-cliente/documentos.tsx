@@ -19,11 +19,14 @@ function PortalDocumentsContent() {
   usePortalDocuments();
   return (
     <section className="space-y-6" aria-labelledby="portal-documents-title">
-      <div>
-        <h1 id="portal-documents-title" className="text-3xl font-bold tracking-tight">
+      <div className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Portal do cliente / documentos
+        </p>
+        <h1 id="portal-documents-title" className="text-3xl font-semibold tracking-tight">
           Meus Documentos
         </h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Documentos compartilhados pelo escritório e arquivos enviados por você.
         </p>
       </div>

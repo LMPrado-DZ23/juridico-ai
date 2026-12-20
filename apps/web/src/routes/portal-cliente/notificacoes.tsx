@@ -19,11 +19,16 @@ function PortalNotificationsContent() {
   usePortalNotifications();
   return (
     <section className="space-y-6" aria-labelledby="portal-notifications-title">
-      <div>
-        <h1 id="portal-notifications-title" className="text-3xl font-bold tracking-tight">
+      <div className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Portal do cliente / notificações
+        </p>
+        <h1 id="portal-notifications-title" className="text-3xl font-semibold tracking-tight">
           Notificações
         </h1>
-        <p className="text-muted-foreground">Alertas de andamento, prazos e avisos importantes.</p>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Alertas de andamento, prazos e avisos importantes.
+        </p>
       </div>
       <PortalContractState />
     </section>

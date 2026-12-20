@@ -2478,3 +2478,22 @@ operacional.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-50 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-51 — Portal do Cliente com superfícies editoriais consistentes
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: seis rotas em `apps/web/src/routes/portal-cliente/` e
+`apps/web/tests/fe20-51-portal-surfaces-editorial-integrity.test.ts`.
+
+EVIDENCE: kicker contextual, h1 moderado, cabeçalhos/estados vazios
+institucionais e `PortalRouteGuard`/hooks/`PortalContractState` preservados.
+Asserções estáticas, `git diff --check` e Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto, E2E visual, leitor de tela
+manual e homologação visual independente.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-51 para `CI_VERIFIED` se todos os gates concluírem `success`.

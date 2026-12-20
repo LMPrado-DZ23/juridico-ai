@@ -113,24 +113,27 @@ function PortalProcessesContent() {
 
   return (
     <section className="space-y-6" aria-labelledby="portal-processes-title">
-      <div>
-        <h1 id="portal-processes-title" className="text-3xl font-bold tracking-tight">
+      <div className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Portal do cliente / processos
+        </p>
+        <h1 id="portal-processes-title" className="text-3xl font-semibold tracking-tight">
           Meus Processos
         </h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Lista de processos vinculados à sua identidade autenticada.
         </p>
       </div>
 
       {query.data.items.length === 0 && query.data.total === 0 ? (
-        <div className="rounded-lg border border-dashed bg-card p-10 text-center" role="status">
+        <div className="rounded-md border border-dashed bg-card p-10 text-center" role="status">
           <h2 className="font-semibold">Nenhum processo disponível</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Não há processos publicados para a identidade autenticada neste momento.
           </p>
         </div>
       ) : query.data.items.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-card p-10 text-center" role="status">
+        <div className="rounded-md border border-dashed bg-card p-10 text-center" role="status">
           <h2 className="font-semibold">Nenhum processo nesta página</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             A lista mudou enquanto você navegava. Volte para uma página disponível.
@@ -140,7 +143,7 @@ function PortalProcessesContent() {
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border bg-card">
+        <div className="overflow-hidden rounded-md border border-border bg-card shadow-none">
           <div className="border-b px-5 py-4">
             <p className="text-sm text-muted-foreground">
               {query.data.total} processo{query.data.total === 1 ? "" : "s"} disponível

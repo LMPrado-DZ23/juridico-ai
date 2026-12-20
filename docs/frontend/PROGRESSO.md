@@ -1699,6 +1699,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; motor de debate continua não verificado.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-51 — Portal do Cliente com superfícies editoriais consistentes
+
+- Estado: `STATIC_VERIFIED` nas seis rotas secundárias do Portal do Cliente; CI remoto pendente.
+- Processos, Documentos, Contratos, Financeiro, Notificações e Solicitações receberam kicker contextual, h1 com peso moderado, cabeçalhos com separação institucional e estados vazios/tabelas com geometria mais discreta. `PortalRouteGuard`, hooks e `PortalContractState` foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-51-portal-surfaces-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.
