@@ -620,6 +620,10 @@ test.describe("Central MCP autenticada", () => {
             await expect(visualPage.getByText(route.readyText, { exact: false })).toBeVisible({
               timeout: 15_000,
             });
+            await expect(
+              visualPage.locator("h1"),
+              `${route.name} (${route.path}) deve manter um título de nível 1`,
+            ).toHaveCount(1);
 
             const layout = await visualPage.evaluate(() => ({
               viewportWidth: window.innerWidth,
@@ -633,7 +637,10 @@ test.describe("Central MCP autenticada", () => {
               body: JSON.stringify(axeResults, null, 2),
               contentType: "application/json",
             });
-            expect(axeResults.violations).toEqual([]);
+            expect(
+              axeResults.violations,
+              `${route.name} (${route.path}) possui violações Axe`,
+            ).toEqual([]);
 
             await visualPage.screenshot({
               path: testInfo.outputPath(`pilot-${route.name}-${viewport.name}.png`),
