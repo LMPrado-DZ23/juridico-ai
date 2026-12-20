@@ -1949,3 +1949,19 @@ verificar ausência dos artefatos. Revisão independente externa não executada.
 
 NÃO VERIFICADO: gateway IA real, contrato FastAPI/MCP, E2E visual, build
 pós-edição, CI remoto, prompt-injection, custos e revisão independente.
+
+## FE-20-24 — limpeza fail-closed do vault documental legado
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: busca de consumidores confirmou que `vault-service.ts` era o único
+serviço documental Supabase órfão; ele foi removido. `document-service`, hooks
+fail-closed, Data Room e `multipart-upload` foram preservados por consumidores e
+testes ativos. Testes focados `10/10 PASS`, ESLint focal e `git diff --check`
+passaram.
+
+REVISÃO: auto-revisão de consumidores e dos contratos multipart. Revisão
+independente externa não executada.
+
+NÃO VERIFICADO: API/Storage documental real, E2E visual, typecheck/build
+pós-edição, CI remoto e revisão independente.

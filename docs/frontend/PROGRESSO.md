@@ -1430,3 +1430,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: testes focados `5/5 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Limitação: gateway de IA real, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto, revisão independente e validação de prompt injection permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira estrutural local; comunicação operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-24 — limpeza fail-closed do vault documental legado
+
+- Estado: `LOCAL_VERIFIED` na fronteira estrutural da Central Documental.
+- `vault-service.ts` foi removido após comprovação de ausência de consumidores e de acesso Supabase legado. `document-service`, hooks fail-closed, Data Room e `multipart-upload` foram preservados por terem consumidores/testes e contratos de preparação ativos.
+- EVIDENCE: testes focados `10/10 PASS`; ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: API/Storage documental real, E2E visual, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural local; operação documental permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
