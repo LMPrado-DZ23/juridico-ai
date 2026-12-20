@@ -1919,3 +1919,19 @@ reexecutados nesta microfatia.
 
 NÃO VERIFICADO: contrato Projuris FastAPI real, E2E visual, typecheck/build
 pós-edição, CI remoto e revisão independente.
+
+## FE-20-22 — limpeza fail-closed dos agentes de IA legados
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: hooks e serviços Supabase sem consumidores externos foram removidos para
+Process Agent, Contract Agent e entrevista contratual. As superfícies visuais
+fail-closed foram preservadas. Testes focados `5/5 PASS`, typecheck, ESLint focal
+e `git diff --check` passaram.
+
+REVISÃO: auto-revisão de consumidores; o primeiro typecheck encontrou
+`useContractInterview.ts` importando um serviço removido, e o hook também foi
+removido antes do reteste. Revisão independente externa não executada.
+
+NÃO VERIFICADO: IA operacional, contrato FastAPI/MCP, E2E visual, build
+pós-edição, CI remoto, prompt-injection, custos e revisão independente.

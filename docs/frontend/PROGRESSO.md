@@ -1414,3 +1414,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: teste estrutural `3/3 PASS`; ESLint focalizado e `git diff --check` -> PASS.
 - Limitação: contrato Projuris FastAPI real, E2E visual desta alteração, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-22 — limpeza fail-closed dos agentes de IA legados
+
+- Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.
+- Foram removidos hooks e serviços Supabase sem consumidores externos: Process Agent, Contract Agent e entrevista contratual. As superfícies `ProcessAgentWidget`, `SofiaInterview` e `ContractAgentTab` permanecem editoriais e fail-closed.
+- EVIDENCE: testes focados `5/5 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: execução real de IA, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto, revisão independente, prompt-injection e custos permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural e fronteira fail-closed local; IA operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

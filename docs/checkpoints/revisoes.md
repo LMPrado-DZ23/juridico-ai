@@ -185,3 +185,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: teste `3/3 PASS`, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta microfatia.
 - Limitação: contrato real, E2E, typecheck/build pós-edição e CI remoto permanecem pendentes.
+
+## FE-20-22
+
+- Escopo revisado: remoção dos hooks/serviços AI legados sem consumidores e criação do teste de fronteira FE-20-22; componentes fail-closed foram preservados.
+- Auto-revisão encontrou e corrigiu o import residual de `useContractInterview.ts` após a primeira remoção.
+- Evidência local final: testes focados `5/5 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: IA real, contrato FastAPI/MCP, E2E, build pós-edição e CI remoto permanecem pendentes.
