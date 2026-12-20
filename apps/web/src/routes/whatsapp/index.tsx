@@ -9,14 +9,17 @@ export const Route = createFileRoute("/whatsapp/")({
 function WhatsAppPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+      <header className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Comunicação / integrações
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight flex items-center gap-2">
           WhatsApp Jurídico
         </h1>
         <p className="text-muted-foreground">
           Central de comunicação via WhatsApp com clientes e partes.
         </p>
-      </div>
+      </header>
       <IntegrationDisabledBanner integration="WhatsApp" />
       <WhatsAppCentral />
     </div>

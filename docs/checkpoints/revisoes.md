@@ -574,3 +574,13 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Vitest focalizado: `NOT_VERIFIED`, bloqueado por `ERR_PNPM_FETCH_404` ao tentar
   resolver `@dz23/contracts` no registry público. CI, build, E2E e homologação
   independente permanecem pendentes.
+
+## Verificação estática — FE-20-57
+
+- FE-20-57 refinou as cinco superfícies autenticadas de WhatsApp, OCR, Minha
+  Empresa, Minutas/Aprovações e FinOps com contexto editorial e títulos
+  moderados, preservando os componentes de integração, permissão e bloqueio.
+- EVIDENCE: verificações estáticas das cinco rotas `PASS`, `git diff --check`
+  `PASS` e `impeccable detect []` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto, E2E e
+  homologação visual/assistiva independente permanecem pendentes.

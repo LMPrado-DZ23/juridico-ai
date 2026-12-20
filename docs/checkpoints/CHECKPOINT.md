@@ -17,6 +17,9 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 - FE-20-56: Core Engine, Diagnóstico e Perfil receberam hierarquia editorial;
   diff check e Impeccable passaram; Vitest ficou bloqueado por `@dz23/contracts`
   ausente no registry público.
+- FE-20-57: WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps receberam
+  composição editorial consistente; cinco verificações estáticas, diff check e
+  Impeccable passaram; Vitest/CI continuam pendentes.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

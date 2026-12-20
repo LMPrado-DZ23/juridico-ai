@@ -28,9 +28,12 @@ export default function LegalDraftsPage({
       }
     >
       <div className="space-y-6">
-        <div>
+        <header className="space-y-2 border-b border-border pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Documentos / revisão humana
+          </p>
           <div className="flex items-start gap-3">
-            <div className="rounded-md border border-primary/15 bg-primary/5 p-2 text-primary">
+            <div className="mt-1 rounded-md border border-primary/15 bg-primary/5 p-2 text-primary">
               {isQueue ? (
                 <FileCheck2 className="h-5 w-5" aria-hidden="true" />
               ) : (
@@ -38,7 +41,7 @@ export default function LegalDraftsPage({
               )}
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">{surface}</h1>
+              <h1 className="font-serif text-3xl font-semibold tracking-tight">{surface}</h1>
               <p className="text-muted-foreground">
                 {isQueue
                   ? "Decisões humanas sobre versões que ainda precisam de contrato autorizado."
@@ -46,7 +49,7 @@ export default function LegalDraftsPage({
               </p>
             </div>
           </div>
-        </div>
+        </header>
 
         <Alert role="status" aria-live="polite" variant={online ? "default" : "destructive"}>
           {online ? (
@@ -89,7 +92,7 @@ export default function LegalDraftsPage({
           </CardContent>
         </Card>
 
-        <Card className="border-primary/10">
+        <Card className="rounded-md border-primary/10 shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {isQueue ? (

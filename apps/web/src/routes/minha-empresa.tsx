@@ -11,15 +11,16 @@ export const Route = createFileRoute("/minha-empresa")({
 function CompanyUnavailable() {
   return (
     <div className="container mx-auto max-w-5xl space-y-6 py-8">
-      <div className="flex items-center gap-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-          <Building2 size={32} aria-hidden="true" />
+      <header className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Conta / organização
+        </p>
+        <div className="flex items-center gap-3">
+          <Building2 className="h-5 w-5 text-primary" aria-hidden="true" />
+          <h1 className="font-serif text-3xl font-semibold tracking-tight">Minha Empresa</h1>
         </div>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Minha Empresa</h1>
-          <p className="text-muted-foreground">Dados institucionais do escritório.</p>
-        </div>
-      </div>
+        <p className="text-muted-foreground">Dados institucionais do escritório.</p>
+      </header>
 
       <Alert role="status" aria-live="polite">
         <Lock className="h-4 w-4" aria-hidden="true" />
@@ -31,7 +32,7 @@ function CompanyUnavailable() {
         </AlertDescription>
       </Alert>
 
-      <Card>
+      <Card className="rounded-md shadow-none">
         <CardHeader>
           <CardTitle>Administração protegida</CardTitle>
         </CardHeader>

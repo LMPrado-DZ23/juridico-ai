@@ -12,6 +12,7 @@ não aumenta o percentual verificado.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
 - FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
+- FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; os cinco padrões editoriais passaram em verificação estática, com integrações e bloqueios existentes preservados.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
@@ -1648,6 +1649,19 @@ não aumenta o percentual verificado.
   `PASS`; Vitest `NOT_VERIFIED`, bloqueado pela dependência privada ausente.
 - Percentual do bloco: `70%` implementado/verificado estaticamente; não promove
   o percentual global, que permanece `24,1%` verificável.
+
+## FE-20-57 — superfícies autenticadas de comunicação, documentos e governança
+
+- Estado: `STATIC_VERIFIED` parcial; CI e homologação visual/assistiva continuam
+  pendentes.
+- WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps receberam kickers
+  contextuais, h1 serifado com peso moderado, divisores editoriais e redução de
+  geometria decorativa, sem inventar dados ou habilitar integrações.
+- EVIDENCE: cinco verificações estáticas `True`, `git diff --check` `PASS` e
+  `impeccable detect []` `PASS`. A suíte Vitest continua pendente pela mesma
+  dependência privada `@dz23/contracts` não disponível no registry público.
+- Percentual do bloco: `75%` implementado/verificado localmente; percentual
+  global permanece `24,1%` até CI/homologação.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 
