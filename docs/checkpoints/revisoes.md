@@ -371,3 +371,10 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE local: teste focado `2/2 PASS`; typecheck, `git diff --check` e `impeccable detect []` -> PASS.
 - EVIDENCE CI: Frontend gates [50660345304](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345304) e Backend gates [50660345427](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345427) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 - Resultado: `FE-20-38` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`.
+
+## Verificação local — FE-20-39
+
+- FE-20-39 refinou a rota pública `/planos`: reduziu a escala tipográfica, retirou caixa alta ornamental do selo, alinhou o card de contratação à esquerda e removeu uma promessa específica não comprovada sobre departamentos jurídicos e tribunais.
+- EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
+- Limitação real: o Vitest/typecheck local não foram executados neste ambiente porque o `pnpm` tentou reinstalar dependências e encontrou `@dz23/contracts` ausente no registry npm (`ERR_PNPM_FETCH_404`).
+- Estado: `LOCAL_VERIFIED` parcial; CI remoto e revisão visual/assistiva independente permanecem pendentes. A missão global continua `PARTIAL`.

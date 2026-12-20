@@ -2211,3 +2211,22 @@ completos, contratos backend reais e homologação visual independente.
 
 PRÓXIMO PASSO: selecionar a próxima lacuna verificável do piloto web e não
 emitir `FRONTEND_10_DE_10` sem evidência requisito a requisito.
+
+## FE-20-39 — planos com composição editorial
+
+STATUS: `LOCAL_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / trabalho local ainda não commitado.
+
+ARQUIVOS: `apps/web/src/routes/planos.tsx` e
+`apps/web/tests/fe20-39-plans-editorial-integrity.test.ts`.
+
+EVIDENCE: hierarquia institucional, selo sem caixa alta ornamental, escala
+tipográfica reduzida e mensagem de contratação sem promessa não comprovada.
+Asserções estáticas, `git diff --check` e Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest/typecheck/build/CI remoto desta fatia. A instalação local
+foi bloqueada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+
+PRÓXIMO PASSO: executar o pipeline remoto após o commit da fatia; se verde,
+promover FE-20-39 para `CI_VERIFIED` e selecionar a próxima lacuna visual.

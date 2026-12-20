@@ -41,27 +41,27 @@ function PricingCard({
 }) {
   return (
     <Card
-      className={`relative flex h-full flex-col overflow-hidden rounded-md ${highlighted ? "border-2 border-primary" : "border-slate-200"}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-md ${highlighted ? "border border-primary/50 shadow-[0_12px_36px_rgba(30,41,59,0.08)]" : "border-slate-200"}`}
     >
       {highlighted && (
-        <div className="absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-b-md bg-primary px-4 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
-          PILOTO
+        <div className="absolute left-8 top-0 whitespace-nowrap rounded-b-md bg-primary/10 px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-primary">
+          Disponibilidade inicial
         </div>
       )}
-      <CardHeader className="text-center pt-10">
-        <CardTitle className="text-sm font-black text-muted-foreground uppercase tracking-widest">
+      <CardHeader className="pt-10 text-left">
+        <CardTitle className="text-sm font-semibold tracking-[0.14em] text-muted-foreground">
           {title}
         </CardTitle>
-        <div className="mt-4 flex items-baseline justify-center gap-1">
-          <span className="text-3xl font-black tracking-tight text-slate-900">{price}</span>
+        <div className="mt-4 flex items-baseline gap-1">
+          <span className="text-3xl font-semibold tracking-tight text-slate-900">{price}</span>
         </div>
       </CardHeader>
       <CardContent className="flex-grow px-8 py-6">
-        <ul className="space-y-4">
-          {features.map((feature, i) => (
-            <li key={i} className="flex items-start gap-3 text-sm text-slate-600 font-medium">
-              <div className="mt-1 bg-green-500/10 p-0.5 rounded-full">
-                <Check className="h-3.5 w-3.5 text-green-600" />
+        <ul className="space-y-4 border-t border-slate-100 pt-6">
+          {features.map((feature) => (
+            <li key={feature} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+              <div className="mt-1 rounded-full bg-green-500/10 p-0.5">
+                <Check className="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
               </div>
               <span>{feature}</span>
             </li>
@@ -83,8 +83,7 @@ function PricingCard({
 
 function PlanosPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white font-sans text-slate-900">
-      {/* Mini Header */}
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 font-sans text-slate-900">
       <header className="border-b bg-white/80 backdrop-blur-md sticky top-0 z-50">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2 group">
@@ -102,19 +101,20 @@ function PlanosPage() {
         </div>
       </header>
 
-      <main className="bg-white py-20 lg:py-32">
+      <main className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-24">
-            <h1 className="text-5xl lg:text-7xl font-black tracking-tighter text-slate-900 mb-6">
+          <div className="mx-auto mb-16 max-w-3xl text-center">
+            <p className="mb-4 text-xs font-semibold tracking-[0.16em] text-primary">CONTRATAÇÃO E DISPONIBILIDADE</p>
+            <h1 className="mb-6 text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl">
               Planos e disponibilidade
             </h1>
-            <p className="text-xl text-slate-500 font-medium leading-relaxed">
+            <p className="text-lg leading-8 text-slate-600">
               Os preços, limites e condições dependem da contratação. Consulte a equipe antes de
               tomar uma decisão: não há oferta automática de teste ou preço publicado nesta página.
             </p>
           </div>
 
-          <div className="max-w-2xl mx-auto">
+          <div className="mx-auto max-w-2xl">
             <PricingCard
               title="Piloto e contratação"
               price="Sob consulta"
@@ -127,12 +127,12 @@ function PlanosPage() {
             />
           </div>
 
-          <div className="mx-auto mt-32 max-w-2xl rounded-md border border-dashed border-primary/20 bg-white p-10 text-center">
-            <h3 className="mb-2 font-serif text-2xl font-semibold tracking-tight">
-              Precisa de algo sob medida?
-            </h3>
-            <p className="text-slate-500 font-medium mb-8">
-              Oferecemos soluções personalizadas para grandes departamentos jurídicos e tribunais.
+          <div className="mx-auto mt-20 max-w-2xl rounded-md border border-slate-200 bg-white p-8 text-center shadow-sm lg:p-10">
+            <h2 className="mb-2 text-2xl font-semibold tracking-tight">
+              Avalie o piloto para o seu contexto
+            </h2>
+            <p className="mb-8 text-slate-600">
+              O escopo é definido antes da ativação, de acordo com a disponibilidade real dos serviços e das integrações.
             </p>
             <Button
               className="h-12 rounded-md bg-primary px-8 font-semibold text-white hover:bg-primary/90"

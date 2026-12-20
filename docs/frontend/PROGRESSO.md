@@ -1606,3 +1606,11 @@ não aumenta o percentual verificado.
 - EVIDENCE: testes focados `7/7 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
 - Limitação: telemetria/assinatura operacionais reais, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-39 — planos com composição editorial e honestidade comercial
+
+- Estado: `LOCAL_VERIFIED` na composição da rota pública `/planos`; CI remoto do SHA desta fatia pendente.
+- O card único de contratação recebeu hierarquia mais institucional, o selo deixou de usar caixa alta ornamental, a página reduziu a tipografia superdimensionada e o bloco final passou a explicar avaliação do piloto sem prometer soluções específicas para departamentos ou tribunais.
+- EVIDENCE: asserções estáticas da fatia passaram; `git diff --check` e `impeccable detect []` passaram. O teste Vitest não pôde ser executado porque a instalação local tentou resolver o pacote privado `@dz23/contracts` no npm e falhou com `ERR_PNPM_FETCH_404`.
+- Limitação: typecheck, suíte completa, build, CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
+- Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
