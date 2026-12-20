@@ -182,7 +182,14 @@ export function useAuth() {
     }
     if (lastCompanyId.current !== companyId) {
       lastCompanyId.current = companyId;
-      queryClient.clear();
+      // Troca de empresa invalida dados de negócio, mas não pode remover o
+      // próprio perfil/permissões que determinaram a empresa atual. Limpar o
+      // QueryClient inteiro fazia o perfil alternar entre null e a empresa
+      // autenticada, mantendo telas protegidas em carregamento infinito.
+      const identityQueries = new Set(["session", "profile", "permissions", "feature-flags"]);
+      queryClient.removeQueries({
+        predicate: (query) => !identityQueries.has(String(query.queryKey[0] ?? "")),
+      });
       queryClient.setQueryData(["session"], session);
     }
   }, [profile?.company_id, queryClient, session]);
