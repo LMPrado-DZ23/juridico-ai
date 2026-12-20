@@ -14,6 +14,7 @@ não aumenta o percentual verificado.
 - FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
 - FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; os cinco padrões editoriais passaram em verificação estática, com integrações e bloqueios existentes preservados.
 - FE-20-58 alinhou o título dinâmico da ficha de processo ao sistema editorial, preservando status, número, ações bloqueadas e módulos do caso.
+- FE-20-59 tornou o login Mobile rolável quando o teclado reduz a área útil; teste Node passou `2/2`.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
@@ -1674,6 +1675,18 @@ não aumenta o percentual verificado.
 - EVIDENCE: asserções estáticas atualizadas e `git diff --check` `PASS`.
 - Percentual do bloco: `80%` implementado/verificado estaticamente; o global
   permanece `24,1%` até evidência de CI/homologação.
+
+## FE-20-59 — login Mobile utilizável com teclado
+
+- Estado: `STATIC_VERIFIED` parcial; validação em dispositivo, typecheck, E2E
+  nativo, CI remoto e homologação assistiva continuam pendentes.
+- O formulário foi envolvido em `ScrollView` dentro de `KeyboardAvoidingView`,
+  com `keyboardShouldPersistTaps="handled"` e conteúdo expansível para que os
+  campos, MFA e botão permaneçam alcançáveis em viewport reduzido.
+- EVIDENCE: `node --test apps/mobile/tests/mobile-brand-integrity.test.mjs`
+  `2/2 PASS`; scaffold desktop `PASS`; `git diff --check` `PASS`.
+- Percentual do bloco: `75%` estático/local; o percentual global permanece
+  `24,1%` até CI e homologação.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 

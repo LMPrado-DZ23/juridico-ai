@@ -22,6 +22,8 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
   Impeccable passaram; Vitest/CI continuam pendentes.
 - FE-20-58: ficha de processo recebeu título dinâmico com hierarquia editorial;
   status, número, ações e módulos preservados; diff check passou; CI/E2E pendentes.
+- FE-20-59: login Mobile agora rola com teclado/viewport reduzido; teste Node
+  `2/2 PASS` e diff check `PASS`; validação nativa e CI pendentes.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

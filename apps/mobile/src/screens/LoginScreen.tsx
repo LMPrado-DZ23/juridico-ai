@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { StatePanel } from '../components/StatePanel';
 import { BrandMark } from '../components/BrandMark';
@@ -25,6 +25,11 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
       <View style={styles.brandBlock}>
         <BrandMark size={64} />
         <Text style={styles.eyebrow}>DZ23 Jurídico.IA</Text>
@@ -93,12 +98,14 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
         </Pressable>
       </View>
       <Text style={styles.footnote}>A sessão é mantida somente no armazenamento seguro do sistema e expira conforme o servidor.</Text>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', gap: spacing.lg },
+  container: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', gap: spacing.lg, paddingVertical: spacing.lg },
   brandBlock: { gap: spacing.sm },
   eyebrow: { ...typography.eyebrow, color: colors.muted },
   title: { ...typography.title, color: colors.foreground },

@@ -593,3 +593,12 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE: asserções estruturais atualizadas e `git diff --check` `PASS`.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, E2E autenticado,
   CI remoto e homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-59
+
+- FE-20-59 adicionou rolagem ao login Mobile dentro do `KeyboardAvoidingView`,
+  mantendo os campos acessíveis quando o teclado reduz o viewport.
+- EVIDENCE: teste Node Mobile `2/2 PASS`, validação scaffold Tauri/CSP/permissões
+  `PASS` e `git diff --check` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Emulador/dispositivo, typecheck Expo, E2E,
+  CI e homologação assistiva independente permanecem pendentes.
