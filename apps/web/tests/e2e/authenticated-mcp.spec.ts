@@ -77,6 +77,10 @@ async function prepareAuthenticatedPage(
       await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
       return;
     }
+    if (pathname.endsWith("/clients")) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+      return;
+    }
     if (pathname.endsWith("/core_audit_logs")) {
       await route.fulfill({ status: 201, contentType: "application/json", body: "{}" });
       return;

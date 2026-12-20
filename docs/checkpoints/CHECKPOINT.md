@@ -1675,3 +1675,23 @@ credenciais ao frontend.
 - Evidência: typecheck Web PASS; lint focal PASS; `npm test` PASS (Web 64 arquivos/225 testes, Mobile 11, Desktop build/smoke); inventário ESLint -> `34` erros, `7` avisos e `28` `no-explicit-any`; `git diff --check` PASS.
 - Pendências: lint global ainda não PASS; E2E autenticado, inspeção visual formal, Lighthouse e revisão independente continuam pendentes.
 - Pendências: eliminar os 52 `no-explicit-any` restantes e avisos/regras pontuais; E2E autenticado, inspeção visual formal, build/E2E nativos Mobile, Lighthouse e contratos FastAPI continuam pendentes.
+
+## FE-20-10 — matriz visual autenticada em WebKit
+
+STATUS: `🌗 PARTIAL / LOCAL_VERIFIED`; progresso da fatia: `100%` no escopo da
+homologação WebKit local das telas autenticadas do piloto.
+
+EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=webkit
+apps/web/tests/e2e/authenticated-mcp.spec.ts -g "matriz visual autenticada"`
+com API base, CORS allowlist e harness sintético explicitamente configurados ->
+**3/3 PASS** em WebKit; cada teste percorreu as nove telas em um viewport,
+com Axe sem violações, sem overflow, sem erros de runtime e screenshots.
+Typecheck/ESLint do spec, Prettier e `git diff --check` -> PASS; cleanup do
+seed -> exit code 0.
+
+REVISÃO: auto-revisão da causa da falha inicial (preflight CORS e base da API
+ausentes) e reteste na configuração final; revisão independente externa ainda
+não executada.
+
+NÃO VERIFICADO: WebKit contra OIDC/MFA/Supabase remotos, leitor de tela,
+mobile/Tauri nativos, Lighthouse, revisão visual independente e CI remoto.
