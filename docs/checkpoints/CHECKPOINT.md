@@ -2247,9 +2247,10 @@ discreta e asset oficial preservado. Asserções estáticas, `git diff --check` 
 Impeccable detect `[]` passaram; autenticação e Google OAuth não foram alterados.
 
 NÃO VERIFICADO: Vitest/typecheck/build/novo CI remoto desta fatia, E2E visual,
-leitor de tela manual e homologação visual independente. O primeiro CI
-`50664145034` encontrou `TS6133` no import órfão `CardTitle`; a correção remove
-somente esse import.
+leitor de tela manual e homologação visual independente. O CI `50664145034`
+encontrou `TS6133` no import órfão `CardTitle`; o CI `50664385969` confirmou
+typecheck e 103/298 testes, mas encontrou uma quebra Prettier no h1. A correção
+removeu o import e alinhou a formatação.
 
 PRÓXIMO PASSO: executar pipeline remoto após o commit desta fatia; registrar
 FE-20-39 e FE-20-40 com o resultado terminal dos gates.

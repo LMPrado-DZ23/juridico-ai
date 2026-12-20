@@ -1620,6 +1620,6 @@ não aumenta o percentual verificado.
 - Estado: `LOCAL_VERIFIED` na composição da rota `/auth/login`; primeiro CI falhou no typecheck por import órfão, correção enviada e novo CI pendente.
 - O login passou a usar h1 visível único, tipografia sem peso excessivo, card com borda/sombra discreta e marca oficial alinhada ao contêiner, preservando os fluxos de senha e Google OAuth.
 - EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram.
-- EVIDENCE adicional: CI `50664145034` confirmou a causa como `TS6133 CardTitle is declared but its value is never read`; a correção remove somente o import não utilizado.
+- EVIDENCE adicional: CI `50664145034` confirmou a causa como `TS6133 CardTitle is declared but its value is never read`; a correção removeu somente o import não utilizado. O CI `50664385969` confirmou typecheck e `103 arquivos / 298 testes PASS`, mas encontrou uma quebra Prettier de uma linha no h1; essa formatação foi corrigida.
 - Limitação: novo typecheck/build/CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para o SHA corrigido.
 - Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.

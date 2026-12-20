@@ -99,9 +99,7 @@ function LoginPage() {
             alt="DZ23 Jurídico.IA"
             className="mb-3 h-12 w-auto max-w-[210px] object-contain object-left"
           />
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Entrar
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Entrar</h1>
           <CardDescription>Acesse sua conta DZ23 Jurídico.IA</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
