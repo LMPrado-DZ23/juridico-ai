@@ -1997,3 +1997,18 @@ independente externa não executada.
 
 NÃO VERIFICADO: indicadores reais, gateway Sofia, contrato FastAPI/MCP, E2E
 visual, CI remoto e revisão independente.
+
+## FE-20-27 — remoção de serviços Supabase órfãos remanescentes
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: busca direcionada não encontrou consumidores para `sofia-context.ts` e
+`admin-service.ts`; os dois foram removidos. Autenticação, cliente de API,
+Google Workspace e consulta externa possuem consumidores e foram preservados.
+Teste focado `1/1 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+
+REVISÃO: auto-revisão da matriz de consumidores e reteste estrutural. Revisão
+independente externa não executada.
+
+NÃO VERIFICADO: operação Sofia/admin, contrato FastAPI/MCP, E2E visual, build
+pós-edição, CI remoto e revisão independente.

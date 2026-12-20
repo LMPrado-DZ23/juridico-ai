@@ -225,3 +225,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: testes focados `9/9 PASS`, suíte web `94 arquivos / 281 testes`, typecheck, build, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: indicadores/gateway reais, E2E visual, CI remoto e revisão independente permanecem pendentes.
+
+## FE-20-27
+
+- Escopo revisado: remoção de `sofia-context.ts` e `admin-service.ts` após busca direcionada comprovar ausência de consumidores no frontend e nos testes.
+- Auto-revisão confirmou que `external-api-service`, autenticação, cliente de API e integração Google Workspace possuem consumidores e foram preservados.
+- Evidência local final: teste focado `1/1 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: operação Sofia/admin, contrato FastAPI/MCP, E2E visual, build pós-edição e CI remoto permanecem pendentes.
