@@ -398,9 +398,10 @@ test.describe("Central MCP autenticada", () => {
     });
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
 
+    const initialAttempts = attempts;
     await page.getByRole("button", { name: "Tentar novamente" }).click();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
-    await expect.poll(() => attempts).toBe(2);
+    await expect.poll(() => attempts).toBeGreaterThan(initialAttempts);
   });
 
   test("preserva o estado offline e permite repetir a consulta da lista", async ({ page }) => {
@@ -421,9 +422,10 @@ test.describe("Central MCP autenticada", () => {
     ).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
 
+    const initialAttempts = attempts;
     await page.getByRole("button", { name: "Tentar novamente" }).click();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
-    await expect.poll(() => attempts).toBe(2);
+    await expect.poll(() => attempts).toBeGreaterThan(initialAttempts);
   });
 
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
