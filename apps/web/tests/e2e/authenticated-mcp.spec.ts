@@ -371,6 +371,61 @@ test.describe("Central MCP autenticada", () => {
     });
   });
 
+  test("preserva o estado 403 e permite repetir a consulta da lista", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    let attempts = 0;
+    await page.route("**/api/v1/casos**", async (route) => {
+      attempts += 1;
+      await route.fulfill({
+        status: 403,
+        contentType: "application/problem+json",
+        body: JSON.stringify({
+          type: "https://dz23.com.br/problems/forbidden",
+          title: "Permissão insuficiente",
+          status: 403,
+          detail: "A sessão não pode consultar esta lista.",
+        }),
+      });
+    });
+
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Você não tem permissão para consultar esta lista.")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Tentar novamente" }).click();
+    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    expect(attempts).toBe(2);
+  });
+
+  test("preserva o estado offline e permite repetir a consulta da lista", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    let attempts = 0;
+    await page.route("**/api/v1/casos**", async (route) => {
+      attempts += 1;
+      await route.abort("failed");
+    });
+
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByText("Não foi possível conectar ao serviço. Verifique a rede e tente novamente."),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Tentar novamente" }).click();
+    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    expect(attempts).toBe(2);
+  });
+
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
     page,
   }) => {
