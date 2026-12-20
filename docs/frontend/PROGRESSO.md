@@ -1444,7 +1444,8 @@ não aumenta o percentual verificado.
 - Estado: `LOCAL_VERIFIED` para o gate de lint do frontend web.
 - O script `apps/web lint` deixou de varrer `supabase/functions`, que pertence ao backend e possui gate próprio; agora cobre explicitamente `src` e `tests`, sem desabilitar regras ou excluir código frontend.
 - EVIDENCE: `npm --workspace apps/web run lint` -> PASS, exit code 0, sem erros ou avisos; `git diff --check` -> PASS.
-- Limitação: lint Mobile/Expo, Desktop/Tauri e homologação CI deste novo comando permanecem `NOT_VERIFIED` até a execução dos gates correspondentes.
+- EVIDENCE: Frontend gates [50598452757](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50598452757) e Backend gates [50598452800](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50598452800) -> `success` no SHA `3debdc2`; Web typecheck, testes, lint, build, E2E público, axe, teclado e Lighthouse; E2E autenticado MCP com PostgreSQL sintético tenant A/B; Mobile e Desktop passaram.
+- Limitação: lint dedicado de Mobile/Expo e Desktop/Tauri permanece `NOT_VERIFIED`; os gates de typecheck/testes/build/smoke desses apps passaram.
 - Percentual do bloco: `100%` no escopo do lint web; o indicador global permanece `44%` provisório.
 
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados

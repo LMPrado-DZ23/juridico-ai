@@ -248,4 +248,5 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Auto-revisão executou o comando completo do workspace e confirmou zero erros/avisos no frontend.
 - Evidência local final: `npm --workspace apps/web run lint` e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
-- Limitação: lint dos apps nativo/desktop e CI do novo script permanecem pendentes.
+- Evidência remota: Frontend gates `50598452757` e Backend gates `50598452800` concluíram `success` no SHA `3debdc2`, incluindo Web, Mobile, Desktop, E2E público, Lighthouse e E2E autenticado MCP tenant A/B.
+- Limitação: lint dedicado dos apps nativo/desktop permanece pendente; seus typecheck/testes/build/smoke passaram.

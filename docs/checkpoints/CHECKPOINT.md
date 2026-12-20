@@ -2038,4 +2038,8 @@ apps/web run lint` passou sem erros ou avisos; `git diff --check` passou.
 REVISÃO: auto-revisão do escopo do comando e execução integral do lint frontend.
 Revisão independente externa não executada.
 
-NÃO VERIFICADO: lint Mobile/Expo, Desktop/Tauri e CI desta alteração.
+EVIDENCE REMOTA: Frontend gates `50598452757` e Backend gates `50598452800` ->
+`success` no SHA `3debdc2`; Web typecheck/testes/lint/build/E2E público/axe/
+teclado/Lighthouse, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+
+NÃO VERIFICADO: lint dedicado Mobile/Expo e Desktop/Tauri.
