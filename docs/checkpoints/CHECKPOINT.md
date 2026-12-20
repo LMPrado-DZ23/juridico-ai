@@ -1690,8 +1690,9 @@ Typecheck/ESLint do spec, Prettier e `git diff --check` -> PASS; cleanup do
 seed -> exit code 0.
 
 REVISÃO: auto-revisão da causa da falha inicial (preflight CORS e base da API
-ausentes) e reteste na configuração final; revisão independente externa ainda
-não executada.
+ausentes) e reteste na configuração final. Consenso externo foi tentado, mas
+não é aprovação independente: as respostas foram não conclusivas (`#`), com
+Gemini exigindo billing, DeepSeek sem conteúdo e Qwen em timeout/indisponível.
 
 NÃO VERIFICADO: WebKit contra OIDC/MFA/Supabase remotos, leitor de tela,
 mobile/Tauri nativos, Lighthouse, revisão visual independente e CI remoto.
