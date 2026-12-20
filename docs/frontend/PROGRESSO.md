@@ -1635,7 +1635,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   `1/1 PASS`, validação do scaffold Tauri/CSP/permissões `PASS` e `git diff --check`
   `PASS`.
 - Percentual do bloco: `100%` do escopo local implementável e verificado;
-  percentual global permanece `24,1%` porque a matriz global só sobe com
+  percentual global permanece `21,8%` porque a matriz global só sobe com
   `PASS`/`CI_VERIFIED` homologáveis.
 
 ## FE-20-56 — superfícies protegidas de administração e identidade
@@ -1650,7 +1650,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE: inspeção focalizada, `git diff --check` e `impeccable detect []`
   `PASS`; Vitest `NOT_VERIFIED`, bloqueado pela dependência privada ausente.
 - Percentual do bloco: `70%` implementado/verificado estaticamente; não promove
-  o percentual global, que permanece `24,1%` verificável.
+  o percentual global, que permanece `21,8%` verificável.
 
 ## FE-20-57 — superfícies autenticadas de comunicação, documentos e governança
 
@@ -1663,7 +1663,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   `impeccable detect []` `PASS`. A suíte Vitest continua pendente pela mesma
   dependência privada `@dz23/contracts` não disponível no registry público.
 - Percentual do bloco: `75%` implementado/verificado localmente; percentual
-  global permanece `24,1%` até CI/homologação.
+  global permanece `21,8%` até CI/homologação.
 
 ## FE-20-58 — ficha de processo com título editorial
 
@@ -1674,7 +1674,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   módulos de evidência/debate/inventário e estados fail-closed foram preservados.
 - EVIDENCE: asserções estáticas atualizadas e `git diff --check` `PASS`.
 - Percentual do bloco: `80%` implementado/verificado estaticamente; o global
-  permanece `24,1%` até evidência de CI/homologação.
+  permanece `21,8%` até evidência de CI/homologação.
 
 ## FE-20-59 — login Mobile utilizável com teclado
 
@@ -1688,7 +1688,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   `git diff --check` `PASS`. `npm run lint --workspace apps/mobile` não executou:
   o ESLint esperado está ausente em `apps/web/node_modules/eslint/bin/eslint.js`.
 - Percentual do bloco: `80%` estático/local; o percentual global permanece
-  `24,1%` até CI e homologação.
+  `21,8%` até CI e homologação.
 
 ## FE-20-60 — recarga acessível na Central MCP
 
@@ -1700,7 +1700,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE: `npm exec -- prettier --check` nos dois arquivos `PASS` e
   `git diff --check` `PASS`; Vitest `NOT_VERIFIED` por pacote ausente.
 - Percentual do bloco: `70%` implementado/formatado localmente; o percentual
-  global permanece `24,1%` até teste, CI e homologação.
+  global permanece `21,8%` até teste, CI e homologação.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 
@@ -1824,3 +1824,4 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE CI: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 - Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; não houve alteração de autenticação.
 - Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
+
