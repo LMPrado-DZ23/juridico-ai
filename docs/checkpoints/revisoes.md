@@ -326,3 +326,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - FE-20-05 foi promovido de `LOCAL_VERIFIED` para `CI_VERIFIED` após evidência remota específica.
 - EVIDENCE: Frontend gates [50630077220](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50630077220) concluíram `63/63 PASS` em Chromium, Firefox e WebKit para MCP autenticado e Portal, com PostgreSQL/FastAPI sintéticos, cleanup executado e sem violações Axe na matriz visual.
 - Limitação preservada: esta evidência não substitui autenticação OIDC/MFA real, contratos remotos, leitor de tela ou homologação visual independente.
+
+## Verificação CI — SHA `e7714d0`
+
+- A remoção do diagnóstico temporário deixou a suíte sem mudanças funcionais e confirmou novamente todos os gates frontend/backend.
+- EVIDENCE: Frontend gates [50634129567](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129567) e Backend gates [50634129526](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129526) concluíram `success`.
+- Resultado: o achado intermitente de `page-has-heading-one` no Firefox não foi reproduzido no run limpo; não há correção de produto a registrar para esse evento.

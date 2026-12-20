@@ -1463,6 +1463,13 @@ não aumenta o percentual verificado.
 - Limitação: contrato Projuris FastAPI real, E2E visual desta alteração, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+## Verificação CI — SHA `e7714d0`
+
+- O teste autenticado foi confirmado novamente sem diagnóstico temporário ou alteração especulativa de semântica nas páginas.
+- EVIDENCE: Frontend gates [50634129567](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129567) e Backend gates [50634129526](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129526) concluíram `success`.
+- EVIDENCE: Web, Mobile, Desktop, E2E público/Axe/teclado, Lighthouse e E2E autenticado MCP tenant A/B passaram; a matriz autenticada executou Chromium, Firefox e WebKit.
+- Resultado: a falha isolada anterior de `page-has-heading-one` no Firefox não reproduziu no run limpo. A missão global continua `PARTIAL`.
+
 ## FE-20-26 — remoção de hooks Supabase órfãos e Command Center fail-closed
 
 - Estado: `LOCAL_VERIFIED` na superfície do Command Center, Sofia, dashboard e chat.
