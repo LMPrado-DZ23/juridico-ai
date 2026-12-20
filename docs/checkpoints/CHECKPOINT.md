@@ -1775,3 +1775,24 @@ reteste E2E local. Revisão independente externa não executada nesta fatia.
 NÃO VERIFICADO: catálogo, instalação e publicação reais; contrato FastAPI
 tenant-scoped; OIDC/MFA/Supabase remotos; leitor de tela; clientes nativos; CI
 remoto e revisão visual independente.
+
+## FE-20-15 — fronteira fail-closed da Biblioteca Jurídica
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/biblioteca-juridica`.
+
+EVIDENCE: `KnowledgeBasePage.tsx` não monta consultas de documentos, Supabase,
+Storage, Edge Function, upload ou estatísticas inventadas. Hooks, serviço, tipos
+e diálogo sem consumidores foram removidos após busca no repositório. Teste
+estrutural `1/1 PASS`, typecheck, ESLint focal, Prettier e build passaram. Suíte
+web completa: `84 arquivos / 264 testes PASS`. A matriz visual autenticada
+Chromium passou `3/3` em desktop, tablet e mobile, percorrendo 13 rotas,
+incluindo `/biblioteca-juridica`, com axe, overflow e runtime sem falhas; cleanup
+do seed foi executado pelo `finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. Revisão independente externa não executada nesta fatia.
+
+NÃO VERIFICADO: biblioteca, upload e indexação reais; contrato FastAPI
+tenant-scoped; OIDC/MFA/Supabase remotos; leitor de tela; clientes nativos; CI
+remoto e revisão visual independente.

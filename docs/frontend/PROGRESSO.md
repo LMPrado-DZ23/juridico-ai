@@ -1346,3 +1346,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `83 arquivos / 263 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 12 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; catálogo, instalação e publicação reais, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; operação real do Marketplace permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-15 — fronteira fail-closed da Biblioteca Jurídica
+
+- Estado: `LOCAL_VERIFIED` para a rota `/biblioteca-juridica`.
+- A página deixou de consultar documentos, Storage, fragments, tags e status de indexação via Supabase, além de remover upload e invocação de Edge Function no cliente. Hooks, serviço, tipos e diálogo legados sem consumidores foram removidos após busca no repositório.
+- A superfície agora comunica indisponibilidade sem inventar acervo, categorias, horários, chunks ou embeddings. A habilitação fica condicionada ao contrato FastAPI tenant-scoped para Storage privado, upload validado, extração, indexação, retenção e auditoria.
+- EVIDENCE: teste estrutural `1/1 PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado e Prettier -> PASS; `npm --workspace apps/web run build` -> PASS com avisos conhecidos do bundler sobre diretivas `use client`.
+- EVIDENCE: suíte web completa -> `84 arquivos / 264 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 13 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; biblioteca, upload e indexação reais, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; operação real da Biblioteca permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

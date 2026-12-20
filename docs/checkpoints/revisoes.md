@@ -129,3 +129,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes focados `3/3 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `83/83 arquivos` e E2E Chromium `3/3` com 12 rotas após seed sintético autorizado.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: catálogo/instalação reais, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-15
+
+- Escopo revisado: `apps/web/src/modules/knowledge-base/pages/KnowledgeBasePage.tsx`, remoção dos hooks/serviço/tipos/diálogo sem consumidores restantes, testes estruturais e matriz E2E autenticada.
+- Auto-revisão confirmou que a Biblioteca anterior consultava Supabase, Storage, criava documentos e acionava Edge Function de processamento. A nova superfície é editorial e fail-closed; nenhum acervo, status, estatística ou upload é apresentado como disponível.
+- Evidência local: teste focado `1/1 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `84/84 arquivos` e E2E Chromium `3/3` com 13 rotas após seed sintético autorizado.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: biblioteca/upload/indexação reais, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
