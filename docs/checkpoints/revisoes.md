@@ -348,3 +348,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - A primeira CI do commit de implementação [50645967098](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50645967098) falhou somente porque o E2E ainda esperava a mensagem antiga no cenário sem filtros. O teste foi corrigido no commit `893b9bb4`.
 - EVIDENCE do reteste: Frontend gates [50647731491](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731491) e Backend gates [50647731405](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731405) concluíram `success`; Web, Mobile, Desktop, Lighthouse, E2E público e E2E autenticado MCP tenant A/B passaram.
 - Resultado: `FE-20-35` promovido a `CI_VERIFIED`; nenhuma falha conhecida permanece dentro da fatia, e a missão global continua `PARTIAL`.
+
+## Verificação CI — SHA `47b323c`
+
+- FE-20-36 refinou a ficha do caso com contêineres completos para prazos e controles bloqueados consistentes, sem alterar contratos ou inventar operação backend.
+- EVIDENCE local: teste focado `2/2 PASS`; Web `99 arquivos / 289 testes PASS`; typecheck, lint, build, `git diff --check` e `impeccable detect []` passaram.
+- EVIDENCE CI: Frontend gates [50652667150](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667150) e Backend gates [50652667283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667283) concluíram `success`; o workflow também passou Mobile, Desktop e E2E autenticado MCP tenant A/B.
+- Revisão: auto-revisão estrutural e revisão de craft-floor do Impeccable; não substitui revisão visual/assistiva manual independente.
+- Resultado: `FE-20-36` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`, sem emissão de `FRONTEND_10_DE_10`.

@@ -11,6 +11,14 @@ não aumenta o percentual verificado.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
 
+## FE-20-36 — ficha do caso com linguagem visual consistente
+
+- Estado: `CI_VERIFIED` para o refinamento visual e a integridade estrutural da ficha do caso; contratos backend, autenticação OIDC/MFA real e homologação visual independente continuam fora da evidência.
+- A ficha removeu a barra decorativa lateral do cartão de prazos, usa contêiner completo com borda sutil e padroniza ações bloqueadas, botão de retorno, status e datas com geometria discreta. A honestidade dos controles foi preservada: ações sem contrato continuam desabilitadas e explicam o motivo.
+- EVIDENCE local: teste focado `2/2 PASS`; Web `99 arquivos / 289 testes PASS`; typecheck, lint, build, `git diff --check` e `impeccable detect []` passaram.
+- EVIDENCE CI: Frontend gates [50652667150](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667150) e Backend gates [50652667283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667283) concluíram `success` no SHA `47b323c`; Mobile, Desktop, Web e E2E autenticado MCP tenant A/B passaram no workflow.
+- Resultado: a fatia visual foi verificada; a missão global continua `PARTIAL` e `FRONTEND_10_DE_10` não foi emitida.
+
 ## Atualização de aceite — FE-20-05
 
 - O requisito das superfícies internas do piloto foi promovido para `CI_VERIFIED`.

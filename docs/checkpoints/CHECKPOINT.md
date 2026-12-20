@@ -2135,3 +2135,29 @@ homologação visual independente.
 
 PRÓXIMO PASSO: selecionar a próxima fatia de maior impacto do piloto web ou
 documentar gaps de mobile/desktop sem fingir operação bloqueada pelo backend.
+
+## FE-20-36 — ficha do caso com linguagem visual consistente
+
+STATUS: `CI_VERIFIED` na fatia; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / `47b323cfb6b04e5d4967306ef0e256a4bead904a`.
+
+ARQUIVOS: `apps/web/src/modules/legal-process/pages/ProcessDetailsPage.tsx`,
+`apps/web/tests/fe20-36-process-details-visual-integrity.test.ts` e os registros
+em `docs/frontend/` e `docs/checkpoints/`.
+
+EVIDENCE: cartão de prazos sem barra lateral decorativa e controles bloqueados
+com geometria consistente; teste focado `2/2`, Web `99 arquivos / 289 testes`,
+typecheck, lint, build, diff check e Impeccable detect `[]` locais. Frontend
+gates `50652667150` e Backend gates `50652667283` concluíram `success`, com
+Mobile, Desktop e E2E autenticado MCP tenant A/B no workflow.
+
+REVISÃO: auto-revisão estrutural e craft-floor do Impeccable; revisão visual e
+assistiva manual independente ainda não realizada.
+
+NÃO VERIFICADO: contratos backend reais para ações da ficha, OIDC/MFA real,
+leitor de tela nativo, toolchains nativos completos e homologação independente.
+
+PRÓXIMO PASSO: continuar o piloto web pelas lacunas de maior impacto e usar a
+seção 20.1 do Plano Mestre como mapa para expansão multiárea; não emitir
+`FRONTEND_10_DE_10` sem evidência requisito a requisito.
