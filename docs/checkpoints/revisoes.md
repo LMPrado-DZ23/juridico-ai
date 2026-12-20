@@ -250,3 +250,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Revisão externa/independente: não executada nesta fatia.
 - Evidência remota: Frontend gates `50598452757` e Backend gates `50598452800` concluíram `success` no SHA `3debdc2`, incluindo Web, Mobile, Desktop, E2E público, Lighthouse e E2E autenticado MCP tenant A/B.
 - Limitação: lint dedicado dos apps nativo/desktop permanece pendente; seus typecheck/testes/build/smoke passaram.
+
+## FE-20-30
+
+- Escopo revisado: criação dos scripts de lint Mobile/Desktop e configuração nativa compartilhada sem regra Prettier; o lint Web permaneceu intacto.
+- Auto-revisão corrigiu a primeira abordagem que não resolvia o binário fora do workspace Web e depois removeu a exigência de formatação herdada; a exceção `no-require-imports` cobre somente o asset estático obrigatório do React Native.
+- Evidência local final: `npm run lint`, `npm run typecheck` e `git diff --check` passaram para os três apps.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: toolchains nativos Expo e Rust/Tauri não foram executados localmente.

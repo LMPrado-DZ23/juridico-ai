@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build --config web/vite.config.ts",
+    "lint": "npm --prefix ../web exec -- eslint --config ../web/eslint.native.config.mjs .",
     "typecheck": "tsc --noEmit -p web/tsconfig.json",
     "test": "node tests/smoke-desktop.mjs"
   },

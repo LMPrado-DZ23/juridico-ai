@@ -2043,3 +2043,18 @@ EVIDENCE REMOTA: Frontend gates `50598452757` e Backend gates `50598452800` ->
 teclado/Lighthouse, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 
 NÃO VERIFICADO: lint dedicado Mobile/Expo e Desktop/Tauri.
+
+## FE-20-30 — lint dedicado dos aplicativos Mobile e Desktop
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` no lint/typecheck dos três apps;
+progresso da fatia: `100%` nesse escopo.
+
+EVIDENCE: Mobile e Desktop ganharam scripts de lint com configuração nativa
+compartilhada. `npm run lint` e `npm run typecheck` passaram para Web, Mobile e
+Desktop; `git diff --check` passou. O carregamento do PNG React Native permanece
+explícito e limitado à regra necessária do asset.
+
+REVISÃO: auto-revisão da resolução do binário, da configuração sem Prettier e do
+asset nativo. Revisão independente externa não executada.
+
+NÃO VERIFICADO: build nativo Expo/iOS/Android e compilação Rust/Tauri local.

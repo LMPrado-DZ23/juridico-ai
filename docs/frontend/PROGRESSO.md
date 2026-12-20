@@ -1448,6 +1448,14 @@ não aumenta o percentual verificado.
 - Limitação: lint dedicado de Mobile/Expo e Desktop/Tauri permanece `NOT_VERIFIED`; os gates de typecheck/testes/build/smoke desses apps passaram.
 - Percentual do bloco: `100%` no escopo do lint web; o indicador global permanece `44%` provisório.
 
+## FE-20-30 — lint dedicado dos aplicativos Mobile e Desktop
+
+- Estado: `LOCAL_VERIFIED` para o lint agregado dos três frontends.
+- Mobile e Desktop passaram a ter scripts `lint` próprios, usando uma configuração nativa compartilhada sem impor formatação Prettier ao legado. O lint raiz executa Web, Mobile e Desktop em sequência.
+- EVIDENCE: `npm run lint` -> PASS, exit code 0, Web + Mobile + Desktop; `npm run typecheck` -> PASS nos três apps; `git diff --check` -> PASS.
+- Limitação: build nativo Expo/iOS/Android e compilação Rust Tauri continuam dependentes dos toolchains externos; não são fingidos pelo lint.
+- Percentual do bloco: `100%` no lint e typecheck local dos três apps; o indicador global permanece `44%` provisório.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.
