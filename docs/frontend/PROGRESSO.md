@@ -1631,6 +1631,15 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-43 — módulo imobiliário com disponibilidade honesta
+
+- Estado: `STATIC_VERIFIED` na rota autenticada `/imobiliaria`; CI remoto pendente.
+- A tela deixou de apresentar contratos, contagens, percentuais, nomes, Serasa e recomendações da Sofia hardcoded como se fossem operação real. Agora explicita implantação, mantém estado vazio e orienta que dados só aparecem após conexão tenant-scoped autorizada.
+- A composição visual também foi refinada: título institucional, cores alinhadas ao sistema, cards sem sombra excessiva, badges sem promessa operacional e CTA para a Sofia sem simular execução.
+- EVIDENCE: asserções estáticas de honestidade e hierarquia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-43-real-estate-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

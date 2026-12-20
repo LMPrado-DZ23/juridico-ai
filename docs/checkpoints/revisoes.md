@@ -418,3 +418,16 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   homologação visual/assistiva independente permanecem pendentes. A execução
   local segue limitada por `@dz23/contracts` ausente no registry npm
   (`ERR_PNPM_FETCH_404`).
+
+## Verificação estática — FE-20-43
+
+- FE-20-43 corrigiu `/imobiliaria` em duas dimensões: removeu dados
+  hardcoded que pareciam operação real — contratos, contagens, percentuais,
+  nomes, Serasa e recomendações da Sofia — e refinou a composição visual para
+  o sistema institucional do DZ23.
+- EVIDENCE local: estado de disponibilidade explícito, estado vazio, asserções
+  estáticas, `git diff --check` e `impeccable detect []` `PASS`; teste estrutural
+  `fe20-43-real-estate-integrity.test.ts` criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes. A integração
+  imobiliária real não foi declarada operacional.

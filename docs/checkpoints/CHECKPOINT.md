@@ -2296,3 +2296,25 @@ por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-42 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-43 — módulo imobiliário com disponibilidade honesta
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/modules/core/components/RealEstateModule.tsx` e
+`apps/web/tests/fe20-43-real-estate-integrity.test.ts`.
+
+EVIDENCE: a tela não apresenta mais contratos, contagens, percentuais, nomes,
+Serasa ou recomendações fictícias como operação real; há aviso explícito de
+implantação, estado vazio tenant-scoped e CTA não operacional. A hierarquia e
+os cards foram alinhados ao sistema visual. Asserções estáticas,
+`git diff --check` e Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto, E2E visual, leitor de tela
+manual e homologação visual independente. A integração imobiliária real não foi
+declarada operacional.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-43 para `CI_VERIFIED` se todos os gates concluírem `success`.

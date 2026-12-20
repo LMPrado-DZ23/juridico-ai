@@ -7,7 +7,6 @@ import {
   History,
   AlertCircle,
   Plus,
-  Search,
   Building2,
   BadgeAlert,
 } from "lucide-react";
@@ -15,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNavigate } from "@tanstack/react-router";
-import { Input } from "@/components/ui/input";
+import { IntegrationUnavailableNotice } from "@/modules/integrations/components/IntegrationUnavailableNotice";
 
 export function RealEstateModule() {
   const navigate = useNavigate();
@@ -25,72 +24,81 @@ export function RealEstateModule() {
       title: "Locação",
       icon: Key,
       description: "Gestão completa de contratos de aluguel e garantias.",
-      count: 124,
+      count: "—",
     },
     {
       title: "Compra e Venda",
       icon: Building2,
       description: "Promessas e escrituras com verificação de certidões.",
-      count: 42,
+      count: "—",
     },
     {
       title: "Distrato",
       icon: BadgeAlert,
       description: "Cálculo de retenção e termos de rescisão imobiliária.",
-      count: 8,
+      count: "—",
     },
     {
       title: "Renovação",
       icon: History,
       description: "Aditivos de reajuste (IGPM/IPCA) automatizados.",
-      count: 15,
+      count: "—",
     },
     {
       title: "Cobrança",
       icon: ArrowRightLeft,
       description: "Notificações extrajudiciais e acordos de débitos.",
-      count: 31,
+      count: "—",
     },
     {
       title: "Confissão de Dívida",
       icon: FileSignature,
       description: "Títulos executivos com assinatura digital.",
-      count: 12,
+      count: "—",
     },
   ];
 
   return (
-    <div className="p-6 space-y-8 animate-in fade-in duration-700">
-      <div className="flex justify-between items-center">
+    <div className="space-y-8 p-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-black tracking-tight flex items-center gap-2">
-            <Home className="text-indigo-600 h-8 w-8" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Módulo especializado / disponibilidade a validar
+          </p>
+          <h1 className="flex items-center gap-2 text-3xl font-semibold tracking-tight">
+            <Home className="h-8 w-8 text-primary" aria-hidden="true" />
             DZ23 Imobiliária
           </h1>
-          <p className="text-muted-foreground">
-            Módulos especializados para o mercado de Real Estate.
+          <p className="max-w-2xl text-muted-foreground">
+            Organização de fluxos imobiliários dentro do ambiente jurídico autorizado.
           </p>
         </div>
         <Button
-          className="bg-indigo-600 hover:bg-indigo-700 gap-2"
+          className="gap-2"
           onClick={() => navigate({ to: "/contratos/novo" })}
         >
-          <Plus className="h-4 w-4" /> Novo Contrato Imobiliário
+          <Plus className="h-4 w-4" /> Iniciar contrato
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <IntegrationUnavailableNotice>
+        Este módulo está em implantação. Contagens, contratos recentes, cálculos, integrações e
+        sugestões da Sofia só serão exibidos após conexão autorizada ao tenant; esta tela não
+        apresenta dados fictícios como se fossem operacionais.
+      </IntegrationUnavailableNotice>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {modules.map((m) => (
           <Card
             key={m.title}
-            className="group hover:shadow-xl transition-all border-slate-200 cursor-pointer overflow-hidden"
+            className="group cursor-pointer overflow-hidden border-slate-200 transition-colors hover:border-primary/40"
             onClick={() => navigate({ to: "/contratos/novo" })}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <div className="h-10 w-10 rounded-lg bg-indigo-50 flex items-center justify-center group-hover:bg-indigo-600 transition-colors">
-                <m.icon className="h-5 w-5 text-indigo-600 group-hover:text-white" />
+              <div className="flex h-10 w-10 items-center justify-center border border-primary/20 bg-primary/5 transition-colors group-hover:bg-primary">
+                <m.icon className="h-5 w-5 text-primary group-hover:text-primary-foreground" />
               </div>
-              <Badge variant="secondary" className="font-bold">
+              <Badge variant="outline" className="font-medium text-muted-foreground">
                 {m.count}
               </Badge>
             </CardHeader>
@@ -99,10 +107,8 @@ export function RealEstateModule() {
               <CardDescription className="text-sm leading-relaxed mb-4">
                 {m.description}
               </CardDescription>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-indigo-600 uppercase">
-                <span className="px-2 py-0.5 rounded bg-indigo-50">Sofia IA</span>
-                <span className="px-2 py-0.5 rounded bg-indigo-50">Sign Engine</span>
-                <span className="px-2 py-0.5 rounded bg-indigo-50">Vault</span>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Escopo e disponibilidade a validar
               </div>
             </CardContent>
           </Card>
@@ -115,72 +121,26 @@ export function RealEstateModule() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Contratos Recentes</CardTitle>
-                <CardDescription>Acompanhamento de fluxos em tempo real.</CardDescription>
-              </div>
-              <div className="relative w-64">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Buscar por locatário..." className="pl-8 h-9" />
+                <CardDescription>Os registros aparecerão após conexão com o serviço autorizado.</CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[300px]">
-              <div className="space-y-4">
-                {[
-                  {
-                    name: "Contrato de Locação - Unidade 402",
-                    user: "André Silva",
-                    status: "Aguardando Assinatura",
-                    date: "Há 2h",
-                  },
-                  {
-                    name: "Termo de Quitação e Distrato",
-                    user: "Mariana Costa",
-                    status: "Assinado",
-                    date: "Há 5h",
-                  },
-                  {
-                    name: "Compra e Venda - Casa Condomínio",
-                    user: "Roberto Nunes",
-                    status: "Em Revisão Sofia",
-                    date: "Ontem",
-                  },
-                  {
-                    name: "Aditivo de Renovação Anual",
-                    user: "Lúcia Almeida",
-                    status: "Pendente",
-                    date: "Ontem",
-                  },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-50 transition-colors"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="h-8 w-8 rounded bg-slate-100 flex items-center justify-center">
-                        <FileSignature className="h-4 w-4 text-slate-500" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold">{item.name}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {item.user} • {item.date}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge
-                      variant={item.status === "Assinado" ? "default" : "outline"}
-                      className="text-[10px]"
-                    >
-                      {item.status}
-                    </Badge>
-                  </div>
-                ))}
+            <ScrollArea className="h-[180px]">
+              <div className="flex h-full items-center justify-center border border-dashed border-border p-6 text-center">
+                <div>
+                  <FileSignature className="mx-auto mb-3 h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm font-medium">Nenhum contrato disponível</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    A API autorizada ainda não retornou registros para este tenant.
+                  </p>
+                </div>
               </div>
             </ScrollArea>
           </CardContent>
         </Card>
 
-        <Card className="bg-slate-900 text-white border-none">
+        <Card className="border-slate-200 bg-slate-900 text-white">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-indigo-400" />
@@ -188,31 +148,18 @@ export function RealEstateModule() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p className="text-xs italic text-slate-300">
-                "Detectei que 15% dos seus contratos de locação vencem nos próximos 45 dias. Deseja
-                que eu gere as minutas de renovação com o reajuste do IGPM de 4.2%?"
+            <div className="border border-white/10 bg-white/5 p-4">
+              <p className="text-xs leading-5 text-slate-300">
+                A Sofia poderá apoiar a revisão de prazos, garantias e minutas quando os dados do
+                tenant estiverem disponíveis e cada ação tiver autorização explícita.
               </p>
               <Button
                 size="sm"
-                className="mt-4 w-full bg-indigo-600 hover:bg-indigo-700"
-                onClick={() => navigate({ to: "/contratos/novo" })}
+                variant="outline"
+                className="mt-4 w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                onClick={() => navigate({ to: "/ia" })}
               >
-                Gerar Renovações
-              </Button>
-            </div>
-            <div className="p-4 rounded-lg bg-white/5 border border-white/10">
-              <p className="text-xs italic text-slate-300">
-                "Análise de Risco: 3 fiadores apresentam pendências recentes no Serasa. Recomendo
-                revisão de garantia."
-              </p>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="mt-2 w-full text-indigo-400"
-                onClick={() => navigate({ to: "/crm" })}
-              >
-                Ver Detalhes
+                Conhecer a Sofia IA
               </Button>
             </div>
           </CardContent>
