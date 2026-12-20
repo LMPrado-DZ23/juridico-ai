@@ -12,6 +12,8 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 - Requisitos com evidência parcial ou completa: `148/158 = 93,7%`; isso inclui
   `110 LOCAL_VERIFIED` e `4 STATIC_VERIFIED`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
+- FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
+  testes estruturais locais e scaffold Tauri passaram; CI nativo pendente.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

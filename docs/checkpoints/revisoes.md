@@ -553,3 +553,14 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, E2E OAuth, CI
   remoto e homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-55
+
+- FE-20-55 alinhou os metadados nativos e os textos de suporte dos shells Mobile/Expo
+  e Desktop/Tauri à nomenclatura oficial `DZ23 Jurídico.IA`, sem alterar sessão,
+  CSP, permissões ou o fluxo de carregamento.
+- EVIDENCE: testes estruturais Mobile e Desktop `1/1 PASS` cada, validação do
+  scaffold Tauri/CSP/permissões `PASS` e `git diff --check` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Build nativo, empacotamento, execução em
+  dispositivo/WebView, CI remoto e homologação visual/assistiva independente
+  permanecem pendentes.

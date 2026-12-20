@@ -10,6 +10,7 @@ não aumenta o percentual verificado.
 - Snapshot recalculado em `20/12/2026`: `38/158 = 24,1%` dos requisitos da matriz têm estado `PASS` ou `CI_VERIFIED`; entre os `112` requisitos `MUST`, `25/112 = 22,3%` estão plenamente verificados. Este é o percentual de conclusão verificável, não uma média estética.
 - Progresso com evidência parcial: `148/158 = 93,7%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
+- FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
@@ -1617,6 +1618,21 @@ não aumenta o percentual verificado.
 - EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram. O pipeline Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 - Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; a instalação local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
+
+## FE-20-55 — identidade oficial nos shells Mobile e Desktop
+
+- Estado: `STATIC_VERIFIED` para a nomenclatura nativa e os textos de suporte;
+  build nativo, empacotamento, CI remoto e homologação independente continuam
+  pendentes.
+- `apps/mobile/app.json`, README e `apps/desktop/src-tauri` agora usam
+  `DZ23 Jurídico.IA` no nome do aplicativo, título Tauri, descrição e mensagem
+  de erro, sem alterar sessão, CSP, permissões ou o carregamento da Web.
+- EVIDENCE local: teste estrutural Mobile `1/1 PASS`, teste estrutural Desktop
+  `1/1 PASS`, validação do scaffold Tauri/CSP/permissões `PASS` e `git diff --check`
+  `PASS`.
+- Percentual do bloco: `100%` do escopo local implementável e verificado;
+  percentual global permanece `24,1%` porque a matriz global só sobe com
+  `PASS`/`CI_VERIFIED` homologáveis.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 

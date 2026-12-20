@@ -1,4 +1,4 @@
-# DZ23 Jurídico AI — aplicativo móvel
+# DZ23 Jurídico.IA — aplicativo móvel
 
 Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jornada móvel do piloto para login seguro, fila de aprovação, resumo do caso, trilha de auditoria e página citada sob demanda, sem inventar dados ou aprovações.
 

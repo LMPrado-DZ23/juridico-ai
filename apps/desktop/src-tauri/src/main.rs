@@ -3,5 +3,5 @@
 fn main() {
     tauri::Builder::default()
         .run(tauri::generate_context!())
-        .expect("erro ao executar o shell desktop DZ23 Jurídico AI");
+        .expect("erro ao executar o shell desktop DZ23 Jurídico.IA");
 }
