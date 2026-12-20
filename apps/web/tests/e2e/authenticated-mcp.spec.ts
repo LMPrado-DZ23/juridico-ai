@@ -428,6 +428,80 @@ test.describe("Central MCP autenticada", () => {
     await expect.poll(() => attempts).toBeGreaterThan(initialAttempts);
   });
 
+  test("distingue endpoint de processos indisponível no ambiente", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.route("**/api/v1/casos**", async (route) => {
+      await route.fulfill({
+        status: 404,
+        contentType: "application/problem+json",
+        body: JSON.stringify({
+          type: "https://dz23.com.br/problems/not-found",
+          title: "Recurso não encontrado",
+          status: 404,
+          detail: "A API de processos não está disponível neste ambiente.",
+        }),
+      });
+    });
+
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByText("A API de processos ainda não está disponível neste ambiente."),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+  });
+
+  test("mantém a lista vazia sem inventar processos", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.route("**/api/v1/casos**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [], total: 0, page: 1, page_size: 20 }),
+      });
+    });
+
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByText("Nenhum processo corresponde aos filtros selecionados."),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+  });
+
+  test("rejeita resposta inválida sem renderizar conteúdo não contratado", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.route("**/api/v1/casos**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [{ id: "invalid-process", title: 42 }] }),
+      });
+    });
+
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByText("Não foi possível carregar os processos. Tente novamente."),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("42")).toHaveCount(0);
+  });
+
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
     page,
   }) => {
