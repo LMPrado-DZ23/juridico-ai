@@ -263,6 +263,27 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     heading: "Indicadores do negócio",
     readyText: "dashboard de BI está temporariamente indisponível",
   },
+  {
+    name: "contratos",
+    path: "/contratos",
+    heading: "Contratos",
+    readyText: "Contratos indisponíveis neste ambiente",
+    permissions: ["contract.view"],
+  },
+  {
+    name: "novo-contrato",
+    path: "/contratos/novo",
+    heading: "Novo contrato",
+    readyText: "Criação de contratos indisponível neste ambiente",
+    permissions: ["contract.create"],
+  },
+  {
+    name: "detalhe-contrato",
+    path: `/contratos/${CASE_A}`,
+    heading: "Detalhes do contrato",
+    readyText: "Detalhes indisponíveis neste ambiente",
+    permissions: ["contract.view"],
+  },
 ] as const;
 
 async function installVisualRuntimeMonitors(page: Page) {

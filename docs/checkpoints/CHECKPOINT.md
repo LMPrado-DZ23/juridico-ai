@@ -1887,3 +1887,20 @@ reteste E2E local. Revisão independente externa não executada nesta fatia.
 NÃO VERIFICADO: BI operacional real, contrato FastAPI tenant-scoped,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-20 — fronteira fail-closed de Contratos
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: lista, criação e detalhe permanecem protegidos por `PermissionGate`, sem
+Supabase, mutações ou serviço/hook/tipos legados. Testes focados `4/4 PASS`,
+typecheck, ESLint focal e `git diff --check` passaram. A tentativa E2E autenticada
+foi bloqueada antes das rotas porque o serviço sintético dependente de PostgreSQL
+não estava disponível; nenhum PASS E2E foi declarado.
+
+REVISÃO: auto-revisão de consumidores e fronteira client-side. Revisão independente
+externa não executada nesta fatia.
+
+NÃO VERIFICADO: E2E visual desta fatia, build pós-edição, contratos FastAPI/
+Storage reais, CI remoto, OIDC/MFA/Supabase remoto, leitores de tela, clientes
+nativos e revisão independente.

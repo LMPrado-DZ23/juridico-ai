@@ -1396,3 +1396,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `88 arquivos / 268 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 18 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: BI operacional real, contrato FastAPI tenant-scoped, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; BI operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-20 — fronteira fail-closed de Contratos
+
+- Estado: `LOCAL_VERIFIED` para a fronteira estrutural das rotas `/contratos`, `/contratos/novo` e `/contratos/:contractId`.
+- As três páginas já protegidas por `PermissionGate` permanecem sem consultas ou mutações client-side; hooks, serviço e tipos Supabase legados sem consumidores foram removidos após busca no repositório.
+- Nenhum contrato, cliente, processo, template, histórico, arquivo ou assinatura é inventado. A habilitação continua condicionada a contrato FastAPI tenant-scoped, Storage privado, autorização server-side, versionamento, idempotência e auditoria.
+- EVIDENCE: testes focados `4/4 PASS`; typecheck e ESLint focalizado -> PASS; `git diff --check` -> PASS.
+- EVIDENCE: a regressão E2E autenticada foi iniciada com variáveis HMAC válidas, mas falhou antes da inspeção das rotas porque o ambiente sintético não disponibilizou o PostgreSQL/serviço necessário; não foi convertida em PASS.
+- Limitação: E2E visual desta fatia, build após a edição, CI remoto, contrato operacional real, OIDC/MFA/Supabase remoto, leitor de tela, clientes nativos e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira estrutural local; homologação visual e operação real permanecem `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

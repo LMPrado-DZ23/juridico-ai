@@ -169,3 +169,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes focados `2/2 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `88/88 arquivos` e E2E Chromium `3/3` com 18 rotas após seed sintético autorizado.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: BI operacional, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-20
+
+- Escopo revisado: remoção de `modules/contracts/hooks/use-contracts.ts`, `services/contract-service.ts` e `types/index.ts` sem consumidores; teste FE-20-20 e matriz E2E autenticada com três rotas de Contratos.
+- Auto-revisão confirmou que as páginas já eram fail-closed e que os artefatos removidos eram exclusivamente legado sem consumidores. As rotas continuam protegidas por `contract.view`/`contract.create`.
+- Evidência local: testes focados `4/4 PASS`, typecheck, ESLint focal e `git diff --check` passaram. A tentativa E2E foi bloqueada no bootstrap do serviço sintético por dependência PostgreSQL indisponível.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: E2E visual, build pós-edição, contratos FastAPI/Storage reais, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
