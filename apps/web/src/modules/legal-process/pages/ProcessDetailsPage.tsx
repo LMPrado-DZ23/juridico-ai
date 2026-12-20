@@ -155,9 +155,12 @@ export function ProcessDetailsPage() {
               <ChevronLeft className="h-5 w-5" />
             </Link>
           </Button>
-          <div className="flex-1">
+          <div className="flex-1 space-y-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+              Caso / detalhes
+            </p>
             <div className="flex items-center gap-2">
-              <h1 className="text-3xl font-bold tracking-tight">{process.title}</h1>
+              <h1 className="font-serif text-3xl font-semibold tracking-tight">{process.title}</h1>
               <Badge variant="secondary" className="capitalize">
                 {process.status}
               </Badge>

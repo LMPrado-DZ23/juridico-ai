@@ -584,3 +584,12 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   `PASS` e `impeccable detect []` `PASS`.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto, E2E e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-58
+
+- FE-20-58 alinhou o título dinâmico da ficha de processo com o kicker `Caso /
+  detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueadas,
+  abas ou módulos do caso.
+- EVIDENCE: asserções estruturais atualizadas e `git diff --check` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, E2E autenticado,
+  CI remoto e homologação visual/assistiva independente permanecem pendentes.

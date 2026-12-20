@@ -13,6 +13,7 @@ não aumenta o percentual verificado.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
 - FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
 - FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; os cinco padrões editoriais passaram em verificação estática, com integrações e bloqueios existentes preservados.
+- FE-20-58 alinhou o título dinâmico da ficha de processo ao sistema editorial, preservando status, número, ações bloqueadas e módulos do caso.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
@@ -1662,6 +1663,17 @@ não aumenta o percentual verificado.
   dependência privada `@dz23/contracts` não disponível no registry público.
 - Percentual do bloco: `75%` implementado/verificado localmente; percentual
   global permanece `24,1%` até CI/homologação.
+
+## FE-20-58 — ficha de processo com título editorial
+
+- Estado: `STATIC_VERIFIED` parcial; CI, E2E autenticado e homologação visual/
+  assistiva continuam pendentes.
+- A ficha recebeu o kicker `Caso / detalhes` e h1 serifado com peso moderado
+  para o título dinâmico do processo. Status, número, ações desabilitadas, abas,
+  módulos de evidência/debate/inventário e estados fail-closed foram preservados.
+- EVIDENCE: asserções estáticas atualizadas e `git diff --check` `PASS`.
+- Percentual do bloco: `80%` implementado/verificado estaticamente; o global
+  permanece `24,1%` até evidência de CI/homologação.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 
