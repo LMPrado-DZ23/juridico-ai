@@ -222,6 +222,6 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 - Escopo revisado: remoção de hooks/serviços Supabase órfãos e ajuste do `SofiaCommandCenter` para não depender de dashboard legado.
 - Auto-revisão encontrou o consumidor real de `use-dashboard` no Command Center; a importação e a leitura de estatísticas foram removidas, sem restaurar o serviço legado.
-- Evidência local final: testes focados `9/9 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Evidência local final: testes focados `9/9 PASS`, suíte web `94 arquivos / 281 testes`, typecheck, build, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
-- Limitação: indicadores/gateway reais, E2E, build pós-edição e CI remoto permanecem pendentes.
+- Limitação: indicadores/gateway reais, E2E visual, CI remoto e revisão independente permanecem pendentes.
