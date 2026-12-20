@@ -1715,6 +1715,14 @@ não aumenta o percentual verificado.
 - Limitação: execução nativa em dispositivo/emulador, CI remoto, E2E nativo e homologação assistiva permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-53 — Desktop com marca e tema institucional
+
+- Estado: `STATIC_VERIFIED` no shell Tauri/Desktop; CI remoto pendente.
+- O shell recebeu `application-name` oficial, `theme-color` alinhado ao azul-marinho do produto e README atualizado para `DZ23 Jurídico.IA`. CSP, permissões nativas vazias e carregamento da aplicação Web não foram alterados.
+- EVIDENCE: teste Node `desktop-brand-integrity.mjs` passou (`1/1`); validação do scaffold Tauri/CSP/permissões passou; `git diff --check` passou.
+- Limitação: build nativo Tauri, empacotamento, execução WebView e homologação visual em Windows permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto e smoke nativo.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

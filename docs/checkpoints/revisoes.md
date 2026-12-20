@@ -532,3 +532,13 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   `git diff --check` `PASS`.
 - Estado: `STATIC_VERIFIED` parcial. Execução nativa, CI remoto, E2E nativo e
   homologação assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-53
+
+- FE-20-53 alinhou o shell Desktop/Tauri à marca oficial e à paleta institucional
+  com `application-name`, título e `theme-color`; CSP, permissões vazias e
+  carregamento da Web foram preservados.
+- EVIDENCE: teste Node `desktop-brand-integrity.mjs` `PASS` (`1/1`), validação
+  do scaffold Tauri/CSP/permissões `PASS` e `git diff --check` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Build nativo, WebView, empacotamento, CI e
+  homologação visual Windows permanecem pendentes.

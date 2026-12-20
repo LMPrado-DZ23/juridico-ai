@@ -1,4 +1,4 @@
-# DZ23 Jurídico AI — Desktop Windows-first
+# DZ23 Jurídico.IA — Desktop Windows-first
 
 Scaffold mínimo do aplicativo desktop baseado em Tauri 2. O shell nativo carrega a aplicação web existente sem conceder acesso arbitrário a disco, shell, processos, diálogos ou filesystem.
 
