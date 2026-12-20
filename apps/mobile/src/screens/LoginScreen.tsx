@@ -27,7 +27,7 @@ export function LoginScreen({ isOnline, isSubmitting, errorMessage, onSubmit }: 
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
       <View style={styles.brandBlock}>
         <BrandMark size={64} />
-        <Text style={styles.eyebrow}>DZ23 JURÍDICO AI</Text>
+        <Text style={styles.eyebrow}>DZ23 Jurídico.IA</Text>
         <Text style={styles.title}>Acesso seguro</Text>
         <Text style={styles.intro}>Entre para revisar aprovações com a identidade autenticada. A senha nunca é armazenada no celular.</Text>
       </View>

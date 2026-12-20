@@ -2497,3 +2497,23 @@ manual e homologação visual independente.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-51 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-52 — Mobile com nomenclatura oficial da marca
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/mobile/App.tsx`,
+`apps/mobile/src/screens/LoginScreen.tsx` e
+`apps/mobile/tests/mobile-brand-integrity.test.mjs`.
+
+EVIDENCE: cabeçalhos visíveis usam `DZ23 Jurídico.IA`; `BrandMark`, sessão
+segura e estados offline foram preservados. Teste Node `1/1 PASS` e
+`git diff --check PASS`.
+
+NÃO VERIFICADO: execução nativa em dispositivo/emulador, CI remoto, E2E nativo
+e homologação assistiva independente.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-52 para `CI_VERIFIED` se todos os gates concluírem `success`.

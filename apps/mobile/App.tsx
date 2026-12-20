@@ -325,7 +325,7 @@ export default function App() {
         <View style={styles.brandHeader}>
           <BrandMark size={38} />
           <View>
-            <Text style={styles.eyebrow}>DZ23 JURÍDICO AI</Text>
+            <Text style={styles.eyebrow}>DZ23 Jurídico.IA</Text>
             <Text style={styles.title}>Revisão responsável</Text>
           </View>
         </View>

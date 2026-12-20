@@ -523,3 +523,12 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-52
+
+- FE-20-52 alinhou os cabeçalhos visíveis do Mobile à nomenclatura oficial
+  `DZ23 Jurídico.IA`, preservando `BrandMark`, sessão segura e estados offline.
+- EVIDENCE: teste Node `mobile-brand-integrity.test.mjs` `PASS` (`1/1`) e
+  `git diff --check` `PASS`.
+- Estado: `STATIC_VERIFIED` parcial. Execução nativa, CI remoto, E2E nativo e
+  homologação assistiva independente permanecem pendentes.

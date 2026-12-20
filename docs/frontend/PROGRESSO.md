@@ -1707,6 +1707,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-52 — Mobile com nomenclatura oficial da marca
+
+- Estado: `STATIC_VERIFIED` no shell Expo e na tela móvel de login; CI remoto pendente.
+- Os cabeçalhos visíveis deixaram de usar `DZ23 JURÍDICO AI` e passaram a usar a identidade oficial `DZ23 Jurídico.IA`, mantendo o `BrandMark`, sessão segura e estados offline.
+- EVIDENCE: teste Node `mobile-brand-integrity.test.mjs` passou (`1/1`); `git diff --check` passou.
+- Limitação: execução nativa em dispositivo/emulador, CI remoto, E2E nativo e homologação assistiva permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.
