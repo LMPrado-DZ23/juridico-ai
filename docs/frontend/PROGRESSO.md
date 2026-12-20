@@ -1366,3 +1366,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `85 arquivos / 265 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 14 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: Agenda operacional real, contrato FastAPI/MCP, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; Agenda operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-17 — limpeza fail-closed de Workflow
+
+- Estado: `LOCAL_VERIFIED` para a rota `/workflow`.
+- A página protegida por `workflow.view` permanece editorial e fail-closed; serviço Supabase, hooks de fluxo/checklist/automação, diálogos e tipos sem consumidores foram removidos. A matriz visual passou a cobrir o Workflow.
+- Nenhum fluxo, estágio, responsável, checklist, contador ou automação é inventado ou carregado pelo navegador. A habilitação continua condicionada ao modelo canônico FastAPI/MCP tenant-scoped, autorização por operação, isolamento, idempotência e auditoria.
+- EVIDENCE: testes focados `4/4 PASS`; typecheck e ESLint focalizado -> PASS; build de produção -> PASS com avisos conhecidos do bundler sobre diretivas `use client`; CSV de aceite e `git diff --check` -> PASS.
+- EVIDENCE: suíte web completa -> `86 arquivos / 266 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 15 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: Workflow operacional real, contrato FastAPI/MCP, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; Workflow operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

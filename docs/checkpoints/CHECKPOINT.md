@@ -1818,3 +1818,26 @@ executada nesta fatia.
 NÃO VERIFICADO: Agenda operacional real, contrato FastAPI/MCP tenant-scoped,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-17 — limpeza fail-closed de Workflow
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/workflow`.
+
+EVIDENCE: `WorkflowPage.tsx` permanece protegido por `workflow.view`, não monta
+consultas, hooks ou diálogos legados; serviço Supabase, hooks, componentes e
+tipos sem consumidores foram removidos. Testes focados `4/4 PASS`, typecheck,
+ESLint focal, Prettier, build, CSV de aceite e `git diff --check` passaram. Suíte
+web completa: `86 arquivos / 266 testes PASS`. A matriz visual autenticada
+Chromium passou `3/3` em desktop, tablet e mobile, percorrendo 15 rotas,
+incluindo `/workflow`, com axe, overflow e runtime sem falhas; cleanup do seed
+foi executado pelo `finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. A primeira execução E2E perdeu `Caso E2E A` somente no
+desktop; a repetição com o mesmo ambiente passou `3/3`. Revisão independente
+externa não executada nesta fatia.
+
+NÃO VERIFICADO: Workflow operacional real, contrato FastAPI/MCP tenant-scoped,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.

@@ -236,6 +236,13 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     readyText: "Agenda indisponível neste ambiente",
     permissions: ["agenda.view"],
   },
+  {
+    name: "workflow",
+    path: "/workflow",
+    heading: "Workflow & Automação",
+    readyText: "Workflow indisponível neste ambiente",
+    permissions: ["workflow.view"],
+  },
 ] as const;
 
 async function installVisualRuntimeMonitors(page: Page) {
@@ -411,7 +418,7 @@ test.describe("Central MCP autenticada", () => {
     test.setTimeout(180_000);
 
     for (const viewport of PILOT_VIEWPORTS) {
-      test(`renderiza as quatorze telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+      test(`renderiza as quinze telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
         page,
       }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
