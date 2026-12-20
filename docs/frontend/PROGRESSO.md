@@ -1675,6 +1675,14 @@ não aumenta o percentual verificado.
 - Limitação: o componente continua dependente do contrato OAuth real; Vitest, typecheck, build, CI remoto, E2E OAuth e homologação visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-48 — contratos com composição editorial fail-closed
+
+- Estado: `STATIC_VERIFIED` nas telas `/contratos`, `/contratos/novo` e `/contratos/$contractId`; CI remoto pendente.
+- As três telas receberam contexto editorial, h1 com peso moderado, cartões com borda/sombra neutra e espaçamento consistente. `PermissionGate` e todos os bloqueios de contrato/Storage/assinatura foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-48-contracts-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; operações contratuais continuam não homologadas.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

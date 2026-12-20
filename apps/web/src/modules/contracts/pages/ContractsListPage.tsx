@@ -19,9 +19,14 @@ export function ContractsListPage() {
       }
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Contratos</h1>
-          <p className="text-muted-foreground">Documentos contratuais e suas versões.</p>
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Administração / contratos
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Contratos</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Documentos contratuais e suas versões dentro do ambiente autorizado.
+          </p>
         </div>
         <Alert role="status" aria-live="polite">
           <Lock className="h-4 w-4" aria-hidden="true" />
@@ -32,7 +37,7 @@ export function ContractsListPage() {
             pelo navegador. Assinatura indisponível até existir contrato oficial.
           </AlertDescription>
         </Alert>
-        <Card>
+        <Card className="border-border shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileSignature className="h-5 w-5" aria-hidden="true" />

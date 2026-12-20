@@ -19,9 +19,14 @@ export function ContractEditorPage() {
       }
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Novo contrato</h1>
-          <p className="text-muted-foreground">Criação de documentos contratuais.</p>
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Administração / contratos
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Novo contrato</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Criação de documentos contratuais no ambiente autorizado.
+          </p>
         </div>
         <Alert role="status" aria-live="polite">
           <Lock className="h-4 w-4" aria-hidden="true" />
@@ -34,7 +39,7 @@ export function ContractEditorPage() {
         <IntegrationUnavailableNotice>
           A integração de contratos e assinatura está indisponível até existir serviço oficial.
         </IntegrationUnavailableNotice>
-        <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+        <div className="rounded-md border border-border p-6 text-sm text-muted-foreground">
           <FileSignature className="mb-3 h-5 w-5" aria-hidden="true" />
           Salvar, editar e publicar permanecem bloqueados até a API oficial existir.
         </div>

@@ -477,3 +477,15 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   `PASS`; teste estrutural `fe20-47-google-integration-state.test.ts` criado.
 - Estado: `STATIC_VERIFIED` parcial. OAuth real, Vitest, typecheck, build, CI
   remoto, E2E e homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-48
+
+- FE-20-48 refinou `/contratos`, `/contratos/novo` e `/contratos/$contractId`
+  com contexto editorial, h1 moderado e cartões institucionais. `PermissionGate`
+  e todos os bloqueios fail-closed de contrato, Storage e assinatura foram
+  preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-48-contracts-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes.
