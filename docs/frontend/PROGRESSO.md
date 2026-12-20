@@ -1336,3 +1336,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 11 rotas incluindo `/jurisprudencia`, sem overflow, erros de runtime ou violações axe; cleanup do seed -> exit code `0`. Suíte web completa -> `82 arquivos / 262 testes PASS`.
 - Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; não comprova conector jurídico real, vigência temporal, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto ou revisão visual independente.
 - Percentual do bloco: `100%` na fronteira fail-closed e na inspeção visual local da rota; pesquisa jurídica operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-14 — fronteira fail-closed do Marketplace
+
+- Estado: `LOCAL_VERIFIED` para a rota `/marketplace`.
+- A página deixou de montar o catálogo legado, consultas Supabase, favoritos, instalação, publicação e contadores client-side. Os serviços/hooks sem consumidores foram removidos após busca no repositório.
+- A superfície agora apresenta a biblioteca de modelos como indisponível até existir contrato FastAPI tenant-scoped com autorização de instalação, idempotência, auditoria e contratos de template validados.
+- EVIDENCE: testes focados `3/3 PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado e Prettier -> PASS; `npm --workspace apps/web run build` -> PASS com avisos conhecidos do bundler sobre diretivas `use client`.
+- EVIDENCE: suíte web completa -> `83 arquivos / 263 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 12 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; catálogo, instalação e publicação reais, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; operação real do Marketplace permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

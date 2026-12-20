@@ -25,12 +25,17 @@ describe("FE-04-13 superfícies legadas sem estética SaaS genérica", () => {
   });
 
   it("remove gradientes, badges promocionais e movimento de catálogo do marketplace", () => {
-    const marketplace = read("src/modules/marketplace/components/MarketplaceCentral.tsx");
+    const marketplace = read("src/modules/marketplace/pages/MarketplacePage.tsx");
     const plans = read("src/routes/planos.tsx");
 
     expect(marketplace).toContain("Biblioteca / modelos de trabalho");
     expect(marketplace).toContain("Materiais para adaptação ao fluxo do escritório");
-    expect(marketplace).toContain("Mais instalado");
+    expect(marketplace).toContain("Marketplace indisponível neste ambiente");
+    expect(marketplace).toContain("contrato FastAPI tenant-scoped");
+    expect(marketplace).not.toContain("supabase");
+    expect(marketplace).not.toContain("useMarketplace");
+    expect(marketplace).not.toContain("handleInstall");
+    expect(marketplace).not.toContain("company_id");
     expect(marketplace).not.toContain("bg-gradient-to-r");
     expect(marketplace).not.toContain("animate-bounce");
     expect(marketplace).not.toContain("Viral");

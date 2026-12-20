@@ -1754,3 +1754,24 @@ reteste E2E local. Revisão independente externa não executada nesta fatia.
 NÃO VERIFICADO: conector jurídico real, vigência temporal, validador de citações,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-14 — fronteira fail-closed do Marketplace
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/marketplace`.
+
+EVIDENCE: `MarketplacePage.tsx` não monta catálogo legado, Supabase, hooks de
+Marketplace, `company_id`, instalação ou publicação client-side. Os serviços e
+hooks sem consumidores foram removidos após `rg` confirmar ausência de
+referências. Testes focados `3/3 PASS`, typecheck, ESLint focal, Prettier e
+build passaram. Suíte web completa: `83 arquivos / 263 testes PASS`. A matriz
+visual autenticada Chromium passou `3/3` em desktop, tablet e mobile,
+percorrendo 12 rotas, incluindo `/marketplace`, com axe, overflow e runtime sem
+falhas; cleanup do seed foi executado pelo `finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. Revisão independente externa não executada nesta fatia.
+
+NÃO VERIFICADO: catálogo, instalação e publicação reais; contrato FastAPI
+tenant-scoped; OIDC/MFA/Supabase remotos; leitor de tela; clientes nativos; CI
+remoto e revisão visual independente.

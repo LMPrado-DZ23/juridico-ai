@@ -121,3 +121,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes focados `4/4 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `82/82 arquivos` e E2E Chromium `3/3` com 11 rotas após seed sintético autorizado.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: conector jurídico, vigência temporal, validador de citações, contratos FastAPI reais, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-14
+
+- Escopo revisado: `apps/web/src/modules/marketplace/pages/MarketplacePage.tsx`, remoção dos serviços/hooks/componentes sem consumidores restantes, `apps/web/src/routes/marketplace/index.tsx`, testes estruturais e matriz E2E autenticada.
+- Auto-revisão confirmou que o Marketplace anterior consultava Supabase e executava instalação com `company_id` resolvido no cliente. A nova superfície é editorial e fail-closed; nenhum catálogo, favorito, instalação ou publicação é apresentado como disponível.
+- Evidência local: testes focados `3/3 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `83/83 arquivos` e E2E Chromium `3/3` com 12 rotas após seed sintético autorizado.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: catálogo/instalação reais, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.

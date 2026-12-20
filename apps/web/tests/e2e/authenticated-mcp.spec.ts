@@ -217,6 +217,12 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     heading: "Biblioteca e jurisprudência",
     readyText: "Pesquisa jurídica indisponível neste ambiente",
   },
+  {
+    name: "marketplace",
+    path: "/marketplace",
+    heading: "Modelos jurídicos",
+    readyText: "Marketplace indisponível neste ambiente",
+  },
 ] as const;
 
 async function installVisualRuntimeMonitors(page: Page) {
@@ -392,7 +398,7 @@ test.describe("Central MCP autenticada", () => {
     test.setTimeout(180_000);
 
     for (const viewport of PILOT_VIEWPORTS) {
-      test(`renderiza as onze telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+      test(`renderiza as doze telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
         page,
       }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
