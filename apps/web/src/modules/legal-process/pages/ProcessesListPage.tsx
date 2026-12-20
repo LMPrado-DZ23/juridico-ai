@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { Process } from "../types";
 import { ApiClientError } from "@/services/api-client";
 import { downloadCsv } from "@/lib/csv";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function ProcessesListPage() {
   const [search, setSearch] = useState("");
@@ -258,6 +259,15 @@ export function ProcessesListPage() {
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
         {processosVisiveis.length} processo(s) exibido(s).
       </p>
+
+      <Alert role="status" aria-live="polite">
+        <AlertTitle>Completude dos autos não é determinada nesta lista</AlertTitle>
+        <AlertDescription>
+          Os contadores separados de arquivos e páginas só serão exibidos quando forem devolvidos
+          pelo contrato autorizado do servidor. A ausência desses contadores não declara os autos
+          completos.
+        </AlertDescription>
+      </Alert>
 
       <div className="overflow-hidden rounded-lg border border-primary/10 bg-card shadow-sm">
         <Table>

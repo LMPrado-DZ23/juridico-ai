@@ -1212,3 +1212,10 @@ não aumenta o percentual verificado.
 - O painel informa que os contadores de arquivos e páginas ainda não estão disponíveis, sem exibir números locais, e afirma que nenhuma minuta final, aprovação ou exportação pode ser liberada pela interface. Como as duas rotas usam `LegalDraftsPage`, o estado é compartilhado e permanece consistente.
 - EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-11-legal-drafts-visual-integrity.test.ts` -> `23/23 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`78 arquivos / 257 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
 - Percentual do bloco: `100%` na comunicação local do portão; contrato server-side de completude, MFA, decisão humana e E2E autenticado permanecem pendentes.
+
+## FE-04-06 — limite de completude na lista de casos
+
+- Estado: `LOCAL_VERIFIED`; a lista de casos agora informa que não determina a completude dos autos e não transforma a ausência de contadores em conclusão positiva.
+- O aviso comunica que os contadores separados de arquivos e páginas dependem do contrato autorizado do servidor. Nenhum badge, contagem ou estado de autos completos foi inventado no cliente.
+- EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-04-process-list-completeness.test.ts` + `tests/process-list.test.ts` -> `25/25 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`79 arquivos / 258 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
+- Percentual do bloco: `100%` na honestidade do estado local; contrato server-side de completude e E2E autenticado permanecem pendentes.

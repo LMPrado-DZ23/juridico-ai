@@ -26,8 +26,9 @@ const screens: ScreenAcceptance[] = [
       forbidden: { kind: "explicit", pattern: /forbidden|sem permissão|permissão/i },
       offline: { kind: "explicit", pattern: /offline|conexão/i },
       incomplete: {
-        kind: "not_proven",
-        reason: "A lista ainda não recebe o estado de completude dos autos pelo contrato da API.",
+        kind: "explicit",
+        pattern:
+          /Completude dos autos não é determinada|contadores separados|não declara.*completos/i,
       },
     },
   },
