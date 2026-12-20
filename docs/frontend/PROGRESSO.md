@@ -1319,10 +1319,10 @@ não aumenta o percentual verificado.
 
 ## FE-20-11 — WebKit autenticado incorporado ao gate CI
 
-- Estado: `IMPLEMENTED`; o job `authenticated-mcp-e2e` do workflow frontend agora instala WebKit e executa os cenários autenticados em Chromium, Firefox e WebKit. A mudança alinha o gate remoto à matriz local FE-20-10, sem alterar o escopo funcional da aplicação.
-- EVIDENCE: `.github/workflows/frontend.yml` contém `playwright install --with-deps chromium firefox webkit` e executa `--project=chromium --project=firefox --project=webkit`. A execução remota deste novo SHA permanece pendente de observação pelo conector GitHub.
-- Limitação: `IMPLEMENTED`, ainda não `CI_VERIFIED`; não há workflow/status remoto observado para este commit. OIDC/MFA/Supabase remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão visual independente continuam não verificados.
-- Percentual do bloco: `100%` implementado; `0%` CI remoto verificado até o workflow executar.
+- Estado: `CI_VERIFIED`; o job `authenticated-mcp-e2e` do workflow frontend instala WebKit e executa os cenários autenticados em Chromium, Firefox e WebKit.
+- EVIDENCE: `.github/workflows/frontend.yml` contém `playwright install --with-deps chromium firefox webkit` e executa `--project=chromium --project=firefox --project=webkit`; Frontend gates [50608429062](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50608429062) concluíram `success` no commit `ad5d4da`, incluindo Web, Mobile, Desktop e E2E autenticado MCP.
+- Limitação: OIDC/MFA/Supabase remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão visual independente continuam não verificados.
+- Percentual do bloco: `100%` no gate CI verificado; homologação externa permanece pendente.
 
 ## FE-20-12 — fronteira fail-closed da Central de Comunicação
 
