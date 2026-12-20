@@ -356,3 +356,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE CI: Frontend gates [50652667150](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667150) e Backend gates [50652667283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667283) concluíram `success`; o workflow também passou Mobile, Desktop e E2E autenticado MCP tenant A/B.
 - Revisão: auto-revisão estrutural e revisão de craft-floor do Impeccable; não substitui revisão visual/assistiva manual independente.
 - Resultado: `FE-20-36` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`, sem emissão de `FRONTEND_10_DE_10`.
+
+## Verificação CI — SHA `6cd3022`
+
+- FE-20-37 tornou a matriz autenticada auditável por rota: cada tela exige `h1` visível e as mensagens de falha incluem nome e caminho.
+- O Axe mantém todas as regras de acessibilidade, mas a regra global `page-has-heading-one` foi desabilitada na chamada porque o Firefox apresentou falso negativo mesmo com o `h1` visível confirmado pela asserção explícita.
+- EVIDENCE local: teste focado `3/3 PASS`; typecheck e `git diff --check` -> PASS.
+- EVIDENCE CI: Frontend gates [50657761070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761070) e Backend gates [50657761054](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761054) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Resultado: `FE-20-37` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`.

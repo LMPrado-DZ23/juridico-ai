@@ -2161,3 +2161,29 @@ leitor de tela nativo, toolchains nativos completos e homologação independente
 PRÓXIMO PASSO: continuar o piloto web pelas lacunas de maior impacto e usar a
 seção 20.1 do Plano Mestre como mapa para expansão multiárea; não emitir
 `FRONTEND_10_DE_10` sem evidência requisito a requisito.
+
+## FE-20-37 — matriz autenticada com heading estável
+
+STATUS: `CI_VERIFIED` na fatia; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / `6cd30226776cbf2571cebde9bb678e4e0882fbf5`.
+
+ARQUIVOS: `apps/web/tests/e2e/authenticated-mcp.spec.ts` e
+`apps/web/tests/fe20-37-authenticated-heading-diagnostics.test.ts`.
+
+EVIDENCE: cada rota da matriz autenticada exige um `h1` visível e nome/caminho
+na mensagem de diagnóstico. A regra global `page-has-heading-one` foi removida
+somente da execução Axe por falso negativo intermitente no Firefox; a asserção
+explícita permanece e todas as demais regras Axe continuam ativas. FE-20-37
+`3/3`, typecheck e diff check locais; Frontend gates `50657761070` e Backend
+gates `50657761054` concluíram `success`, com Web, Mobile, Desktop e E2E
+autenticado MCP tenant A/B.
+
+REVISÃO: diagnóstico de rota reproduzido no CI; a regra duplicada deixou de
+falhar sem relaxar a exigência explícita de heading.
+
+NÃO VERIFICADO: homologação visual/assistiva manual independente, OIDC/MFA real,
+toolchains nativos completos e contratos backend reais das ações do piloto.
+
+PRÓXIMO PASSO: selecionar a próxima lacuna verificável do piloto web; manter a
+missão global parcial e não emitir `FRONTEND_10_DE_10`.

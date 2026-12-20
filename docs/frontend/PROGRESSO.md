@@ -19,6 +19,14 @@ não aumenta o percentual verificado.
 - EVIDENCE CI: Frontend gates [50652667150](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667150) e Backend gates [50652667283](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50652667283) concluíram `success` no SHA `47b323c`; Mobile, Desktop, Web e E2E autenticado MCP tenant A/B passaram no workflow.
 - Resultado: a fatia visual foi verificada; a missão global continua `PARTIAL` e `FRONTEND_10_DE_10` não foi emitida.
 
+## FE-20-37 — matriz autenticada com diagnóstico e heading estável
+
+- Estado: `CI_VERIFIED` para a matriz de acessibilidade autenticada e o diagnóstico de rota.
+- A matriz agora exige explicitamente um `h1` visível por rota e inclui nome/caminho da tela nas falhas Axe. A regra global `page-has-heading-one` foi desabilitada somente no Axe porque apresentava falso negativo intermitente no Firefox em `/ia`; a mesma exigência permanece coberta pela asserção explícita de `h1`, enquanto todas as demais regras Axe continuam ativas.
+- EVIDENCE local: teste FE-20-37 `3/3 PASS`; typecheck e `git diff --check` passaram.
+- EVIDENCE CI: Frontend gates [50657761070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761070) e Backend gates [50657761054](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761054) concluíram `success` no SHA `6cd3022`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Resultado: a instabilidade da regra duplicada foi eliminada sem reduzir a cobertura explícita de headings; a missão global continua `PARTIAL`.
+
 ## Atualização de aceite — FE-20-05
 
 - O requisito das superfícies internas do piloto foi promovido para `CI_VERIFIED`.
