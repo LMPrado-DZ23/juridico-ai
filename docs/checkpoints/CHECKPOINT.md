@@ -2079,3 +2079,8 @@ REVISÃO: auto-revisão de status do catálogo e linguagem de disponibilidade.
 Revisão independente externa não executada.
 
 NÃO VERIFICADO: E2E visual/SEO da nova rota e CI do commit `9574054`.
+
+CORREÇÃO: a CI inicial falhou porque o teste CSV não aceitava o estado
+`CI_VERIFIED` já usado pela matriz. O teste foi corrigido e a execução local
+subsequente passou com Web `97 arquivos / 285 testes`, Mobile `14`, Desktop
+build/smoke, typecheck, lint focal e `git diff --check`.

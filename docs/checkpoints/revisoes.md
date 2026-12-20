@@ -266,5 +266,6 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Escopo revisado: integração da cobertura multiespecialidade preparada pelo proprietário na landing, rota pública, catálogo canônico, teste e documentação arquitetural.
 - Auto-revisão confirmou que apenas `Cível, consumo e JEC` é marcado como piloto; as demais áreas são planejadas e não habilitam fluxos operacionais.
 - Evidência local final: catálogo `2/2 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- A primeira CI encontrou a divergência `CI_VERIFIED` não permitido no teste CSV; a correção foi aplicada no teste e retestada com Web `97/285`, Mobile `14`, Desktop smoke e typecheck/lint.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: E2E visual/SEO da nova rota e CI do commit `9574054` permanecem pendentes.

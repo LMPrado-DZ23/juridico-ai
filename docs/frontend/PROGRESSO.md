@@ -1464,7 +1464,9 @@ não aumenta o percentual verificado.
 - A landing ganhou a seção “Áreas jurídicas” e a rota pública `/areas-juridicas`, com catálogo canônico que identifica `Cível, consumo e JEC` como piloto e mantém as demais especialidades como planejadas. O texto não declara integração ou disponibilidade operacional não homologada.
 - EVIDENCE: `legal-areas-catalog.test.ts` -> `2/2 PASS`; typecheck Web -> `PASS`; ESLint focal dos arquivos da fatia -> `PASS`; `git diff --check` -> `PASS`.
 - Commit: `9574054 feat(frontend): apresentar cobertura multiespecialidade`.
-- Limitação: E2E visual/SEO da nova rota e CI deste commit ainda aguardam execução; áreas planejadas continuam sem fluxos operacionais.
+- Auto-revisão corrigiu o teste da matriz de aceite para aceitar o estado `CI_VERIFIED`, após a primeira CI do bloco falhar antes do lint/build por essa divergência documental.
+- EVIDENCE: suíte Web `97 arquivos / 285 testes PASS`; Mobile `14 testes PASS`; Desktop build/smoke, typecheck, lint focal e `git diff --check` -> `PASS` após a correção.
+- Limitação: E2E visual/SEO da nova rota e CI do novo commit de correção ainda aguardam execução; áreas planejadas continuam sem fluxos operacionais.
 - Percentual do bloco: `100%` na implementação estrutural e catálogo editorial; homologação visual remota permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
