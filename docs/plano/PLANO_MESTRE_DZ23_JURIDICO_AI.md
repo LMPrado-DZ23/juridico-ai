@@ -31,6 +31,7 @@
 18. Telas do piloto
 19. Repositórios, fontes e licenças
 20. Roadmap e cronograma
+20.1. Plano de completude setorial e lacunas remanescentes
 21. Portões de evidência
 22. Registro de riscos
 23. Hipóteses com dono e prazo
@@ -462,6 +463,74 @@ Candidato a avaliar no G5: conector de legislação consolidada com texto vigent
 **Caminho crítico:** Semana 0 → G7 advogado revisor → G1/G5 fontes → F1 RLS e isolamento → F2 autos grandes → F3 validador (G8 antes) → F5 aprovação e manifesto → G9 → piloto. Folga: semana 12 (após a F2) e semana 25 (antes do piloto). As semanas acima valem para a linha de base de 26 semanas; com equipe completa, as fases são comprimidas proporcionalmente para 16. Atraso maior que a folga → o dono decide entre cortar escopo e mover a data.
 
 **Trilho completo (após o piloto, reestimar com dados da F0):** F6 desktop Windows e mobile; F7 carteira, detector de padrões e acordos com jurimetria calibrada; F8 integrações com tribunais autorizados; F9 piloto ampliado; F10 homologação (carga, segurança, restauração, distribuição).
+
+### 20.1 Plano de completude setorial e lacunas remanescentes
+
+O DZ23 não será considerado uma **IA jurídica completa para todas as áreas** apenas por possuir rotas, telas ou um catálogo de áreas. Cada área precisa de cobertura documental, fontes autorizadas, vocabulário, fluxo de trabalho, conjunto de avaliação rotulado, revisão por advogado da especialidade e evidência de operação tenant-scoped. Até que esses itens existam, a área deve aparecer na interface como `planejada` ou `piloto controlado`, nunca como recurso operacional homologado.
+
+#### A. Núcleo comum que ainda precisa ser concluído
+
+Estas lacunas afetam todas as áreas e têm precedência sobre a expansão do catálogo:
+
+| Lacuna | O que falta para considerar completo | Evidência obrigatória | Estado atual |
+|---|---|---|---|
+| Ingestão de autos | upload retomável, hash, antivírus, OCR, classificação, inventário por arquivo/página e reprocessamento idempotente | RQ-02, RQ-03, RQ-16, RQ-21, RQ-23 | `PLANEJADO / NÃO HOMOLOGADO` |
+| Grafo do caso | alegações, pedidos, partes, fatos, provas, vínculos e estados documentado/alegado/inferido/contraditório/ausente com página de origem | RQ-03, RQ-04, RQ-19 | `PARCIAL` |
+| Pesquisa jurídica confiável | fontes licenciadas/autorizadas, busca híbrida, vigência intertemporal, link estável, trecho e validação determinística | RQ-05, RQ-05b, RQ-06, G5 e G8 | `PLANEJADO` |
+| Debate multi-IA | provedores distintos, papéis, orçamento em tokens e reais, cancelamento, retomada idempotente e intervenção humana | RQ-07, RQ-24 | `PLANEJADO` |
+| Minutas e DOCX | editor, modelos do escritório, citações, marca de rascunho, aprovação, hash canônico, manifesto e exportação acessível | RQ-08, RQ-09, RQ-10 | `PLANEJADO` |
+| Sofia IA | respostas grounded somente no caso autorizado, fontes clicáveis, incerteza explícita, bloqueio de ação sensível e auditoria | RQ-01, RQ-03, RQ-08, RQ-14 | `PREPARAÇÃO VISUAL` |
+| MCP operacional | OAuth, escopos, empresa derivada da identidade, ferramentas de leitura/escrita, aprovação humana e trilha de entrada/saída | RQ-01, RQ-11, RQ-24 | `CONTRATO EM EVOLUÇÃO` |
+| Gestão do escritório | usuários, papéis, carteira, prazos auxiliares, custo por caso, orçamento, relatórios e integrações sem dados fictícios | RQ-12, RQ-14, §17 | `PARCIAL` |
+| Operação multiplataforma | web, desktop e mobile com o mesmo contrato, acessibilidade manual, offline seguro, atualização e recuperação | RQ-13, RQ-14, RQ-18, F6 e F10 | `PARCIAL / TOOLCHAINS NATIVOS NÃO HOMOLOGADOS` |
+
+#### B. Cobertura setorial a construir
+
+Cada módulo abaixo precisa reutilizar o núcleo comum, mas possuir seus próprios tipos de peça, eventos processuais, vocabulário, fontes, regras de prazo, modelos de minuta e conjunto de avaliação. A lista é um mapa de trabalho; não é promessa de disponibilidade.
+
+| Área prioritária | Capacidades específicas que faltam | Fontes e validações necessárias | Prioridade |
+|---|---|---|---|
+| Consumidor e JEC | triagem de reclamação, fatos de consumo, vício/fato do produto, danos, repetição de indébito, audiência e minuta compatível com JEC | CDC, jurisprudência e regras locais autorizadas; corpus rotulado de casos de consumo | `PILOTO / MUST` |
+| Cível e contratos | obrigações, inadimplemento, responsabilidade civil, cláusulas, riscos, notificações, cronologia contratual e comparação de versões | legislação civil, contratos versionados e validação de cláusulas por advogado | `MUST` |
+| Trabalhista | vínculo, verbas, jornada, rescisão, documentos laborais, cálculos separados do LLM e fases processuais | CLT, legislação complementar, precedentes autorizados e calculadora determinística | `MUST` |
+| Empresarial e societário | contratos sociais, governança, poderes, atas, M&A, responsabilidade de administradores e due diligence | legislação societária, registros autorizados e checklists revisados | `SHOULD` |
+| Tributário | obrigação, lançamento, auto de infração, teses, decadência/prescrição, tributo e ente competente | legislação vigente por data, atos normativos e bases autorizadas; cálculo determinístico | `SHOULD` |
+| Administrativo e licitações | edital, habilitação, impugnação, sanção, contrato administrativo e controle de prazos | Lei 14.133/2021, regulamentos e fontes oficiais versionadas | `SHOULD` |
+| Previdenciário | tempo, benefício, requerimento, CNIS, perícia, cálculo e recurso | legislação previdenciária, atos oficiais e calculadoras auditáveis | `SHOULD` |
+| Família e sucessões | guarda, alimentos, divórcio, partilha, inventário, herdeiros e dados sensíveis | legislação aplicável, proteção reforçada de dados e revisão especializada | `SHOULD` |
+| Imobiliário | locação, compra e venda, condomínio, registro, due diligence e riscos de matrícula | legislação, documentos registrais autorizados e checklist de titularidade | `SHOULD` |
+| Penal e processo penal | tipificação como apoio, cadeia de custódia, provas, medidas cautelares, denúncia/defesa e prazos | legislação e fontes oficiais; bloqueio de conclusão autônoma e revisão penal obrigatória | `SHOULD / ALTO RISCO` |
+| Ambiental | licenciamento, autos, obrigações, dano, condicionantes e recuperação | legislação federal/estadual/municipal e fontes ambientais autorizadas | `COULD` |
+| Propriedade intelectual | marcas, patentes, software, direitos autorais, oposição e contratos de licença | INPI, legislação e fontes licenciadas | `COULD` |
+| Compliance, LGPD e regulatório | inventário, base legal, riscos, incidentes, políticas, terceiros e evidências de conformidade | legislação vigente, ANPD e normas setoriais; parecer humano | `COULD` |
+| Eleitoral | calendário, propaganda, prestação de contas e representações | legislação e calendário oficial; ativação somente após revisão especializada | `COULD / RESTRITO` |
+
+#### C. Entregáveis obrigatórios por área
+
+Uma área só pode sair de `planejada` quando entregar, no mínimo:
+
+1. mapa de processos e personas da área, aprovado por advogado revisor;
+2. taxonomia de documentos, entidades, eventos, pedidos, provas e prazos;
+3. fontes autorizadas e política de vigência, com licença e origem registradas;
+4. templates de minuta e regras de citação específicos da área;
+5. corpus sintético ou legalmente autorizado, versionado e sem dados pessoais reais;
+6. testes positivos, negativos, intertemporais, de documento incompleto e de fonte ausente;
+7. avaliação cega por advogados da especialidade, com métricas e intervalos de confiança;
+8. controle de custo, latência, taxa de falha e qualidade por área;
+9. telas web/mobile/desktop com estados de carregamento, vazio, erro, sem permissão, offline e indisponibilidade;
+10. revisão de segurança, LGPD, acessibilidade e autorização por tenant;
+11. CI verde no SHA da entrega e registro no `docs/MATRIZ_ACEITE.csv`;
+12. piloto controlado antes de qualquer comunicação de disponibilidade geral.
+
+#### D. Sequência de expansão
+
+1. **Fechar o núcleo do piloto:** Consumidor/JEC, Cível/Contratos, autos, provas, citações, debate, aprovação e DOCX.
+2. **Adicionar operações de alto volume:** Trabalhista, Previdenciário e Administrativo/Licitações, após os testes de capacidade e cálculo determinístico.
+3. **Adicionar carteiras complexas:** Empresarial/Societário, Tributário, Imobiliário e Família/Sucessões, com proteção reforçada para dados sensíveis.
+4. **Adicionar áreas de maior risco ou especialização:** Penal, Ambiental, Propriedade Intelectual, Compliance/LGPD e Eleitoral somente com revisão e fontes específicas.
+5. **Reavaliar a promessa comercial:** nenhuma área deve ser anunciada como disponível enquanto não atingir os entregáveis acima; o catálogo público deve mostrar claramente a fase de cada módulo.
+
+Essa expansão não autoriza automaticamente contratação de fontes, contato externo, uso de dados reais, publicação ou mudança de escopo do piloto. Essas ações continuam condicionadas às decisões do dono, aos portões G1–G9 e às regras de §25.
 
 ## 21. Portões de evidência
 
