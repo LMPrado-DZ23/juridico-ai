@@ -13,10 +13,7 @@ export function LegalAreasPage() {
           <ArrowLeft className="mr-2 h-4 w-4" /> Voltar ao início
         </Link>
         <div className="mt-12 max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-700">
-            Arquitetura multiespecialidade
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+          <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
             Uma plataforma para todo o setor jurídico.
           </h1>
           <p className="mt-5 text-base leading-7 text-slate-600 sm:text-lg">
@@ -25,16 +22,16 @@ export function LegalAreasPage() {
             consumo e JEC; as demais áreas entram por homologação progressiva.
           </p>
         </div>
-        <div className="mt-8 flex items-start gap-3 border-l-2 border-violet-500 bg-white p-4 text-sm leading-6 text-slate-600 shadow-sm">
-          <ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-violet-700" />
-          <p>
+        <div className="mt-8 flex items-start gap-4 rounded-md border border-violet-200 bg-white p-5 text-sm leading-6 text-slate-600 shadow-sm">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-violet-700" aria-hidden="true" />
+          <p className="max-w-3xl">
             O catálogo representa a cobertura planejada do produto. “Planejada” não significa
             integração ou fluxo operacional disponível; cada área precisa de contratos, permissões,
             testes e homologação próprios.
           </p>
         </div>
-        <section className="mt-12" aria-labelledby="catalogo-areas">
-          <div className="mb-6">
+        <section className="mt-16" aria-labelledby="catalogo-areas">
+          <div className="mb-7 border-b border-slate-200 pb-5">
             <h2 id="catalogo-areas" className="text-2xl font-semibold tracking-tight">
               Catálogo de áreas jurídicas
             </h2>
