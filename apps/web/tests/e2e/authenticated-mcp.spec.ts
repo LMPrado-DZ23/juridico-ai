@@ -183,4 +183,25 @@ test.describe("Central MCP autenticada", () => {
       fullPage: true,
     });
   });
+
+  test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
+    page,
+  }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto(`/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Sofia IA no caso")).toBeVisible();
+    await expect(page.getByText(/Nenhuma análise foi executada neste ambiente/)).toBeVisible();
+    await expect(
+      page.getByText(/Partes indisponíveis até existir contrato FastAPI tenant-scoped/),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Tarefas", exact: true }).click();
+    await expect(
+      page.getByText(/Tarefas indisponíveis até existir contrato FastAPI tenant-scoped/),
+    ).toBeVisible();
+  });
 });
