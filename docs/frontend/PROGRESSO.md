@@ -100,7 +100,9 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run build` -> PASS, exit code 0; avisos de bundler existentes permanecem registrados.
 - Correção: filtros de busca, status, prioridade, responsável, tribunal, assunto e prazo são enviados ao endpoint `/api/v1/casos`; nenhum `company_id` é aceito ou enviado pelo cliente.
 - Estados: loading, vazio, erro genérico, 403, offline e endpoint ausente possuem mensagens distintas; resposta é validada por Zod antes de renderizar.
-- Pendente: confronto do contrato com a API real, testes de isolamento entre tenants, E2E autenticado, paginação/contagem real e homologação visual responsiva.
+- EVIDENCE: Frontend gates [50621436460](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50621436460) e [50621440472](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50621440472) concluíram `success`; o E2E autenticado executou com PostgreSQL sintético e tenants A/B.
+- EVIDENCE: `authenticated-mcp.spec.ts` agora cobre endpoint `404`, lista vazia e resposta inválida, além de `403`, offline e sucesso autorizado; a matriz foi executada no CI com Chromium, Firefox e WebKit.
+- Resultado: `FE-04-03` promovido para `CI_VERIFIED`; permanecem pendentes confronto formal de paginação/contagem com o contrato FastAPI e homologação visual responsiva.
 
 ### Correção incremental de acessibilidade e submissão — formulário de caso
 
