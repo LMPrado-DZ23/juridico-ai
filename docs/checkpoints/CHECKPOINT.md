@@ -6,11 +6,11 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 
 ## Snapshot atual de progresso — 20/12/2026
 
-- Matriz frontend: `158` requisitos (`112 MUST`, `46 SHOULD`).
-- Conclusão verificável: `38/158 = 24,1%` em `PASS` ou `CI_VERIFIED`.
+- Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
+- Conclusão verificável: `38/174 = 21,8%` em `PASS` ou `CI_VERIFIED`.
 - Requisitos MUST plenamente verificados: `25/112 = 22,3%`.
-- Requisitos com evidência parcial ou completa: `148/158 = 93,7%`; isso inclui
-  `110 LOCAL_VERIFIED` e `4 STATIC_VERIFIED`, que não equivalem a homologação.
+- Requisitos com evidência parcial ou completa: `166/174 = 95,4%`; isso inclui
+  `110 LOCAL_VERIFIED` e `18 STATIC_VERIFIED`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
 - FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
   testes estruturais locais e scaffold Tauri passaram; CI nativo pendente.

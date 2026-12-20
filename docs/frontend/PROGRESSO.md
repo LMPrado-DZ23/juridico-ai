@@ -7,8 +7,8 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado em `20/12/2026`: `38/158 = 24,1%` dos requisitos da matriz têm estado `PASS` ou `CI_VERIFIED`; entre os `112` requisitos `MUST`, `25/112 = 22,3%` estão plenamente verificados. Este é o percentual de conclusão verificável, não uma média estética.
-- Progresso com evidência parcial: `148/158 = 93,7%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
+- Snapshot recalculado em `20/12/2026`: `38/174 = 21,8%` dos requisitos da matriz têm estado `PASS` ou `CI_VERIFIED`; entre os `112` requisitos `MUST`, `25/112 = 22,3%` estão plenamente verificados. Este é o percentual de conclusão verificável, não uma média estética.
+- Progresso com evidência parcial: `166/174 = 95,4%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` e `18` `STATIC_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
 - FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
