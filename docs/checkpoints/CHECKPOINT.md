@@ -25,6 +25,8 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 - FE-20-59: login Mobile agora rola com teclado/viewport reduzido; teste Node
   `2/2 PASS`, typecheck Expo `PASS` e diff check `PASS`; lint não executado por
   ESLint ausente; validação nativa e CI pendentes.
+- FE-20-60: recarga MCP informa estado acessível e feedback visual; Prettier e
+  diff check passaram; Vitest pendente pois o módulo local está ausente.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

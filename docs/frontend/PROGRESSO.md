@@ -1690,6 +1690,18 @@ não aumenta o percentual verificado.
 - Percentual do bloco: `80%` estático/local; o percentual global permanece
   `24,1%` até CI e homologação.
 
+## FE-20-60 — recarga acessível na Central MCP
+
+- Estado: `PARTIAL`; a implementação e o teste foram atualizados, mas Vitest
+  não pôde iniciar porque `apps/web/node_modules/vitest/vitest.mjs` está ausente.
+- O botão anuncia o estado de recarga por nome acessível, troca o rótulo visível
+  durante a consulta, gira o ícone e o remove da árvore acessível. A ação segue
+  desabilitada enquanto a consulta está ativa.
+- EVIDENCE: `npm exec -- prettier --check` nos dois arquivos `PASS` e
+  `git diff --check` `PASS`; Vitest `NOT_VERIFIED` por pacote ausente.
+- Percentual do bloco: `70%` implementado/formatado localmente; o percentual
+  global permanece `24,1%` até teste, CI e homologação.
+
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 
 - Estado: `STATIC_VERIFIED` na composição da rota `/auth/register`; CI remoto pendente.

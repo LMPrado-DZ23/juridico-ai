@@ -59,6 +59,10 @@ describe("Central MCP", () => {
     render(<McpCentralPage />);
 
     expect(screen.getByText("Carregando conexões e permissões MCP…")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Recarregando dados da Central MCP" }),
+    ).toBeDisabled();
+    expect(screen.getByText("Recarregando…")).toBeInTheDocument();
   });
 
   it("expõe sem permissão quando o overview é recusado", async () => {

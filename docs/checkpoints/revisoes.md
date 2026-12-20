@@ -605,3 +605,13 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   `apps/web/node_modules/eslint/bin/eslint.js` está ausente.
 - Estado: `STATIC_VERIFIED` parcial. Emulador/dispositivo, lint, E2E, CI e
   homologação assistiva independente permanecem pendentes.
+
+## Verificação parcial — FE-20-60
+
+- O botão de recarga da Central MCP agora anuncia estado e texto de carregamento,
+  com ícone decorativo oculto para tecnologia assistiva.
+- EVIDENCE: Prettier `--check` nos arquivos alterados `PASS` e
+  `git diff --check` `PASS`.
+- Vitest `NOT_VERIFIED`: o wrapper existe, mas
+  `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
+  autenticado, CI e homologação assistiva permanecem pendentes.

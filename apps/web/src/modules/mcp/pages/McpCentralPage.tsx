@@ -215,9 +215,21 @@ export function McpCentralPage() {
             Conexões de agentes compatíveis com MCP, escopos autorizados e histórico.
           </p>
         </div>
-        <Button variant="outline" onClick={() => void load()} disabled={state === "loading"}>
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Recarregar
+        <Button
+          variant="outline"
+          onClick={() => void load()}
+          disabled={state === "loading"}
+          aria-label={
+            state === "loading"
+              ? "Recarregando dados da Central MCP"
+              : "Recarregar dados da Central MCP"
+          }
+        >
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${state === "loading" ? "animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          {state === "loading" ? "Recarregando…" : "Recarregar"}
         </Button>
       </div>
 
