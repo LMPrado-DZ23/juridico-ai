@@ -168,10 +168,13 @@ export function ProcessesListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Processos</h1>
-          <p className="text-muted-foreground">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Operação / processos
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Processos</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             Casos autorizados da empresa e estado do piloto jurídico.
           </p>
         </div>

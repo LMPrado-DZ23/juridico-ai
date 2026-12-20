@@ -1691,6 +1691,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; Agenda, Sign Engine e Workflow continuam não operacionais sem contratos oficiais.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-50 — processos e debate com acabamento editorial
+
+- Estado: `STATIC_VERIFIED` nas telas de Processos e Sala de Debate; CI remoto pendente.
+- As superfícies receberam contexto editorial, h1 com peso moderado e separação visual mais clara. Filtros, exportação, permissões, consulta de processos e abertura do debate na ficha foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-50-process-debate-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; motor de debate continua não verificado.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

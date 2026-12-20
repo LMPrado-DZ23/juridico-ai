@@ -500,3 +500,15 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-50
+
+- FE-20-50 refinou Processos e Sala de Debate com contexto editorial, h1
+  moderado e separação visual mais clara. Filtros, exportação, permissões,
+  consulta de processos e abertura do debate foram preservados, assim como o
+  aviso de motor não verificado.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-50-process-debate-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes.

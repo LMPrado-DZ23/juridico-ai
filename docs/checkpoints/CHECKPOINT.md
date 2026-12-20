@@ -2457,3 +2457,24 @@ foram declarados operacionais.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-49 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-50 — processos e debate com acabamento editorial
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/modules/legal-process/pages/ProcessesListPage.tsx`,
+`apps/web/src/modules/legal-process/pages/DebateListPage.tsx` e
+`apps/web/tests/fe20-50-process-debate-editorial-integrity.test.ts`.
+
+EVIDENCE: contexto editorial, h1 moderado, filtros/exportação/permissões e
+abertura do debate preservados. Asserções estáticas, `git diff --check` e
+Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto, E2E visual, leitor de tela
+manual e homologação visual independente. O motor de debate não foi declarado
+operacional.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-50 para `CI_VERIFIED` se todos os gates concluírem `success`.

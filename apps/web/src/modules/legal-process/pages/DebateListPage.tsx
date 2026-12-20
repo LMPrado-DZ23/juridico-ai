@@ -32,9 +32,12 @@ export function DebateListPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Sala de debate</h1>
-        <p className="text-muted-foreground">
+      <div className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Operação / debate
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight">Sala de debate</h1>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           O debate é aberto dentro da ficha do processo. Papéis: Defesa, Crítico, Avaliador e
           Auditor — sem Juiz.
         </p>
@@ -66,7 +69,7 @@ export function DebateListPage() {
       )}
 
       {!isLoading && !isError && lista.length === 0 && (
-        <Card>
+        <Card className="border-border shadow-none">
           <CardHeader>
             <CardTitle>Nenhum processo</CardTitle>
             <CardDescription>
@@ -79,7 +82,7 @@ export function DebateListPage() {
       {!isLoading && !isError && lista.length > 0 && (
         <div className="grid gap-3">
           {lista.map((process) => (
-            <Card key={process.id}>
+            <Card key={process.id} className="border-border shadow-none">
               <CardContent className="flex items-center justify-between gap-3 py-4">
                 <p className="min-w-0 truncate font-medium">{process.title}</p>
                 <a
