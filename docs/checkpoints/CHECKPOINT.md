@@ -2065,3 +2065,17 @@ cobrindo Web, Mobile e Desktop em ambiente limpo.
 EVIDENCE REMOTA: Frontend gates `50600581590` e Backend gates `50600581598` ->
 `success` no SHA `568446b`; lint agregado, Web, Mobile, Desktop, E2E público,
 Lighthouse e E2E autenticado MCP tenant A/B passaram.
+
+## FE-20-31 — cobertura pública multiespecialidade
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na superfície editorial; progresso da
+fatia: `100%` na implementação estrutural.
+
+EVIDENCE: landing e rota `/areas-juridicas` usam catálogo canônico, com piloto
+separado de áreas planejadas. Teste `legal-areas-catalog.test.ts` `2/2 PASS`,
+typecheck Web, ESLint focal e `git diff --check` passaram. Commit `9574054`.
+
+REVISÃO: auto-revisão de status do catálogo e linguagem de disponibilidade.
+Revisão independente externa não executada.
+
+NÃO VERIFICADO: E2E visual/SEO da nova rota e CI do commit `9574054`.

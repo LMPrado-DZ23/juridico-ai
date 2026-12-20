@@ -1458,6 +1458,15 @@ não aumenta o percentual verificado.
 - EVIDENCE: Frontend gates [50600581590](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50600581590) e Backend gates [50600581598](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50600581598) -> `success` no SHA `568446b`; o passo `Frontend lint — Web, Mobile e Desktop` passou em ambiente limpo, junto com Web build/E2E/Lighthouse, Mobile, Desktop e E2E autenticado MCP tenant A/B.
 - Percentual do bloco: `100%` no lint e typecheck local dos três apps; o indicador global permanece `44%` provisório.
 
+## FE-20-31 — cobertura pública multiespecialidade
+
+- Estado: `LOCAL_VERIFIED` para a apresentação pública do catálogo jurídico.
+- A landing ganhou a seção “Áreas jurídicas” e a rota pública `/areas-juridicas`, com catálogo canônico que identifica `Cível, consumo e JEC` como piloto e mantém as demais especialidades como planejadas. O texto não declara integração ou disponibilidade operacional não homologada.
+- EVIDENCE: `legal-areas-catalog.test.ts` -> `2/2 PASS`; typecheck Web -> `PASS`; ESLint focal dos arquivos da fatia -> `PASS`; `git diff --check` -> `PASS`.
+- Commit: `9574054 feat(frontend): apresentar cobertura multiespecialidade`.
+- Limitação: E2E visual/SEO da nova rota e CI deste commit ainda aguardam execução; áreas planejadas continuam sem fluxos operacionais.
+- Percentual do bloco: `100%` na implementação estrutural e catálogo editorial; homologação visual remota permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.

@@ -260,3 +260,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Limitação: toolchains nativos Expo e Rust/Tauri não foram executados localmente.
 - O workflow frontend foi conferido e agora chama `npm run lint` agregado, em vez de apenas uma lista parcial de arquivos Web.
 - EVIDENCE remota: Frontend gates `50600581590` e Backend gates `50600581598` concluíram `success` no SHA `568446b`; o lint agregado e os gates Web/Mobile/Desktop passaram.
+
+## FE-20-31
+
+- Escopo revisado: integração da cobertura multiespecialidade preparada pelo proprietário na landing, rota pública, catálogo canônico, teste e documentação arquitetural.
+- Auto-revisão confirmou que apenas `Cível, consumo e JEC` é marcado como piloto; as demais áreas são planejadas e não habilitam fluxos operacionais.
+- Evidência local final: catálogo `2/2 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: E2E visual/SEO da nova rota e CI do commit `9574054` permanecem pendentes.
