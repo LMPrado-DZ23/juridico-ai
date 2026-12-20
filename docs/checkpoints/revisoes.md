@@ -259,3 +259,4 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: toolchains nativos Expo e Rust/Tauri não foram executados localmente.
 - O workflow frontend foi conferido e agora chama `npm run lint` agregado, em vez de apenas uma lista parcial de arquivos Web.
+- EVIDENCE remota: Frontend gates `50600581590` e Backend gates `50600581598` concluíram `success` no SHA `568446b`; o lint agregado e os gates Web/Mobile/Desktop passaram.

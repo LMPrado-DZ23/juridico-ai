@@ -1455,6 +1455,7 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm run lint` -> PASS, exit code 0, Web + Mobile + Desktop; `npm run typecheck` -> PASS nos três apps; `git diff --check` -> PASS.
 - Limitação: build nativo Expo/iOS/Android e compilação Rust Tauri continuam dependentes dos toolchains externos; não são fingidos pelo lint.
 - O workflow `Frontend gates` passou a executar o mesmo `npm run lint` agregado, cobrindo Web, Mobile e Desktop em ambiente limpo.
+- EVIDENCE: Frontend gates [50600581590](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50600581590) e Backend gates [50600581598](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50600581598) -> `success` no SHA `568446b`; o passo `Frontend lint — Web, Mobile e Desktop` passou em ambiente limpo, junto com Web build/E2E/Lighthouse, Mobile, Desktop e E2E autenticado MCP tenant A/B.
 - Percentual do bloco: `100%` no lint e typecheck local dos três apps; o indicador global permanece `44%` provisório.
 
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados

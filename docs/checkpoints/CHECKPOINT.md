@@ -2061,3 +2061,7 @@ NÃO VERIFICADO: build nativo Expo/iOS/Android e compilação Rust/Tauri local.
 
 O workflow frontend também foi ajustado para executar `npm run lint` agregado,
 cobrindo Web, Mobile e Desktop em ambiente limpo.
+
+EVIDENCE REMOTA: Frontend gates `50600581590` e Backend gates `50600581598` ->
+`success` no SHA `568446b`; lint agregado, Web, Mobile, Desktop, E2E público,
+Lighthouse e E2E autenticado MCP tenant A/B passaram.
