@@ -7,7 +7,10 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Percentual verificado da missão: `44%` (indicador operacional provisório; a matriz foi atualizada com evidências posteriores, mas o percentual global ainda não foi recalculado e não representa homologação global)
+- Snapshot recalculado em `20/12/2026`: `38/158 = 24,1%` dos requisitos da matriz têm estado `PASS` ou `CI_VERIFIED`; entre os `112` requisitos `MUST`, `25/112 = 22,3%` estão plenamente verificados. Este é o percentual de conclusão verificável, não uma média estética.
+- Progresso com evidência parcial: `148/158 = 93,7%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
+- Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
+- Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
 

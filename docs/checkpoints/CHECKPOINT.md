@@ -4,6 +4,19 @@
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
 
+## Snapshot atual de progresso — 20/12/2026
+
+- Matriz frontend: `158` requisitos (`112 MUST`, `46 SHOULD`).
+- Conclusão verificável: `38/158 = 24,1%` em `PASS` ou `CI_VERIFIED`.
+- Requisitos MUST plenamente verificados: `25/112 = 22,3%`.
+- Requisitos com evidência parcial ou completa: `148/158 = 93,7%`; isso inclui
+  `110 LOCAL_VERIFIED` e `4 STATIC_VERIFIED`, que não equivalem a homologação.
+- Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
+- Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
+  da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
+  condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação
+  não está autorizada nem possui data estimável neste momento.
+
 ## Fase F0-A (local, somente leitura)
 
 | Fatia | Estado | Evidência | Revisões |
