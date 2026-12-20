@@ -143,6 +143,15 @@ export function ProcessesListPage() {
     setFilters({ status: "", priority: "", responsible_id: "", court: "" });
   };
 
+  const hasFilters = Boolean(
+    search.trim() ||
+    assunto ||
+    filters.status ||
+    filters.priority ||
+    filters.responsible_id ||
+    filters.court.trim(),
+  );
+
   const getPriorityColor = (priority: string | null) => {
     switch (priority) {
       case "urgent":
@@ -270,136 +279,149 @@ export function ProcessesListPage() {
       </Alert>
 
       <div className="overflow-hidden rounded-lg border border-primary/10 bg-card shadow-sm">
-        <Table>
-          <TableHeader className="bg-primary/5">
-            <TableRow>
-              <TableHead scope="col">Processo / Número</TableHead>
-              <TableHead scope="col">Tribunal / Vara</TableHead>
-              <TableHead scope="col">Cliente</TableHead>
-              <TableHead scope="col">Prioridade</TableHead>
-              <TableHead scope="col">Status</TableHead>
-              <TableHead className="w-[50px]">
-                <span className="sr-only">Ações do processo</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+        <div className="overflow-x-auto" tabIndex={0} aria-label="Tabela de processos">
+          <Table className="min-w-[760px]">
+            <TableHeader className="bg-primary/5">
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-32 text-center text-muted-foreground"
-                  role="status"
-                  aria-live="polite"
-                >
-                  Carregando processos...
-                </TableCell>
+                <TableHead scope="col">Processo / Número</TableHead>
+                <TableHead scope="col">Tribunal / Vara</TableHead>
+                <TableHead scope="col">Cliente</TableHead>
+                <TableHead scope="col">Prioridade</TableHead>
+                <TableHead scope="col">Status</TableHead>
+                <TableHead className="w-[50px]">
+                  <span className="sr-only">Ações do processo</span>
+                </TableHead>
               </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
-                  <div className="flex flex-col items-center gap-3">
-                    <p>
-                      {error instanceof ApiClientError && error.kind === "forbidden"
-                        ? "Você não tem permissão para consultar esta lista."
-                        : error instanceof ApiClientError && error.kind === "offline"
-                          ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
-                          : error instanceof ApiClientError && error.kind === "not_found"
-                            ? "A API de processos ainda não está disponível neste ambiente."
-                            : "Não foi possível carregar os processos. Tente novamente."}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => void refetch()}
-                      disabled={isFetching}
-                    >
-                      {isFetching ? "Tentando novamente…" : "Tentar novamente"}
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : processosVisiveis.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
-                  Nenhum processo corresponde aos filtros selecionados.
-                </TableCell>
-              </TableRow>
-            ) : (
-              processosVisiveis.map((process) => (
-                <TableRow key={process.id} className="transition-colors hover:bg-muted/30">
-                  <TableCell className="py-4">
-                    <Link
-                      to="/processos/$processId"
-                      params={{ processId: process.id }}
-                      className="block max-w-[250px] truncate font-semibold text-primary hover:underline"
-                    >
-                      {process.title}
-                    </Link>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {process.process_number || "Sem número"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    <p className="font-medium">{process.court || "-"}</p>
-                    <p className="max-w-[150px] truncate text-xs text-muted-foreground">
-                      {process.court_branch || "-"}
-                    </p>
-                  </TableCell>
-                  <TableCell className="text-sm font-medium">
-                    {process.client?.name || "Não vinculado"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={cn("capitalize", getPriorityColor(process.priority || ""))}
-                    >
-                      {process.priority}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="capitalize">
-                      {process.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Ações do processo ${process.title}`}
-                        >
-                          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                          <Link to="/processos/$processId" params={{ processId: process.id }}>
-                            Acessar Detalhes
-                          </Link>
-                        </DropdownMenuItem>
-                        <PermissionGate permission="process.edit">
-                          <DropdownMenuItem onClick={() => handleEdit(process)}>
-                            Editar
-                          </DropdownMenuItem>
-                        </PermissionGate>
-                        <PermissionGate permission="process.delete">
-                          <DropdownMenuItem
-                            className="text-destructive"
-                            onClick={() => handleArchive(process.id)}
-                          >
-                            Arquivar
-                          </DropdownMenuItem>
-                        </PermissionGate>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-muted-foreground"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    Carregando processos...
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : isError ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
+                    <div className="flex flex-col items-center gap-3">
+                      <p>
+                        {error instanceof ApiClientError && error.kind === "forbidden"
+                          ? "Você não tem permissão para consultar esta lista."
+                          : error instanceof ApiClientError && error.kind === "offline"
+                            ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
+                            : error instanceof ApiClientError && error.kind === "not_found"
+                              ? "A API de processos ainda não está disponível neste ambiente."
+                              : "Não foi possível carregar os processos. Tente novamente."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void refetch()}
+                        disabled={isFetching}
+                      >
+                        {isFetching ? "Tentando novamente…" : "Tentar novamente"}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : processosVisiveis.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
+                    <div className="flex flex-col items-center gap-3">
+                      <p>
+                        {hasFilters
+                          ? "Nenhum processo corresponde aos filtros selecionados."
+                          : "Nenhum processo autorizado foi encontrado."}
+                      </p>
+                      {hasFilters ? (
+                        <Button type="button" variant="outline" onClick={limparFiltros}>
+                          Limpar filtros
+                        </Button>
+                      ) : null}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                processosVisiveis.map((process) => (
+                  <TableRow key={process.id} className="transition-colors hover:bg-muted/30">
+                    <TableCell className="py-4">
+                      <Link
+                        to="/processos/$processId"
+                        params={{ processId: process.id }}
+                        className="block max-w-[250px] truncate font-semibold text-primary hover:underline"
+                      >
+                        {process.title}
+                      </Link>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {process.process_number || "Sem número"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      <p className="font-medium">{process.court || "-"}</p>
+                      <p className="max-w-[150px] truncate text-xs text-muted-foreground">
+                        {process.court_branch || "-"}
+                      </p>
+                    </TableCell>
+                    <TableCell className="text-sm font-medium">
+                      {process.client?.name || "Não vinculado"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="outline"
+                        className={cn("capitalize", getPriorityColor(process.priority || ""))}
+                      >
+                        {process.priority}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className="capitalize">
+                        {process.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Ações do processo ${process.title}`}
+                          >
+                            <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link to="/processos/$processId" params={{ processId: process.id }}>
+                              Acessar Detalhes
+                            </Link>
+                          </DropdownMenuItem>
+                          <PermissionGate permission="process.edit">
+                            <DropdownMenuItem onClick={() => handleEdit(process)}>
+                              Editar
+                            </DropdownMenuItem>
+                          </PermissionGate>
+                          <PermissionGate permission="process.delete">
+                            <DropdownMenuItem
+                              className="text-destructive"
+                              onClick={() => handleArchive(process.id)}
+                            >
+                              Arquivar
+                            </DropdownMenuItem>
+                          </PermissionGate>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       <ProcessFormDialog
