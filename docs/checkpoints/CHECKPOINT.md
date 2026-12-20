@@ -2058,3 +2058,6 @@ REVISÃO: auto-revisão da resolução do binário, da configuração sem Pretti
 asset nativo. Revisão independente externa não executada.
 
 NÃO VERIFICADO: build nativo Expo/iOS/Android e compilação Rust/Tauri local.
+
+O workflow frontend também foi ajustado para executar `npm run lint` agregado,
+cobrindo Web, Mobile e Desktop em ambiente limpo.

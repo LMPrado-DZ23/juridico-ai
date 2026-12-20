@@ -258,3 +258,4 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: `npm run lint`, `npm run typecheck` e `git diff --check` passaram para os três apps.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: toolchains nativos Expo e Rust/Tauri não foram executados localmente.
+- O workflow frontend foi conferido e agora chama `npm run lint` agregado, em vez de apenas uma lista parcial de arquivos Web.

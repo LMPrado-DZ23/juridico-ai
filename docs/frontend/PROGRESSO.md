@@ -1454,6 +1454,7 @@ não aumenta o percentual verificado.
 - Mobile e Desktop passaram a ter scripts `lint` próprios, usando uma configuração nativa compartilhada sem impor formatação Prettier ao legado. O lint raiz executa Web, Mobile e Desktop em sequência.
 - EVIDENCE: `npm run lint` -> PASS, exit code 0, Web + Mobile + Desktop; `npm run typecheck` -> PASS nos três apps; `git diff --check` -> PASS.
 - Limitação: build nativo Expo/iOS/Android e compilação Rust Tauri continuam dependentes dos toolchains externos; não são fingidos pelo lint.
+- O workflow `Frontend gates` passou a executar o mesmo `npm run lint` agregado, cobrindo Web, Mobile e Desktop em ambiente limpo.
 - Percentual do bloco: `100%` no lint e typecheck local dos três apps; o indicador global permanece `44%` provisório.
 
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados

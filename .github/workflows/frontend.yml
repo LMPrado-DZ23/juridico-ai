@@ -40,22 +40,8 @@ jobs:
         run: npm run typecheck
       - name: Unit and contract tests
         run: npm test -- --run
-      - name: Focused frontend lint
-        working-directory: apps/web
-        run: >-
-          npx eslint
-          src/start.ts
-          src/routes/__root.tsx
-          src/routes/index.tsx
-          src/routes/planos.tsx
-          src/routes/privacidade.tsx
-          src/routes/termos.tsx
-          src/modules/integrations/components/GoogleWorkspaceCentral.tsx
-          src/modules/ai/pages/SofiaManagerDashboard.tsx
-          src/modules/legal-process/components/ProcessFormDialog.tsx
-          src/modules/mcp/pages/McpCentralPage.tsx
-          src/modules/mcp/contracts/mcp.ts
-          tests
+      - name: Frontend lint — Web, Mobile e Desktop
+        run: npm run lint
       - name: Production build
         run: npm run build
       - name: Install browsers for public E2E
