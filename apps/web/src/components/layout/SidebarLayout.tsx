@@ -336,6 +336,34 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
 
+  const pageTitle = location.pathname.startsWith("/processos/")
+    ? "Detalhe do processo"
+    : location.pathname.startsWith("/crm/")
+      ? "Detalhe do relacionamento"
+      : location.pathname.startsWith("/contratos/")
+        ? location.pathname === "/contratos/novo"
+          ? "Novo contrato"
+          : "Detalhes do contrato"
+        : ({
+            "/processos": "Processos",
+            "/documentos": "Central Documental",
+            "/debate": "Sala de debate",
+            "/pecas-juridicas": "Minutas jurídicas",
+            "/aprovacoes": "Fila de aprovação",
+            "/auditoria": "Auditoria e privacidade",
+            "/configuracoes": "Configurações",
+            "/configuracoes/mcp": "Central MCP",
+            "/ia": "Central de comunicação",
+            "/jurisprudencia": "Biblioteca e jurisprudência",
+            "/marketplace": "Modelos jurídicos",
+            "/biblioteca-juridica": "Biblioteca Jurídica",
+            "/agenda": "Agenda Jurídica",
+            "/workflow": "Workflow & Automação",
+            "/crm": "CRM Jurídico",
+            "/bi": "Indicadores do negócio",
+            "/contratos": "Contratos",
+          }[location.pathname] ?? "Área jurídica");
+
   const menuGroups = useMemo(() => getMenuGroups(roleName, flags), [roleName, flags]);
 
   useEffect(() => {
@@ -733,7 +761,10 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           tabIndex={0}
           className="flex-1 overflow-y-auto p-4 md:p-8 bg-muted/10 custom-scrollbar outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px]"
         >
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl">
+            <h1 className="sr-only">{pageTitle}</h1>
+            {children}
+          </div>
         </main>
       </div>
     </div>
