@@ -1476,6 +1476,12 @@ não aumenta o percentual verificado.
 - Limitação: E2E visual/SEO da nova rota e CI do novo commit de correção ainda aguardam execução; áreas planejadas continuam sem fluxos operacionais.
 - Percentual do bloco: `100%` na implementação estrutural e catálogo editorial; homologação visual remota permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+### Verificação adicional da rota pública
+
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `10/10 PASS`, incluindo título, meta description, canonical, heading, piloto/planejada e Axe em `/areas-juridicas`.
+- A rota recebeu canonical `https://www.dz23juridico.com.br/areas-juridicas`; não foram habilitados fluxos operacionais para áreas planejadas.
+- Estado permanece `LOCAL_VERIFIED` até o CI remoto executar a nova cobertura em todos os projetos públicos configurados.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.

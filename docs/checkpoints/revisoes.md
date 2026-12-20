@@ -270,6 +270,12 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: E2E visual/SEO da nova rota e CI do commit `9574054` permanecem pendentes.
 
+### Complemento de verificação da rota `/areas-juridicas`
+
+- A rota passou a publicar canonical absoluto e ganhou cobertura E2E pública para título, descrição, heading, catálogo piloto/planejado e Axe.
+- EVIDENCE: execução local Chromium `public-site.spec.ts` -> `10/10 PASS`; Prettier, lint web, typecheck web e `git diff --check` -> PASS.
+- Limitação: CI cross-browser do novo teste ainda pendente; estado de aceite permanece `LOCAL_VERIFIED`.
+
 ## Verificação CI — SHA `6e207d6`
 
 - A tentativa de adicionar um `h1` global no shell autenticado foi revertida após o CI mostrar headings duplicados em 24 casos estritos; a reversão preservou os headings específicos das páginas.

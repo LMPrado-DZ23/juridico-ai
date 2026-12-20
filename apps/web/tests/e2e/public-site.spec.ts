@@ -44,6 +44,28 @@ test.describe("site público", () => {
     }
   });
 
+  test("publica o catálogo multiespecialidade com SEO e acessibilidade", async ({ page }) => {
+    await page.goto("/areas-juridicas");
+
+    await expect(page).toHaveTitle("Áreas jurídicas — DZ23 Jurídico.IA");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Uma plataforma para todo o setor jurídico.",
+    );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /Catálogo multiespecialidade.*piloto cível, consumo e JEC/,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.dz23juridico.com.br/areas-juridicas",
+    );
+    await expect(page.getByText("Cível, consumo e JEC", { exact: true })).toBeVisible();
+    await expect(page.getByText("Planejada", { exact: true }).first()).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
   test("publica metadados sociais e posiciona o skip link antes da navegação", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
