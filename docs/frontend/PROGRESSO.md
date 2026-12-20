@@ -1219,3 +1219,10 @@ não aumenta o percentual verificado.
 - O aviso comunica que os contadores separados de arquivos e páginas dependem do contrato autorizado do servidor. Nenhum badge, contagem ou estado de autos completos foi inventado no cliente.
 - EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-04-process-list-completeness.test.ts` + `tests/process-list.test.ts` -> `25/25 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`79 arquivos / 258 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
 - Percentual do bloco: `100%` na honestidade do estado local; contrato server-side de completude e E2E autenticado permanecem pendentes.
+
+## FE-12-04 — separação entre administração e completude dos autos
+
+- Estado: `LOCAL_VERIFIED`; o painel administrativo agora declara que não recebe arquivos ou páginas dos autos e que limites de usuários, cotas e provedores não significam autos completos.
+- A distinção evita que um estado administrativo seja interpretado como evidência de completude processual; nenhuma contagem ou estado de autos foi criado no cliente.
+- EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-13-admin-evidence-visual-integrity.test.ts` -> `23/23 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`79 arquivos / 259 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
+- Percentual do bloco: `100%` na comunicação local; contratos administrativos, completude server-side e E2E autenticado permanecem pendentes.

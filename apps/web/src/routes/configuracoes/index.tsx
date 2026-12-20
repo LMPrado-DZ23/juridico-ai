@@ -172,6 +172,15 @@ function SettingsPage() {
           </Alert>
         )}
 
+        <Alert role="status" aria-live="polite" className="rounded-md border-l-4 border-l-muted">
+          <Shield className="h-4 w-4" aria-hidden="true" />
+          <AlertTitle>Completude dos autos não se aplica a este painel</AlertTitle>
+          <AlertDescription>
+            Este painel administrativo não recebe arquivos nem páginas dos autos. Limites de
+            usuários, cotas e provedores são dimensões separadas e não declaram os autos completos.
+          </AlertDescription>
+        </Alert>
+
         <Tabs defaultValue="usuarios" className="w-full">
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
             <TabsTrigger

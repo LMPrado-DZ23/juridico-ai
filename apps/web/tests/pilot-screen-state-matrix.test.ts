@@ -162,9 +162,9 @@ const screens: ScreenAcceptance[] = [
         pattern: /Sem conexão|offline|alterações pausadas/i,
       },
       incomplete: {
-        kind: "not_proven",
-        reason:
-          "O painel não recebe completude de autos; limite administrativo é estado diferente.",
+        kind: "explicit",
+        pattern:
+          /completude dos autos não se aplica|não recebem arquivos nem páginas|não declaram os autos completos/i,
       },
     },
   },
@@ -220,7 +220,7 @@ describe("FE-36 matriz executável de estados do piloto web", () => {
         .map(([state]) => `${screen.id}/${state}`),
     );
 
-    expect(notProven.length).toBeGreaterThan(0);
+    expect(notProven).toEqual([]);
   });
 
   it.each(screens)(

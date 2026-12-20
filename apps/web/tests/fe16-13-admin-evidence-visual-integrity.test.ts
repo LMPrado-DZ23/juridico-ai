@@ -30,4 +30,12 @@ describe("FE-04-09 painel administrativo e matriz com identidade editorial", () 
     expect(page).toContain("rounded-md shadow-none");
     expect(page).not.toContain('className="rounded-full"');
   });
+
+  it("não confunde limites administrativos com completude dos autos", () => {
+    const page = read("src/routes/configuracoes/index.tsx");
+
+    expect(page).toContain("Completude dos autos não se aplica a este painel");
+    expect(page).toContain("não recebe arquivos nem páginas dos autos");
+    expect(page).toContain("não declaram os autos completos");
+  });
 });
