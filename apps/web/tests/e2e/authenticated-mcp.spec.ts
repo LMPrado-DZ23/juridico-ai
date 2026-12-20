@@ -629,6 +629,9 @@ test.describe("Central MCP autenticada", () => {
             }));
             expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
             expect(runtimeErrors).toEqual([]);
+            console.log(
+              `[visual-matrix] ${viewport.name}/${route.name} h1=${await visualPage.locator("h1").count()}`,
+            );
 
             const axeResults = await new AxeBuilder({ page: visualPage }).analyze();
             await testInfo.attach(`axe-${viewport.name}-${route.name}.json`, {
