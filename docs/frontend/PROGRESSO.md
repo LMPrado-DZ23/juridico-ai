@@ -7,7 +7,7 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Percentual verificado da missão: `44%` (indicador operacional provisório: FE-01, FE-03, FE-04, FE-05, FE-06, FE-07, FE-08, FE-09, FE-10, FE-11 e FE-13 possuem evidências locais; o percentual não foi recalculado nesta fatia e não representa homologação global)
+- Percentual verificado da missão: `44%` (indicador operacional provisório; a matriz foi atualizada com evidências posteriores, mas o percentual global ainda não foi recalculado e não representa homologação global)
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
 - Mobile: `IMPLEMENTED / LOCAL_VERIFIED parcial` — jornada de aprovação, sessão segura, resumo, trilha e página citada sob demanda; 7 testes estruturais e typecheck PASS
