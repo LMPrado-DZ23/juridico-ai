@@ -1259,3 +1259,12 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium apps/web/tests/e2e/authenticated-mcp.spec.ts apps/web/tests/e2e/portal-pagination-authenticated.spec.ts` -> `9/9 PASS` contra FastAPI + PostgreSQL sintéticos locais autorizados; `git diff --check` e lint focalizado -> PASS.
 - Limitação: a evidência não substitui Supabase/OIDC/MFA reais, tenant A/B remoto, contratos de autos/provas/debate ou homologação visual independente de todas as telas internas.
 - Percentual do bloco: `100%` para a ficha coberta pelo cenário local; demais telas autenticadas, integração real e homologação independente permanecem `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-05 — matriz autenticada das superfícies do piloto
+
+- Estado: `LOCAL_VERIFIED`; a matriz E2E autenticada agora percorre as superfícies internas do piloto sem transformar indisponibilidade de backend em conteúdo operacional.
+- O cenário cobre Central Documental, Sala de Debate, Minutas Jurídicas, Fila de Aprovação, Auditoria e Configurações, além dos cenários existentes de MCP, casos, ficha e Portal. A Sala de Debate é validada com permissão `process.view`; Minutas/Fila com `draft.view`; nenhuma resposta de negócio foi fabricada.
+- Os testes confirmam títulos, mensagens de indisponibilidade, portões de completude, controles desabilitados e ausência de execução simulada. A matriz também preserva as provas tenant A/B e os três viewports do Portal.
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium apps/web/tests/e2e/authenticated-mcp.spec.ts apps/web/tests/e2e/portal-pagination-authenticated.spec.ts` -> `13/13 PASS` contra FastAPI + PostgreSQL sintéticos locais autorizados; typecheck e ESLint do teste -> PASS.
+- Limitação: isto não homologa OIDC/MFA/Supabase reais, contratos de documentos/debate/minutas/auditoria em ambiente remoto, leitor de tela, Firefox/WebKit autenticado ou mobile nativo. Esses itens permanecem `NOT_VERIFIED`/`BLOCKED_BY_BACKEND` conforme a matriz.
+- Percentual do bloco: `100%` para as superfícies cobertas pelo E2E local; homologação real, plataformas nativas e revisão visual independente permanecem `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

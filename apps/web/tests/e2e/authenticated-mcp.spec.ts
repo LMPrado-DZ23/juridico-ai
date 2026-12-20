@@ -38,7 +38,12 @@ function token(subject: string, tenantId: string) {
   return `${header}.${payload}.${signature}`;
 }
 
-async function prepareAuthenticatedPage(page: Page, subject: string, tenantId: string) {
+async function prepareAuthenticatedPage(
+  page: Page,
+  subject: string,
+  tenantId: string,
+  permissions = ["settings.view"],
+) {
   const accessToken = token(subject, tenantId);
   await page.route("**/api/v1/usuarios/responsaveis", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
@@ -63,7 +68,7 @@ async function prepareAuthenticatedPage(page: Page, subject: string, tenantId: s
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify([{ permissions: { name: "settings.view" } }]),
+        body: JSON.stringify(permissions.map((name) => ({ permissions: { name } }))),
       });
       return;
     }
@@ -203,5 +208,68 @@ test.describe("Central MCP autenticada", () => {
     await expect(
       page.getByText(/Tarefas indisponíveis até existir contrato FastAPI tenant-scoped/),
     ).toBeVisible();
+  });
+
+  test("mantém a Central Documental indisponível sem contrato de documentos", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/documentos");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Central Documental" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Central Documental indisponível")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Upload indisponível/ })).toBeDisabled();
+  });
+
+  test("mantém a Sala de debate sem execução simulada", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
+    await page.goto("/debate");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Sala de debate" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Motor de debate não verificado")).toBeVisible();
+    await expect(page.getByText(/não simula rodadas e não consome tokens/)).toBeVisible();
+  });
+
+  test("mantém minutas e fila bloqueadas sem contrato de decisão humana", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "draft.view"]);
+    await page.goto("/pecas-juridicas");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Minutas jurídicas", exact: true })).toBeVisible(
+      {
+        timeout: 15_000,
+      },
+    );
+    await expect(page.getByText(/Minutas e Aprovações indisponíveis neste ambiente/)).toBeVisible();
+    await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+
+    await page.goto("/aprovacoes");
+    await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
+      {
+        timeout: 15_000,
+      },
+    );
+    await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+  });
+
+  test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/auditoria");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Auditoria e privacidade" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Indisponível").first()).toBeVisible({ timeout: 15_000 });
+
+    await page.goto("/configuracoes");
+    await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Administração indisponível neste ambiente")).toBeVisible();
   });
 });
