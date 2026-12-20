@@ -9,18 +9,16 @@ function read(relativePath: string): string {
 describe("FE-04-12 pesquisa jurídica e comunicação sem padrão SaaS genérico", () => {
   it("usa identidade editorial na pesquisa de jurisprudência", () => {
     const page = read("src/modules/jurisprudence/pages/JurisprudencePage.tsx");
-    const central = read("src/modules/jurisprudence/components/LegalResearchCentral.tsx");
 
     expect(page).toContain("Pesquisa / Fundamentação");
-    expect(page).toContain("Serviço condicionado ao backend");
-    expect(page).toContain("rounded-none border-b-2");
+    expect(page).toContain("Pesquisa jurídica indisponível neste ambiente");
+    expect(page).toContain("contrato FastAPI tenant-scoped");
+    expect(page).toContain("Nenhuma consulta, histórico, favorito, fonte ou análise");
+    expect(page).toContain("rounded-md");
     expect(page).not.toContain("Sofia Legal Research Ativo");
     expect(page).not.toContain("rounded-3xl");
-    expect(central).toContain("Consulta autorizada");
-    expect(central).toContain("font-serif text-2xl");
-    expect(central).toContain("fundamentação");
-    expect(central).not.toContain("rounded-3xl");
-    expect(central).not.toContain("rounded-2xl");
+    expect(page).not.toContain("supabase");
+    expect(page).not.toContain("sofia-rag-engine");
   });
 
   it("retira bolhas e sombras de chatbot da central de comunicação", () => {

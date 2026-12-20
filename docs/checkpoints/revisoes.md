@@ -113,3 +113,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: testes estruturais `2/2 PASS`, typecheck, ESLint focal, build e E2E Chromium autenticado `3/3 PASS` após seed sintético autorizado; matriz ampliada para 10 rotas e cleanup concluído.
 - Revisão externa/independente: não aprovada. O swarm diagnóstico retornou somente `#`/`##`, com um único provedor efetivamente observado; não foi usado como aprovação.
 - Limitação: a fatia não cria o contrato FastAPI de Sofia/Chat e não homologa OIDC/MFA/Supabase, leitores de tela, clientes nativos ou CI remoto.
+
+## FE-20-13
+
+- Escopo revisado: `apps/web/src/modules/jurisprudence/pages/JurisprudencePage.tsx`, remoção dos quatro módulos sem consumidores restantes, `apps/web/tests/fe16-16-research-communication-visual-integrity.test.ts`, `apps/web/tests/fe20-13-jurisprudence-boundary.test.ts` e matriz E2E autenticada.
+- Auto-revisão confirmou que a rota anterior consultava Supabase, registrava histórico/favoritos, chamava `sofia-rag-engine` e apresentava fallback textual sem contrato de fontes. A nova superfície é editorial e fail-closed; nenhuma fonte, data, relevância ou análise é inventada.
+- Evidência local: testes focados `4/4 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `82/82 arquivos` e E2E Chromium `3/3` com 11 rotas após seed sintético autorizado.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: conector jurídico, vigência temporal, validador de citações, contratos FastAPI reais, CI remoto, leitores de tela e clientes nativos permanecem pendentes.

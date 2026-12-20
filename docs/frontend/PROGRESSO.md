@@ -1326,3 +1326,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium apps/web/tests/e2e/authenticated-mcp.spec.ts -g "matriz visual autenticada"` com seed sintético autorizado -> `3/3 PASS` em desktop, tablet e mobile; a matriz percorreu 10 rotas, incluindo `/ia`, sem overflow, erros de runtime ou violações axe; cleanup do seed -> exit code `0`.
 - Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; não comprova Sofia operacional, OIDC/MFA/Supabase remotos, contratos de IA reais, leitor de tela, mobile/Tauri nativos, CI remoto ou revisão visual independente.
 - Percentual do bloco: `100%` na fronteira fail-closed e na inspeção visual local da rota; operação real da Sofia/Chat permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-13 — fronteira fail-closed da pesquisa jurídica
+
+- Estado: `LOCAL_VERIFIED` para a rota `/jurisprudencia`.
+- A página deixou de montar hooks e serviços legados que consultavam tabelas Supabase, gravavam histórico/favoritos no navegador, chamavam `sofia-rag-engine` e usavam fallback textual sem validação temporal. Os quatro módulos sem outros consumidores foram removidos após busca no repositório.
+- A superfície agora comunica indisponibilidade de forma editorial, sem exibir resultados, relevância, fontes, datas ou análises como dados reais. A habilitação fica condicionada ao contrato FastAPI tenant-scoped, conector de fontes com vigência temporal e validador determinístico de citações.
+- EVIDENCE: `npm --workspace apps/web test -- --run tests/fe16-16-research-communication-visual-integrity.test.ts tests/fe20-13-jurisprudence-boundary.test.ts tests/frontend-acceptance-csv.test.ts` -> `3 arquivos / 4 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado, Prettier e `git diff --check` -> PASS; `npm --workspace apps/web run build` -> PASS com avisos conhecidos do bundler sobre diretivas `use client`.
+- EVIDENCE: matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 11 rotas incluindo `/jurisprudencia`, sem overflow, erros de runtime ou violações axe; cleanup do seed -> exit code `0`. Suíte web completa -> `82 arquivos / 262 testes PASS`.
+- Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; não comprova conector jurídico real, vigência temporal, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto ou revisão visual independente.
+- Percentual do bloco: `100%` na fronteira fail-closed e na inspeção visual local da rota; pesquisa jurídica operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

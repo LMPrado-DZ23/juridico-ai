@@ -1733,3 +1733,24 @@ passou.
 NÃO VERIFICADO: gateway FastAPI de Sofia/Chat real, pseudonimização,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-13 — fronteira fail-closed da pesquisa jurídica
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/jurisprudencia`.
+
+EVIDENCE: `JurisprudencePage.tsx` não monta hooks, Supabase, Edge Function,
+fallback textual ou `company_id`; os quatro módulos legados da pesquisa foram
+removidos após `rg` confirmar que só eram consumidos pela própria página. Testes
+focados `4/4 PASS` (incluindo a matriz CSV), typecheck, ESLint focal, Prettier,
+build e `git diff --check` passaram. A matriz visual autenticada Chromium passou
+`3/3` em desktop, tablet e mobile, percorrendo 11 rotas, incluindo
+`/jurisprudencia`, com axe, overflow e runtime sem falhas. Suíte web completa:
+`82 arquivos / 262 testes PASS`; cleanup do seed -> exit code `0`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. Revisão independente externa não executada nesta fatia.
+
+NÃO VERIFICADO: conector jurídico real, vigência temporal, validador de citações,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.
