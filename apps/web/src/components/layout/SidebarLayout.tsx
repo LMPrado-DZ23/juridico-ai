@@ -366,6 +366,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   const isPublic =
     location.pathname === "/" ||
+    location.pathname === "/areas-juridicas" ||
     location.pathname === "/planos" ||
     location.pathname.startsWith("/auth");
 

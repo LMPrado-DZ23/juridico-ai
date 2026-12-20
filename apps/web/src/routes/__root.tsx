@@ -193,6 +193,7 @@ function RootComponent() {
 
   const isPublic =
     pathname === "/" ||
+    pathname === "/areas-juridicas" ||
     pathname === "/planos" ||
     pathname === "/privacidade" ||
     pathname === "/termos" ||

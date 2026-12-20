@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Organize processos, analise evidências e compare estratégias jurídicas com inteligência multi-IA e revisão humana.",
+          "Uma plataforma multiespecialidade para organizar processos, analisar evidências e comparar estratégias jurídicas com inteligência multi-IA e revisão humana.",
       },
       {
         property: "og:title",
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Organize processos, analise evidências e compare estratégias jurídicas com inteligência multi-IA e revisão humana.",
+          "Uma plataforma multiespecialidade para organizar processos, analisar evidências e comparar estratégias jurídicas com inteligência multi-IA e revisão humana.",
       },
       { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:type", content: "website" },
@@ -84,6 +85,7 @@ function Header() {
     ["Plataforma", "#plataforma"],
     ["Debate multi-IA", "#debate"],
     ["Governança", "#governanca"],
+    ["Áreas jurídicas", "#areas-juridicas"],
     ["Piloto", "#piloto"],
   ];
   return (
@@ -256,8 +258,8 @@ function Hero() {
             <span className="text-[#5a43bd]">fundamentadas.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#415166] sm:text-lg">
-            Organize processos, analise evidências e compare estratégias jurídicas com inteligência
-            multi-IA e revisão humana.
+            Uma base comum para diferentes especialidades do setor jurídico, começando pelo piloto
+            cível, consumo e JEC, com inteligência multi-IA e revisão humana.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="bg-[#10263a] text-white hover:bg-[#173b59]">
@@ -502,6 +504,39 @@ function GovernanceSection() {
   );
 }
 
+function LegalAreasSection() {
+  return (
+    <section id="areas-juridicas" className="bg-[#f5f7fb] py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">
+              Cobertura do produto
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
+              Uma arquitetura para todas as áreas jurídicas.
+            </h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">
+              O mesmo núcleo de identidade, evidências, documentos e governança evolui por
+              especialidade. O piloto está identificado; as demais áreas entram por homologação, sem
+              promessas de disponibilidade antecipada.
+            </p>
+          </div>
+          <Link
+            to="/areas-juridicas"
+            className="inline-flex shrink-0 items-center text-sm font-semibold text-[#173b59] hover:text-violet-700"
+          >
+            Ver catálogo completo <ArrowUpRight className="ml-1 h-4 w-4" />
+          </Link>
+        </div>
+        <div className="mt-12">
+          <LegalAreaCatalog compact limit={6} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function PilotSection() {
   return (
     <section id="piloto" className="bg-[#071827] py-20 text-white">
@@ -569,6 +604,7 @@ function LandingPage() {
         <PlatformSection />
         <DebateSection />
         <GovernanceSection />
+        <LegalAreasSection />
         <PilotSection />
       </main>
       <Footer />
