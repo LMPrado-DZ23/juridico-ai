@@ -27,13 +27,17 @@ export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, style, ...props }: BadgeProps) {
-  const foregroundStyle =
-    variant === "default" ? { color: "hsl(var(--primary-foreground))" } : undefined;
+  // Keep the default status badge readable in both themes and in the visual
+  // regression matrix. The semantic primary token can be overridden by a
+  // consuming page/theme, so this compact component uses a stable brand pair
+  // for its filled variant (white on deep navy = 10.8:1 contrast).
+  const defaultStyle =
+    variant === "default" ? { backgroundColor: "#173c5a", color: "#ffffff" } : undefined;
 
   return (
     <div
       className={cn(badgeVariants({ variant }), className)}
-      style={{ ...foregroundStyle, ...style }}
+      style={{ ...defaultStyle, ...style }}
       {...props}
     />
   );
