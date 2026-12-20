@@ -383,4 +383,4 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 - FE-20-40 refinou `/auth/login`: h1 visível único, tipografia mais sóbria, card com contêiner institucional discreto e logo oficial alinhada à esquerda.
 - EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
-- Estado: `LOCAL_VERIFIED` parcial; CI remoto e revisão visual/assistiva independente permanecem pendentes. Nenhum contrato de autenticação foi alterado.
+- Estado: `LOCAL_VERIFIED` parcial; CI `50664145034` falhou por `TS6133` no import órfão `CardTitle`, e a correção mínima foi aplicada. Novo CI e revisão visual/assistiva independente permanecem pendentes. Nenhum contrato de autenticação foi alterado.

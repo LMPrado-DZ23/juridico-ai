@@ -1617,8 +1617,9 @@ não aumenta o percentual verificado.
 
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
-- Estado: `LOCAL_VERIFIED` na composição da rota `/auth/login`; CI remoto desta fatia pendente.
+- Estado: `LOCAL_VERIFIED` na composição da rota `/auth/login`; primeiro CI falhou no typecheck por import órfão, correção enviada e novo CI pendente.
 - O login passou a usar h1 visível único, tipografia sem peso excessivo, card com borda/sombra discreta e marca oficial alinhada ao contêiner, preservando os fluxos de senha e Google OAuth.
 - EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram.
-- Limitação: Vitest/typecheck/build/CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
+- EVIDENCE adicional: CI `50664145034` confirmou a causa como `TS6133 CardTitle is declared but its value is never read`; a correção remove somente o import não utilizado.
+- Limitação: novo typecheck/build/CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para o SHA corrigido.
 - Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.

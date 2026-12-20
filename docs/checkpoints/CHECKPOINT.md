@@ -2246,8 +2246,10 @@ EVIDENCE: h1 visível único, tipografia sem peso excessivo, card com borda/somb
 discreta e asset oficial preservado. Asserções estáticas, `git diff --check` e
 Impeccable detect `[]` passaram; autenticação e Google OAuth não foram alterados.
 
-NÃO VERIFICADO: Vitest/typecheck/build/CI remoto desta fatia, E2E visual, leitor
-de tela manual e homologação visual independente.
+NÃO VERIFICADO: Vitest/typecheck/build/novo CI remoto desta fatia, E2E visual,
+leitor de tela manual e homologação visual independente. O primeiro CI
+`50664145034` encontrou `TS6133` no import órfão `CardTitle`; a correção remove
+somente esse import.
 
 PRÓXIMO PASSO: executar pipeline remoto após o commit desta fatia; registrar
 FE-20-39 e FE-20-40 com o resultado terminal dos gates.
