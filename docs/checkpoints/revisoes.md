@@ -274,7 +274,8 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 - A rota passou a publicar canonical absoluto e ganhou cobertura E2E pública para título, descrição, heading, catálogo piloto/planejado e Axe.
 - EVIDENCE: execução local Chromium `public-site.spec.ts` -> `10/10 PASS`; Prettier, lint web, typecheck web e `git diff --check` -> PASS.
-- Limitação: CI cross-browser do novo teste ainda pendente; estado de aceite permanece `LOCAL_VERIFIED`.
+- EVIDENCE remota: Frontend gates [50608429062](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50608429062) e Backend gates [50608429165](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50608429165) concluíram `success`, incluindo o job Web completo e a matriz autenticada MCP.
+- O aceite `FE-20-31` foi promovido para `CI_VERIFIED`; inspeção visual independente da nova rota continua pendente.
 
 ## Verificação CI — SHA `6e207d6`
 

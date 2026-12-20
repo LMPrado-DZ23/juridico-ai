@@ -1480,7 +1480,8 @@ não aumenta o percentual verificado.
 
 - EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `10/10 PASS`, incluindo título, meta description, canonical, heading, piloto/planejada e Axe em `/areas-juridicas`.
 - A rota recebeu canonical `https://www.dz23juridico.com.br/areas-juridicas`; não foram habilitados fluxos operacionais para áreas planejadas.
-- Estado permanece `LOCAL_VERIFIED` até o CI remoto executar a nova cobertura em todos os projetos públicos configurados.
+- EVIDENCE: Frontend gates [50608429062](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50608429062) concluíram `success`; o job Web passou typecheck, testes, lint, build, E2E público, axe, teclado e Lighthouse. Backend gates [50608429165](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50608429165) também concluíram `success`.
+- Estado atualizado para `CI_VERIFIED` no aceite; homologação visual independente da nova rota permanece pendente.
 
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
