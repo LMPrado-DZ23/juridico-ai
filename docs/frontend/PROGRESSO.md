@@ -11,6 +11,12 @@ não aumenta o percentual verificado.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
 
+## Atualização de aceite — FE-20-05
+
+- O requisito das superfícies internas do piloto foi promovido para `CI_VERIFIED`.
+- EVIDENCE: Frontend gates [50630077220](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50630077220) executaram `63/63 PASS` em Chromium, Firefox e WebKit, incluindo as rotas MCP, Portal, estados indisponíveis e a matriz visual autenticada sem violações Axe.
+- A evidência usa PostgreSQL/FastAPI sintéticos autorizados pelo CI; não comprova OIDC/MFA ou Supabase remotos, leitor de tela, mobile nativo ou homologação visual independente.
+
 ## FE-20-32 — contraste estável dos badges na matriz autenticada
 
 - Estado: `CI_VERIFIED` para o componente compartilhado de badge e a matriz visual autenticada.

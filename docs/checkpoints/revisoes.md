@@ -320,3 +320,9 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE: Frontend gates [50628752253](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752253) e Backend gates [50628752205](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50628752205) concluíram `success`.
 - EVIDENCE: E2E autenticado MCP tenant A/B concluiu com sucesso em Chromium, Firefox e WebKit; o job completo também passou Web, Mobile, Desktop, E2E público/Axe/teclado e Lighthouse.
 - Resultado: a correção de contraste transitório foi verificada no CI. A missão global continua `PARTIAL` por autenticação real, homologação visual/assistiva independente, toolchains nativos e demais requisitos externos do plano.
+
+## Atualização de aceite — FE-20-05
+
+- FE-20-05 foi promovido de `LOCAL_VERIFIED` para `CI_VERIFIED` após evidência remota específica.
+- EVIDENCE: Frontend gates [50630077220](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50630077220) concluíram `63/63 PASS` em Chromium, Firefox e WebKit para MCP autenticado e Portal, com PostgreSQL/FastAPI sintéticos, cleanup executado e sem violações Axe na matriz visual.
+- Limitação preservada: esta evidência não substitui autenticação OIDC/MFA real, contratos remotos, leitor de tela ou homologação visual independente.
