@@ -104,7 +104,9 @@ function PlanosPage() {
       <main className="py-16 lg:py-24">
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-16 max-w-3xl text-center">
-            <p className="mb-4 text-xs font-semibold tracking-[0.16em] text-primary">CONTRATAÇÃO E DISPONIBILIDADE</p>
+            <p className="mb-4 text-xs font-semibold tracking-[0.16em] text-primary">
+              CONTRATAÇÃO E DISPONIBILIDADE
+            </p>
             <h1 className="mb-6 text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl">
               Planos e disponibilidade
             </h1>
@@ -132,7 +134,8 @@ function PlanosPage() {
               Avalie o piloto para o seu contexto
             </h2>
             <p className="mb-8 text-slate-600">
-              O escopo é definido antes da ativação, de acordo com a disponibilidade real dos serviços e das integrações.
+              O escopo é definido antes da ativação, de acordo com a disponibilidade real dos
+              serviços e das integrações.
             </p>
             <Button
               className="h-12 rounded-md bg-primary px-8 font-semibold text-white hover:bg-primary/90"

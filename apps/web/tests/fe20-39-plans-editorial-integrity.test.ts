@@ -6,7 +6,9 @@ const source = readFileSync(resolve(process.cwd(), "src/routes/planos.tsx"), "ut
 
 describe("FE-20-39 planos: composição editorial e honestidade comercial", () => {
   it("mantém hierarquia institucional sem tipografia superdimensionada", () => {
-    expect(source).toContain('className="mb-6 text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl"');
+    expect(source).toContain(
+      'className="mb-6 text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl"',
+    );
     expect(source).not.toContain("text-5xl lg:text-7xl font-black");
     expect(source).not.toContain("font-black text-muted-foreground uppercase tracking-widest");
   });
