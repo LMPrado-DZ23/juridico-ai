@@ -84,11 +84,7 @@ const screens: ScreenAcceptance[] = [
         kind: "not_proven",
         reason: "A tela não consulta autorização do motor antes de o contrato ser disponibilizado.",
       },
-      offline: {
-        kind: "not_proven",
-        reason:
-          "A tela não inicia rede e, portanto, ainda não diferencia offline de indisponibilidade.",
-      },
+      offline: { kind: "explicit", pattern: /offline|conexão/i },
       incomplete: {
         kind: "not_proven",
         reason: "A sala ainda não recebe resultado ou completude de uma sessão do motor.",

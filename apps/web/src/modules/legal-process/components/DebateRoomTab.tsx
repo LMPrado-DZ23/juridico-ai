@@ -1,6 +1,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bot, LockKeyhole, ShieldCheck, UsersRound } from "lucide-react";
+import { Bot, LockKeyhole, ShieldCheck, UsersRound, WifiOff } from "lucide-react";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 const ROLES = [
   {
@@ -28,6 +29,7 @@ const ROLES = [
  */
 export function DebateRoomTab({ processId }: { processId: string }) {
   void processId;
+  const online = useOnlineStatus();
 
   return (
     <div className="space-y-4">
@@ -47,6 +49,15 @@ export function DebateRoomTab({ processId }: { processId: string }) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          {!online && (
+            <Alert variant="destructive" role="status" aria-live="assertive">
+              <WifiOff className="h-4 w-4" aria-hidden="true" />
+              <AlertTitle>Debate indisponível offline</AlertTitle>
+              <AlertDescription>
+                Nenhuma sessão, rodada ou custo será consultado ou iniciado até a conexão voltar.
+              </AlertDescription>
+            </Alert>
+          )}
           <Alert>
             <LockKeyhole className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>Debate planejado, ainda não homologado</AlertTitle>

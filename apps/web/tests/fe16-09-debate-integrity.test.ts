@@ -25,4 +25,11 @@ describe("FE-16-09 integridade da sala de debate", () => {
     expect(source).toContain("Papéis planejados do debate");
     expect(source).toContain("Fontes versionadas");
   });
+
+  it("explicita o bloqueio offline sem iniciar sessão ou custo", () => {
+    expect(source).toContain("useOnlineStatus");
+    expect(source).toContain("Debate indisponível offline");
+    expect(source).toContain("Nenhuma sessão, rodada ou custo");
+    expect(source).toContain('role="status"');
+  });
 });

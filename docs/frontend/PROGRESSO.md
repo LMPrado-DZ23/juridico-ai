@@ -1190,3 +1190,10 @@ não aumenta o percentual verificado.
 - Em erro `403`, offline, `404` ou falha genérica, a tela mantém a mensagem específica e apresenta `Tentar novamente`; durante a nova consulta o controle fica desabilitado e anuncia `Tentando novamente…`, evitando duplo disparo.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web exec eslint src/modules/legal-process/pages/ProcessesListPage.tsx` -> PASS; `npm --workspace apps/web test -- --run tests/process-list.test.ts` -> `4/4 PASS`; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` no comportamento local; a resposta real de 403/offline da API e E2E autenticado permanecem `NOT_VERIFIED`.
+
+## FE-08-07 — estado offline explícito na Sala de Debate
+
+- Estado: `LOCAL_VERIFIED`; a sala continua fail-closed e agora comunica a indisponibilidade de rede de forma acessível.
+- `DebateRoomTab` usa `useOnlineStatus`; quando offline, anuncia `Debate indisponível offline` e informa que nenhuma sessão, rodada ou custo será consultado ou iniciado. Não foram adicionados controles, chamadas de API, tokens ou custos simulados.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-09-debate-integrity.test.ts` -> `23/23 PASS`; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` para o estado offline local; contratos reais do motor, autorização de provedores, custo e E2E autenticado permanecem `BLOCKED_BY_BACKEND`.
