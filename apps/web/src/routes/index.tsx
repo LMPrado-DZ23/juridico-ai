@@ -18,7 +18,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
 
@@ -63,24 +63,19 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-function DemoLabel({
-  children = "Demonstração ilustrativa",
-  dark = false,
-}: {
-  children?: string;
-  dark?: boolean;
-}) {
-  return (
-    <span
-      className={`inline-flex border-l-2 pl-3 text-[11px] font-semibold uppercase tracking-[0.16em] ${dark ? "border-violet-300 text-violet-200" : "border-violet-600 text-violet-700"}`}
-    >
-      {children}
-    </span>
-  );
-}
-
 function Header() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
+
   const links = [
     ["Plataforma", "#plataforma"],
     ["Debate multi-IA", "#debate"],
@@ -98,19 +93,22 @@ function Header() {
             className="h-12 w-auto max-w-[240px] object-contain object-left"
           />
         </a>
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Navegação principal" className="hidden items-center gap-7 lg:flex">
           {links.map(([label, href]) => (
             <a
               key={href}
               href={href}
-              className="text-sm text-[#415166] transition hover:text-[#10263a]"
+              className="text-sm text-[#415166] transition hover:text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1]"
             >
               {label}
             </a>
           ))}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
-          <Link to="/auth/login" className="px-3 py-2 text-sm text-[#415166] hover:text-[#10263a]">
+          <Link
+            to="/auth/login"
+            className="px-3 py-2 text-sm text-[#415166] hover:text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1]"
+          >
             Entrar
           </Link>
           <Button asChild className="bg-[#10263a] text-white hover:bg-[#173b59]">
@@ -120,28 +118,35 @@ function Header() {
           </Button>
         </div>
         <button
-          className="rounded-md p-2 text-[#10263a] lg:hidden"
+          type="button"
+          className="rounded-md p-2 text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1] lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={open}
+          aria-controls="menu-mobile"
         >
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
-        <nav className="border-t border-[#d9dee5] px-5 py-4 lg:hidden">
+        <nav
+          id="menu-mobile"
+          aria-label="Navegação principal móvel"
+          className="border-t border-[#d9dee5] px-5 py-4 lg:hidden"
+        >
           {links.map(([label, href]) => (
             <a
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="block py-3 text-sm text-[#415166]"
+              className="block py-3 text-sm text-[#415166] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
             >
               {label}
             </a>
           ))}
           <Link
             to="/auth/register"
-            className="mt-2 block rounded-md bg-[#10263a] px-4 py-3 text-center text-sm font-semibold text-white"
+            className="mt-2 block rounded-md bg-[#10263a] px-4 py-3 text-center text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f5f1]"
           >
             Solicitar demonstração
           </Link>
@@ -174,8 +179,8 @@ function CasePreview() {
             Sintético
           </span>
         </div>
-        <div className="grid grid-cols-[150px_1fr] gap-0">
-          <aside className="border-r border-white/10 bg-[#091b2b] p-4">
+        <div className="grid grid-cols-1 gap-0 sm:grid-cols-[128px_1fr] lg:grid-cols-[150px_1fr]">
+          <aside className="bg-[#091b2b] p-4 sm:border-r sm:border-white/10">
             <p className="mb-3 text-[9px] font-bold uppercase tracking-widest text-slate-400">
               No caso
             </p>
@@ -189,7 +194,7 @@ function CasePreview() {
             ).map(([Icon, label, count]) => (
               <div
                 key={label as string}
-                className={`mb-2 flex items-center gap-2 border-l-2 px-2 py-2 text-[11px] ${label === "Evidências" ? "border-violet-400 bg-violet-500/10 text-violet-200" : "border-transparent text-slate-400"}`}
+                className={`mb-2 flex items-center gap-2 px-2 py-2 text-[11px] ${label === "Evidências" ? "bg-violet-500/15 font-semibold text-violet-200" : "text-slate-400"}`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {label}
@@ -214,7 +219,7 @@ function CasePreview() {
               {rows.map(([name, status, color]) => (
                 <div
                   key={name}
-                  className="flex items-center justify-between border border-white/10 bg-white/[.03] px-3 py-2.5"
+                  className="flex flex-col items-start gap-1 border border-white/10 bg-white/[.03] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="flex items-center gap-2 text-[11px] text-slate-200">
                     <FileCheck2 className="h-3.5 w-3.5 text-slate-400" />
@@ -224,7 +229,7 @@ function CasePreview() {
                 </div>
               ))}
             </div>
-            <div className="border-l-2 border-violet-300 bg-violet-400/10 p-3">
+            <div className="border border-violet-300/40 bg-violet-400/10 p-3">
               <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold text-violet-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Sugestão da Sofia IA
@@ -252,8 +257,7 @@ function Hero() {
     <section className="overflow-hidden border-b border-[#d9dee5] bg-[#f7f5f1] text-[#10263a]">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.88fr_1.12fr] lg:px-8 lg:pb-28 lg:pt-24">
         <div>
-          <DemoLabel />
-          <h1 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[4.2rem]">
+          <h1 className="max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[4.2rem]">
             Inteligência jurídica para decisões{" "}
             <span className="text-[#5a43bd]">fundamentadas.</span>
           </h1>
@@ -269,7 +273,7 @@ function Hero() {
             </Button>
             <a
               href="#plataforma"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-[#9aa6b4] px-5 text-sm font-medium text-[#10263a] transition hover:bg-[#e9edf0]"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-[#9aa6b4] px-5 text-sm font-medium text-[#10263a] transition hover:bg-[#e9edf0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
             >
               Conhecer a plataforma <ChevronRight className="ml-1 h-4 w-4" />
             </a>
@@ -339,10 +343,7 @@ function PlatformSection() {
     <section id="plataforma" className="bg-[#f5f7fb] py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">
-            Clareza operacional
-          </p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
             Do documento à decisão, com contexto.
           </h2>
           <p className="mt-5 text-base leading-7 text-slate-600">
@@ -354,15 +355,16 @@ function PlatformSection() {
           {items.map(([Icon, title, text], i) => (
             <article
               key={title as string}
-              className={`border-t-2 ${i === 1 ? "border-violet-500" : "border-[#173b59]"} bg-white p-7 shadow-sm`}
+              className={`border border-slate-200 bg-white p-7 ${i === 1 ? "border-violet-300" : ""}`}
             >
-              <Icon className="h-6 w-6 text-violet-600" />
-              <p className="mt-12 text-xs font-bold text-slate-600">0{i + 1}</p>
-              <h3 className="mt-3 text-xl font-semibold text-[#10263a]">{title as string}</h3>
+              <div className="flex h-10 w-10 items-center justify-center border border-violet-200 bg-violet-50">
+                <Icon className="h-5 w-5 text-violet-600" />
+              </div>
+              <h3 className="mt-10 text-xl font-semibold text-[#10263a]">{title as string}</h3>
               <p className="mt-3 text-sm leading-6 text-slate-600">{text as string}</p>
               <a
                 href="#piloto"
-                className="mt-6 inline-flex items-center text-sm font-semibold text-[#173b59]"
+                className="mt-6 inline-flex items-center text-sm font-semibold text-[#173b59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
               >
                 Ver no piloto <ArrowUpRight className="ml-1 h-4 w-4" />
               </a>
@@ -385,7 +387,6 @@ function DebateSection() {
     <section id="debate" className="bg-[#0c2236] py-24 text-white lg:py-32">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
         <div>
-          <DemoLabel dark>Debate multi-IA · demonstração</DemoLabel>
           <h2 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
             Perspectivas diferentes. Uma decisão mais consciente.
           </h2>
@@ -393,7 +394,7 @@ function DebateSection() {
             A Sala de Debate organiza papéis complementares para que o advogado compare caminhos,
             questione premissas e aprove a próxima ação.
           </p>
-          <div className="mt-8 flex items-center gap-3 border-l border-violet-400 pl-4 text-sm text-slate-300">
+          <div className="mt-8 flex items-center gap-3 border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-slate-300">
             <Bot className="h-5 w-5 shrink-0 text-violet-300" />A intervenção humana permanece
             visível e necessária.
           </div>
@@ -423,7 +424,7 @@ function DebateSection() {
                 </div>
               </div>
             ))}
-            <div className="border-l-2 border-violet-300 bg-violet-400/10 p-4">
+            <div className="border border-violet-300/40 bg-violet-400/10 p-4">
               <p className="text-[10px] font-bold uppercase tracking-widest text-violet-200">
                 Intervenção do advogado
               </p>
@@ -444,10 +445,7 @@ function GovernanceSection() {
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">
-              Segurança e governança
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
               Inteligência com limites claros.
             </h2>
             <p className="mt-5 max-w-lg leading-7 text-slate-600">
@@ -463,8 +461,8 @@ function GovernanceSection() {
                   [ShieldCheck, "Privacidade", "Minimização e tratamento responsável."],
                 ] as Array<[LucideIcon, string, string]>
               ).map(([Icon, title, text]) => (
-                <div key={title as string} className="border-l border-slate-200 pl-4">
-                  <Icon className="h-5 w-5 text-violet-600" />
+                <div key={title as string} className="border-t border-slate-200 pt-4">
+                  <Icon className="h-5 w-5 text-violet-600" aria-hidden="true" />
                   <h3 className="mt-3 text-sm font-semibold text-[#10263a]">{title as string}</h3>
                   <p className="mt-1 text-xs leading-5 text-slate-600">{text as string}</p>
                 </div>
@@ -510,10 +508,7 @@ function LegalAreasSection() {
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-600">
-              Cobertura do produto
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
               Uma arquitetura para todas as áreas jurídicas.
             </h2>
             <p className="mt-5 text-base leading-7 text-slate-600">
@@ -542,10 +537,7 @@ function PilotSection() {
     <section id="piloto" className="bg-[#071827] py-20 text-white">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 sm:flex-row sm:items-center lg:px-8">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">
-            Acesso ao piloto
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+          <h2 className="text-3xl font-semibold tracking-tight">
             Veja se o DZ23 se encaixa no seu fluxo.
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
