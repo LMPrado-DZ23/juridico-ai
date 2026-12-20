@@ -177,7 +177,10 @@ export function useAuth() {
   useEffect(() => {
     const companyId = profile?.company_id ?? null;
     if (lastCompanyId.current === undefined) {
-      lastCompanyId.current = companyId;
+      // A ausência inicial do perfil faz parte da hidratação da sessão, não
+      // representa uma troca de empresa. Registre somente a primeira empresa
+      // autenticada para evitar invalidar queries recém-montadas.
+      if (companyId !== null) lastCompanyId.current = companyId;
       return;
     }
     if (lastCompanyId.current !== companyId) {

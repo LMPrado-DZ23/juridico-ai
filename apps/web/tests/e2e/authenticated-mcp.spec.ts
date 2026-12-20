@@ -105,10 +105,17 @@ async function prepareAuthenticatedPage(page: Page, subject: string, tenantId: s
 
 async function dismissFirstRunOverlays(page: Page) {
   const skipTour = page.getByRole("button", { name: "Pular tour", exact: true });
-  if (await skipTour.count()) await skipTour.click({ timeout: 1_000 }).catch(() => undefined);
+  await skipTour.waitFor({ state: "visible", timeout: 5_000 }).catch(() => undefined);
+  if (await skipTour.isVisible().catch(() => false)) {
+    await skipTour.click({ timeout: 5_000 });
+    await expect(skipTour).toHaveCount(0);
+  }
   const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-  if (await rejectCookies.count())
-    await rejectCookies.click({ timeout: 1_000 }).catch(() => undefined);
+  await rejectCookies.waitFor({ state: "visible", timeout: 5_000 }).catch(() => undefined);
+  if (await rejectCookies.isVisible().catch(() => false)) {
+    await rejectCookies.click({ timeout: 5_000 });
+    await expect(rejectCookies).toHaveCount(0);
+  }
 }
 
 test.describe("Central MCP autenticada", () => {
