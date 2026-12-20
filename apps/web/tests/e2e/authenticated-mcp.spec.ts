@@ -205,6 +205,12 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     heading: "Central MCP",
     readyText: "confirmado pelo contrato da API",
   },
+  {
+    name: "central-comunicacao",
+    path: "/ia",
+    heading: "Central de comunicação",
+    readyText: "Serviço indisponível neste ambiente",
+  },
 ] as const;
 
 async function installVisualRuntimeMonitors(page: Page) {
@@ -380,7 +386,7 @@ test.describe("Central MCP autenticada", () => {
     test.setTimeout(180_000);
 
     for (const viewport of PILOT_VIEWPORTS) {
-      test(`renderiza as nove telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+      test(`renderiza as dez telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
         page,
       }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });

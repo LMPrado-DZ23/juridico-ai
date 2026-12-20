@@ -1710,3 +1710,26 @@ projetos Playwright. O teste WebKit equivalente já possui evidência local
 NÃO VERIFICADO: workflow/status remoto do novo commit, OIDC/MFA/Supabase
 remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão
 visual independente.
+
+## FE-20-12 — fronteira fail-closed da Central de Comunicação
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/ia`.
+
+EVIDENCE: `apps/web/src/routes/ia/index.tsx` não monta `useChatRooms`,
+`ChatWindow`, Supabase ou `company_id`; `SofiaPage.tsx` permanece somente
+editorial e fail-closed. Testes estruturais `2/2 PASS`, typecheck, ESLint focal,
+build e `git diff --check` passaram. A matriz visual autenticada Chromium foi
+executada após preparar o seed sintético autorizado: `3/3 PASS` nos viewports
+desktop, tablet e mobile, percorrendo 10 rotas, incluindo `/ia`, com axe,
+overflow e runtime sem falhas. Cleanup do seed -> exit code `0`.
+
+REVISÃO: auto-revisão de segurança da fronteira tenant/client-side e reteste
+E2E. A consulta paralela a agentes retornou conteúdo inválido (`#`/`##`) e não
+constitui revisão independente. O primeiro E2E foi bloqueado pelo schema ausente
+no banco local (`f102_memberships`); após o setup autorizado do seed, o reteste
+passou.
+
+NÃO VERIFICADO: gateway FastAPI de Sofia/Chat real, pseudonimização,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.

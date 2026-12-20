@@ -1316,3 +1316,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: `.github/workflows/frontend.yml` contém `playwright install --with-deps chromium firefox webkit` e executa `--project=chromium --project=firefox --project=webkit`. A execução remota deste novo SHA permanece pendente de observação pelo conector GitHub.
 - Limitação: `IMPLEMENTED`, ainda não `CI_VERIFIED`; não há workflow/status remoto observado para este commit. OIDC/MFA/Supabase remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão visual independente continuam não verificados.
 - Percentual do bloco: `100%` implementado; `0%` CI remoto verificado até o workflow executar.
+
+## FE-20-12 — fronteira fail-closed da Central de Comunicação
+
+- Estado: `LOCAL_VERIFIED` para a fronteira frontend da rota `/ia`.
+- A rota `/ia` deixou de montar `useChatRooms`, `ChatWindow`, consultas legadas de IA ou chamada de Edge Function. Sofia Enterprise, Sofia Chat e Central de Chat agora exibem o mesmo estado editorial de indisponibilidade até existir contrato FastAPI tenant-scoped, pseudonimização, controle de custo, fontes verificáveis e auditoria autorizada pelo servidor.
+- O texto deixa explícito que nenhuma conversa, mensagem, memória, custo, recomendação ou chamada de modelo foi iniciada. A mudança remove o envio client-side de identificador de empresa e evita apresentar uma integração operacional não homologada.
+- EVIDENCE: `npm --workspace apps/web test -- --run tests/fe14-sofia-chat-integrity.test.ts tests/fe20-12-communication-boundary.test.ts` -> `2 arquivos / 2 testes PASS`; `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `npm --workspace apps/web run build` -> PASS, com avisos conhecidos do bundler sobre diretivas `use client`; `git diff --check` -> PASS.
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium apps/web/tests/e2e/authenticated-mcp.spec.ts -g "matriz visual autenticada"` com seed sintético autorizado -> `3/3 PASS` em desktop, tablet e mobile; a matriz percorreu 10 rotas, incluindo `/ia`, sem overflow, erros de runtime ou violações axe; cleanup do seed -> exit code `0`.
+- Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; não comprova Sofia operacional, OIDC/MFA/Supabase remotos, contratos de IA reais, leitor de tela, mobile/Tauri nativos, CI remoto ou revisão visual independente.
+- Percentual do bloco: `100%` na fronteira fail-closed e na inspeção visual local da rota; operação real da Sofia/Chat permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
