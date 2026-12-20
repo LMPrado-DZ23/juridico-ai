@@ -400,7 +400,7 @@ test.describe("Central MCP autenticada", () => {
 
     await page.getByRole("button", { name: "Tentar novamente" }).click();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
-    expect(attempts).toBe(2);
+    await expect.poll(() => attempts).toBe(2);
   });
 
   test("preserva o estado offline e permite repetir a consulta da lista", async ({ page }) => {
@@ -423,7 +423,7 @@ test.describe("Central MCP autenticada", () => {
 
     await page.getByRole("button", { name: "Tentar novamente" }).click();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
-    expect(attempts).toBe(2);
+    await expect.poll(() => attempts).toBe(2);
   });
 
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
