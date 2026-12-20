@@ -14,6 +14,13 @@ não aumenta o percentual verificado.
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
 - Promessa `FRONTEND_10_DE_10`: não emitida
 
+### Atualização de verificação — SHA `6e207d6`
+
+- EVIDENCE: Frontend gates [50606326433](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326433) e Backend gates [50606326429](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326429) concluíram `success`.
+- EVIDENCE: o workflow frontend passou em Web (typecheck, testes, lint agregado, build, E2E público, axe, teclado e Lighthouse), Mobile, Desktop e E2E autenticado MCP com PostgreSQL sintético e tenants A/B.
+- EVIDENCE: o E2E autenticado passou nos três projetos Playwright configurados (Chromium, Firefox e WebKit), sem reproduzir a falha transitória `page-has-heading-one` observada no SHA anterior.
+- Limitação: essa execução não homologa OIDC/MFA/Supabase reais, leitor de tela, dispositivo Expo nativo, WebView/empacotamento Tauri, revisão visual independente ou os requisitos de segurança/RLS do plano mestre. O projeto continua `PARTIAL`; `FRONTEND_10_DE_10` não foi emitida.
+
 ## FE-01 — baseline e ferramentas
 
 - Estado: `🌗 PARTIAL`

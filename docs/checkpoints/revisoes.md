@@ -269,3 +269,10 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - A primeira CI encontrou a divergência `CI_VERIFIED` não permitido no teste CSV; a correção foi aplicada no teste e retestada com Web `97/285`, Mobile `14`, Desktop smoke e typecheck/lint.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: E2E visual/SEO da nova rota e CI do commit `9574054` permanecem pendentes.
+
+## Verificação CI — SHA `6e207d6`
+
+- A tentativa de adicionar um `h1` global no shell autenticado foi revertida após o CI mostrar headings duplicados em 24 casos estritos; a reversão preservou os headings específicos das páginas.
+- EVIDENCE: Frontend gates [50606326433](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326433) e Backend gates [50606326429](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326429) concluíram `success`.
+- EVIDENCE: Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram; o E2E autenticado executou Chromium, Firefox e WebKit.
+- Conclusão: a falha `page-has-heading-one` do SHA `691f6e5` não reproduziu no SHA revertido. Não há base para manter a correção global; permanecem pendentes homologação visual/assistiva independente e a auditoria completa do objetivo.

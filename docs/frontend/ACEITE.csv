@@ -4,7 +4,7 @@ FE-01-02,MUST,Build de produção executável,npm run build,Web e casca Desktop 
 FE-01-03,MUST,Lint sem erros,npm run lint,"Web, Mobile e Desktop PASS localmente e no Frontend gates 50600581590; Edge Functions permanecem no gate backend",PASS,
 FE-01-04,MUST,Typecheck sem erros,npm run typecheck,Web Mobile e Desktop typecheck com exit code 0,PASS,
 FE-01-05,MUST,Test runner configurado,npm test,Web 225 testes; Mobile 11 testes; Desktop smoke PASS,PASS,
-FE-01-06,MUST,Playwright configurado,npm run test:e2e,Web público PASS em Chromium/Firefox/WebKit/mobile-chromium; E2E autenticado MCP tenant A/B PASS no Frontend gates 50600581590; Mobile estrutural PASS,LOCAL_VERIFIED,Mobile nativo ainda NAO_VERIFICADO
+FE-01-06,MUST,Playwright configurado,npm run test:e2e,Web público PASS em Chromium/Firefox/WebKit/mobile-chromium; E2E autenticado MCP tenant A/B PASS no Frontend gates 50606326433 em Chromium/Firefox/WebKit; Mobile estrutural PASS,CI_VERIFIED,Mobile nativo ainda NAO_VERIFICADO
 FE-01-07,MUST,Scripts raiz orquestram os apps frontend,package.json + npm run typecheck/test/build,Web Mobile e Desktop executados pelos scripts agregados; build nativo Mobile não faz parte deste ambiente,LOCAL_VERIFIED,build Expo nativo e E2E nativo continuam NAO_VERIFICADO
 FE-13-01,MUST,Site público renderiza e CTAs apontam para destinos reais,npx playwright test tests/e2e/public-site.spec.ts,Chromium WebKit mobile-chromium: 3 cenários por projeto PASS,LOCAL_VERIFIED,
 FE-13-02,MUST,Home sem violações axe,@axe-core/playwright,Chromium WebKit mobile-chromium: zero violações na home,PASS,
