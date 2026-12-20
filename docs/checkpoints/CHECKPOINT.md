@@ -2223,10 +2223,12 @@ ARQUIVOS: `apps/web/src/routes/planos.tsx` e
 
 EVIDENCE: hierarquia institucional, selo sem caixa alta ornamental, escala
 tipográfica reduzida e mensagem de contratação sem promessa não comprovada.
-Asserções estáticas, `git diff --check` e Impeccable detect `[]` passaram.
+Asserções estáticas, `git diff --check` e Impeccable detect `[]` passaram. O
+primeiro CI encontrou 101 arquivos/295 testes PASS e 1 teste novo FAIL porque a
+asserção ampla também capturava o rodapé; o teste foi restringido ao card.
 
 NÃO VERIFICADO: Vitest/typecheck/build/CI remoto desta fatia. A instalação local
 foi bloqueada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 
-PRÓXIMO PASSO: executar o pipeline remoto após o commit da fatia; se verde,
-promover FE-20-39 para `CI_VERIFIED` e selecionar a próxima lacuna visual.
+PRÓXIMO PASSO: executar novo pipeline remoto após a correção da asserção; se
+verde, promover FE-20-39 para `CI_VERIFIED` e selecionar a próxima lacuna visual.

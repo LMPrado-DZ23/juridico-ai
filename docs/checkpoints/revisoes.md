@@ -377,4 +377,4 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - FE-20-39 refinou a rota pública `/planos`: reduziu a escala tipográfica, retirou caixa alta ornamental do selo, alinhou o card de contratação à esquerda e removeu uma promessa específica não comprovada sobre departamentos jurídicos e tribunais.
 - EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
 - Limitação real: o Vitest/typecheck local não foram executados neste ambiente porque o `pnpm` tentou reinstalar dependências e encontrou `@dz23/contracts` ausente no registry npm (`ERR_PNPM_FETCH_404`).
-- Estado: `LOCAL_VERIFIED` parcial; CI remoto e revisão visual/assistiva independente permanecem pendentes. A missão global continua `PARTIAL`.
+- Estado: `LOCAL_VERIFIED` parcial; o primeiro CI falhou exclusivamente no teste novo por asserção ampla que também capturava o rodapé institucional. A correção restringe o teste ao card; novo CI e revisão visual/assistiva independente permanecem pendentes. A missão global continua `PARTIAL`.

@@ -1609,8 +1609,8 @@ não aumenta o percentual verificado.
 
 ## FE-20-39 — planos com composição editorial e honestidade comercial
 
-- Estado: `LOCAL_VERIFIED` na composição da rota pública `/planos`; CI remoto do SHA desta fatia pendente.
+- Estado: `LOCAL_VERIFIED` na composição da rota pública `/planos`; primeiro CI falhou apenas na asserção ampla do teste novo, correção do teste pendente de novo CI.
 - O card único de contratação recebeu hierarquia mais institucional, o selo deixou de usar caixa alta ornamental, a página reduziu a tipografia superdimensionada e o bloco final passou a explicar avaliação do piloto sem prometer soluções específicas para departamentos ou tribunais.
-- EVIDENCE: asserções estáticas da fatia passaram; `git diff --check` e `impeccable detect []` passaram. O teste Vitest não pôde ser executado porque a instalação local tentou resolver o pacote privado `@dz23/contracts` no npm e falhou com `ERR_PNPM_FETCH_404`.
+- EVIDENCE: asserções estáticas da fatia passaram; `git diff --check` e `impeccable detect []` passaram. O primeiro CI executou typecheck e encontrou 101 arquivos/295 testes PASS, 1 teste novo FAIL por asserção ampla sobre o rodapé; a correção restringe a asserção ao padrão ornamental do card. O teste Vitest local não pôde ser executado porque a instalação tentou resolver `@dz23/contracts` no npm e falhou com `ERR_PNPM_FETCH_404`.
 - Limitação: typecheck, suíte completa, build, CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
 - Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
