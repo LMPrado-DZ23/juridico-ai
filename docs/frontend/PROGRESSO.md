@@ -14,6 +14,15 @@ não aumenta o percentual verificado.
 - Desktop: `IMPLEMENTED / LOCAL_VERIFIED parcial`
 - Promessa `FRONTEND_10_DE_10`: não emitida
 
+### Atualização de verificação — SHA `92f9bd2`
+
+- EVIDENCE: Frontend gates [50615583267](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615583267) e [50615587731](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615587731) concluíram `success` nos eventos push e pull request.
+- EVIDENCE: Backend gates [50615583224](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615583224) e [50615587728](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50615587728) concluíram `success`.
+- EVIDENCE: o Frontend gates executou Web (typecheck, testes, lint, build, E2E público, Axe, teclado e Lighthouse), Mobile, Desktop e E2E autenticado MCP com PostgreSQL sintético e tenants A/B.
+- EVIDENCE: a matriz autenticada passou nos projetos Chromium, Firefox e WebKit; o job registrou 51 testes passados.
+- Correção verificada nesta execução: hover do badge padrão tornou-se opaco para evitar variação de contraste entre engines; as asserções de retry permanecem baseadas no incremento real de requisições.
+- Limitação: esta evidência não homologa OIDC/MFA/Supabase reais, leitor de tela, dispositivo Expo nativo, empacotamento Tauri, revisão visual independente ou segurança/RLS completa. O projeto continua `PARTIAL`; `FRONTEND_10_DE_10` não foi emitida.
+
 ### Atualização de verificação — SHA `6e207d6`
 
 - EVIDENCE: Frontend gates [50606326433](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326433) e Backend gates [50606326429](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50606326429) concluíram `success`.
