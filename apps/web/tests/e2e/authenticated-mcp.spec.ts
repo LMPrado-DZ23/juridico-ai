@@ -471,9 +471,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(
-      page.getByText("Nenhum processo corresponde aos filtros selecionados."),
-    ).toBeVisible({
+    await expect(page.getByText("Nenhum processo autorizado foi encontrado.")).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
