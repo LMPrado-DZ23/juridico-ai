@@ -58,21 +58,24 @@ function PortalDashboardContent() {
 
   return (
     <section className="space-y-6" aria-labelledby="portal-dashboard-title">
-      <div>
-        <h1 id="portal-dashboard-title" className="text-3xl font-bold tracking-tight">
+      <div className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Portal do cliente / visão autorizada
+        </p>
+        <h1 id="portal-dashboard-title" className="text-3xl font-semibold tracking-tight">
           Olá, {summary.data.context.display_name}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Acompanhe os processos vinculados à sua identidade autenticada.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2" aria-label="Resumo do Portal">
-        <div className="rounded-lg border bg-card p-5">
+        <div className="rounded-md border border-border bg-card p-5 shadow-none">
           <p className="text-sm text-muted-foreground">Processos vinculados</p>
           <p className="mt-2 text-3xl font-semibold tabular-nums">{processCount}</p>
         </div>
-        <div className="rounded-lg border bg-card p-5">
+        <div className="rounded-md border border-border bg-card p-5 shadow-none">
           <p className="text-sm text-muted-foreground">Escopo da consulta</p>
           <p className="mt-2 text-sm font-medium">Definido pela sessão autenticada</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -81,7 +84,7 @@ function PortalDashboardContent() {
         </div>
       </div>
 
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-md border border-border bg-card shadow-none">
         <div className="border-b px-5 py-4">
           <h2 className="font-semibold">Processos recentes</h2>
           <p className="mt-1 text-sm text-muted-foreground">

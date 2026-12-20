@@ -1640,6 +1640,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-44 — Portal do Cliente com hierarquia institucional
+
+- Estado: `STATIC_VERIFIED` na rota autenticada `/portal-cliente/`; CI remoto pendente.
+- O dashboard recebeu kicker contextual, h1 com peso moderado, cartões com borda e sombra neutra e composição mais consistente com as demais áreas autenticadas. Guards, hooks tenant-scoped e estados de API foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-44-portal-dashboard-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+- Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

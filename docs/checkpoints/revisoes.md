@@ -431,3 +431,15 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes. A integração
   imobiliária real não foi declarada operacional.
+
+## Verificação estática — FE-20-44
+
+- FE-20-44 refinou `/portal-cliente/` com kicker contextual, h1 de peso
+  moderado, cartões institucionais e hierarquia de conteúdo consistente com as
+  áreas autenticadas. `PortalRouteGuard`, hooks tenant-scoped e estados reais da
+  API foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-44-portal-dashboard-editorial-integrity.test.ts`
+  criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes.
