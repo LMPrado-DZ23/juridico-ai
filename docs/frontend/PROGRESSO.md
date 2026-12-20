@@ -1183,3 +1183,10 @@ não aumenta o percentual verificado.
 - O E2E percorre `/processos`, ficha de caso, `/documentos`, `/debate`, `/pecas-juridicas`, `/aprovacoes`, `/auditoria`, `/configuracoes` e `/configuracoes/mcp`, confirmando `Sessão necessária` e o link `/auth/login` em cada rota.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run test:e2e -- --project=chromium tests/e2e/public-site.spec.ts` -> `9/9 PASS`; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` para o bloqueio anônimo local; autorização server-side, isolamento entre tenants e jornadas autenticadas continuam `NOT_VERIFIED` fora do ambiente sintético autorizado.
+
+## FE-04-23 — recuperação explícita de erro na lista de casos
+
+- Estado: `LOCAL_VERIFIED`; a lista agora oferece recuperação acionável para falhas de API sem esconder o motivo ou criar dados locais.
+- Em erro `403`, offline, `404` ou falha genérica, a tela mantém a mensagem específica e apresenta `Tentar novamente`; durante a nova consulta o controle fica desabilitado e anuncia `Tentando novamente…`, evitando duplo disparo.
+- EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web exec eslint src/modules/legal-process/pages/ProcessesListPage.tsx` -> PASS; `npm --workspace apps/web test -- --run tests/process-list.test.ts` -> `4/4 PASS`; `git diff --check` -> PASS.
+- Percentual do bloco: `100%` no comportamento local; a resposta real de 403/offline da API e E2E autenticado permanecem `NOT_VERIFIED`.

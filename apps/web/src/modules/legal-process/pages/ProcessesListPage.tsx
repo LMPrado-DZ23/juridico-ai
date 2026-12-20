@@ -50,7 +50,9 @@ export function ProcessesListPage() {
     data: processes,
     isLoading,
     isError,
+    isFetching,
     error,
+    refetch,
   } = useProcesses({
     search,
     status: filters.status && filters.status !== "all" ? filters.status : undefined,
@@ -284,13 +286,25 @@ export function ProcessesListPage() {
             ) : isError ? (
               <TableRow>
                 <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
-                  {error instanceof ApiClientError && error.kind === "forbidden"
-                    ? "Você não tem permissão para consultar esta lista."
-                    : error instanceof ApiClientError && error.kind === "offline"
-                      ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
-                      : error instanceof ApiClientError && error.kind === "not_found"
-                        ? "A API de processos ainda não está disponível neste ambiente."
-                        : "Não foi possível carregar os processos. Tente novamente."}
+                  <div className="flex flex-col items-center gap-3">
+                    <p>
+                      {error instanceof ApiClientError && error.kind === "forbidden"
+                        ? "Você não tem permissão para consultar esta lista."
+                        : error instanceof ApiClientError && error.kind === "offline"
+                          ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
+                          : error instanceof ApiClientError && error.kind === "not_found"
+                            ? "A API de processos ainda não está disponível neste ambiente."
+                            : "Não foi possível carregar os processos. Tente novamente."}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void refetch()}
+                      disabled={isFetching}
+                    >
+                      {isFetching ? "Tentando novamente…" : "Tentar novamente"}
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : processosVisiveis.length === 0 ? (
