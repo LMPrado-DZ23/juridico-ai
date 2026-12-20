@@ -1696,3 +1696,17 @@ Gemini exigindo billing, DeepSeek sem conteúdo e Qwen em timeout/indisponível.
 
 NÃO VERIFICADO: WebKit contra OIDC/MFA/Supabase remotos, leitor de tela,
 mobile/Tauri nativos, Lighthouse, revisão visual independente e CI remoto.
+
+## FE-20-11 — WebKit autenticado incorporado ao gate CI
+
+STATUS: `🌗 IMPLEMENTED`; progresso da fatia: `100%` implementado, `0%`
+verificado remotamente neste SHA.
+
+EVIDENCE: `.github/workflows/frontend.yml` foi ajustado para instalar
+`chromium firefox webkit` no job `authenticated-mcp-e2e` e executar os três
+projetos Playwright. O teste WebKit equivalente já possui evidência local
+`3/3 PASS` em FE-20-10, mas o novo workflow ainda precisa executar no GitHub.
+
+NÃO VERIFICADO: workflow/status remoto do novo commit, OIDC/MFA/Supabase
+remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão
+visual independente.

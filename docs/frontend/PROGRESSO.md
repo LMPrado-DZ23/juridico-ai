@@ -1309,3 +1309,10 @@ não aumenta o percentual verificado.
 - EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=webkit apps/web/tests/e2e/authenticated-mcp.spec.ts -g "matriz visual autenticada"` com `E2E_AUTHENTICATED=1`, `VITE_API_BASE_URL=http://127.0.0.1:8010` e `DZ23_CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000` -> `3/3 PASS` em `3,4 min`; nove telas por viewport, axe sem violações, sem overflow, sem erros de runtime e screenshots gerados. Typecheck e ESLint do spec -> PASS; cleanup do seed sintético -> exit code `0`; `git diff --check` -> PASS.
 - Limitação: a execução continua sendo harness local sintético autorizado; não comprova WebKit autenticado contra OIDC/MFA/Supabase remotos, leitor de tela, dispositivo nativo, Lighthouse, revisão visual independente ou CI remoto.
 - Percentual do bloco: `100%` para a matriz WebKit local; o indicador global permanece `44%` provisório.
+
+## FE-20-11 — WebKit autenticado incorporado ao gate CI
+
+- Estado: `IMPLEMENTED`; o job `authenticated-mcp-e2e` do workflow frontend agora instala WebKit e executa os cenários autenticados em Chromium, Firefox e WebKit. A mudança alinha o gate remoto à matriz local FE-20-10, sem alterar o escopo funcional da aplicação.
+- EVIDENCE: `.github/workflows/frontend.yml` contém `playwright install --with-deps chromium firefox webkit` e executa `--project=chromium --project=firefox --project=webkit`. A execução remota deste novo SHA permanece pendente de observação pelo conector GitHub.
+- Limitação: `IMPLEMENTED`, ainda não `CI_VERIFIED`; não há workflow/status remoto observado para este commit. OIDC/MFA/Supabase remotos, leitor de tela, mobile/Tauri nativos, Lighthouse autenticado e revisão visual independente continuam não verificados.
+- Percentual do bloco: `100%` implementado; `0%` CI remoto verificado até o workflow executar.
