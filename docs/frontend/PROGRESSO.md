@@ -1683,6 +1683,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; operações contratuais continuam não homologadas.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-49 — superfícies operacionais com composição editorial fail-closed
+
+- Estado: `STATIC_VERIFIED` nas telas de Agenda, Assinaturas e Workflow; CI remoto pendente.
+- As três telas receberam contexto editorial, h1 com peso moderado, cards com borda/sombra neutra e descrições mais específicas do ambiente autorizado. `PermissionGate` e mensagens que bloqueiam operações sem FastAPI/MCP tenant-scoped foram preservados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-49-operational-surfaces-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; Agenda, Sign Engine e Workflow continuam não operacionais sem contratos oficiais.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

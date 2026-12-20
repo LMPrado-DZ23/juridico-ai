@@ -19,9 +19,12 @@ export function SignaturesListPage() {
       }
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Assinaturas Digitais</h1>
-          <p className="text-muted-foreground">
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Operação / assinatura
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Assinaturas Digitais</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
             Fila de aprovação e evidências de assinatura dos documentos.
           </p>
         </div>
@@ -37,7 +40,7 @@ export function SignaturesListPage() {
           </AlertDescription>
         </Alert>
 
-        <Card>
+        <Card className="border-border shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <PenTool className="h-5 w-5" aria-hidden="true" />

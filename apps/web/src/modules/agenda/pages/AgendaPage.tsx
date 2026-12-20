@@ -19,9 +19,14 @@ export function AgendaPage() {
       }
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Agenda Jurídica</h1>
-          <p className="text-muted-foreground">Audiências, prazos e reuniões do escritório.</p>
+        <div className="space-y-2 border-b border-border pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            Operação / agenda
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Agenda Jurídica</h1>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            Audiências, prazos e reuniões do escritório no ambiente autorizado.
+          </p>
         </div>
 
         <Alert role="status" aria-live="polite">
@@ -34,7 +39,7 @@ export function AgendaPage() {
           </AlertDescription>
         </Alert>
 
-        <Card>
+        <Card className="border-border shadow-none">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarDays className="h-5 w-5" aria-hidden="true" />

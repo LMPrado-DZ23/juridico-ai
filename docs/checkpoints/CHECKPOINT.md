@@ -2435,3 +2435,25 @@ homologadas.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-48 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-49 — superfícies operacionais com composição editorial fail-closed
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/modules/agenda/pages/AgendaPage.tsx`,
+`apps/web/src/modules/signatures/pages/SignaturesListPage.tsx`,
+`apps/web/src/modules/workflow/pages/WorkflowPage.tsx` e
+`apps/web/tests/fe20-49-operational-surfaces-editorial-integrity.test.ts`.
+
+EVIDENCE: contexto editorial, h1 moderado, cards institucionais e guards/
+mensagens fail-closed preservados. Asserções estáticas, `git diff --check` e
+Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto, E2E visual, leitor de tela
+manual e homologação visual independente. Agenda, Sign Engine e Workflow não
+foram declarados operacionais.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-49 para `CI_VERIFIED` se todos os gates concluírem `success`.
