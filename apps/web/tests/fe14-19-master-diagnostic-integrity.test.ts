@@ -10,6 +10,8 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
 
     expect(master).toContain('permission="master.view"');
     expect(master).toContain("Core Engine indisponível");
+    expect(master).toContain("Administração / plataforma");
+    expect(master).toContain("font-serif text-3xl font-semibold");
     expect(master).toContain('role="status"');
     expect(master).not.toContain("ATIVO");
     expect(master).not.toContain("RSA/AES ativas");
@@ -23,6 +25,8 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
 
     expect(diagnostic).toContain('permission="settings.diagnostic"');
     expect(diagnostic).toContain("Diagnóstico indisponível");
+    expect(diagnostic).toContain("Administração / observabilidade");
+    expect(diagnostic).toContain("font-serif text-3xl font-semibold");
     expect(diagnostic).toContain('role="status"');
     expect(diagnostic).toContain("Nenhum log, URL, identificador, metadata ou polling");
     expect(diagnostic).not.toContain("supabase");
@@ -30,5 +34,15 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
     expect(diagnostic).not.toContain("select('*')");
     expect(diagnostic).not.toContain("refetchInterval");
     expect(diagnostic).not.toContain("JSON.stringify");
+  });
+
+  it("mantém o perfil protegido com a mesma hierarquia editorial", () => {
+    const profile = read("src/routes/perfil.tsx");
+
+    expect(profile).toContain('permission="settings.view"');
+    expect(profile).toContain("Conta / identidade");
+    expect(profile).toContain("font-serif text-3xl font-semibold");
+    expect(profile).toContain("Perfil indisponível");
+    expect(profile).not.toContain("text-3xl font-bold tracking-tight");
   });
 });

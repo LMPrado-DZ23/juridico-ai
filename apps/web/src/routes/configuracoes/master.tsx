@@ -11,12 +11,15 @@ export const Route = createFileRoute("/configuracoes/master")({
 function MasterUnavailable() {
   return (
     <div className="container mx-auto space-y-6 py-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Core Engine DZ23</h1>
+      <header className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Administração / plataforma
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Core Engine DZ23</h1>
         <p className="text-muted-foreground">
           Administração dos módulos proprietários de infraestrutura jurídica.
         </p>
-      </div>
+      </header>
 
       <Alert role="status" aria-live="polite">
         <Lock className="h-4 w-4" />
@@ -28,7 +31,7 @@ function MasterUnavailable() {
         </AlertDescription>
       </Alert>
 
-      <Card>
+      <Card className="rounded-md shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" aria-hidden="true" />

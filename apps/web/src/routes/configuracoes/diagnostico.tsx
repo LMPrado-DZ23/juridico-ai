@@ -13,7 +13,12 @@ export const Route = createFileRoute("/configuracoes/diagnostico")({
 function DiagnosticUnavailable() {
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Painel de Diagnóstico</h1>
+      <header className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Administração / observabilidade
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Painel de Diagnóstico</h1>
+      </header>
       <Alert role="status" aria-live="polite">
         <Lock className="h-4 w-4" />
         <AlertTitle>Diagnóstico indisponível neste ambiente</AlertTitle>

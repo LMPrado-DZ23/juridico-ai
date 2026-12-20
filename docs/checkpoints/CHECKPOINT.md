@@ -14,6 +14,9 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
 - FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
   testes estruturais locais e scaffold Tauri passaram; CI nativo pendente.
+- FE-20-56: Core Engine, Diagnóstico e Perfil receberam hierarquia editorial;
+  diff check e Impeccable passaram; Vitest ficou bloqueado por `@dz23/contracts`
+  ausente no registry público.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

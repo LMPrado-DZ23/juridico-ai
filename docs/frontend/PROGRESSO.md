@@ -11,6 +11,7 @@ não aumenta o percentual verificado.
 - Progresso com evidência parcial: `148/158 = 93,7%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
+- FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO`
@@ -1633,6 +1634,20 @@ não aumenta o percentual verificado.
 - Percentual do bloco: `100%` do escopo local implementável e verificado;
   percentual global permanece `24,1%` porque a matriz global só sobe com
   `PASS`/`CI_VERIFIED` homologáveis.
+
+## FE-20-56 — superfícies protegidas de administração e identidade
+
+- Estado: `PARTIAL`; a composição editorial foi implementada, mas o teste Vitest
+  focalizado não pôde iniciar porque o ambiente tentou buscar `@dz23/contracts`
+  no npm e recebeu `ERR_PNPM_FETCH_404`.
+- Core Engine, Diagnóstico e Meu Perfil receberam contexto editorial, h1 serifado
+  com peso moderado, divisores e cards neutros, preservando `PermissionGate`,
+  avisos fail-closed, ausência de dados fabricados e ausência de polling/logs no
+  navegador.
+- EVIDENCE: inspeção focalizada, `git diff --check` e `impeccable detect []`
+  `PASS`; Vitest `NOT_VERIFIED`, bloqueado pela dependência privada ausente.
+- Percentual do bloco: `70%` implementado/verificado estaticamente; não promove
+  o percentual global, que permanece `24,1%` verificável.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 

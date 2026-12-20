@@ -11,10 +11,13 @@ export const Route = createFileRoute("/perfil")({
 function ProfileUnavailable() {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 py-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Meu Perfil</h1>
+      <header className="space-y-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Conta / identidade
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">Meu Perfil</h1>
         <p className="text-muted-foreground">Informações pessoais e preferências.</p>
-      </div>
+      </header>
 
       <Alert role="status" aria-live="polite">
         <Lock className="h-4 w-4" aria-hidden="true" />
@@ -26,7 +29,7 @@ function ProfileUnavailable() {
         </AlertDescription>
       </Alert>
 
-      <Card>
+      <Card className="rounded-md shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" aria-hidden="true" />
