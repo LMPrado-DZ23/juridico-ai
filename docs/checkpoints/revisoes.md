@@ -467,3 +467,13 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Estado: `STATIC_VERIFIED` parcial. O componente não é consumido pela rota
   financeira atual, que já está fail-closed; Vitest, typecheck, build, CI remoto
   e homologação visual independente permanecem pendentes.
+
+## Verificação estática — FE-20-47
+
+- FE-20-47 corrigiu a Central Google Workspace: os cards não fixam mais
+  `Desconectado`; o rótulo deriva de `currentStatus`, a conexão ativa impede
+  reconexão duplicada e escopos/auditoria continuam vindos do backend.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-47-google-integration-state.test.ts` criado.
+- Estado: `STATIC_VERIFIED` parcial. OAuth real, Vitest, typecheck, build, CI
+  remoto, E2E e homologação visual/assistiva independente permanecem pendentes.

@@ -75,6 +75,13 @@ export function GoogleWorkspaceCentral() {
 
   const currentStatus = status?.status ?? "indisponivel";
   const isConnected = currentStatus === "conectado" || currentStatus === "sincronizado";
+  const integrationStatusLabel = loading
+    ? "Verificando"
+    : currentStatus === "indisponivel"
+      ? "Indisponível"
+      : isConnected
+        ? "Conectado"
+        : "Não confirmado";
   const integrations = [
     {
       id: "google_mail",
@@ -260,20 +267,23 @@ export function GoogleWorkspaceCentral() {
 
               <div className="flex items-center justify-between pt-4 border-t">
                 <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-medium">
-                  <AlertCircle size={12} /> Desconectado
+                  {isConnected ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                  {integrationStatusLabel}
                 </div>
                 <Button
                   size="sm"
                   className="h-8 rounded-md px-4"
-                  disabled={currentStatus === "indisponivel" || actionLoading}
+                  disabled={currentStatus === "indisponivel" || actionLoading || isConnected}
                   onClick={() => void runConnectionAction(googleApiClient.connect)}
-                  aria-label={`Conectar ${integration.name} indisponível`}
+                  aria-label={`${isConnected ? "Google Workspace já conectado" : `Conectar ${integration.name}`}`}
                 >
                   <ExternalLink size={14} />
                   {actionLoading
                     ? "Conectando…"
                     : currentStatus === "indisponivel"
                       ? "Conectar — indisponível"
+                      : isConnected
+                        ? "Conectado"
                       : "Conectar"}
                 </Button>
               </div>

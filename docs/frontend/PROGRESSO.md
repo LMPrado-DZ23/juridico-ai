@@ -1667,6 +1667,14 @@ não aumenta o percentual verificado.
 - Limitação: o componente não é consumido pela rota financeira atual, que já está fail-closed; Vitest, typecheck, build, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-47 — integração Google com estado fiel ao backend
+
+- Estado: `STATIC_VERIFIED` na Central Google Workspace; CI remoto pendente.
+- Os cards de Gmail, Calendar, Drive e Contacts deixaram de fixar o rótulo `Desconectado`. O estado agora deriva do status retornado pelo backend (`Conectado`, `Indisponível`, `Não confirmado` ou `Verificando`) e a reconexão é bloqueada quando a integração já está conectada.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-47-google-integration-state.test.ts` criado.
+- Limitação: o componente continua dependente do contrato OAuth real; Vitest, typecheck, build, CI remoto, E2E OAuth e homologação visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

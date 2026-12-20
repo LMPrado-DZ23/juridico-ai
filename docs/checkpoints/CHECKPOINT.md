@@ -2393,3 +2393,23 @@ está fail-closed.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-46 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-47 — integração Google com estado fiel ao backend
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/modules/integrations/components/GoogleWorkspaceCentral.tsx`
+e `apps/web/tests/fe20-47-google-integration-state.test.ts`.
+
+EVIDENCE: cards de integração não fixam mais `Desconectado`; o estado deriva do
+backend, conexão ativa impede reconexão duplicada e status/escopos/auditoria
+continuam tenant-scoped. Asserções estáticas, `git diff --check` e Impeccable
+detect `[]` passaram.
+
+NÃO VERIFICADO: OAuth real, Vitest, typecheck, build, CI remoto, E2E OAuth e
+homologação visual/assistiva independente.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-47 para `CI_VERIFIED` se todos os gates concluírem `success`.
