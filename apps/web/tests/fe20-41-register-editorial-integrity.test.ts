@@ -11,6 +11,7 @@ describe("FE-20-41 cadastro: hierarquia editorial e marca", () => {
     expect(source).toContain('<h1 className="text-2xl font-semibold tracking-tight text-slate-900">Criar conta</h1>');
     expect(source).not.toContain("font-black tracking-tighter");
     expect(source).not.toContain("shadow-xl border-none");
+    expect(source).not.toContain("bg-muted/40");
   });
 
   it("preserva a marca oficial e os contratos de cadastro e convite", () => {
