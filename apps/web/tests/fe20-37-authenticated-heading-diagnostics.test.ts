@@ -13,4 +13,9 @@ describe("FE-20-37 matriz autenticada: diagnóstico de heading", () => {
   it("mantém a mensagem de rota nas violações Axe", () => {
     expect(source).toContain("${route.name} (${route.path}) possui violações Axe");
   });
+
+  it("mantém a regra de heading coberta por asserção explícita, sem duplicação instável do Axe", () => {
+    expect(source).toContain('visualPage.locator("h1")');
+    expect(source).toContain('.disableRules("page-has-heading-one")');
+  });
 });
