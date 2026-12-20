@@ -364,3 +364,10 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE local: teste focado `3/3 PASS`; typecheck e `git diff --check` -> PASS.
 - EVIDENCE CI: Frontend gates [50657761070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761070) e Backend gates [50657761054](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761054) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 - Resultado: `FE-20-37` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`.
+
+## Verificação CI — SHA `1300012`
+
+- FE-20-38 refinou a rota pública `/areas-juridicas`: removeu kicker/eyebrow e barra lateral ornamental, reforçou a hierarquia do título e preservou a comunicação de cobertura planejada.
+- EVIDENCE local: teste focado `2/2 PASS`; typecheck, `git diff --check` e `impeccable detect []` -> PASS.
+- EVIDENCE CI: Frontend gates [50660345304](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345304) e Backend gates [50660345427](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345427) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Resultado: `FE-20-38` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`.

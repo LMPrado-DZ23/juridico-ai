@@ -27,6 +27,14 @@ não aumenta o percentual verificado.
 - EVIDENCE CI: Frontend gates [50657761070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761070) e Backend gates [50657761054](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50657761054) concluíram `success` no SHA `6cd3022`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 - Resultado: a instabilidade da regra duplicada foi eliminada sem reduzir a cobertura explícita de headings; a missão global continua `PARTIAL`.
 
+## FE-20-38 — catálogo público de áreas com composição editorial
+
+- Estado: `CI_VERIFIED` para a revisão visual e estrutural da rota pública `/areas-juridicas`.
+- A página removeu o kicker/eyebrow genérico e a barra decorativa lateral, reforçando a hierarquia do título e usando um contêiner completo para o aviso de cobertura planejada. A página continua explícita de que “planejada” não significa integração ou fluxo operacional disponível.
+- EVIDENCE local: teste FE-20-38 `2/2 PASS`; typecheck, `git diff --check` e `impeccable detect []` passaram.
+- EVIDENCE CI: Frontend gates [50660345304](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345304) e Backend gates [50660345427](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50660345427) concluíram `success` no SHA `1300012`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Resultado: a superfície pública ficou mais editorial e menos genérica sem ampliar claims de produto; a missão global continua `PARTIAL`.
+
 ## Atualização de aceite — FE-20-05
 
 - O requisito das superfícies internas do piloto foi promovido para `CI_VERIFIED`.

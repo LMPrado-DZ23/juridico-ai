@@ -2187,3 +2187,27 @@ toolchains nativos completos e contratos backend reais das ações do piloto.
 
 PRÓXIMO PASSO: selecionar a próxima lacuna verificável do piloto web; manter a
 missão global parcial e não emitir `FRONTEND_10_DE_10`.
+
+## FE-20-38 — catálogo público de áreas com composição editorial
+
+STATUS: `CI_VERIFIED` na fatia; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / `1300012ce1e204a605807b63aee845cdd9067cf1`.
+
+ARQUIVOS: `apps/web/src/modules/legal-areas/pages/LegalAreasPage.tsx` e
+`apps/web/tests/fe20-38-legal-areas-editorial-integrity.test.ts`.
+
+EVIDENCE: o catálogo público removeu kicker/eyebrow e barra lateral ornamental,
+usa aviso com contêiner completo e mantém a distinção entre cobertura planejada
+e operação disponível. FE-20-38 `2/2`, typecheck, diff check e Impeccable detect
+`[]` locais; Frontend gates `50660345304` e Backend gates `50660345427`
+concluíram `success`, com Web, Mobile, Desktop e E2E autenticado MCP tenant A/B.
+
+REVISÃO: auto-revisão estrutural e craft-floor do Impeccable; homologação visual
+e assistiva manual independente continua pendente.
+
+NÃO VERIFICADO: leitor de tela manual, OIDC/MFA real, toolchains nativos
+completos, contratos backend reais e homologação visual independente.
+
+PRÓXIMO PASSO: selecionar a próxima lacuna verificável do piloto web e não
+emitir `FRONTEND_10_DE_10` sem evidência requisito a requisito.
