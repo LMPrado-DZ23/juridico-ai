@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "../../components/ui/card";
 import { toast } from "sonner";
 import { AlertCircle, UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
@@ -112,15 +111,15 @@ function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md shadow-xl border-none">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <Card className="w-full max-w-md border-slate-200 shadow-sm">
         <CardHeader className="space-y-1 text-center">
           <img
             src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
-            className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-contain"
+            className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-left object-contain"
           />
-          <CardTitle className="text-3xl font-black tracking-tighter">Criar Conta</CardTitle>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Criar conta</h1>
           <CardDescription>
             {inviteData
               ? "Você foi convidado para o escritório."
@@ -202,7 +201,7 @@ function RegisterPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button className="w-full font-bold h-11" type="submit" disabled={loading}>
+            <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

@@ -1615,6 +1615,14 @@ não aumenta o percentual verificado.
 - Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; a instalação local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
 
+## FE-20-41 — cadastro com hierarquia editorial e marca consistente
+
+- Estado: `STATIC_VERIFIED` na composição da rota `/auth/register`; CI remoto pendente.
+- O cadastro passou a usar h1 visível único, tipografia mais sóbria, card com borda/sombra discreta, fundo institucional claro e logo oficial sem distorção, preservando o cadastro Supabase e o bloqueio seguro de convites ainda não homologados.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-41-register-editorial-integrity.test.ts` criado.
+- Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+- Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

@@ -2253,3 +2253,24 @@ provedores reais. Nenhum contrato de autenticação foi alterado.
 
 PRÓXIMO PASSO: selecionar a próxima lacuna visual verificável do piloto web;
 não emitir `FRONTEND_10_DE_10` sem evidência requisito a requisito.
+
+## FE-20-41 — cadastro com hierarquia editorial
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/routes/auth/register.tsx` e
+`apps/web/tests/fe20-41-register-editorial-integrity.test.ts`.
+
+EVIDENCE: h1 visível único, tipografia sem peso excessivo, card com borda/sombra
+discreta, fundo institucional claro, logo oficial preservada e contratos de
+cadastro/convite mantidos. Asserções estáticas, `git diff --check` e
+Impeccable detect `[]` passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto, E2E visual, leitor de tela
+manual e homologação visual independente. A instalação local continua limitada
+por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-41 para `CI_VERIFIED` se todos os gates concluírem `success`.

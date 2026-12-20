@@ -391,3 +391,16 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972), ambos `success`.
 - Gates observados: typecheck, testes, lint, build de produção, E2E público/Axe/teclado, Lighthouse, contratos Mobile/Expo, build Desktop e E2E autenticado MCP com FastAPI, PostgreSQL e isolamento tenant A/B.
 - Resultado: FE-20-39 e FE-20-40 promovidos a `CI_VERIFIED`; a missão global permanece `PARTIAL`.
+
+## Verificação estática — FE-20-41
+
+- FE-20-41 refinou `/auth/register`: h1 visível único, tipografia mais sóbria,
+  card com borda/sombra discreta, fundo institucional claro e logo oficial
+  alinhada sem distorção. O cadastro Supabase e o bloqueio seguro de convites
+  não homologados foram preservados.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-41-register-editorial-integrity.test.ts` criado.
+- Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
+  homologação visual/assistiva independente permanecem pendentes. A execução
+  local segue limitada por `@dz23/contracts` ausente no registry npm
+  (`ERR_PNPM_FETCH_404`).
