@@ -2084,3 +2084,28 @@ CORREÇÃO: a CI inicial falhou porque o teste CSV não aceitava o estado
 `CI_VERIFIED` já usado pela matriz. O teste foi corrigido e a execução local
 subsequente passou com Web `97 arquivos / 285 testes`, Mobile `14`, Desktop
 build/smoke, typecheck, lint focal e `git diff --check`.
+
+## FE-20-34 — landing editorial e navegação acessível
+
+STATUS: `CI_VERIFIED` na fatia pública; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / `9c89643f015af0fc843afd838452a72f6331c7f0`.
+
+ARQUIVOS: `apps/web/src/routes/index.tsx` e
+`apps/web/tests/fe16-19-public-responsive-visual-integrity.test.ts`.
+
+EVIDENCE: Web `97 arquivos / 285 testes PASS`; typecheck, lint, Prettier,
+build, `git diff --check`, E2E público `10/10`, Axe, teclado e screenshots
+desktop/mobile locais; `impeccable detect` retornou `[]`. Frontend gates
+`50642176175` e Backend gates `50642176132` concluíram `success`, incluindo
+Mobile, Desktop, Lighthouse e E2E autenticado MCP tenant A/B.
+
+REVISÃO: dois agentes independentes read-only sem P0/P1. O consenso MCP
+externo falhou e não foi usado como aprovação.
+
+NÃO VERIFICADO: leitor de tela, OIDC/MFA real, toolchains nativos completos,
+homologação visual independente e os demais requisitos do objetivo global.
+
+PRÓXIMO PASSO: continuar a auditoria das demais superfícies frontend; não
+emitir `FRONTEND_10_DE_10` até que todos os requisitos obrigatórios estejam
+objetivamente evidenciados.

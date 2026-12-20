@@ -332,3 +332,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - A remoção do diagnóstico temporário deixou a suíte sem mudanças funcionais e confirmou novamente todos os gates frontend/backend.
 - EVIDENCE: Frontend gates [50634129567](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129567) e Backend gates [50634129526](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50634129526) concluíram `success`.
 - Resultado: o achado intermitente de `page-has-heading-one` no Firefox não foi reproduzido no run limpo; não há correção de produto a registrar para esse evento.
+
+## Verificação CI — SHA `9c89643f`
+
+- A landing recebeu refinamento editorial para reduzir aparência de template/IA: remoção de eyebrows e numeração decorativa, bordas laterais substituídas por contêineres completos, prévia responsiva e foco visível nos caminhos de navegação.
+- EVIDENCE local: Web `97 arquivos / 285 testes PASS`; typecheck, lint, Prettier, build, `git diff --check`, E2E público `10/10`, Axe, teclado e screenshots desktop/mobile passaram. `impeccable detect` retornou `[]`.
+- EVIDENCE CI: Frontend gates [50642176175](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176175) e Backend gates [50642176132](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176132) concluíram `success`; a matriz remota também passou Mobile, Desktop, Lighthouse e E2E autenticado MCP tenant A/B.
+- Revisão independente read-only: Hubble the 2nd e Kuhn the 2nd não encontraram P0/P1. O consenso MCP externo não foi considerado revisão válida porque falhou com `git_config_unsafe` e respostas inválidas.
+- Resultado: `FE-20-34` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`, sem emissão de `FRONTEND_10_DE_10`.

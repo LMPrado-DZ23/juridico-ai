@@ -1463,6 +1463,17 @@ não aumenta o percentual verificado.
 - Limitação: contrato Projuris FastAPI real, E2E visual desta alteração, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+## FE-20-34 — refinamento editorial da landing e acessibilidade de navegação
+
+- Estado: `CI_VERIFIED` para a fatia pública da landing no commit `9c89643f`.
+- A landing removeu rótulos decorativos e números de template, reduziu bordas laterais, reforçou a composição editorial dos blocos e ajustou a prévia do caso para telas menores.
+- O menu móvel ganhou `aria-expanded`, `aria-controls`, fechamento por Escape e foco visível; navegação desktop/móvel e links da página receberam foco visível explícito.
+- EVIDENCE local: suíte Web `97 arquivos / 285 testes PASS`; typecheck, lint, Prettier, build, `git diff --check`; E2E público Chromium `10/10 PASS`, Axe, teclado e ausência de overflow; screenshots desktop 1440x900 e mobile 390x844; `impeccable detect` -> `[]`.
+- EVIDENCE remota: Frontend gates [50642176175](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176175) e Backend gates [50642176132](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176132) -> `success`, cobrindo Web, Mobile, Desktop, Lighthouse e E2E autenticado MCP tenant A/B.
+- REVISÃO: dois agentes independentes read-only não encontraram P0/P1; o consenso externo falhou por configuração Git e respostas inválidas, não sendo usado como aprovação.
+- Limitação: leitor de tela, OIDC/MFA real, toolchains nativos completos e revisão independente externa continuam `NOT_VERIFIED`; não emitir `FRONTEND_10_DE_10`.
+- Percentual do bloco: `100%` na fatia editorial pública e gates aplicáveis; indicador global `PARTIAL`.
+
 ## Verificação CI — SHA `e7714d0`
 
 - O teste autenticado foi confirmado novamente sem diagnóstico temporário ou alteração especulativa de semântica nas páginas.
