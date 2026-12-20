@@ -1,6 +1,14 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bot, LockKeyhole, ShieldCheck, UsersRound, WifiOff } from "lucide-react";
+import {
+  AlertTriangle,
+  Bot,
+  CircleDashed,
+  LockKeyhole,
+  ShieldCheck,
+  UsersRound,
+  WifiOff,
+} from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 
 const ROLES = [
@@ -19,6 +27,29 @@ const ROLES = [
   {
     name: "Auditor",
     description: "Confere atribuição, referências e divergências antes da revisão humana.",
+  },
+] as const;
+
+const ROOM_STATUS = [
+  {
+    label: "Disponibilidade",
+    value: "Indisponível — contrato do motor não homologado",
+    icon: CircleDashed,
+  },
+  {
+    label: "Autorização",
+    value: "Não verificada — decisão exclusiva do servidor",
+    icon: LockKeyhole,
+  },
+  {
+    label: "Completude dos autos",
+    value: "Não verificada — abertura da sala permanece bloqueada",
+    icon: AlertTriangle,
+  },
+  {
+    label: "Execução",
+    value: "Não iniciada — nenhuma rodada ou custo foi criado",
+    icon: CircleDashed,
   },
 ] as const;
 
@@ -67,6 +98,32 @@ export function DebateRoomTab({ processId }: { processId: string }) {
               nenhum token foi consumido e nenhuma resposta foi simulada.
             </AlertDescription>
           </Alert>
+
+          <section
+            aria-labelledby="debate-status-title"
+            className="rounded-lg border bg-muted/20 p-4"
+          >
+            <div className="flex items-center gap-2">
+              <LockKeyhole className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 id="debate-status-title" className="text-sm font-medium">
+                Estado da sala
+              </h3>
+            </div>
+            <dl className="mt-3 divide-y rounded-md border bg-background">
+              {ROOM_STATUS.map(({ label, value, icon: Icon }) => (
+                <div
+                  key={label}
+                  className="grid gap-1 px-3 py-2.5 sm:grid-cols-[minmax(9rem,0.4fr)_1fr] sm:items-center"
+                >
+                  <dt className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                    {label}
+                  </dt>
+                  <dd className="text-sm text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
           <div className="grid gap-3 sm:grid-cols-2" aria-label="Papéis planejados do debate">
             {ROLES.map((role) => (

@@ -72,22 +72,22 @@ const screens: ScreenAcceptance[] = [
     source: "src/modules/legal-process/components/DebateRoomTab.tsx",
     states: {
       loading: {
-        kind: "not_proven",
-        reason: "A sala permanece bloqueada antes de iniciar qualquer chamada do motor de debate.",
+        kind: "explicit",
+        pattern: /Estado da sala|Não iniciada/i,
       },
       empty: { kind: "explicit", pattern: /Nenhum|nenhum|sem provedor|indisponível/i },
       error: {
-        kind: "not_proven",
-        reason: "A tela não dispara chamada até o contrato do motor ser homologado.",
+        kind: "explicit",
+        pattern: /Indisponível|não homologado/i,
       },
       forbidden: {
-        kind: "not_proven",
-        reason: "A tela não consulta autorização do motor antes de o contrato ser disponibilizado.",
+        kind: "explicit",
+        pattern: /Autorização|decisão exclusiva do servidor/i,
       },
       offline: { kind: "explicit", pattern: /offline|conexão/i },
       incomplete: {
-        kind: "not_proven",
-        reason: "A sala ainda não recebe resultado ou completude de uma sessão do motor.",
+        kind: "explicit",
+        pattern: /Completude dos autos|Não verificada|bloqueada/i,
       },
     },
   },

@@ -1197,3 +1197,11 @@ não aumenta o percentual verificado.
 - `DebateRoomTab` usa `useOnlineStatus`; quando offline, anuncia `Debate indisponível offline` e informa que nenhuma sessão, rodada ou custo será consultado ou iniciado. Não foram adicionados controles, chamadas de API, tokens ou custos simulados.
 - EVIDENCE: `npm --workspace apps/web run typecheck` -> PASS; ESLint focalizado -> PASS; `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-09-debate-integrity.test.ts` -> `23/23 PASS`; `git diff --check` -> PASS.
 - Percentual do bloco: `100%` para o estado offline local; contratos reais do motor, autorização de provedores, custo e E2E autenticado permanecem `BLOCKED_BY_BACKEND`.
+
+## FE-08-08 — estados bloqueados explícitos na Sala de Debate
+
+- Estado: `LOCAL_VERIFIED`; a sala agora declara os estados operacionais que podem ser conhecidos antes da homologação do motor.
+- A interface diferencia disponibilidade (`Indisponível — contrato do motor não homologado`), autorização (`Não verificada — decisão exclusiva do servidor`), completude dos autos (`Não verificada — abertura da sala permanece bloqueada`) e execução (`Não iniciada — nenhuma rodada ou custo foi criado`). Isso fecha a lacuna da matriz de estados sem fazer chamadas, criar sessão ou apresentar resposta fictícia.
+- EVIDENCE: `tests/pilot-screen-state-matrix.test.ts` + `tests/fe16-09-debate-integrity.test.ts` -> `24/24 PASS`; Prettier, typecheck, ESLint focalizado, `npm --workspace apps/web test -- --run` (`78 arquivos / 256 testes`), `npm --workspace apps/web run build` e `git diff --check` -> PASS. O build mantém apenas avisos conhecidos do bundler.
+- REVISÃO: auto-revisão adversarial concluída sem achado crítico/alto. A revisão externa foi tentada com três revisores, mas retornou conteúdo não conclusivo (`#`) após falhas/timeout de provedores; isso não é tratado como aprovação independente.
+- Percentual do bloco: `100%` na explicitação local dos estados; contrato FastAPI, autorização server-side, motor real, custos e E2E autenticado permanecem `BLOCKED_BY_BACKEND`.

@@ -32,4 +32,12 @@ describe("FE-16-09 integridade da sala de debate", () => {
     expect(source).toContain("Nenhuma sessão, rodada ou custo");
     expect(source).toContain('role="status"');
   });
+
+  it("expõe os estados bloqueados sem transformar ausência de contrato em execução", () => {
+    expect(source).toContain("Estado da sala");
+    expect(source).toContain("Indisponível — contrato do motor não homologado");
+    expect(source).toContain("Não verificada — decisão exclusiva do servidor");
+    expect(source).toContain("Não verificada — abertura da sala permanece bloqueada");
+    expect(source).toContain("Não iniciada — nenhuma rodada ou custo foi criado");
+  });
 });
