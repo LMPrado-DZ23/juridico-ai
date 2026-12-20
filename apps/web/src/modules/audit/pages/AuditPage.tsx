@@ -103,6 +103,10 @@ interface IsolationStatus {
   tenant_source: string;
 }
 
+const AUDIT_CONTRACT_AVAILABLE = false;
+const AUDIT_UNAVAILABLE_REASON =
+  "O contrato FastAPI tenant-scoped de auditoria e privacidade ainda não foi homologado. Nenhuma consulta ou exportação foi iniciada.";
+
 async function getJson<T>(path: string, schema: z.ZodType<T>): Promise<Load<T>> {
   try {
     return { status: "ready", data: await apiRequest(path, { schema }) };
@@ -141,12 +145,30 @@ function shortHash(value: string | null): string {
 export function AuditPage() {
   const online = useOnlineStatus();
   const [filters, setFilters] = useState({ ator: "", acao: "", recurso: "", de: "", ate: "" });
-  const [trail, setTrail] = useState<Load<AuditTrailResponse>>({ status: "loading" });
-  const [integrity, setIntegrity] = useState<Load<IntegrityEvidence>>({ status: "loading" });
-  const [requests, setRequests] = useState<Load<SubjectRequestsResponse>>({ status: "loading" });
-  const [privacy, setPrivacy] = useState<Load<PrivacyRecord>>({ status: "loading" });
-  const [keys, setKeys] = useState<Load<KeyStatus[]>>({ status: "loading" });
-  const [isolation, setIsolation] = useState<Load<IsolationStatus>>({ status: "loading" });
+  const [trail, setTrail] = useState<Load<AuditTrailResponse>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
+  const [integrity, setIntegrity] = useState<Load<IntegrityEvidence>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
+  const [requests, setRequests] = useState<Load<SubjectRequestsResponse>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
+  const [privacy, setPrivacy] = useState<Load<PrivacyRecord>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
+  const [keys, setKeys] = useState<Load<KeyStatus[]>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
+  const [isolation, setIsolation] = useState<Load<IsolationStatus>>({
+    status: "unavailable",
+    reason: AUDIT_UNAVAILABLE_REASON,
+  });
 
   const [exportReason, setExportReason] = useState("");
   const [exportState, setExportState] = useState<{
@@ -158,6 +180,10 @@ export function AuditPage() {
   });
 
   const loadTrail = useCallback(async () => {
+    if (!AUDIT_CONTRACT_AVAILABLE) {
+      setTrail({ status: "unavailable", reason: AUDIT_UNAVAILABLE_REASON });
+      return;
+    }
     setTrail({ status: "loading" });
     if (!online) {
       setTrail({
@@ -186,6 +212,7 @@ export function AuditPage() {
   }, [loadTrail]);
 
   useEffect(() => {
+    if (!AUDIT_CONTRACT_AVAILABLE) return;
     if (!online) {
       setIntegrity({
         status: "unavailable",
@@ -225,6 +252,10 @@ export function AuditPage() {
   }, [online]);
 
   const handleExport = async () => {
+    if (!AUDIT_CONTRACT_AVAILABLE) {
+      setExportState({ status: "done", message: AUDIT_UNAVAILABLE_REASON });
+      return;
+    }
     if (!online) {
       setExportState({
         status: "done",
@@ -377,7 +408,11 @@ export function AuditPage() {
                 />
               </div>
               <div className="md:col-span-5">
-                <Button onClick={() => void loadTrail()} variant="outline">
+                <Button
+                  onClick={() => void loadTrail()}
+                  variant="outline"
+                  disabled={!AUDIT_CONTRACT_AVAILABLE}
+                >
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Consultar trilha
                 </Button>
@@ -470,7 +505,8 @@ export function AuditPage() {
               </div>
               <Button
                 onClick={() => void handleExport()}
-                disabled={exportState.status === "sending"}
+                disabled={!AUDIT_CONTRACT_AVAILABLE || exportState.status === "sending"}
+                title={!AUDIT_CONTRACT_AVAILABLE ? AUDIT_UNAVAILABLE_REASON : undefined}
               >
                 <Download className="mr-2 h-4 w-4" />
                 Solicitar exportação

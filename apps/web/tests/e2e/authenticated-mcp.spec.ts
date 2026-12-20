@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 test.skip(
@@ -126,6 +127,99 @@ async function dismissFirstRunOverlays(page: Page) {
       await page.waitForTimeout(250);
     }
   }
+}
+
+const PILOT_VIEWPORTS = [
+  { name: "desktop", width: 1280, height: 720 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "mobile", width: 390, height: 844 },
+] as const;
+
+type PilotVisualRoute = {
+  name: string;
+  path: string;
+  heading: string;
+  readyText: string | RegExp;
+  permissions?: string[];
+};
+
+const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
+  {
+    name: "lista-processos",
+    path: "/processos",
+    heading: "Processos",
+    readyText: "Caso E2E A",
+  },
+  {
+    name: "ficha-processo",
+    path: `/processos/${CASE_A}`,
+    heading: "Caso E2E A",
+    readyText: "Sofia IA no caso",
+  },
+  {
+    name: "central-documental",
+    path: "/documentos",
+    heading: "Central Documental",
+    readyText: "Central Documental indisponível",
+  },
+  {
+    name: "sala-debate",
+    path: "/debate",
+    heading: "Sala de debate",
+    readyText: "Motor de debate não verificado",
+    permissions: ["settings.view", "process.view"],
+  },
+  {
+    name: "minutas",
+    path: "/pecas-juridicas",
+    heading: "Minutas jurídicas",
+    readyText: "Minutas e Aprovações indisponíveis neste ambiente",
+    permissions: ["settings.view", "draft.view"],
+  },
+  {
+    name: "fila-aprovacao",
+    path: "/aprovacoes",
+    heading: "Fila de aprovação",
+    readyText: "Nenhuma minuta final, aprovação ou exportação",
+    permissions: ["settings.view", "draft.view"],
+  },
+  {
+    name: "auditoria",
+    path: "/auditoria",
+    heading: "Auditoria e privacidade",
+    readyText: "Indisponível",
+  },
+  {
+    name: "configuracoes",
+    path: "/configuracoes",
+    heading: "Configurações",
+    readyText: "Administração indisponível neste ambiente",
+  },
+  {
+    name: "central-mcp",
+    path: "/configuracoes/mcp",
+    heading: "Central MCP",
+    readyText: "confirmado pelo contrato da API",
+  },
+] as const;
+
+async function installVisualRuntimeMonitors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("requestfailed", (request) => {
+    errors.push(
+      `Falha de rede: ${request.url()} :: ${request.failure()?.errorText ?? "desconhecida"}`,
+    );
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      errors.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
+  return errors;
 }
 
 test.describe("Central MCP autenticada", () => {
@@ -276,5 +370,68 @@ test.describe("Central MCP autenticada", () => {
       timeout: 15_000,
     });
     await expect(page.getByText("Administração indisponível neste ambiente")).toBeVisible();
+  });
+
+  test.describe("matriz visual autenticada das telas do piloto", () => {
+    test.setTimeout(180_000);
+
+    for (const viewport of PILOT_VIEWPORTS) {
+      test(`renderiza as nove telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+        page,
+      }, testInfo) => {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+        for (const route of PILOT_VISUAL_ROUTES) {
+          const visualPage = await page.context().newPage();
+          try {
+            await visualPage.setViewportSize({ width: viewport.width, height: viewport.height });
+            const runtimeErrors = await installVisualRuntimeMonitors(visualPage);
+            await prepareAuthenticatedPage(
+              visualPage,
+              "e2e-user-a",
+              TENANT_A,
+              route.permissions ?? ["settings.view"],
+            );
+            await visualPage.addInitScript(() => {
+              localStorage.setItem("dz23_onboarding_done_v1", "1");
+              localStorage.setItem("dz23_cookie_consent_v1", "rejected");
+            });
+            await visualPage.goto(route.path);
+            await expect(
+              visualPage.getByText("Carregando permissões...", { exact: true }),
+            ).toHaveCount(0, { timeout: 15_000 });
+            await expect(
+              visualPage.getByRole("heading", { name: route.heading, exact: true }),
+            ).toBeVisible({
+              timeout: 15_000,
+            });
+            await expect(visualPage.getByText(route.readyText, { exact: false })).toBeVisible({
+              timeout: 15_000,
+            });
+
+            const layout = await visualPage.evaluate(() => ({
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+            }));
+            expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+            expect(runtimeErrors).toEqual([]);
+
+            const axeResults = await new AxeBuilder({ page: visualPage }).analyze();
+            await testInfo.attach(`axe-${viewport.name}-${route.name}.json`, {
+              body: JSON.stringify(axeResults, null, 2),
+              contentType: "application/json",
+            });
+            expect(axeResults.violations).toEqual([]);
+
+            await visualPage.screenshot({
+              path: testInfo.outputPath(`pilot-${route.name}-${viewport.name}.png`),
+              fullPage: true,
+            });
+          } finally {
+            await visualPage.close();
+          }
+        }
+      });
+    }
   });
 });

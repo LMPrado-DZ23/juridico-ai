@@ -148,7 +148,9 @@ export function DocumentsListPage() {
                   <TableHead>Vínculo</TableHead>
                   <TableHead>Tamanho</TableHead>
                   <TableHead>Data</TableHead>
-                  <TableHead className="w-[50px]"></TableHead>
+                  <TableHead className="w-[50px]">
+                    <span className="sr-only">Ações do documento</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -147,7 +147,7 @@ export function ProcessesListPage() {
     switch (priority) {
       case "urgent":
       case "high":
-        return "bg-red-500/10 text-red-500 hover:bg-red-500/20 border-red-500/20";
+        return "bg-destructive/10 text-destructive hover:bg-destructive/20 border-destructive/20";
       case "medium":
         return "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20 border-yellow-500/20";
       case "low":
@@ -278,7 +278,9 @@ export function ProcessesListPage() {
               <TableHead scope="col">Cliente</TableHead>
               <TableHead scope="col">Prioridade</TableHead>
               <TableHead scope="col">Status</TableHead>
-              <TableHead className="w-[50px]"></TableHead>
+              <TableHead className="w-[50px]">
+                <span className="sr-only">Ações do processo</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -151,7 +151,7 @@ export function ProcessDetailsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild className="rounded-full h-10 w-10">
-            <Link to="/processos">
+            <Link to="/processos" aria-label="Voltar para processos">
               <ChevronLeft className="h-5 w-5" />
             </Link>
           </Button>

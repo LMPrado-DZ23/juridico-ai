@@ -337,7 +337,9 @@ function SettingsPage() {
                     <TableHead>E-mail</TableHead>
                     <TableHead>Papel</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="w-[50px]"></TableHead>
+                    <TableHead className="w-[50px]">
+                      <span className="sr-only">Ações do usuário</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

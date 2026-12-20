@@ -36,16 +36,16 @@ export function AutosViewer({ processId }: { processId: string }) {
       <CardContent className="space-y-4 pt-4">
         <div className="rounded-lg border border-dashed p-6" role="status" aria-live="polite">
           <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" aria-hidden="true" />
-          <h3 className="text-center text-sm font-medium">Visualizador de autos indisponível</h3>
+          <h2 className="text-center text-sm font-medium">Visualizador de autos indisponível</h2>
           <p className="mt-2 text-center text-xs text-muted-foreground">
             {MENSAGEM_CONTRATO_INDISPONIVEL}
           </p>
         </div>
 
         <div className="border-t pt-3">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Referências
-          </h3>
+          </h2>
           <p className="text-xs text-muted-foreground">
             Referências com versão, página e offsets somente serão exibidas após a disponibilização
             do validador de citações tenant-scoped.
