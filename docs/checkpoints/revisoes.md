@@ -233,3 +233,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local final: teste focado `1/1 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
 - Revisão externa/independente: não executada nesta fatia.
 - Limitação: operação Sofia/admin, contrato FastAPI/MCP, E2E visual, build pós-edição e CI remoto permanecem pendentes.
+
+## FE-20-28
+
+- Escopo revisado: remoção de `repositories/supabase-repository.ts` após busca confirmar ausência de subclasses e imports.
+- Auto-revisão confirmou que a menção restante era somente a descrição genérica da estrutura de módulos; nenhum contrato ativo foi alterado.
+- Evidência local final: teste focado `1/1 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+- Revisão externa/independente: não executada nesta fatia.
+- Limitação: repositórios operacionais, contrato FastAPI/MCP, E2E visual, build pós-edição e CI remoto permanecem pendentes.

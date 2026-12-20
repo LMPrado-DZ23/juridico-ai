@@ -2012,3 +2012,17 @@ independente externa não executada.
 
 NÃO VERIFICADO: operação Sofia/admin, contrato FastAPI/MCP, E2E visual, build
 pós-edição, CI remoto e revisão independente.
+
+## FE-20-28 — remoção de abstração de repositório Supabase órfã
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: busca de subclasses/imports confirmou que `SupabaseRepository` não
+tinha consumidores; o arquivo foi removido. Teste focado `1/1 PASS`, typecheck,
+ESLint focal e `git diff --check` passaram.
+
+REVISÃO: auto-revisão de consumidores e reteste estrutural. Revisão independente
+externa não executada.
+
+NÃO VERIFICADO: repositórios operacionais, contrato FastAPI/MCP, E2E visual,
+build pós-edição, CI remoto e revisão independente.

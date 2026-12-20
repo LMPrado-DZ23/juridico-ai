@@ -1431,6 +1431,14 @@ não aumenta o percentual verificado.
 - Limitação: contrato FastAPI/MCP, operação Sofia/admin real, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+## FE-20-28 — remoção de abstração de repositório Supabase órfã
+
+- Estado: `LOCAL_VERIFIED` na limpeza estrutural de uma abstração sem implementações.
+- `repositories/supabase-repository.ts` foi removido após busca comprovar ausência de subclasses e imports; a referência restante era apenas documentação estrutural genérica.
+- EVIDENCE: teste focado `1/1 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: repositórios operacionais, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.
