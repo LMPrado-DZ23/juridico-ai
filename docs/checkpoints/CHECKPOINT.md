@@ -2109,3 +2109,29 @@ homologação visual independente e os demais requisitos do objetivo global.
 PRÓXIMO PASSO: continuar a auditoria das demais superfícies frontend; não
 emitir `FRONTEND_10_DE_10` até que todos os requisitos obrigatórios estejam
 objetivamente evidenciados.
+
+## FE-20-35 — lista de processos responsiva e recuperável
+
+STATUS: `CI_VERIFIED` na fatia; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / `893b9bb40b07749a86030971a753fd03a7dcdc8d`.
+
+ARQUIVOS: `apps/web/src/modules/legal-process/pages/ProcessesListPage.tsx`,
+`apps/web/tests/fe20-35-process-list-responsive.test.ts` e alinhamento do
+cenário E2E em `apps/web/tests/e2e/authenticated-mcp.spec.ts`.
+
+EVIDENCE: rolagem horizontal acessível com tabela de largura mínima; estado
+vazio sem filtros e estado filtrado distinguíveis; `2/2` no teste focado, Web
+`98 arquivos / 287 testes`, typecheck, lint, build, diff check e Impeccable
+detect `[]` locais. A CI inicial `50645967098` falhou por expectativa E2E
+desatualizada; após correção, Frontend gates `50647731491` e Backend gates
+`50647731405` concluíram `success` com Web, Mobile, Desktop, Lighthouse e E2E
+autenticado MCP tenant A/B.
+
+REVISÃO: auto-revisão do contrato de estados vazios e reteste CI completo.
+
+NÃO VERIFICADO: leitor de tela nativo, OIDC/MFA real, build nativo completo e
+homologação visual independente.
+
+PRÓXIMO PASSO: selecionar a próxima fatia de maior impacto do piloto web ou
+documentar gaps de mobile/desktop sem fingir operação bloqueada pelo backend.

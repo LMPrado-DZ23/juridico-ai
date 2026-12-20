@@ -1474,6 +1474,15 @@ não aumenta o percentual verificado.
 - Limitação: leitor de tela, OIDC/MFA real, toolchains nativos completos e revisão independente externa continuam `NOT_VERIFIED`; não emitir `FRONTEND_10_DE_10`.
 - Percentual do bloco: `100%` na fatia editorial pública e gates aplicáveis; indicador global `PARTIAL`.
 
+## FE-20-35 — lista de processos responsiva e estado vazio recuperável
+
+- Estado: `CI_VERIFIED` no commit `893b9bb4`.
+- A lista de processos agora mantém a tabela legível em telas estreitas com rolagem horizontal acessível, largura mínima deliberada e foco de teclado no contêiner. O estado vazio distingue ausência de processos autorizados de ausência de resultados por filtro e oferece `Limpar filtros` quando aplicável.
+- EVIDENCE local: teste focado `2/2 PASS`; suíte Web `98 arquivos / 287 testes PASS`; typecheck, lint, build, `git diff --check` e `impeccable detect` -> `[]`.
+- EVIDENCE CI: a primeira execução [50645967098](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50645967098) encontrou uma expectativa E2E desatualizada e foi tratada como `FAIL`; o teste foi alinhado ao estado sem filtros em `893b9bb4`. O reteste Frontend gates [50647731491](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731491) e Backend gates [50647731405](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731405) concluiu `success`, incluindo Web, Mobile, Desktop, Lighthouse e E2E autenticado MCP tenant A/B.
+- Limitação: leitor de tela nativo, OIDC/MFA real, build nativo completo e homologação visual independente continuam `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na melhoria responsiva e de estados da lista; indicador global permanece `PARTIAL`.
+
 ## Verificação CI — SHA `e7714d0`
 
 - O teste autenticado foi confirmado novamente sem diagnóstico temporário ou alteração especulativa de semântica nas páginas.

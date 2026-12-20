@@ -340,3 +340,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - EVIDENCE CI: Frontend gates [50642176175](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176175) e Backend gates [50642176132](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50642176132) concluíram `success`; a matriz remota também passou Mobile, Desktop, Lighthouse e E2E autenticado MCP tenant A/B.
 - Revisão independente read-only: Hubble the 2nd e Kuhn the 2nd não encontraram P0/P1. O consenso MCP externo não foi considerado revisão válida porque falhou com `git_config_unsafe` e respostas inválidas.
 - Resultado: `FE-20-34` promovido a `CI_VERIFIED`; a missão global permanece `PARTIAL`, sem emissão de `FRONTEND_10_DE_10`.
+
+## Verificação CI — SHA `893b9bb4`
+
+- FE-20-35 melhorou a responsividade da lista de processos e tornou os estados vazios acionáveis, mantendo a distinção entre ausência de processos autorizados e resultado vazio por filtro.
+- EVIDENCE local: teste focado `2/2 PASS`; Web `98 arquivos / 287 testes PASS`; typecheck, lint, build, `git diff --check` e Impeccable detect `[]` passaram.
+- A primeira CI do commit de implementação [50645967098](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50645967098) falhou somente porque o E2E ainda esperava a mensagem antiga no cenário sem filtros. O teste foi corrigido no commit `893b9bb4`.
+- EVIDENCE do reteste: Frontend gates [50647731491](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731491) e Backend gates [50647731405](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50647731405) concluíram `success`; Web, Mobile, Desktop, Lighthouse, E2E público e E2E autenticado MCP tenant A/B passaram.
+- Resultado: `FE-20-35` promovido a `CI_VERIFIED`; nenhuma falha conhecida permanece dentro da fatia, e a missão global continua `PARTIAL`.
