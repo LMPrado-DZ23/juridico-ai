@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpCircle, Wallet, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
 import { useFinancialSummary } from "../hooks/use-finance";
+import { IntegrationUnavailableNotice } from "@/modules/integrations/components/IntegrationUnavailableNotice";
 
 export function FinancialSummaryCards() {
   const { data: summary, isLoading } = useFinancialSummary();
@@ -15,14 +16,16 @@ export function FinancialSummaryCards() {
     );
   }
 
-  const totals = summary || {
-    saldo_atual: 0,
-    receita_mensal: 0,
-    receita_anual: 0,
-    honorarios_pendentes: 0,
-    honorarios_recebidos: 0,
-    inadimplencia: 0,
-  };
+  if (!summary) {
+    return (
+      <IntegrationUnavailableNotice>
+        Os indicadores financeiros não estão disponíveis neste ambiente. Nenhum saldo, receita,
+        honorário ou inadimplência é inferido como zero sem resposta autorizada do serviço.
+      </IntegrationUnavailableNotice>
+    );
+  }
+
+  const totals = summary;
 
   const formatBRL = (val: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(val);
@@ -30,7 +33,7 @@ export function FinancialSummaryCards() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-4">
-        <Card className="border-none shadow-sm bg-card">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               Saldo Atual
@@ -43,7 +46,7 @@ export function FinancialSummaryCards() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-card">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               Receita Mensal
@@ -58,7 +61,7 @@ export function FinancialSummaryCards() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-card">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               Honorários Pendentes
@@ -73,7 +76,7 @@ export function FinancialSummaryCards() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-red-50/50 border-red-100">
+        <Card className="border-red-100 bg-red-50/50 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-red-800 uppercase tracking-wider">
               Inadimplência
@@ -88,7 +91,7 @@ export function FinancialSummaryCards() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="border-none shadow-sm bg-card">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               Honorários Recebidos (Total)
@@ -103,7 +106,7 @@ export function FinancialSummaryCards() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-card">
+        <Card className="border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
             <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
               Receita Anual

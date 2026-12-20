@@ -455,3 +455,15 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
   criado.
 - Estado: `STATIC_VERIFIED` parcial. Vitest, typecheck, build, CI remoto e
   homologação visual/assistiva independente permanecem pendentes.
+
+## Verificação estática — FE-20-46
+
+- FE-20-46 removeu do resumo financeiro reutilizável o fallback que apresentava
+  ausência de resposta como `R$ 0,00`. Agora a interface informa indisponibilidade
+  e não infere saldo, receita, honorários ou inadimplência; os cartões também
+  seguem a borda institucional.
+- EVIDENCE local: asserções estáticas, `git diff --check` e `impeccable detect []`
+  `PASS`; teste estrutural `fe20-46-financial-summary-integrity.test.ts` criado.
+- Estado: `STATIC_VERIFIED` parcial. O componente não é consumido pela rota
+  financeira atual, que já está fail-closed; Vitest, typecheck, build, CI remoto
+  e homologação visual independente permanecem pendentes.

@@ -1659,6 +1659,14 @@ não aumenta o percentual verificado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; contratos FastAPI tenant-scoped continuam sem operação declarada nesta fatia.
 - Percentual do bloco: `60%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
 
+## FE-20-46 — resumo financeiro sem inferência de saldo
+
+- Estado: `STATIC_VERIFIED` no componente financeiro reutilizável; CI remoto pendente.
+- O fallback que convertia ausência de resposta em `R$ 0,00` foi removido. Sem resumo autorizado, a interface informa indisponibilidade e não infere saldo, receita, honorários ou inadimplência. Os cartões também adotam borda institucional e sombra neutra.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-46-financial-summary-integrity.test.ts` criado.
+- Limitação: o componente não é consumido pela rota financeira atual, que já está fail-closed; Vitest, typecheck, build, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
 - Estado: `CI_VERIFIED` na composição da rota `/auth/login`.

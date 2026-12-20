@@ -2372,3 +2372,24 @@ operacional nesta fatia.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-45 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## FE-20-46 — resumo financeiro sem inferência de saldo
+
+STATUS: `STATIC_VERIFIED` parcial; missão global continua `PARTIAL`.
+
+BRANCH/SHA: `fatia/f1-01-api-foundation` / próximo commit da fatia.
+
+ARQUIVOS: `apps/web/src/modules/finance/components/FinancialSummaryCards.tsx`
+e `apps/web/tests/fe20-46-financial-summary-integrity.test.ts`.
+
+EVIDENCE: ausência de resposta não renderiza mais valores financeiros zerados;
+há indisponibilidade explícita e os cartões usam borda institucional/sombra
+neutra. Asserções estáticas, `git diff --check` e Impeccable detect `[]`
+passaram.
+
+NÃO VERIFICADO: Vitest, typecheck, build, CI remoto e homologação visual
+independente. O componente não é consumido pela rota financeira atual, que já
+está fail-closed.
+
+PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
+promover FE-20-46 para `CI_VERIFIED` se todos os gates concluírem `success`.
