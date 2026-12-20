@@ -383,4 +383,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 - FE-20-40 refinou `/auth/login`: h1 visível único, tipografia mais sóbria, card com contêiner institucional discreto e logo oficial alinhada à esquerda.
 - EVIDENCE local: asserções estáticas `PASS`; `git diff --check` e `impeccable detect []` `PASS`.
-- Estado: `LOCAL_VERIFIED` parcial; após corrigir `TS6133`, o CI `50664385969` passou typecheck e 103/298 testes, mas falhou no lint por uma única quebra Prettier no h1. A formatação foi corrigida; novo CI e revisão visual/assistiva independente permanecem pendentes. Nenhum contrato de autenticação foi alterado.
+- Estado: `CI_VERIFIED`; após corrigir `TS6133` e a formatação Prettier do h1, o Frontend gates `50664686965` e Backend gates `50664686972` concluíram `success`, incluindo Web, Mobile, Desktop e E2E autenticado MCP tenant A/B. Revisão visual/assistiva independente e OIDC/MFA real permanecem pendentes. Nenhum contrato de autenticação foi alterado.
+
+## Verificação CI — FE-20-39 e FE-20-40
+
+- SHA: `7fb1dd7030fb8422f566a33565d7ab3cd581291c` na branch `fatia/f1-01-api-foundation`.
+- EVIDENCE: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972), ambos `success`.
+- Gates observados: typecheck, testes, lint, build de produção, E2E público/Axe/teclado, Lighthouse, contratos Mobile/Expo, build Desktop e E2E autenticado MCP com FastAPI, PostgreSQL e isolamento tenant A/B.
+- Resultado: FE-20-39 e FE-20-40 promovidos a `CI_VERIFIED`; a missão global permanece `PARTIAL`.

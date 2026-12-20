@@ -2214,7 +2214,7 @@ emitir `FRONTEND_10_DE_10` sem evidência requisito a requisito.
 
 ## FE-20-39 — planos com composição editorial
 
-STATUS: `LOCAL_VERIFIED` parcial; missão global continua `PARTIAL`.
+STATUS: `CI_VERIFIED`; missão global continua `PARTIAL`.
 
 BRANCH/SHA: `fatia/f1-01-api-foundation` / trabalho local ainda não commitado.
 
@@ -2227,15 +2227,15 @@ Asserções estáticas, `git diff --check` e Impeccable detect `[]` passaram. O
 primeiro CI encontrou 101 arquivos/295 testes PASS e 1 teste novo FAIL porque a
 asserção ampla também capturava o rodapé; o teste foi restringido ao card.
 
-NÃO VERIFICADO: Vitest/typecheck/build/CI remoto desta fatia. A instalação local
-foi bloqueada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+EVIDENCE CI: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 
-PRÓXIMO PASSO: executar novo pipeline remoto após a correção da asserção; se
-verde, promover FE-20-39 para `CI_VERIFIED` e selecionar a próxima lacuna visual.
+NÃO VERIFICADO: homologação visual independente e validação OIDC/MFA com
+provedores reais; a instalação local permanece limitada por `@dz23/contracts`
+ausente no npm (`ERR_PNPM_FETCH_404`).
 
 ## FE-20-40 — login com hierarquia editorial
 
-STATUS: `LOCAL_VERIFIED` parcial; missão global continua `PARTIAL`.
+STATUS: `CI_VERIFIED`; missão global continua `PARTIAL`.
 
 BRANCH/SHA: `fatia/f1-01-api-foundation` / trabalho local ainda não commitado.
 
@@ -2246,11 +2246,10 @@ EVIDENCE: h1 visível único, tipografia sem peso excessivo, card com borda/somb
 discreta e asset oficial preservado. Asserções estáticas, `git diff --check` e
 Impeccable detect `[]` passaram; autenticação e Google OAuth não foram alterados.
 
-NÃO VERIFICADO: Vitest/typecheck/build/novo CI remoto desta fatia, E2E visual,
-leitor de tela manual e homologação visual independente. O CI `50664145034`
-encontrou `TS6133` no import órfão `CardTitle`; o CI `50664385969` confirmou
-typecheck e 103/298 testes, mas encontrou uma quebra Prettier no h1. A correção
-removeu o import e alinhou a formatação.
+EVIDENCE CI: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
 
-PRÓXIMO PASSO: executar pipeline remoto após o commit desta fatia; registrar
-FE-20-39 e FE-20-40 com o resultado terminal dos gates.
+NÃO VERIFICADO: homologação visual independente e validação OIDC/MFA com
+provedores reais. Nenhum contrato de autenticação foi alterado.
+
+PRÓXIMO PASSO: selecionar a próxima lacuna visual verificável do piloto web;
+não emitir `FRONTEND_10_DE_10` sem evidência requisito a requisito.

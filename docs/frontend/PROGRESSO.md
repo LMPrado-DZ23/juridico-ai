@@ -1609,17 +1609,18 @@ não aumenta o percentual verificado.
 
 ## FE-20-39 — planos com composição editorial e honestidade comercial
 
-- Estado: `LOCAL_VERIFIED` na composição da rota pública `/planos`; primeiro CI falhou apenas na asserção ampla do teste novo, correção do teste pendente de novo CI.
+- Estado: `CI_VERIFIED` na composição da rota pública `/planos`.
 - O card único de contratação recebeu hierarquia mais institucional, o selo deixou de usar caixa alta ornamental, a página reduziu a tipografia superdimensionada e o bloco final passou a explicar avaliação do piloto sem prometer soluções específicas para departamentos ou tribunais.
-- EVIDENCE: asserções estáticas da fatia passaram; `git diff --check` e `impeccable detect []` passaram. O primeiro CI executou typecheck e encontrou 101 arquivos/295 testes PASS, 1 teste novo FAIL por asserção ampla sobre o rodapé; a correção restringe a asserção ao padrão ornamental do card. O teste Vitest local não pôde ser executado porque a instalação tentou resolver `@dz23/contracts` no npm e falhou com `ERR_PNPM_FETCH_404`.
-- Limitação: typecheck, suíte completa, build, CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para este SHA.
-- Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+- EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram. O pipeline Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; a instalação local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
+- Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
 
 ## FE-20-40 — login com hierarquia editorial e marca consistente
 
-- Estado: `LOCAL_VERIFIED` na composição da rota `/auth/login`; primeiro CI falhou no typecheck por import órfão, correção enviada e novo CI pendente.
+- Estado: `CI_VERIFIED` na composição da rota `/auth/login`.
 - O login passou a usar h1 visível único, tipografia sem peso excessivo, card com borda/sombra discreta e marca oficial alinhada ao contêiner, preservando os fluxos de senha e Google OAuth.
 - EVIDENCE: asserções estáticas da fatia, `git diff --check` e `impeccable detect []` passaram.
 - EVIDENCE adicional: CI `50664145034` confirmou a causa como `TS6133 CardTitle is declared but its value is never read`; a correção removeu somente o import não utilizado. O CI `50664385969` confirmou typecheck e `103 arquivos / 298 testes PASS`, mas encontrou uma quebra Prettier de uma linha no h1; essa formatação foi corrigida.
-- Limitação: novo typecheck/build/CI remoto, E2E visual, leitor de tela e homologação visual independente permanecem `NOT_VERIFIED` para o SHA corrigido.
-- Percentual do bloco: `70%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+- EVIDENCE CI: Frontend gates [50664686965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686965) e Backend gates [50664686972](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50664686972) concluíram `success`; Web, Mobile, Desktop e E2E autenticado MCP tenant A/B passaram.
+- Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; não houve alteração de autenticação.
+- Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
