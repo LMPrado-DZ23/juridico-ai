@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -31,15 +31,10 @@ describe("FE-14-22: Workflow e Agenda fail-closed", () => {
   });
 
   it("não deixa os serviços legados como fonte operacional das páginas", () => {
-    const services = [
-      "src/modules/workflow/services/workflowService.ts",
-      "src/modules/agenda/services/agenda-service.ts",
-    ]
-      .map(read)
-      .join("\n");
-
-    expect(services).toContain("supabase");
     expect(read("src/modules/workflow/pages/WorkflowPage.tsx")).not.toContain("workflowService");
     expect(read("src/modules/agenda/pages/AgendaPage.tsx")).not.toContain("agenda-service");
+    expect(
+      existsSync(resolve(process.cwd(), "src/modules/agenda/services/agenda-service.ts")),
+    ).toBe(false);
   });
 });

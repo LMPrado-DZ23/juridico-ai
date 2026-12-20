@@ -1796,3 +1796,25 @@ reteste E2E local. Revisão independente externa não executada nesta fatia.
 NÃO VERIFICADO: biblioteca, upload e indexação reais; contrato FastAPI
 tenant-scoped; OIDC/MFA/Supabase remotos; leitor de tela; clientes nativos; CI
 remoto e revisão visual independente.
+
+## FE-20-16 — limpeza fail-closed da Agenda Jurídica
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/agenda`.
+
+EVIDENCE: `AgendaPage.tsx` permanece protegido por `agenda.view`, não monta
+consultas, eventos ou `EventFormDialog`; componentes, hook, tipos e serviço
+Supabase legados sem consumidores foram removidos. Testes focados `4/4 PASS`,
+typecheck, ESLint focal, Prettier, build, CSV de aceite e `git diff --check`
+passaram. Suíte web completa: `85 arquivos / 265 testes PASS`. A matriz visual
+autenticada Chromium passou `3/3` em desktop, tablet e mobile, percorrendo 14
+rotas, incluindo `/agenda`, com axe, overflow e runtime sem falhas; cleanup do
+seed foi executado pelo `finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, atualização
+do teste legado FE-14-22 e reteste E2E local. Revisão independente externa não
+executada nesta fatia.
+
+NÃO VERIFICADO: Agenda operacional real, contrato FastAPI/MCP tenant-scoped,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.

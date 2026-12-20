@@ -1356,3 +1356,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `84 arquivos / 264 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 13 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: a evidência usa FastAPI/PostgreSQL sintéticos locais autorizados; biblioteca, upload e indexação reais, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; operação real da Biblioteca permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-16 — limpeza fail-closed da Agenda Jurídica
+
+- Estado: `LOCAL_VERIFIED` para a rota `/agenda`.
+- A página já protegida por `agenda.view` permanece editorial e fail-closed; componentes, hook, tipos e serviço Supabase legados sem consumidores foram removidos. A matriz visual passou a cobrir a Agenda.
+- Nenhum evento, cliente, processo, localização, prazo ou estatística é inventado ou carregado pelo navegador. A habilitação continua condicionada a contrato FastAPI/MCP tenant-scoped com paginação, janela temporal, autorização server-side e auditoria.
+- EVIDENCE: testes focados `4/4 PASS`; typecheck, ESLint focalizado e Prettier -> PASS; build de produção -> PASS com avisos conhecidos do bundler sobre diretivas `use client`; CSV de aceite e `git diff --check` -> PASS.
+- EVIDENCE: suíte web completa -> `85 arquivos / 265 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 14 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: Agenda operacional real, contrato FastAPI/MCP, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; Agenda operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
