@@ -1980,3 +1980,19 @@ Revisão independente externa não executada.
 
 NÃO VERIFICADO: telemetria/assinatura reais, contrato FastAPI/MCP, E2E visual,
 build pós-edição, CI remoto e revisão independente.
+
+## FE-20-26 — remoção de hooks Supabase órfãos e Command Center fail-closed
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED` na fronteira estrutural; progresso da fatia: `100%` nessa fronteira.
+
+EVIDENCE: hooks/serviços sem consumidores (`use-sofia`, `use-dashboard`,
+`dashboard-service`, `use-chat`, `health-audit`) foram removidos. O primeiro
+typecheck encontrou o consumidor real em `SofiaCommandCenter`; a dependência foi
+removida pela causa raiz e os KPIs agora permanecem não informados. Testes focados
+`9/9 PASS`, typecheck, ESLint focal e `git diff --check` passaram.
+
+REVISÃO: auto-revisão de consumidores e correção guiada por typecheck. Revisão
+independente externa não executada.
+
+NÃO VERIFICADO: indicadores reais, gateway Sofia, contrato FastAPI/MCP, E2E
+visual, build pós-edição, CI remoto e revisão independente.

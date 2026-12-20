@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -45,14 +46,13 @@ describe("FE-14-16 — planos e checkout fail-closed sem contrato", () => {
 
   it("não mantém superfícies adjacentes de assinatura com dados ou status fictícios", () => {
     const companyPage = source("src/routes/minha-empresa.tsx");
-    const healthAudit = source("src/services/health-audit.ts");
     const settingsPage = source("src/routes/configuracoes/index.tsx");
 
     expect(companyPage).not.toContain("subscription_usage_stats");
     expect(companyPage).not.toContain("Assinatura Verificada");
     expect(companyPage).toContain("Status não verificado");
     expect(companyPage).toContain("Plano e assinatura indisponíveis");
-    expect(healthAudit).not.toContain("core_subscription_plans");
+    expect(existsSync(resolve(process.cwd(), "src/services/health-audit.ts"))).toBe(false);
     expect(settingsPage).toContain("assinatura tenant-scoped");
     expect(settingsPage).not.toContain("faça upgrade para liberar mais seats");
   });

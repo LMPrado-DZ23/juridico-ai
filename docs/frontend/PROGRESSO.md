@@ -1415,6 +1415,14 @@ não aumenta o percentual verificado.
 - Limitação: contrato Projuris FastAPI real, E2E visual desta alteração, typecheck/build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na limpeza estrutural local; operação real permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
 
+## FE-20-26 — remoção de hooks Supabase órfãos e Command Center fail-closed
+
+- Estado: `LOCAL_VERIFIED` na superfície do Command Center, Sofia, dashboard e chat.
+- Foram removidos hooks/serviços sem consumidores (`use-sofia`, `use-dashboard`, `dashboard-service`, `use-chat`, `health-audit`). O Command Center deixou de depender de dashboard Supabase e mantém KPIs não informados até contrato tenant-scoped autorizado.
+- EVIDENCE: testes focados `9/9 PASS`; typecheck, ESLint focalizado e `git diff --check` -> PASS.
+- Limitação: indicadores operacionais reais, gateway Sofia, contrato FastAPI/MCP, E2E visual, build pós-edição, CI remoto e revisão independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na limpeza estrutural e fronteira fail-closed local; operação permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
 ## FE-20-22 — limpeza fail-closed dos agentes de IA legados
 
 - Estado: `LOCAL_VERIFIED` na fronteira de Process Agent e Contract Agent.

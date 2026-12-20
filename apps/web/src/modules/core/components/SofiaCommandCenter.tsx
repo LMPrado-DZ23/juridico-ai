@@ -17,13 +17,11 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { IntegrationUnavailableNotice } from "@/modules/integrations/components/IntegrationUnavailableNotice";
 
-import { useExecutiveDashboard } from "@/hooks/use-dashboard";
 import { useNavigate } from "@tanstack/react-router";
 
 export function SofiaCommandCenter() {
   const navigate = useNavigate();
   const { profile, loading, user } = useAuth();
-  const { data: stats, isLoading: statsLoading, isError: statsError } = useExecutiveDashboard();
 
   if (loading) {
     return (
@@ -96,35 +94,31 @@ export function SofiaCommandCenter() {
   const kpis = [
     {
       label: "Clientes",
-      value: statsLoading ? "…" : (stats?.activeClients?.toString() ?? "—"),
+      value: "—",
       icon: Zap,
       color: "text-blue-500",
     },
     {
       label: "Processos",
-      value: statsLoading ? "…" : (stats?.activeProcesses?.toString() ?? "—"),
+      value: "—",
       icon: TrendingUp,
       color: "text-green-500",
     },
     {
       label: "Prazos",
-      value: statsLoading ? "…" : (stats?.weekDeadlines?.toString() ?? "—"),
+      value: "—",
       icon: AlertCircle,
       color: "text-amber-500",
     },
     {
       label: "Receita",
-      value: statsLoading
-        ? "…"
-        : stats
-          ? `R$ ${stats.monthlyRevenue.toLocaleString("pt-BR")}`
-          : "—",
+      value: "—",
       icon: TrendingUp,
       color: "text-indigo-500",
     },
     {
       label: "Pendências",
-      value: statsLoading ? "…" : (stats?.pendingContracts?.toString() ?? "—"),
+      value: "—",
       icon: ShieldCheck,
       color: "text-primary",
     },
@@ -197,18 +191,11 @@ export function SofiaCommandCenter() {
               ))}
             </div>
             <div className="mt-8">
-              {statsError ? (
-                <IntegrationUnavailableNotice>
-                  Os indicadores da banca não puderam ser carregados pelo serviço autorizado. Os
-                  valores acima não são substituídos por zeros; tente novamente quando o backend
-                  estiver disponível.
-                </IntegrationUnavailableNotice>
-              ) : (
-                <IntegrationUnavailableNotice>
-                  Os indicadores e insights só serão exibidos após análise autorizada do tenant.
-                  Nenhum alerta é gerado ou apresentado pela interface de forma simulada.
-                </IntegrationUnavailableNotice>
-              )}
+              <IntegrationUnavailableNotice>
+                Os indicadores e insights só serão exibidos após análise autorizada do tenant. Os
+                valores permanecem não informados; nenhum alerta é gerado ou apresentado pela
+                interface de forma simulada.
+              </IntegrationUnavailableNotice>
             </div>
           </CardContent>
         </Card>
