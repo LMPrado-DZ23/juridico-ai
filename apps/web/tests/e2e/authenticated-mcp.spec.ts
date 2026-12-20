@@ -257,6 +257,12 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     readyText: "Detalhe de cliente indisponível neste ambiente",
     permissions: ["crm.view"],
   },
+  {
+    name: "bi",
+    path: "/bi",
+    heading: "Indicadores do negócio",
+    readyText: "dashboard de BI está temporariamente indisponível",
+  },
 ] as const;
 
 async function installVisualRuntimeMonitors(page: Page) {
@@ -432,7 +438,7 @@ test.describe("Central MCP autenticada", () => {
     test.setTimeout(180_000);
 
     for (const viewport of PILOT_VIEWPORTS) {
-      test(`renderiza as dezessete telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+      test(`renderiza as dezoito telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
         page,
       }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });

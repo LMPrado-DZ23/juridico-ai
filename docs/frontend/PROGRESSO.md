@@ -1386,3 +1386,13 @@ não aumenta o percentual verificado.
 - EVIDENCE: suíte web completa -> `87 arquivos / 267 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 17 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
 - Limitação: CRM operacional real, contrato FastAPI tenant-scoped, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
 - Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; CRM operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.
+
+## FE-20-19 — limpeza fail-closed de BI
+
+- Estado: `LOCAL_VERIFIED` para a rota `/bi`.
+- O dashboard já ocultava indicadores sem contrato; foram removidos hook com cinco RPCs Supabase e componentes de gráficos sem consumidores. A superfície continua comunicando que nenhuma ausência é convertida em zero.
+- Nenhum indicador, gráfico, exportação ou valor financeiro é inventado. A habilitação fica condicionada ao contrato FastAPI tenant-scoped autorizado para dados, agregações, filtros temporais e auditoria.
+- EVIDENCE: testes focados `2/2 PASS`; typecheck, ESLint focalizado e Prettier -> PASS; build de produção -> PASS com avisos conhecidos do bundler sobre diretivas `use client`; CSV de aceite e `git diff --check` -> PASS.
+- EVIDENCE: suíte web completa -> `88 arquivos / 268 testes PASS`; matriz visual autenticada Chromium -> `3/3 PASS` em desktop, tablet e mobile, percorrendo 18 rotas sem overflow, erros de runtime ou violações axe; cleanup do seed -> executado pelo `finally`.
+- Limitação: BI operacional real, contrato FastAPI tenant-scoped, OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão visual independente permanecem `NOT_VERIFIED`.
+- Percentual do bloco: `100%` na fronteira fail-closed e inspeção visual local; BI operacional permanece `NOT_VERIFIED`. O indicador global permanece `44%` provisório.

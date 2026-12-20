@@ -161,3 +161,11 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 - Evidência local: teste focado `1/1 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `87/87 arquivos` e E2E Chromium `3/3` com 17 rotas após seed sintético autorizado.
 - Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
 - Limitação: CRM operacional, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.
+
+## FE-20-19
+
+- Escopo revisado: `apps/web/src/modules/bi/pages/BiDashboardPage.tsx`, remoção do hook RPC e componentes de gráficos sem consumidores, teste FE-20-19 e matriz E2E autenticada.
+- Auto-revisão confirmou cinco RPCs Supabase legados no hook de BI, sem uso pela página já fail-closed. Os artefatos foram removidos; nenhum indicador, gráfico ou exportação é apresentado como disponível.
+- Evidência local: testes focados `2/2 PASS`, typecheck, ESLint focal, Prettier, build, suíte web `88/88 arquivos` e E2E Chromium `3/3` com 18 rotas após seed sintético autorizado.
+- Revisão externa/independente: não executada nesta fatia; a ausência não é tratada como aprovação.
+- Limitação: BI operacional, contrato FastAPI tenant-scoped, CI remoto, leitores de tela e clientes nativos permanecem pendentes.

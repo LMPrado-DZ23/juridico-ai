@@ -1866,3 +1866,24 @@ reteste passou. Revisão independente externa não executada nesta fatia.
 NÃO VERIFICADO: CRM operacional real, contrato FastAPI tenant-scoped,
 OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
 visual independente.
+
+## FE-20-19 — limpeza fail-closed de BI
+
+STATUS: `✅ self-verified / LOCAL_VERIFIED`; progresso da fatia: `100%` na
+fronteira frontend e na inspeção local da rota `/bi`.
+
+EVIDENCE: `BiDashboardPage.tsx` continua editorial e não monta RPCs, gráficos,
+exportações ou dados Supabase. O hook com cinco RPCs e o componente de gráficos
+sem consumidores foram removidos. Testes focados `2/2 PASS`, typecheck, ESLint
+focal, Prettier, build, CSV de aceite e `git diff --check` passaram. Suíte web
+completa: `88 arquivos / 268 testes PASS`. A matriz visual autenticada Chromium
+passou `3/3` em desktop, tablet e mobile, percorrendo 18 rotas, incluindo
+`/bi`, com axe, overflow e runtime sem falhas; cleanup do seed foi executado pelo
+`finally`.
+
+REVISÃO: auto-revisão de consumidores e fronteira tenant/client-side, além de
+reteste E2E local. Revisão independente externa não executada nesta fatia.
+
+NÃO VERIFICADO: BI operacional real, contrato FastAPI tenant-scoped,
+OIDC/MFA/Supabase remotos, leitor de tela, clientes nativos, CI remoto e revisão
+visual independente.
