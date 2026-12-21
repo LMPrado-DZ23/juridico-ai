@@ -4,23 +4,18 @@
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
 
-## 🟣 Handoff ao Claude — pausa solicitada pelo dono (21/12/2026)
+## 🌗 Execução frontend retomada — 21/12/2026
 
-O dono pediu uma pausa do goal para que Claude revise o Plano Mestre e o `GOAL.md`. O status ativo do goal foi restaurado pelo dono em 21/12/2026; a retomada está registrada abaixo. A revisão do Claude continua pendente. A prioridade declarada pelo dono continua sendo fechar Web primeiro; Mobile vem depois e Desktop por último.
+O dono esclareceu que a instrução anterior era para Claude revisar o Plano Mestre e o `GOAL.md`, não para encerrar o trabalho frontend. Goal ativo novamente; continuar pelo Web, depois Mobile e por último Desktop. Preservar `GOAL.md` e `docs/plano/**` enquanto Claude os atualiza.
 
-- Branch `fatia/f1-01-api-foundation`; HEAD `a03071f`; PR #3 segue aberto, sem merge.
-- Matriz vigente em `docs/frontend/ACEITE.csv`: requisitos MUST `51/112 = 45,5%` em `PASS` ou `CI_VERIFIED`; fatias Web FE-01–FE-12 `44/66 = 66,7%`. O Web não está concluído. `LOCAL_VERIFIED` não entra no percentual formal.
-- Último CI observado: Frontend gates PR [50912551074](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50912551074), SHA `002d53a`. Web, E2E autenticados Chromium/Firefox/WebKit, Android, Mobile estrutural e Desktop passaram. O iOS Simulator terminou com falha: Maestro não iniciou o driver iOS no tempo limite (`iOS driver not ready in time`); o simulador permaneceu em migração de dados por vários minutos. Run concluído com falha; causa observada no log parece ambiente/boot do simulador, não falha assertiva do fluxo.
-- Run posterior [50923758655](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50923758655), SHA `2220bca`: job Web passou incluindo testes, E2E público, axe/teclado e Lighthouse; job Desktop e contrato Mobile também passaram. Na última consulta, workflow geral seguia ativo com E2Es autenticados e Android/iOS em execução.
-- FE-07-03 e FE-08-05 foram registrados como `CI_VERIFIED`, com limites explícitos: os endpoints jurídicos reais e o motor/provedores de debate ainda não foram homologados. FE-04-02 permanece `PARTIAL` porque a API não define campo nem semântica do filtro de prazo.
-- Há uma tentativa local ainda não integrada para FE-09-01: `apps/web/tests/legal-draft-service.test.ts` está **untracked**, com teste focal `2/2 PASS`, typecheck e lint locais aprovados; não foi enviada ao GitHub, não passou por CI e não alterou a matriz. Reavaliar à luz do plano revisado antes de integrar.
-- Preservar alterações locais anteriores fora do escopo deste handoff: `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção e autorização.
+- Branch `fatia/f1-01-api-foundation`; HEAD `ae44856`; PR #3 aberto, sem merge.
+- Matriz vigente: MUST gerais `53/112 = 47,3%`; Web FE-01–FE-12 `46/66 = 69,7%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
+- CI PR [50925358220](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50925358220), SHA `ae44856`: workflow terminou `failure`; jobs Web, Desktop, contrato Mobile, Android e E2E autenticados Chromium/Firefox/WebKit passaram. O job iOS Simulator/Maestro falhou porque o simulador permaneceu em migração de dados e o driver excedeu o timeout de startup.
+- Limites: endpoints jurídicos reais, OIDC/Supabase e motor/provedores de debate não foram homologados por esses testes; FE-04-02 permanece `PARTIAL`, pois o contrato não define campo nem semântica do filtro de prazo.
+- Preservar `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção.
+- Servidor local iniciado para inspeção visual foi encerrado; não houve alteração em serviço de produção.
 
-**Mensagem para Claude:** revise o plano mestre e `GOAL.md` como solicitado pelo dono. Reconcilie a discrepância entre o estado antigo descrito no snapshot abaixo (33/112) e a matriz/relatório atuais. Defina o escopo de conclusão do Web, os gates de homologação real e os critérios para avançar a Mobile/Desktop. Depois da revisão, devolva ao dono uma síntese das mudanças e aguarde sua instrução para retomar este goal.
-
-## Retomada registrada — 21/12/2026
-
-O status ativo do goal foi restaurado pelo dono. Retomar a missão frontend em fatias verificáveis, obedecendo a ordem Web → Mobile → Desktop. A revisão de Claude continua pendente; não editar `GOAL.md` master nem o Plano Mestre, que são somente leitura nesta missão frontend.
+**Handoff para Claude:** continue a revisão e os ajustes do Plano Mestre e do `GOAL.md` solicitados pelo dono. A execução frontend do Codex está ativa em paralelo, limitada ao escopo Web atual e sem editar esses dois documentos. Ao terminar, informe ao dono as mudanças e os critérios atualizados para a sequência Web → Mobile → Desktop.
 
 ## Snapshot histórico de progresso — 21/12/2026 (substituído pela matriz vigente)
 
