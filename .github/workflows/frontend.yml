@@ -324,7 +324,6 @@ jobs:
             -scheme "$scheme" \
             -configuration Debug \
             -sdk iphonesimulator \
-            -arch arm64 \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dz23-mobile-ios-derived" \
             CODE_SIGNING_ALLOWED=NO \
