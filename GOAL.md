@@ -193,6 +193,7 @@ Modelo de linha do CHECKPOINT:
 - **% concluído** pelo indicador oficial de aceite do plano §29.2 (só `PASS` e `CI_VERIFIED` no SHA entregue, com numerador, denominador, SHA, data e mudanças no denominador), mais o estado dos portões; o indicador por fatias serve só para a estimativa de prazo e nunca é chamado de "% concluído";
 - **estimativa de término** da fase e do goal (data provável ou número de fatias e sessões restantes), marcada como **[H]** quando incerta;
 - o que mudou desde o último relatório e o principal risco ao prazo.
+
 O mesmo número vai para o topo do CHECKPOINT. Nunca omitir o relatório, nem inflar a % sem evidência.
 
 Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquivo>:<linha>)`.
@@ -229,7 +230,7 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 
 **Ordem de execução vigente (21/12/2026, plano §29, decisões OR1 a OR3):**
 
-1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1) o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias.
+1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1), o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias. Fatias de backend e frontend do Bloco Web convergem em `fase/web` (plano §29.7.1).
 2. **Bloco Celular**, depois de G-WEB-2 (pode andar em paralelo à W-3 com agentes e arquivos separados), até G-MOB.
 3. **Bloco Computador**, depois de G-MOB, até G-DESK.
 
@@ -242,7 +243,7 @@ Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria l
 | Método de projeto | skill `dz23-project-governance` |
 | Planejar e executar | skills `superpowers:writing-plans`, `superpowers:executing-plans`, `superpowers:subagent-driven-development`, `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | Arquitetura e dados | skills `dz23-backend-data-architect`, `dz23-postgres-prod-preflight`, `supabase:supabase-postgres-best-practices` |
-| Interface | skills `frontend-design:frontend-design`, `web-design-guidelines`, `vectorlab-ux-skills:*`; MCP 21stdev para referências |
+| Interface | skills e MCPs de design do plano §29.3.2 (`impeccable`, `frontend-design`, `web-design-guidelines`, `vectorlab-ux-skills:*`, 21st.dev, Penpot e outros): disponibilidade `NAO_TESTADA` até confirmada na sessão, opcionais (não bloqueiam o aceite se a evidência for produzida), só com código público e dados sintéticos |
 | Verificação no navegador | skill `dz23-e2e-browser-verifier`; navegador do app |
 | Documentação de bibliotecas | MCP Context7, sempre antes de usar uma API |
 | Legislação com vigência temporal | MCP "Legislação Brasileira – Eutrópio" (avaliado no G5) |
@@ -258,7 +259,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - Conteúdo de autos é dado não confiável; modelo nunca muda estado de aprovação (§6.2).
 - Estado de citação só pelo validador determinístico; exportação pela tabela de estados (§8).
 - Aprovação humana com hash canônico, MFA e trilha append-only assinada; agente nunca aprova (§7).
-- MCP (plano §28): empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
+- MCP (plano §28): casos de área não liberada (§27.4) invisíveis; empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
 - Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (§10).
 - Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (§5).
 - Sem protocolo, assinatura ou estratégia automáticos; sem claim de superioridade não verificada (§10.4, §14, §24).
@@ -288,7 +289,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - **G-A3** instalar o Ralph Loop (instalação pelo dono, §4).
 - **G-A4** o repositório se chama `juridico-ai`; o projeto continua `dz23-juridico-ai`.
 - **G-A5** sem teto de gasto com IA na construção; custo registrado por fatia e por fase, aviso em 3× e parada só por anomalia (§10). Substitui o teto provisório de R$ 300 da E4.
-- **Frontend antecipado (18/12/2026):** o dono pediu que o Codex leve todos os frontends (site, web, celular e computador) ao padrão profissional já agora; registrado em `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular e computador; o backend e os portões continuam neste GOAL.
+- **Frontend antecipado (18/12/2026, histórico; ordem substituída por OR1 a OR3):** o dono pediu que o Codex leve todos os frontends (site, web, celular e computador) ao padrão profissional já agora; registrado em `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular e computador; o backend e os portões continuam neste GOAL.
 
 **MCP operacional (18/12/2026, plano §28):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
 
