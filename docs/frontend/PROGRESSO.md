@@ -7,14 +7,14 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado em `20/12/2026`: progresso oficial do projeto (requisitos `MUST`) `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`. Cobertura verificada de toda a matriz, incluindo `SHOULD`: `38/174 = 21,8%`. As duas taxas são métricas distintas; a primeira é o percentual oficial de conclusão do projeto conforme a definição acima.
-- Progresso com evidência parcial: `166/174 = 95,4%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; são `111 LOCAL_VERIFIED`, `18 STATIC_VERIFIED` e `6 PARTIAL`. Evidência local não equivale a homologação.
+- Snapshot recalculado em `21/12/2026` diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `25/112 = 22,3%`; cobertura verificada de toda a matriz `41/174 = 23,6%`. A métrica MUST oficial não mudou porque o estado anterior da matriz já continha 25 itens formais verificados.
+- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `6 PARTIAL`. Evidência local não equivale a homologação.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
-- FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
+- FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
 - FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
 - FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; teste focado passou `2/2`; o aceite permanece `STATIC_VERIFIED`, sem E2E autenticado ou homologação visual/assistiva.
 - FE-20-58 alinhou o título dinâmico da ficha de processo ao sistema editorial, preservando status, número, ações bloqueadas e módulos do caso.
-- FE-20-59 tornou o login Mobile rolável quando o teclado reduz a área útil; teste Node passou `2/2`, typecheck e lint Mobile agregados passaram; teste nativo continua pendente.
+- FE-20-59 tornou o login Mobile rolável quando o teclado reduz a área útil; teste Node passou `2/2`, e os dois fluxos Android Maestro e o build iOS Simulator passaram na CI.
 - FE-20-60 passou a `LOCAL_VERIFIED`: teste React `14/14`, typecheck, lint, suíte agregada e build locais passaram; E2E autenticado e homologação assistiva seguem pendentes.
 - SEO técnico público: corrigida a emissão de favicon, manifest e apple-touch-icon no head do shell; E2E Chromium `10/10 PASS` verificou links/resposta do ícone, teclado, Axe e ausência de erro de runtime/overflow; teste focado de integridade da logo `5/5 PASS`.
 - Gates locais atuais: Web `117 arquivos / 328 testes PASS`, Mobile `16/16 PASS`, smoke Desktop `PASS`; `npm run typecheck`, `npm run lint` e `npm run build` passaram. O build ainda reporta avisos de chunk circular e importação estática/dinâmica.
@@ -1948,3 +1948,11 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Correção em `apps/mobile/src/hooks/useNetworkStatus.ts`: buscar `NetInfo.fetch()` antes de instalar o listener; enquanto a busca está pendente, a conexão permanece desconhecida e o login segue bloqueado. O listener é instalado após a leitura inicial. Regressão estrutural cobre a ordem da leitura inicial antes da instalação do listener.
 - EVIDENCE local da correção: `npm --workspace apps/mobile test` -> 16/16 PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run lint` -> exit 0. `adb devices -l` não listou dispositivo local, portanto E2E nativo da correção ainda depende da CI.
 - Próximo passo: retestar o caso offline nos runs push e PR da nova revisão; somente depois promover FE-15-02 e a correção a `CI_VERIFIED` no comportamento offline.
+
+## Reteste de conectividade Mobile — 2026-12-21
+
+- EVIDENCE: commit `c1cd4ffd279537726242ae8b72e588c71ae8dd45`; [Frontend gates push 50752459222](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50752459222) e [Frontend gates PR 50752466381](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50752466381) concluíram com todos os jobs `success`. Em ambos, Android Maestro passou `2/2`, iOS Simulator build passou, e Web/MCP passaram.
+- Causa e ajuste final: o hook aguarda o snapshot `NetInfo.fetch()` antes de instalar o listener ao vivo. Isso evita a corrida vista no artefato anterior, em que a rede mudava antes de o JS assinar eventos.
+- FE-15-02 promovido a `CI_VERIFIED` para os cenários de conectividade cobertos. E2E no iOS, verificação de rede em dispositivo físico e as pendências de autenticação/MFA e acessibilidade dos demais requisitos Mobile continuam abertas.
+- O gate `mobile-android-maestro-evidence` contém os relatórios JUnit e diagnósticos; fluxos usam conta fictícia `.invalid`, não enviam credenciais válidas e não acessam dados reais.
+- Matriz atual: FE-15 tem `1/4 MUST = 25%` em `CI_VERIFIED`; os outros três MUST mantêm evidência `LOCAL_VERIFIED`. O número oficial do projeto continua `25/112 MUST = 22,3%`. O bloco Mobile ainda está em andamento; Desktop continua sem início funcional.

@@ -1,19 +1,19 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
-**Atualizado:** 18/12/2026 por Claude (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
+**Atualizado:** 21/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
 
-## Snapshot atual de progresso — 20/12/2026
+## Snapshot atual de progresso — 21/12/2026
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
-- Progresso oficial do projeto (MUST): `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`.
-- Cobertura verificada de toda a matriz (MUST + SHOULD): `38/174 = 21,8%`.
-- Requisitos com evidência parcial ou completa: `166/174 = 95,4%`; isso inclui
-  `111 LOCAL_VERIFIED`, `18 STATIC_VERIFIED` e `6 PARTIAL`, que não equivalem a homologação.
+- Progresso oficial do projeto (MUST): `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`; FE-15-02 está `CI_VERIFIED` após E2E Android verde no push e PR. O total oficial não mudou porque a matriz anterior já computava 25 requisitos verificados.
+- Cobertura verificada de toda a matriz (MUST + SHOULD): `41/174 = 23,6%`.
+- Requisitos com evidência parcial ou completa: `173/174 = 99,4%`; isso inclui
+  `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `6 PARTIAL`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
 - FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
-  testes estruturais locais e scaffold Tauri passaram; CI nativo pendente.
+  testes Mobile/Android E2E e build iOS Simulator passaram na CI; o bloco Desktop funcional ainda não foi iniciado.
 - FE-20-56: superfícies de administração/identidade; testes focados de
   diagnóstico/perfil e fronteira Core Engine passaram `5/5`; Core Engine ainda
   não tem teste visual focado, por isso permanece `PARTIAL`.
@@ -22,7 +22,7 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 - FE-20-58: ficha de processo recebeu título dinâmico com hierarquia editorial;
   status, número, ações e módulos preservados; diff check passou; CI/E2E pendentes.
 - FE-20-59: login Mobile rola com teclado/viewport reduzido; teste Node `2/2`,
-  typecheck, lint e build locais passaram; validação nativa pendente.
+  typecheck/lint e E2E Maestro Android passaram na CI; build iOS Simulator passou; VoiceOver/TalkBack em dispositivo permanece pendente.
 - FE-20-60: `LOCAL_VERIFIED`; teste React `14/14`, typecheck, lint, suíte e
   build locais passaram; E2E autenticado e homologação assistiva pendentes.
 - SEO técnico: favicon, manifest e apple-touch-icon corrigidos no head; E2E
