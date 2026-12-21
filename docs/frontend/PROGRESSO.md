@@ -1897,3 +1897,9 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - FE-20-59 promovido a `CI_VERIFIED` para gates automatizados deste SHA. Isso não homologa E2E nativo, iOS, TalkBack/VoiceOver, Dynamic Type nem autenticação/MFA real.
 - Checagem exploratória de escala de texto 200% não obteve o bundle Metro no segundo setup do emulador; resultado descartado como evidência. O font scale foi restaurado a 1.0 e o emulador/sessão Metro temporários foram encerrados.
 - Mobile permanece em andamento; Desktop permanece após Mobile conforme sequência solicitada. Progresso global do projeto não muda por uma linha SHOULD: 25/112 MUST verificados = 22,3%.
+
+## Bundle Expo multiplataforma — 2026-12-21
+
+- EVIDENCE: `npx expo export --platform android --platform ios --output-dir C:\dz23-mobile-verify\expo-export --max-workers 2` em `apps/mobile` -> Android bundled (628 módulos), iOS bundled (630 módulos), asset oficial incluído; exit 0. Bundles Hermes ~1,7 MB por plataforma. Isso verifica transformação/empacotamento JavaScript Expo, não build IPA/APK nem execução iOS.
+- `git diff --check` -> exit 0; export e artefatos ficaram fora do repositório.
+- iOS continua `NAO_VERIFICADO` para build nativo e simulador; Android mantém o build nativo verificado no scratch e a limitação de caminho no checkout principal.
