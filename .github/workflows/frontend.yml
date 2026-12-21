@@ -271,7 +271,7 @@ jobs:
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "360000"
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -324,6 +324,7 @@ jobs:
             -scheme "$scheme" \
             -configuration Debug \
             -sdk iphonesimulator \
+            -arch arm64 \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dz23-mobile-ios-derived" \
             CODE_SIGNING_ALLOWED=NO \

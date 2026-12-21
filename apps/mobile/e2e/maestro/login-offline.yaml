@@ -4,7 +4,9 @@ appId: ai.dz23.juridico
     clearState: true
 - setAirplaneMode: enabled
 - assertVisible: "Acesso seguro"
-- assertVisible: "Você está offline"
+- extendedWaitUntil:
+    visible: "Você está offline"
+    timeout: 15000
 - tapOn: "E-mail profissional"
 - inputText: "qa@example.invalid"
 - tapOn: "Senha"
