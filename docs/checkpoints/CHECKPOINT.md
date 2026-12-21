@@ -2617,3 +2617,4 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Arquivos da fatia Mobile agora incluem `.github/workflows/frontend.yml`, o flow iOS, `apps/mobile/README.md`, `docs/frontend/ACEITE.csv`, `docs/frontend/PROGRESSO.md` e este checkpoint. Não stagear demais arquivos locais.
 - Primeiro job iOS smoke falhou antes do app: `xcodebuild -list` escolheu scheme `boost` (Pods) por ordem, sem produzir `.app`. Workflow passou a derivar `DZ23JuridicoIA` do `.xcodeproj`, validar que o scheme existe e só então construir. Correção pendente de reteste CI.
 - Após a correção do scheme, PR job `156670229945` confirmou scheme `DZ23JuridicoIA`, porém SwiftPM falhou por Swift tools 6.2 vs Swift 6.1 em macos-15. Workflow atualizado para macos-26 (imagem atual documenta Xcode 26); precisa reteste CI.
+- No `490f709`, Xcode 26.6 compilou o app; Maestro expirou iniciando XCUITest após 180 s, antes do flow. Timeout ampliado para 360 s e pendente de CI novo.
