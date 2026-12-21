@@ -154,6 +154,12 @@ export function InventoryTab({ processId }: { processId: string }) {
   const paginasIncompletas = data
     ? data.paginas.pendente + data.paginas.processando + data.paginas.falhou + data.paginas.ilegivel
     : 0;
+  const arquivosSemContabilizar = data
+    ? Math.max(0, data.completude.arquivos_total - data.completude.arquivos_contabilizados)
+    : 0;
+  const paginasSemContabilizar = data
+    ? Math.max(0, data.completude.paginas_total - data.completude.paginas_contabilizadas)
+    : 0;
   const inventarioVazio = data?.arquivos.length === 0 && data.completude.paginas_total === 0;
 
   return (
@@ -203,19 +209,39 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Alert>
       )}
 
-      {data && !inventarioVazio && paginasIncompletas > 0 && (
-        <Alert variant="destructive">
-          <AlertTitle>Autos incompletos</AlertTitle>
-          <AlertDescription>
-            Há {paginasIncompletas} página(s) pendente(s), em processamento, com falha ou
-            ilegível(is).
-          </AlertDescription>
-        </Alert>
-      )}
+      {data &&
+        !inventarioVazio &&
+        (paginasIncompletas > 0 || arquivosSemContabilizar > 0 || paginasSemContabilizar > 0) && (
+          <Alert variant="destructive">
+            <AlertTitle>Autos incompletos</AlertTitle>
+            <AlertDescription>
+              {arquivosSemContabilizar > 0 && (
+                <span>
+                  {arquivosSemContabilizar} de {data.completude.arquivos_total} arquivo(s) ainda não
+                  foram contabilizados.{" "}
+                </span>
+              )}
+              {paginasSemContabilizar > 0 && (
+                <span>
+                  {paginasSemContabilizar} de {data.completude.paginas_total} página(s) ainda não
+                  foram contabilizadas.{" "}
+                </span>
+              )}
+              {paginasIncompletas > 0 && (
+                <span>
+                  Há {paginasIncompletas} página(s) pendente(s), em processamento, com falha ou
+                  ilegível(is).
+                </span>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
 
       {data &&
         !inventarioVazio &&
         temEvidencia &&
+        arquivosSemContabilizar === 0 &&
+        paginasSemContabilizar === 0 &&
         data.completude.arquivos_contabilizados === data.completude.arquivos_total &&
         data.completude.paginas_contabilizadas === data.completude.paginas_total &&
         paginasIncompletas === 0 && (

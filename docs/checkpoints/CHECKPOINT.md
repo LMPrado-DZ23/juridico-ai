@@ -2686,3 +2686,23 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - FE-15-02 permanece `PARTIAL`: falta E2E de transição de conectividade ao vivo e E2E offline no iOS. VoiceOver/TalkBack reais, MFA/API e backend de identidade continuam não homologados.
 - Progresso formal permanece `31/112 MUST = 27,7%`, cobertura `47/174 = 27,0%`. Web público `SITE_VERIFICADO`; Web piloto continua `NAO_VERIFICADO` para identidade/backend reais. Mobile e Desktop funcional seguem depois do Web conforme ordem do proprietário.
 - Próximo passo: verificar se os critérios Web que podem ser fechados sem depender de backend real têm teste/aceite completo; corrigir a causa de intermitência do runner iOS sem ampliar falsos positivos; só então avançar para trabalho Mobile funcional.
+
+## Checkpoint — Web E2E autenticado e gates CI verdes
+
+- Projeto: `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `7974819a9c64d3e46d8c253a2c055f7878e98c7d`.
+- EVIDENCE: Frontend gates push [50850894168](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50850894168) e PR [50850901775](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50850901775) concluíram `success`; Backend gates correspondentes também concluíram `success`. Typecheck, testes, lint, build, E2E público/axe/teclado, Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android Maestro, iOS Maestro e shell Desktop passaram.
+- A última fatia corrigiu a sequência E2E de estados 403/404/500/offline da ficha: dispensa explícita do onboarding tardio antes de interagir e ausência de espera duplicada antes do retry. E2E focado local Chromium `4/4 PASS`; typecheck e lint `exit 0`.
+- FE-05-03 passou para `CI_VERIFIED`, mantendo explícito que o teste usa FastAPI/PostgreSQL sintéticos e não homologa OIDC/MFA ou Supabase remotos. Percentuais pelo CSV: `32/112 MUST = 28,6%`; `48/174 = 27,6%`; Web piloto `19/59 MUST = 32,2%`.
+- Limitações Web: os MUST remanescentes incluem contratos/autorização real, estados de completude e demais jornadas do piloto ainda não homologadas. `WEB_PILOTO_VERIFICADO` não foi declarado. A etapa Web permanece ativa; Mobile funcional vem em seguida, Desktop por último.
+- Preservados fora do stage: `.gitignore` modificado e arquivos/artefatos não rastreados preexistentes. Nenhum arquivo proibido foi alterado.
+- Próximo passo exato: auditar a cobertura MUST das nove telas do plano §18 contra `GOAL_FRONTEND_CODEX.md` §12 e `docs/frontend/ACEITE.csv`; fechar primeiro os gaps Web que o frontend consegue provar sem inventar serviços; registrar backend/OIDC dependente como não homologado. Não iniciar Mobile funcional antes de fechar essa auditoria Web.
+
+## Checkpoint — Web: completude do inventário localmente verificada
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; base `7974819a9c64d3e46d8c253a2c055f7878e98c7d`; alterações desta fatia ainda sem commit.
+- Corrigido o alerta da aba Inventário: arquivos aceitos mas não contabilizados e páginas abaixo do total agora mantêm o estado `Autos incompletos`; a mensagem “Sem pendências” depende dos dois totais completos e dos estados de página sem pendência.
+- EVIDENCE local: Vitest focado `apps/web/tests/fe-f2-inventory-frontend.test.ts` `6/6 PASS`; Chromium E2E `envia arquivo sintético pelo fluxo multipart tenant-scoped` `1/1 PASS`, com API FastAPI e PostgreSQL isolados em `127.0.0.1:55437` e API em `8012`; typecheck e lint gerais terminaram sem erro; build Web exit 0.
+- `npm test` completo foi interrompido após vários minutos sem resumo de execução, com workers ativos; não contar como PASS. O build passou, mas produziu avisos do bundler já presentes sobre módulos com import dinâmico e estático e diretivas `use client` em dependências; pendência registrada, sem supressão.
+- O primeiro E2E reproduziu overlay de onboarding tardio cobrindo a aba; a correção foi restringida à sequência de teste, que agora dispensa o tour explicitamente. Depois disso o E2E direcionado passou.
+- Fixture sintético e contêiner `dz23-web-inventory-codex-55437` foram limpos. A porta `8011` já tinha listener de terceiro e não foi alterada; o servidor desta execução usou `8012` e foi encerrado.
+- FE-06-03 permanece `LOCAL_VERIFIED`; percentuais não mudaram (`32/112 MUST = 28,6%`; `48/174 = 27,6%`). Próximo passo exato: revisar diff, enviar esta fatia para validação CI e, em seguida, auditar o restante dos MUST Web. Mobile e Desktop continuam aguardando encerramento do gate Web.

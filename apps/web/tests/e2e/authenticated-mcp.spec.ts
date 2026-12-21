@@ -714,11 +714,21 @@ test.describe("Central MCP autenticada", () => {
       ),
     ).toBeVisible();
     await page.goto(`/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
     await page.getByRole("tab", { name: "Inventário", exact: true }).click();
     await expect(page.getByText(fileName, { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Autos incompletos" })).toBeVisible();
+    await expect(page.getByText(/arquivo\(s\) ainda não foram contabilizados/)).toBeVisible();
+    const fileCompleteness = page.getByRole("progressbar", { name: "Completude de arquivos" });
+    const fileCounted = Number(await fileCompleteness.getAttribute("aria-valuenow"));
+    const fileTotal = Number(await fileCompleteness.getAttribute("aria-valuemax"));
+    expect(fileTotal).toBeGreaterThan(0);
+    expect(fileCounted).toBeLessThan(fileTotal);
+    await expect(page.getByText("Sem pendências no inventário", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Autos completos", { exact: true })).toHaveCount(0);
   });
 
   test("retoma após recarga somente com o arquivo original e as partes confirmadas", async ({

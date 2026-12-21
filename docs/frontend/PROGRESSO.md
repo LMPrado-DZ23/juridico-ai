@@ -7,8 +7,9 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `31/112 = 27,7%`; cobertura verificada da matriz `47/174 = 27,0%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01 e FE-06-04 têm evidência CI atual.
-- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
+- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `32/112 = 28,6%`; cobertura verificada da matriz `48/174 = 27,6%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01 e FE-06-04 têm evidência CI atual.
+- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `103 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
+- Web piloto: `19/59 MUST = 32,2%` conforme a matriz; FE-05-03 passou a CI_VERIFIED após E2E autenticado nos três navegadores, com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
 - FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
@@ -2073,3 +2074,19 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Próxima tentativa seleciona Xcode 26.5. Isso é uma hipótese de compatibilidade baseada no mínimo oficial e na versão disponível, não resultado verificado. Ainda é preciso build Release, Maestro iOS, Android e demais gates CI.
 - PR run `50811728661`, commit `fa913c6`: Xcode 26.5 compilou o app iOS e iniciou o Maestro; o parser rejeitou o campo de flow `textRegex`. Android ativou modo avião após launch; SO registrou `NO_CONNECTION`, mas screenshot não mostra banner offline.
 - PR run `50815627924`, commit `df8d77b`: Android Maestro passou com airplane mode antes do lançamento. iOS build passou; parser Maestro rejeitou `textRegex` como propriedade desconhecida antes do flow. A documentação oficial usa seletor `text` com regex; YAML iOS ajustado e aguarda novo CI. FE-15-02 continua `PARTIAL`.
+
+## Web — estados de falha da ficha verificados em CI (2026-12-21)
+
+- EVIDENCE: [Frontend gates push 50850894168](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50850894168) e [Frontend gates PR 50850901775](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50850901775), SHA `7974819`; os jobs de E2E autenticado Chromium, Firefox e WebKit passaram nos dois runs.
+- A cobertura da ficha agora verifica loading até resposta, 403, 404, 500, offline e retry. O E2E usa FastAPI/PostgreSQL e sessões tenant A/B sintéticas autorizadas no CI; não comprova OIDC/MFA nem Supabase remoto.
+- FE-05-03 promovido de `LOCAL_VERIFIED` para `CI_VERIFIED`. Percentuais recalculados diretamente da matriz: global `32/112 MUST = 28,6%`, `48/174 = 27,6%`; Web piloto `19/59 MUST = 32,2%`.
+- A falha original vinha do tour de onboarding que surgia depois do carregamento e interceptava o retry. O teste agora navega após a sessão estar pronta e dispensa o tour explicitamente; os quatro cenários passaram focados localmente em Chromium, e os três projetos passaram na CI.
+
+## Web — inventário sinaliza arquivo ainda não contabilizado (2026-12-21)
+
+- FE-06-03 continua `LOCAL_VERIFIED`; não houve promoção de percentual porque a CI da alteração ainda não rodou.
+- A aba Inventário agora mostra `Autos incompletos` quando o contador de arquivos ou páginas do servidor ainda está abaixo do total, inclusive no estado em que o arquivo foi aceito mas ainda não enumerado. O estado “Sem pendências no inventário” exige ambos os contadores completos e nenhuma página pendente, em processamento, falha ou ilegível.
+- EVIDENCE local: `apps/web/tests/fe-f2-inventory-frontend.test.ts` `6/6 PASS`; E2E real com FastAPI/PostgreSQL sintéticos, upload multipart e leitura da aba Inventário Chromium `1/1 PASS`; `npm run typecheck` e `npm run lint` concluíram sem erro; `npm run build` exit 0.
+- Limitações desta validação: `npm test` completo foi interrompido após vários minutos sem resumo, com workers ativos; a suíte completa permanece não verificada localmente. O build terminou, porém emitiu avisos preexistentes do bundler para imports estáticos/dinâmicos e diretivas `use client` de dependências. Nenhum aviso foi silenciado.
+- O E2E revelou que o tour de onboarding tardio interceptava a aba Inventário após a navegação. O teste agora dispensa o tour explicitamente antes da interação. Teste direcionado de inventário passou após o ajuste.
+- Estado global permanece `32/112 MUST = 28,6%`; `48/174 = 27,6%`. Próximo passo: validar este bloco em CI e continuar a auditoria dos MUST Web antes de iniciar trabalho Mobile.

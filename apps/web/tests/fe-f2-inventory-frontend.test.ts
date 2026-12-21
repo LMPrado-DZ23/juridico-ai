@@ -70,6 +70,13 @@ describe("F2-01 inventário frontend", () => {
     expect(componentSource).toContain("Nenhuma contagem fictícia foi exibida.");
   });
 
+  it("mantém autos incompletos enquanto arquivo ou página não estiver contabilizado", () => {
+    expect(componentSource).toContain("arquivosSemContabilizar");
+    expect(componentSource).toContain("paginasSemContabilizar");
+    expect(componentSource).toContain("arquivo(s) ainda não");
+    expect(componentSource).toContain("página(s) ainda não");
+  });
+
   it("renderiza contadores independentes e estados de página sem preencher ausências", () => {
     expect(componentSource).toContain('aria-label="Contadores separados de completude"');
     expect(componentSource).toContain("data.completude.arquivos_contabilizados");
