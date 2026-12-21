@@ -70,9 +70,13 @@ jobs:
             apps/web/.lighthouseci
 
   authenticated-mcp-e2e:
-    name: E2E autenticado MCP — FastAPI, PostgreSQL e tenant A/B
+    name: E2E autenticado MCP — ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     services:
       postgres:
         image: postgres:17.6-alpine
@@ -159,16 +163,16 @@ jobs:
               for grant in grants:
                   connection.execute(grant)
           PY
-      - name: Install Chromium, Firefox, WebKit and native parser binding
+      - name: Install ${{ matrix.browser }} and native parser binding
         working-directory: apps/web
         run: |
-          npx playwright install --with-deps chromium firefox webkit
+          npx playwright install --with-deps ${{ matrix.browser }}
           npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Run authenticated MCP E2E
         env:
           DZ23_UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/dz23-upload-storage
         run: >-
-          npm --workspace apps/web run test:e2e -- --project=chromium --project=firefox --project=webkit
+          npm --workspace apps/web run test:e2e -- --project=${{ matrix.browser }}
           authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts
       - name: Remove synthetic tenant A/B database
         if: always()
