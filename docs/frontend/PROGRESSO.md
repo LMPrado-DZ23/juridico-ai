@@ -2038,9 +2038,15 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE local após corrigir a asserção: Mobile 20/20 testes, typecheck, lint, YAML e `git diff --check` passaram. Retestar a correção iOS via CI.
 - Estado formal da matriz permanece 31/112 MUST = 27,7% e 47/174 total = 27,0%, calculados diretamente do CSV. Nenhum requisito promovido por este run falho.
 
-## iOS — isolamento do driver Maestro em Xcode 26
+## iOS — isolamento do driver Maestro em Xcode 26 (tentativa revertida)
 
 - O PR run `50795894054` executou Android success e o iOS compilou Release, mas Maestro 2.14.0 voltou a expirar esperando o XCTest driver (`MAESTRO_DRIVER_STARTUP_TIMEOUT=360000`). O artifact não contém JUnit, coerente com falha anterior à execução do flow.
-- Para continuar verificando o comportamento do produto, o workflow foi alterado para `macos-15`, cujo runner mantém Xcode 16.4 disponível por padrão. O mesmo workflow continua exigindo Release e bundle JS; compatibilidade do driver em Xcode 26 permanece pendente, não aprovada.
+- Foi tentado `macos-15`, cujo runner atual contém Xcode 16.4; o build falhou porque package `apple` usa Swift tools 6.2.0 e o Xcode instalado oferece Swift 6.1. A alteração foi revertida para `macos-26`.
 - EVIDENCE externa usada para a decisão: reports do upstream descrevem timeout/driver sem porta em Xcode 26.x e Maestro 2.4 ([#3137](https://github.com/mobile-dev-inc/Maestro/issues/3137), [#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254)); o issue [#3633](https://github.com/mobile-dev-inc/Maestro/issues/3633) relata `simctl diagnose` demorado após falha do driver. O README atual do runner macOS 15 lista Xcode 16.4 instalado ([runner-images macOS 15](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-Readme.md)). O ambiente do nosso runner com Xcode 26.4.1 e Maestro 2.14.0 não prova causalidade igual; esta mudança é isolamento a testar.
-- A próxima CI deve decidir se o fluxo iOS é localmente verificável nessa imagem suportada. FE-15-02 continua `PARTIAL` até o E2E passar; nenhum avanço formal foi somado.
+- O workflow voltou a `macos-26`, compatível com o Swift package, e segue exigindo Release/bundle. Próxima tentativa precisa retestar o driver nesse runner ou usar uma estratégia E2E nativa compatível. FE-15-02 continua `PARTIAL`; nenhum avanço formal foi somado.
+
+## iOS — resultado macos-15 descartado, 2026-12-21
+
+- Run push `50800959905`: Android nativo passou. iOS parou no build em Xcode 16.4 com erro literal `package 'apple' is using Swift tools version 6.2.0 but the installed version is 6.1.0`.
+- Runner macOS 15 revertido localmente para macOS 26. Teste estrutural atualizado para proteger a escolha compatível. Ainda não há CI do rollback; executar 20/20 tests, typecheck/lint/YAML e enviar.
+- A inspeção do runner macOS 26 em run `50795894054` mostrou o driver XCTest expirando em `MAESTRO_DRIVER_STARTUP_TIMEOUT=360000`; isso impede considerar iOS homologado. Android E2E PR no run `50800959905` success.

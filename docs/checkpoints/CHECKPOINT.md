@@ -2665,6 +2665,6 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## Isolamento iOS Maestro em runner macOS 15
 
 - No run `50795894054`, Android PR passou. O iOS Release e bundle passaram, mas Maestro 2.14.0 expirou aguardando o XCTest driver em `macos-26`; o artifact não contém JUnit, então a asserção corrigida ainda não foi exercitada nesse runner.
-- Alteração local subsequente: mover o job iOS para `macos-15` (runner atual mantém Xcode 16.4) para verificar o fluxo de produto em toolchain diferente, mantendo build Release e check `main.jsbundle`. Teste estrutural assegura runner e asserções do flow. CI ainda não executou essa revisão.
+- Alteração subsequente para `macos-15` falhou no run push `50800959905`: package `apple` exige Swift tools 6.2.0, mas Xcode 16.4 no runner fornece Swift 6.1. O workflow e teste estrutural foram restaurados a `macos-26`; nova CI ainda pendente.
 - A compatibilidade Xcode 26 continua não verificada; issues upstream relevantes: Maestro [#3137](https://github.com/mobile-dev-inc/Maestro/issues/3137), [#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254), [#3633](https://github.com/mobile-dev-inc/Maestro/issues/3633). Nenhuma dessas fontes prova que nosso caso tem idêntica causa.
-- Android PR do mesmo SHA aprovou Maestro; o push falhou antes dos testes por resolução Foojay. Nenhuma aprovação funcional foi removida, mas FE-15-02 segue `PARTIAL` por iOS não homologado.
+- Android do push run `50800959905` aprovou Maestro. FE-15-02 segue `PARTIAL` por iOS não homologado.

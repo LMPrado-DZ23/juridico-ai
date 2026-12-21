@@ -6,7 +6,7 @@ const workflow = readFileSync(new URL('../../../.github/workflows/frontend.yml',
 const iosFlow = readFileSync(new URL('../e2e/maestro/login-unavailable-ios.yaml', import.meta.url), 'utf8');
 
 test('iOS Simulator CI builds Release so the app embeds its JavaScript bundle', () => {
-  assert.match(workflow, /mobile-ios-build:[\s\S]*?runs-on: macos-15/);
+  assert.match(workflow, /mobile-ios-build:[\s\S]*?runs-on: macos-26/);
   assert.match(workflow, /-configuration Release\s/);
   assert.match(workflow, /Build\/Products\/Release-iphonesimulator\/\$IOS_SCHEME\.app/);
 });
