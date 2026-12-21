@@ -2674,3 +2674,4 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Run `50804521135`, commit `448944d`: Android success; iOS Release/bundle success, XCTest driver timeout no Xcode 26.4.1.
 - macOS 15/Xcode16.4 foi descartado por incompatibilidade verificável (Swift tools package `apple` 6.2.0 vs Swift compiler 6.1). Workflow restaurado a macOS 26.
 - Alteração local seguinte seleciona Xcode 26.3, presente no runner atual, antes de prebuild/build/Maestro. O objetivo é variar o Xcode mantendo a toolchain Swift 6.2 exigida pelo app. CI ainda pendente; não promover FE-15-02.
+- Resultado PR run `50809310718`, commit `cd4c4ff`: Xcode 26.3 falhou ao compilar `expo-modules-jsi` em `JavaScriptObject.swift:946` (`sending 'slot' risks causing data races`); Maestro iOS foi skipped. O app usa Expo 58.1.4, cuja documentação oficial exige Xcode 26.4+. Próximo teste pinado: Xcode 26.5, instalado em macos-26. Validar antes de alterar status do requisito.

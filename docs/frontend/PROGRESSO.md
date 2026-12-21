@@ -2056,3 +2056,9 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Run push `50804521135` (commit `448944d`): Android Maestro success; iOS compilou em Xcode 26.4.1 com bundle Release, mas XCUITest driver voltou a expirar após 360000 ms. O flow não foi executado nesse job.
 - Issues do upstream Maestro incluem driver sem resposta em Xcode 26.4.1 e relatam que aumentar o timeout não resolve ([#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254)); o README atual do runner macOS 26 lista Xcode 26.3 disponível ([runner-images](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)). Isso não comprova mesma causa, mas sustenta testar a versão anterior instalada.
 - Alteração local no próximo run seleciona Xcode 26.3 via `xcode-select` antes de gerar o projeto e compilar. Ela preserva Xcode 26/Swift 6.2 e evita o compilador 6.1 que não aceitou package `apple` no runner macOS 15. Teste estrutural cobre o pin; build e Maestro precisam passar em CI.
+
+## iOS — resultado de Xcode 26.3 e próxima toolchain
+
+- PR run `50809310718`, commit `cd4c4ff`: o build iOS falhou em `expo-modules-jsi/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift:946` com `sending 'slot' risks causing data races`. O flow Maestro iOS foi ignorado; logo Xcode 26.3 não atende ao SDK móvel atual.
+- `apps/mobile/package.json` usa Expo `58.1.4`; a referência oficial do SDK 58 declara Xcode 26.4 como mínimo. O runner macOS 26 lista Xcode 26.5 instalado. Fontes: [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/) e [macOS 26 runner image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md).
+- Próxima tentativa seleciona Xcode 26.5. Isso é uma hipótese de compatibilidade baseada no mínimo oficial e na versão disponível, não resultado verificado. Ainda é preciso build Release, Maestro iOS, Android e demais gates CI.
