@@ -7,8 +7,8 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado em `21/12/2026` diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `25/112 = 22,3%`; cobertura verificada de toda a matriz `41/174 = 23,6%`. A métrica MUST oficial não mudou porque o estado anterior da matriz já continha 25 itens formais verificados.
-- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `6 PARTIAL`. Evidência local não equivale a homologação.
+- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `31/112 = 27,7%`; cobertura verificada da matriz `47/174 = 27,0%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01 e FE-06-04 têm evidência CI atual.
+- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
 - FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
@@ -2014,3 +2014,19 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - `cargo tauri --version` não disponível; `cargo run` compilou/abriu o binário, com aviso do linker MinGW sobre manifests múltiplos. Empacotamento, assinatura, update, autenticação real, integrações remotas permitidas pela CSP e fluxo interno autenticado não foram homologados. Bundler também reporta ciclo entre chunks e import estático/dinâmico de `api-client.ts`.
 - Progresso global formal permanece `25/112 MUST = 22,3%`; não há base de aceite nesta sessão para elevar esse percentual. Não declarar Web/Mobile/Desktop como produto integralmente concluídos por causa de verificações isoladas.
 - Próximo passo Desktop: testar o artefato estático com configuração sintética local isolada, sem segredo; revisar CSP contra hosts reais aprovados; validar rotas internas por contrato existente e executar E2E visual nativo. Login só pode ser aceito com ambiente Supabase/API de teste autorizado. Preservar a pendência do driver iOS como limitação Mobile.
+
+## Web — E2E público confirmado em CI (2026-12-21)
+
+- EVIDENCE: [Frontend gates push 50785335077](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50785335077) e [Frontend gates PR 50785342965](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50785342965), SHA `8937548`: job Web success em ambos; typecheck, suíte de testes do workflow, lint, build, E2E público Chromium/Firefox/WebKit/mobile-chromium, Axe/teclado e Lighthouse passaram. Verificação local Web `npm --workspace apps/web run test -- --run` -> 118 arquivos/330 testes PASS.
+- FE-01-06 (Playwright configurado) e FE-13-01 (site/CTA público) promovidos de `LOCAL_VERIFIED` para `CI_VERIFIED`. Percentuais recalculados pelo estado do CSV: 26/112 MUST = 23,2%; 42/174 totais = 24,1%.
+- Web público avançou com evidência de CI. O job E2E autenticado MCP/tenant A/B do workflow ainda estava executando; não se promoveu requisito de sessão/isolamento por esse status parcial.
+- Próxima fatia Web: revisar os MUST de telas autenticadas que continuam `LOCAL_VERIFIED` contra cobertura E2E MCP concluída; depois tratar gaps que dependem de API como `BLOQUEADO_POR_BACKEND`, sem preencher o backend nesta missão.
+- Qualidade da matriz: removidos seis espaços iniciais nos valores `MUST` que faziam parsers CSV rigorosos contabilizarem apenas 106; agora 174 linhas de dados, 112 MUST e 62 SHOULD são reconhecidos sem normalização implícita.
+- O E2E autenticado MCP/tenant A/B também concluiu success nos jobs de push e PR do SHA `8937548`; FE-05-01 e os fluxos de upload FE-06-01/04 foram promovidos a `CI_VERIFIED`. Os fixtures são sintéticos e não comprovam Supabase/OIDC/Storage remoto.
+
+## Mobile — evidência iOS e correção em validação (2026-12-21)
+
+- Artifact do job iOS do PR run `50785342965` mostra o aplicativo abrindo em tela React Native com `No script URL provided` e `unsanitizedScriptURLString = (null)`. O workflow compilava `Debug`, sem bundle JS embutido; o relatório anterior que atribuía essa rodada a timeout do driver estava incorreto.
+- Alteração local no workflow compila `Release`, valida `$app_path/main.jsbundle` não vazio antes do Maestro e aguarda até 30 s pelo título da tela. Testes estruturais específicos, suíte mobile (19/19), typecheck, lint e validação YAML passaram localmente; correção nativa ainda `NOT_VERIFIED` até nova CI.
+- Android retry do PR run `50785342965`, job `156735092381`, concluiu success. A causa da falha original do cenário offline não foi alterada nem mascarada; a confirmação veio do retry isolado.
+- Percentuais atuais calculados da matriz: 31/112 MUST = 27,7%; 47/174 total = 27,0%. Mobile segue `PARTIAL`, e Desktop ainda está fora da sequência de execução funcional até Mobile fechar.

@@ -7,10 +7,10 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 ## Snapshot atual de progresso — 21/12/2026
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
-- Progresso oficial do projeto (MUST): `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`; FE-15-02 está `CI_VERIFIED` após E2E Android verde no push e PR. O total oficial não mudou porque a matriz anterior já computava 25 requisitos verificados.
-- Cobertura verificada de toda a matriz (MUST + SHOULD): `41/174 = 23,6%`.
+- Progresso oficial do projeto (MUST): `31/112 = 27,7%` em `PASS` ou `CI_VERIFIED`. FE-15-02 continua `PARTIAL`; FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01 e FE-06-04 foram verificados nos jobs Web/E2E autenticado de push e PR do SHA `8937548`.
+- Cobertura verificada de toda a matriz (MUST + SHOULD): `47/174 = 27,0%`.
 - Requisitos com evidência parcial ou completa: `173/174 = 99,4%`; isso inclui
-  `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `6 PARTIAL`, que não equivalem a homologação.
+  `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
 - FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
   testes Mobile/Android E2E e build iOS Simulator passaram na CI; o bloco Desktop funcional ainda não foi iniciado.
@@ -2638,3 +2638,19 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - A segunda tentativa de servidor com valores sintéticos não ficou acessível (`ERR_CONNECTION_REFUSED`), então não conta como verificação.
 - Mobile: Android Maestro aprovado; iOS XCUITest driver timeout persiste. Frontend CI não está totalmente verde. Percentual formal global permanece `25/112 MUST = 22,3%`.
 - Próximo passo: fechar Desktop com configuração de teste reproduzível/isolada e E2E nativo das rotas aplicáveis; desbloquear ambiente autorizado para login; manter iOS como pendência Mobile até E2E passar. Nenhum serviço local ficou ativo ao encerrar.
+
+## Checkpoint Web — E2E público CI_VERIFIED
+
+- No SHA `8937548`, Frontend gates push `50785335077` e PR `50785342965` concluíram o job Web com success: typecheck, suíte de testes do workflow, lint, build, E2E público em quatro projetos e Lighthouse. Execução local `npm --workspace apps/web run test -- --run`: 118 arquivos/330 testes PASS.
+- FE-01-06 e FE-13-01 agora `CI_VERIFIED`; matriz recalculada: 26/112 MUST (23,2%) e 42/174 total (24,1%).
+- Mobile E2E Android/iOS e E2E autenticado MCP ainda executavam no último snapshot; não se declarou o workflow global verde.
+- A matriz de aceite e `PROGRESSO.md` são os estados correntes; as notas históricas anteriores preservam percentuais válidos nas respectivas datas.
+- Seis valores `MUST` continham espaço inicial e eram lidos incorretamente por parser CSV estrito; normalizados. CSV estruturalmente contém 174 linhas, 112 MUST e 62 SHOULD.
+- O E2E autenticado MCP/tenant A/B completou success nos jobs de push e PR. Fixtures FastAPI/PostgreSQL sintéticas verificaram leitura tenant-scoped, detalhe e upload multipart/retomada; isso não homologa OIDC/Supabase/Storage remoto.
+
+## Checkpoint Mobile — iOS bundle em correção; Android retry ativo
+
+- O artifact iOS do PR run `50785342965` prova erro de execução React Native `No script URL provided` / `unsanitizedScriptURLString = (null)`. A compilação `Debug` não incorporou `main.jsbundle`; a anotação anterior sobre timeout do driver não descrevia esta rodada.
+- Correção local: build de Simulator em `Release`, assertion de `main.jsbundle` não vazio antes do Maestro e espera explícita de 30 s pelo título. Testes estruturais mobile `19/19`, typecheck, lint e YAML passaram; integração nativa aguarda novo CI.
+- Retry Android no PR run `50785342965`, job `156735092381`, concluiu `success`; o comportamento offline foi aprovado sem alteração de produto.
+- Estado formal baseado na matriz: `31/112 MUST = 27,7%`; `47/174 = 27,0%` PASS/CI_VERIFIED. Próxima ordem permanece Web → Mobile → Desktop. Desktop funcional aguardará fechamento do gate Mobile.
