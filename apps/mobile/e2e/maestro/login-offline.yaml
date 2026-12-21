@@ -1,8 +1,8 @@
 appId: ai.dz23.juridico
 ---
+- setAirplaneMode: enabled
 - launchApp:
     clearState: true
-- setAirplaneMode: enabled
 - assertVisible: "Acesso seguro"
 - extendedWaitUntil:
     visible: "Você está offline"

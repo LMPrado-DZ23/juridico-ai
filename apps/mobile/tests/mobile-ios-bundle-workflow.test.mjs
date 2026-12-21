@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const workflow = readFileSync(new URL('../../../.github/workflows/frontend.yml', import.meta.url), 'utf8');
 const iosFlow = readFileSync(new URL('../e2e/maestro/login-unavailable-ios.yaml', import.meta.url), 'utf8');
+const androidOfflineFlow = readFileSync(new URL('../e2e/maestro/login-offline.yaml', import.meta.url), 'utf8');
 
 test('iOS Simulator CI builds Release so the app embeds its JavaScript bundle', () => {
   assert.match(workflow, /mobile-ios-build:[\s\S]*?runs-on: macos-26/);
@@ -17,8 +18,12 @@ test('iOS Simulator CI rejects an app without main.jsbundle before Maestro start
   assert.match(workflow, /Release iOS app is missing its embedded JavaScript bundle/);
 });
 
-test('iOS smoke asserts the unavailable state using separately accessible text nodes', () => {
-  assert.match(iosFlow, /assertVisible: "Não foi possível entrar"/);
-  assert.match(iosFlow, /assertVisible: "Nenhuma ação foi executada\."/);
-  assert.doesNotMatch(iosFlow, /O servidor do piloto está indisponível\. Nenhuma ação foi executada\./);
+test('iOS smoke matches the combined accessible text for the unavailable alert', () => {
+  assert.match(iosFlow, /textRegex: 'Não foi possível entrar\.\*Nenhuma ação foi executada\[\.\]'/);
+});
+
+test('Android offline smoke enables airplane mode before app startup', () => {
+  assert.match(androidOfflineFlow, /- setAirplaneMode: enabled[\s\S]*?- launchApp:\s+clearState: true/);
+  assert.match(androidOfflineFlow, /visible: "Você está offline"/);
+  assert.match(androidOfflineFlow, /enabled: false/);
 });
