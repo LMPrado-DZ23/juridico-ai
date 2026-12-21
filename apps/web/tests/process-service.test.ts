@@ -31,10 +31,27 @@ const formData = {
   description: "Descrição sintética",
 };
 
-describe("processService mutations", () => {
+describe("processService", () => {
   beforeEach(() => {
     apiRequestMock.mockReset();
     apiRequestMock.mockResolvedValue(processResponse);
+  });
+
+  it("consulta a lista pelo cliente comum sem enviar tenant ou empresa pelo navegador", async () => {
+    apiRequestMock.mockResolvedValueOnce([processResponse]);
+
+    const result = await processService.listProcesses({
+      search: "Caso sintético",
+      priority: "low",
+      responsible_id: "responsavel-sintetico",
+    });
+
+    expect(apiRequestMock).toHaveBeenCalledWith(
+      "/api/v1/casos?q=Caso+sint%C3%A9tico&priority=low&responsible_id=responsavel-sintetico",
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(JSON.stringify(apiRequestMock.mock.calls[0])).not.toMatch(/tenant|company_id/i);
+    expect(result.map((item) => item.title)).toEqual(["Caso sintético"]);
   });
 
   it("envia criação para FastAPI, inclui campos do formulário e converte reais para centavos", async () => {
