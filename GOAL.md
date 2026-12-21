@@ -54,12 +54,14 @@ Verificado em 18/12/2026:
 | Revisor externo (`scripts/revisao/`) | ✅ 29 testes passando (`npm test`) |
 | Fase atual | **F0-A**, linha de base de 26 semanas até o piloto |
 
+**Atualização de 21/12/2026 (fonte: `docs/frontend/ACEITE.csv`, plano §29.2):** a F1 e parte da F2 foram executadas na branch `fatia/f1-01-api-foundation` (PR #3, sem merge): API FastAPI, migrações, CI, portal, inventário e upload em partes. Matriz do frontend: **50/112 MUST (44,6%)** no total e **37/59 MUST (62,7%)** na web do piloto, contando só `PASS` e `CI_VERIFIED`. O retrato antigo de 33/112 é histórico. A execução está pausada até o dono aprovar esta revisão; a ordem vigente é a do plano §29.
+
 ## 3. Mapa da pasta
 
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (28 seções; §27 = expansão por áreas do Direito; §28 = MCP operacional) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (30 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem Web → Celular → Computador, PWA, notificações e 10/10 por plataforma; §30 = superar a AdvogaIA) | Só com nova rodada de revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
@@ -143,7 +145,7 @@ Antes da F1 (obrigatório):
 |---|---|
 | Qualquer lote significativo | Codex (`/codex:review --wait`) + Qwen (`/qwen-review`, script `~/.claude/dz23-reviewers/qwen-review.mjs`) + Gemini e DeepSeek (`revisor-extra.mjs`) + `revisor-claude` |
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e `revisor-extra.mjs --adversarial` |
-| Somente documentação | Codex + um revisor externo |
+| Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
 
 **Revisor externo `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos):
 
@@ -225,6 +227,14 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 
 **Frontend:** a missão de frontend do Codex segue `docs/goals/GOAL_FRONTEND_CODEX.md`, com as mesmas regras de segurança, Git e revisão deste GOAL. O que ela entregar só conta para os portões deste GOAL depois de revisado e integrado.
 
+**Ordem de execução vigente (21/12/2026, plano §29, decisões OR1 a OR3):**
+
+1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1) e o processo de design com skills e MCPs (plano §29.3.2). As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias.
+2. **Bloco Celular**, depois de G-WEB-2 (pode andar em paralelo à W-3 com agentes e arquivos separados), até G-MOB.
+3. **Bloco Computador**, depois de G-MOB, até G-DESK.
+
+Itens da AdvogaIA (plano §30) marcados MUST entram nos portões do Bloco Web; os demais esperam o fim do Bloco Web ou a decisão do dono (V1 a V4). Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
+
 ## 12. Ferramentas
 
 | Uso | Ferramenta |
@@ -282,6 +292,8 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 **MCP operacional (18/12/2026, plano §28):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
+
+**Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-2 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
 
 ## 16. Pendências conhecidas
 

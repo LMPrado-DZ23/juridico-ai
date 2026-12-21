@@ -1,6 +1,6 @@
 # DZ23 Jurídico AI — Plano Mestre Completo (versão consolidada 2.0)
 
-**Data:** 17/12/2026 (atualizado em 18/12/2026: §27, §28 e decisões X1 a X6 e M1 a M4) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
+**Data:** 17/12/2026 (atualizado em 18/12/2026: §27, §28 e decisões X1 a X6 e M1 a M4; em 20/12/2026: §20.1; em 21/12/2026: §29 ordem de entrega e 10/10 por plataforma, inclusive PWA e notificações, §30 superar a AdvogaIA e decisões OR1 a OR3 e V1 a V4) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
 **Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9, G-A1 a G-A5, X1 a X6 em §27.10 e M1 a M4 em §28.13). O §27 (expansão para as áreas do Direito) e o §28 (MCP operacional) entraram em 18/12/2026. Os arquivos de versão anteriores ficam só como histórico.
 
 **Convenções:** **[R]** regra fixa do projeto · **[H]** hipótese a medir, com dono e prazo (§23) · **[D]** decisão do dono.
@@ -40,6 +40,8 @@
 26. Histórico do debate e definição de 10/10
 27. Expansão para as áreas do Direito
 28. MCP operacional, isolado por empresa, para a IA
+29. Ordem de entrega e definição de 10/10 por plataforma
+30. Superar a AdvogaIA: concorrente de referência
 
 ---
 
@@ -368,6 +370,7 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 - **Scorecard pré-registrado:** qualidade jurídica, rastreabilidade, segurança, custo total, latência e acessibilidade, com pesos definidos antes.
 - Caminhos legítimos: (1) acesso autorizado ao produto; (2) escritório que já usa a Enter e, com autorização do cliente e revisão jurídica de contratos e termos, compara resultados em casos equivalentes sob avaliação cega de 3 advogados.
 - Sem um desses caminhos, a comparação é declarada **não verificada** e é proibido usar linguagem de superioridade em qualquer material.
+- A mesma regra vale para a AdvogaIA, concorrente de referência item a item (§30).
 
 ## 15. Economia do produto
 
@@ -624,6 +627,8 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 **Expansão por áreas (18/12/2026):** decisões X1 a X6 em §27.10.
 
 **MCP operacional (18/12/2026):** decisões M1 a M4 em §28.13.
+
+**Ordem de entrega (21/12/2026):** decisões OR1 a OR3 em §29.9. **Concorrente de referência (21/12/2026):** decisões pendentes V1 a V4 em §30.3.
 
 **Frontend antecipado (18/12/2026):** o dono pediu que todos os frontends (site, web, celular e computador) sejam levados ao padrão profissional já agora, pela missão `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular (Expo) e computador (Tauri) previstos em E3; backend e portões seguem o cronograma.
 
@@ -982,3 +987,157 @@ Adotadas a pedido do dono em 18/12/2026 ao incorporar esta seção; ratificaçã
 | M2 | Respostas pseudonimizadas por padrão; dado identificado só com política e aceite do admin (§28.7) | **Adotada** |
 | M3 | Streamable HTTP + OAuth 2.1 com PKCE, metadados de recurso e audiência presa ao servidor | **Adotada** |
 | M4 | Nenhuma ferramenta de aprovação, exportação ou liberação, em nenhuma fase | **Adotada** [R] |
+
+## 29. Ordem de entrega e definição de 10/10 por plataforma
+
+**Data:** 21/12/2026, a pedido do dono. Esta seção substitui qualquer ordem anterior de entrega dos frontends e define, para cada plataforma, o que significa "concluído" e como o avanço é medido.
+
+### 29.1 Ordem obrigatória
+
+1. **Web** (site público + aplicação web do piloto);
+2. **Celular** (`apps/mobile`, jornada móvel do piloto);
+3. **Computador** (`apps/desktop`, Tauri).
+
+O bloco seguinte só começa quando o portão indicado em 29.4 e 29.5 estiver aprovado. Fatias de backend necessárias para que uma tela da web funcione de ponta a ponta (F2 a F5) **fazem parte do Bloco Web** e seguem as regras do GOAL master; elas não são "fora do escopo" do frontend, apenas executadas como fatias de backend separadas.
+
+### 29.2 Medida única de progresso
+
+- Fonte: `docs/frontend/ACEITE.csv` (frontend) e `docs/MATRIZ_ACEITE.csv` (produto). Nenhum outro número vale.
+- **Conta como concluído só** `PASS` ou `CI_VERIFIED` no SHA entregue. `LOCAL_VERIFIED`, `STATIC_VERIFIED`, `PARTIAL`, `NAO_VERIFICADO` e `BLOQUEADO_*` **não contam**.
+- O relatório mostra sempre numerador, denominador e data: por exemplo, "Web piloto 37/59 MUST (62,7%) em 21/12/2026". Quando novos requisitos entram, o denominador cresce e o relatório diz quantos entraram.
+- **Reconciliação de 21/12/2026:** o número 33/112 (29,5%) é um retrato anterior; a matriz vigente em 21/12/2026 registra 50/112 MUST (44,6%) no total e 37/59 MUST (62,7%) na web do piloto. Retratos antigos no CHECKPOINT ficam marcados como históricos; o topo do CHECKPOINT e de `docs/frontend/PROGRESSO.md` mostra sempre a matriz vigente.
+
+### 29.3 Bloco Web: três etapas e três portões
+
+| Etapa | O que entrega | Portão | Evidência mínima |
+|---|---|---|---|
+| **W-1 Interface completa** | Todas as telas do piloto (§18), site público e telas herdadas no padrão do plano, com os seis estados de RQ-14, sem simulação, sem botão morto | **G-WEB-1** | Toda linha MUST da web em `PASS`/`CI_VERIFIED`, exceto as marcadas `BLOQUEADO_POR_BACKEND` com a fatia de backend que a destrava; `PARTIAL` resolvido ou com decisão do dono registrada; E2E Chromium, Firefox e WebKit verdes no CI; axe sem violação; Lighthouse no CI |
+| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real; inventário com armazenamento S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, com fontes do G5); sala de debate com gateway e ao menos dois provedores distintos em homologação; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia respondendo só com base no caso autorizado; Central MCP | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real em ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha `BLOQUEADO_POR_BACKEND` restante na web |
+| **W-3 Homologação** | Web pronta para uso real controlado | **G-WEB-3** | WCAG 2.2 AA com teste manual de leitor de tela registrado; Lighthouse e RQ-18 (10.000 páginas) medidos no ambiente hospedado; pentest leve da web; revisões externas (Codex, Qwen, Antigravity e Claude) sem achado crítico ou alto; homologação por sessão ou agente que não construiu, agindo como cada persona (§2); assinatura do dono |
+
+### 29.3.1 Web no celular como app moderno (PWA) e notificações
+
+A web é entregue também como **PWA instalável**, com experiência de app moderno no celular. Isso faz parte do Bloco Web e não substitui o app nativo do Bloco Celular.
+
+- **Instalação e aparência de app:** manifesto com nome, ícones (inclusive maskable), cores e `display: standalone`; tela de abertura; respeito às áreas seguras (notch e barra de gestos); sem barra do navegador quando instalado; convite de instalação discreto, só depois de uso real, e instruções para iPhone (Adicionar à Tela de Início).
+- **Navegação de app:** barra inferior com as ações principais do papel (casos, aprovações, agenda, notificações, perfil), transições suaves com respeito a `prefers-reduced-motion`, gestos de voltar, puxar para atualizar onde fizer sentido, alvos de toque de pelo menos 44 px, teclado que não cobre campos, modo escuro do sistema.
+- **Funciona com rede ruim:** service worker com casca do app em cache e página offline honesta. **Nunca** guardar conteúdo de autos, minutas ou dado pessoal no cache do service worker sem cifra e sem expiração; ao sair da conta, cache e dados locais são apagados. Nenhuma ação sensível (aprovar, exportar, liberar citação, aceitar inventário) é enfileirada offline: exige o servidor.
+- **Atualização segura:** nova versão avisa o usuário e recarrega sem perder trabalho; versão antiga do service worker não continua servindo telas autenticadas.
+- **Notificações push (Web Push com chaves VAPID guardadas só no servidor):** permissão pedida só depois de uma ação do usuário, nunca na primeira visita; preferências por tipo e por canal (push, e-mail, WhatsApp quando houver); eventos do piloto: aprovação pendente, aprovação devolvida, prazo próximo, upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite recebido, revogação de conexão MCP. **O conteúdo da notificação não traz dado pessoal, nome de parte, número de processo nem trecho dos autos** (só "Você tem 1 aprovação pendente"); ao tocar, abre o app e exige sessão válida. Inscrições presas ao usuário e à empresa, apagadas ao sair, ao trocar de empresa e ao revogar a sessão. No iPhone, push só funciona com o PWA instalado (iOS 16.4 ou superior); a tela explica isso.
+- **Evidência para os portões:** Lighthouse PWA (instalável) e auditoria do manifesto no CI (G-WEB-1); E2E de instalação, offline, atualização e troca de conta em perfil móvel nos três motores (G-WEB-1); E2E de inscrição, recebimento, clique e cancelamento de push contra o backend real, teste de que o payload não contém dado pessoal e teste de que outra empresa não recebe a notificação (G-WEB-2); teste manual em Android (Chrome) e iPhone (Safari, PWA instalado) registrado (G-WEB-3).
+
+Só com G-WEB-3 aprovado a web recebe o estado `WEB_10_DE_10`. Sem backend real verificado, o máximo é `WEB_PILOTO_VERIFICADO` com itens `BLOQUEADO_POR_BACKEND`.
+
+### 29.3.2 Design e layout de produto profissional (skills e MCPs)
+
+O visual é critério de aceite, não acabamento. Todo o Bloco Web (e depois Celular e Computador) passa por um **processo de design com skills e servidores MCP**, registrado em `docs/frontend/DESIGN.md`.
+
+**Processo obrigatório:**
+1. **Direção de design** antes de mexer em telas: personalidade da marca (jurídico B2B sóbrio, confiável, moderno), referências de padrões de interface (nunca cópia de marca, logotipo, ilustração ou layout de terceiros), tipografia, paleta com contraste AA, grade, densidade para trabalho intenso, ícones e movimento.
+2. **Sistema de design** em tokens únicos (`packages/ui`) usados por web, PWA, celular e computador; componentes com todos os estados.
+3. **Crítica e polimento por tela:** cada tela do piloto passa por crítica de design (hierarquia, espaçamento, tipografia, estados vazios, mensagens de erro, microtextos), auditoria de acessibilidade e revisão de acabamento antes de virar `CI_VERIFIED`.
+4. **Regressão visual** com capturas em desktop e perfil móvel nos três motores, comparadas no CI.
+
+**Ferramentas (usar as disponíveis no agente que executa; registrar no PR qual foi usada):**
+
+| Função | Skills | Servidores MCP |
+|---|---|---|
+| Direção, design de telas e acabamento | `impeccable` (já no repositório em `.github/skills/impeccable` e `.claude/skills/impeccable`), `frontend-design`, `ui-ux-pro-max`, `modern-web-guidance` | Penpot (configurado no Codex), Figma (só com conta do dono), Magic Patterns e Paper (configurados no Codex) |
+| Componentes e padrões de referência | — | 21st.dev (busca de componentes React/shadcn e checagem de regras de design: só estrutura e comportamento, mantendo os tokens do DZ23; licença conferida) |
+| Diretrizes e revisão | `web-design-guidelines`, `design-critique`, `vectorlab-ux-skills` (espaçamento, tipografia, formulários, estados vazios, erros, movimento) | — |
+| Acessibilidade | `accessibility-audit` | Playwright (axe, teclado, leitor de tela assistido) |
+| Verificação visual e de desempenho | `dz23-e2e-browser-verifier` | Playwright, Lighthouse no CI |
+| Documentação de bibliotecas | — | Context7 (versão atual de React, TanStack, Tailwind, Expo, Tauri) |
+
+**Regras:** nenhuma ferramenta recebe dado real, segredo ou conteúdo de autos; serviço pago ou conta nova só com o dono; código vindo de biblioteca ou catálogo entra com licença compatível (§19) e adaptado aos tokens do DZ23; nada de visual genérico de modelo pronto. **Evidência:** `DESIGN.md` com direção, tokens e decisões; antes e depois de cada tela em desktop e celular; parecer de crítica sem achado alto aberto; axe sem violação; regressão visual verde.
+
+### 29.4 Bloco Celular
+
+- **Começa** depois de G-WEB-2 aprovado (os contratos da web precisam estar estáveis). Pode andar em paralelo à W-3, com agentes e arquivos separados.
+- **Portão G-MOB:** jornada móvel de §18 completa (login com MFA, fila de aprovação, ficha, trilha, página citada sob demanda, aprovar ou devolver com MFA) contra a API real; sessão em Keychain/Keystore real; offline e conexão ruim sem aprovar nada sem o servidor; RQ-18 móvel (abrir aprovação e página citada em menos de 3 s em aparelho intermediário); E2E Android em emulador no CI; iOS em simulador no CI autorizado pelo dono; VoiceOver e TalkBack testados à mão; mesmos contratos e tokens visuais da web.
+- Publicação em loja fica fora até decisão do dono. Resultado: `MOBILE_10_DE_10`.
+
+### 29.5 Bloco Computador
+
+- **Começa** depois de G-MOB aprovado.
+- **Portão G-DESK:** Tauri 2 carregando o build da web, Windows primeiro; CSP rígida; permissões mínimas (sem shell, sem leitura livre de disco); download de DOCX só pelo fluxo da web com confirmação; teste de fumaça autenticado no CI; arquivos locais do caso, se adotados, cifrados e apagáveis. Atualização automática e assinatura de código dependem de certificado do dono. Resultado: `DESKTOP_10_DE_10`.
+
+`FRONTEND_10_DE_10` só existe com os três estados emitidos.
+
+### 29.6 Dependências do dono que bloqueiam etapas
+
+| Dependência | Bloqueia | Enquanto não resolvida |
+|---|---|---|
+| Provedor de identidade (OIDC) e MFA | W-2 | Login real fica `BLOQUEADO_POR_DONO` |
+| Ambiente de homologação hospedado e armazenamento de objetos | W-2, W-3 | E2E contra API real só local; não conta para G-WEB-2 |
+| Chaves de pelo menos dois provedores de IA para homologação | W-2 (debate, Sofia) | Debate e Sofia ficam fail-closed |
+| Fontes de legislação e jurisprudência (G5) | W-2 (validador) | Citações ficam `INDISPONÍVEL` |
+| Advogados para avaliação cega | W-3 | Qualidade jurídica `NAO_VERIFICADO` |
+| macOS ou CI com iOS; certificado de código | G-MOB, G-DESK | Itens `NAO_VERIFICADO` |
+
+Cada pedido ao dono sai com custo estimado, alternativa e risco, conforme o GOAL master.
+
+### 29.7 Estimativa [H]
+
+Baseada no ritmo medido entre 18 e 21/12/2026 (a matriz web passou de 25 para 50 itens `CI_VERIFIED`/`PASS` em um dia), sem contar espera por decisões do dono: W-1 em 2 a 4 dias; W-2 em mais 3 a 6 semanas; W-3 em mais 1 a 2 semanas; Celular em 2 a 3 semanas; Computador em cerca de 1 semana; itens da §30 fora do piloto em 2 a 4 semanas. A estimativa é recalculada a cada bloco no relatório de progresso.
+
+### 29.8 Fora do Bloco Web
+
+A expansão por áreas (§27) e os itens da §30 marcados como pós-piloto não entram em G-WEB-1, G-WEB-2 ou G-WEB-3.
+
+### 29.9 Decisões
+
+| ID | Decisão |
+|---|---|
+| OR1 | Ordem Web → Celular → Computador (dono, 21/12/2026) |
+| OR2 | Progresso conta só `PASS` e `CI_VERIFIED` no SHA entregue |
+| OR3 | Celular começa após G-WEB-2; Computador após G-MOB |
+
+Ratificação pelo merge do PR que introduz esta seção.
+
+## 30. Superar a AdvogaIA: concorrente de referência
+
+**Data:** 21/12/2026, a pedido do dono. **Fonte:** leitura de 16 páginas da documentação pública em `advogaia.com.br/docs` em 21/12/2026. Páginas não lidas podem conter recursos que esta tabela não mostra; a tabela é revista antes de qualquer comparação pública.
+
+### 30.1 Regra de honestidade
+
+Comparar pela documentação pública não prova superioridade. "Superar" significa, nesta ordem: (a) **paridade** item a item onde o recurso faz sentido para o DZ23, com teste; (b) **diferencial verificável**, com evidência no repositório; (c) **avaliação comparável** de qualidade, só pelos caminhos legítimos da §14. Até (c), é proibido material com linguagem de superioridade sobre a AdvogaIA ou qualquer concorrente.
+
+### 30.2 Item a item
+
+| ID | Capacidade | AdvogaIA (doc. pública) | Meta do DZ23 | Prova | Onde entra | Prioridade |
+|---|---|---|---|---|---|---|
+| ADV-01 | Gerar peça com pesquisa e estratégia | Pipeline que pesquisa, monta estratégia e redige | Debate multi-IA com papéis em provedores distintos, matriz alegação × prova e bloqueio por autos incompletos | RQ-04, RQ-07, avaliação cega (§13) | W-2 (F4, F5) | MUST |
+| ADV-02 | Verificar citações | Classifica como encontrada (fontes, base, web) ou não encontrada | 8 estados determinísticos, regras temporais e bloqueio de exportação (§8) | RQ-05, RQ-05b, RQ-06 | W-2 (F3) | MUST |
+| ADV-03 | Editor com versões | Histórico, comparação e restauração | Versões com hash canônico, comparação visual, restauração e aprovação com MFA invalidada por edição | RQ-08, RQ-09, RQ-25 | W-2 (F5) | MUST |
+| ADV-04 | Conversa sobre os autos | Chat geral para analisar documentos | Sofia responde só com base no caso autorizado, com página de origem clicável e incerteza explícita | RQ-03, RQ-14 | W-2 | MUST |
+| ADV-05 | Legislação | Federal consolidada e súmulas; sem estadual e municipal | Federal, estadual e municipal com vigência por data (G5) | RQ-05b | W-2 (F0-A, F3) | MUST |
+| ADV-06 | Jurisprudência | Base própria com 57 tribunais e busca semântica | Busca híbrida com link estável, trecho e vigência; cobertura inicial dos tribunais do piloto, ampliada com licença | RQ-05, G5 | W-2 (cobertura do piloto); ampliação pós-piloto | MUST (piloto) |
+| ADV-07 | Transparência de custo e limites | Teto por custo de processamento, sem exemplo numérico | Custo por caso, por usuário e por empresa em reais, orçamento com alerta, estimativa antes de cada ação cara | RQ-12, RQ-17 | W-2 (painel do admin) | MUST |
+| ADV-08 | Segurança e LGPD | Não informado nas páginas lidas | Isolamento por empresa, pseudonimização, RIPD, canal do titular, trilha imutável | RQ-01, RQ-11, RQ-15 | Já no plano | MUST |
+| ADV-09 | API e MCP | Não informado | MCP isolado por empresa (§28) e API documentada | RQ-26 a RQ-29 | F1 a F5 | MUST |
+| ADV-10 | Celular | Só o site no navegador | App nativo com aprovação por MFA | G-MOB | Bloco Celular | MUST |
+| ADV-11 | Computador | App com arquivos locais | Tauri com permissões mínimas e arquivos cifrados | G-DESK | Bloco Computador | SHOULD |
+| ADV-12 | Prazos processuais | Calculadora de prazos | Motor determinístico de prazos CPC e JEC, com feriados e suspensões por tribunal versionados, memória de cálculo e fonte | Testes com casos de referência | Após G-WEB-2, antes do piloto | SHOULD |
+| ADV-13 | Outras calculadoras | Verbas trabalhistas, pena, revisional, pensão, correção, RMC, honorários | Motor de cálculo determinístico versionado, índices oficiais com data e fonte, memória de cálculo exportável; nunca calculado pelo modelo | Testes com casos de referência por área | Com a área correspondente (§27) | COULD |
+| ADV-14 | Agenda e lembretes | Eventos por tipo, lembrete por WhatsApp | Agenda vinculada ao caso e aos prazos calculados, lembretes por WhatsApp e e-mail, integração com Google Calendar já preparada | E2E com dados sintéticos | Após G-WEB-2 | SHOULD |
+| ADV-15 | Monitoramento de processos | Buscas e movimentações com cofre de credenciais | Monitoramento por fontes oficiais públicas, sem guardar senha de tribunal | Decisão V1 e V3 | Pós-piloto | COULD |
+| ADV-16 | Extensão para sistemas de tribunal | Extensão para PJe, eproc, Projudi, eSAJ, SEEU, SEI | Avaliar só após revisão de segurança e jurídica | Decisão V2 | Pós-piloto | COULD |
+| ADV-17 | Assistentes e modelos do escritório | Skills e biblioteca de prompts | Modelos de peça e assistentes do escritório versionados, isolados por empresa e revisados antes de uso | E2E e teste de isolamento | Pós-piloto | SHOULD |
+| ADV-18 | Transcrição e ditado | Transcrição e microfone | Transcrição com consentimento e pseudonimização | Teste e RIPD | Pós-piloto | COULD |
+| ADV-19 | Ferramentas de PDF | Ferramentas de PDF | Dividir, juntar e OCR dentro do fluxo de autos, sem sair do caso | Testes do pipeline (§5) | W-2 (parte do F2) | SHOULD |
+| ADV-20 | Doutrina | Pesquisa de doutrina | Só com licença | Decisão V4 | Pós-piloto | COULD |
+| ADV-21 | Uso no celular sem loja | Site no navegador do celular | PWA instalável com experiência de app, offline seguro e notificações push sem dado pessoal (§29.3.1) | Lighthouse PWA, E2E móvel, teste do payload | W-1 e W-2 | MUST |
+
+Cada linha vira um item em `docs/MATRIZ_ACEITE.csv` com o ID `ADV-xx`. Itens MUST entram nos portões do Bloco Web; os demais não bloqueiam `WEB_10_DE_10`.
+
+### 30.3 Decisões do dono pendentes
+
+| ID | Decisão | Recomendação |
+|---|---|---|
+| V1 | Fonte do monitoramento de processos | Fontes oficiais públicas; nada de raspagem não autorizada |
+| V2 | Extensão de navegador para sistemas de tribunal | Só após revisão de segurança e dos termos de uso dos tribunais |
+| V3 | Guardar credenciais de tribunal | Não guardar senha nem certificado de tribunal |
+| V4 | Licença de doutrina e ampliação da jurisprudência | Cotar sem contratar (como E7) |
+
+Até cada decisão, o item correspondente fica fora do piloto.

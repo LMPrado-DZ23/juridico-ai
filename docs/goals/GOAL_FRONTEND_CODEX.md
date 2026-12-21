@@ -2,7 +2,7 @@
 
 **Executor:** Codex (vários agentes) · **Repositório:** https://github.com/LMPrado-DZ23/juridico-ai
 **Escopo:** só frontend. Site público, aplicação web, aplicativo de celular e aplicativo de computador.
-**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP).
+**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP, **§29 ordem de entrega, PWA, notificações e 10/10 por plataforma**, §30 superar a AdvogaIA).
 **Não alterar:** `GOAL.md` (GOAL master), o Plano Mestre, `docs/plano/**`, `.claude/**`, `.githooks/**`, `scripts/revisao/**`.
 
 > Este documento basta para executar a missão. Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
@@ -22,7 +22,14 @@ Deixar **todos os frontends** do DZ23 Jurídico AI com qualidade de produto prof
 
 **Estados independentes por app** (registrados em `docs/frontend/PROGRESSO.md`): `SITE_VERIFICADO`, `WEB_PILOTO_VERIFICADO`, `MOBILE_FRONTEND_VERIFICADO`, `DESKTOP_FRONTEND_VERIFICADO`. Item que depende de backend ainda inexistente fica `BLOQUEADO_POR_BACKEND`; item que não pôde ser executado no ambiente fica `NAO_VERIFICADO`. Nenhum desses estados significa "pronto para piloto": isso só existe após os portões do GOAL master (G1 a G9, homologação).
 
-**Instrução do dono (18/12/2026):** "use o que for preciso para deixar esse site profissional, e todos os front end, app e aplicativo também". Isso antecipa o desktop e o celular, que o Plano Mestre (decisão E3) deixa para depois do piloto. Ordem de prioridade para resolver esse conflito: **web do piloto primeiro**, depois celular, depois computador. A antecipação é só de frontend; o backend continua no ritmo do GOAL master.
+**Instrução do dono (18/12/2026):** "use o que for preciso para deixar esse site profissional, e todos os front end, app e aplicativo também". Isso antecipa o desktop e o celular, que o Plano Mestre (decisão E3) deixa para depois do piloto. Ordem de prioridade para resolver esse conflito: **web do piloto primeiro**, depois celular, depois computador.
+
+**Ordem vigente (dono, 21/12/2026; plano §29, decisões OR1 a OR3):**
+1. **Bloco Web:** W-1 interface completa (G-WEB-1) → W-2 ponta a ponta com backend real (G-WEB-2) → W-3 homologação (G-WEB-3). Inclui o **PWA instalável com experiência de app moderno no celular e as notificações push** (§7.3). As fatias de backend que destravam telas (F2 a F5) seguem o GOAL master como fatias de backend próprias, dentro do Bloco Web.
+2. **Bloco Celular** (`apps/mobile`): só depois de G-WEB-2; pode correr em paralelo à W-3 com agentes e arquivos separados.
+3. **Bloco Computador** (`apps/desktop`): só depois de G-MOB.
+
+Nenhum agente trabalha em celular ou computador antes do portão correspondente, salvo correção de CI quebrado.
 
 ## 2. Estado de partida (verificado em 18/12/2026)
 
@@ -32,6 +39,8 @@ Deixar **todos os frontends** do DZ23 Jurídico AI com qualidade de produto prof
 - Há fluxos simulados (Google Workspace com `setTimeout`, planos estáticos, conexões fictícias) e módulos fora do piloto (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow).
 - O backend do plano (FastAPI, decisão E1) ainda não existe. Os contratos esperados estão em `apps/web/src/contracts/index.ts` (`BACKEND_OPERATIONS`, `verifiedAgainstApi: false`).
 - `apps/mobile` e `apps/desktop` não existem.
+
+**Estado em 21/12/2026** (fonte: `docs/frontend/ACEITE.csv`, contando só `PASS` e `CI_VERIFIED`): total **50/112 MUST (44,6%)**; web do piloto **37/59 MUST (62,7%)**; 55 MUST em `LOCAL_VERIFIED` e 7 em `PARTIAL`. A maior parte do que falta depende de contrato de backend real (login OIDC/MFA, minutas, aprovação, debate, OCR e armazenamento, validador de citações, Sofia, admin). Celular e computador têm só estrutura e teste de fumaça. Os itens acima desta linha descrevem o ponto de partida de 18/12/2026 e são históricos.
 - O `.env` do Lovable **não** foi versionado; `apps/web/.env.example` lista só os nomes.
 
 ## 3. Como executar com vários agentes
@@ -71,6 +80,17 @@ Até **4 agentes de implementação ao mesmo tempo**, só em fatias sem arquivos
 
 O Codex pode usar o que for preciso para chegar ao padrão profissional: bibliotecas maduras e mantidas (com licença compatível, plano §19), Storybook, Vitest, Testing Library, Playwright, axe-core, Lighthouse CI, MSW para simular a API **só em desenvolvimento e testes**, react-virtual ou equivalente para listas e páginas grandes, pdf.js para o visualizador, i18n em pt-BR, Expo Router, Tauri 2. Toda dependência nova entra com motivo de uma linha no PR. Proibido: dependência abandonada, sem licença ou com licença incompatível; serviço externo pago ou conta nova sem o dono.
 
+### 3.3 Design e layout com skills e MCPs (plano §29.3.2)
+
+O padrão visual é parte do aceite. Processo por tela: direção de design em `docs/frontend/DESIGN.md` → tokens e componentes em `packages/ui` → implementação → **crítica de design** (hierarquia, espaçamento, tipografia, estados vazios, erros, microtextos) → **auditoria de acessibilidade** → **revisão de acabamento** → regressão visual em desktop e perfil móvel. Só então a linha pode virar `CI_VERIFIED`.
+
+Ferramentas a usar (as disponíveis no Codex em 21/12/2026 estão marcadas com ✔):
+- **Skills:** `impeccable` ✔ (no repositório: direção, crítica, acabamento, movimento), `modern-web-guidance` ✔, `web-design-guidelines` ✔; quando disponíveis, `frontend-design`, `ui-ux-pro-max`, `design-critique`, `accessibility-audit` e as de UX da Vectorlab (espaçamento, tipografia, formulários, estados vazios, erros, movimento).
+- **Servidores MCP:** Playwright ✔ (axe, capturas, E2E móvel), Penpot ✔, Magic Patterns ✔, Paper ✔, Context7 ✔ (documentação atual das bibliotecas), Vercel ✔ só para leitura de documentação; 21st.dev (componentes de referência e checagem de regras) e Figma (só com conta do dono) quando configurados.
+- Agentes `impeccable-*` já presentes na pasta local (`.claude/agents/`) podem ser usados para crítica de acabamento e de movimento, sem versionar arquivos fora do escopo.
+
+Regras: nada de dado real, segredo ou autos nessas ferramentas; nenhuma conta nova ou serviço pago sem o dono; nenhum logotipo, ilustração ou layout de terceiros copiado; componente de catálogo entra com licença compatível e adaptado aos tokens do DZ23. Evidência por tela no PR: antes e depois (desktop e celular), parecer de crítica sem achado alto, axe sem violação e regressão visual verde.
+
 ## 4. Estrutura alvo
 
 ```
@@ -98,6 +118,7 @@ O gerenciador de pacotes é escolhido na FE-01 (pnpm ou bun com workspaces) e re
 - **Dados sintéticos** em testes, histórias e capturas de tela. Repositório público: nenhum dado real, nome de cliente, CPF, CNPJ, OAB ou número de processo real.
 - **Sem vazamento pelo cliente:** nada de token, conteúdo de autos ou dado pessoal em `console`, logs, mensagens de erro, URL ou ferramenta de telemetria. Nenhum SDK de analytics ou telemetria de terceiros em web, celular ou computador sem aprovação do dono.
 - **Não enfraquecer** testes, validação ou autorização para ficar verde.
+- **Progresso honesto (plano §29.2):** só `PASS` e `CI_VERIFIED` no SHA entregue contam como concluído; `LOCAL_VERIFIED`, `STATIC_VERIFIED` e `PARTIAL` não contam.
 
 ## 6. Telas do piloto (aplicação web) — plano §18
 
@@ -140,6 +161,15 @@ O MCP deixa uma IA escolhida pelo usuário consultar o caso e trabalhar em rascu
 - **Trilha:** chamadas do MCP aparecem na Auditoria com cliente, ferramenta, resultado e custo, filtráveis.
 - **Marcação de origem:** rascunhos, notas e propostas criados via MCP aparecem marcados como "gerado por IA via MCP (cliente X)".
 - Todos os estados de RQ-14, mais: MCP desligado, cliente não permitido, escopo negado, limite atingido, interruptor ativo, revogação concluída. Tudo vem do servidor; a interface nunca concede escopo além do que o servidor informar.
+
+### 7.3 PWA e notificações (plano §29.3.1)
+
+A web no celular tem de parecer e funcionar **exatamente como um app moderno**:
+- **PWA instalável:** manifesto completo (nome, ícones maskable, cores, `display: standalone`), tela de abertura, áreas seguras do iPhone e do Android, convite de instalação discreto só depois de uso real e instruções para iPhone.
+- **Experiência de app:** barra inferior com as ações principais do papel (casos, aprovações, agenda, notificações, perfil), transições suaves com respeito a `prefers-reduced-motion`, gesto de voltar, puxar para atualizar onde fizer sentido, alvos de toque de pelo menos 44 px, teclado que não cobre campos, modo escuro do sistema, sem rolagem horizontal, desempenho de app (interação em menos de 200 ms no aparelho intermediário).
+- **Offline seguro:** service worker com casca em cache e página offline honesta; nada de autos, minutas ou dado pessoal no cache sem cifra e expiração; sair da conta apaga cache, inscrições e dados locais; nenhuma ação sensível enfileirada offline.
+- **Atualização:** aviso de nova versão e recarga sem perder trabalho; service worker antigo não serve telas autenticadas.
+- **Notificações push** (Web Push; chaves VAPID só no servidor): permissão pedida só depois de ação do usuário; central de notificações dentro do app; preferências por tipo e canal; eventos do piloto: aprovação pendente ou devolvida, prazo próximo, upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite, revogação de conexão MCP. **Payload sem dado pessoal, nome de parte, número de processo ou trecho dos autos**; ao tocar, abre o app e exige sessão válida. Inscrição presa a usuário e empresa, apagada ao sair, trocar de empresa ou revogar sessão. No iPhone, explicar que o push exige o PWA instalado (iOS 16.4 ou superior).
 
 ## 8. Aplicativo de celular (`apps/mobile`, Expo)
 
@@ -185,10 +215,20 @@ Ao fim da missão: PR de `fase/frontend` para a `main`, com o relatório da §13
 | FE-18 a FE-19 | Computador |
 | FE-20 | Auditoria final de acessibilidade, desempenho e regressão visual |
 
+### Fatias a partir de 21/12/2026 (substituem a ordem acima onde houver conflito)
+
+| Bloco | Fatias | Saída |
+|---|---|---|
+| **W-1** | (1) levar ao CI cada MUST da web em `LOCAL_VERIFIED` que não dependa de backend novo; (2) resolver ou levar ao dono cada `PARTIAL` (ex.: FE-04-02 precisa de decisão sobre o campo de prazo); (3) passada de design por tela com skills e MCPs (§3.3) e regressão visual no CI; (4) PWA instalável, experiência de app no celular, offline seguro e atualização (§7.3), com E2E em perfil móvel nos três motores; (5) central de notificações e tela de preferências, com estados honestos enquanto o backend de push não existir; (6) marcar o restante como `BLOQUEADO_POR_BACKEND` com a fatia de backend que o destrava | G-WEB-1 |
+| **W-2** | Para cada tela do piloto, na ordem F2 → F3 → F4 → F5 do GOAL master: fatia de backend (contrato OpenAPI, autorização, testes A/B) e depois fatia de frontend (ligação real, teste de contrato, E2E autenticado contra a API real); login OIDC/PKCE com MFA; Web Push no servidor; itens MUST da AdvogaIA (plano §30: ADV-01 a ADV-07, ADV-19, ADV-21) | G-WEB-2 |
+| **W-3** | Homologação: leitor de tela manual, Lighthouse e RQ-18 no ambiente hospedado, pentest leve da web, PWA e push testados à mão em Android e iPhone, revisões externas, homologação por quem não construiu, assinatura do dono | G-WEB-3 → `WEB_10_DE_10` |
+| **Celular** | Jornada móvel de §8 contra a API real, Keychain/Keystore, push nativo, E2E Android no CI, iOS no CI autorizado, leitores de tela | G-MOB → `MOBILE_10_DE_10` |
+| **Computador** | Tauri com permissões mínimas, notificações do sistema, teste de fumaça autenticado no CI | G-DESK → `DESKTOP_10_DE_10` |
+
 ## 11. Quando parar e chamar o dono
 
 - precisa de conta, chave, pagamento, publicação em loja, certificado ou qualquer ação externa;
-- precisa mudar o backend, as migrações ou as Edge Functions (fora do escopo);
+- precisa mudar o backend, as migrações ou as Edge Functions **dentro de uma fatia de frontend** (backend só em fatia de backend própria, pelo GOAL master);
 - plano e código entram em conflito, ou o escopo cresce;
 - 3 ciclos de revisão sem fechar crítico ou alto;
 - segredo exposto, dado real encontrado ou risco de perda de dados;
@@ -202,6 +242,8 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 3. A autorização real depende de RLS e Edge Functions que nunca foram auditadas (ver `apps/web/docs/FRONTEND_MAPA.md` §7).
 
 ## 12. Definição de 10/10 (critério de aceite da missão)
+
+**Estados por plataforma (plano §29):** `WEB_10_DE_10` (G-WEB-3), `MOBILE_10_DE_10` (G-MOB) e `DESKTOP_10_DE_10` (G-DESK) são emitidos separadamente, nessa ordem. `FRONTEND_10_DE_10` = os três.
 
 **Bloqueio:** `FRONTEND_10_DE_10` **não pode** ser emitido enquanto houver vulnerabilidade conhecida de autenticação, autorização, RLS, Edge Functions ou isolamento entre empresas aberta (inclusive as da §11.1), nem enquanto os testes de autorização e isolamento não tiverem rodado contra uma API real. Sem backend verificado, o máximo é cada app em `*_VERIFICADO` com os itens dependentes em `BLOQUEADO_POR_BACKEND`, nunca 10/10.
 
@@ -221,6 +263,8 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 - [ ] Nenhuma simulação, dado fictício ou botão morto no build de produção (teste automatizado).
 - [ ] Central MCP (§7.2): testes E2E de consentimento (aceitar, recusar, empresa presa ao token, só escopos efetivos exibidos, escopos proibidos ausentes), ligar e desligar o MCP, revogar conexão e ver a revogação refletida, marcação de origem nos rascunhos. **Negativos:** URI de retorno, `client_id` ou metadados adulterados recusados sem botão "Permitir"; parâmetros de URL não alteram cliente, empresa nem escopos exibidos; usuário com papéis e empresas diferentes vê só a interseção correta; usuário sem papel de admin não acessa a Central; não existe caminho na interface para liberar dado sensível; estados de erro e sessão expirada. Testes que provam autorização rodam contra a API real; simulação (MSW) não vale como evidência de autorização.
 - [ ] Áreas do Direito (§7.1): testes automatizados mostrando que área *não aprovada* não aparece; *avaliação controlada* só aparece para o escritório autorizado pelo servidor, mostra a faixa e bloqueia exportação; *liberada* só aparece quando o servidor informa G-AREA concluído e chave da empresa ligada; rota direta, recarga, alteração de estado local, flag local ou resposta manipulada não promovem nenhuma área; nenhum texto de consumo está fixo nos componentes do núcleo.
+- [ ] Design (§3.3): `docs/frontend/DESIGN.md` com direção, tokens e decisões; cada tela do piloto com antes e depois em desktop e celular, crítica de design sem achado alto aberto e regressão visual verde no CI.
+- [ ] PWA e notificações (§7.3): Lighthouse PWA instalável e manifesto auditado no CI; E2E de instalação, offline, atualização e troca de conta em perfil móvel; E2E de inscrição, recebimento, clique e cancelamento de push contra o backend real; teste de que o payload não tem dado pessoal e de que outra empresa não recebe a notificação; teste manual registrado em Android (Chrome) e iPhone (Safari, PWA instalado).
 - [ ] Nenhum segredo no código ou nos bundles (varredura no CI).
 - [ ] Celular: jornada móvel completa em iOS e Android (emulador) com testes.
 - [ ] Computador: build Tauri local com teste de fumaça e permissões mínimas.
