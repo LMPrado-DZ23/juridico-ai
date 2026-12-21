@@ -27,6 +27,9 @@ não aumenta o percentual verificado.
 
 ## Atualização de evidências — 2026-12-21
 
+- FE-04-02 (filtro de prioridade) foi exercitado no Frontend gates PR [50891571980](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50891571980), SHA `733170bea3f02f3c4b08a997b5c0b1b352cfa3c5`: job Web typecheck/testes/build e E2E autenticado Chromium/Firefox/WebKit passaram. O fluxo continua usando FastAPI/PostgreSQL sintéticos; isso valida o comportamento coberto pelo teste, não integração hospedada.
+- FE-04-02 permanece `PARTIAL`: o requisito composto também exige filtrar por prazo, e o contrato atual não define campo, fonte nem semântica. A evidência CI não fecha essa lacuna e não altera o progresso oficial (global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`).
+
 - Branch `fatia/f1-01-api-foundation`, SHA `857fbbad2b633055e3e8735d808268bd7ebfda04`.
 - Frontend gates push [50818643368](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50818643368) e PR [50818653720](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50818653720) concluíram `success` em todos os jobs. O job iOS do push falhou na primeira tentativa com `IOSDriverTimeoutException`; o rerun do mesmo job passou. A evidência registra a intermitência em vez de ocultá-la.
 - Web CI executou typecheck, testes/contratos, lint, build de produção, E2E público com axe/teclado e Lighthouse. E2E autenticado MCP tenant A/B, Android Maestro, smoke iOS e build da casca Desktop também passaram; fixtures de API/tenants não comprovam OIDC, Supabase ou MFA reais.
