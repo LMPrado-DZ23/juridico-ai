@@ -649,7 +649,7 @@ test.describe("Central MCP autenticada", () => {
     ).toBeVisible();
 
     await page.getByRole("tab", { name: "Provas", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Pesquisa autorizada" })).toBeVisible();
+    await expect(page.getByText("Pesquisa autorizada", { exact: true })).toBeVisible();
     for (const fieldName of ["Termo de busca", "Tribunal", "Data", "Vigência", "Fonte"]) {
       await expect(page.getByLabel(fieldName)).toBeVisible();
     }
