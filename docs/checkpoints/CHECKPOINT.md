@@ -7,8 +7,8 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 ## Snapshot atual de progresso — 21/12/2026
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
-- Progresso oficial do projeto (MUST): `31/112 = 27,7%` em `PASS` ou `CI_VERIFIED`. FE-15-02 continua `PARTIAL`; FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01 e FE-06-04 foram verificados nos jobs Web/E2E autenticado de push e PR do SHA `8937548`.
-- Cobertura verificada de toda a matriz (MUST + SHOULD): `47/174 = 27,0%`.
+- Progresso oficial do projeto (MUST): `33/112 = 29,5%` em `PASS` ou `CI_VERIFIED`. FE-15-02 continua `PARTIAL`; FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01, FE-06-03 e FE-06-04 foram verificados nos jobs Web/E2E autenticado de push e PR; FE-06-03 cobre arquivo aceito ainda não enumerado.
+- Cobertura verificada de toda a matriz (MUST + SHOULD): `49/174 = 28,2%`.
 - Requisitos com evidência parcial ou completa: `173/174 = 99,4%`; isso inclui
   `111 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
@@ -2653,7 +2653,7 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - O artifact iOS do PR run `50785342965` prova erro de execução React Native `No script URL provided` / `unsanitizedScriptURLString = (null)`. A compilação `Debug` não incorporou `main.jsbundle`; a anotação anterior sobre timeout do driver não descrevia esta rodada.
 - Correção local: build de Simulator em `Release`, assertion de `main.jsbundle` não vazio antes do Maestro e espera explícita de 30 s pelo título. Testes estruturais mobile `19/19`, typecheck, lint e YAML passaram; integração nativa aguarda novo CI.
 - Retry Android no PR run `50785342965`, job `156735092381`, concluiu `success`; o comportamento offline foi aprovado sem alteração de produto.
-- Estado formal baseado na matriz: `31/112 MUST = 27,7%`; `47/174 = 27,0%` PASS/CI_VERIFIED. Próxima ordem permanece Web → Mobile → Desktop. Desktop funcional aguardará fechamento do gate Mobile.
+- Estado formal baseado na matriz: `31/112 MUST = 27,7%`; `49/174 = 28,2%` PASS/CI_VERIFIED. Próxima ordem permanece Web → Mobile → Desktop. Desktop funcional aguardará fechamento do gate Mobile.
 
 ## CI 50791046823 — causas nativas e próxima validação
 
@@ -2684,7 +2684,7 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Playwright local, servidor isolado `127.0.0.1:5190`: landing/CTAs e axe `2/2` em Chromium desktop e `2/2` em mobile Chromium. Capturas integrais inspecionadas. Servidor encerrado ao terminar.
 - Árvore rastreada não recebeu alterações de produto nesta verificação. Permanecem intactas as alterações alheias em `.gitignore` e os arquivos não rastreados já existentes.
 - FE-15-02 permanece `PARTIAL`: falta E2E de transição de conectividade ao vivo e E2E offline no iOS. VoiceOver/TalkBack reais, MFA/API e backend de identidade continuam não homologados.
-- Progresso formal permanece `31/112 MUST = 27,7%`, cobertura `47/174 = 27,0%`. Web público `SITE_VERIFICADO`; Web piloto continua `NAO_VERIFICADO` para identidade/backend reais. Mobile e Desktop funcional seguem depois do Web conforme ordem do proprietário.
+- Progresso formal permanece `31/112 MUST = 27,7%`, cobertura `49/174 = 28,2%`. Web público `SITE_VERIFICADO`; Web piloto continua `NAO_VERIFICADO` para identidade/backend reais. Mobile e Desktop funcional seguem depois do Web conforme ordem do proprietário.
 - Próximo passo: verificar se os critérios Web que podem ser fechados sem depender de backend real têm teste/aceite completo; corrigir a causa de intermitência do runner iOS sem ampliar falsos positivos; só então avançar para trabalho Mobile funcional.
 
 ## Checkpoint — Web E2E autenticado e gates CI verdes

@@ -7,9 +7,9 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `32/112 = 28,6%`; cobertura verificada da matriz `48/174 = 27,6%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01 e FE-06-04 têm evidência CI atual.
+- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `33/112 = 29,5%`; cobertura verificada da matriz `49/174 = 28,2%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01 e FE-06-04 têm evidência CI atual.
 - Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `103 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
-- Web piloto: `19/59 MUST = 32,2%` conforme a matriz; FE-05-03 passou a CI_VERIFIED após E2E autenticado nos três navegadores, com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
+- Web piloto: `20/59 MUST = 33,9%` conforme a matriz; FE-05-03 passou a CI_VERIFIED após E2E autenticado nos três navegadores, com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
 - FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
@@ -2090,3 +2090,10 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Limitações desta validação: `npm test` completo foi interrompido após vários minutos sem resumo, com workers ativos; a suíte completa permanece não verificada localmente. O build terminou, porém emitiu avisos preexistentes do bundler para imports estáticos/dinâmicos e diretivas `use client` de dependências. Nenhum aviso foi silenciado.
 - O E2E revelou que o tour de onboarding tardio interceptava a aba Inventário após a navegação. O teste agora dispensa o tour explicitamente antes da interação. Teste direcionado de inventário passou após o ajuste.
 - Estado global permanece `32/112 MUST = 28,6%`; `48/174 = 27,6%`. Próximo passo: validar este bloco em CI e continuar a auditoria dos MUST Web antes de iniciar trabalho Mobile.
+
+
+## FE-06-03 — inventário incompleto
+
+- Bloco da correção: 100% — código, teste unitário e E2E autenticado verificados; FE-06-03 promovido para CI_VERIFIED.
+- EVIDENCE: Frontend gates push [50860286776](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50860286776) e PR [50860296332](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50860296332) success. Chromium, Firefox e WebKit cobriram upload multipart seguido de estado incompleto do inventário.
+- Limite: FastAPI/PostgreSQL sintéticos; não homologa storage remoto nem worker OCR. Progresso global MUST: 33/112 = 29,5%; Web piloto: 20/59 = 33,9%.
