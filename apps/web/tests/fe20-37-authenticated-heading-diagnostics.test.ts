@@ -14,8 +14,14 @@ describe("FE-20-37 matriz autenticada: diagnóstico de heading", () => {
     expect(source).toContain("${route.name} (${route.path}) possui violações Axe");
   });
 
-  it("mantém a regra de heading coberta por asserção explícita, sem duplicação instável do Axe", () => {
+  it("mantém todas as regras Axe ativas e espera a área autenticada estabilizar", () => {
     expect(source).toContain('visualPage.locator("h1")');
-    expect(source).toContain('.disableRules("page-has-heading-one")');
+    expect(source).not.toContain('.disableRules("page-has-heading-one")');
+    expect(source).toContain(
+      "const axeResults = await new AxeBuilder({ page: visualPage }).analyze()",
+    );
+    expect(source).toContain("Carregando área segura…");
+    expect(source).toContain("performance.now() - target.__dz23VisualStableSince >= 500");
+    expect(source).toContain("visualRoutes.length");
   });
 });

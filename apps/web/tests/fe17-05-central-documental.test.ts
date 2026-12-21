@@ -13,19 +13,19 @@ const dataRoomHook = () => source("src/modules/documents/hooks/useDataRoom.ts");
 const documentService = () => source("src/modules/documents/services/document-service.ts");
 
 describe("FE-17-05 — boundary fail-closed da Central Documental", () => {
-  it("mantém indisponíveis as capacidades sem contrato operacional verificado", () => {
+  it("habilita apenas o upload coberto pelo contrato multipart e mantém as demais capacidades fechadas", () => {
     const pageSource = page();
     const uploadSource = uploadDialog();
 
-    expect(pageSource).toMatch(/disabled[\s\S]*?Upload indisponível/);
+    expect(pageSource).toContain("onClick={() => setUploadOpen(true)}");
+    expect(pageSource).toContain("Enviar documento");
     expect(pageSource).toContain("Filtros avançados ainda não possuem contrato operacional");
     expect(pageSource).toContain("Área Segura indisponível");
     expect(pageSource).toContain("Ações do Data Room ainda não possuem contrato");
-    expect(uploadSource).toContain("const UPLOAD_CONTRACT_AVAILABLE = false");
-    expect(uploadSource).toContain("Nenhum arquivo foi enviado");
-    expect(uploadSource).toMatch(
-      /nenhum envio, progresso, pausa, retomada ou conclusão será\s+simulado/,
-    );
+    expect(uploadSource).toContain("const UPLOAD_CONTRACT_AVAILABLE = true");
+    expect(uploadSource).toContain("Categoria,");
+    expect(uploadSource).toContain("não fazem parte do contrato e não serão gravados");
+    expect(uploadSource).toContain("Selecione um processo autorizado antes de enviar");
   });
 
   it("não promete completude, estimativa ou sucesso quando o servidor não fornece esses estados", () => {
@@ -33,8 +33,9 @@ describe("FE-17-05 — boundary fail-closed da Central Documental", () => {
 
     expect(uploadSource).toContain("Estimativa indisponível");
     expect(uploadSource).toContain("Nenhum valor é exibido aqui");
-    expect(uploadSource).toMatch(/Não é possível afirmar que os\s+autos estão completos/);
-    expect(uploadSource).toContain("O inventário por página ainda não é informado pelo servidor.");
+    expect(uploadSource).toContain(
+      "Consulte o inventário do processo antes de afirmar que os autos estão completos.",
+    );
   });
 
   it("fecha a fronteira do Data Room sem consulta legada direta ao Supabase", () => {

@@ -14,7 +14,9 @@ describe("FE-20-48 contratos: composição editorial fail-closed", () => {
   it("usa hierarquia institucional nas três telas", () => {
     for (const file of files) {
       const source = read(file);
-      expect(source).toContain("text-[11px] font-semibold uppercase tracking-[0.18em] text-primary");
+      expect(source).toContain(
+        "text-[11px] font-semibold uppercase tracking-[0.18em] text-primary",
+      );
       expect(source).toContain("text-3xl font-semibold tracking-tight");
       expect(source).not.toContain("text-3xl font-bold tracking-tight");
       expect(source).not.toContain("rounded-lg border p-6");
@@ -22,7 +24,7 @@ describe("FE-20-48 contratos: composição editorial fail-closed", () => {
   });
 
   it("preserva autorização e bloqueio das operações sem contrato", () => {
-    const sources = files.map(read).join("\n");
+    const sources = files.map(read).join("\n").replace(/\s+/g, " ");
 
     expect(sources).toContain("PermissionGate");
     expect(sources).toContain("contrato backend tenant-scoped");

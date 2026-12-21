@@ -341,7 +341,11 @@ describe("preparação Google — contratos e fail-closed", () => {
     );
     expect(central).toContain("A interface não confirma, armazena ou simula tokens do Google.");
     expect(page).not.toContain("OAuth 2.0 Ativo");
-    expect(central).not.toContain("Conectado");
+    expect(central).toContain(".getStatus()");
+    expect(central).toContain("setStatus(response)");
+    expect(central).toMatch(
+      /const isConnected = currentStatus === "conectado" \|\| currentStatus === "sincronizado"/,
+    );
   });
 
   it("mantém uma rota de callback sem persistir o código OAuth", () => {

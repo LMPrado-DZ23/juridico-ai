@@ -66,6 +66,7 @@ describe("matriz de aceite do frontend", () => {
           "PASS",
           "FAIL",
           "PARTIAL",
+          "STATIC_VERIFIED",
           "LOCAL_VERIFIED",
           "CI_VERIFIED",
           "NOT_RUN",

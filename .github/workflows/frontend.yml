@@ -98,6 +98,7 @@ jobs:
       DZ23_AUTH_MODE: hmac
       DZ23_CORS_ALLOWED_ORIGINS: http://127.0.0.1:3000
       DZ23_DATABASE_URL: postgresql://dz23_mcp_e2e_app:dz23-mcp-e2e-test-only-password@127.0.0.1:5432/postgres
+      DZ23_UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/dz23-upload-storage
       DZ23_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       DZ23_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
     steps:
@@ -124,6 +125,41 @@ jobs:
         run: uv sync --locked --project apps/api --group dev
       - name: Prepare synthetic tenant A/B database
         run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py setup
+      - name: Prepare synthetic document upload schema
+        run: |
+          uv run --project apps/api python - <<'PY'
+          import os
+          from pathlib import Path
+
+          import psycopg
+
+          migration_root = Path("apps/api/migrations")
+          migrations = (
+              "006_f2_01_documents_inventory.up.sql",
+              "007_f2_02_upload_sessions.up.sql",
+              "008_f2_03_object_storage.up.sql",
+              "009_f2_04_upload_reconciliation.up.sql",
+              "010_f2_06_zip_jobs.up.sql",
+              "011_f2_07_zip_extraction.up.sql",
+              "012_f2_08_page_inventory_jobs.up.sql",
+              "013_f2_09_selective_page_processing.up.sql",
+              "014_f2_02_upload_part_size.up.sql",
+          )
+          grants = (
+              "GRANT SELECT, INSERT, UPDATE ON f201_documents, f201_document_pages TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f202_upload_sessions, f202_upload_parts TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f204_upload_quotas, f204_upload_cleanup_tasks TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f205_zip_jobs TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT ON f206_zip_entries TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f207_page_inventory_jobs, f208_page_processing_jobs TO dz23_mcp_e2e_app",
+          )
+
+          with psycopg.connect(os.environ["DZ23_TEST_ADMIN_DATABASE_URL"], autocommit=True) as connection:
+              for filename in migrations:
+                  connection.execute((migration_root / filename).read_text(encoding="utf-8"))
+              for grant in grants:
+                  connection.execute(grant)
+          PY
       - name: Install Chromium, Firefox, WebKit and native parser binding
         working-directory: apps/web
         run: |

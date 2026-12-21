@@ -19,24 +19,22 @@ describe("F2-02 UX e acessibilidade fail-closed", () => {
     expect(dialog).toContain('id="document-file-help"');
   });
 
-  it("associa rótulos aos selects e não afirma criptografia sem contrato", () => {
+  it("associa o processo ao select e não afirma criptografia sem contrato", () => {
     const dialog = source("src/modules/documents/components/DocumentUploadDialog.tsx");
     const page = source("src/modules/documents/pages/DocumentsListPage.tsx");
 
-    expect(dialog).toContain('<Label htmlFor="document-category">');
-    expect(dialog).toContain('<SelectTrigger id="document-category">');
-    expect(dialog).toContain('<Label htmlFor="document-client">');
-    expect(dialog).toContain('<SelectTrigger id="document-client">');
     expect(dialog).toContain('<Label htmlFor="document-process">');
     expect(dialog).toContain('<SelectTrigger id="document-process">');
     expect(page).not.toContain("Criptografado");
     expect(page).toContain("Proteção conforme contrato do servidor");
   });
 
-  it("mantém upload bloqueado enquanto o contrato operacional não está provado", () => {
+  it("mantém o envio acionável somente online e preserva o contrato de processo", () => {
     const dialog = source("src/modules/documents/components/DocumentUploadDialog.tsx");
+    const page = source("src/modules/documents/pages/DocumentsListPage.tsx");
 
-    expect(dialog).toMatch(/disabled[\s\S]*title="API de ingestão multipart ainda não disponível"/);
-    expect(dialog).toContain("Upload indisponível");
+    expect(page).toContain("disabled={!online}");
+    expect(dialog).toContain("Selecione um processo autorizado antes de enviar");
+    expect(dialog).toContain('placeholder="Selecione um processo autorizado"');
   });
 });

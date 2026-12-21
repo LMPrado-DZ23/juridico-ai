@@ -17,7 +17,9 @@ describe("FE-20-51 Portal do Cliente: superfícies editoriais", () => {
   it("padroniza títulos e contexto nas seis rotas", () => {
     for (const file of files) {
       const source = read(file);
-      expect(source).toContain("text-[11px] font-semibold uppercase tracking-[0.18em] text-primary");
+      expect(source).toContain(
+        "text-[11px] font-semibold uppercase tracking-[0.18em] text-primary",
+      );
       expect(source).toContain("text-3xl font-semibold tracking-tight");
       expect(source).toContain("PortalRouteGuard");
       expect(source).not.toContain("text-3xl font-bold tracking-tight");

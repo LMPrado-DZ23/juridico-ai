@@ -7,20 +7,23 @@ function source(relativePath: string) {
 }
 
 describe("FE-17 integridade das ações documentais", () => {
-  it("mantém upload multipart explicitamente indisponível sem contrato assinado", () => {
+  it("mantém upload limitado ao contrato multipart disponível", () => {
     const dialog = source("src/modules/documents/components/DocumentUploadDialog.tsx");
 
-    expect(dialog).toContain("const UPLOAD_CONTRACT_AVAILABLE = false");
-    expect(dialog).toContain("Nenhum arquivo foi enviado");
-    expect(dialog).toContain("nenhum envio, progresso, pausa, retomada ou conclusão será");
-    expect(dialog).toContain("simulado");
-    expect(dialog).toContain("!UPLOAD_CONTRACT_AVAILABLE");
+    expect(dialog).toContain("const UPLOAD_CONTRACT_AVAILABLE = true");
+    expect(dialog).toContain(
+      "O envio multipart será vinculado ao processo selecionado pelo servidor",
+    );
+    expect(dialog).toContain("não serão gravados");
   });
 
   it("não apresenta ações mortas da Central Documental como operacionais", () => {
     const page = source("src/modules/documents/pages/DocumentsListPage.tsx");
 
-    expect(page).toContain("Upload indisponível");
+    expect(page).toContain("Enviar documento");
+    expect(page).toContain(
+      "<DocumentUploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />",
+    );
     expect(page).toContain("Filtros avançados ainda não possuem contrato operacional");
     expect(page).toContain("Excluir (indisponível)");
     expect(page).toContain("Área Segura indisponível");

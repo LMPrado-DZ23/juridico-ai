@@ -73,10 +73,7 @@ export function RealEstateModule() {
             Organização de fluxos imobiliários dentro do ambiente jurídico autorizado.
           </p>
         </div>
-        <Button
-          className="gap-2"
-          onClick={() => navigate({ to: "/contratos/novo" })}
-        >
+        <Button className="gap-2" onClick={() => navigate({ to: "/contratos/novo" })}>
           <Plus className="h-4 w-4" /> Iniciar contrato
         </Button>
       </div>
@@ -121,7 +118,9 @@ export function RealEstateModule() {
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle>Contratos Recentes</CardTitle>
-                <CardDescription>Os registros aparecerão após conexão com o serviço autorizado.</CardDescription>
+                <CardDescription>
+                  Os registros aparecerão após conexão com o serviço autorizado.
+                </CardDescription>
               </div>
             </div>
           </CardHeader>
@@ -129,7 +128,10 @@ export function RealEstateModule() {
             <ScrollArea className="h-[180px]">
               <div className="flex h-full items-center justify-center border border-dashed border-border p-6 text-center">
                 <div>
-                  <FileSignature className="mx-auto mb-3 h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                  <FileSignature
+                    className="mx-auto mb-3 h-5 w-5 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <p className="text-sm font-medium">Nenhum contrato disponível</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     A API autorizada ainda não retornou registros para este tenant.

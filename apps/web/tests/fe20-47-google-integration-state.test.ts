@@ -16,7 +16,7 @@ describe("FE-20-47 Google Workspace: estado refletido pelo backend", () => {
   });
 
   it("impede reconexão duplicada quando o backend confirma conexão", () => {
-    expect(source).toContain("currentStatus === \"indisponivel\" || actionLoading || isConnected");
+    expect(source).toContain('currentStatus === "indisponivel" || actionLoading || isConnected');
     expect(source).toContain("googleApiClient.getStatus");
     expect(source).toContain("googleApiClient.getScopes");
     expect(source).toContain("googleApiClient.getAudit");

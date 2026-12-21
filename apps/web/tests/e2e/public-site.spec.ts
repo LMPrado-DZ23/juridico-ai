@@ -68,6 +68,21 @@ test.describe("site público", () => {
 
   test("publica metadados sociais e posiciona o skip link antes da navegação", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+      "href",
+      "/dz23-juridico-mark.png",
+    );
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.json");
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      "href",
+      "/dz23-juridico-mark.png",
+    );
+    await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute(
+      "content",
+      "yes",
+    );
+    const iconResponse = await page.request.get("/dz23-juridico-mark.png");
+    expect(iconResponse.ok()).toBeTruthy();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       /og-image\.svg$/,

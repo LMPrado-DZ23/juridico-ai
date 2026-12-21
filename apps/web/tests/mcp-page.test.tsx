@@ -82,7 +82,7 @@ describe("Central MCP", () => {
     render(<McpCentralPage />);
 
     expect(await screen.findByText("Serviço MCP indisponível")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Recarregar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Recarregar dados da Central MCP" }));
 
     expect(await screen.findByText("confirmado pelo contrato da API")).toBeInTheDocument();
   });

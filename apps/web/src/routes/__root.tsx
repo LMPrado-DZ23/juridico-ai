@@ -155,9 +155,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://www.dz23juridico.com.br/og-image.svg" },
       { name: "robots", content: "index, follow" },
       { name: "theme-color", content: "#4f46e5" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "DZ23 Jurídico" },
+    ],
+    links: [
       { rel: "icon", type: "image/png", href: "/dz23-juridico-mark.png" },
       { rel: "manifest", href: "/manifest.json" },
       {

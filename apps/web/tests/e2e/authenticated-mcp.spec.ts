@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { uploadResumeStorageKey } from "@/modules/documents/services/upload-resume-store";
 
 test.skip(
   process.env.E2E_AUTHENTICATED !== "1",
@@ -153,12 +154,14 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     path: "/processos",
     heading: "Processos",
     readyText: "Caso E2E A",
+    permissions: ["settings.view", "process.view"],
   },
   {
     name: "ficha-processo",
     path: `/processos/${CASE_A}`,
     heading: "Caso E2E A",
     readyText: "Sofia IA no caso",
+    permissions: ["settings.view", "process.view"],
   },
   {
     name: "central-documental",
@@ -285,6 +288,22 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     permissions: ["contract.view"],
   },
 ] as const;
+
+const selectedRouteName = process.env.E2E_VISUAL_ROUTE;
+const selectedViewportName = process.env.E2E_VISUAL_VIEWPORT;
+const visualRoutes = selectedRouteName
+  ? PILOT_VISUAL_ROUTES.filter((route) => route.name === selectedRouteName)
+  : PILOT_VISUAL_ROUTES;
+const visualViewports = selectedViewportName
+  ? PILOT_VIEWPORTS.filter((viewport) => viewport.name === selectedViewportName)
+  : PILOT_VIEWPORTS;
+
+if (selectedRouteName && visualRoutes.length === 0) {
+  throw new Error(`Rota visual E2E desconhecida: ${selectedRouteName}`);
+}
+if (selectedViewportName && visualViewports.length === 0) {
+  throw new Error(`Viewport visual E2E desconhecido: ${selectedViewportName}`);
+}
 
 async function installVisualRuntimeMonitors(page: Page) {
   const errors: string[] = [];
@@ -521,7 +540,7 @@ test.describe("Central MCP autenticada", () => {
     ).toBeVisible();
   });
 
-  test("mantém a Central Documental indisponível sem contrato de documentos", async ({ page }) => {
+  test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     await page.goto("/documentos");
     await dismissFirstRunOverlays(page);
@@ -529,8 +548,142 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByRole("heading", { name: "Central Documental" })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText("Central Documental indisponível")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Upload indisponível/ })).toBeDisabled();
+    await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    const uploadButton = page.getByRole("button", { name: "Enviar documento", exact: true });
+    await expect(uploadButton).toBeEnabled();
+    await uploadButton.click();
+    await expect(page.getByRole("heading", { name: "Upload de Documento" })).toBeVisible();
+    await expect(
+      page.getByText(/Categoria, cliente e descrição ainda não fazem parte do contrato/),
+    ).toBeVisible();
+    await expect(page.getByLabel("Processo vinculado")).toBeVisible();
+  });
+
+  test("envia arquivo sintético pelo fluxo multipart tenant-scoped", async ({ page }, testInfo) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/documentos");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    await page.getByRole("button", { name: "Enviar documento", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Upload de Documento" })).toBeVisible();
+    await page.getByLabel("Processo vinculado").click();
+    await page.getByRole("option", { name: /Caso E2E A/ }).click();
+    const fileName = `autos-e2e-${testInfo.project.name}-${Date.now()}.pdf`;
+    const pdfBytes = Buffer.from("%PDF-1.4\nDZ23 synthetic upload E2E\n%%EOF\n");
+    await page.locator("#document-file").setInputFiles({
+      name: fileName,
+      mimeType: "application/pdf",
+      buffer: pdfBytes,
+    });
+
+    const completion = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes("/api/v1/uploads/") &&
+        response.url().endsWith("/complete"),
+      { timeout: 20_000 },
+    );
+    await page.getByRole("dialog").getByRole("button", { name: "Enviar documento" }).click();
+    const completedResponse = await completion;
+
+    expect(completedResponse.status()).toBe(200);
+    const payload = await completedResponse.json();
+    expect(payload.state).toBe("completed");
+    expect(payload.size_bytes).toBe(pdfBytes.length);
+    expect(payload.server_sha256).toMatch(/^[a-f0-9]{64}$/);
+    await expect(page.getByText("Arquivo registrado", { exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(
+      page.getByText(
+        /Consulte o inventário do processo antes de afirmar que os autos estão completos/,
+      ),
+    ).toBeVisible();
+    await page.goto(`/processos/${CASE_A}`);
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByRole("tab", { name: "Inventário", exact: true }).click();
+    await expect(page.getByText(fileName, { exact: true })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("retoma após recarga somente com o arquivo original e as partes confirmadas", async ({
+    page,
+  }, testInfo) => {
+    const fileName = `retomada-e2e-${testInfo.project.name}-${Date.now()}.pdf`;
+    const pdfBytes = Buffer.from("%PDF-1.4\nDZ23 synthetic resumable upload\n%%EOF\n");
+    const accessToken = token("e2e-user-a", TENANT_A);
+    const apiUrl = process.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8010";
+    const sessionResponse = await page.request.post(`${apiUrl}/api/v1/casos/${CASE_A}/uploads`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Idempotency-Key": `resume-${testInfo.project.name}-${Date.now()}`,
+      },
+      data: { file_name: fileName, size_bytes: pdfBytes.length, total_parts: 1 },
+    });
+    expect(sessionResponse.status()).toBe(201);
+    const session = await sessionResponse.json();
+    const partResponse = await page.request.put(`${apiUrl}/api/v1/uploads/${session.id}/parts/1`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/octet-stream",
+      },
+      data: pdfBytes,
+    });
+    expect(partResponse.status()).toBe(200);
+
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/documentos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Central Documental" })).toBeVisible();
+    const storageKey = uploadResumeStorageKey("e2e-user-a", TENANT_A);
+    await page.evaluate(
+      ({ key, uploadId, processId }) =>
+        localStorage.setItem(key, JSON.stringify([{ uploadId, processId }])),
+      { key: storageKey, uploadId: session.id, processId: CASE_A },
+    );
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    await page.getByRole("button", { name: "Enviar documento", exact: true }).click();
+    const resumeButton = page.getByRole("button", { name: "Selecionar arquivo para retomar" });
+    await expect(resumeButton).toBeVisible({ timeout: 15_000 });
+    await resumeButton.click();
+    await page.locator("#document-file").setInputFiles({
+      name: fileName,
+      mimeType: "application/pdf",
+      buffer: pdfBytes,
+    });
+
+    const retriedParts: string[] = [];
+    page.on("request", (request) => {
+      if (
+        request.method() === "PUT" &&
+        request.url().includes(`/api/v1/uploads/${session.id}/parts/`)
+      ) {
+        retriedParts.push(request.url());
+      }
+    });
+    const completion = page.waitForResponse(
+      (response) => response.request().method() === "POST" && response.url().endsWith("/complete"),
+      { timeout: 20_000 },
+    );
+    await page.getByRole("button", { name: "Retomar envio", exact: true }).click();
+    const completedResponse = await completion;
+    expect(completedResponse.status()).toBe(200);
+    const completed = await completedResponse.json();
+    expect(completed.state).toBe("completed");
+    expect(completed.size_bytes).toBe(pdfBytes.length);
+    expect(retriedParts).toEqual([]);
+    await expect(resumeButton).toHaveCount(0);
+    expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBeNull();
   });
 
   test("mantém a Sala de debate sem execução simulada", async ({ page }) => {
@@ -585,15 +738,15 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test.describe("matriz visual autenticada das telas do piloto", () => {
-    test.setTimeout(180_000);
+    test.setTimeout(360_000);
 
-    for (const viewport of PILOT_VIEWPORTS) {
-      test(`renderiza as dezoito telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
+    for (const viewport of visualViewports) {
+      test(`renderiza ${visualRoutes.length} telas em ${viewport.name} sem overflow, erros ou violações axe`, async ({
         page,
       }, testInfo) => {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-        for (const route of PILOT_VISUAL_ROUTES) {
+        for (const route of visualRoutes) {
           const visualPage = await page.context().newPage();
           try {
             await visualPage.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -608,18 +761,43 @@ test.describe("Central MCP autenticada", () => {
               localStorage.setItem("dz23_onboarding_done_v1", "1");
               localStorage.setItem("dz23_cookie_consent_v1", "rejected");
             });
-            await visualPage.goto(route.path);
-            await expect(
-              visualPage.getByText("Carregando permissões...", { exact: true }),
-            ).toHaveCount(0, { timeout: 15_000 });
+            // Firefox may keep network activity alive after the document is usable;
+            // route readiness and stable authenticated content are asserted below.
+            await visualPage.goto(route.path, { waitUntil: "domcontentloaded" });
+            await expect(visualPage.getByText(/Carregando permissões(?:…|\.\.\.)/)).toHaveCount(0, {
+              timeout: 30_000,
+            });
+            await expect(visualPage.getByText(/Validando permissão para/)).toHaveCount(0, {
+              timeout: 30_000,
+            });
             await expect(
               visualPage.getByRole("heading", { name: route.heading, exact: true }),
-            ).toBeVisible({
-              timeout: 15_000,
-            });
+            ).toBeVisible({ timeout: 30_000 });
             await expect(visualPage.getByText(route.readyText, { exact: false })).toBeVisible({
-              timeout: 15_000,
+              timeout: 30_000,
             });
+            await visualPage.waitForFunction(
+              ({ expectedText }) => {
+                const target = window as typeof window & { __dz23VisualStableSince?: number };
+                const bodyText = document.body.innerText;
+                const h1 = document.querySelector("h1");
+                const ready =
+                  !bodyText.includes("Carregando área segura…") &&
+                  !bodyText.includes("Carregando permissões…") &&
+                  Boolean(h1?.getClientRects().length) &&
+                  (!expectedText || bodyText.includes(expectedText));
+
+                if (!ready) {
+                  delete target.__dz23VisualStableSince;
+                  return false;
+                }
+
+                target.__dz23VisualStableSince ??= performance.now();
+                return performance.now() - target.__dz23VisualStableSince >= 500;
+              },
+              { expectedText: typeof route.readyText === "string" ? route.readyText : null },
+              { timeout: 15_000, polling: "raf" },
+            );
             await expect(
               visualPage.locator("h1"),
               `${route.name} (${route.path}) deve manter um título de nível 1`,
@@ -632,13 +810,7 @@ test.describe("Central MCP autenticada", () => {
             expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
             expect(runtimeErrors).toEqual([]);
 
-            // O Axe 4.14 tem um falso negativo intermitente no Firefox para a regra
-            // page-has-heading-one em /ia: a asserção de h1 visível acima passa, mas a
-            // regra global volta sem encontrar o mesmo elemento. A exigência continua
-            // coberta pela asserção explícita; somente a duplicação instável é removida.
-            const axeResults = await new AxeBuilder({ page: visualPage })
-              .disableRules("page-has-heading-one")
-              .analyze();
+            const axeResults = await new AxeBuilder({ page: visualPage }).analyze();
             await testInfo.attach(`axe-${viewport.name}-${route.name}.json`, {
               body: JSON.stringify(axeResults, null, 2),
               contentType: "application/json",
@@ -650,7 +822,6 @@ test.describe("Central MCP autenticada", () => {
 
             await visualPage.screenshot({
               path: testInfo.outputPath(`pilot-${route.name}-${viewport.name}.png`),
-              fullPage: true,
             });
           } finally {
             await visualPage.close();

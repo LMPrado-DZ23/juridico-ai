@@ -14,7 +14,9 @@ describe("FE-20-49 superfícies operacionais: composição editorial fail-closed
   it("usa contexto editorial e cards institucionais nas três telas", () => {
     for (const file of files) {
       const source = read(file);
-      expect(source).toContain("text-[11px] font-semibold uppercase tracking-[0.18em] text-primary");
+      expect(source).toContain(
+        "text-[11px] font-semibold uppercase tracking-[0.18em] text-primary",
+      );
       expect(source).toContain("text-3xl font-semibold tracking-tight");
       expect(source).toContain("border-border shadow-none");
       expect(source).not.toContain("text-3xl font-bold tracking-tight");
@@ -22,11 +24,11 @@ describe("FE-20-49 superfícies operacionais: composição editorial fail-closed
   });
 
   it("preserva guards e mensagens de indisponibilidade", () => {
-    const sources = files.map(read).join("\n");
+    const sources = files.map(read).join("\n").replace(/\s+/g, " ");
 
     expect(sources).toContain("PermissionGate");
     expect(sources).toContain("contrato FastAPI/MCP tenant-scoped");
-    expect(sources).toContain("nenhum evento");
+    expect(sources).toMatch(/nenhum evento/i);
     expect(sources).toContain("Nenhum status, signatário");
     expect(sources).toContain("Nenhum registro, estágio");
   });

@@ -7,26 +7,39 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 ## Snapshot atual de progresso — 20/12/2026
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
-- Conclusão verificável: `38/174 = 21,8%` em `PASS` ou `CI_VERIFIED`.
-- Requisitos MUST plenamente verificados: `25/112 = 22,3%`.
+- Progresso oficial do projeto (MUST): `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`.
+- Cobertura verificada de toda a matriz (MUST + SHOULD): `38/174 = 21,8%`.
 - Requisitos com evidência parcial ou completa: `166/174 = 95,4%`; isso inclui
-  `110 LOCAL_VERIFIED` e `18 STATIC_VERIFIED`, que não equivalem a homologação.
+  `111 LOCAL_VERIFIED`, `18 STATIC_VERIFIED` e `6 PARTIAL`, que não equivalem a homologação.
 - Fatias FE-20-41 a FE-20-44: `STATIC_VERIFIED`; CI remoto pendente.
 - FE-20-55: metadados Mobile/Expo e Desktop/Tauri alinhados à marca oficial;
   testes estruturais locais e scaffold Tauri passaram; CI nativo pendente.
-- FE-20-56: Core Engine, Diagnóstico e Perfil receberam hierarquia editorial;
-  diff check e Impeccable passaram; Vitest ficou bloqueado por `@dz23/contracts`
-  ausente no registry público.
-- FE-20-57: WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps receberam
-  composição editorial consistente; cinco verificações estáticas, diff check e
-  Impeccable passaram; Vitest/CI continuam pendentes.
+- FE-20-56: superfícies de administração/identidade; testes focados de
+  diagnóstico/perfil e fronteira Core Engine passaram `5/5`; Core Engine ainda
+  não tem teste visual focado, por isso permanece `PARTIAL`.
+- FE-20-57: teste focado passou `2/2`; typecheck, lint, suíte e build agregados
+  passaram; o aceite permanece `STATIC_VERIFIED` sem E2E autenticado.
 - FE-20-58: ficha de processo recebeu título dinâmico com hierarquia editorial;
   status, número, ações e módulos preservados; diff check passou; CI/E2E pendentes.
-- FE-20-59: login Mobile agora rola com teclado/viewport reduzido; teste Node
-  `2/2 PASS`, typecheck Expo `PASS` e diff check `PASS`; lint não executado por
-  ESLint ausente; validação nativa e CI pendentes.
-- FE-20-60: recarga MCP informa estado acessível e feedback visual; Prettier e
-  diff check passaram; Vitest pendente pois o módulo local está ausente.
+- FE-20-59: login Mobile rola com teclado/viewport reduzido; teste Node `2/2`,
+  typecheck, lint e build locais passaram; validação nativa pendente.
+- FE-20-60: `LOCAL_VERIFIED`; teste React `14/14`, typecheck, lint, suíte e
+  build locais passaram; E2E autenticado e homologação assistiva pendentes.
+- SEO técnico: favicon, manifest e apple-touch-icon corrigidos no head; E2E
+  público Chromium `10/10` e teste focado de logo `5/5` passaram localmente.
+- Gates locais da frente Web: `117 arquivos / 328 testes PASS`, typecheck, lint e
+  build Web `PASS`. E2E público `40 PASS`; E2E autenticado local `69/69 PASS`
+  em Chromium/Firefox/WebKit com FastAPI/PostgreSQL sintéticos, isolamento A/B,
+  paginação, upload multipart com retomada após recarga e matriz de 21 telas em desktop/tablet/mobile com
+  todas as regras Axe ativas. A matriz espera permissões concluídas e exige
+  500 ms de conteúdo autenticado estável antes de capturar/analisar cada viewport.
+  Isso não valida
+  Supabase/OIDC real nem equivale a CI. O build mantém avisos de importação
+  mista/circular e diretivas `use client` de dependências.
+- FE-06: upload multipart e leitura do inventário foram exercitados com FastAPI,
+  PostgreSQL e storage locais sintéticos em Chromium/Firefox/WebKit (`3/3`);
+  estado completed, tamanho e SHA-256 do servidor conferidos e arquivo visível
+  no inventário. Retomada após recarga, storage remoto e CI permanecem pendentes.
 - Previsão: `3–5 dias úteis` para fechar a frente visual e os gates, dependendo
   da integração autorizada da branch; `7–12 dias úteis` para `RELEASE_READY`,
   condicionados a OIDC/MFA, FastAPI/MCP, E2E e revisão independente. Publicação

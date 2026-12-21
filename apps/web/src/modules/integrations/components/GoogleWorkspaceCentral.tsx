@@ -284,7 +284,7 @@ export function GoogleWorkspaceCentral() {
                       ? "Conectar — indisponível"
                       : isConnected
                         ? "Conectado"
-                      : "Conectar"}
+                        : "Conectar"}
                 </Button>
               </div>
             </CardContent>

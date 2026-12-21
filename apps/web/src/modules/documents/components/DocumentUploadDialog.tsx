@@ -1,12 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useDocumentCategories } from "../hooks/use-documents";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -25,7 +23,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Upload, File, X, Pause, Play, AlertTriangle, Info } from "lucide-react";
-import { useClients } from "@/modules/crm/hooks/use-crm";
 import { useProcesses } from "@/modules/legal-process/hooks/use-process";
 import {
   createUploadController,
@@ -34,14 +31,23 @@ import {
   PILOT_EXTENSIONS,
   PROVISIONAL_LIMITS,
   uploadDocumentWithProgress,
+  resumeUpload,
+  cancelUpload,
+  type UploadResume,
   type UploadSnapshot,
 } from "../services/multipart-upload";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  forgetPendingUpload,
+  readPendingUploads,
+  rememberPendingUpload,
+  uploadResumeStorageKey,
+} from "../services/upload-resume-store";
 
 interface DocumentUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
 function formatBytes(bytes: number): string {
   if (!bytes) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
@@ -71,30 +77,83 @@ const PHASE_LABEL: Record<UploadSnapshot["phase"], string> = {
   done: "Concluído",
 };
 
-// O contrato de sessão multipart assinada ainda não foi implementado/verificado.
-const UPLOAD_CONTRACT_AVAILABLE = false;
+const UPLOAD_CONTRACT_AVAILABLE = true;
+type ResumeCandidate = UploadResume & { processId: string };
 
 export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialogProps) {
   const queryClient = useQueryClient();
-  const { data: categories } = useDocumentCategories();
-  const { data: clients } = useClients();
   const { data: processes } = useProcesses();
+  const { user, profile } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const controllerRef = useRef<ReturnType<typeof createUploadController> | null>(null);
+  const activeUploadIdRef = useRef<string | null>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     name: "",
-    category_id: "",
-    client_id: "",
     process_id: "",
-    description: "",
   });
   const [snapshot, setSnapshot] = useState<UploadSnapshot | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [resumeCandidates, setResumeCandidates] = useState<ResumeCandidate[]>([]);
+  const [resumeLoading, setResumeLoading] = useState(false);
+  const [resumeCheckUnavailable, setResumeCheckUnavailable] = useState(false);
+  const [resumeUploadId, setResumeUploadId] = useState<string | null>(null);
+  const [persistenceWarning, setPersistenceWarning] = useState(false);
+
+  const resumeStorageKey =
+    user?.id && profile?.company_id ? uploadResumeStorageKey(user.id, profile.company_id) : null;
+
+  useEffect(() => {
+    if (!open || !resumeStorageKey) {
+      setResumeCandidates([]);
+      return;
+    }
+
+    let active = true;
+    let checkUnavailable = false;
+    setResumeLoading(true);
+    setResumeCheckUnavailable(false);
+    const pending = readPendingUploads(resumeStorageKey);
+    void Promise.all(
+      pending.map(async (reference) => {
+        try {
+          const session = await resumeUpload(reference.uploadId);
+          if (
+            session.state !== "initiated" &&
+            session.state !== "uploading" &&
+            session.state !== "completed"
+          ) {
+            forgetPendingUpload(resumeStorageKey, reference.uploadId);
+            return null;
+          }
+          if (session.state === "completed" || Date.parse(session.expires_at) <= Date.now()) {
+            forgetPendingUpload(resumeStorageKey, reference.uploadId);
+            return null;
+          }
+          return { ...session, processId: reference.processId };
+        } catch {
+          // Falha de rede ou sessão ainda não autenticada não apaga a referência.
+          checkUnavailable = true;
+          return null;
+        }
+      }),
+    ).then((candidates) => {
+      if (!active) return;
+      setResumeCandidates(
+        candidates.filter((candidate): candidate is ResumeCandidate => !!candidate),
+      );
+      setResumeCheckUnavailable(checkUnavailable);
+      setResumeLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [open, resumeStorageKey]);
 
   const validation = selectedFile ? validateFile(selectedFile) : null;
 
@@ -111,12 +170,6 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!UPLOAD_CONTRACT_AVAILABLE) {
-      setErrorMessage(
-        "Upload indisponível: o serviço de ingestão segura ainda não forneceu uma sessão multipart assinada. Nenhum arquivo foi enviado.",
-      );
-      return;
-    }
     if (!selectedFile) {
       toast.error("Nenhum arquivo selecionado", {
         description: "Selecione um documento para enviar.",
@@ -127,6 +180,10 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
       toast.error("Campo obrigatório", { description: "Informe um nome para o documento." });
       return;
     }
+    if (!formData.process_id) {
+      setErrorMessage("Selecione um processo autorizado antes de enviar o documento.");
+      return;
+    }
     if (validation) {
       setErrorMessage(validation);
       return;
@@ -134,6 +191,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
     const controller = createUploadController();
     controllerRef.current = controller;
+    activeUploadIdRef.current = resumeUploadId;
     setRunning(true);
     setFinished(false);
     setErrorMessage(null);
@@ -143,36 +201,69 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
         { ...formData, file: selectedFile },
         controller,
         setSnapshot,
+        {
+          resumeUploadId: resumeUploadId ?? undefined,
+          onSession: (session) => {
+            activeUploadIdRef.current = session.id;
+            if (
+              !resumeStorageKey ||
+              !rememberPendingUpload(resumeStorageKey, {
+                uploadId: session.id,
+                processId: formData.process_id,
+              })
+            ) {
+              setPersistenceWarning(true);
+            }
+          },
+        },
       );
       setFinished(true);
+      const completedUploadId = activeUploadIdRef.current;
+      if (resumeStorageKey && completedUploadId) {
+        forgetPendingUpload(resumeStorageKey, completedUploadId);
+      }
+      setResumeCandidates((current) =>
+        current.filter((candidate) => candidate.id !== completedUploadId),
+      );
+      activeUploadIdRef.current = null;
+      setResumeUploadId(null);
       queryClient.invalidateQueries({ queryKey: ["documents"] });
+      queryClient.invalidateQueries({ queryKey: ["inventario", formData.process_id] });
       toast.success("Arquivo enviado", {
-        description: "O inventário por página ainda não é informado pelo servidor.",
+        description: "Consulte o inventário do processo para acompanhar a enumeração das páginas.",
       });
     } catch (error) {
+      const cancelledUploadId = activeUploadIdRef.current;
+      if (controller.isCancelled && resumeStorageKey && cancelledUploadId) {
+        forgetPendingUpload(resumeStorageKey, cancelledUploadId);
+        setResumeCandidates((current) =>
+          current.filter((candidate) => candidate.id !== cancelledUploadId),
+        );
+      }
       const message = error instanceof Error ? error.message : "Falha ao enviar o documento.";
       setErrorMessage(message);
       toast.error("Erro ao enviar documento", { description: message });
     } finally {
       setRunning(false);
       controllerRef.current = null;
+      activeUploadIdRef.current = null;
     }
   };
 
   const handleClose = () => {
     controllerRef.current?.cancel();
     controllerRef.current = null;
+    activeUploadIdRef.current = null;
     setSelectedFile(null);
     setSnapshot(null);
     setErrorMessage(null);
     setFinished(false);
     setRunning(false);
+    setResumeUploadId(null);
+    setPersistenceWarning(false);
     setFormData({
       name: "",
-      category_id: "",
-      client_id: "",
       process_id: "",
-      description: "",
     });
     onOpenChange(false);
   };
@@ -183,8 +274,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
         <DialogHeader>
           <DialogTitle>Upload de Documento</DialogTitle>
           <DialogDescription>
-            Envio por partes com pausa e retomada. O envio continua nesta aba; não há envio em
-            segundo plano.
+            Envio multipart tenant-scoped. Depois de recarregar a página, selecione novamente o
+            arquivo original para validar e retomar as partes confirmadas pelo servidor.
           </DialogDescription>
         </DialogHeader>
 
@@ -199,13 +290,96 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             </AlertDescription>
           </Alert>
 
+          {resumeLoading && <p role="status">Verificando envios que podem ser retomados…</p>}
+          {resumeCheckUnavailable && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Não foi possível validar todos os envios pendentes no servidor. As referências foram
+              preservadas; tente novamente quando a conexão estiver disponível.
+            </p>
+          )}
+          {resumeCandidates.length > 0 && (
+            <section aria-labelledby="pending-upload-title" className="space-y-2">
+              <h3 id="pending-upload-title" className="text-sm font-medium">
+                Envios que podem ser retomados
+              </h3>
+              <ul className="space-y-2">
+                {resumeCandidates.map((candidate) => (
+                  <li
+                    key={candidate.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
+                  >
+                    <span className="min-w-0 text-sm">
+                      <span className="block truncate font-medium">{candidate.file_name}</span>
+                      <span className="text-muted-foreground">
+                        {formatBytes(candidate.size_bytes)} ·{" "}
+                        {processes?.find((process) => process.id === candidate.processId)?.title ??
+                          "Processo autorizado"}
+                      </span>
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setResumeUploadId(candidate.id);
+                        setFormData((current) => ({
+                          ...current,
+                          name: candidate.file_name,
+                          process_id: candidate.processId,
+                        }));
+                        fileInputRef.current?.click();
+                      }}
+                    >
+                      Selecionar arquivo para retomar
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={async () => {
+                        try {
+                          await cancelUpload(candidate.id);
+                          if (resumeStorageKey) forgetPendingUpload(resumeStorageKey, candidate.id);
+                          setResumeCandidates((current) =>
+                            current.filter((item) => item.id !== candidate.id),
+                          );
+                          if (resumeUploadId === candidate.id) {
+                            setResumeUploadId(null);
+                            setSelectedFile(null);
+                          }
+                        } catch {
+                          setErrorMessage("Não foi possível cancelar a sessão no servidor.");
+                        }
+                      }}
+                    >
+                      Cancelar sessão
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">
+                O arquivo não fica armazenado no navegador. A retomada compara as partes enviadas
+                com o arquivo selecionado antes de continuar.
+              </p>
+            </section>
+          )}
+          {persistenceWarning && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Retomada após recarga indisponível</AlertTitle>
+              <AlertDescription>
+                O navegador bloqueou o armazenamento do identificador da sessão. O envio atual pode
+                continuar, mas não será recuperado após recarregar.
+              </AlertDescription>
+            </Alert>
+          )}
+
           <Alert role="status">
             <Info className="h-4 w-4" />
-            <AlertTitle>Upload indisponível</AlertTitle>
+            <AlertTitle>Vínculo e metadados</AlertTitle>
             <AlertDescription>
-              A API de ingestão multipart tenant-scoped ainda não está disponível. A seleção local
-              de arquivo é permitida, mas nenhum envio, progresso, pausa, retomada ou conclusão será
-              simulado.
+              O envio multipart será vinculado ao processo selecionado pelo servidor. Categoria,
+              cliente e descrição ainda não fazem parte do contrato e não serão gravados.
             </AlertDescription>
           </Alert>
 
@@ -303,56 +477,15 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                 onChange={(event) => setFormData((prev) => ({ ...prev, name: event.target.value }))}
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="document-category">Categoria</Label>
-              <Select
-                value={formData.category_id}
-                disabled={running}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value }))}
-              >
-                <SelectTrigger id="document-category">
-                  <SelectValue placeholder="Selecione..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories?.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="document-client">Cliente</Label>
-              <Select
-                value={formData.client_id}
-                disabled={running}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, client_id: value }))}
-              >
-                <SelectTrigger id="document-client">
-                  <SelectValue placeholder="Selecione..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {clients?.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             <div className="space-y-2 col-span-2">
-              <Label htmlFor="document-process">Processo Vinculado</Label>
+              <Label htmlFor="document-process">Processo vinculado</Label>
               <Select
                 value={formData.process_id}
-                disabled={running}
+                disabled={running || !!resumeUploadId}
                 onValueChange={(value) => setFormData((prev) => ({ ...prev, process_id: value }))}
               >
                 <SelectTrigger id="document-process">
-                  <SelectValue placeholder="Selecione um processo (opcional)" />
+                  <SelectValue placeholder="Selecione um processo autorizado" />
                 </SelectTrigger>
                 <SelectContent>
                   {processes?.map((process) => (
@@ -363,28 +496,29 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="space-y-2 col-span-2">
-              <Label htmlFor="doc-description">Descrição</Label>
-              <Textarea
-                id="doc-description"
-                value={formData.description}
-                disabled={running}
-                onChange={(event) =>
-                  setFormData((prev) => ({ ...prev, description: event.target.value }))
-                }
-              />
-            </div>
           </div>
+
+          {resumeUploadId && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setResumeUploadId(null);
+                setSelectedFile(null);
+                setFormData({ name: "", process_id: "" });
+              }}
+            >
+              Iniciar novo envio
+            </Button>
+          )}
 
           {snapshot && (
             <div className="space-y-2 rounded-lg border p-3" aria-live="polite">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium">{PHASE_LABEL[snapshot.phase]}</span>
                 <span className="text-muted-foreground">
-                  {snapshot.resumable
-                    ? `${formatBytes(snapshot.bytesConfirmed)} confirmados de ${formatBytes(snapshot.totalBytes)}`
-                    : "Retomada por partes indisponível neste ambiente"}
+                  {`${formatBytes(snapshot.bytesConfirmed)} enviados de ${formatBytes(snapshot.totalBytes)}`}
                 </span>
               </div>
               <Progress value={snapshot.percent} aria-label="Progresso do envio" />
@@ -437,8 +571,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Arquivo registrado</AlertTitle>
               <AlertDescription>
-                O servidor ainda não informa o inventário por página. Não é possível afirmar que os
-                autos estão completos nem quantas páginas ficaram pendentes, ilegíveis ou com falha.
+                O envio do arquivo não comprova que suas páginas foram enumeradas ou processadas.
+                Consulte o inventário do processo antes de afirmar que os autos estão completos.
               </AlertDescription>
             </Alert>
           )}
@@ -450,9 +584,9 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             <Button
               type="submit"
               disabled={!UPLOAD_CONTRACT_AVAILABLE || !selectedFile || running || !!validation}
-              title="API de ingestão multipart ainda não disponível"
+              title="Envio vinculado ao processo selecionado"
             >
-              {running ? "Enviando..." : "Upload indisponível"}
+              {running ? "Enviando..." : resumeUploadId ? "Retomar envio" : "Enviar documento"}
             </Button>
           </DialogFooter>
         </form>

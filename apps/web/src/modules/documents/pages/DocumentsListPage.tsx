@@ -38,10 +38,12 @@ import { format } from "date-fns";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Plus, Lock, WifiOff } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { DocumentUploadDialog } from "../components/DocumentUploadDialog";
 
 export function DocumentsListPage() {
   const online = useOnlineStatus();
   const [search, setSearch] = useState("");
+  const [uploadOpen, setUploadOpen] = useState(false);
   const { data: documents, isLoading, isError: documentsError } = useDocuments({ search }, online);
   const {
     data: dataRooms,
@@ -77,8 +79,8 @@ export function DocumentsListPage() {
           </p>
           <h1 className="font-serif text-3xl font-semibold tracking-tight">Central Documental</h1>
           <p className="text-sm leading-6 text-muted-foreground">
-            Inventário de arquivos, versões e áreas seguras do escritório. Upload, OCR e download
-            permanecem bloqueados até o contrato documental ser homologado.
+            Envie arquivos para processos autorizados e acompanhe o inventário quando o servidor o
+            disponibilizar. OCR, download e ações do Data Room seguem indisponíveis.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -92,11 +94,12 @@ export function DocumentsListPage() {
           </div>
           <Button
             className="w-full rounded-md sm:w-auto"
-            disabled
-            title="API de ingestão multipart ainda não disponível"
+            disabled={!online}
+            onClick={() => setUploadOpen(true)}
+            title={online ? "Enviar documento a um processo autorizado" : "Conecte-se para enviar"}
           >
             <Upload className="mr-2 h-4 w-4" />
-            Upload indisponível
+            Enviar documento
           </Button>
         </div>
       </header>
@@ -359,6 +362,7 @@ export function DocumentsListPage() {
           </div>
         </TabsContent>
       </Tabs>
+      <DocumentUploadDialog open={uploadOpen} onOpenChange={setUploadOpen} />
     </div>
   );
 }

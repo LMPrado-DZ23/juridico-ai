@@ -39,7 +39,6 @@ export interface UploadSnapshot {
   bytesSent: number;
   totalBytes: number;
   percent: number;
-  resumable: boolean;
   message?: string;
 }
 
@@ -56,6 +55,7 @@ const UploadPartStateSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   etag: z.string().nullable().optional(),
 });
+type UploadPartState = z.infer<typeof UploadPartStateSchema>;
 const UploadSessionSchema = z.object({
   id: z.string().uuid(),
   document_id: z.string().uuid(),
@@ -92,7 +92,7 @@ const UploadPresignSchema = z.object({
 });
 export type UploadSession = z.infer<typeof UploadSessionSchema>;
 export type UploadResume = z.infer<typeof UploadResumeSchema>;
-export type UploadResult = { documentId: string; resumable: boolean; serverSha256: string | null };
+export type UploadResult = { documentId: string; serverSha256: string | null };
 
 export function createUploadController() {
   let paused = false;
@@ -176,6 +176,9 @@ function assertNoUncontractedMetadata(data: DocumentUploadData): void {
   }
 }
 export async function resumeUpload(uploadId: string, signal?: AbortSignal): Promise<UploadResume> {
+  if (!z.string().uuid().safeParse(uploadId).success) {
+    throw new ApiClientError("validation", "Identificador de sessão de upload inválido.");
+  }
   return apiRequest(`/api/v1/uploads/${uploadId}`, {
     method: "GET",
     schema: UploadResumeSchema,
@@ -194,6 +197,10 @@ export async function uploadDocumentWithProgress(
   data: DocumentUploadData,
   controller: UploadController,
   onSnapshot: (snapshot: UploadSnapshot) => void,
+  options: {
+    resumeUploadId?: string;
+    onSession?: (session: UploadSession) => void;
+  } = {},
 ): Promise<UploadResult> {
   assertNoUncontractedMetadata(data);
   if (!data.process_id)
@@ -201,6 +208,7 @@ export async function uploadDocumentWithProgress(
   const fallbackPartSize = 8 * 1024 * 1024;
   const totalParts = Math.max(1, Math.ceil(data.file.size / fallbackPartSize));
   let session: UploadSession | undefined;
+  let alreadyUploaded = new Map<number, UploadPartState>();
   let confirmed = 0;
   onSnapshot({
     phase: "preparing",
@@ -208,24 +216,96 @@ export async function uploadDocumentWithProgress(
     bytesSent: 0,
     totalBytes: data.file.size,
     percent: 0,
-    resumable: true,
     message: "Criando sessão de upload…",
   });
   try {
-    session = await apiRequest(`/api/v1/casos/${data.process_id}/uploads`, {
-      method: "POST",
-      headers: { "Idempotency-Key": idempotencyKey() },
-      body: {
-        file_name: data.name.trim() || data.file.name,
-        size_bytes: data.file.size,
-        total_parts: totalParts,
-      },
-      schema: UploadSessionSchema,
-      signal: controller.signal,
-    });
+    if (options.resumeUploadId) {
+      const resumed = await resumeUpload(options.resumeUploadId, controller.signal);
+      session = resumed;
+      if (session.state !== "initiated" && session.state !== "uploading") {
+        throw new ApiClientError("expired", "Esta sessão não pode mais ser retomada.");
+      }
+      const expectedName = data.name.trim() || data.file.name;
+      if (session.file_name !== expectedName || session.size_bytes !== data.file.size) {
+        throw new ApiClientError(
+          "validation",
+          "O nome ou tamanho do arquivo não corresponde à sessão. Selecione o arquivo original para retomar.",
+        );
+      }
+      if (session.protocol !== "dz23.multipart.v1") {
+        throw new ApiClientError("invalid_response", "Protocolo de upload inesperado.");
+      }
+      const expectedParts = Math.max(1, Math.ceil(data.file.size / session.part_size_bytes));
+      if (session.total_parts !== expectedParts) {
+        throw new ApiClientError(
+          "invalid_response",
+          "A sessão tem uma divisão de partes inválida.",
+        );
+      }
+      alreadyUploaded = new Map(resumed.parts.map((part) => [part.part_number, part]));
+      if (alreadyUploaded.size !== resumed.parts.length) {
+        throw new ApiClientError("invalid_response", "A sessão retornou partes duplicadas.");
+      }
+      for (const part of resumed.parts) {
+        if (part.part_number > session.total_parts) {
+          throw new ApiClientError(
+            "invalid_response",
+            "A sessão retornou uma parte fora do intervalo.",
+          );
+        }
+        const start = (part.part_number - 1) * session.part_size_bytes;
+        const expectedPart = data.file.slice(
+          start,
+          Math.min(start + session.part_size_bytes, data.file.size),
+        );
+        const digest = await crypto.subtle.digest("SHA-256", await expectedPart.arrayBuffer());
+        const expectedSha256 = Array.from(new Uint8Array(digest), (value) =>
+          value.toString(16).padStart(2, "0"),
+        ).join("");
+        if (part.size_bytes !== expectedPart.size || part.sha256 !== expectedSha256) {
+          throw new ApiClientError(
+            "validation",
+            "O conteúdo selecionado difere do que já foi enviado. A sessão foi mantida para selecionar o arquivo correto.",
+          );
+        }
+        confirmed += part.size_bytes;
+      }
+    } else {
+      session = await apiRequest(`/api/v1/casos/${data.process_id}/uploads`, {
+        method: "POST",
+        headers: { "Idempotency-Key": idempotencyKey() },
+        body: {
+          file_name: data.name.trim() || data.file.name,
+          size_bytes: data.file.size,
+          total_parts: totalParts,
+        },
+        schema: UploadSessionSchema,
+        signal: controller.signal,
+      });
+    }
     if (session.protocol !== "dz23.multipart.v1")
       throw new ApiClientError("invalid_response", "Protocolo de upload inesperado.");
+    if (!options.resumeUploadId && session.total_parts !== totalParts) {
+      await cancelUpload(session.id).catch(() => undefined);
+      throw new ApiClientError(
+        "invalid_response",
+        "O limite de partes configurado no servidor difere deste cliente. A sessão foi cancelada sem enviar o arquivo.",
+      );
+    }
+    if (!options.resumeUploadId) options.onSession?.(session);
     for (let partNumber = 1; partNumber <= session.total_parts; partNumber += 1) {
+      const existing = alreadyUploaded.get(partNumber);
+      if (existing) {
+        onSnapshot({
+          phase: "uploading",
+          bytesConfirmed: confirmed,
+          bytesSent: confirmed,
+          totalBytes: data.file.size,
+          percent: Math.round((confirmed / data.file.size) * 100),
+          message: "Retomando a partir das partes confirmadas pelo servidor.",
+        });
+        continue;
+      }
       await controller.waitWhilePaused();
       if (controller.isCancelled) throw new ApiClientError("aborted", "Upload cancelado.");
       const start = (partNumber - 1) * session.part_size_bytes;
@@ -266,14 +346,13 @@ export async function uploadDocumentWithProgress(
           signal: controller.signal,
         });
       }, controller.signal);
-      confirmed += part.already_present ? 0 : part.size_bytes;
+      confirmed += part.size_bytes;
       onSnapshot({
         phase: "uploading",
         bytesConfirmed: confirmed,
         bytesSent: confirmed,
         totalBytes: data.file.size,
         percent: Math.round((confirmed / data.file.size) * 100),
-        resumable: true,
       });
     }
     onSnapshot({
@@ -282,7 +361,6 @@ export async function uploadDocumentWithProgress(
       bytesSent: confirmed,
       totalBytes: data.file.size,
       percent: 100,
-      resumable: true,
     });
     const complete = await apiRequest(`/api/v1/uploads/${session.id}/complete`, {
       method: "POST",
@@ -295,12 +373,10 @@ export async function uploadDocumentWithProgress(
       bytesSent: complete.size_bytes,
       totalBytes: data.file.size,
       percent: 100,
-      resumable: true,
       message: "Upload concluído e confirmado pelo servidor.",
     });
     return {
       documentId: complete.document_id,
-      resumable: true,
       serverSha256: complete.server_sha256,
     };
   } catch (error) {

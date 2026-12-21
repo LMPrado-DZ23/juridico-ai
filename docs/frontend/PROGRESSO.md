@@ -7,17 +7,22 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado em `20/12/2026`: `38/174 = 21,8%` dos requisitos da matriz têm estado `PASS` ou `CI_VERIFIED`; entre os `112` requisitos `MUST`, `25/112 = 22,3%` estão plenamente verificados. Este é o percentual de conclusão verificável, não uma média estética.
-- Progresso com evidência parcial: `166/174 = 95,4%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; os `110` `LOCAL_VERIFIED` e `18` `STATIC_VERIFIED` ainda exigem gates remotos, homologação ou dependências específicas para serem considerados concluídos.
+- Snapshot recalculado em `20/12/2026`: progresso oficial do projeto (requisitos `MUST`) `25/112 = 22,3%` em `PASS` ou `CI_VERIFIED`. Cobertura verificada de toda a matriz, incluindo `SHOULD`: `38/174 = 21,8%`. As duas taxas são métricas distintas; a primeira é o percentual oficial de conclusão do projeto conforme a definição acima.
+- Progresso com evidência parcial: `166/174 = 95,4%` têm ao menos `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED` ou `STATIC_VERIFIED`; são `111 LOCAL_VERIFIED`, `18 STATIC_VERIFIED` e `6 PARTIAL`. Evidência local não equivale a homologação.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; os testes estruturais locais passaram, mas CI nativo e homologação continuam pendentes.
-- FE-20-56 refinou as superfícies protegidas de Core Engine, Diagnóstico e Perfil; `git diff --check` e Impeccable passaram, enquanto o Vitest ficou `BLOCKED_BY_EXTERNAL_DEPENDENCY` por `@dz23/contracts` ausente no registry público.
-- FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; os cinco padrões editoriais passaram em verificação estática, com integrações e bloqueios existentes preservados.
+- FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
+- FE-20-57 refinou WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps; teste focado passou `2/2`; o aceite permanece `STATIC_VERIFIED`, sem E2E autenticado ou homologação visual/assistiva.
 - FE-20-58 alinhou o título dinâmico da ficha de processo ao sistema editorial, preservando status, número, ações bloqueadas e módulos do caso.
-- FE-20-59 tornou o login Mobile rolável quando o teclado reduz a área útil; teste Node passou `2/2`.
+- FE-20-59 tornou o login Mobile rolável quando o teclado reduz a área útil; teste Node passou `2/2`, typecheck e lint Mobile agregados passaram; teste nativo continua pendente.
+- FE-20-60 passou a `LOCAL_VERIFIED`: teste React `14/14`, typecheck, lint, suíte agregada e build locais passaram; E2E autenticado e homologação assistiva seguem pendentes.
+- SEO técnico público: corrigida a emissão de favicon, manifest e apple-touch-icon no head do shell; E2E Chromium `10/10 PASS` verificou links/resposta do ícone, teclado, Axe e ausência de erro de runtime/overflow; teste focado de integridade da logo `5/5 PASS`.
+- Gates locais atuais: Web `117 arquivos / 328 testes PASS`, Mobile `16/16 PASS`, smoke Desktop `PASS`; `npm run typecheck`, `npm run lint` e `npm run build` passaram. O build ainda reporta avisos de chunk circular e importação estática/dinâmica.
+- E2E Web público: `40 PASS` em Chromium, Firefox, WebKit e mobile Chromium. A suíte autenticada dedicada passou `69/69` cenários em Chromium, Firefox e WebKit, com FastAPI e PostgreSQL sintéticos locais; inclui isolamento tenant A/B, estados de indisponibilidade, paginação, upload multipart com retomada após recarga e 21 telas em desktop/tablet/mobile com todas as regras Axe ativas e sem overflow. A matriz espera o DOM interativo, a conclusão explícita das permissões e 500 ms de conteúdo autenticado estável antes de analisar a tela. As capturas cobrem o viewport testado. É evidência local de frontend/integração com fixture, não homologação com Supabase/OIDC real nem CI remoto. Os `84` skips registrados em execuções anteriores continuam sendo histórico de outras execuções, não falhas nesta rodada.
+- Validação Web desta rodada: `npm --workspace apps/web test -- --run` (`117 arquivos / 328 testes PASS`), typecheck, lint, build e `git diff --check` PASS. O build ainda emite avisos de importação mista/circular e diretivas `use client` em dependências; sem falha de build. Nenhum resultado desta execução local promove aceite para CI remoto.
 - Previsão de finalização do frontend: `3–5 dias úteis` para concluir as fatias visuais, rodar CI e fazer a revisão responsiva/assistiva, condicionada à integração autorizada da branch. Para `RELEASE_READY`, incluindo OIDC/MFA real, contratos FastAPI/MCP, E2E autenticado completo e homologação independente: `7–12 dias úteis`, sem contar atrasos de dependências externas. Não há data honesta para `PUBLISHED` sem autorização de publicação.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
-- Web piloto: `NAO_VERIFICADO`
+- Web piloto: `NAO_VERIFICADO` para as jornadas completas; os E2E locais confirmam as rotas/estados cobertos, mas operações sem contrato verificado permanecem bloqueadas e a homologação com identidade e backend reais não foi executada.
 
 ## FE-20-36 — ficha do caso com linguagem visual consistente
 
@@ -1623,6 +1628,37 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Limitação: homologação visual independente e validação OIDC/MFA com provedores reais permanecem `NOT_VERIFIED`; a instalação local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `100%` dos gates automatizados aplicáveis; revisão visual/assistiva independente permanece pendente.
 
+## FE-06 — upload documental ligado ao contrato multipart existente
+
+- Estado: `LOCAL_VERIFIED` para upload e inventário com storage local sintético.
+  O backend FastAPI implementa sessão multipart por caso,
+  autorização tenant-scoped e divisão de partes informada na resposta. O frontend
+  agora abre o diálogo a partir da Central Documental, exige um processo, chama
+  os endpoints multipart existentes e informa que categoria, cliente e descrição
+  não são gravados porque não constam no contrato.
+- Proteção adicionada: se o número de partes calculado pelo cliente divergir do
+  total aceito pelo servidor, o frontend cancela a sessão criada e interrompe o
+  envio antes de transferir bytes.
+- Após recarga, o frontend recupera IDs de sessão, consulta novamente o servidor
+  e exige a seleção do arquivo original. Hashes das partes já enviadas são
+  comparados antes de continuar; nenhum byte nem nome de arquivo é persistido no
+  navegador. Fechar explicitamente a janela cancela a sessão.
+- EVIDENCE: suíte E2E autenticada MCP + Portal `69/69 PASS` em Chromium, Firefox
+  e WebKit. Cada engine enviou um PDF sintético, recebeu `state=completed`, tamanho
+  e SHA-256 do FastAPI, abriu o Inventário do caso e encontrou o arquivo
+  recém-registrado. As 21 telas passaram em desktop, tablet e mobile com Axe e
+  inspeção de overflow ativas. A matriz aguarda o fim dos estados de permissão,
+  incluindo as reticências Unicode usadas pelo app, e conteúdo estável por 500 ms.
+- EVIDENCE de regressão: `npm --workspace apps/web test -- --run` ->
+  `117 arquivos / 328 testes PASS`; lint, typecheck e build Web -> `PASS`;
+  build mantém avisos do bundler sobre imports mistos/circulares e diretivas
+  `use client` de dependências; `git diff --check` -> `PASS`.
+- Limitações: validação em storage local sintético, não S3/MinIO remoto; OCR,
+  OIDC/Supabase reais e CI remoto ainda não foram verificados.
+  Categoria, cliente e descrição continuam fora do contrato. A sessão pode ser
+  pausada/retomada enquanto a janela está aberta. O progresso oficial MUST
+  permanece `25/112 = 22,3%` até CI e gates aplicáveis.
+
 ## FE-20-55 — identidade oficial nos shells Mobile e Desktop
 
 - Estado: `STATIC_VERIFIED` para a nomenclatura nativa e os textos de suporte;
@@ -1635,22 +1671,22 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   `1/1 PASS`, validação do scaffold Tauri/CSP/permissões `PASS` e `git diff --check`
   `PASS`.
 - Percentual do bloco: `100%` do escopo local implementável e verificado;
-  percentual global permanece `21,8%` porque a matriz global só sobe com
+  percentual oficial de MUST permanece `22,3%`; a cobertura verificada de toda a matriz permanece `21,8%` porque só sobe com
   `PASS`/`CI_VERIFIED` homologáveis.
 
 ## FE-20-56 — superfícies protegidas de administração e identidade
 
-- Estado: `PARTIAL`; a composição editorial foi implementada, mas o teste Vitest
-  focalizado não pôde iniciar porque o ambiente tentou buscar `@dz23/contracts`
-  no npm e recebeu `ERR_PNPM_FETCH_404`.
+- Estado: `PARTIAL`; a composição editorial e parte dos testes locais estão
+  verificadas. A cobertura visual do Core Engine ainda não tem teste focado.
 - Core Engine, Diagnóstico e Meu Perfil receberam contexto editorial, h1 serifado
   com peso moderado, divisores e cards neutros, preservando `PermissionGate`,
   avisos fail-closed, ausência de dados fabricados e ausência de polling/logs no
   navegador.
-- EVIDENCE: inspeção focalizada, `git diff --check` e `impeccable detect []`
-  `PASS`; Vitest `NOT_VERIFIED`, bloqueado pela dependência privada ausente.
+- EVIDENCE: testes focados de diagnóstico/perfil e fronteira Core Engine `5/5`
+  `PASS`; typecheck, lint, suíte agregada e build locais `PASS`. O teste de
+  fronteira não valida a composição visual do Core Engine.
 - Percentual do bloco: `70%` implementado/verificado estaticamente; não promove
-  o percentual global, que permanece `21,8%` verificável.
+  o percentual oficial de MUST, que permanece `22,3%`; a cobertura total verificada permanece `21,8%`.
 
 ## FE-20-57 — superfícies autenticadas de comunicação, documentos e governança
 
@@ -1659,11 +1695,10 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - WhatsApp, OCR, Minha Empresa, Minutas/Aprovações e FinOps receberam kickers
   contextuais, h1 serifado com peso moderado, divisores editoriais e redução de
   geometria decorativa, sem inventar dados ou habilitar integrações.
-- EVIDENCE: cinco verificações estáticas `True`, `git diff --check` `PASS` e
-  `impeccable detect []` `PASS`. A suíte Vitest continua pendente pela mesma
-  dependência privada `@dz23/contracts` não disponível no registry público.
+- EVIDENCE: teste Vitest focado `2/2 PASS`; typecheck, lint, suíte agregada e
+  build locais `PASS`; E2E autenticado e revisão assistiva permanecem pendentes.
 - Percentual do bloco: `75%` implementado/verificado localmente; percentual
-  global permanece `21,8%` até CI/homologação.
+  MUST permanece `22,3%` até CI/homologação; a cobertura total verificada permanece `21,8%`.
 
 ## FE-20-58 — ficha de processo com título editorial
 
@@ -1674,33 +1709,32 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
   módulos de evidência/debate/inventário e estados fail-closed foram preservados.
 - EVIDENCE: asserções estáticas atualizadas e `git diff --check` `PASS`.
 - Percentual do bloco: `80%` implementado/verificado estaticamente; o global
-  permanece `21,8%` até evidência de CI/homologação.
+  MUST permanece `22,3%` até evidência de CI/homologação; a cobertura total permanece `21,8%`.
 
 ## FE-20-59 — login Mobile utilizável com teclado
 
-- Estado: `STATIC_VERIFIED` parcial; validação em dispositivo, typecheck, E2E
-  nativo, CI remoto e homologação assistiva continuam pendentes.
+- Estado: `STATIC_VERIFIED` parcial; validação em dispositivo, E2E nativo,
+  CI remoto e homologação assistiva continuam pendentes.
 - O formulário foi envolvido em `ScrollView` dentro de `KeyboardAvoidingView`,
   com `keyboardShouldPersistTaps="handled"` e conteúdo expansível para que os
   campos, MFA e botão permaneçam alcançáveis em viewport reduzido.
 - EVIDENCE: `node --test apps/mobile/tests/mobile-brand-integrity.test.mjs`
-  `2/2 PASS`; `npm run typecheck --workspace apps/mobile` `PASS`;
-  `git diff --check` `PASS`. `npm run lint --workspace apps/mobile` não executou:
-  o ESLint esperado está ausente em `apps/web/node_modules/eslint/bin/eslint.js`.
+  `2/2 PASS`; typecheck e lint agregados `PASS`; teste Mobile agregado `16/16`
+  `PASS`. Build nativo e emuladores não foram executados.
 - Percentual do bloco: `80%` estático/local; o percentual global permanece
-  `21,8%` até CI e homologação.
+  `22,3%` para MUST até CI e homologação; a cobertura total permanece `21,8%`.
 
 ## FE-20-60 — recarga acessível na Central MCP
 
-- Estado: `PARTIAL`; a implementação e o teste foram atualizados, mas Vitest
-  não pôde iniciar porque `apps/web/node_modules/vitest/vitest.mjs` está ausente.
+- Estado: `LOCAL_VERIFIED`; teste de componente React e gates locais passaram.
 - O botão anuncia o estado de recarga por nome acessível, troca o rótulo visível
   durante a consulta, gira o ícone e o remove da árvore acessível. A ação segue
   desabilitada enquanto a consulta está ativa.
-- EVIDENCE: `npm exec -- prettier --check` nos dois arquivos `PASS` e
-  `git diff --check` `PASS`; Vitest `NOT_VERIFIED` por pacote ausente.
+- EVIDENCE: `tests/mcp-page.test.tsx` `14/14 PASS`; suíte Web `325/325 PASS`;
+  typecheck, lint e build agregados `PASS`. E2E autenticado e revisão assistiva
+  independente ainda pendentes.
 - Percentual do bloco: `70%` implementado/formatado localmente; o percentual
-  global permanece `21,8%` até teste, CI e homologação.
+  MUST permanece `22,3%` até teste, CI e homologação; a cobertura total permanece `21,8%`.
 
 ## FE-20-41 — cadastro com hierarquia editorial e marca consistente
 
@@ -1726,6 +1760,15 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE: asserções estáticas de honestidade e hierarquia, `git diff --check` e `impeccable detect []` passaram; teste estrutural `fe20-43-real-estate-integrity.test.ts` criado.
 - Limitação: Vitest, typecheck, build, E2E visual, leitor de tela, CI remoto e homologação visual independente permanecem `NOT_VERIFIED`; execução local continua limitada por `@dz23/contracts` ausente no npm (`ERR_PNPM_FETCH_404`).
 - Percentual do bloco: `65%` local; promoção para `CI_VERIFIED` depende do pipeline remoto.
+
+## E2E Web autenticado — confirmação local em três engines
+
+- Estado: `LOCAL_VERIFIED` para os fluxos cobertos, usando exclusivamente dados sintéticos locais.
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=chromium --project=firefox --project=webkit authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts` -> `69 passed`, exit code `0`, em 16,7 min. O ambiente usou FastAPI local, PostgreSQL temporário, chaves de teste e clientes Supabase sintéticos; o seed e o contêiner foram removidos ao final.
+- Cobertura observada: leitura real de caso autorizado no backend de teste, negação tenant A/B, estados 403/offline/endpoint indisponível, payload inválido, upload multipart com retomada após recarga e hash das partes, ausência de funcionalidades sem contrato, paginação do Portal e 21 telas autenticadas em desktop/tablet/mobile, sem overflow, erros de runtime ou violações Axe. Todas as regras Axe foram executadas; `page-has-heading-one` não foi desativada.
+- Ajuste da evidência: a execução anterior aceitava o h1 e o texto de estado antes de a área autenticada estabilizar, permitindo captura do fallback transitório. A matriz agora exige 500 ms contínuos sem os textos de carregamento e com h1/conteúdo visíveis; filtros opcionais de rota e viewport permitem reprodução pontual.
+- Limitações: não exercitou Supabase/OIDC/MFA reais, CI remoto, revisão visual independente, leitores de tela em dispositivo, nem contratos de módulos que continuam indisponíveis. Não promove os requisitos oficiais de `PASS/CI_VERIFIED`; o percentual oficial permanece `25/112 = 22,3%` até CI e gates aplicáveis.
+- EVIDENCE de regressão local depois da suíte: Web `117 arquivos / 328 testes PASS`; typecheck, lint e build Web passaram. `git diff --check` passou (avisos Git somente de normalização CRLF).
 
 ## FE-20-44 — Portal do Cliente com hierarquia institucional
 
