@@ -54,7 +54,7 @@ Verificado em 18/12/2026:
 | Revisor externo (`scripts/revisao/`) | ✅ 29 testes passando (`npm test`) |
 | Fase atual | **F0-A**, linha de base de 26 semanas até o piloto |
 
-**Atualização de 21/12/2026 (fonte: `docs/frontend/ACEITE.csv`, plano §29.2):** a F1 e parte da F2 foram executadas na branch `fatia/f1-01-api-foundation` (PR #3, sem merge): API FastAPI, migrações, CI, portal, inventário e upload em partes. Matriz do frontend: **50/112 MUST (44,6%)** no total e **37/59 MUST (62,7%)** na web do piloto, contando só `PASS` e `CI_VERIFIED`. O retrato antigo de 33/112 é histórico. A execução está pausada até o dono aprovar esta revisão; a ordem vigente é a do plano §29.
+**Atualização de 21/12/2026 (fonte: `docs/frontend/ACEITE.csv`, plano §29.2):** a F1 e parte da F2 foram executadas na branch `fatia/f1-01-api-foundation` (PR #3, sem merge): API FastAPI, migrações, CI, portal, inventário e upload em partes. Matriz do frontend: **50/112 MUST (44,6%)** no total e **37/59 MUST (62,7%)** na web do piloto, **provisórios** até a reclassificação da primeira fatia de W-1 (plano §29.2). O retrato antigo de 33/112 é histórico. A execução está pausada até o dono aprovar esta revisão; a ordem vigente é a do plano §29.
 
 ## 3. Mapa da pasta
 
@@ -93,7 +93,7 @@ Antes da F1 (obrigatório):
 
 ## 5. Como começar
 
-1. Abrir o Claude Code na pasta do repositório, na branch da fase (`git switch -c fase/f0a-descoberta` a partir da `main` atualizada).
+1. Abrir o agente na pasta do repositório, na branch de fase vigente (`fase/web`, criada conforme o plano §29.7.1).
 2. Conferir o ambiente: `npm test` (29 testes verdes) e a simulação do revisor, que deve sair com código 4 (com alterações pendentes no diff; sem diff, sai 2):
    - PowerShell: `$env:REVISOR_EXTRA_DRY_RUN='1'; node scripts/revisao/revisor-extra.mjs --lote teste; Remove-Item Env:REVISOR_EXTRA_DRY_RUN`
    - Git Bash: `REVISOR_EXTRA_DRY_RUN=1 node scripts/revisao/revisor-extra.mjs --lote teste`
@@ -146,6 +146,8 @@ Antes da F1 (obrigatório):
 | Qualquer lote significativo | Codex (`/codex:review --wait`) + Qwen (`/qwen-review`, script `~/.claude/dz23-reviewers/qwen-review.mjs`) + Gemini e DeepSeek (`revisor-extra.mjs`) + `revisor-claude` |
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e `revisor-extra.mjs --adversarial` |
 | Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
+
+**Quando o Codex é o executor (Bloco Web, plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen. Cada fatia de backend integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
 
 **Revisor externo `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos):
 
@@ -231,7 +233,7 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 **Ordem de execução vigente (21/12/2026, plano §29, decisões OR1 a OR3):**
 
 1. **Bloco Web** (inclui pendências da F0-A, conclusão e integração da F1 e F2 a F5), em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1), o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias. Fatias de backend e frontend do Bloco Web convergem em `fase/web` (plano §29.7.1).
-2. **Bloco Celular**, depois de G-WEB-2 (pode andar em paralelo à W-3 com agentes e arquivos separados), até G-MOB.
+2. **Bloco Celular**, depois de G-WEB-3, até G-MOB.
 3. **Bloco Computador**, depois de G-MOB, até G-DESK.
 
 Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria linha; itens marcados "GOAL pós-piloto" estão fora do escopo atual; V1 a V4 esperam decisão do dono. Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
@@ -268,6 +270,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 ## 14. Definição de "pronto para piloto"
 
 - [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência.
+- [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2).
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto em Codex, Qwen, Gemini, DeepSeek e `revisor-claude`.
 - [ ] CI verde na branch de integração; SBOM gerado.
@@ -295,7 +298,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-2 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
+**Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
 
 ## 16. Pendências conhecidas
 
