@@ -223,7 +223,7 @@ jobs:
           curl --fail --location --silent --show-error \
             https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip \
             --output "$RUNNER_TEMP/maestro.zip"
-          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
           mkdir -p "$RUNNER_TEMP/maestro"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro"
           echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
