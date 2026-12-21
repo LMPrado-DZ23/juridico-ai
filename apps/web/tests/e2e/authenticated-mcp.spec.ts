@@ -647,6 +647,12 @@ test.describe("Central MCP autenticada", () => {
     await expect(
       page.getByText(/Tarefas indisponíveis até existir contrato FastAPI tenant-scoped/),
     ).toBeVisible();
+
+    await page.getByRole("tab", { name: "Provas", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Pesquisa autorizada" })).toBeVisible();
+    for (const fieldName of ["Termo de busca", "Tribunal", "Data", "Vigência", "Fonte"]) {
+      await expect(page.getByLabel(fieldName)).toBeVisible();
+    }
   });
 
   test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {

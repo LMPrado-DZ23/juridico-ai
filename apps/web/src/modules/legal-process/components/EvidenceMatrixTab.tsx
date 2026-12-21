@@ -516,11 +516,13 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
+              aria-label="Termo de busca"
               placeholder="Termo de busca"
               value={filtros.q}
               onChange={(e) => setFiltros((p) => ({ ...p, q: e.target.value }))}
             />
             <Input
+              aria-label="Tribunal"
               placeholder="Tribunal"
               value={filtros.tribunal}
               onChange={(e) => setFiltros((p) => ({ ...p, tribunal: e.target.value }))}
@@ -532,11 +534,13 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
             />
             <Input
+              aria-label="Vigência"
               placeholder="Vigência"
               value={filtros.vigencia}
               onChange={(e) => setFiltros((p) => ({ ...p, vigencia: e.target.value }))}
             />
             <Input
+              aria-label="Fonte"
               placeholder="Fonte"
               value={filtros.fonte}
               onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))}
