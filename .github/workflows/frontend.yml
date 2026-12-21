@@ -266,7 +266,7 @@ jobs:
 
   mobile-ios-build:
     name: Mobile — E2E nativo iOS Simulator (Maestro)
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 35
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"

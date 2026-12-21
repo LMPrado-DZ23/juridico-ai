@@ -2661,3 +2661,10 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - iOS Release compilou e `main.jsbundle` foi encontrado. O app abriu; Maestro falhou somente na asserção da mensagem completa como um elemento. Screenshot confirma o título e a mensagem renderizados. O YAML foi ajustado para conferir o título e a frase final separadamente.
 - Correção do flow recebeu teste estrutural; suíte Mobile `20/20`, typecheck, lint, YAML e diff check passam localmente. A alteração aguarda envio e validação em novo CI antes de atualizar FE-15-02.
 - Nenhum progresso da matriz foi promovido por este run, que falhou nos jobs nativos. O Desktop funcional permanece na fila posterior a Mobile.
+
+## Isolamento iOS Maestro em runner macOS 15
+
+- No run `50795894054`, Android PR passou. O iOS Release e bundle passaram, mas Maestro 2.14.0 expirou aguardando o XCTest driver em `macos-26`; o artifact não contém JUnit, então a asserção corrigida ainda não foi exercitada nesse runner.
+- Alteração local subsequente: mover o job iOS para `macos-15` (runner atual mantém Xcode 16.4) para verificar o fluxo de produto em toolchain diferente, mantendo build Release e check `main.jsbundle`. Teste estrutural assegura runner e asserções do flow. CI ainda não executou essa revisão.
+- A compatibilidade Xcode 26 continua não verificada; issues upstream relevantes: Maestro [#3137](https://github.com/mobile-dev-inc/Maestro/issues/3137), [#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254), [#3633](https://github.com/mobile-dev-inc/Maestro/issues/3633). Nenhuma dessas fontes prova que nosso caso tem idêntica causa.
+- Android PR do mesmo SHA aprovou Maestro; o push falhou antes dos testes por resolução Foojay. Nenhuma aprovação funcional foi removida, mas FE-15-02 segue `PARTIAL` por iOS não homologado.
