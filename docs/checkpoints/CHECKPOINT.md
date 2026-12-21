@@ -4,6 +4,19 @@
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
 
+## 🟣 Handoff ao Claude — pausa solicitada pelo dono (21/12/2026)
+
+O dono pediu uma pausa do goal para que Claude revise o Plano Mestre e o `GOAL.md`. **Não retomar implementação até o dono/Claude atualizar esses documentos e confirmar a nova ordem de execução.** A prioridade declarada pelo dono continua sendo fechar Web primeiro; Mobile vem depois e Desktop por último, salvo alteração explícita no plano revisado.
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `002d53a`; PR #3 segue aberto, sem merge.
+- Matriz frontend vigente em `docs/frontend/ACEITE.csv`: Web piloto `37/59 MUST = 62,7%`; global `50/112 MUST = 44,6%`. O bloco Web não está concluído. `docs/frontend/PROGRESSO.md` contém detalhes e limitações.
+- Último CI observado: Frontend gates PR [50912551074](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50912551074), SHA `002d53a`. Job Web, E2E autenticados Chromium/Firefox/WebKit, Android, Mobile estrutural e Desktop passaram; iOS Simulator ainda estava em execução no último estado consultado. O run completo ainda não era terminal.
+- FE-07-03 e FE-08-05 foram registrados como `CI_VERIFIED`, com limites explícitos: os endpoints jurídicos reais e o motor/provedores de debate ainda não foram homologados. FE-04-02 permanece `PARTIAL` porque a API não define campo nem semântica do filtro de prazo.
+- Há uma tentativa local ainda não integrada para FE-09-01: `apps/web/tests/legal-draft-service.test.ts` está **untracked**, com teste focal `2/2 PASS`, typecheck e lint locais aprovados; não foi enviada ao GitHub, não passou por CI e não alterou a matriz. Reavaliar à luz do plano revisado antes de integrar.
+- Preservar alterações locais anteriores fora do escopo deste handoff: `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção e autorização.
+
+**Mensagem para Claude:** revise o plano mestre e `GOAL.md` como solicitado pelo dono. Reconcilie a discrepância entre o estado antigo descrito no snapshot abaixo (33/112) e a matriz/relatório atuais. Defina o escopo de conclusão do Web, os gates de homologação real e os critérios para avançar a Mobile/Desktop. Depois da revisão, devolva ao dono uma síntese das mudanças e aguarde sua instrução para retomar este goal.
+
 ## Snapshot atual de progresso — 21/12/2026
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
