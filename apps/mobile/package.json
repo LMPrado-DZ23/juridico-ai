@@ -5,19 +5,20 @@
   "main": "index.js",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "npm --prefix ../web exec -- eslint --config ../web/eslint.native.config.mjs .",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "node --test tests/*.test.mjs"
+    "test:e2e": "maestro test --no-ansi e2e/maestro"
   },
   "dependencies": {
     "@dz23/contracts": "*",
     "@react-native-community/netinfo": "12.0.1",
     "expo": "58.1.4",
     "expo-secure-store": "58.0.4",
+    "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
     "react-native": "0.88.2"
   },

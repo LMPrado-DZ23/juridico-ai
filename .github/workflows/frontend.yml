@@ -195,6 +195,65 @@ jobs:
       - name: Tests
         run: npm --workspace apps/mobile run test
 
+  mobile-android-e2e:
+    name: Mobile — E2E nativo Android (Maestro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Java 17
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install pinned Maestro CLI with checksum verification
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip \
+            --output "$RUNNER_TEMP/maestro.zip"
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/maestro"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro"
+          echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/maestro/maestro/bin/maestro" --version
+      - name: Build and test Android emulator flows
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: apps/mobile/android
+          script: |
+            ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell settings put system font_scale 1.0
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-offline" ../../e2e/maestro/login-offline.yaml
+            adb shell settings put system font_scale 2.0
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-font-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-font-200" ../../e2e/maestro/login-font-200-offline.yaml
+      - name: Upload Android E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mobile-android-maestro-evidence
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/mobile-maestro-*.xml
+            ${{ runner.temp }}/mobile-maestro-offline
+            ${{ runner.temp }}/mobile-maestro-font-200
+
   desktop:
     name: Desktop — build da casca web
     runs-on: ubuntu-latest

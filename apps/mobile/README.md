@@ -6,7 +6,8 @@ Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jorna
 
 - `IMPLEMENTED`: shell Expo, login orientado por sessão segura, expiração de sessão, navegação local, estados de carregamento/vazio/erro/offline/indisponível, fila, resumo, trilha, MFA server-side, decisão condicionada a hash e citação sob demanda.
 - `LOCAL_VERIFIED`: `npm run typecheck`, `npm run lint` e `npm test` passaram no workspace; a suíte tem 16 testes estruturais. APK Android `x86_64` compilado e aberto no emulador API 36 a partir de scratch curto, com NetInfo autolinkado; submissão de credencial sintética confirmou o fallback fail-closed sem sessão. A evidência e as limitações estão em `docs/frontend/PROGRESSO.md`.
-- `NOT_VERIFIED`: o build Android do checkout principal ainda esbarra no limite de caminho do Ninja no Windows; E2E nativo, Keychain/Keystore em iOS/Android, VoiceOver/TalkBack, Dynamic Type, cenários offline nativos e iOS não foram homologados.
+- `LOCAL_VERIFIED`: E2E Android nativo Maestro 2.14.0 cobre login offline e login com escala de fonte do sistema em 200%, teclado aberto e botão de envio corretamente desabilitado. Isso usa somente credenciais sintéticas inválidas.
+- `NOT_VERIFIED`: o build Android do checkout principal ainda esbarra no limite de caminho do Ninja no Windows; iOS nativo, Keychain/Keystore em dispositivo real, VoiceOver/TalkBack e revisão assistiva ainda não foram homologados.
 - `BLOCKED_BY_EXTERNAL_DEPENDENCY`: aprovação, MFA, casos, auditoria e páginas citadas dependem da API FastAPI verificada. O cliente exibe indisponibilidade honesta e não mantém dados fictícios.
 
 ## Contratos e segurança
@@ -33,4 +34,6 @@ npm run test:e2e
 npm start
 ```
 
-O script `test:e2e` ainda aponta para a suíte estrutural Node; ele não é um E2E nativo e não deve ser reportado como tal. Os scripts `android` e `ios` exigem SDK/emulador correspondente. Neste workspace Windows, o caminho do checkout impede o build Android no local original; o APK de verificação foi gerado em scratch curto, sem alterar o projeto nativo versionado. iOS exige macOS/Xcode ou CI macOS autorizado. Publicação em loja não faz parte desta fatia.
+O E2E nativo usa Maestro CLI `2.14.0`, Java 17+ e um emulador Android inicializado com o APK local de desenvolvimento/release. Instale a CLI pela distribuição oficial descrita na [documentação Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), inicialize o emulador e rode `npm run test:e2e`. A CLI coleta analytics por padrão; defina `MAESTRO_CLI_NO_ANALYTICS=1` para desabilitar. Os fluxos ativam modo avião e usam apenas `qa@example.invalid` e senha fictícia. Os testes estruturais continuam em `npm test`.
+
+Neste workspace Windows, o caminho do checkout impede o build Android no local original; o APK de verificação foi gerado em scratch curto, sem alterar a configuração nativa versionada. iOS exige macOS/Xcode ou CI macOS autorizado. Publicação em loja não faz parte desta fatia.

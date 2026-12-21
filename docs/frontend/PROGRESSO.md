@@ -1903,3 +1903,14 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE: `npx expo export --platform android --platform ios --output-dir C:\dz23-mobile-verify\expo-export --max-workers 2` em `apps/mobile` -> Android bundled (628 módulos), iOS bundled (630 módulos), asset oficial incluído; exit 0. Bundles Hermes ~1,7 MB por plataforma. Isso verifica transformação/empacotamento JavaScript Expo, não build IPA/APK nem execução iOS.
 - `git diff --check` -> exit 0; export e artefatos ficaram fora do repositório.
 - iOS continua `NAO_VERIFICADO` para build nativo e simulador; Android mantém o build nativo verificado no scratch e a limitação de caminho no checkout principal.
+
+## E2E nativo Android com Maestro — 2026-12-21
+
+- Escopo da etapa Mobile: tornar reproduzíveis no repositório os cenários nativos de conectividade offline e escala de fonte do sistema. Desktop continua para depois do fechamento de Mobile.
+- Adicionados `apps/mobile/e2e/maestro/login-offline.yaml` e `login-font-200-offline.yaml`. Ambos usam exclusivamente `qa@example.invalid` e senha fictícia; não tentam autenticação real nem criam aprovação.
+- `apps/mobile/package.json` agora separa `npm test` (testes estruturais) de `npm run test:e2e` (Maestro nativo). `.github/workflows/frontend.yml` tem job Android isolado, emulador API 36, build nativo, Maestro 2.14.0 com SHA-256 verificado e artefatos JUnit/diagnóstico; a action de emulador e setup-java estão fixadas por SHA.
+- EVIDENCE local: `npm --workspace apps/mobile run test:e2e -- --test-output-dir C:\dz23-mobile-verify\maestro-repo-e2e` -> `2/2 Flows Passed in 49s`, exit 0. Fluxos: login offline com botão desabilitado; navegação do formulário a 200% com teclado e botão desabilitado. Evidências de screenshot/log em `C:\dz23-mobile-verify\maestro-repo-e2e`, fora do Git.
+- EVIDENCE local: `npm --workspace apps/mobile test` -> 16/16 PASS (exit 0); `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run lint` -> PASS; `git diff --check` -> PASS.
+- Limitações: workflow Android novo ainda aguarda execução remota antes de promover requisitos a `CI_VERIFIED`; TalkBack/VoiceOver e iOS nativo não estão homologados. O build local foi executado no scratch de caminho curto, pois o checkout Windows ultrapassa o limite do Ninja. Expo/Gradle emitiu avisos upstream de depreciação nas compilações locais; eles não foram suprimidos.
+- Progresso da etapa Mobile: `70%` verificado localmente; CI nativo, revisão assistiva, iOS, Keychain/Keystore em dispositivo real e contrato autenticado/MFA continuam pendentes. Progresso global oficial permanece `25/112 MUST = 22,3%` até atualização dos critérios obrigatórios após CI.
+- Próximo passo exato: obter CI Android verde para este commit, corrigir qualquer falha reproduzível; depois fechar validação assistiva/iOS e só então iniciar Desktop.
