@@ -2030,3 +2030,10 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Alteração local no workflow compila `Release`, valida `$app_path/main.jsbundle` não vazio antes do Maestro e aguarda até 30 s pelo título da tela. Testes estruturais específicos, suíte mobile (19/19), typecheck, lint e validação YAML passaram localmente; correção nativa ainda `NOT_VERIFIED` até nova CI.
 - Android retry do PR run `50785342965`, job `156735092381`, concluiu success. A causa da falha original do cenário offline não foi alterada nem mascarada; a confirmação veio do retry isolado.
 - Percentuais atuais calculados da matriz: 31/112 MUST = 27,7%; 47/174 total = 27,0%. Mobile segue `PARTIAL`, e Desktop ainda está fora da sequência de execução funcional até Mobile fechar.
+
+## Mobile — resultado do run 50791046823 e ajuste de asserção
+
+- EVIDENCE iOS: Release Simulator construiu e a verificação não vazia de `main.jsbundle` passou. O app abriu, login respondeu com estado de indisponibilidade esperado; Maestro falhou ao procurar a mensagem inteira num único alvo, apesar de o screenshot exibir título e texto. Ajustado o flow para verificar os textos em elementos acessíveis separados; falta CI dessa correção.
+- EVIDENCE Android: job push `156741076304` terminou antes do Maestro porque o Gradle não resolveu `org.gradle.toolchains.foojay-resolver-convention:1.0.0` no build incluído `@react-native/gradle-plugin`. Job PR `156741103361`, mesmo SHA `52a63da`, concluiu success. Os resultados divergentes confirmam flutuação entre runners, sem falha reproduzida do comportamento offline.
+- EVIDENCE local após corrigir a asserção: Mobile 20/20 testes, typecheck, lint, YAML e `git diff --check` passaram. Retestar a correção iOS via CI.
+- Estado formal da matriz permanece 31/112 MUST = 27,7% e 47/174 total = 27,0%, calculados diretamente do CSV. Nenhum requisito promovido por este run falho.

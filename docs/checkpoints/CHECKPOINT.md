@@ -2654,3 +2654,10 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Correção local: build de Simulator em `Release`, assertion de `main.jsbundle` não vazio antes do Maestro e espera explícita de 30 s pelo título. Testes estruturais mobile `19/19`, typecheck, lint e YAML passaram; integração nativa aguarda novo CI.
 - Retry Android no PR run `50785342965`, job `156735092381`, concluiu `success`; o comportamento offline foi aprovado sem alteração de produto.
 - Estado formal baseado na matriz: `31/112 MUST = 27,7%`; `47/174 = 27,0%` PASS/CI_VERIFIED. Próxima ordem permanece Web → Mobile → Desktop. Desktop funcional aguardará fechamento do gate Mobile.
+
+## CI 50791046823 — causas nativas e próxima validação
+
+- Web, contratos Mobile, Desktop shell e E2E autenticado terminaram success. Android push falhou no build Gradle antes do E2E porque não resolveu o plugin Foojay `1.0.0` do build incluído `@react-native/gradle-plugin`; Android PR do mesmo SHA `52a63da`, job `156741103361`, passou. Os resultados divergentes indicam falha não reproduzida no runner push, sem reproduzir defeito no fluxo offline.
+- iOS Release compilou e `main.jsbundle` foi encontrado. O app abriu; Maestro falhou somente na asserção da mensagem completa como um elemento. Screenshot confirma o título e a mensagem renderizados. O YAML foi ajustado para conferir o título e a frase final separadamente.
+- Correção do flow recebeu teste estrutural; suíte Mobile `20/20`, typecheck, lint, YAML e diff check passam localmente. A alteração aguarda envio e validação em novo CI antes de atualizar FE-15-02.
+- Nenhum progresso da matriz foi promovido por este run, que falhou nos jobs nativos. O Desktop funcional permanece na fila posterior a Mobile.
