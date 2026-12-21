@@ -17,7 +17,7 @@ test('mobile uses the official DZ23 Jurídico.IA naming in visible headers', () 
 });
 
 test('mobile login remains reachable when the keyboard reduces viewport height', () => {
-  assert.match(loginScreen, /<KeyboardAvoidingView[\s\S]*?<ScrollView/);
+  assert.match(loginScreen, /<KeyboardAvoidingView behavior=\{Platform\.OS === 'ios' \? 'padding' : 'height'\}[\s\S]*?<ScrollView/);
   assert.match(loginScreen, /keyboardShouldPersistTaps="handled"/);
   assert.match(loginScreen, /content: \{ flexGrow: 1, justifyContent: 'center'/);
 });

@@ -5,8 +5,8 @@ Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jorna
 ## Estado da fatia
 
 - `IMPLEMENTED`: shell Expo, login orientado por sessão segura, expiração de sessão, navegação local, estados de carregamento/vazio/erro/offline/indisponível, fila, resumo, trilha, MFA server-side, decisão condicionada a hash e citação sob demanda.
-- `LOCAL_VERIFIED`: `npm run typecheck` e `npm test` passam na worktree desta fatia; 12 testes estruturais cobrem armazenamento seguro, ausência de dados fictícios, bloqueio de decisão, MFA, citação sob demanda e identidade oficial.
-- `NOT_VERIFIED`: SDK Expo, build nativo, emulador Android/iOS e E2E nativo não foram executados neste ambiente.
+- `LOCAL_VERIFIED`: `npm run typecheck`, `npm run lint` e `npm test` passaram no workspace; a suíte tem 16 testes estruturais. APK Android `x86_64` compilado e aberto no emulador API 36 a partir de scratch curto, com NetInfo autolinkado; submissão de credencial sintética confirmou o fallback fail-closed sem sessão. A evidência e as limitações estão em `docs/frontend/PROGRESSO.md`.
+- `NOT_VERIFIED`: o build Android do checkout principal ainda esbarra no limite de caminho do Ninja no Windows; E2E nativo, Keychain/Keystore em iOS/Android, VoiceOver/TalkBack, Dynamic Type, cenários offline nativos e iOS não foram homologados.
 - `BLOCKED_BY_EXTERNAL_DEPENDENCY`: aprovação, MFA, casos, auditoria e páginas citadas dependem da API FastAPI verificada. O cliente exibe indisponibilidade honesta e não mantém dados fictícios.
 
 ## Contratos e segurança
@@ -33,4 +33,4 @@ npm run test:e2e
 npm start
 ```
 
-Os scripts `android` e `ios` exigem SDK/emulador correspondente. Publicação em loja não faz parte desta fatia.
+O script `test:e2e` ainda aponta para a suíte estrutural Node; ele não é um E2E nativo e não deve ser reportado como tal. Os scripts `android` e `ios` exigem SDK/emulador correspondente. Neste workspace Windows, o caminho do checkout impede o build Android no local original; o APK de verificação foi gerado em scratch curto, sem alterar o projeto nativo versionado. iOS exige macOS/Xcode ou CI macOS autorizado. Publicação em loja não faz parte desta fatia.
