@@ -1974,3 +1974,19 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - O teste Maestro ainda precisa confirmar a correção na CI. Revisão foi auto-revisão; revisor independente não pôde iniciar por limite de threads da sessão.
 - Progresso formal permanece 25/112 MUST (22,3%) global e 1/4 MUST CI_VERIFIED em FE-15 (25%). Mobile continua ativo; Desktop ainda aguarda.
 - Próximo passo: commit seletivo da correção e refinamento de anúncio assistivo; push e validar push/PR CI, depois fechar os E2E móveis possíveis antes de iniciar Desktop.
+
+## Resultado CI — Mobile conectividade e MFA local (2026-12-21)
+
+- EVIDENCE: commit `b2bebb042b6464df99cf67eb2bd3d15a6990c28b`; [Frontend gates push 50763612585](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50763612585) e [Frontend gates PR 50763621343](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50763621343) concluíram `success`. O primeiro Android PR falhou na asserção offline; o retry específico do job `156655761284` concluiu `success`. Push Android Maestro passou, e ambos os runs compilaram iOS Simulator; gates Web, Desktop incidental, MCP e Backend também passaram.
+- A falha Android não foi reproduzida no retry nem no push. FE-15-02 permanece `CI_VERIFIED` para os fluxos Android cobertos; não foi usado o resultado inicial isolado como aprovação.
+- EVIDENCE local no diff `b2bebb0`: `npm --workspace apps/mobile test` -> 17/17 PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run lint` -> exit 0; `git diff --check` -> exit 0.
+- Percentuais formais sem alteração: global 25/112 MUST (22,3%); Mobile 1/4 MUST em CI_VERIFIED (25%). API de login/MFA compatível e revisão VoiceOver/TalkBack física permanecem pendentes. E2E iOS ainda não foi implementado.
+- Próximo passo: acrescentar smoke E2E iOS no CI macOS sem alegar autenticação real; depois concluir inventário do frontend Mobile antes de iniciar Desktop.
+
+## FE-15 — smoke E2E fail-closed iOS em implementação
+
+- `apps/mobile/e2e/maestro/login-unavailable-ios.yaml` envia somente identidade `.invalid` e senha fictícia; espera o backend indisponível e confirma mensagem segura, sem criar sessão ou afirmar jornada autenticada.
+- `.github/workflows/frontend.yml` passa a instalar Maestro 2.14.0 com SHA-256 verificado, iniciar iPhone Simulator, instalar o app iOS construído e executar o fluxo. Artefato JUnit e screenshot são preservados em sucesso ou falha.
+- EVIDENCE local: YAML de workflow e Maestro parseados com PyYAML; Mobile 17/17 testes, typecheck e lint PASS; `git diff --check` PASS. E2E iOS ainda não executado localmente (sem Xcode/macOS); CI novo aguarda push.
+- O contrato login/MFA real continua indisponível no backend. Este smoke cobre somente interface e recusa segura.
+- Próximo passo: push da fatia e inspecionar E2E nativo iOS em CI push e PR; corrigir falhas observadas e então fechar a cobertura frontend Mobile possível.

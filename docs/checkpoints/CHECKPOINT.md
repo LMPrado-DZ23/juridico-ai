@@ -2606,3 +2606,12 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Arquivos pendentes do trabalho Mobile: `apps/mobile/src/hooks/useNetworkStatus.ts`, `apps/mobile/src/screens/ApprovalQueueScreen.tsx`, `apps/mobile/tests/mobile-runtime.test.mjs`, `docs/frontend/PROGRESSO.md`, este checkpoint.
 - Manter intactas alterações preexistentes de `.gitignore` e arquivos não rastreados. Não stagear conteúdo externo à lista.
 - Mobile continua ativo (FE-15 1/4 MUST CI_VERIFIED, 25%); Desktop não iniciado. API/MFA real e leitores de tela físicos continuam bloqueios de homologação.
+
+## CI Mobile aprovado — próximo E2E iOS
+
+- Commit `b2bebb042b6464df99cf67eb2bd3d15a6990c28b`; Frontend gates push `50763612585` e PR `50763621343`, ambos `success`. PR Android teve uma primeira tentativa falha e retry job `156655761284` aprovado. iOS Simulator build aprovado em ambos.
+- FE-15-02 continua `CI_VERIFIED`; evidência atualizada em `docs/frontend/ACEITE.csv`. 17 testes Mobile, typecheck, lint e diff check local PASS.
+- Desktop funcional continua em espera. Mobile ainda tem E2E iOS e autenticação/MFA backend reais não verificados, além de revisão manual VoiceOver/TalkBack.
+- Trabalho local agora pode prosseguir com E2E iOS no workflow macOS. O diff adicional de hook/teste foi descartado após CI de `b2bebb0` passar; README e matriz corrigem descrições antigas e registram os runs atuais.
+- Adicionado `apps/mobile/e2e/maestro/login-unavailable-ios.yaml` e execução Maestro no job macOS: inicia iPhone Simulator, instala `.app`, comprova login fail-closed com usuário sintético `.invalid` e guarda JUnit/screenshots. O YAML local parseia; 17 testes/typecheck/lint PASS. E2E novo aguarda CI.
+- Arquivos da fatia Mobile agora incluem `.github/workflows/frontend.yml`, o flow iOS, `apps/mobile/README.md`, `docs/frontend/ACEITE.csv`, `docs/frontend/PROGRESSO.md` e este checkpoint. Não stagear demais arquivos locais.

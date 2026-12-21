@@ -1,0 +1,17 @@
+appId: ai.dz23.juridico
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Acesso seguro"
+- tapOn: "E-mail profissional"
+- inputText: "qa@example.invalid"
+- tapOn: "Senha"
+- inputText: "senha-ficticia-nao-real"
+- hideKeyboard
+- assertVisible:
+    text: "Entrar com segurança"
+    enabled: true
+- tapOn: "Entrar com segurança"
+- assertVisible: "O servidor do piloto está indisponível. Nenhuma ação foi executada."
+- assertVisible: "Acesso seguro"
+- takeScreenshot: mobile-login-backend-unavailable-ios
