@@ -190,7 +190,7 @@ Modelo de linha do CHECKPOINT:
 ```
 
 **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem ao dono informa:
-- **% concluído** da fase atual e do goal completo, com o critério usado (ex.: fatias concluídas ÷ fatias planejadas, ponderadas pela estimativa);
+- **% concluído** pelo indicador oficial de aceite do plano §29.2 (só `PASS` e `CI_VERIFIED` no SHA entregue, com numerador, denominador, SHA, data e mudanças no denominador), mais o estado dos portões; o indicador por fatias serve só para a estimativa de prazo e nunca é chamado de "% concluído";
 - **estimativa de término** da fase e do goal (data provável ou número de fatias e sessões restantes), marcada como **[H]** quando incerta;
 - o que mudou desde o último relatório e o principal risco ao prazo.
 O mesmo número vai para o topo do CHECKPOINT. Nunca omitir o relatório, nem inflar a % sem evidência.
@@ -229,11 +229,11 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 
 **Ordem de execução vigente (21/12/2026, plano §29, decisões OR1 a OR3):**
 
-1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1) e o processo de design com skills e MCPs (plano §29.3.2). As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias.
+1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1) o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias.
 2. **Bloco Celular**, depois de G-WEB-2 (pode andar em paralelo à W-3 com agentes e arquivos separados), até G-MOB.
 3. **Bloco Computador**, depois de G-MOB, até G-DESK.
 
-Itens da AdvogaIA (plano §30) marcados MUST entram nos portões do Bloco Web; os demais esperam o fim do Bloco Web ou a decisão do dono (V1 a V4). Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
+Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria linha; itens marcados "GOAL pós-piloto" estão fora do escopo atual; V1 a V4 esperam decisão do dono. Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
 
 ## 12. Ferramentas
 
@@ -267,6 +267,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 ## 14. Definição de "pronto para piloto"
 
 - [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência.
+- [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto em Codex, Qwen, Gemini, DeepSeek e `revisor-claude`.
 - [ ] CI verde na branch de integração; SBOM gerado.
 - [ ] Portões G1 a G9 fechados (G7, G8 e G9 com assinatura humana).
@@ -293,7 +294,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-2 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
+**Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-2 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
 
 ## 16. Pendências conhecidas
 
