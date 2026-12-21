@@ -15,6 +15,6 @@ appId: ai.dz23.juridico
     enabled: true
 - tapOn: "Entrar com segurança"
 - assertVisible:
-    textRegex: 'Não foi possível entrar.*Nenhuma ação foi executada[.]'
+    text: 'Não foi possível entrar.*Nenhuma ação foi executada[.]'
 - assertVisible: "Acesso seguro"
 - takeScreenshot: mobile-login-backend-unavailable-ios
