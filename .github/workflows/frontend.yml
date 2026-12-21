@@ -244,9 +244,9 @@ jobs:
             ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
             adb install -r app/build/outputs/apk/release/app-release.apk
             adb shell settings put system font_scale 1.0
-            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-offline" ../../e2e/maestro/login-offline.yaml
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-offline" ../e2e/maestro/login-offline.yaml
             adb shell settings put system font_scale 2.0
-            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-font-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-font-200" ../../e2e/maestro/login-font-200-offline.yaml
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-font-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-font-200" ../e2e/maestro/login-font-200-offline.yaml
       - name: Upload Android E2E evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
