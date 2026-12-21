@@ -519,6 +519,106 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("42")).toHaveCount(0);
   });
 
+  test("mantém loading da ficha até a resposta autorizada chegar", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    let releaseResponse!: () => void;
+    let requestStarted = false;
+    const responseGate = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    await page.route("**/api/v1/casos/**", async (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      if (pathname !== `/api/v1/casos/${CASE_A}`) {
+        await route.continue();
+        return;
+      }
+      requestStarted = true;
+      await responseGate;
+      await route.continue();
+    });
+
+    await page.goto(`/processos/${CASE_A}`);
+    await expect.poll(() => requestStarted).toBe(true);
+    await expect(page.getByText("Carregando processo...")).toBeVisible();
+    releaseResponse();
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  for (const failure of [
+    {
+      name: "403",
+      status: 403,
+      problemType: "forbidden",
+      expected: "Você não tem permissão para consultar este caso.",
+      detail: "A sessão não pode consultar este caso.",
+    },
+    {
+      name: "404",
+      status: 404,
+      problemType: "not-found",
+      expected: "Este caso não foi encontrado na empresa da sessão autenticada.",
+      detail: "O caso não foi encontrado para esta sessão.",
+    },
+    {
+      name: "erro 500",
+      status: 500,
+      problemType: "internal-error",
+      expected: "Não foi possível carregar os dados deste caso.",
+      detail: "A API de casos está temporariamente indisponível.",
+    },
+    {
+      name: "offline",
+      status: 0,
+      problemType: "offline",
+      expected: "Não foi possível conectar ao serviço. Verifique sua rede e tente novamente.",
+      detail: "",
+    },
+  ] as const) {
+    test(`ficha do processo distingue ${failure.name} e permite tentar novamente`, async ({
+      page,
+    }) => {
+      await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+      let attempts = 0;
+      await page.route("**/api/v1/casos/**", async (route) => {
+        const pathname = new URL(route.request().url()).pathname;
+        if (pathname !== `/api/v1/casos/${CASE_A}`) {
+          await route.continue();
+          return;
+        }
+        attempts += 1;
+        if (failure.name === "offline") {
+          await route.abort("failed");
+          return;
+        }
+        await route.fulfill({
+          status: failure.status,
+          contentType: "application/problem+json",
+          body: JSON.stringify({
+            type: `https://dz23.com.br/problems/${failure.problemType}`,
+            title: failure.name,
+            status: failure.status,
+            detail: failure.detail,
+          }),
+        });
+      });
+
+      await page.goto(`/processos/${CASE_A}`);
+      await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect(page.getByText(failure.expected, { exact: true })).toBeVisible();
+      await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+
+      const attemptsBeforeRetry = attempts;
+      await page.getByRole("button", { name: "Tentar novamente" }).click();
+      await expect.poll(() => attempts).toBeGreaterThan(attemptsBeforeRetry);
+      await expect(page.getByText(failure.expected, { exact: true })).toBeVisible();
+      await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+    });
+  }
+
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
     page,
   }) => {
