@@ -537,7 +537,7 @@ test.describe("Central MCP autenticada", () => {
       await route.continue();
     });
 
-    await page.goto(`/processos/${CASE_A}`);
+    await page.goto(`/processos/${CASE_A}`, { waitUntil: "domcontentloaded" });
     await expect.poll(() => requestStarted).toBe(true);
     await expect(page.getByText("Carregando processo...")).toBeVisible();
     releaseResponse();
@@ -604,7 +604,16 @@ test.describe("Central MCP autenticada", () => {
         });
       });
 
-      await page.goto(`/processos/${CASE_A}`);
+      await page.goto("/processos");
+      await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+        timeout: 15_000,
+      });
+      await page.getByRole("button", { name: "Pular tour", exact: true }).click({
+        timeout: 15_000,
+      });
+      await expect(page.getByRole("button", { name: "Pular tour", exact: true })).toHaveCount(0);
+      await page.getByRole("link", { name: "Caso E2E A", exact: true }).click();
+      await expect.poll(() => attempts).toBeGreaterThan(0);
       await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible({
         timeout: 15_000,
       });
