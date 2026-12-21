@@ -103,7 +103,7 @@ Antes da F1 (obrigatório):
 /ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da fase F0-A seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "F0A_CONCLUIDA"
 ```
 
-4. Para as fases seguintes, troque `F0-A` e a promessa pela linha da tabela da §11. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
+4. **Ordem vigente (21/12/2026):** a execução segue o Bloco Web do plano §29 (pendências da F0-A e da F1, depois F2 a F5 ligadas às telas), integrando em `fase/web` (plano §29.7.1); depois Celular e Computador. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
 
 ## 6. Papéis e subagentes
 
@@ -136,7 +136,7 @@ Antes da F1 (obrigatório):
 4. **Conferir escopo** (orquestrador): arquivos alterados = lista da fatia; diff sem debug, código comentado, mocks fora de teste ou dependências sem uso.
 5. **Revisar** (§8). Crítico ou alto de qualquer revisor bloqueia. Estado `REVISADA` só sem crítico nem alto.
 6. **Corrigir e revisar de novo**: até 3 ciclos; no 4º, para e escala ao dono.
-7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
+7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1; no Bloco Web, `fase/web`; depois, `fase/mobile` e `fase/desktop`, plano §29.7.1). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
 8. **Checkpoint** (§10) e ✅ `self-verified` no CHECKPOINT; `owner-signed-off` só com o dono.
 
 ## 8. Protocolo de revisão
@@ -220,7 +220,7 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais · MCP de provas, fontes e citações | RQ-04, RQ-05, RQ-05b, RQ-06, RQ-26 (parte da F3); detecção ≥ 95% | `F3_CONCLUIDA` |
 | **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas G-MOB, G-DESK e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
@@ -230,7 +230,7 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 
 **Ordem de execução vigente (21/12/2026, plano §29, decisões OR1 a OR3):**
 
-1. **Bloco Web**, em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1), o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias. Fatias de backend e frontend do Bloco Web convergem em `fase/web` (plano §29.7.1).
+1. **Bloco Web** (inclui pendências da F0-A, conclusão e integração da F1 e F2 a F5), em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1), o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias. Fatias de backend e frontend do Bloco Web convergem em `fase/web` (plano §29.7.1).
 2. **Bloco Celular**, depois de G-WEB-2 (pode andar em paralelo à W-3 com agentes e arquivos separados), até G-MOB.
 3. **Bloco Computador**, depois de G-MOB, até G-DESK.
 
