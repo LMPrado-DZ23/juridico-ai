@@ -2629,3 +2629,12 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Percentuais: global `25/112 MUST = 22,3%`; Mobile FE-15 `1/4 MUST CI_VERIFIED = 25%`. Percentual não sobe com smoke falho.
 - Alterações alheias preservadas: `.gitignore` modificado e artefatos/arquivos untracked preexistentes permanecem fora do stage.
 - Próximo passo: investigar alternativa/compatibilidade para inicialização XCUITest em Maestro 2.14.0 + macOS 26/Xcode 26.6; reproduzir e obter evidência iOS real. Não começar Desktop funcional até fechar Mobile frontend possível e documentar dependências externas restantes.
+
+## Checkpoint Desktop — shell nativo verificado, login bloqueado por configuração
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `b9cbf85` no início desta verificação.
+- WebView Tauri Windows abriu a landing e título de janela. Build desktop, typecheck, lint, smoke e `cargo check --locked` passaram localmente; `cargo run` compilou e abriu o app. Aviso linker MinGW sobre manifests múltiplos.
+- Login `/auth/login` respondeu com erro de runtime `supabaseUrl is required`; ambiente não tinha `SUPABASE_URL` nem chave pública. Autenticação real não verificada. Não alterado auth/backend/CSP.
+- A segunda tentativa de servidor com valores sintéticos não ficou acessível (`ERR_CONNECTION_REFUSED`), então não conta como verificação.
+- Mobile: Android Maestro aprovado; iOS XCUITest driver timeout persiste. Frontend CI não está totalmente verde. Percentual formal global permanece `25/112 MUST = 22,3%`.
+- Próximo passo: fechar Desktop com configuração de teste reproduzível/isolada e E2E nativo das rotas aplicáveis; desbloquear ambiente autorizado para login; manter iOS como pendência Mobile até E2E passar. Nenhum serviço local ficou ativo ao encerrar.
