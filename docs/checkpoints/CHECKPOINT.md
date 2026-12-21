@@ -2676,3 +2676,13 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Alteração local seguinte seleciona Xcode 26.3, presente no runner atual, antes de prebuild/build/Maestro. O objetivo é variar o Xcode mantendo a toolchain Swift 6.2 exigida pelo app. CI ainda pendente; não promover FE-15-02.
 - Resultado PR run `50809310718`, commit `cd4c4ff`: Xcode 26.3 falhou ao compilar `expo-modules-jsi` em `JavaScriptObject.swift:946` (`sending 'slot' risks causing data races`); Maestro iOS foi skipped. O app usa Expo 58.1.4, cuja documentação oficial exige Xcode 26.4+. Próximo teste pinado: Xcode 26.5, instalado em macos-26. Validar antes de alterar status do requisito.
 - PR run `50811728661`, commit `fa913c6`: Xcode 26.5 compilou, mas parser Maestro rejeitou `textRegex`. PR run `50815627924`, commit `df8d77b`: Android Maestro passou após airplane antes de launch; iOS novamente compilou, parser rejeitou o mesmo campo antes de executar. Flow agora usa seletor `text` com regex conforme docs. Retestar; FE-15-02 permanece parcial.
+
+## Checkpoint — Web validado; Mobile CI verde, aceite ainda parcial (2026-12-21)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; base verificada `857fbbad2b633055e3e8735d808268bd7ebfda04`.
+- Frontend gates push `50818643368` e PR `50818653720`: todos os jobs concluíram `success`. O primeiro iOS smoke no push falhou por `IOSDriverTimeoutException`; rerun no mesmo SHA concluiu `success`. Android Maestro, iOS smoke, Web, E2E sintético tenant A/B, lint/typecheck/build e shell Desktop passaram.
+- Playwright local, servidor isolado `127.0.0.1:5190`: landing/CTAs e axe `2/2` em Chromium desktop e `2/2` em mobile Chromium. Capturas integrais inspecionadas. Servidor encerrado ao terminar.
+- Árvore rastreada não recebeu alterações de produto nesta verificação. Permanecem intactas as alterações alheias em `.gitignore` e os arquivos não rastreados já existentes.
+- FE-15-02 permanece `PARTIAL`: falta E2E de transição de conectividade ao vivo e E2E offline no iOS. VoiceOver/TalkBack reais, MFA/API e backend de identidade continuam não homologados.
+- Progresso formal permanece `31/112 MUST = 27,7%`, cobertura `47/174 = 27,0%`. Web público `SITE_VERIFICADO`; Web piloto continua `NAO_VERIFICADO` para identidade/backend reais. Mobile e Desktop funcional seguem depois do Web conforme ordem do proprietário.
+- Próximo passo: verificar se os critérios Web que podem ser fechados sem depender de backend real têm teste/aceite completo; corrigir a causa de intermitência do runner iOS sem ampliar falsos positivos; só então avançar para trabalho Mobile funcional.

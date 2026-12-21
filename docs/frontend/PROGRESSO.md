@@ -24,6 +24,15 @@ não aumenta o percentual verificado.
 - Site: `SITE_VERIFICADO` para a superfície pública no CI (Chromium, WebKit, mobile-chromium, axe, teclado e Lighthouse ≥95); ambiente publicado ainda não homologado
 - Web piloto: `NAO_VERIFICADO` para as jornadas completas; os E2E locais confirmam as rotas/estados cobertos, mas operações sem contrato verificado permanecem bloqueadas e a homologação com identidade e backend reais não foi executada.
 
+## Atualização de evidências — 2026-12-21
+
+- Branch `fatia/f1-01-api-foundation`, SHA `857fbbad2b633055e3e8735d808268bd7ebfda04`.
+- Frontend gates push [50818643368](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50818643368) e PR [50818653720](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50818653720) concluíram `success` em todos os jobs. O job iOS do push falhou na primeira tentativa com `IOSDriverTimeoutException`; o rerun do mesmo job passou. A evidência registra a intermitência em vez de ocultá-la.
+- Web CI executou typecheck, testes/contratos, lint, build de produção, E2E público com axe/teclado e Lighthouse. E2E autenticado MCP tenant A/B, Android Maestro, smoke iOS e build da casca Desktop também passaram; fixtures de API/tenants não comprovam OIDC, Supabase ou MFA reais.
+- Playwright local contra servidor isolado na porta 5190: landing/CTAs e axe passaram em Chromium desktop e mobile Chromium (`2/2` por viewport). Capturas integrais foram inspecionadas; nenhuma alteração de código foi necessária.
+- Aceite formal permanece `31/112 MUST = 27,7%` e `47/174 = 27,0%`; os percentuais só avançam quando requisitos são promovidos na matriz com evidência suficiente. FE-15-02 continua `PARTIAL`: estado desconhecido é coberto por teste estrutural e offline por E2E Android, mas transição ao vivo e conectividade E2E no iOS continuam sem evidência.
+- Site público: `SITE_VERIFICADO`; piloto Web continua `NAO_VERIFICADO` para jornadas com identidade/backend reais. Próxima ordem de implementação: concluir Web, depois Mobile, por último Desktop.
+
 ## FE-20-36 — ficha do caso com linguagem visual consistente
 
 - Estado: `CI_VERIFIED` para o refinamento visual e a integridade estrutural da ficha do caso; contratos backend, autenticação OIDC/MFA real e homologação visual independente continuam fora da evidência.
