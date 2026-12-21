@@ -100,7 +100,7 @@ Antes da F1 (obrigatório):
 3. Iniciar o loop da fase:
 
 ```
-/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da fase F0-A seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "F0A_CONCLUIDA"
+/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29 e §30 e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da etapa W-1 do Bloco Web (inclui a F0A-07, matriz docs/MATRIZ_ACEITE.csv) em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
 4. **Ordem vigente (21/12/2026):** a execução segue o Bloco Web do plano §29 (pendências da F0-A e da F1, depois F2 a F5 ligadas às telas), integrando em `fase/web` (plano §29.7.1); depois Celular e Computador. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
@@ -147,7 +147,7 @@ Antes da F1 (obrigatório):
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e `revisor-extra.mjs --adversarial` |
 | Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
 
-**Quando o Codex é o executor (Bloco Web, plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen. Cada fatia de backend integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
+**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia de backend integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
 
 **Revisor externo `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos):
 
@@ -272,7 +272,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência.
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2).
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
-- [ ] Zero achado crítico ou alto aberto em Codex, Qwen, Gemini, DeepSeek e `revisor-claude`.
+- [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Gemini, DeepSeek, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
 - [ ] CI verde na branch de integração; SBOM gerado.
 - [ ] Portões G1 a G9 fechados (G7, G8 e G9 com assinatura humana).
 - [ ] README, `.env.example`, scripts `dev`/`build`/`test`/`lint`/`typecheck`, ADRs atualizados.
