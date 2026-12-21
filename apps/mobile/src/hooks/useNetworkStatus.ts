@@ -6,24 +6,26 @@ export function useNetworkStatus() {
 
   useEffect(() => {
     let mounted = true;
-    let receivedLiveUpdate = false;
-    const unsubscribe = NetInfo.addEventListener((state) => {
-      receivedLiveUpdate = true;
-      if (mounted) setIsOnline(state.isConnected === true);
-    });
+    let unsubscribe: (() => void) | undefined;
+    const subscribe = () => {
+      if (!mounted || unsubscribe) return;
+      unsubscribe = NetInfo.addEventListener((state) => {
+        if (mounted) setIsOnline(state.isConnected === true);
+      });
+    };
 
     void NetInfo.fetch().then(
       (state) => {
-        if (mounted && !receivedLiveUpdate) {
-          setIsOnline(state.isConnected === true);
-        }
+        if (!mounted) return;
+        setIsOnline(state.isConnected === true);
+        subscribe();
       },
-      () => undefined,
+      subscribe,
     );
 
     return () => {
       mounted = false;
-      unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 

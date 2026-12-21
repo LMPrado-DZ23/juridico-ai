@@ -13,7 +13,7 @@ Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jorna
 ## Contratos e segurança
 
 - `src/services/api.ts` é somente o contrato local da API. As operações ainda lançam `BackendUnavailableError`; não há backend falso nem resposta simulada no build.
-- `src/hooks/useNetworkStatus.ts` consulta o snapshot inicial via `NetInfo.fetch()` e assina as alterações ao vivo; uma leitura inicial atrasada não substitui um evento mais recente.
+- `src/hooks/useNetworkStatus.ts` consulta `NetInfo.fetch()` antes de instalar o listener; até resolver, a conexão permanece desconhecida e o login fica bloqueado.
 - Aprovação exige confirmação do servidor, hash canônico e evento MFA. Não existe botão que aprove localmente.
 - `src/services/secure-session.ts` usa `expo-secure-store`, que mapeia para Keychain no iOS e Keystore no Android. Não usar AsyncStorage para tokens.
 - A ausência de conexão mostra estado offline; nenhuma alteração de aprovação é enfileirada ou concluída localmente.

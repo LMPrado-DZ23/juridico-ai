@@ -10,13 +10,14 @@ test("listener de rede é removido e ignora eventos após desmontagem", async ()
     resolve(root, "src/hooks/useNetworkStatus.ts"),
     "utf8",
   );
-  assert.match(source, /const unsubscribe = NetInfo\.addEventListener/);
+  assert.match(source, /unsubscribe = NetInfo\.addEventListener/);
   assert.match(source, /NetInfo\.fetch\(\)/);
-  assert.match(source, /receivedLiveUpdate/);
+  assert.match(source, /void NetInfo\.fetch\(\)\.then/);
+  assert.match(source, /setIsOnline\(state\.isConnected === true\);\s*subscribe\(\)/);
   assert.match(source, /let mounted = true/);
   assert.match(source, /if \(mounted\) setIsOnline/);
   assert.match(source, /mounted = false/);
-  assert.match(source, /unsubscribe\(\)/);
+  assert.match(source, /unsubscribe\?\.\(\)/);
 });
 
 test("painel de estado é anunciado sem transformar indisponibilidade em sucesso", async () => {
