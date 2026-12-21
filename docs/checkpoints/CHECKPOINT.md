@@ -2706,3 +2706,62 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - O primeiro E2E reproduziu overlay de onboarding tardio cobrindo a aba; a correção foi restringida à sequência de teste, que agora dispensa o tour explicitamente. Depois disso o E2E direcionado passou.
 - Fixture sintético e contêiner `dz23-web-inventory-codex-55437` foram limpos. A porta `8011` já tinha listener de terceiro e não foi alterada; o servidor desta execução usou `8012` e foi encerrado.
 - FE-06-03 permanece `LOCAL_VERIFIED`; percentuais não mudaram (`32/112 MUST = 28,6%`; `48/174 = 27,6%`). Próximo passo exato: revisar diff, enviar esta fatia para validação CI e, em seguida, auditar o restante dos MUST Web. Mobile e Desktop continuam aguardando encerramento do gate Web.
+
+
+## Checkpoint — FE-07/FE-20 E2E Web autenticado em CI
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `c96b20eebf3a1fd93370b19b38b7d34e62e5eabf`.
+- FE-07-05, FE-20-09 e FE-20-10 registrados como `CI_VERIFIED` após frontend gates push `50869046758` e PR `50869055556`; job Web e E2E Chromium/Firefox/WebKit passaram. O PR está integralmente verde; o job iOS no push ainda estava `in_progress` no último poll (`157026349080`).
+- Percentual MUST permanece `33/112 = 29,5%`; cobertura total passa a `51/174 = 29,3%`. Web piloto `20/59 MUST = 33,9%`.
+- Limites: harness de CI sintético; sem homologação de OIDC/MFA/Supabase real, leitor de tela manual, Lighthouse autenticado ou revisão visual independente.
+- Próximo passo: acompanhar o job iOS já em execução até estado terminal; então auditar os MUST restantes das nove telas Web e fechar gaps frontend comprováveis antes de qualquer fatia Mobile funcional.
+
+
+## Checkpoint — extensão E2E de completude ainda não verificada
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `c96b20eebf3a1fd93370b19b38b7d34e62e5eabf`; diff local contém alteração em `authenticated-mcp.spec.ts` e documentação de estado.
+- E2E ampliado para validar atualização e recarga do inventário incompleto contra API real de teste. Typecheck, lint e teste focado de inventário `6/6` passaram.
+- Tentativa E2E local com PostgreSQL dedicado e API real atingiu timeout de 60 s; cenário não aprovado. Run CI verde `50869046758`/`50869055556` é do SHA anterior, sem essa alteração.
+- O container PostgreSQL temporário criado para a tentativa foi removido; nenhum dos containers preexistentes foi tocado.
+- Progresso formal permanece `33/112 MUST = 29,5%`, cobertura CI `51/174 = 29,3%`; não promover requisito com evidência incompleta.
+- Próxima ação: corrigir/diagnosticar o timeout de primeira execução e validar a alteração em Chromium, Firefox e WebKit no runner CI; depois reavaliar a matriz MUST Web. Mobile e Desktop continuam depois do Web.
+
+
+## Atualização — E2E de incompletude validado parcialmente
+
+- A alteração local em `apps/web/tests/e2e/authenticated-mcp.spec.ts` moveu a dispensa do onboarding para após as permissões carregarem, verifica atualização do inventário, recarga e estado bloqueante; timeout específico de 90 s baseado em execuções locais de 51–72 s.
+- EVIDENCE: Chromium `1/1 PASS` (~51,7 s), Firefox `1/1 PASS` (~1,2 min) contra API FastAPI real e PostgreSQL descartável; typecheck, lint e testes focados `6/6 PASS`.
+- WebKit: `NOT_VERIFIED`; timeout antes do cenário. Trace local registra requests de módulos de rota sem resposta e nenhuma chamada API. Evidência preservada em `apps/web/test-results/authenticated-mcp-Central--62aa3-uxo-multipart-tenant-scoped-webkit/trace.zip`.
+- Os workflows CI push `50869046758` e PR `50869055556` estão verdes para SHA anterior `c96b20e`; não incluem esta mudança. Progresso formal continua MUST `33/112 = 29,5%`, cobertura total CI `51/174 = 29,3%`.
+- Banco PostgreSQL descartável removido; nenhum container anterior alterado. Há lixo temporário sintético possível em `%TEMP%\dz23-web-completeness-e2e`; remover após confirmar o caminho resolvido.
+- Próxima ação: rodar gates locais após a última alteração e executar a mudança em CI autorizada; investigar o carregamento de módulos WebKit sem modificar o produto para esconder a falha.
+
+
+## Atualização final — gates locais e estado do E2E
+
+- No diff atual, typecheck, ESLint, teste de inventário `6/6` e build local passaram. Build exit 0 com warnings preexistentes/visíveis de bundler; não foram ignorados.
+- O E2E Chromium/Firefox `1/1` passou antes de uma última asserção de sincronização adicionada após reload. A asserção atual não foi repetida nesses navegadores. O WebKit atual parou em `Carregando permissões…`; trace mostra módulos Vite `/src/routes/*` sem resposta, antes das chamadas da API. Não chamar o E2E atual de PASS cross-browser.
+- CI push/PR `50869046758`/`50869055556` estão verdes para o SHA anterior `c96b20e`, não para o diff local.
+- Progresso permanece MUST `33/112 = 29,5%`; cobertura CI `51/174 = 29,3%`.
+- Próxima tarefa exata: rodar a versão atual do E2E em Chromium/Firefox/WebKit numa CI autorizada; diagnosticar hidratação do runner local se necessário. Não iniciar Mobile funcional enquanto os MUST Web executáveis e a auditoria Web não fecharem.
+
+## Checkpoint — E2E de inventário incompleto passou nos três browsers localmente
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `c96b20eebf3a1fd93370b19b38b7d34e62e5eabf`; alterações locais ainda sem commit.
+- A versão atual de `authenticated-mcp.spec.ts` passou no fluxo upload → atualização → recarga em Chromium `1/1` (38,3 s), Firefox `1/1` (39,3 s) e WebKit `1/1` (49,9 s), todos exit 0. API FastAPI real e PostgreSQL local descartável com dados sintéticos.
+- Typecheck, lint, build e teste unitário focado passaram antes da última alteração, que só ampliou o timeout observável do E2E para 30 s; `git diff --check` passou após a alteração.
+- CI permanece não executada para o diff atual. Os runs verdes anotados acima são do SHA `c96b20e` e não cobrem este diff. Nenhum estado de aceite foi promovido.
+- Container criado para este E2E foi removido; os outros containers do Docker não foram tocados.
+- Percentuais formais: `33/112 MUST = 29,5%`; `51/174 = 29,3%`; Web piloto `20/59 MUST = 33,9%`.
+- Próxima ação: continuar a auditoria dos MUST Web pendentes pela matriz `docs/frontend/ACEITE.csv`; respeitar a regra do projeto que impede executor de fazer push/PR/merge. Mobile e Desktop continuam depois do Web.
+
+
+## Checkpoint — FE-04-02 filtro de prioridade na lista Web
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `c96b20eebf3a1fd93370b19b38b7d34e62e5eabf`; alterações locais não commitadas.
+- `ProcessesListPage` agora expõe seletor de prioridade e encaminha a escolha pelo contrato `GET /api/v1/casos?priority=...`.
+- E2E autenticado local com FastAPI/PostgreSQL sintéticos: Chromium, Firefox e WebKit `1/1 PASS` cada. O fluxo escolhe “Baixa”, recebe lista vazia e apresenta o estado vazio filtrado. Container sintético removido após execução.
+- Lint, typecheck, dois testes unitários focados (`6/6`) e build passaram. O build mantém warnings de bundler/dependências registrados.
+- Evidência local do seletor de prioridade passou; o requisito composto FE-04-02 está `PARTIAL` porque origem e semântica do prazo não foram definidas no contrato/decisão de produto, e segue sem CI no diff atual. Percentuais: global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`.
+- Próxima ação: prosseguir na auditoria dos MUST Web, sem iniciar Mobile/Desktop e sem push/PR/merge pelo executor.
+- Achado de contrato no mesmo FE-04-02: `apps/api/src/dz23_api/cases.py` lista q/status/priority/responsible_id/court/subject; `CaseItem` não tem campo de prazo. Frontend não filtrará no navegador dados potencialmente incompletos; estado ajustado para `PARTIAL` até decisão de produto e definição da fonte/semântica de prazo. Isso não altera o numerador formal.

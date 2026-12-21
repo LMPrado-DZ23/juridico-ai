@@ -19,4 +19,10 @@ describe("FE-20-35 lista de processos responsiva e recuperável", () => {
     expect(source).toContain('"Nenhum processo corresponde aos filtros selecionados."');
     expect(source).toContain("Limpar filtros");
   });
+
+  it("expõe prioridade no filtro da lista e envia a escolha no contrato da busca", () => {
+    expect(source).toContain('aria-label="Filtrar por prioridade"');
+    expect(source).toContain('<SelectItem value="urgent">Urgente</SelectItem>');
+    expect(source).toContain("priority: filters.priority");
+  });
 });

@@ -225,6 +225,22 @@ export function ProcessesListPage() {
         </Select>
 
         <Select
+          value={filters.priority}
+          onValueChange={(val) => setFilters((prev) => ({ ...prev, priority: val }))}
+        >
+          <SelectTrigger className="w-[150px] rounded-md" aria-label="Filtrar por prioridade">
+            <SelectValue placeholder="Prioridade" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas as prioridades</SelectItem>
+            <SelectItem value="urgent">Urgente</SelectItem>
+            <SelectItem value="high">Alta</SelectItem>
+            <SelectItem value="medium">Média</SelectItem>
+            <SelectItem value="low">Baixa</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
           value={filters.responsible_id}
           onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}
         >

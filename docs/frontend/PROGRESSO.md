@@ -7,8 +7,8 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `33/112 = 29,5%`; cobertura verificada da matriz `49/174 = 28,2%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01 e FE-06-04 têm evidência CI atual.
-- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `103 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
+- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `33/112 = 29,5%`; cobertura verificada da matriz `51/174 = 29,3%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01, FE-06-04, FE-07-05, FE-20-09 e FE-20-10 têm evidência CI atual.
+- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `100 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
 - Web piloto: `20/59 MUST = 33,9%` conforme a matriz; FE-05-03 passou a CI_VERIFIED após E2E autenticado nos três navegadores, com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
@@ -2097,3 +2097,62 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Bloco da correção: 100% — código, teste unitário e E2E autenticado verificados; FE-06-03 promovido para CI_VERIFIED.
 - EVIDENCE: Frontend gates push [50860286776](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50860286776) e PR [50860296332](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50860296332) success. Chromium, Firefox e WebKit cobriram upload multipart seguido de estado incompleto do inventário.
 - Limite: FastAPI/PostgreSQL sintéticos; não homologa storage remoto nem worker OCR. Progresso global MUST: 33/112 = 29,5%; Web piloto: 20/59 = 33,9%.
+
+
+## FE-07/FE-20 — matriz E2E autenticada em CI
+
+- FE-07-05, FE-20-09 e FE-20-10 promovidos para `CI_VERIFIED` com os runs frontend push `50869046758` e PR `50869055556`; job Web e E2E autenticado Chromium, Firefox e WebKit passaram.
+- A matriz abrange as nove telas do piloto nos viewports desktop, tablet e mobile; assertions CI cobrem Axe sem violações, ausência de overflow e erros de runtime. O PR terminou com todos os jobs verdes.
+- No evento push, o rerun do job iOS também concluiu success; os oito jobs ficaram verdes. Isso valida o SHA `c96b20e`, sem incluir alterações locais posteriores.
+- Limites: backend sintético no CI; OIDC/MFA/Supabase remotos, validação manual com leitor de tela, Lighthouse autenticado e revisão visual independente permanecem não verificados.
+- Percentuais recalculados pela matriz: MUST `33/112 = 29,5%` (sem mudança); cobertura total `51/174 = 29,3%`. Web piloto permanece `20/59 MUST = 33,9%`.
+
+
+## FE-06-03 — extensão E2E de atualização e recarga (em andamento)
+
+- Adicionado ao E2E autenticado: após upload sintético e resposta de inventário incompleto, atualizar a consulta e recarregar a rota; o teste exige que o servidor continue a devolver contadores incompletos e que a UI não declare autos completos.
+- Typecheck, ESLint e teste focado `tests/fe-f2-inventory-frontend.test.ts` passaram (`6/6`). `git diff --check` passou.
+- E2E local `authenticated-mcp.spec.ts` não concluído: primeira tentativa sem env de CI; tentativas seguintes com FastAPI e PostgreSQL sintéticos acabaram no limite local de 30/60 s. Screenshot de falha preservado em `apps/web/test-results/`; nenhuma aprovação foi inferida.
+- O workflow push `50869046758` e o PR `50869055556` terminaram verdes para o SHA anterior `c96b20e`; eles não executaram esta alteração local. O novo cenário segue `NOT_VERIFIED` e não altera percentuais.
+- Próximo passo: reproduzir o cenário com um runner/CI que execute o SHA da alteração e investigar o timeout local antes de promover FE-06-03 ou FE-20.
+
+
+## FE-06-03 — resultado E2E atualizado (2026-12-21)
+
+- A causa reproduzida no Chromium era o tour de onboarding montado após a verificação inicial. A dispensa passou a ocorrer depois do estado de permissões/conteúdo. A recarga agora espera o título da ficha antes da asserção de inventário.
+- E2E do upload, atualização e recarga passou localmente em Chromium `1/1` e Firefox `1/1`, contra FastAPI real do repositório e PostgreSQL sintético dedicado; contadores continuam incompletos e a UI não declara autos completos.
+- WebKit local ficou `NOT_VERIFIED`: timeout de permissões antes de chegar ao fluxo do teste. Trace mostra módulos `/src/routes/*` sem resposta e nenhum request da API, com app ainda hidratando. Evidência: `apps/web/test-results/authenticated-mcp-Central--62aa3-uxo-multipart-tenant-scoped-webkit/trace.zip`.
+- Typecheck, lint e teste focado de inventário `6/6` passaram. A matriz E2E completa em CI verde pertence ao SHA anterior; esta alteração ainda não foi executada na CI.
+- Percentual não muda: MUST `33/112 = 29,5%`; cobertura `51/174 = 29,3%`. Não somar a promoção local parcial.
+- Próximo passo: obter CI do SHA alterado (Chromium/Firefox/WebKit) e distinguir a limitação de hidratação do runner WebKit Windows.
+
+
+## Gates locais finais — extensão de completude E2E (2026-12-21)
+
+- `npm --workspace apps/web run typecheck`: PASS.
+- `npm --workspace apps/web run lint`: PASS.
+- `npm --workspace apps/web run test -- --run tests/fe-f2-inventory-frontend.test.ts`: `6/6 PASS`.
+- `npm --workspace apps/web run build`: exit 0; permanecem avisos de imports mistos e diretivas `use client` ignoradas em dependências e do option `platform` do bundler. Nenhum foi silenciado.
+- Chromium e Firefox passaram a extensão localmente antes da última sincronização de espera após reload (`1/1` por navegador); a versão final dessa asserção ainda precisa de CI. WebKit não chegou ao cenário: o Vite local deixou módulos `/src/routes/*` pendentes, mantendo `Carregando permissões…`; trace e screenshot preservados.
+- O rerun iOS e os demais jobs do push `50869046758` concluíram `success`; o PR `50869055556` está verde. Ambos são do SHA anterior `c96b20e`, não da alteração local.
+- Nenhum percentual promovido. A alteração E2E permanece `NOT_VERIFIED` em CI; os itens da matriz já registrados como `CI_VERIFIED` continuam associados à evidência do SHA anterior.
+
+## FE-06-03 — atualização E2E local cross-browser final (2026-12-21)
+
+- EVIDENCE: `npm --workspace apps/web run test:e2e -- --project=webkit --trace=retain-on-failure authenticated-mcp.spec.ts -g 'envia arquivo sintético'` — WebKit `1/1 PASS` (49,9 s), exit 0.
+- EVIDENCE: mesma execução focada com Chromium e Firefox — Chromium `1/1 PASS` (38,3 s), Firefox `1/1 PASS` (39,3 s), exit 0. Todos validaram upload multipart, atualização do inventário, resposta incompleta e recarga sem declarar autos completos.
+- API FastAPI real e PostgreSQL descartável local com dados sintéticos; container criado para esta verificação foi removido. Isso não homologa OIDC/MFA/Supabase/storage remotos.
+- A espera de permissões no teste passou a 30 s por causa da hidratação lenta do WebKit local; continua sendo uma espera por estado observável. `git diff --check` PASS (exit 0).
+- A mudança ainda não tem CI no SHA atual. Não houve promoção de requisito nem alteração dos percentuais: global `33/112 MUST = 29,5%`; cobertura total `51/174 = 29,3%`; Web piloto `20/59 MUST = 33,9%`.
+- Próximo passo Web: auditar os MUST ainda sem verificação completa e validar a alteração em CI quando o dono integrar/publicar a fatia, conforme a regra de que executores não fazem push/PR/merge.
+
+
+## FE-04-02 — filtro visível de prioridade (2026-12-21)
+
+- Gap encontrado: `ProcessesListPage` já mantinha `priority` no estado e encaminhava o parâmetro, mas não oferecia controle para o usuário alterar a prioridade.
+- Correção: adicionado seletor acessível com urgente, alta, média e baixa; “Todas as prioridades” limpa o filtro. A opção baixa envia `priority=low` à API comum.
+- EVIDENCE: E2E autenticado local com FastAPI/PostgreSQL sintéticos — Chromium `1/1 PASS` (14,4 s), Firefox `1/1 PASS` (12,4 s), WebKit `1/1 PASS` (37,0 s). Confirma resposta vazia e mensagem de nenhum resultado. O WebKit exige espera das permissões antes de dispensar o onboarding tardio.
+- EVIDENCE local final: lint exit 0; typecheck exit 0; testes dirigidos `tests/fe20-35-process-list-responsive.test.ts` e `tests/process-service.test.ts` `6/6 PASS`; build exit 0 com avisos de bundler não silenciados.
+- Não houve promoção a `CI_VERIFIED`: backend é sintético local e não há CI para o diff atual. O seletor de prioridade tem evidência local; FE-04-02 fica `PARTIAL` porque o contrato atual não esclarece origem e semântica do prazo. Progresso formal não muda: global `33/112 MUST = 29,5%`, Web piloto `20/59 MUST = 33,9%`.
+
+- Auditoria adicional do requisito: o filtro de prazo está sem contrato. `GET /api/v1/casos` aceita q, status, priority, responsible_id, court e subject; `CaseItem` não oferece prazo. Não criei filtro local que possa omitir casos fora do limite de 100 itens. FE-04-02 fica `PARTIAL` até decisão de produto e definição da origem/semântica em contrato autorizado. A ausência do parâmetro comprova a lacuna atual, mas não determina sozinha que a solução deva ser do backend.

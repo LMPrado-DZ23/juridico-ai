@@ -390,6 +390,40 @@ test.describe("Central MCP autenticada", () => {
     });
   });
 
+  test("filtra a lista pela prioridade escolhida e mantém o estado sem resultados", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.goto("/processos");
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
+      timeout: 30_000,
+    });
+    await dismissFirstRunOverlays(page);
+
+    const filteredResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/v1/casos" &&
+        url.searchParams.get("priority") === "low" &&
+        response.request().method() === "GET"
+      );
+    });
+    await page.getByRole("combobox", { name: "Filtrar por prioridade" }).click();
+    await page.getByRole("option", { name: "Baixa" }).click();
+
+    const response = await filteredResponse;
+    expect(response.status()).toBe(200);
+    expect((await response.json()).items).toEqual([]);
+    await expect(
+      page.getByText("Nenhum processo corresponde aos filtros selecionados."),
+    ).toBeVisible();
+    await expect(page.getByText("Caso E2E A")).toHaveCount(0);
+  });
+
   test("preserva o estado 403 e permite repetir a consulta da lista", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     let attempts = 0;
@@ -677,13 +711,15 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("envia arquivo sintético pelo fluxo multipart tenant-scoped", async ({ page }, testInfo) => {
+    // Upload multipart + navegação real até o inventário excede 30 s no runner Windows local.
+    test.setTimeout(90_000);
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     await page.goto("/documentos");
-    await dismissFirstRunOverlays(page);
 
     await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
-      timeout: 15_000,
+      timeout: 30_000,
     });
+    await dismissFirstRunOverlays(page);
     await page.getByRole("button", { name: "Enviar documento", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Upload de Documento" })).toBeVisible();
     await page.getByLabel("Processo vinculado").click();
@@ -720,10 +756,10 @@ test.describe("Central MCP autenticada", () => {
       ),
     ).toBeVisible();
     await page.goto(`/processos/${CASE_A}`);
-    await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
+    await dismissFirstRunOverlays(page);
     await page.getByRole("tab", { name: "Inventário", exact: true }).click();
     await expect(page.getByText(fileName, { exact: true })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Autos incompletos" })).toBeVisible();
@@ -733,6 +769,28 @@ test.describe("Central MCP autenticada", () => {
     const fileTotal = Number(await fileCompleteness.getAttribute("aria-valuemax"));
     expect(fileTotal).toBeGreaterThan(0);
     expect(fileCounted).toBeLessThan(fileTotal);
+    await expect(page.getByText("Sem pendências no inventário", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Autos completos", { exact: true })).toHaveCount(0);
+
+    const refreshedInventory = page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        response.url().endsWith(`/api/v1/casos/${CASE_A}/inventario`),
+    );
+    await page.getByRole("button", { name: "Atualizar inventário", exact: true }).click();
+    const refreshedResponse = await refreshedInventory;
+    expect(refreshedResponse.status()).toBe(200);
+    const refreshedPayload = await refreshedResponse.json();
+    expect(refreshedPayload.completude.arquivos_contabilizados).toBeLessThan(
+      refreshedPayload.completude.arquivos_total,
+    );
+    await expect(page.getByRole("heading", { name: "Autos incompletos" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole("heading", { name: "Autos incompletos" })).toBeVisible();
     await expect(page.getByText("Sem pendências no inventário", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Autos completos", { exact: true })).toHaveCount(0);
   });
