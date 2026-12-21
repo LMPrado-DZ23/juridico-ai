@@ -6,10 +6,10 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 
 ## 🟣 Handoff ao Claude — pausa solicitada pelo dono (21/12/2026)
 
-O dono pediu uma pausa do goal para que Claude revise o Plano Mestre e o `GOAL.md`. **Não retomar implementação até o dono/Claude atualizar esses documentos e confirmar a nova ordem de execução.** A prioridade declarada pelo dono continua sendo fechar Web primeiro; Mobile vem depois e Desktop por último, salvo alteração explícita no plano revisado.
+O dono pediu uma pausa do goal para que Claude revise o Plano Mestre e o `GOAL.md`. O status ativo do goal foi restaurado pelo dono em 21/12/2026; a retomada está registrada abaixo. A revisão do Claude continua pendente. A prioridade declarada pelo dono continua sendo fechar Web primeiro; Mobile vem depois e Desktop por último.
 
-- Branch `fatia/f1-01-api-foundation`; HEAD `002d53a`; PR #3 segue aberto, sem merge.
-- Matriz frontend vigente em `docs/frontend/ACEITE.csv`: Web piloto `37/59 MUST = 62,7%`; global `50/112 MUST = 44,6%`. O bloco Web não está concluído. `docs/frontend/PROGRESSO.md` contém detalhes e limitações.
+- Branch `fatia/f1-01-api-foundation`; HEAD `a03071f`; PR #3 segue aberto, sem merge.
+- Matriz vigente em `docs/frontend/ACEITE.csv`: requisitos MUST `50/112 = 44,6%` em `PASS` ou `CI_VERIFIED`; fatias Web FE-01–FE-12 `43/66 = 65,2%`. O Web não está concluído. `LOCAL_VERIFIED` não entra no percentual formal.
 - Último CI observado: Frontend gates PR [50912551074](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50912551074), SHA `002d53a`. Web, E2E autenticados Chromium/Firefox/WebKit, Android, Mobile estrutural e Desktop passaram. O iOS Simulator terminou com falha: Maestro não iniciou o driver iOS no tempo limite (`iOS driver not ready in time`); o simulador permaneceu em migração de dados por vários minutos. Run concluído com falha; causa observada no log parece ambiente/boot do simulador, não falha assertiva do fluxo.
 - FE-07-03 e FE-08-05 foram registrados como `CI_VERIFIED`, com limites explícitos: os endpoints jurídicos reais e o motor/provedores de debate ainda não foram homologados. FE-04-02 permanece `PARTIAL` porque a API não define campo nem semântica do filtro de prazo.
 - Há uma tentativa local ainda não integrada para FE-09-01: `apps/web/tests/legal-draft-service.test.ts` está **untracked**, com teste focal `2/2 PASS`, typecheck e lint locais aprovados; não foi enviada ao GitHub, não passou por CI e não alterou a matriz. Reavaliar à luz do plano revisado antes de integrar.
@@ -17,7 +17,11 @@ O dono pediu uma pausa do goal para que Claude revise o Plano Mestre e o `GOAL.m
 
 **Mensagem para Claude:** revise o plano mestre e `GOAL.md` como solicitado pelo dono. Reconcilie a discrepância entre o estado antigo descrito no snapshot abaixo (33/112) e a matriz/relatório atuais. Defina o escopo de conclusão do Web, os gates de homologação real e os critérios para avançar a Mobile/Desktop. Depois da revisão, devolva ao dono uma síntese das mudanças e aguarde sua instrução para retomar este goal.
 
-## Snapshot atual de progresso — 21/12/2026
+## Retomada registrada — 21/12/2026
+
+O status ativo do goal foi restaurado pelo dono. Retomar a missão frontend em fatias verificáveis, obedecendo a ordem Web → Mobile → Desktop. A revisão de Claude continua pendente; não editar `GOAL.md` master nem o Plano Mestre, que são somente leitura nesta missão frontend.
+
+## Snapshot histórico de progresso — 21/12/2026 (substituído pela matriz vigente)
 
 - Matriz frontend: `174` requisitos (`112 MUST`, `62 SHOULD`).
 - Progresso oficial do projeto (MUST): `33/112 = 29,5%` em `PASS` ou `CI_VERIFIED`. FE-15-02 continua `PARTIAL`; FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-06-01, FE-06-03 e FE-06-04 foram verificados nos jobs Web/E2E autenticado de push e PR; FE-06-03 cobre arquivo aceito ainda não enumerado.

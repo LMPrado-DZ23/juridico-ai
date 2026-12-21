@@ -2171,3 +2171,9 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Não houve promoção a `CI_VERIFIED`: backend é sintético local e não há CI para o diff atual. O seletor de prioridade tem evidência local; FE-04-02 fica `PARTIAL` porque o contrato atual não esclarece origem e semântica do prazo. Progresso formal não muda: global `33/112 MUST = 29,5%`, Web piloto `20/59 MUST = 33,9%`.
 
 - Auditoria adicional do requisito: o filtro de prazo está sem contrato. `GET /api/v1/casos` aceita q, status, priority, responsible_id, court e subject; `CaseItem` não oferece prazo. Não criei filtro local que possa omitir casos fora do limite de 100 itens. FE-04-02 fica `PARTIAL` até decisão de produto e definição da origem/semântica em contrato autorizado. A ausência do parâmetro comprova a lacuna atual, mas não determina sozinha que a solução deva ser do backend.
+## FE-09-01 — contrato do serviço de minutas (21/12/2026)
+
+- EVIDENCE: `npm --workspace apps/web run test -- --run tests/legal-draft-service.test.ts` — 1 arquivo, 2/2 testes PASS (exit 0).
+- EVIDENCE: `npm --workspace apps/web run typecheck` PASS (exit 0); `npm --workspace apps/web run lint` PASS (exit 0).
+- O teste confirma leitura de modelos, minutas e versões pelo cliente comum com schemas Zod, além de criação/edição com `Idempotency-Key` distintas.
+- Estado permanece `LOCAL_VERIFIED`: a API FastAPI do backend não foi confrontada e o SHA deste teste ainda não foi executado na CI. Não promover FE-09-01 até a CI correspondente.
