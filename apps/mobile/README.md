@@ -34,6 +34,6 @@ npm run test:e2e
 npm start
 ```
 
-O E2E nativo usa Maestro CLI `2.14.0`, Java 17+ e um emulador Android inicializado com o APK local de desenvolvimento/release. Instale a CLI pela distribuição oficial descrita na [documentação Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), inicialize o emulador e rode `npm run test:e2e`. A CLI coleta analytics por padrão; defina `MAESTRO_CLI_NO_ANALYTICS=1` para desabilitar. Os fluxos ativam modo avião e usam apenas `qa@example.invalid` e senha fictícia. Os testes estruturais continuam em `npm test`.
+O E2E nativo usa Maestro CLI `2.14.0`, Java 17+ e um emulador Android com o APK instalado. Instale a CLI pela distribuição oficial descrita na [documentação Maestro](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), execute `npx expo prebuild --platform android --no-install`, depois `npm run android` para compilar e instalar, e rode `npm run test:e2e`. A CLI coleta analytics por padrão; defina `MAESTRO_CLI_NO_ANALYTICS=1` para desabilitar. Os fluxos ativam modo avião e usam apenas `qa@example.invalid` e senha fictícia. Os testes estruturais continuam em `npm test`.
 
 Neste workspace Windows, o caminho do checkout impede o build Android no local original; o APK de verificação foi gerado em scratch curto, sem alterar a configuração nativa versionada. iOS exige macOS/Xcode ou CI macOS autorizado. Publicação em loja não faz parte desta fatia.

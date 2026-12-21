@@ -1914,3 +1914,10 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Limitações: workflow Android novo ainda aguarda execução remota antes de promover requisitos a `CI_VERIFIED`; TalkBack/VoiceOver e iOS nativo não estão homologados. O build local foi executado no scratch de caminho curto, pois o checkout Windows ultrapassa o limite do Ninja. Expo/Gradle emitiu avisos upstream de depreciação nas compilações locais; eles não foram suprimidos.
 - Progresso da etapa Mobile: `70%` verificado localmente; CI nativo, revisão assistiva, iOS, Keychain/Keystore em dispositivo real e contrato autenticado/MFA continuam pendentes. Progresso global oficial permanece `25/112 MUST = 22,3%` até atualização dos critérios obrigatórios após CI.
 - Próximo passo exato: obter CI Android verde para este commit, corrigir qualquer falha reproduzível; depois fechar validação assistiva/iOS e só então iniciar Desktop.
+
+## Diagnóstico do primeiro E2E Android no CI — 2026-12-21
+
+- Commit `6513bf4`: instalação da CLI/Java/dependências passou; primeiro runner não tinha aceleração de CPU e o emulador foi recusado. O log recomendou explicitamente `ANDROID_I_WANT_MY_TCG=yes`.
+- Commit `43de470`: adicionada a variável documentada pelo próprio erro. O runner avançou além da inicialização do emulador; o log então identificou `ENOENT` ao mudar para `apps/mobile/android`.
+- Causa do segundo erro: `apps/mobile/android/` é ignorado pelo Git e não existe em checkout limpo; o projeto nativo é gerado localmente pelo Expo. Correção: executar `npx expo prebuild --platform android --no-install` no job antes da action do emulador. O próximo SHA precisa validar esse caminho completo; nenhum gate Android CI está promovido a PASS ainda.
+- O workflow também encontrou HTTP 403 ao `apt` consultar `packages.microsoft.com` no job E2E autenticado; é falha de provisionamento externo ao código Mobile. O job será reexecutado após o workflow terminar para verificar transitoriedade.
