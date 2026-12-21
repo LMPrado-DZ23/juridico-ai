@@ -2176,4 +2176,6 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE: `npm --workspace apps/web run test -- --run tests/legal-draft-service.test.ts` — 1 arquivo, 2/2 testes PASS (exit 0).
 - EVIDENCE: `npm --workspace apps/web run typecheck` PASS (exit 0); `npm --workspace apps/web run lint` PASS (exit 0).
 - O teste confirma leitura de modelos, minutas e versões pelo cliente comum com schemas Zod, além de criação/edição com `Idempotency-Key` distintas.
-- Estado permanece `LOCAL_VERIFIED`: a API FastAPI do backend não foi confrontada e o SHA deste teste ainda não foi executado na CI. Não promover FE-09-01 até a CI correspondente.
+- EVIDENCE: Frontend gates PR [50923758655](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50923758655), SHA `2220bca`: job Web `success`, incluindo typecheck, testes unitários/contratuais, lint, build, E2E público, axe/teclado e Lighthouse. FE-09-01 promovido para `CI_VERIFIED`.
+- Limite: FastAPI real não foi confrontada; CI verifica o contrato frontend e não homologa backend nem persistência real. O workflow total ainda estava em execução nos jobs autenticados Firefox/WebKit e E2E Android/iOS na última consulta.
+- Percentual formal recalculado a partir da matriz: global `51/112 MUST = 45,5%`; Web FE-01–FE-12 `44/66 MUST = 66,7%`.
