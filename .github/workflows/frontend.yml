@@ -293,6 +293,11 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro"
           echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/maestro/maestro/bin/maestro" --version
+      - name: Select Xcode 26.3 for iOS Simulator compatibility
+        shell: bash
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.3.app
+          xcodebuild -version
       - name: Generate iOS native project
         working-directory: apps/mobile
         run: npx expo prebuild --platform ios --no-install

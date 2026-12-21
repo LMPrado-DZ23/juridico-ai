@@ -2050,3 +2050,9 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Run push `50800959905`: Android nativo passou. iOS parou no build em Xcode 16.4 com erro literal `package 'apple' is using Swift tools version 6.2.0 but the installed version is 6.1.0`.
 - Runner macOS 15 revertido localmente para macOS 26. Teste estrutural atualizado para proteger a escolha compatível. Ainda não há CI do rollback; executar 20/20 tests, typecheck/lint/YAML e enviar.
 - A inspeção do runner macOS 26 em run `50795894054` mostrou o driver XCTest expirando em `MAESTRO_DRIVER_STARTUP_TIMEOUT=360000`; isso impede considerar iOS homologado. Android E2E PR no run `50800959905` success.
+
+## iOS — Xcode 26.3 como ambiente de validação
+
+- Run push `50804521135` (commit `448944d`): Android Maestro success; iOS compilou em Xcode 26.4.1 com bundle Release, mas XCUITest driver voltou a expirar após 360000 ms. O flow não foi executado nesse job.
+- Issues do upstream Maestro incluem driver sem resposta em Xcode 26.4.1 e relatam que aumentar o timeout não resolve ([#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254)); o README atual do runner macOS 26 lista Xcode 26.3 disponível ([runner-images](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md)). Isso não comprova mesma causa, mas sustenta testar a versão anterior instalada.
+- Alteração local no próximo run seleciona Xcode 26.3 via `xcode-select` antes de gerar o projeto e compilar. Ela preserva Xcode 26/Swift 6.2 e evita o compilador 6.1 que não aceitou package `apple` no runner macOS 15. Teste estrutural cobre o pin; build e Maestro precisam passar em CI.

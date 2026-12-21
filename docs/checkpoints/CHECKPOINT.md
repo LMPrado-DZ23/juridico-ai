@@ -2668,3 +2668,9 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Alteração subsequente para `macos-15` falhou no run push `50800959905`: package `apple` exige Swift tools 6.2.0, mas Xcode 16.4 no runner fornece Swift 6.1. O workflow e teste estrutural foram restaurados a `macos-26`; nova CI ainda pendente.
 - A compatibilidade Xcode 26 continua não verificada; issues upstream relevantes: Maestro [#3137](https://github.com/mobile-dev-inc/Maestro/issues/3137), [#3254](https://github.com/mobile-dev-inc/Maestro/issues/3254), [#3633](https://github.com/mobile-dev-inc/Maestro/issues/3633). Nenhuma dessas fontes prova que nosso caso tem idêntica causa.
 - Android do push run `50800959905` aprovou Maestro. FE-15-02 segue `PARTIAL` por iOS não homologado.
+
+## Próxima validação iOS: Xcode 26.3
+
+- Run `50804521135`, commit `448944d`: Android success; iOS Release/bundle success, XCTest driver timeout no Xcode 26.4.1.
+- macOS 15/Xcode16.4 foi descartado por incompatibilidade verificável (Swift tools package `apple` 6.2.0 vs Swift compiler 6.1). Workflow restaurado a macOS 26.
+- Alteração local seguinte seleciona Xcode 26.3, presente no runner atual, antes de prebuild/build/Maestro. O objetivo é variar o Xcode mantendo a toolchain Swift 6.2 exigida pelo app. CI ainda pendente; não promover FE-15-02.

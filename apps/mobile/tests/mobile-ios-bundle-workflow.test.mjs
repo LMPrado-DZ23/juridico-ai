@@ -7,6 +7,7 @@ const iosFlow = readFileSync(new URL('../e2e/maestro/login-unavailable-ios.yaml'
 
 test('iOS Simulator CI builds Release so the app embeds its JavaScript bundle', () => {
   assert.match(workflow, /mobile-ios-build:[\s\S]*?runs-on: macos-26/);
+  assert.match(workflow, /Select Xcode 26\.3 for iOS Simulator compatibility[\s\S]*?xcode-select --switch \/Applications\/Xcode_26\.3\.app/);
   assert.match(workflow, /-configuration Release\s/);
   assert.match(workflow, /Build\/Products\/Release-iphonesimulator\/\$IOS_SCHEME\.app/);
 });
