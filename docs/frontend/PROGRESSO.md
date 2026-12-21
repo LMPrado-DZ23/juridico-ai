@@ -1992,3 +1992,4 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Próximo passo: push da fatia e inspecionar E2E nativo iOS em CI push e PR; corrigir falhas observadas e então fechar a cobertura frontend Mobile possível.
 - Primeiro E2E iOS push/PR falhou antes de iniciar o app: a seleção lexical do primeiro scheme do workspace escolheu `boost` (target de Pods), e o `.app` do produto não foi gerado. Evidência nos jobs `156664997834` e `156665020204`.
 - Correção no workflow: derivar scheme do `.xcodeproj` gerado (`DZ23JuridicoIA`) e validar sua presença no workspace antes de compilar; o smoke instala o produto correspondente. Ainda não há reteste da correção.
+- O job PR seguinte confirmou scheme correto, mas SwiftPM bloqueou o build: pacote `apple` pede Swift tools 6.2 e macos-15 forneceu Swift 6.1. Runner macOS atualizado para `macos-26`, cuja imagem atual traz Xcode 26 e Swift compatível. Resultado deste ajuste ainda pendente.
