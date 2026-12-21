@@ -1,6 +1,6 @@
 import { HumanDecisionResponseSchema, type HumanDecisionResponse } from '@dz23/contracts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
 import { StatePanel } from './src/components/StatePanel';
 import { StatusBanner } from './src/components/StatusBanner';
@@ -74,6 +74,22 @@ export default function App() {
       setMfaError('A janela de MFA expirou. Valide um novo código antes de decidir.');
     }, remaining);
     return () => clearTimeout(timeout);
+  }, [mfaValidUntil]);
+
+  useEffect(() => {
+    if (!mfaValidUntil) return;
+
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState !== 'active') return;
+      const expiresAt = Date.parse(mfaValidUntil);
+      if (Number.isFinite(expiresAt) && expiresAt > Date.now()) return;
+
+      setMfaEventId(undefined);
+      setMfaIsValid(false);
+      setMfaError('A janela de MFA expirou. Valide um novo código antes de decidir.');
+    });
+
+    return () => subscription.remove();
   }, [mfaValidUntil]);
 
   useEffect(() => {
@@ -261,8 +277,13 @@ export default function App() {
   }
 
   async function handleDecision(decision: ApprovalDecision) {
-    if (!caseId || !selectedItem?.hash_canonico || !mfaEventId || !mfaIsValid || network.isOnline !== true) {
-      if (mfaEventId && !mfaIsValid) setMfaError('A janela de MFA é inválida ou expirou. Valide um novo código antes de decidir.');
+    if (!caseId || !selectedItem?.hash_canonico || !mfaEventId || network.isOnline !== true) return;
+
+    const mfaExpiresAt = mfaValidUntil ? Date.parse(mfaValidUntil) : Number.NaN;
+    if (!mfaIsValid || !Number.isFinite(mfaExpiresAt) || mfaExpiresAt <= Date.now()) {
+      setMfaEventId(undefined);
+      setMfaIsValid(false);
+      setMfaError('A janela de MFA é inválida ou expirou. Valide um novo código antes de decidir.');
       return;
     }
     setDecisionState('loading');

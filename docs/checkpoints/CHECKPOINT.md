@@ -2588,3 +2588,12 @@ remoto e homologação visual independente.
 
 PRÓXIMO PASSO: consolidar a fatia e executar o pipeline remoto; só então
 promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
+
+## Continuação Mobile — MFA e acessibilidade
+
+- Estado atual da árvore: branch `fatia/f1-01-api-foundation`, base `5ead67d2ee6549948aad4e924db31951650e8d9b`, três arquivos Mobile modificados, ainda sem commit.
+- MFA: prazo revalidado ao retornar o app ao estado `active`; a submissão compara o vencimento com `Date.now()` e limpa evento expirado antes de enviar. Mensagem de expiração é anunciada e marcada como alerta assertivo.
+- Evidência local: Mobile `17/17` testes, typecheck, lint e diff check passaram. Falta CI para este diff.
+- Dispositivo local: `adb devices -l` sem dispositivo. Revisão assistiva real e fluxo MFA/API continuam não verificados.
+- CI anterior no SHA base `5ead67d`: Frontend push `50755031027` e PR `50755038382` concluíram todos os jobs com `success`; API push `50755030977` e PR `50755038267` também verdes. Isso não cobre a alteração MFA ainda não commitada.
+- Próximo passo: revisar/stage somente `apps/mobile/App.tsx`, `apps/mobile/src/screens/ApprovalQueueScreen.tsx` e `apps/mobile/tests/mobile-runtime.test.mjs`, registrar docs nesta atualização, commit e push da branch; então validar CI push/PR antes de promover qualquer aceite. Desktop ainda não começou como bloco funcional.

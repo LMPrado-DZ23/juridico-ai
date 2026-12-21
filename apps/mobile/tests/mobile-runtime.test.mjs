@@ -69,3 +69,17 @@ test("controles que exigem servidor ficam desabilitados quando o celular está o
   assert.match(summary, /actionLabel=\{isOnline === true \? 'Tentar novamente' : undefined\}/);
   assert.match(summary, /Consulta a página citada somente quando a conexão estiver disponível/);
 });
+
+test("retorno ao app revalida a janela MFA e anuncia a expiração", async () => {
+  const app = await readFile(resolve(root, "App.tsx"), "utf8");
+  const queue = await readFile(
+    resolve(root, "src/screens/ApprovalQueueScreen.tsx"),
+    "utf8",
+  );
+  assert.match(app, /AppState\.addEventListener\(["']change["']/);
+  assert.match(app, /nextAppState !== ["']active["']/);
+  assert.match(app, /expiresAt > Date\.now\(\)/);
+  assert.match(app, /mfaExpiresAt <= Date\.now\(\)/);
+  assert.match(queue, /AccessibilityInfo\.announceForAccessibility\(mfaErrorMessage\)/);
+  assert.match(queue, /accessibilityLiveRegion=["']assertive["']/);
+});

@@ -1956,3 +1956,12 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - FE-15-02 promovido a `CI_VERIFIED` para os cenários de conectividade cobertos. E2E no iOS, verificação de rede em dispositivo físico e as pendências de autenticação/MFA e acessibilidade dos demais requisitos Mobile continuam abertas.
 - O gate `mobile-android-maestro-evidence` contém os relatórios JUnit e diagnósticos; fluxos usam conta fictícia `.invalid`, não enviam credenciais válidas e não acessam dados reais.
 - Matriz atual: FE-15 tem `1/4 MUST = 25%` em `CI_VERIFIED`; os outros três MUST mantêm evidência `LOCAL_VERIFIED`. O número oficial do projeto continua `25/112 MUST = 22,3%`. O bloco Mobile ainda está em andamento; Desktop continua sem início funcional.
+
+## Continuação Mobile — MFA ao retornar do segundo plano (2026-12-21)
+
+- Branch/SHA-base: `fatia/f1-01-api-foundation` / `5ead67d2ee6549948aad4e924db31951650e8d9b`; alterações locais ainda sem commit.
+- Correção: ao voltar para `active`, o app revalida o prazo MFA usando o relógio atual, remove o evento expirado e bloqueia uma decisão local mesmo se o temporizador do JavaScript ficou suspenso em segundo plano. A tela anuncia o erro MFA para tecnologias assistivas e marca a mensagem como alerta assertivo.
+- EVIDENCE local: teste antes da implementação `16/17` (regressão vermelha esperada); depois `npm --workspace apps/mobile test` -> `17/17 PASS`, typecheck -> `PASS`, lint -> exit 0, `git diff --check` -> exit 0.
+- Revisão: auto-revisão do diff; tentativa de iniciar revisor independente recusada pelo limite de threads da sessão. Nenhuma homologação TalkBack/VoiceOver foi feita.
+- NÃO VERIFICADO: execução em foreground/background no Android/iOS com MFA real; o app não tem API real implementada e não há dispositivo/emulador conectado (`adb devices -l` vazio). O servidor continua autoridade final de toda decisão.
+- Próximo passo: commit/push da fatia e CI push/PR; depois validar anúncio e expiração em dispositivos com TalkBack/VoiceOver e contrato de MFA compatível. Desktop continua após o fechamento Mobile.

@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect } from 'react';
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { StatePanel } from '../components/StatePanel';
 import type { ApprovalDecision, ApprovalQueueItem } from '../domain/types';
@@ -51,6 +52,10 @@ export function ApprovalQueueScreen({
   onVerifyMfa,
   onDecision,
 }: ApprovalQueueScreenProps) {
+  useEffect(() => {
+    if (mfaErrorMessage) AccessibilityInfo.announceForAccessibility(mfaErrorMessage);
+  }, [mfaErrorMessage]);
+
   const offline = isOnline !== true;
   const decisionDisabled = offline || !mfaIsValid || !selectedItem?.hash_canonico || isDecisionSubmitting;
   const mfaDisabled = offline || !mfaCode.trim() || isMfaLoading || isDecisionSubmitting;
@@ -147,7 +152,11 @@ export function ApprovalQueueScreen({
               {isMfaLoading ? 'Validando MFA…' : mfaEventId ? 'MFA validado pelo servidor' : 'Validar MFA'}
             </Text>
           </Pressable>
-          {mfaErrorMessage ? <Text style={styles.errorText}>{mfaErrorMessage}</Text> : null}
+          {mfaErrorMessage ? (
+            <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.errorText}>
+              {mfaErrorMessage}
+            </Text>
+          ) : null}
           {decisionErrorMessage ? <Text style={styles.errorText}>{decisionErrorMessage}</Text> : null}
           <View style={styles.actions}>
             <Pressable
