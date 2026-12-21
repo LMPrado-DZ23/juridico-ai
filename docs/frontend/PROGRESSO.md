@@ -1889,3 +1889,11 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Após o smoke, a sessão Metro iniciada para este teste foi encerrada, os listeners que este teste iniciou nas portas 8081/8083/8084 foram terminados e o emulador temporário foi desligado; `adb devices` não lista emulador ativo.
 - Limite: o build usou scratch de caminho curto e configuração nativa equivalente gerada para a mesma árvore de fontes; não supera nem mascara o bloqueio do build no caminho longo do checkout principal. Screenshot e XML do emulador permanecem em `C:\dz23-mobile-verify` fora do repositório.
 - Próximo passo: transformar o smoke Android em E2E nativo reproduzível, verificar TalkBack/Dynamic Type, e obter toolchain iOS autorizado. Mobile não fechado; Desktop ainda não iniciado.
+
+## CI do bloco Mobile — 2026-12-21
+
+- EVIDENCE: commit `aac209e3285c73666e1c3b211fab30fd2302d4a8` na branch `fatia/f1-01-api-foundation`; [Frontend gates run 50717918062](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50717918062) e [Backend gates run 50717918044](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50717918044) concluíram `success`.
+- Jobs Frontend observados como `success`: Web typecheck/testes/build/E2E público/Axe/teclado/Lighthouse; E2E autenticado MCP tenant A/B; Mobile contrato Expo/typecheck/testes estruturais; Desktop build da casca Web.
+- FE-20-59 promovido a `CI_VERIFIED` para gates automatizados deste SHA. Isso não homologa E2E nativo, iOS, TalkBack/VoiceOver, Dynamic Type nem autenticação/MFA real.
+- Checagem exploratória de escala de texto 200% não obteve o bundle Metro no segundo setup do emulador; resultado descartado como evidência. O font scale foi restaurado a 1.0 e o emulador/sessão Metro temporários foram encerrados.
+- Mobile permanece em andamento; Desktop permanece após Mobile conforme sequência solicitada. Progresso global do projeto não muda por uma linha SHOULD: 25/112 MUST verificados = 22,3%.
