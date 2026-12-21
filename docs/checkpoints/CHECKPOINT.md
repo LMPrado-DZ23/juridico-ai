@@ -2618,3 +2618,14 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Primeiro job iOS smoke falhou antes do app: `xcodebuild -list` escolheu scheme `boost` (Pods) por ordem, sem produzir `.app`. Workflow passou a derivar `DZ23JuridicoIA` do `.xcodeproj`, validar que o scheme existe e só então construir. Correção pendente de reteste CI.
 - Após a correção do scheme, PR job `156670229945` confirmou scheme `DZ23JuridicoIA`, porém SwiftPM falhou por Swift tools 6.2 vs Swift 6.1 em macos-15. Workflow atualizado para macos-26 (imagem atual documenta Xcode 26); precisa reteste CI.
 - No `490f709`, Xcode 26.6 compilou o app; Maestro expirou iniciando XCUITest após 180 s, antes do flow. Timeout ampliado para 360 s e pendente de CI novo.
+
+## Checkpoint Mobile — Android aprovado / iOS driver pendente (2026-12-21)
+
+- Projeto: `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `1ea5b2c4078a4134546937353b924e16fe2cfb22`.
+- Escopo: FE-15, robustez de conectividade e smoke nativo. Commits nesta fatia: `b2bebb0`, `e653af7`, `3f6e139`, `490f709`, `283cf02`, `ff0b187`, `1ea5b2c`.
+- Verificado localmente: Mobile typecheck PASS; testes `17/17 PASS`; lint exit 0; `git diff --check` exit 0. Android Maestro push `50778070026` PASS e PR `50778077361` PASS.
+- CI iOS: build Simulator passou, smoke Maestro falhou em push e PR com `IOSDriverTimeoutException` apesar de timeout configurado em 360000 ms. O flow não chegou às asserções. Resultado real: FE-15-02 `PARTIAL`; CI Frontend completo não verde.
+- Limitações: driver XCUITest não inicializado; causa raiz não comprovada. Não há dispositivo macOS/iOS local; Keychain/Keystore, API login/MFA real e revisão VoiceOver/TalkBack física não homologados.
+- Percentuais: global `25/112 MUST = 22,3%`; Mobile FE-15 `1/4 MUST CI_VERIFIED = 25%`. Percentual não sobe com smoke falho.
+- Alterações alheias preservadas: `.gitignore` modificado e artefatos/arquivos untracked preexistentes permanecem fora do stage.
+- Próximo passo: investigar alternativa/compatibilidade para inicialização XCUITest em Maestro 2.14.0 + macOS 26/Xcode 26.6; reproduzir e obter evidência iOS real. Não começar Desktop funcional até fechar Mobile frontend possível e documentar dependências externas restantes.

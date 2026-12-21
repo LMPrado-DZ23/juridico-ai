@@ -1994,3 +1994,13 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Correção no workflow: derivar scheme do `.xcodeproj` gerado (`DZ23JuridicoIA`) e validar sua presença no workspace antes de compilar; o smoke instala o produto correspondente. Ainda não há reteste da correção.
 - O job PR seguinte confirmou scheme correto, mas SwiftPM bloqueou o build: pacote `apple` pede Swift tools 6.2 e macos-15 forneceu Swift 6.1. Runner macOS atualizado para `macos-26`, cuja imagem atual traz Xcode 26 e Swift compatível. Resultado deste ajuste ainda pendente.
 - No commit `490f709`, o app iOS compilou no Xcode 26.6, mas o bootstrap XCUITest de Maestro excedeu 180 s (`IOSDriverTimeoutException`) antes de iniciar o flow. `MAESTRO_DRIVER_STARTUP_TIMEOUT` ampliado para 360 s; reteste push/PR pendente.
+
+## Mobile — resultado dos E2E nativos (2026-12-21)
+
+- Commits `ff0b187` e `1ea5b2c` corrigiram espera de estado offline no Maestro Android e uma configuração inválida de arquitetura/destino no xcodebuild. Typecheck e 17/17 testes mobile locais passaram; lint e diff check encerraram com exit code 0.
+- Evidência CI no commit `1ea5b2c`: Android Maestro push run `50778070026` e PR run `50778077361` concluíram `success`. Os jobs estruturais mobile e os gates desktop scaffold concluíram `success` nos respectivos workflows.
+- iOS build do app passou em push e PR. O passo Maestro falhou em ambos com `IOSDriverTimeoutException` apesar de `MAESTRO_DRIVER_STARTUP_TIMEOUT=360000`; o driver XCUITest não ficou pronto e o flow não começou. Não declarar o E2E iOS aprovado.
+- GitHub Actions Frontend push `50778070026` e PR `50778077361` permanecem `failure` por esse job iOS; CI completo não está verde. Android e os demais jobs encerrados passaram.
+- Estado de progresso: global permanece `25/112 MUST = 22,3%`; FE-15 tem `1/4 MUST CI_VERIFIED = 25%`. Mobile continua ativo. Desktop funcional ainda não começou.
+- Causa raiz do timeout iOS não comprovada. Há relato público semelhante para Maestro em Xcode/macOS 26, mas a versão reportada difere; serve como pista e não como confirmação: https://github.com/mobile-dev-inc/Maestro/issues/2932.
+- Próximo passo exato: investigar/reproduzir o bootstrap XCUITest (incluindo compatibilidade Maestro 2.14.0, Xcode 26.6 e runtime do runner) ou escolher estratégia nativa de E2E iOS; manter o smoke marcado `PARTIAL` até uma execução real passar. Depois fechar pendências frontend mobile e só então iniciar Desktop.
