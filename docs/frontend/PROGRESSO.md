@@ -7,9 +7,9 @@ não aumenta o percentual verificado.
 ## Estado atual
 
 - Projeto: `PARTIAL`
-- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `33/112 = 29,5%`; cobertura verificada da matriz `51/174 = 29,3%`. FE-01-06, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01, FE-06-04, FE-07-05, FE-20-09 e FE-20-10 têm evidência CI atual.
-- Progresso com evidência parcial ou completa: `173/174 = 99,4%` têm status `PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`; são `100 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `7 PARTIAL`. Evidência local não equivale a homologação.
-- Web piloto: `20/59 MUST = 33,9%` conforme a matriz; FE-05-03 passou a CI_VERIFIED após E2E autenticado nos três navegadores, com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
+- Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `34/112 = 30,4%`; cobertura verificada da matriz `52/174 = 29,9%`. FE-01-06, FE-03-03, FE-13-01, FE-04-00, FE-04-22, FE-05-01, FE-05-03, FE-06-01, FE-06-04, FE-07-05, FE-20-09 e FE-20-10 têm evidência CI atual.
+- Progresso com evidência parcial ou completa: `174/174 = 100%` têm estado registrado (`PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED` ou `PARTIAL`); são `99 LOCAL_VERIFIED`, `15 STATIC_VERIFIED` e `8 PARTIAL`. Ter estado registrado não significa aprovação; evidência local não equivale a homologação.
+- Web piloto: `21/59 MUST = 35,6%` conforme a matriz; FE-03-03 e FE-05-03 têm evidência CI com FastAPI/PostgreSQL sintéticos. O site público continua com 5/5 MUST aceitos; isso não encerra as demais telas autenticadas.
 - Fatias visuais mais recentes: FE-20-41, FE-20-42, FE-20-43 e FE-20-44 estão em `STATIC_VERIFIED`; CI remoto ainda não foi disparado para essas SHAs.
 - FE-20-55 fechou a nomenclatura oficial nos metadados dos shells Mobile/Expo e Desktop/Tauri; Android Maestro E2E e build iOS Simulator passaram na CI. Isso não inicia o bloco funcional Desktop.
 - FE-20-56 refinou superfícies de administração/identidade; testes focados de diagnóstico/perfil e fronteira Core Engine passaram `5/5`; segue `PARTIAL` porque Core Engine ainda não tem teste visual focado.
@@ -26,6 +26,9 @@ não aumenta o percentual verificado.
 - Web piloto: `NAO_VERIFICADO` para as jornadas completas; os E2E locais confirmam as rotas/estados cobertos, mas operações sem contrato verificado permanecem bloqueadas e a homologação com identidade e backend reais não foi executada.
 
 ## Atualização de evidências — 2026-12-21
+
+- Auditoria de FE-03-03 corrigiu um bloqueio obsoleto: a API e `GET /api/v1/casos/{case_id}/inventario` existem no repositório. O teste Web `fe-f2-inventory-frontend.test.ts` confirma que a tela consulta somente esse endpoint e não inventa contagens; no SHA `09827dc`, o job Web passou e os E2E autenticados Chromium/Firefox/WebKit consultaram o endpoint usando FastAPI/PostgreSQL sintéticos. FE-03-03 foi promovido a `CI_VERIFIED` apenas para o comportamento frontend coberto; backend hospedado e storage remoto continuam sem homologação.
+- Percentuais recalculados pela matriz após FE-03-03: global `34/112 MUST = 30,4%`; cobertura da matriz `174/174 = 100%` com estados registrados; Web piloto `21/59 MUST = 35,6%`. Cobertura registrada não significa que todos os requisitos foram aprovados: há itens `LOCAL_VERIFIED`, `PARTIAL` e dependências externas.
 
 - FE-04-02 (filtro de prioridade) foi exercitado no Frontend gates PR [50891571980](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50891571980), SHA `733170bea3f02f3c4b08a997b5c0b1b352cfa3c5`: job Web typecheck/testes/build e E2E autenticado Chromium/Firefox/WebKit passaram. O fluxo continua usando FastAPI/PostgreSQL sintéticos; isso valida o comportamento coberto pelo teste, não integração hospedada.
 - FE-04-02 permanece `PARTIAL`: o requisito composto também exige filtrar por prazo, e o contrato atual não define campo, fonte nem semântica. A evidência CI não fecha essa lacuna e não altera o progresso oficial (global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`).
