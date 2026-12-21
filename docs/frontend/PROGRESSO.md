@@ -1965,3 +1965,12 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Revisão: auto-revisão do diff; tentativa de iniciar revisor independente recusada pelo limite de threads da sessão. Nenhuma homologação TalkBack/VoiceOver foi feita.
 - NÃO VERIFICADO: execução em foreground/background no Android/iOS com MFA real; o app não tem API real implementada e não há dispositivo/emulador conectado (`adb devices -l` vazio). O servidor continua autoridade final de toda decisão.
 - Próximo passo: commit/push da fatia e CI push/PR; depois validar anúncio e expiração em dispositivos com TalkBack/VoiceOver e contrato de MFA compatível. Desktop continua após o fechamento Mobile.
+
+## Continuação Mobile — corrida entre snapshot e listener de rede (2026-12-21)
+
+- EVIDENCE: o job Android do Frontend gates PR `50758686468`, tentativa `156639200054`, compilou o APK (`BUILD SUCCESSFUL`) e falhou no Maestro porque o estado offline não apareceu após modo avião. Screenshot, hierarquia e logcat do artefato mostram ausência do painel com Wi-Fi/celular desligados.
+- Causa corrigida: havia janela entre `NetInfo.fetch()` e o registro do listener; uma transição nessa janela podia ser perdida. O listener agora é registrado primeiro; o snapshot inicial só aplica se nenhum evento mais recente tiver chegado. Falha do snapshot mantém conectividade desconhecida e login bloqueado.
+- EVIDENCE local após correção: `npm --workspace apps/mobile test` -> 17/17 PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run lint` -> exit 0; `git diff --check` -> exit 0.
+- O teste Maestro ainda precisa confirmar a correção na CI. Revisão foi auto-revisão; revisor independente não pôde iniciar por limite de threads da sessão.
+- Progresso formal permanece 25/112 MUST (22,3%) global e 1/4 MUST CI_VERIFIED em FE-15 (25%). Mobile continua ativo; Desktop ainda aguarda.
+- Próximo passo: commit seletivo da correção e refinamento de anúncio assistivo; push e validar push/PR CI, depois fechar os E2E móveis possíveis antes de iniciar Desktop.

@@ -2597,3 +2597,12 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Dispositivo local: `adb devices -l` sem dispositivo. Revisão assistiva real e fluxo MFA/API continuam não verificados.
 - CI anterior no SHA base `5ead67d`: Frontend push `50755031027` e PR `50755038382` concluíram todos os jobs com `success`; API push `50755030977` e PR `50755038267` também verdes. Isso não cobre a alteração MFA ainda não commitada.
 - Próximo passo: revisar/stage somente `apps/mobile/App.tsx`, `apps/mobile/src/screens/ApprovalQueueScreen.tsx` e `apps/mobile/tests/mobile-runtime.test.mjs`, registrar docs nesta atualização, commit e push da branch; então validar CI push/PR antes de promover qualquer aceite. Desktop ainda não começou como bloco funcional.
+
+## Mobile — correção de corrida de conectividade
+
+- Branch `fatia/f1-01-api-foundation`; base remota `7c58888484fc8e9bfa39d57164d2978312b6f493`.
+- `useNetworkStatus` agora assina eventos antes do snapshot NetInfo e descarta snapshot obsoleto se já chegou transição; snapshot rejeitado mantém estado desconhecido.
+- EVIDENCE local: testes 17/17, typecheck PASS, lint exit 0, diff check exit 0. Android Maestro no PR base reproduziu a falha; correção aguarda CI.
+- Arquivos pendentes do trabalho Mobile: `apps/mobile/src/hooks/useNetworkStatus.ts`, `apps/mobile/src/screens/ApprovalQueueScreen.tsx`, `apps/mobile/tests/mobile-runtime.test.mjs`, `docs/frontend/PROGRESSO.md`, este checkpoint.
+- Manter intactas alterações preexistentes de `.gitignore` e arquivos não rastreados. Não stagear conteúdo externo à lista.
+- Mobile continua ativo (FE-15 1/4 MUST CI_VERIFIED, 25%); Desktop não iniciado. API/MFA real e leitores de tela físicos continuam bloqueios de homologação.

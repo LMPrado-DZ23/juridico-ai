@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { StatePanel } from '../components/StatePanel';
 import type { ApprovalDecision, ApprovalQueueItem } from '../domain/types';
@@ -53,7 +53,7 @@ export function ApprovalQueueScreen({
   onDecision,
 }: ApprovalQueueScreenProps) {
   useEffect(() => {
-    if (mfaErrorMessage) AccessibilityInfo.announceForAccessibility(mfaErrorMessage);
+    if (mfaErrorMessage && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(mfaErrorMessage);
   }, [mfaErrorMessage]);
 
   const offline = isOnline !== true;
@@ -153,7 +153,7 @@ export function ApprovalQueueScreen({
             </Text>
           </Pressable>
           {mfaErrorMessage ? (
-            <Text accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.errorText}>
+            <Text accessibilityLiveRegion={Platform.OS === 'android' ? 'assertive' : 'none'} style={styles.errorText}>
               {mfaErrorMessage}
             </Text>
           ) : null}

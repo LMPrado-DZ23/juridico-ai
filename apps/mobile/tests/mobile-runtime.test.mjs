@@ -11,11 +11,12 @@ test("listener de rede é removido e ignora eventos após desmontagem", async ()
     "utf8",
   );
   assert.match(source, /unsubscribe = NetInfo\.addEventListener/);
-  assert.match(source, /NetInfo\.fetch\(\)/);
+  assert.match(source, /subscribe\(\);\s*const fetchGeneration = eventGeneration/);
   assert.match(source, /void NetInfo\.fetch\(\)\.then/);
-  assert.match(source, /setIsOnline\(state\.isConnected === true\);\s*subscribe\(\)/);
+  assert.match(source, /eventGeneration === fetchGeneration/);
   assert.match(source, /let mounted = true/);
-  assert.match(source, /if \(mounted\) setIsOnline/);
+  assert.match(source, /if \(mounted\) \{/);
+  assert.match(source, /eventGeneration \+= 1/);
   assert.match(source, /mounted = false/);
   assert.match(source, /unsubscribe\?\.\(\)/);
 });
@@ -80,6 +81,6 @@ test("retorno ao app revalida a janela MFA e anuncia a expiração", async () =>
   assert.match(app, /nextAppState !== ["']active["']/);
   assert.match(app, /expiresAt > Date\.now\(\)/);
   assert.match(app, /mfaExpiresAt <= Date\.now\(\)/);
-  assert.match(queue, /AccessibilityInfo\.announceForAccessibility\(mfaErrorMessage\)/);
-  assert.match(queue, /accessibilityLiveRegion=["']assertive["']/);
+  assert.match(queue, /Platform\.OS === ["']ios["']\) AccessibilityInfo\.announceForAccessibility\(mfaErrorMessage\)/);
+  assert.match(queue, /accessibilityLiveRegion=\{Platform\.OS === ["']android["'] \? ["']assertive["'] : ["']none["']\}/);
 });
