@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PORTAL_PROCESS_PAGE_SIZE } from "@/modules/crm/contracts/portal";
 import { PortalQueryError, PortalSessionState } from "@/modules/crm/components/PortalContractState";
 import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
+import { PortalLoadingState } from "@/modules/crm/components/PortalLoadingState";
 import { usePortalProcesses } from "@/modules/crm/hooks/use-portal";
 
 export const Route = createFileRoute("/portal-cliente/processos")({
@@ -95,11 +96,11 @@ function PortalProcessesContent() {
 
   if (query.isPending) {
     return (
-      <section className="space-y-6" aria-labelledby="portal-processes-title" role="status">
+      <PortalLoadingState label="Carregando processos do Portal do cliente">
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-5 w-[30rem] max-w-full" />
         <Skeleton className="h-72" />
-      </section>
+      </PortalLoadingState>
     );
   }
 

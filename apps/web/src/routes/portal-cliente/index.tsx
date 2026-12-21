@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PortalQueryError, PortalSessionState } from "@/modules/crm/components/PortalContractState";
+import { PortalLoadingState } from "@/modules/crm/components/PortalLoadingState";
 import { PortalRouteGuard } from "@/modules/crm/components/PortalRouteGuard";
 import { usePortalData } from "@/modules/crm/hooks/use-portal";
 import { usePortalProcesses } from "@/modules/crm/hooks/use-portal";
@@ -33,14 +34,14 @@ function PortalDashboardContent() {
 
   if (summary.isPending) {
     return (
-      <section className="space-y-6" aria-labelledby="portal-dashboard-title" role="status">
+      <PortalLoadingState label="Carregando resumo do Portal do cliente">
         <Skeleton className="h-9 w-72" />
         <Skeleton className="h-5 w-[28rem] max-w-full" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
         </div>
-      </section>
+      </PortalLoadingState>
     );
   }
 

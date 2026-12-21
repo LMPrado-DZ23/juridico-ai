@@ -18,7 +18,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
 
@@ -65,11 +65,15 @@ export const Route = createFileRoute("/")({
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -118,6 +122,7 @@ function Header() {
           </Button>
         </div>
         <button
+          ref={menuButtonRef}
           type="button"
           className="rounded-md p-2 text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1] lg:hidden"
           onClick={() => setOpen(!open)}

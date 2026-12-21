@@ -134,7 +134,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             forgetPendingUpload(resumeStorageKey, reference.uploadId);
             return null;
           }
-          return { ...session, processId: reference.processId };
+          return { ...session, processId: session.case_id };
         } catch {
           // Falha de rede ou sessão ainda não autenticada não apaga a referência.
           checkUnavailable = true;
@@ -207,10 +207,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             activeUploadIdRef.current = session.id;
             if (
               !resumeStorageKey ||
-              !rememberPendingUpload(resumeStorageKey, {
-                uploadId: session.id,
-                processId: formData.process_id,
-              })
+              !rememberPendingUpload(resumeStorageKey, { uploadId: session.id })
             ) {
               setPersistenceWarning(true);
             }

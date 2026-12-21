@@ -9,11 +9,9 @@ import {
 
 const uploadA = {
   uploadId: "00000000-0000-4000-8000-000000000001",
-  processId: "00000000-0000-4000-8000-000000000011",
 };
 const uploadB = {
   uploadId: "00000000-0000-4000-8000-000000000002",
-  processId: "00000000-0000-4000-8000-000000000012",
 };
 
 afterEach(() => window.localStorage.clear());
@@ -35,12 +33,13 @@ describe("armazenamento local mínimo para retomar multipart", () => {
     expect(readPendingUploads(key)).toEqual([uploadB]);
     expect(window.localStorage.getItem(key)).not.toContain("file_name");
     expect(window.localStorage.getItem(key)).not.toContain("sha256");
+    expect(window.localStorage.getItem(key)).not.toContain("processId");
   });
 
   it("descarta JSON ou IDs inválidos sem confiar no conteúdo local", () => {
     const key = uploadResumeStorageKey("usuario-a", "empresa-a");
     window.localStorage.setItem(key, "{malformed");
     expect(readPendingUploads(key)).toEqual([]);
-    expect(writePendingUploads(key, [{ uploadId: "bad", processId: "bad" }])).toBe(false);
+    expect(writePendingUploads(key, [{ uploadId: "bad" }])).toBe(false);
   });
 });

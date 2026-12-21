@@ -35,6 +35,7 @@ class UploadSessionResponse(BaseModel):
 
     id: UUID
     document_id: UUID
+    case_id: UUID
     state: str
     file_name: str
     size_bytes: int
@@ -206,6 +207,7 @@ def _response(row: UploadSessionRow, request: Request) -> UploadSessionResponse:
     return UploadSessionResponse(
         id=row.id,
         document_id=row.document_id,
+        case_id=row.case_id,
         file_name=row.file_name,
         size_bytes=row.size_bytes,
         total_parts=row.total_parts,

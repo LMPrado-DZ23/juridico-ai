@@ -2,7 +2,6 @@ import { z } from "zod";
 
 const PendingUploadSchema = z.object({
   uploadId: z.string().uuid(),
-  processId: z.string().uuid(),
 });
 const PendingUploadsSchema = z.array(PendingUploadSchema).max(100);
 

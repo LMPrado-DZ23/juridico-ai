@@ -11,6 +11,7 @@ def test_upload_openapi_publishes_multipart_contract_and_lifecycle_routes():
 
     properties = schema["components"]["schemas"]["UploadSessionResponse"]["properties"]
     assert {
+        "case_id",
         "storage_backend",
         "part_size_bytes",
         "total_parts",

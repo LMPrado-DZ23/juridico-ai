@@ -115,6 +115,30 @@ test.describe("site público", () => {
     await expect(page.locator("#conteudo-principal")).toBeFocused();
   });
 
+  test("menu móvel anuncia seu estado, mantém foco e passa Axe aberto", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    const menuButton = page.locator('button[aria-controls="menu-mobile"]');
+    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    await menuButton.click();
+    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+
+    const menu = page.getByRole("navigation", { name: "Navegação principal móvel" });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(menu.getByRole("link").first()).toBeFocused();
+
+    const results = await new AxeBuilder({ page }).include("#menu-mobile").analyze();
+    expect(results.violations).toEqual([]);
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton).toBeFocused();
+  });
+
   test("bloqueia superfícies internas no robots.txt", async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.ok()).toBeTruthy();

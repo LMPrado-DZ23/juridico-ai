@@ -110,6 +110,7 @@ def test_upload_is_idempotent_resumable_and_hashes_on_server(upload_database: No
     )
     assert create.status_code == 201
     session = create.json()
+    assert session["case_id"] == str(case_id)
     assert session["storage_backend"] == "local"
     assert session["part_size_bytes"] == 1024
     assert session["total_parts"] == 2
@@ -179,6 +180,7 @@ def test_upload_replay_compares_payload_and_resume_is_tenant_scoped(upload_datab
     )
     resumed = _client().get(f"/api/v1/uploads/{upload_id}", headers=headers_a)
     assert resumed.status_code == 200
+    assert resumed.json()["case_id"] == str(case_id)
     assert resumed.json()["parts"][0]["part_number"] == 1
     assert resumed.json()["parts"][0]["size_bytes"] == 1024
 

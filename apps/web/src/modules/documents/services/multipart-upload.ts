@@ -59,6 +59,7 @@ type UploadPartState = z.infer<typeof UploadPartStateSchema>;
 const UploadSessionSchema = z.object({
   id: z.string().uuid(),
   document_id: z.string().uuid(),
+  case_id: z.string().uuid(),
   state: z.enum(["initiated", "uploading", "completed", "expired", "cancelled"]),
   file_name: z.string().min(1),
   size_bytes: z.number().int().nonnegative(),
@@ -290,6 +291,13 @@ export async function uploadDocumentWithProgress(
       throw new ApiClientError(
         "invalid_response",
         "O limite de partes configurado no servidor difere deste cliente. A sessão foi cancelada sem enviar o arquivo.",
+      );
+    }
+    if (session.case_id !== data.process_id) {
+      if (!options.resumeUploadId) await cancelUpload(session.id).catch(() => undefined);
+      throw new ApiClientError(
+        "validation",
+        "A sessão de upload pertence a outro processo. Selecione o processo vinculado à sessão para continuar.",
       );
     }
     if (!options.resumeUploadId) options.onSession?.(session);
