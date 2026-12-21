@@ -1990,3 +1990,5 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - EVIDENCE local: YAML de workflow e Maestro parseados com PyYAML; Mobile 17/17 testes, typecheck e lint PASS; `git diff --check` PASS. E2E iOS ainda não executado localmente (sem Xcode/macOS); CI novo aguarda push.
 - O contrato login/MFA real continua indisponível no backend. Este smoke cobre somente interface e recusa segura.
 - Próximo passo: push da fatia e inspecionar E2E nativo iOS em CI push e PR; corrigir falhas observadas e então fechar a cobertura frontend Mobile possível.
+- Primeiro E2E iOS push/PR falhou antes de iniciar o app: a seleção lexical do primeiro scheme do workspace escolheu `boost` (target de Pods), e o `.app` do produto não foi gerado. Evidência nos jobs `156664997834` e `156665020204`.
+- Correção no workflow: derivar scheme do `.xcodeproj` gerado (`DZ23JuridicoIA`) e validar sua presença no workspace antes de compilar; o smoke instala o produto correspondente. Ainda não há reteste da correção.
