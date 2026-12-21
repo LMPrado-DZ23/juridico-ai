@@ -1931,3 +1931,20 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - FE-20-59 pode ser tratado como `CI_VERIFIED` para os cenários Android cobertos. Isso não comprova iOS nativo, TalkBack/VoiceOver em dispositivo, validação completa de Dynamic Type, autenticação/MFA com backend real, nem prontidão para lojas.
 - Progresso da etapa Mobile: `70%` permanece como estimativa registrada anteriormente, não como razão objetiva de requisitos fechados. A execução Android fechou um gate pendente, mas iOS, revisão assistiva e integrações reais continuam sem validação; não recalcular sem revisar a matriz de aceite Mobile.
 - Próximo passo do bloco Mobile: consolidar a matriz de aceite restante e verificar se a CI disponível consegue compilar/executar iOS; concluir revisão assistiva aplicável. Desktop continua aguardando fechamento Mobile.
+
+## Mobile — E2E Android e build iOS na CI — 2026-12-21
+
+- EVIDENCE: SHA `aceb279377fdd05f4ead68b4b95f55ddf18b562b`; [Frontend gates push 50747431849](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50747431849). Android nativo Maestro concluiu `success` nos dois fluxos (offline e escala de fonte 200%/teclado); o job macOS `Mobile — build nativo iOS Simulator` passou por `expo prebuild`, `pod install` e `xcodebuild` sem assinatura. Web, Mobile estrutural e Desktop incidental também concluíram success nesse SHA.
+- `apps/mobile/README.md` e `docs/frontend/ACEITE.csv` refletem as evidências nativas novas. O Desktop continua não iniciado como bloco funcional; seu smoke de casca na matriz é apenas incidental.
+- Estado de aceite Mobile: os 4 requisitos FE-15 MUST possuem implementação e verificação local registradas, mas permanecem `LOCAL_VERIFIED` porque faltam Keychain/Keystore físico, API de autenticação/MFA compatível e revisão assistiva real. Não contar esses itens como requisitos obrigatórios integralmente verificados.
+- O iOS foi compilado para Simulator, não executado em E2E. Maestro continua comprovado apenas no Android. VoiceOver/TalkBack e fluxo autenticado de aprovação permanecem sem homologação.
+- A percentagem `70%` registrada acima é estimativa histórica da implementação local; não é um percentual formal calculado dos MUST. O denominador formal FE-15 é 4 MUST; `PASS` integral: `0/4` até remover as pendências de integração e dispositivo. Progresso global oficial continua `25/112 MUST = 22,3%` até a atualização completa da matriz.
+- O workflow push `50747431849` concluiu `success` em todos os jobs; a execução PR `50747439000` teve Android E2E `failure` apesar de iOS, Web e MCP passarem. A regressão específica e a correção local estão registradas abaixo; o reteste CI da correção continua obrigatório.
+
+## Regressão de rede offline no Android CI — 2026-12-21
+
+- EVIDENCE: artefato `mobile-android-maestro-evidence` do Frontend gates PR `50747439000`: screenshot do passo falho mostra a tela sem painel de conectividade; o fluxo falhou em `Você está offline`. O logcat confirma `airplaneModeOn=true` e perda de Wi-Fi antes de `ReactNativeJS: Running "main"`.
+- Causa raiz: `useNetworkStatus` registrava somente um listener depois de o estado nativo já mudar na inicialização; não lia o snapshot atual. O evento de rede que precedeu o listener não era refletido no estado React.
+- Correção em `apps/mobile/src/hooks/useNetworkStatus.ts`: instalar o listener e buscar `NetInfo.fetch()`; ignorar o resultado da busca se um evento ao vivo chegar antes, evitando sobrescrever estado recente. Regressão estrutural cobre a leitura inicial e a proteção contra resposta atrasada.
+- EVIDENCE local da correção: `npm --workspace apps/mobile test` -> 16/16 PASS; `npm --workspace apps/mobile run typecheck` -> PASS; `npm --workspace apps/mobile run lint` -> exit 0. `adb devices -l` não listou dispositivo local, portanto E2E nativo da correção ainda depende da CI.
+- Próximo passo: retestar o caso offline nos runs push e PR da nova revisão; somente depois promover FE-15-02 e a correção a `CI_VERIFIED` no comportamento offline.

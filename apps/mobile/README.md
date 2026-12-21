@@ -6,13 +6,14 @@ Aplicativo Expo/React Native da fatia **FE-15**. Esta entrega implementa a jorna
 
 - `IMPLEMENTED`: shell Expo, login orientado por sessão segura, expiração de sessão, navegação local, estados de carregamento/vazio/erro/offline/indisponível, fila, resumo, trilha, MFA server-side, decisão condicionada a hash e citação sob demanda.
 - `LOCAL_VERIFIED`: `npm run typecheck`, `npm run lint` e `npm test` passaram no workspace; a suíte tem 16 testes estruturais. APK Android `x86_64` compilado e aberto no emulador API 36 a partir de scratch curto, com NetInfo autolinkado; submissão de credencial sintética confirmou o fallback fail-closed sem sessão. A evidência e as limitações estão em `docs/frontend/PROGRESSO.md`.
-- `LOCAL_VERIFIED`: E2E Android nativo Maestro 2.14.0 cobre login offline e login com escala de fonte do sistema em 200%, teclado aberto e botão de envio corretamente desabilitado. Isso usa somente credenciais sintéticas inválidas.
-- `NOT_VERIFIED`: o build Android do checkout principal ainda esbarra no limite de caminho do Ninja no Windows; iOS nativo, Keychain/Keystore em dispositivo real, VoiceOver/TalkBack e revisão assistiva ainda não foram homologados.
+- `CI_VERIFIED`: [Frontend gates 50747431849](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50747431849) executou os dois fluxos Android Maestro (offline e fonte 200%/teclado) e compilou o app iOS para iOS Simulator no macOS.
+- `NOT_VERIFIED`: o build Android no checkout Windows original ainda esbarra no limite de caminho do Ninja; iOS E2E, Keychain/Keystore em dispositivo real, VoiceOver/TalkBack e revisão assistiva em dispositivo ainda não foram homologados.
 - `BLOCKED_BY_EXTERNAL_DEPENDENCY`: aprovação, MFA, casos, auditoria e páginas citadas dependem da API FastAPI verificada. O cliente exibe indisponibilidade honesta e não mantém dados fictícios.
 
 ## Contratos e segurança
 
 - `src/services/api.ts` é somente o contrato local da API. As operações ainda lançam `BackendUnavailableError`; não há backend falso nem resposta simulada no build.
+- `src/hooks/useNetworkStatus.ts` consulta o snapshot inicial via `NetInfo.fetch()` e assina as alterações ao vivo; uma leitura inicial atrasada não substitui um evento mais recente.
 - Aprovação exige confirmação do servidor, hash canônico e evento MFA. Não existe botão que aprove localmente.
 - `src/services/secure-session.ts` usa `expo-secure-store`, que mapeia para Keychain no iOS e Keystore no Android. Não usar AsyncStorage para tokens.
 - A ausência de conexão mostra estado offline; nenhuma alteração de aprovação é enfileirada ou concluída localmente.

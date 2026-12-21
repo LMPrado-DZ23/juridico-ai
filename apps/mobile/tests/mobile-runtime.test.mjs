@@ -11,6 +11,8 @@ test("listener de rede é removido e ignora eventos após desmontagem", async ()
     "utf8",
   );
   assert.match(source, /const unsubscribe = NetInfo\.addEventListener/);
+  assert.match(source, /NetInfo\.fetch\(\)/);
+  assert.match(source, /receivedLiveUpdate/);
   assert.match(source, /let mounted = true/);
   assert.match(source, /if \(mounted\) setIsOnline/);
   assert.match(source, /mounted = false/);
