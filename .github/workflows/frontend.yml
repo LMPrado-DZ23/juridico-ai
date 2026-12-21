@@ -242,18 +242,7 @@ jobs:
           working-directory: apps/mobile/android
           script: |
             ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
-            for attempt in $(seq 1 120); do
-              if adb shell cmd package list packages 2>&1 | grep -q '^package:'; then
-                break
-              fi
-              sleep 2
-            done
-            if ! adb shell cmd package list packages 2>&1 | grep -q '^package:'; then
-              adb shell ps -A || true
-              adb logcat -d -b all -t 500 || true
-              echo "Android package manager did not become ready after 240 seconds" >&2
-              exit 1
-            fi
+            for attempt in $(seq 1 120); do if adb shell cmd package list packages 2>&1 | grep -q '^package:'; then break; fi; sleep 2; done; if ! adb shell cmd package list packages 2>&1 | grep -q '^package:'; then adb shell ps -A || true; adb logcat -d -b all -t 500 || true; echo "Android package manager did not become ready after 240 seconds" >&2; exit 1; fi
             adb install -r app/build/outputs/apk/release/app-release.apk
             adb shell settings put system font_scale 1.0
             maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-offline" ../e2e/maestro/login-offline.yaml
