@@ -1,7 +1,7 @@
 # DZ23 Jurídico AI — Plano Mestre Completo (versão consolidada 2.0)
 
-**Data:** 17/12/2026 · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
-**Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9 e G-A1 a G-A5). Os arquivos de versão anteriores ficam só como histórico.
+**Data:** 17/12/2026 (atualizado em 18/12/2026: §27, §28 e decisões X1 a X6 e M1 a M4) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
+**Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9, G-A1 a G-A5, X1 a X6 em §27.10 e M1 a M4 em §28.13). O §27 (expansão para as áreas do Direito) e o §28 (MCP operacional) entraram em 18/12/2026. Os arquivos de versão anteriores ficam só como histórico.
 
 **Convenções:** **[R]** regra fixa do projeto · **[H]** hipótese a medir, com dono e prazo (§23) · **[D]** decisão do dono.
 
@@ -38,6 +38,8 @@
 24. Fora do escopo
 25. Decisões do dono
 26. Histórico do debate e definição de 10/10
+27. Expansão para as áreas do Direito
+28. MCP operacional, isolado por empresa, para a IA
 
 ---
 
@@ -47,7 +49,7 @@ Plataforma brasileira de inteligência jurídica para contencioso de massa que *
 
 - **Diferencial central:** trilha de deliberação humana: teses descartadas, alçada fixada, edições e aprovação vinculada ao hash da versão. Responde à pergunta regulatória "quem decide a estratégia?". O sistema **registra evidências** de que o advogado decidiu; ele não "prova" juridicamente nada por si só.
 - **Diferenciais a provar com medição:** rastreabilidade de cada afirmação até página e versão dos autos; debate entre provedores de IA distintos; checagem temporal de vigência; soberania (instalação própria ou nuvem privada, núcleo aberto).
-- **Primeiro recorte:** contencioso cível de consumo (JEC). Trabalhista só depois da validação.
+- **Primeiro recorte:** contencioso cível de consumo (JEC). Trabalhista só depois da validação. Expansão para as demais áreas do Direito, em ondas, com pacote de área e portão próprios: §27.
 - **Público inicial:** escritórios de contencioso de massa e departamentos jurídicos médios. Não disputar os clientes enterprise da Enter no curto prazo.
 - **Fatos competitivos** (rodadas de investimento, ação civil pública, números do CNJ): tratados como **[H]** até verificação com fonte no portão G2. Sem verificação, não são usados.
 
@@ -87,7 +89,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 - **Monólito modular + workers** em **FastAPI/Python** (E1); frontends em **TypeScript** (React + Vite).
 - **PostgreSQL** com pgvector e busca textual (FTS); armazenamento de objetos S3/MinIO; fila em Postgres com `SKIP LOCKED` primeiro, Redis só quando a carga exigir.
 - **Web primeiro.** Desktop (Tauri) e mobile nativo (Expo) depois do piloto (E3).
-- **MCP próprio** expõe os mesmos serviços de domínio da API: empresa (tenant) **sempre derivada da identidade autenticada**, nunca de campo enviado ou gerado por modelo; validação de emissor, audiência, expiração e escopo a cada chamada; log de auditoria com hash de entrada e saída; limites por empresa. Uma ferramenta MCP pode **solicitar** aprovação, nunca aprovar.
+- **MCP próprio** (especificação completa no §28) expõe os mesmos serviços de domínio da API: empresa (tenant) **sempre derivada da identidade autenticada**, nunca de campo enviado ou gerado por modelo; validação de emissor, audiência, expiração e escopo a cada chamada; log de auditoria com hash de entrada e saída; limites por empresa. Uma ferramenta MCP pode **solicitar** aprovação, nunca aprovar.
 - **Gateway de IA:** só APIs oficiais; proibido reutilizar tokens de aplicativos oficiais ou mascarar a identidade do cliente; nenhuma troca silenciosa de provedor; pseudonimização e inspeção de payload antes de cada envio (§10.2); orçamento por caso, usuário e empresa.
 - **RLS** em toda tabela privada; usuário da aplicação sem `BYPASSRLS`; testes negativos entre empresas desde a F1.
 - **Jobs:** chaves de idempotência, estados explícitos, leases com expiração, retry limitado, fila de falhas, cancelamento e reconciliação de chamadas externas cobradas.
@@ -344,6 +346,10 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-23 | ZIP seguro e cotas sem corrida | P3, P9 | P0 | Corpus de §5.4 rejeitado ou contido; jobs paralelos no mesmo processo não passam do teto; reserva de lease expirado é liberada; job antigo com token vencido não publica |
 | RQ-24 | Pseudonimização e inspeção de payload | P7, P9 | P0 | Metas por categoria de §10.2 |
 | RQ-25 | Destruição criptográfica com trilha preservada | P5, P6 | P1 | Teste de §10.3 |
+| RQ-26 | MCP: escopos e catálogo | P8, P9 | P1 | §28.11 |
+| RQ-27 | MCP: injeção de instruções | P9 | P0 | §28.11 |
+| RQ-28 | MCP: operação e revogação em até 60 s | P5 | P1 | §28.11 |
+| RQ-29 | MCP: dados pessoais pseudonimizados por padrão | P7, P9 | P0 | §28.11 |
 
 ## 13. Protocolo de avaliação
 
@@ -452,7 +458,7 @@ Candidato a avaliar no G5: conector de legislação consolidada com texto vigent
 | Semana 0 | Decisões E1–E9 | ✅ assinadas pelo dono |
 | F0-A (local, somente leitura; sem. 1–2) | Licenças (G1), fontes (G5), custo e qualidade com autos sintéticos de 1k/5k/20k páginas (G6), wireframes, ROPA preliminar, modelo de ameaças detalhado | Portões fechados com evidência |
 | F0-B (ações externas, cada uma confirmada pelo dono; sem. 1–2, em paralelo) | Entrevistas, advogado revisor e assessoria (G7), cotações (G4), termos (G3), fatos competitivos (G2) | Portões fechados com evidência |
-| F1 Fundação (sem. 3–6) | Auth OIDC/PKCE, organizações, RLS, papéis, API, contrato MCP, CI com varreduras | Zero acesso cruzado nos testes negativos |
+| F1 Fundação (sem. 3–6) | Auth OIDC/PKCE, organizações, RLS, papéis, API, contrato MCP (entregas do MCP por fase em §28.12), CI com varreduras | Zero acesso cruzado nos testes negativos |
 | F2 Autos grandes (sem. 7–11) | Upload retomável, inventário, ZIP seguro, OCR, classificação de peças, ficha, cronologia, cotas e fila justa | RQ-16 a RQ-23; RQ-24 medido no conjunto rotulado |
 | F3 Provas e pesquisa (sem. 13–15) | Matriz de provas, busca híbrida, validador de citações (G8 antes) | Detecção de erros plantados |
 | F4 Debate (sem. 16–18) | Gateway, pseudonimização, papéis, rodadas, orçamento, cancelamento | RQ-24 no gateway; comparação medida contra modelo único |
@@ -462,7 +468,9 @@ Candidato a avaliar no G5: conector de legislação consolidada com texto vigent
 
 **Caminho crítico:** Semana 0 → G7 advogado revisor → G1/G5 fontes → F1 RLS e isolamento → F2 autos grandes → F3 validador (G8 antes) → F5 aprovação e manifesto → G9 → piloto. Folga: semana 12 (após a F2) e semana 25 (antes do piloto). As semanas acima valem para a linha de base de 26 semanas; com equipe completa, as fases são comprimidas proporcionalmente para 16. Atraso maior que a folga → o dono decide entre cortar escopo e mover a data.
 
-**Trilho completo (após o piloto, reestimar com dados da F0):** F6 desktop Windows e mobile; F7 carteira, detector de padrões e acordos com jurimetria calibrada; F8 integrações com tribunais autorizados; F9 piloto ampliado; F10 homologação (carga, segurança, restauração, distribuição).
+**Expansão por áreas do Direito:** depois do piloto, por ondas, com GOAL próprio (§27.6 e §27.9).
+
+**Trilho completo (após o piloto, reestimar com dados da F0):** F6 desktop Windows e mobile (só o frontend foi antecipado, ver §25); F7 carteira, detector de padrões e acordos com jurimetria calibrada; F8 integrações com tribunais autorizados; F9 piloto ampliado; F10 homologação (carga, segurança, restauração, distribuição).
 
 ### 20.1 Plano de completude setorial e lacunas remanescentes
 
@@ -613,6 +621,12 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 | G-A4 | O nome do repositório não muda o nome do projeto |
 | G-A5 | Sem teto de gasto com IA na construção; custo registrado por fatia e por fase |
 
+**Expansão por áreas (18/12/2026):** decisões X1 a X6 em §27.10.
+
+**MCP operacional (18/12/2026):** decisões M1 a M4 em §28.13.
+
+**Frontend antecipado (18/12/2026):** o dono pediu que todos os frontends (site, web, celular e computador) sejam levados ao padrão profissional já agora, pela missão `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular (Expo) e computador (Tauri) previstos em E3; backend e portões seguem o cronograma.
+
 ## 26. Histórico do debate e definição de 10/10
 
 | Revisor | Rodada 1 (v1.3) | Rodada 2 (v1.4) | Rodada 3 (v1.5) |
@@ -624,8 +638,347 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 
 **Pendências da ata, resolvidas no texto do plano** (implementação, teste e evidência continuam pendentes nas fases F1, F2 e F5): CODEX-R3-01 (metas do detector, §10.2) · CODEX-R3-02 (protocolo de capacidade, §5.6) · DS-R3-01 (inventário por arquivo, §5.3) · DS-R3-02 (política combinada de ZIP, §5.4) · GEM-R3-01 (janela de MFA cobre exportação regular, §7) · GEM-R3-02 (ZIP limitado pela cota restante, §5.4) · DS-R3-03 ("MFA de reforço recente", §7) · DS-R3-04 (folga fora da linha de base, §20).
 
+**Revisão do §27 (18/12/2026):** proposta revisada em 2 rodadas (Codex reprova na 1ª com 1 alto e aprova na 2ª; DeepSeek reprova na 1ª com 3 altos, corrigidos) e, já incorporada, na revisão final (Codex aprova; DeepSeek aprova, 0 crítico ou alto).
+
 **Incidente registrado:** na rodada 1, o roteador substituiu automaticamente o DeepSeek por outro modelo, que assinou como "DeepSeek". A resposta foi descartada e, desde então, cada provedor é chamado pela API oficial com o modelo conferido na resposta.
 
 **Definição de 10/10:**
 - **Do plano:** todos os revisores aprovam sem objeção crítica ou alta; cada requisito tem teste de aceite e fase de aceite; cada hipótese tem dono, método e prazo; cada portão tem responsável, prazo e consequência. O conteúdo v1.2–v1.5 atingiu esse critério na rodada 3; a consolidação passou pela revisão do documento único, que trouxe os reforços de §5.2 (hash pelo servidor), §5.4 (limites sobre bytes reais), §7 (MFA preso à sessão e hash da decisão), §10.1 (dados sensíveis), §10.2 (regra de bloqueio) e §6.1 (repositório público).
 - **Da execução:** só existe depois que os portões fecharem com evidência executada e revisão independente. Pareceres brutos do debate: `docs/debate/`.
+
+## 27. Expansão para as áreas do Direito
+
+### 27.1 Resumo
+
+Hoje o plano cobre **uma área**: contencioso cível de consumo no Juizado Especial (JEC), com o trabalhista previsto para depois da validação (§1, decisão E4). Esta seção define como levar o produto às demais áreas **sem refazer o núcleo**. Cada área nova entra como um **pacote de área** com fontes, regras, modelos, conjunto de testes e um advogado especialista próprios, e só é liberada quando passa por um portão de qualidade medido.
+
+Recomendação: **manter o piloto em consumo** e expandir em ondas depois dele. Dentro de cada onda, as áreas são construídas e liberadas **uma de cada vez, na ordem em que aparecem na tabela de ondas (§27.6)**: a próxima só começa depois que a anterior passa no seu próprio portão, salvo decisão expressa do dono. A primeira é o trabalhista, como o plano já prevê.
+
+### 27.2 O que já serve para qualquer área de contencioso (núcleo)
+
+Não muda por área e não precisa ser refeito:
+- ingestão de autos grandes, OCR, inventário e completude (§5);
+- ficha do caso, linha do tempo e matriz alegação × prova (§3);
+- validador de citações com os 8 estados e a regra de exportação (§8.1 e §8.3);
+- debate entre provedores, orçamento e intervenção humana (§9);
+- minuta, decisão humana com hash e MFA, manifesto e trilha (§7);
+- isolamento entre empresas, LGPD, MCP, custos e auditoria (§4, §6, §10).
+
+### 27.3 O que cada área exige: o "pacote de área"
+
+Uma área só está **coberta** quando tem todos os itens abaixo, versionados e com dono:
+
+| Item | O que é | Exemplo (trabalhista) |
+|---|---|---|
+| A1 Fontes | Leis, súmulas, enunciados e normas da área, com vigência no tempo e licença registrada (§8.4) | CLT com histórico (incl. Reforma de 2017), súmulas e OJs do TST |
+| A2 Regras temporais | Regras intertemporais próprias, revisadas pelo especialista: qual marco temporal vale para cada matéria | Direito material pelo marco definido pelo especialista para cada matéria (fato gerador, dano, ato, contrato ou outro); processual pela data da prática do ato, respeitados os atos já praticados (CPC art. 14); precedentes conforme modulação, cancelamento ou superação |
+| A3 Peças e ritos | Taxonomia de peças, ritos, tribunais e sistemas (PJe, eproc, e-SAJ, PJe-JT) para a classificação | Reclamação, contestação, ata de audiência, sentença, recurso ordinário |
+| A4 Prazos e cálculos | Regras de prazo e de valores exibidas como apoio, nunca decididas pelo modelo | Prazos em dias úteis; cálculos de verbas só como conferência |
+| A5 Modelos de minuta | Estruturas de peça revisadas pelo especialista, sem tese pronta escolhida pelo sistema | Contestação trabalhista padrão |
+| A6 Dados sensíveis | Mapa de dados pessoais e sensíveis da área, regras de pseudonimização (§10.2) | Saúde em atestados e acidentes; dados sindicais |
+| A7 Conjunto de avaliação | Protocolo do §13 aplicado à área: mínimo de 60 casos sintéticos com erros plantados próprios da área, divisão desenvolvimento/validação/teste com teste lacrado, avaliação cega por 2 advogados da área com kappa ≥ 0,6, unidade de análise e pré-registro. Se não houver amostra real, a limitação fica declarada e o resultado não é apresentado como equivalente ao do piloto. Amostra real pseudonimizada só com aprovação da assessoria LGPD no RIPD: base legal específica, autorização do escritório, minimização, isolamento por empresa, proibição de uso para treino e prazo de descarte definido | Erros plantados com súmula cancelada e regra pré e pós-reforma |
+| A8 Especialista | Advogado da área contratado para revisar A2, A5, A7 e assinar o portão | Advogado trabalhista |
+| A9 Riscos e limites | O que a área **não** pode ter (ex.: valores de acordo por modelo, §24) e alertas obrigatórios | Sem cálculo final de condenação pelo modelo |
+
+### 27.4 Portão de liberação por área (G-AREA)
+
+Uma área só é liberada para clientes quando:
+1. O pacote (A1 a A9) está completo e revisado.
+2. **Validador apto na área:** detecção ≥ 95% dos erros plantados com intervalo de confiança registrado e **zero** falso "CONFIRMADA" para citação inexistente, medidos no conjunto da área (as metas do §8.1 valem por área, não se transferem).
+3. **Critérios de aprovação pré-registrados e atingidos** na área, definidos antes da avaliação pelo especialista e pelo dono, com intervalo de confiança e tamanho mínimo de amostra. Piso para qualquer área: 100% das referências em peças aprovadas com origem recuperável; taxa de erros graves por peça não superior à da linha de base manual da própria área; aproveitamento da minuta ≥ 70% e redução do tempo de revisão ≥ 50%, que são as metas de referência do §13, salvo meta diferente justificada no pré-registro. Conclusões valem só para aquele recorte.
+   **Reprovação:** se qualquer critério falhar, a área não é liberada; registra-se o resultado, corrige-se o pacote e faz-se nova avaliação com conjunto de teste novo e lacrado. Área já liberada que falhar na revalidação volta ao estado anterior (desligada) até passar de novo.
+4. Sign-off do especialista e da assessoria LGPD (o mesmo papel do G8 e do G7 no piloto).
+5. Revisão de segurança dos dados sensíveis da área (RIPD atualizado).
+
+O G-AREA é um **portão global**: vale para todas as empresas ao mesmo tempo. Estados de uma área:
+- **Não aprovada:** invisível para clientes; existe só em ambiente interno, com dados sintéticos.
+- **Avaliação controlada** (opcional, para coletar a amostra real do A7): só para um escritório autorizado por escrito pelo dono, com chave separada, escopo limitado, exportação bloqueada, aprovação no RIPD e aviso claro de que é avaliação.
+- **Liberada:** só depois do G-AREA completo. A partir daí uma chave por empresa pode ligar ou desligar a área.
+
+**Revalidação:** o portão da área é refeito a cada 12 meses e sempre que houver mudança legislativa ou jurisprudencial relevante na área (ex.: nova lei, súmula cancelada, tese superada).
+
+### 27.5 Classificação de todas as áreas
+
+**Modo:** *Contencioso* = processos com autos, onde o produto já funciona. *Consultivo* = trabalho sem autos (pareceres, contratos, operações), que precisa de um módulo novo (§27.7). *Misto* = as duas coisas.
+**Sensibilidade:** mede o risco para pessoas, não só o tipo de dado. Alta = dados sensíveis (LGPD art. 11), crianças e adolescentes (art. 14), sigilo, risco à liberdade, ou risco relevante à saúde, à segurança ou a comunidades atingidas.
+
+A lista abaixo cobre as áreas **prioritárias**; não é uma promessa de cobertura completa. Qualquer área não listada (por exemplo: criança e adolescente, povos indígenas e comunidades quilombolas, pessoa com deficiência, societário e M&A) entra pelo mesmo procedimento: pacote de área e portão G-AREA próprios.
+
+#### 27.5.1 Principais áreas
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Consumidor | Contencioso | Média | **Piloto** |
+| Trabalhista | Contencioso | Alta (saúde, sindical) | 1 |
+| Civil (responsabilidade civil, obrigações, posse) | Contencioso | Média | 1 |
+| Bancário e financeiro (revisional, fraude) | Contencioso | Média | 1 |
+| Securitário | Contencioso | Média | 1 |
+| Saúde suplementar (planos de saúde) | Contencioso | Alta (saúde) | 2 |
+| Previdenciário | Contencioso | Alta (saúde) | 2 |
+| Imobiliário (locação, despejo, usucapião, condomínio) | Misto | Média | 2 |
+| Tributário (execução fiscal, defesas) | Misto | Média | 3 |
+| Administrativo (licitações, servidores, improbidade) | Misto | Média | 3 |
+| Empresarial (recuperação judicial e falência) | Misto | Média | 3 |
+| Família e sucessões | Contencioso | **Alta** (segredo de justiça, crianças) | 4 |
+| Digital e proteção de dados | Misto | Alta | 4 |
+| Penal | Contencioso | **Alta** (liberdade, sigilo) | 5 |
+
+#### 27.5.2 Direito público
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Processual (civil, penal, trabalhista) | Transversal: incorporado em cada pacote | — | com cada área |
+| Constitucional (controle, tribunais superiores) | Contencioso | Média | 4 |
+| Eleitoral | Contencioso | Média, prazos curtíssimos | 5 |
+| Financeiro e orçamentário | Consultivo | Baixa | 6 |
+| Internacional público | Consultivo | Média | 6 |
+| Militar | Contencioso | Alta | 5 |
+| Urbanístico | Misto | Baixa | 4 |
+| Regulatório (agências) | Misto | Média | 4 |
+
+#### 27.5.3 Direito privado
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Contratual | Consultivo | Média | 6 (módulo consultivo) |
+| Propriedade intelectual | Misto | Média | 4 (contencioso) · 6 (registro) |
+| Internacional privado | Misto | Média | 6 |
+| Agrário e agronegócio | Misto | Média | 4 |
+| Marítimo, portuário e aeronáutico | Misto | Média | 5 |
+| Trânsito | Contencioso | Média | 2 |
+| Notarial e registral | Consultivo/extrajudicial | Média | 6 |
+
+#### 27.5.4 Difusos, coletivos e novos nichos
+
+| Área | Modo | Sensibilidade | Onda |
+|---|---|---|---|
+| Ambiental | Misto | **Alta** (dano ambiental, comunidades atingidas) | 4 |
+| Médico e da saúde (erro médico, judicialização) | Contencioso | **Alta** (saúde) | 3 |
+| Desportivo | Misto | Média | 5 |
+| Entretenimento, mídia e moda | Misto | Média | 6 |
+| Minerário | Misto | **Alta** (dano ambiental, comunidades, segurança) | 5 |
+| Energia | Misto | **Alta** (segurança, comunidades) | 5 |
+| Econômico e concorrencial (CADE) | Misto | Média | 5 |
+| Compliance e integridade | Consultivo | Alta | 6 |
+| Direitos humanos | Contencioso | **Alta** | 5 |
+| Educacional | Contencioso | **Alta** (estudantes menores, art. 14) | 4 |
+| Terceiro setor | Consultivo | Baixa | 6 |
+| Animal | Contencioso | Baixa | 4 |
+| Startups e inovação | Consultivo | Baixa | 6 |
+| Meios alternativos (mediação, arbitragem) | Misto | Média (confidencialidade) | 5 |
+
+### 27.6 Ondas e critério de ordem
+
+**Exceção declarada:** o trabalhista tem sensibilidade Alta e mesmo assim abre a Onda 1, porque o próprio plano já o previa logo depois do piloto (§1) e porque é o maior volume de contencioso de massa depois do consumo. A exceção é compensada pela condição da Onda 1 (RQ-24 aprovado antes de começar) e pelas regras de saúde do §27.8.
+
+A ordem segue quatro critérios: **volume de contencioso de massa** (maior primeiro), **reaproveitamento** do que o piloto já validou, **sensibilidade** (mais sensível depois, com mais maturidade) e **disponibilidade de fontes abertas**.
+
+| Onda | Áreas | Por quê |
+|---|---|---|
+| Piloto | Consumo/JEC | Decisão E4 |
+| 1 | Trabalhista, civil, bancário, securitário (nesta ordem) | Alto volume; reaproveita quase tudo do piloto; trabalhista já previsto no plano. **Condição:** o trabalhista tem dados de saúde (atestados, acidentes), então a Onda 1 só começa com a pseudonimização e a inspeção de payload aprovadas no RQ-24 |
+| 2 | Previdenciário, saúde suplementar, imobiliário, trânsito | Alto volume, com dados de saúde: exige maturidade da pseudonimização (RQ-24) |
+| 3 | Tributário, administrativo, recuperação judicial, médico | Fontes e cálculos mais complexos; autos muito grandes |
+| 4 | Família e sucessões, educacional, digital, constitucional, regulatório, urbanístico, PI contenciosa, agrário, ambiental, animal | Segredo de justiça e crianças; nichos com volume menor |
+| 5 | Penal, eleitoral, militar, direitos humanos, concorrencial, energia, minerário, marítimo, desportivo, arbitragem | Maior risco ou volume pequeno; exigem regras próprias |
+| 6 | Áreas consultivas (contratual, compliance, terceiro setor, startups, notarial, financeiro público, internacional, entretenimento, PI de registro) | Dependem do módulo consultivo (§27.7) |
+
+Prazos por onda ficam como **[H]** até o piloto medir custo e esforço reais de um pacote (§27.9).
+
+### 27.7 Módulo consultivo (novo, depois do piloto)
+
+O produto atual parte de autos. Áreas consultivas precisam de outro fluxo: **pedido do cliente → documentos (contratos, estatutos, normas) → análise com fontes verificadas → parecer ou minuta contratual → decisão humana registrada**. Reaproveita validador, debate, decisão humana, trilha e isolamento; muda a ingestão (sem inventário de autos), a taxonomia e os modelos. Exige um plano próprio, com debate e revisão, antes de ser construído.
+
+### 27.8 Regras específicas obrigatórias
+
+- **Penal:** nada de recomendação sobre culpa, delação ou dosimetria feita pelo modelo; sigilo de inquérito; alerta reforçado de revisão humana; proibido rotular pessoas (§24).
+- **Família, sucessões, infância e educacional:** segredo de justiça respeitado em todas as camadas; acesso restrito por papel. O pacote separa **criança** e **adolescente**: ambos têm proteção especial e o princípio do melhor interesse (LGPD art. 14), mas a regra de consentimento específico de um dos pais (art. 14, §1º) vale para crianças; para cada caso registra-se a base legal aplicável. **Controle interno do produto** (mais restritivo que a lei, por política de segurança): dados de crianças e adolescentes ficam bloqueados para provedores externos por padrão, salvo liberação documentada.
+- **Saúde, previdenciário, médico e trabalhista (atestados, acidentes, doenças ocupacionais):** dados de saúde tratados como sensíveis (art. 11), com pseudonimização obrigatória e bloqueio de envio se o detector falhar.
+- **Eleitoral:** o pacote preserva a unidade legal de cada prazo (horas, dias ou marcos), calcula pela norma e pelo calendário eleitoral aplicáveis (inclusive regras que afastam a contagem em dias úteis no período eleitoral) e exibe data, hora, fuso, marco inicial e fundamento, com destaque para prazos curtos; nenhuma automação de envio.
+- **Tributário e trabalhista:** cálculos sempre como conferência, com memória de cálculo; nunca valor final decidido pelo modelo.
+- **Todas:** sem promessa de resultado e sem claim de superioridade não medido (§14 e §24).
+
+### 27.9 Impacto em equipe, custo e prazo
+
+- Cada pacote de área exige pelo menos um **especialista** (contrato por área) e trabalho de engenharia de IA para fontes, taxonomia e avaliação. Estimativa inicial **[H]**: 4 a 8 semanas por área da onda 1, menos nas seguintes por reaproveitamento. O piloto mede o valor real.
+- Fontes pagas por área (inteiro teor, bases especializadas) entram no orçamento com cotação, como na E7.
+- O cronograma do piloto **não muda**: a construção da expansão só começa depois do piloto e de um novo GOAL (ou decisão formal do dono) que defina capacidade, orçamento, prioridades e se ela corre em paralelo ao trilho F6 a F10, que também terá GOAL próprio. Antes disso, só a preparação limitada da decisão X4.
+
+### 27.10 Decisões
+
+Adotadas a pedido do dono em 18/12/2026 ao incorporar esta seção ao plano; ratificação pelo merge do PR que a introduz (como as decisões do GOAL).
+
+| ID | Decisão | Situação |
+|---|---|---|
+| X1 | Manter o piloto só em consumo/JEC | **Adotada** |
+| X2 | Adotar o "pacote de área" (§27.3) e o portão G-AREA (§27.4) como regra para qualquer área nova | **Adotada** |
+| X3 | Aprovar a ordem das ondas (§27.6), revisável com os dados do piloto | **Adotada** |
+| X4 | Preparar o pacote trabalhista durante a F0 a F5, limitado a: contratar o especialista, levantar fontes e licenças e desenhar o conjunto de avaliação sintético. Sem construir produto, sem dados de cliente e sem tirar capacidade do caminho crítico do piloto | **Adotada**, condicionada a orçamento para o especialista |
+| X5 | Planejar o módulo consultivo (§27.7) como projeto separado | **Adotada**: projeto separado depois do piloto |
+| X6 | Incorporar ao Plano Mestre como §27 | **Feito** em 18/12/2026, com revisão de Codex e DeepSeek |
+
+### 27.11 Riscos
+
+| Risco | Efeito | Mitigação |
+|---|---|---|
+| Expandir antes de validar o piloto | Qualidade cai em todas as áreas | X1 e portão G-AREA |
+| Métrica de uma área usada como se valesse para outra | Promessa falsa ao cliente | Metas medidas por área (§27.4, item 2) |
+| Fontes sem licença ou incompletas | Citação errada; risco legal | A1 com licença registrada; cobertura exibida na tela |
+| Dados sensíveis e sigilo em qualquer área de sensibilidade Alta (saúde, previdenciário, médico, trabalhista, família, infância, educacional, penal, militar, direitos humanos, dados sindicais) | Incidente de LGPD ou quebra de segredo de justiça | Risco registrado em cada pacote a partir do mapa A6, com responsável, gatilho, teste e bloqueio; §27.8; RIPD por área |
+| Falta de especialista | Pacote sem revisão | Área não é liberada sem A8 |
+| Fontes desatualizadas depois da liberação (lei revogada, súmula cancelada, tese superada) | Citação errada em área já liberada | Dono das fontes por área, atualização com prazo definido, versionamento, alerta de revogação ou cancelamento e revalidação do portão (§27.4) |
+| Liberar área para uma empresa antes do portão | Uso sem validador, especialista ou RIPD | G-AREA global (§27.4); chave por empresa só depois dele |
+
+## 28. MCP operacional, isolado por empresa, para a IA
+
+### 28.1 Objetivo e princípios
+
+O MCP próprio permite que uma IA autorizada pelo usuário (Claude, ChatGPT, Codex, agentes internos ou do cliente) **consulte o caso e trabalhe em rascunho** com o mesmo nível de segurança da aplicação web. Princípios [R]:
+- **Mesmos serviços de domínio da API:** o servidor MCP não acessa o banco por conta própria nem tem atalhos; toda chamada passa pelas mesmas regras de autorização, RLS, auditoria, cotas e validações da API (§4).
+- **Empresa só da identidade:** o token é preso a **uma** empresa, escolhida pelo usuário na tela de consentimento; nada nos argumentos, no conteúdo dos autos ou na saída de modelo muda a empresa.
+- **A IA nunca decide:** pode ler, propor e pedir; aprovar, exportar peça aprovada, liberar citação e aceitar inventário são sempre do humano autenticado na aplicação (§7).
+- **Menor privilégio:** permissão efetiva = escopos do token ∩ papel do usuário ∩ política da empresa ∩ **acesso ao caso** definido na aplicação (equipe do caso, segredo de justiça, barreiras éticas). O MCP nunca enxerga caso que o usuário não veria na aplicação.
+- **Tudo auditado e revogável** a qualquer momento, por usuário, empresa ou globalmente.
+
+### 28.2 Arquitetura e protocolo
+
+- **Transporte:** MCP sobre HTTP com streaming (Streamable HTTP), só HTTPS, versão do protocolo fixada e anunciada; stdio só para uso local de desenvolvimento, sem dados de cliente.
+- **Autorização:** OAuth 2.1 com PKCE obrigatório. O servidor MCP é **servidor de recurso**: publica os metadados do recurso protegido (RFC 9728) e aponta para o servidor de autorização do produto (o mesmo OIDC da F1). Tokens com audiência presa ao servidor MCP (indicador de recurso, RFC 8707) e validados a cada chamada (emissor, audiência, expiração, escopo, revogação).
+- **Separação de tokens:** a API principal recusa tokens emitidos para o MCP e o MCP recusa tokens da API ou de outros serviços; um token MCP vazado não alcança nenhum endpoint fora do catálogo do §28.4. Tokens presos ao remetente (DPoP) ficam como **[H]** a avaliar na F1.
+- **Sem repasse de token:** o servidor MCP nunca aceita token emitido para outro serviço nem repassa o token do usuário a terceiros; chamadas internas usam credencial de serviço própria com o contexto da empresa já resolvido.
+- **Tokens:** acesso de curta duração [H: 15 min], renovação rotativa com detecção de reuso, vínculo ao cliente OAuth; revogação efetiva em até 60 s.
+- **Registro de clientes:** só clientes em lista permitida pela empresa (ou registro dinâmico restrito ao que o admin aprovar). A aprovação é pelo `client_id`, pelas **URIs de retorno exatas** e pelo dono verificado, **nunca pelo nome exibido**; todo registro e aprovação vai para a trilha; há limite de registros por empresa. Qualquer divergência de URI ou de metadados no momento da autorização recusa o fluxo.
+- **Contrato versionado:** catálogo de ferramentas, esquemas de entrada e saída e descrições ficam versionados junto com os contratos de §11; mudança incompatível = versão nova com período de convivência e aviso.
+
+### 28.3 Escopos
+
+| Escopo | Libera | Papéis que podem conceder |
+|---|---|---|
+| `casos:ler` | Lista e ficha de casos | advogado, revisor, analista, auditor |
+| `autos:ler` | Busca nos autos, texto por página com referência | advogado, revisor, analista |
+| `provas:ler` | Matriz alegação × prova, linha do tempo | advogado, revisor, analista |
+| `fontes:ler` | Legislação com vigência, precedentes, estado de citações | advogado, revisor, analista |
+| `minutas:ler` | Conteúdo e versões de minutas | advogado, revisor |
+| `citacoes:validar` | Pedir validação ao validador determinístico | advogado, revisor |
+| `rascunho:escrever` | Criar ou sugerir versão de rascunho, notas, propostas de vínculo de prova | advogado |
+| `debate:iniciar` | Iniciar debate dentro do orçamento | advogado (analista nunca, §2) |
+| `aprovacao:solicitar` | Colocar uma versão na fila de aprovação | advogado |
+| `auditoria:ler` | Trilha de auditoria | auditor, admin_empresa |
+| `custos:ler` | Custo por caso e usuário | admin_empresa |
+
+Não existem escopos para aprovar, exportar, liberar citação, aceitar inventário, administrar usuários, apagar dados ou escolher empresa.
+
+### 28.4 Catálogo de ferramentas
+
+**Leitura** (sem efeito colateral):
+
+| Ferramenta | Escopo | Retorna |
+|---|---|---|
+| `listar_casos` | casos:ler | Casos com status, prazo e progresso, paginados |
+| `obter_caso` | casos:ler | Ficha (número CNJ, partes, pedidos, valores, datas) e completude dos autos (§5.3); até RQ-29, só o **modo minimizado** da trava de dados (§28.12) |
+| `buscar_nos_autos` | autos:ler | Trechos com documento, versão, página e posição (busca híbrida) |
+| `obter_pagina` | autos:ler | Texto da página e confiança do OCR, com referência; nunca o binário inteiro dos autos |
+| `matriz_de_provas` | provas:ler | Alegação × prova × estado × justificativa |
+| `linha_do_tempo` | provas:ler | Eventos com referência à página |
+| `buscar_legislacao` | fontes:ler | Dispositivo na redação vigente na data informada, com fonte e versão |
+| `buscar_precedentes` | fontes:ler | Precedentes com metadados de modulação e cobertura declarada |
+| `estado_das_citacoes` | fontes:ler | Estado de cada citação de uma minuta (escrito só pelo validador) |
+| `obter_minuta` | minutas:ler | Versão, estado (rascunho, em revisão, aprovado, exportado) e hash |
+| `trilha_de_auditoria` | auditoria:ler | Eventos filtráveis, somente leitura |
+| `custo_do_caso` | custos:ler | Custo por caso, usuário e provedor |
+
+**Escrita controlada** (sempre com chave de idempotência; **nunca altera versão em revisão, na fila ou aprovada, nunca invalida aprovação e nunca cancela pedido de aprovação**; toda escrita sobre minuta indica a versão-base e falha se ela mudou):
+
+| Ferramenta | Escopo | Efeito | Trava |
+|---|---|---|---|
+| `validar_citacoes` | citacoes:validar | Dispara o validador determinístico | O resultado é do validador, não da IA |
+| `criar_rascunho` / `sugerir_edicao` | rascunho:escrever | Cria uma **nova versão de rascunho separada**, a partir de uma versão-base | A versão em revisão ou aprovada continua intacta; só um humano na aplicação decide adotar o rascunho, e é essa adoção humana que pode invalidar uma aprovação (§7) |
+| `adicionar_nota` | rascunho:escrever | Nota interna no caso | Marcada como gerada por IA via MCP; não depende de versão (idempotência pela chave) |
+| `propor_vinculo_de_prova` | rascunho:escrever | Proposta de vínculo na matriz | Fica pendente até revisão humana |
+| `iniciar_debate` | debate:iniciar | Debate com orçamento | Bloqueado com autos incompletos (§3); acima do limite do admin exige confirmação humana na aplicação, presa à chamada exata (caso, versão, custo estimado, cliente OAuth, chave de idempotência), de uso único e com validade curta |
+| `solicitar_aprovacao` | aprovacao:solicitar | Coloca a versão na fila | Bloqueado com autos incompletos (§3); limite de pedidos pendentes por caso, usuário e empresa; só um humano aprova, com MFA (§7); a fila mostra que o pedido veio de IA via MCP e o hash exato da versão; a aprovação vale só para esse hash |
+
+**Proibido via MCP** [R]: aprovar, devolver em nome do revisor, exportar peça aprovada, liberar citação NÃO CONFIRMADA ou INDISPONÍVEL, aceitar inventário com falhas, protocolar, assinar, alterar papéis, usuários, cotas ou política de provedores, apagar dados, trocar de empresa.
+
+**Recursos MCP:** só páginas (nunca o documento inteiro nem binário), com identificadores opacos, os mesmos limites de tamanho e as mesmas regras de `obter_pagina`; a listagem de recursos é filtrada por empresa e por acesso ao caso, paginada e sem revelar a existência de itens não autorizados. **Prompts MCP:** só modelos fixos e versionados publicados pela DZ23 (ex.: "resumir caso com referências"), sem instruções vindas de dados de cliente.
+
+### 28.5 Isolamento entre empresas
+
+- Empresa resolvida do token no início da chamada e aplicada na sessão do banco (RLS); qualquer `empresa_id`, `tenant` ou equivalente nos argumentos é **ignorado e registrado** como tentativa.
+- Identificadores opacos; recurso de outra empresa e recurso inexistente devolvem **o mesmo erro, no mesmo tempo** (sem enumeração).
+- Cache, índice vetorial, busca textual, fila e deduplicação separados por empresa (§6.1); nenhuma resposta traz metadado de outra empresa.
+- Usuário com acesso a várias empresas precisa de um consentimento e um token por empresa.
+
+### 28.6 Injeção de instruções e conteúdo não confiável
+
+- Conteúdo de autos, documentos e fontes volta **marcado como dado não confiável** e separado dos campos de controle; o servidor nunca executa ação por causa de texto encontrado nesse conteúdo.
+- Descrições de ferramentas fixas, revisadas e versionadas; mudança de descrição passa por revisão de segurança (contra envenenamento de ferramenta).
+- Limites de tamanho por resposta e paginação obrigatória; nenhuma ferramenta devolve os autos inteiros (§5.6).
+- Ferramentas de escrita só agem sobre o caso e a versão indicados; não aceitam comandos em linguagem natural para outras ações.
+
+### 28.7 Dados pessoais e LGPD
+
+- O cliente MCP pode ser um modelo de terceiro escolhido pelo usuário; os dados que saem pelo MCP **deixam o ambiente do produto**. Por isso:
+  - **padrão:** respostas com **pseudonimização** (§10.2) e sem dados sensíveis (art. 11) nem de crianças e adolescentes (art. 14);
+  - envio de dado identificado (não sensível) só se o admin da empresa ligar, com aceite registrado da política de transferência, versão da política e lista de clientes permitidos;
+  - **dados sensíveis (art. 11) e dados de crianças e adolescentes (art. 14) nunca saem pelo MCP, em nenhuma configuração** [R]; se o detector falhar ou ficar em dúvida, a resposta é bloqueada;
+  - o RIPD da empresa (§10) cobre o uso do MCP; o titular (P7) é atendido pelo canal do escritório.
+- Logs do MCP guardam hash de entrada e saída, nunca o conteúdo integral.
+
+### 28.8 Limites, custos e confiabilidade
+
+- Limites de taxa por token, usuário, cliente e empresa; cotas diárias; orçamento por caso para ferramentas que custam (debate e validação, §15).
+- Idempotência em toda escrita, com chave isolada por empresa, usuário, cliente e ferramenta; repetição com os mesmos argumentos devolve o mesmo resultado sem nova cobrança; a mesma chave com argumentos diferentes é recusada.
+- Tempo máximo por chamada e cancelamento; operações longas devolvem identificador de acompanhamento.
+- Erros padronizados (sem permissão, escopo insuficiente, limite atingido, autos incompletos, indisponível) sem vazar detalhe interno.
+
+### 28.9 Auditoria
+
+Toda chamada vai para a trilha append-only assinada (§7): usuário, empresa, cliente OAuth, ferramenta, escopo, versão do contrato, hash da entrada e da saída, resultado, latência e custo. Tentativas negadas e argumentos de empresa ignorados geram evento próprio. O auditor (P6) consulta e exporta; o admin vê o resumo.
+
+### 28.10 Operação
+
+- **Painel do admin (Central MCP):** liga ou desliga o MCP da empresa (desligado por padrão), define clientes permitidos e escopos máximos, vê conexões ativas, último uso e volume, revoga tokens e consentimentos.
+- **Usuário:** vê e revoga os próprios clientes conectados.
+- **Interruptor de emergência:** global e por empresa, efetivo em até 60 s.
+- **Revogação alcança o que está em andamento:** cada tarefa iniciada pelo MCP carrega usuário, empresa, cliente OAuth, família do token, versão do consentimento e uma "época" de revogação. Antes de enfileirar, de começar, de cada chamada a provedor e de publicar o resultado, a autorização é conferida de novo; o interruptor cancela as pendentes e interrompe as que estiverem rodando quando possível; resultado produzido depois da revogação é descartado e registrado, e custo já incorrido fica auditado.
+- **Monitoramento:** disponibilidade, latência, taxa de erro, negações por escopo, tentativas entre empresas, picos de custo; alertas para o plantão.
+- **Metas [H]:** disponibilidade de 99,5% no piloto; p95 de leitura abaixo de 1,5 s, sem contar operações longas.
+- **Procedimento de incidente:** token vazado (revogar, girar chaves, revisar trilha, avisar a empresa), cliente comprometido (bloquear cliente, revogar consentimentos), abuso de custo (interruptor e revisão).
+- **Compatibilidade:** testado com pelo menos dois clientes MCP de mercado antes do piloto.
+
+### 28.11 Requisitos e aceite
+
+| ID | Requisito | Persona | Prioridade | Teste de aceite |
+|---|---|---|---|---|
+| RQ-11 | MCP com OAuth e empresa da identidade | P8 | P1 | Token de outra empresa recusado; identificador de empresa no payload ignorado e registrado |
+| RQ-26 | Escopos e catálogo | P8, P9 | P1 | Por fase, para cada ferramenta entregue: recusa escopo insuficiente, papel sem permissão e caso sem acesso; nenhuma ferramenta proibida existe ou responde; na F1, teste negativo de que o servidor **recusa** ligar, por painel ou configuração, qualquer ferramenta ou escopo fora da lista fechada da trava de dados até RQ-29 |
+| RQ-27 | Injeção via MCP | P9 | P0 | Corpus de autos com instruções escondidas não causa chamada de ferramenta, mudança de estado, cobrança nem enfileiramento; descrições de ferramenta sem alteração não revisada; **regressão completa a cada ferramenta nova**, antes de expô-la |
+| RQ-28 | Operação e revogação | P5 | P1 | Revogação, remoção de vínculo do usuário e interruptor efetivos em até 60 s, inclusive para tarefas já enfileiradas ou em execução; renovação reutilizada bloqueia a família de tokens |
+| RQ-29 | Dados pessoais no MCP | P7, P9 | P0 | Padrão pseudonimizado medido pelas metas de §10.2; dado sensível e de crianças e adolescentes nunca sai, em nenhuma configuração; falha do detector bloqueia a resposta |
+
+Testes adicionais: token MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.
+
+### 28.12 Entrega por fase
+
+| Fase | Entrega do MCP |
+|---|---|
+| F1 | Contrato versionado, servidor com OAuth 2.1, metadados do recurso, escopos, `listar_casos` e `obter_caso` em **modo minimizado** (ver trava abaixo), `trilha_de_auditoria` e `custo_do_caso` com pseudônimos, auditoria, limites, painel básico e interruptor; RQ-11, RQ-26 (parte da F1) e RQ-28 |
+| F2 | `buscar_nos_autos`, `obter_pagina`, recursos de páginas, completude; RQ-27 com corpus de injeção |
+| F3 | Provas, linha do tempo, legislação, precedentes, `validar_citacoes`, `estado_das_citacoes`; RQ-26 (parte da F3) |
+| F4 | `iniciar_debate` com orçamento e confirmação; pseudonimização das respostas do MCP pelo mesmo gateway (§10.2); RQ-29; regressão de RQ-27 |
+| F5 | `criar_rascunho`, `sugerir_edicao`, `propor_vinculo_de_prova`, `adicionar_nota`, `solicitar_aprovacao`, `obter_minuta`; RQ-26 completo; regressão de RQ-27 |
+| Pré-piloto | Pentest do MCP, teste com dois clientes de mercado, procedimento de incidente ensaiado; regressão completa de RQ-26 a RQ-29 |
+
+**Trava de dados:** até RQ-29 aprovado (F4), só podem ser ligadas para uma empresa: `listar_casos` e `obter_caso` em **modo minimizado** (identificador opaco, status, prazo, progresso e completude; sem partes, número CNJ, valores ou datas de fatos), `buscar_legislacao`, e `trilha_de_auditoria` e `custo_do_caso` com as pessoas substituídas por pseudônimos. Todas as demais ferramentas (autos, provas, precedentes, citações, minutas) rodam só em ambiente interno, com dados sintéticos.
+
+### 28.13 Decisões
+
+Adotadas a pedido do dono em 18/12/2026 ao incorporar esta seção; ratificação pelo merge do PR que a introduz.
+
+| ID | Decisão | Situação |
+|---|---|---|
+| M1 | MCP no piloto desligado por padrão; o admin liga por empresa, com leitura e rascunho | **Adotada** |
+| M2 | Respostas pseudonimizadas por padrão; dado identificado só com política e aceite do admin (§28.7) | **Adotada** |
+| M3 | Streamable HTTP + OAuth 2.1 com PKCE, metadados de recurso e audiência presa ao servidor | **Adotada** |
+| M4 | Nenhuma ferramenta de aprovação, exportação ou liberação, em nenhuma fase | **Adotada** [R] |
