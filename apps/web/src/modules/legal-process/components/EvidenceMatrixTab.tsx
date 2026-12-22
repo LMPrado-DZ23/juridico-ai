@@ -12,20 +12,11 @@ import {
   MatrizPayloadSchema,
   PesquisaResponseSchema,
   ValidatorResultSchema,
+  type EstadoCitacao,
   type ResultadoPesquisa,
 } from "../contracts/evidence-matrix";
 
 export type EstadoMatriz = "documentado" | "alegado" | "inferido" | "contraditorio" | "ausente";
-
-export type EstadoCitacao =
-  | "CONFIRMADA"
-  | "SUBSTITUIVEL"
-  | "FORCADA"
-  | "INEXISTENTE"
-  | "REVOGADA"
-  | "CONTRADITORIA"
-  | "INDISPONIVEL"
-  | "NAO_CONFIRMADA";
 
 export type EfeitoExportacao = "permite" | "alerta" | "bloqueia" | "bloqueia_com_liberacao";
 
@@ -66,13 +57,13 @@ const ESTADOS_CITACAO: {
     descricao: "Existência, vigência, página e trecho conferidos pelo validador.",
   },
   {
-    valor: "SUBSTITUIVEL",
+    valor: "SUBSTITUÍVEL",
     rotulo: "SUBSTITUÍVEL",
     efeito: "alerta",
     descricao: "Permite exportar com alerta e sugestão de substituição.",
   },
   {
-    valor: "FORCADA",
+    valor: "FORÇADA",
     rotulo: "FORÇADA",
     efeito: "bloqueia",
     descricao: "Bloqueia até remoção ou substituição.",
@@ -90,20 +81,20 @@ const ESTADOS_CITACAO: {
     descricao: "Bloqueia até remoção ou substituição.",
   },
   {
-    valor: "CONTRADITORIA",
+    valor: "CONTRADITÓRIA",
     rotulo: "CONTRADITÓRIA",
     efeito: "bloqueia",
     descricao: "Bloqueia até remoção ou substituição.",
   },
   {
-    valor: "INDISPONIVEL",
+    valor: "INDISPONÍVEL",
     rotulo: "INDISPONÍVEL",
     efeito: "bloqueia_com_liberacao",
     descricao:
       "Bloqueia por padrão; exige liberação humana com justificativa, MFA novo e manifesto.",
   },
   {
-    valor: "NAO_CONFIRMADA",
+    valor: "NÃO CONFIRMADA",
     rotulo: "NÃO CONFIRMADA",
     efeito: "bloqueia_com_liberacao",
     descricao: "Em dúvida o validador marca NÃO CONFIRMADA com motivo; exige liberação humana.",
@@ -114,10 +105,10 @@ function efeitoExportacao(estado: EstadoCitacao): EfeitoExportacao {
   switch (estado) {
     case "CONFIRMADA":
       return "permite";
-    case "SUBSTITUIVEL":
+    case "SUBSTITUÍVEL":
       return "alerta";
-    case "NAO_CONFIRMADA":
-    case "INDISPONIVEL":
+    case "NÃO CONFIRMADA":
+    case "INDISPONÍVEL":
       return "bloqueia_com_liberacao";
     default:
       return "bloqueia";

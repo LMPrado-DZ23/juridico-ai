@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CitationStateSchema } from "@dz23/contracts";
 import {
   ApprovalQueueItemSchema as SharedApprovalQueueItemSchema,
   ApprovalQueueSchema as SharedApprovalQueueSchema,
@@ -72,16 +73,7 @@ export const DraftVersionListSchema = z
   .union([z.array(DraftVersionSchema), z.object({ items: z.array(DraftVersionSchema) })])
   .transform((value) => (Array.isArray(value) ? value : value.items));
 
-export const CitationStatusSchema = z.enum([
-  "CONFIRMADA",
-  "SUBSTITUÍVEL",
-  "FORÇADA",
-  "INEXISTENTE",
-  "REVOGADA",
-  "CONTRADITÓRIA",
-  "INDISPONÍVEL",
-  "NÃO CONFIRMADA",
-]);
+export const CitationStatusSchema = CitationStateSchema;
 
 export const DraftMutationResultSchema = z
   .object({

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CitationStateSchema } from "@dz23/contracts";
 
 const EstadoMatrizSchema = z.enum([
   "documentado",
@@ -8,16 +9,8 @@ const EstadoMatrizSchema = z.enum([
   "ausente",
 ]);
 
-const EstadoCitacaoSchema = z.enum([
-  "CONFIRMADA",
-  "SUBSTITUIVEL",
-  "FORCADA",
-  "INEXISTENTE",
-  "REVOGADA",
-  "CONTRADITORIA",
-  "INDISPONIVEL",
-  "NAO_CONFIRMADA",
-]);
+export const EstadoCitacaoSchema = CitationStateSchema;
+export type EstadoCitacao = z.infer<typeof EstadoCitacaoSchema>;
 
 const CelulaMatrizSchema = z
   .object({

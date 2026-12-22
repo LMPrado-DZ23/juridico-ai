@@ -1,9 +1,17 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { CitationStateSchema } from "@dz23/contracts";
 import {
   MatrizPayloadSchema,
   PesquisaResponseSchema,
   ValidatorResultSchema,
 } from "@/modules/legal-process/contracts/evidence-matrix";
+
+const evidenceMatrixSource = readFileSync(
+  resolve(process.cwd(), "src/modules/legal-process/components/EvidenceMatrixTab.tsx"),
+  "utf8",
+);
 
 describe("contratos da matriz de provas", () => {
   it("aceita matriz com alegação, prova, célula e citação do validador", () => {
@@ -20,13 +28,13 @@ describe("contratos da matriz de provas", () => {
         },
       ],
       citacoes: [
-        { id: "c-1", texto: "Trecho sintético", estado: "NAO_CONFIRMADA", motivo: "Sem validação" },
+        { id: "c-1", texto: "Trecho sintético", estado: "NÃO CONFIRMADA", motivo: "Sem validação" },
       ],
       autos_incompletos: "Autos incompletos: uma página pendente.",
     });
 
     expect(payload.celulas[0]?.estado).toBe("documentado");
-    expect(payload.citacoes?.[0]?.estado).toBe("NAO_CONFIRMADA");
+    expect(payload.citacoes?.[0]?.estado).toBe("NÃO CONFIRMADA");
   });
 
   it("rejeita estado de prova desconhecido", () => {
@@ -39,8 +47,21 @@ describe("contratos da matriz de provas", () => {
   });
 
   it("aceita apenas estados definidos pelo validador", () => {
-    expect(ValidatorResultSchema.parse({ estado: "CONFIRMADA" }).estado).toBe("CONFIRMADA");
+    for (const estado of CitationStateSchema.options) {
+      expect(ValidatorResultSchema.parse({ estado }).estado).toBe(estado);
+    }
+    expect(ValidatorResultSchema.safeParse({ estado: "NAO_CONFIRMADA" }).success).toBe(false);
     expect(ValidatorResultSchema.safeParse({ estado: "APROVADA" }).success).toBe(false);
+  });
+
+  it("apresenta os estados do contrato compartilhado sem confirmação manual na interface", () => {
+    for (const estado of CitationStateSchema.options) {
+      expect(evidenceMatrixSource).toContain(`valor: "${estado}"`);
+    }
+
+    expect(evidenceMatrixSource).toContain("schema: ValidatorResultSchema");
+    expect(evidenceMatrixSource).toContain("setValidacao(resultado)");
+    expect(evidenceMatrixSource).not.toMatch(/setValidacao\(\s*\{\s*estado\s*:/);
   });
 
   it("valida a forma da pesquisa autorizada", () => {
