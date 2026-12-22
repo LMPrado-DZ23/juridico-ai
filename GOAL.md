@@ -221,8 +221,8 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | Folga (12) | — | — | — |
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais · MCP de provas, fontes e citações | RQ-04, RQ-05, RQ-05b, RQ-06, RQ-26 (parte da F3); detecção ≥ 95% | `F3_CONCLUIDA` |
 | **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, relatório debate × modelo único | `F4_CONCLUIDA` |
-| **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas G-MOB, G-DESK e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-15, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-MOB, G-DESK e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
@@ -269,7 +269,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência.
+- [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência, na parte exigida para o piloto (web e PWA; partes nativas como RQ-18b ficam para G-MOB e G-DESK, plano §12 e §29).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Gemini, DeepSeek, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
