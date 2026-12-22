@@ -1,16 +1,16 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
-**Atualizado:** 21/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
+**Atualizado:** 22/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
 
-## 🌗 Execução frontend retomada — 21/12/2026
+## 🌗 Execução frontend retomada — 22/12/2026
 
 O dono esclareceu que a instrução anterior era para Claude revisar o Plano Mestre e o `GOAL.md`, não para encerrar o trabalho frontend. Goal ativo novamente; continuar pelo Web, depois Mobile e por último Desktop. Preservar `GOAL.md` e `docs/plano/**` enquanto Claude os atualiza.
 
-- Branch `fatia/f1-01-api-foundation`; HEAD `79156c2`; PR #3 aberto, sem merge.
-- Matriz vigente: MUST gerais `54/112 = 48,2%`; Web FE-01–FE-12 `47/66 = 71,2%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
-- CI PR [50935273822](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50935273822), SHA `79156c2`: job Web `success` com typecheck, testes/contratos, lint, build, E2E público, axe/teclado e Lighthouse. Desktop e contrato Mobile também passaram. Android, iOS, Firefox e WebKit ainda estavam em execução na última consulta; workflow não terminal.
+- Branch `fatia/f1-01-api-foundation`; HEAD `564a93f`; PR #3 aberto, sem merge.
+- Matriz vigente: MUST gerais `61/112 = 54,5%`; Web completo (site + piloto + telas herdadas + FE-20) `60/85 = 70,6%`; Web piloto FE-01–FE-12 `47/66 = 71,2%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
+- CI PR [50937533441](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50937533441), SHA `564a93f`: workflow completo `success`; Web (typecheck, testes/contratos, lint, build, E2E público, axe/teclado e Lighthouse), E2E autenticado Chromium/Firefox/WebKit, Android Maestro, iOS Simulator, Mobile estrutural e Desktop passaram. O job Web sustentou sete promoções FE-14; FE-14-10 e FE-14-11 ficaram `LOCAL_VERIFIED` por cobertura de teste incompleta.
 - Limites: endpoints jurídicos reais, OIDC/Supabase e motor/provedores de debate não foram homologados por esses testes; FE-04-02 permanece `PARTIAL`, pois o contrato não define campo nem semântica do filtro de prazo.
 - Preservar `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção.
 - Servidor local iniciado para inspeção visual foi encerrado; não houve alteração em serviço de produção.
