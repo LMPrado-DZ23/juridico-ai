@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint de dependências e qualidade — 22/12/2026
+
+- Branch `fatia/fe-05-02-response-validation`; base remota anterior `e4b13fe`. Atualizações desta fatia incluem TanStack Start `1.168.60`/Router `1.170.41` para corrigir o advisory crítico GHSA-qx66-fv34-fjm8, Zod `4.6.7` (corrige GHSA-mrhx-c7xc-m3w5), ajuste compatível do schema de evidências e normalização de testes de leitura de fonte no Windows.
+- `npm run typecheck`: PASS (Web, Mobile e Desktop; executado após atualizar Zod). `npm run lint`: PASS (Web, Mobile e Desktop). `npm run build`: PASS (Web/Nitro e Desktop; exit code 0). Testes focados `f1-10-cache-boundary` e `fe16-process-actions-integrity`: PASS, 4/4.
+- Suíte integral `npm test -- --run`: FAIL, 335/336 testes passaram; 1 falha era uma expectativa textual rígida quanto à formatação Prettier e foi ajustada, mais timeout ao iniciar worker `fe14-31-e2e-mcp-route-integrity`. Os testes afetados passaram isoladamente; a suíte integral precisa ser repetida sem concorrência local ou confirmada pelo CI antes de qualquer alegação de aprovação total.
+- `npm audit --omit=dev`: FAIL com 3 moderadas em `expo → @expo/fingerprint → minimatch` (GHSA-g3hv-75wg-m249 e GHSA-c859-jr93-m5j4). A sugestão automática requer downgrade quebrador para Expo 52.0.49; mantida como pendência para triagem Mobile. Não há vulnerabilidades high/critical reportadas nesta auditoria.
+- Builds mantêm avisos de diretivas `use client`, chunk circular e mistura de imports estático/dinâmico; sem falha de build.
+- Push deste checkpoint solicitado pelo dono: pendente até concluir inspeção do diff e commit. CI remoto para o novo SHA: ainda não executado.
+
 **Atualizado:** 22/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono

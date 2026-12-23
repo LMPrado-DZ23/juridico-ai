@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -215,7 +215,9 @@ function RootComponent() {
         logger.info(`[Auth Event Root] ${event}`);
         if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
         window.setTimeout(() => {
-          queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "session" });
+          queryClient.removeQueries({
+            predicate: ({ queryKey }: Query) => queryKey[0] !== "session",
+          });
           router.invalidate();
         }, 0);
       });

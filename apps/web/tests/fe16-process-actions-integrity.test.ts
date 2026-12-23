@@ -6,10 +6,12 @@ const root = resolve(import.meta.dirname, "..");
 
 describe("FE-16-06 integridade das ações da ficha do caso", () => {
   it("não oferece controles sem handler enquanto os contratos relacionados não existem", async () => {
-    const source = await readFile(
-      resolve(root, "src/modules/legal-process/pages/ProcessDetailsPage.tsx"),
-      "utf8",
-    );
+    const source = (
+      await readFile(
+        resolve(root, "src/modules/legal-process/pages/ProcessDetailsPage.tsx"),
+        "utf8",
+      )
+    ).replace(/\r\n/g, "\n");
 
     expect(source).toContain(
       'disabled\n                title="Gerenciamento de partes aguarda contrato do backend"',
@@ -24,10 +26,12 @@ describe("FE-16-06 integridade das ações da ficha do caso", () => {
   });
 
   it("preserva ações já bloqueadas e mensagens honestas das áreas sem contrato", async () => {
-    const source = await readFile(
-      resolve(root, "src/modules/legal-process/pages/ProcessDetailsPage.tsx"),
-      "utf8",
-    );
+    const source = (
+      await readFile(
+        resolve(root, "src/modules/legal-process/pages/ProcessDetailsPage.tsx"),
+        "utf8",
+      )
+    ).replace(/\r\n/g, "\n");
 
     expect(source).toContain('title="Ação aguardando contrato do backend"');
     expect(source).toContain("Tarefas indisponíveis até existir contrato FastAPI tenant-scoped");
