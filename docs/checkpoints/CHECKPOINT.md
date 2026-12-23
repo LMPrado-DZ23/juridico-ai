@@ -8,6 +8,11 @@
 - Run verde anterior não contém essas alterações: Frontend [51405404780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404780), Backend [51405404930](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404930), ambos no SHA `0a0af24c30650298ef6817626f3b0b063d8ade18`.
 - O checkpoint será enviado para a branch de trabalho e o estado CI será atualizado a partir do novo SHA. Até esse run concluir, o checkpoint não está homologado e o percentual formal não muda.
 
+## Correção de acessibilidade pós-CI — 2026-12-23
+
+- No push `b96ce72`, o job Web do Frontend [51416991619](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991619) falhou no E2E/Axe de Privacidade. O artifact mostrou ausência de `<main>` e links de e-mail sem sublinhado persistente, com contraste de 1,63:1 em relação ao texto próximo. A correção foi implementada em Privacidade e Termos.
+- Reteste local: E2E Playwright focado `3 passed, 6 skipped`; lint e typecheck passaram. Backend [51416991456](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991456) passou. No Frontend, Desktop, contrato Mobile, Android e os três E2E autenticados passaram; iOS ainda estava em execução no registro deste checkpoint. O CI da correção aguarda o próximo push.
+
 ## Checkpoint de dependências e qualidade — 22/12/2026
 
 - Branch `fatia/fe-05-02-response-validation`; base remota anterior `e4b13fe`. Atualizações desta fatia incluem TanStack Start `1.168.60`/Router `1.170.41` para corrigir o advisory crítico GHSA-qx66-fv34-fjm8, Zod `4.6.7` (corrige GHSA-mrhx-c7xc-m3w5), ajuste compatível do schema de evidências e normalização de testes de leitura de fonte no Windows.

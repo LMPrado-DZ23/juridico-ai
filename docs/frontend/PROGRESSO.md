@@ -15,6 +15,12 @@ não aumenta o percentual verificado.
 - O progresso da matriz e os percentuais oficiais permanecem sem alteração até CI do novo SHA confirmar cobertura. `portao` segue aguardando revisão independente; não há revisão simulada.
 - Próximo passo: commit e push desta fatia na branch `fatia/fe-05-02-response-validation`; aguardar CI do SHA enviado, corrigir eventual falha e só então registrar `CI_VERIFIED`.
 
+### Correção após CI — 2026-12-23
+
+- O push `b96ce72` disparou Frontend [51416991619](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991619) e Backend [51416991456](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991456). Backend passou. No Frontend, Mobile estrutural, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit passaram; o workflow ainda aguarda iOS. O job Web falhou no E2E público em `/privacidade`.
+- Artifact Playwright comprovou as violações: ausência do landmark `<main>` em Privacidade e links de e-mail em texto corrido sem sublinhado persistente, com contraste de 1,63:1 em relação ao texto vizinho. Termos usa o mesmo shell e os mesmos estilos de link. Correção aplicada: landmark semântico nas duas rotas e links violeta sublinhados com offset.
+- Reteste local após correção: E2E focado `3 passed, 6 skipped` (o filtro PowerShell também seleciona dois testes com “mantém” fora das páginas legais); `npm --workspace apps/web run lint` e `typecheck` passaram. O SHA corretivo ainda não foi enviado.
+
 ### Execução W-1 — matriz de evidências (parcial)
 
 - A matriz `docs/frontend/ACEITE.csv` tem 10 colunas e 174 requisitos. `sha` e `nivel_ci=branch` foram preenchidos para 18 linhas automatizadas anteriormente `PASS`, usando o run verde abaixo. `portao` continua pendente de atribuição e revisão independente requisito a requisito.

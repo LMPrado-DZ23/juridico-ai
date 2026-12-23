@@ -27,7 +27,7 @@ export const Route = createFileRoute("/privacidade")({
 
 function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16 text-foreground">
+    <main className="mx-auto max-w-3xl px-6 py-16 text-foreground">
       <Link to="/" className="text-sm text-primary hover:underline">
         ← Voltar
       </Link>
@@ -77,7 +77,10 @@ function PrivacyPage() {
         <p>
           Você pode solicitar os direitos previstos no art. 18 da LGPD, observadas as hipóteses
           legais de retenção e as limitações aplicáveis, pelo canal{" "}
-          <a href="mailto:dpo@dz23juridico.com.br" className="text-primary hover:underline">
+          <a
+            href="mailto:dpo@dz23juridico.com.br"
+            className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
+          >
             dpo@dz23juridico.com.br
           </a>
           .
@@ -108,12 +111,15 @@ function PrivacyPage() {
         <h2 className="text-xl font-semibold">9. Encarregado (DPO)</h2>
         <p>
           Contato do Encarregado pelo Tratamento de Dados:{" "}
-          <a href="mailto:dpo@dz23juridico.com.br" className="text-primary hover:underline">
+          <a
+            href="mailto:dpo@dz23juridico.com.br"
+            className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
+          >
             dpo@dz23juridico.com.br
           </a>
           .
         </p>
       </section>
-    </div>
+    </main>
   );
 }
