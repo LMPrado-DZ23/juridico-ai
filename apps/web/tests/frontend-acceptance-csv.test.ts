@@ -33,7 +33,7 @@ function parseCsvLine(line: string): string[] {
 }
 
 describe("matriz de aceite do frontend", () => {
-  it("mantém todas as linhas em sete colunas RFC-like", () => {
+  it("mantém todas as linhas nas dez colunas RFC-like", () => {
     const lines = readFileSync(acceptancePath, "utf8").split(/\r?\n/).filter(Boolean);
     const headerLine = lines[0];
     if (!headerLine) throw new Error("CSV de aceite sem cabeçalho");
@@ -47,13 +47,16 @@ describe("matriz de aceite do frontend", () => {
       "evidencia",
       "estado",
       "bloqueio",
+      "portao",
+      "sha",
+      "nivel_ci",
     ]);
     expect(lines.length).toBeGreaterThan(1);
     const ids = new Set<string>();
 
     for (const [index, line] of lines.slice(1).entries()) {
       const columns = parseCsvLine(line);
-      expect(columns, `linha ${index + 2}`).toHaveLength(7);
+      expect(columns, `linha ${index + 2}`).toHaveLength(10);
       const id = columns[0]?.trim() ?? "";
       expect(id, `id na linha ${index + 2}`).not.toBe("");
       expect(ids.has(id), `id duplicado ${id} na linha ${index + 2}`).toBe(false);

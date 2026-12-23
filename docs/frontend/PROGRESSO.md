@@ -6,6 +6,12 @@ não aumenta o percentual verificado.
 
 ## Estado atual
 
+### Execução W-1 — matriz de evidências (parcial)
+
+- A matriz `docs/frontend/ACEITE.csv` agora reserva as colunas `portao`, `sha` e `nivel_ci`, conforme o objetivo W-1. Os campos novos permanecem vazios até mapear cada requisito para o portão e nível de CI corretos e obter revisão de alguém que não executou a atribuição. O limite de agentes ativos impediu revisão independente nesta sessão; nenhuma revisão foi simulada.
+- `npm --workspace apps/web exec vitest -- run tests/frontend-acceptance-csv.test.ts` -> PASS (1 arquivo, 1 teste), validando 174 linhas, cabeçalho de dez colunas, IDs únicos, prioridades e estados permitidos.
+- A alteração da estrutura não muda os percentuais: os campos de SHA/portão/nível ainda não foram atribuídos nem revisados, e os estados `PASS` legados ainda precisam ser reclassificados com evidência por SHA. Não emitir `SITE_VERIFICADO` ou `G-WEB-1` por esta mudança isolada.
+
 - Projeto: `PARTIAL`
 - Snapshot recalculado diretamente de `docs/frontend/ACEITE.csv`: progresso oficial do projeto (`MUST` em `PASS` ou `CI_VERIFIED`) `62/112 = 55,4%`; cobertura verificada da matriz `80/174 = 46,0%`. FE-01-06, FE-01-07, FE-03-03, FE-04-00, FE-04-01, FE-04-04, FE-04-05, FE-04-06, FE-04-22, FE-05-01, FE-05-02, FE-05-03, FE-05-05, FE-06-01, FE-06-04, FE-06-05, FE-07-02, FE-07-03, FE-07-05, FE-08-05, FE-08-06, FE-08-08, FE-09-01, FE-09-02, FE-09-03, FE-09-04, FE-09-05, FE-09-06, FE-10-01, FE-10-02, FE-10-04, FE-10-10, FE-11-04, FE-12-04, FE-12-05, FE-13-01, FE-14-03, FE-14-04, FE-14-05, FE-14-06, FE-14-07, FE-14-09, FE-14-12 e FE-20-10 têm evidência em CI.
 - Progresso com evidência parcial ou completa: `174/174 = 100%` têm estado registrado (`PASS`, `CI_VERIFIED`, `LOCAL_VERIFIED`, `STATIC_VERIFIED`, `PARTIAL` ou `BLOCKED_BY_BACKEND`); são `62 CI_VERIFIED`, `18 PASS`, `68 LOCAL_VERIFIED`, `15 STATIC_VERIFIED`, `8 PARTIAL` e `3 BLOCKED_BY_BACKEND`. Ter estado registrado não significa aprovação; evidência local não equivale a homologação.
