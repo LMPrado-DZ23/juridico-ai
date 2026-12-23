@@ -2194,3 +2194,8 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Estado: `CI_VERIFIED` para o contrato e o comportamento do frontend. EVIDENCE: Frontend gates PR [50935273822](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50935273822), SHA `79156c2`; job Web `success` com typecheck, testes unitários/contratuais, lint, build, E2E público, axe/teclado e Lighthouse. Localmente, teste focal `5/5 PASS`, typecheck, lint e build PASS. O workflow geral ainda estava em andamento em Android/iOS e E2Es autenticados ao promover o item. Validador jurídico real, MFA e autorização server-side não foram homologados.
 - Limite: FastAPI real não foi confrontada; CI verifica o contrato frontend e não homologa backend nem persistência real. O workflow total ainda estava em execução nos jobs autenticados Firefox/WebKit e E2E Android/iOS na última consulta.
 - Percentual formal recalculado a partir da matriz: global `51/112 MUST = 45,5%`; Web FE-01–FE-12 `44/66 MUST = 66,7%`.
+
+### FE-05-02 — resposta inválida antes da renderização (2026-12-23)
+- `apps/web/tests/process-detail-response-render.test.tsx` exercita apiRequest → processService → useProcess → ProcessDetailsPage com HTTP 200 sem `id`; confirma `ApiClientError.kind=invalid_response`, tela de erro e ausência do título malformado no DOM.
+- Evidência local: Vitest focal 1/1; suíte Vitest 123 arquivos/348 testes; ESLint completo e focal; typecheck; build; E2E público recente 92/92 (sem alteração de produção nesta fatia). Revisor independente local confirmou nenhum achado restante.
+- Sem promoção `CI_VERIFIED` até a conclusão dos gates remotos deste SHA.

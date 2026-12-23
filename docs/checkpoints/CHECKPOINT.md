@@ -2778,3 +2778,8 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Evidência local do seletor de prioridade passou; o requisito composto FE-04-02 está `PARTIAL` porque origem e semântica do prazo não foram definidas no contrato/decisão de produto, e segue sem CI no diff atual. Percentuais: global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`.
 - Próxima ação: prosseguir na auditoria dos MUST Web, sem iniciar Mobile/Desktop e sem push/PR/merge pelo executor.
 - Achado de contrato no mesmo FE-04-02: `apps/api/src/dz23_api/cases.py` lista q/status/priority/responsible_id/court/subject; `CaseItem` não tem campo de prazo. Frontend não filtrará no navegador dados potencialmente incompletos; estado ajustado para `PARTIAL` até decisão de produto e definição da fonte/semântica de prazo. Isso não altera o numerador formal.
+
+## Checkpoint — FE-05-02 (2026-12-23)
+- Teste integrado adicionado: resposta sintética HTTP 200 sem `id` é rejeitada pelo schema real como `invalid_response`; a ficha mostra estado de erro e o título inválido não aparece no DOM.
+- Revisão independente local: sem achados restantes. Vitest focal 1/1 PASS; suíte local 123 arquivos/348 testes PASS; lint PASS; typecheck PASS; build PASS. E2E público vigente 92/92 PASS; não houve alteração de produção desde essa execução.
+- Publicação: branch `fatia/fe-05-02-response-validation`; CI remoto pendente. Sem merge/deploy.
