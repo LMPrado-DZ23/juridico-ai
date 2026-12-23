@@ -2199,3 +2199,7 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - `apps/web/tests/process-detail-response-render.test.tsx` exercita apiRequest → processService → useProcess → ProcessDetailsPage com HTTP 200 sem `id`; confirma `ApiClientError.kind=invalid_response`, tela de erro e ausência do título malformado no DOM.
 - Evidência local: Vitest focal 1/1; suíte Vitest 123 arquivos/348 testes; ESLint completo e focal; typecheck; build; E2E público recente 92/92 (sem alteração de produção nesta fatia). Revisor independente local confirmou nenhum achado restante.
 - Sem promoção `CI_VERIFIED` até a conclusão dos gates remotos deste SHA.
+
+### Correção do smoke iOS acionado pelo CI (2026-12-23)
+- No SHA `7c77e18`, Web, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit passaram; o workflow global falhou apenas no smoke iOS porque Maestro não resolveu a asserção do título “Acesso seguro”. O screenshot e a hierarquia de acessibilidade anexados mostram o título visível; o campo “E-mail profissional” também está exposto e é o próximo alvo do fluxo.
+- Alterado somente `apps/mobile/e2e/maestro/login-unavailable-ios.yaml`: o gate espera/asserta o campo de e-mail e conserva submissão, mensagem fail-closed e verificação do estado de login. Código do app móvel não alterado. Reexecução remota pendente.

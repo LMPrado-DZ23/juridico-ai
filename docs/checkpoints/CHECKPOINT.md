@@ -2783,3 +2783,8 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Teste integrado adicionado: resposta sintética HTTP 200 sem `id` é rejeitada pelo schema real como `invalid_response`; a ficha mostra estado de erro e o título inválido não aparece no DOM.
 - Revisão independente local: sem achados restantes. Vitest focal 1/1 PASS; suíte local 123 arquivos/348 testes PASS; lint PASS; typecheck PASS; build PASS. E2E público vigente 92/92 PASS; não houve alteração de produção desde essa execução.
 - Publicação: branch `fatia/fe-05-02-response-validation`; CI remoto pendente. Sem merge/deploy.
+
+## Checkpoint — correção do gate iOS (2026-12-23)
+- CI do checkpoint anterior: Web, Backend, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit verdes; somente iOS falhou no `assertVisible: Acesso seguro`.
+- Artefato iOS (`step-004` screenshot + screen hierarchy) mostra o título visível e elemento acessível. Atualizei o smoke para aguardar/verificar `E-mail profissional`, mantendo as verificações de falha de autenticação e envio desabilitado. Nenhum código mobile de produto foi alterado.
+- Nova execução do CI remoto pendente no mesmo branch; ainda não marcar a suíte global verde.

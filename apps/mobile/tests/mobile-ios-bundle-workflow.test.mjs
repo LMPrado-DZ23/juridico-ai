@@ -19,6 +19,8 @@ test('iOS Simulator CI rejects an app without main.jsbundle before Maestro start
 });
 
 test('iOS smoke matches the combined accessible text for the unavailable alert', () => {
+  assert.match(iosFlow, /visible: "E-mail profissional"/);
+  assert.match(iosFlow, /assertVisible: "E-mail profissional"/);
   assert.match(iosFlow, /text: 'Não foi possível entrar\.\*Nenhuma ação foi executada\[\.\]'/);
 });
 
