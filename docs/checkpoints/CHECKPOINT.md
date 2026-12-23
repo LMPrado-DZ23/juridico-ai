@@ -7,7 +7,9 @@
 - Suíte integral `npm test -- --run`: FAIL, 335/336 testes passaram; 1 falha era uma expectativa textual rígida quanto à formatação Prettier e foi ajustada, mais timeout ao iniciar worker `fe14-31-e2e-mcp-route-integrity`. Os testes afetados passaram isoladamente; a suíte integral precisa ser repetida sem concorrência local ou confirmada pelo CI antes de qualquer alegação de aprovação total.
 - `npm audit --omit=dev`: FAIL com 3 moderadas em `expo → @expo/fingerprint → minimatch` (GHSA-g3hv-75wg-m249 e GHSA-c859-jr93-m5j4). A sugestão automática requer downgrade quebrador para Expo 52.0.49; mantida como pendência para triagem Mobile. Não há vulnerabilidades high/critical reportadas nesta auditoria.
 - Builds mantêm avisos de diretivas `use client`, chunk circular e mistura de imports estático/dinâmico; sem falha de build.
-- Push deste checkpoint solicitado pelo dono: pendente até concluir inspeção do diff e commit. CI remoto para o novo SHA: ainda não executado.
+- CI Frontend [51400360106](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51400360106), SHA `72a0199a775ffca81d3cea5ef3d08e773b460037`: `completed/success`, incluindo iOS e Android Maestro, E2E autenticado nos três navegadores, job Web completo e Desktop. Backend [51400360244](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51400360244): `completed/success`.
+- O checkpoint de estrutura/aceite foi enviado em `72a0199` na mesma branch. Reclassificou 18 linhas automatizadas de `PASS` para `CI_VERIFIED` e preencheu `sha`/`nivel_ci=branch` com evidência do run verde. `portao` segue sem atribuição até revisão independente; essa pendência não muda `62/112 MUST = 55,4%`.
+- Revisão independente de `portao`: não obtida nesta rodada. Tentativa embutida recusou a solicitação; MCP apresentou respostas sem conteúdo utilizável, diversidade efetiva de um provedor e custo não informado. Registrar como `NOT_VERIFIED`, sem simular aprovação.
 
 **Atualizado:** 22/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
