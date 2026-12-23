@@ -17,8 +17,9 @@
 
 - O SHA `a753fde48fb6c25c952f8e8c9ef553f4c2e9cfcc` foi validado: Frontend [51419287373](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287373) e Backend [51419287548](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287548) concluíram `success`. Todos os jobs Frontend passaram, inclusive iOS/Android, Web/Lighthouse, Desktop e E2E autenticado nos três navegadores.
 - FE-13-01…FE-13-05 foram atualizados para apontar ao job Web e SHA exatos do run `51419287373`.
-- A próxima alteração local amplia FE-13-06: E2E testa `noindex,nofollow` em cadastro, recuperação de senha e configurações e as regras `/auth` e `/configuracoes` no `robots.txt`. O teste Chromium passou `1/1`; CI ainda pendente.
-- Percentuais seguem `62/112 MUST = 55,4%` global e `61/85 MUST = 71,8%` Web. O novo teste precisa passar lint, typecheck, validação da matriz e CI antes de promover FE-13-06.
+- FE-13-06 agora é `CI_VERIFIED`: E2E testa `noindex,nofollow` em cadastro, recuperação de senha e configurações e as regras `/auth` e `/configuracoes` no `robots.txt`. O teste Chromium local passou `1/1`; job Web CI do SHA `127edb50fde0c240b1fe9f589a16d80da83c0fc5` passou.
+- Job Web do Frontend [51425158638](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51425158638) e Backend [51425158673](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51425158673) concluíram `success`. Android/iOS permanecem em execução no Frontend; a conclusão integral aguarda esses jobs.
+- Snapshot: `81 CI_VERIFIED`, `67 LOCAL_VERIFIED`, `15 STATIC_VERIFIED`, `8 PARTIAL`, `3 BLOCKED_BY_BACKEND`; `81/174 = 46,6%` com evidência CI; MUST global `62/112 = 55,4%`; Web MUST `61/85 = 71,8%`. FE-13-01…FE-13-06 têm a evidência Web/SEO atualizada.
 
 ## Checkpoint de dependências e qualidade — 22/12/2026
 
