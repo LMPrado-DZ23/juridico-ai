@@ -2787,4 +2787,8 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## Checkpoint — correção do gate iOS (2026-12-23)
 - CI do checkpoint anterior: Web, Backend, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit verdes; somente iOS falhou no `assertVisible: Acesso seguro`.
 - Artefato iOS (`step-004` screenshot + screen hierarchy) mostra o título visível e elemento acessível. Atualizei o smoke para aguardar/verificar `E-mail profissional`, mantendo as verificações de falha de autenticação e envio desabilitado. Nenhum código mobile de produto foi alterado.
-- Nova execução do CI remoto pendente no mesmo branch; ainda não marcar a suíte global verde.
+- EVIDENCE: Frontend gates [51361048461](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51361048461) e Backend gates [51361048464](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51361048464), SHA `f4d6e1bc036bca09e4583880e6272ea3b6ee2578`: ambos `completed/success`. No Frontend gates, Web, lint, typecheck, testes, build, E2E público/axe/teclado/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Mobile estrutural, Android Maestro, iOS Simulator e Desktop concluíram `success`.
+- O ajuste resolveu o falso negativo do seletor Maestro e o fluxo iOS passou sem alterar código de produto Mobile. O workflow inteiro deste SHA está verde.
+- A evidência de CI não homologa OIDC/MFA/Supabase remoto, serviços jurídicos externos, backend hospedado, VoiceOver/TalkBack manual nem todas as jornadas Mobile/Desktop. Os blocos funcionais continuam Web primeiro, depois Mobile e Desktop.
+- O teste integrado FE-05-02 e o smoke iOS já estão versionados e publicados na branch `fatia/fe-05-02-response-validation`; esta atualização fecha o checkpoint de CI, sem promoção adicional na matriz de aceite.
+- Próxima tarefa: auditar os MUST Web ainda sem `PASS`/`CI_VERIFIED` na matriz e selecionar a próxima fatia frontend verificável sem declarar integração real inexistente.
