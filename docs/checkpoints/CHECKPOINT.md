@@ -9,7 +9,7 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 O dono esclareceu que a instrução anterior era para Claude revisar o Plano Mestre e o `GOAL.md`, não para encerrar o trabalho frontend. Goal ativo novamente; continuar pelo Web, depois Mobile e por último Desktop. Preservar `GOAL.md` e `docs/plano/**` enquanto Claude os atualiza.
 
 - Branch `fatia/f1-01-api-foundation`; HEAD `564a93f`; PR #3 aberto, sem merge.
-- Matriz vigente: MUST gerais `61/112 = 54,5%`; Web completo (site + piloto + telas herdadas + FE-20) `60/85 = 70,6%`; Web piloto FE-01–FE-12 `47/66 = 71,2%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
+- Matriz vigente: MUST gerais `62/112 = 55,4%`; Web completo (site + piloto + telas herdadas + FE-20) `61/85 = 71,8%`; Web piloto FE-01–FE-12 `48/66 = 72,7%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
 - CI PR [50937533441](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50937533441), SHA `564a93f`: workflow completo `success`; Web (typecheck, testes/contratos, lint, build, E2E público, axe/teclado e Lighthouse), E2E autenticado Chromium/Firefox/WebKit, Android Maestro, iOS Simulator, Mobile estrutural e Desktop passaram. O job Web sustentou sete promoções FE-14; FE-14-10 e FE-14-11 ficaram `LOCAL_VERIFIED` por cobertura de teste incompleta.
 - Limites: endpoints jurídicos reais, OIDC/Supabase e motor/provedores de debate não foram homologados por esses testes; FE-04-02 permanece `PARTIAL`, pois o contrato não define campo nem semântica do filtro de prazo.
 - Preservar `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção.
@@ -2807,3 +2807,9 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Percentuais formais não mudam: esses itens eram `LOCAL_VERIFIED`, e só `PASS`/`CI_VERIFIED` entram no numerador. Global `61/112 MUST = 54,5%`; Web completo `60/85 MUST = 70,6%`; Web piloto `47/66 MUST = 71,2%`.
 - Instalação: `npm ci` concluiu com exit 0 (878 pacotes adicionados), mas npm reportou 26 vulnerabilidades (8 moderadas, 13 altas, 5 críticas); nenhuma correção automática foi aplicada.
 - Teste: `npm --workspace apps/web run test -- --run tests/frontend-acceptance-csv.test.ts` — 1 arquivo e 1 teste aprovados; `git diff --check` aprovado.
+
+## CI do checkpoint cacc7dc e FE-01-07 (2026-12-23)
+- Frontend gates [51377758780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758780) e Backend gates [51377758649](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758649), ambos no SHA `cacc7dc96e43b4078bdb40da3f960715832e6306`, concluíram `completed/success`.
+- Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
+- FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
+- Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
