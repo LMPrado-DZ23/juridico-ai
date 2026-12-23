@@ -162,6 +162,25 @@ test.describe("site público", () => {
     }
   });
 
+  test("convite sem validação server-side não cria conta", async ({ page }) => {
+    let signupRequested = false;
+    await page.route("**/auth/v1/signup**", async (route) => {
+      signupRequested = true;
+      await route.fulfill({ status: 500, body: "unexpected signup" });
+    });
+    await page.goto("/auth/register?token=synthetic-invite-token");
+    await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
+    await expect(page.getByText(/Convites estão temporariamente indisponíveis/)).toBeVisible();
+    await page.getByLabel("Nome completo").fill("Pessoa Convidada Sintética");
+    await page.getByLabel("E-mail").fill("convite-e2e@example.invalid");
+    await page.getByLabel("Senha", { exact: true }).fill("SenhaSintetica-123!");
+    await page.getByLabel("Confirmar Senha").fill("SenhaSintetica-123!");
+    await page.getByRole("button", { name: "Criar Minha Conta" }).click();
+
+    await expect(page.getByText(/Não é possível concluir um convite/)).toBeVisible();
+    expect(signupRequested).toBe(false);
+  });
+
   test("não renderiza a área do piloto sem sessão autenticada", async ({ page }) => {
     await page.goto("/processos");
     await page.getByRole("button", { name: "Pular tour" }).click({ timeout: 10_000 });

@@ -1,5 +1,14 @@
 # Progresso do frontend
 
+### Checkpoint local FE-14-01 — convite sem validação server-side — 2026-12-23
+
+- `apps/web/tests/e2e/public-site.spec.ts` ganhou E2E que abre cadastro com token sintético, confirma aviso de indisponibilidade, tenta aceitar e verifica que nenhum pedido de signup foi enviado.
+- EVIDENCE local: Playwright Chromium, caso focal `convite sem validação server-side não cria conta` -> `1/1 PASS` (exit code 0), no servidor isolado deste worktree e com variáveis públicas sintéticas da CI. `npm --workspace apps/web run typecheck` -> PASS (exit code 0); `npm --workspace apps/web run lint` -> PASS (exit code 0).
+- FE-14-01 segue `LOCAL_VERIFIED` até o novo teste passar em CI. A evidência não valida cadastro, convite ou API de identidade reais.
+- A CI do checkpoint anterior, Frontend gates [51444484085](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51444484085), SHA `cef2702`, e Backend gates [51444484064](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51444484064) concluiu `success` em todos os jobs.
+- Percentuais permanecem: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; cobertura CI da matriz `81/174 = 46,6%` (snapshot anterior à promoção deste E2E).
+- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` para `RELEASE_READY`, condicionados a backend, homologação e revisão independente. A ETA de 100% continua sem base confiável.
+
 ### Confirmação de CI FE-14-08 — 2026-12-23
 
 - Frontend gates [51432719392](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719392), attempt 2, e Backend gates [51432719528](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719528) concluíram `success`. O primeiro attempt do run falhou uma vez no Lighthouse da homepage (`0,90`, gate `0,95`); o rerun no mesmo SHA passou sem mudança de código, indício de oscilação do runner. Gate mantido.
