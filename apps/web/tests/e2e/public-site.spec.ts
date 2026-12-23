@@ -38,6 +38,8 @@ test.describe("site público", () => {
             /\/planos$/,
           );
         }
+        const accessibility = await new AxeBuilder({ page: legalPage }).analyze();
+        expect(accessibility.violations, `violações Axe em ${legalRoute.path}`).toEqual([]);
       } finally {
         await legalPage.close();
       }

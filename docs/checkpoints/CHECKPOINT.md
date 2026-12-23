@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint de validação Lighthouse — 2026-12-23
+
+- Branch: `fatia/fe-05-02-response-validation`; base local `0a0af24c30650298ef6817626f3b0b063d8ade18`.
+- Web: Axe foi incluído nas rotas `/planos`, `/privacidade` e `/termos`. Lighthouse passou a cobrir cinco rotas públicas. O servidor de medição usa Wrangler pinado e uma porta exclusiva; o health check agora detecta encerramento prematuro do processo.
+- Evidência local: lint e typecheck passaram. E2E público focado passou 3 testes e ignorou 6 testes fora do filtro efetivo. Lighthouse concluiu cinco páginas, mas o gate agregado falhou somente na performance da homepage (0,85, mínimo 0,95); as outras quatro categorias/páginas passaram. Resultados e limitação registrados em `docs/frontend/PROGRESSO.md`.
+- Run verde anterior não contém essas alterações: Frontend [51405404780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404780), Backend [51405404930](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404930), ambos no SHA `0a0af24c30650298ef6817626f3b0b063d8ade18`.
+- O checkpoint será enviado para a branch de trabalho e o estado CI será atualizado a partir do novo SHA. Até esse run concluir, o checkpoint não está homologado e o percentual formal não muda.
+
 ## Checkpoint de dependências e qualidade — 22/12/2026
 
 - Branch `fatia/fe-05-02-response-validation`; base remota anterior `e4b13fe`. Atualizações desta fatia incluem TanStack Start `1.168.60`/Router `1.170.41` para corrigir o advisory crítico GHSA-qx66-fv34-fjm8, Zod `4.6.7` (corrige GHSA-mrhx-c7xc-m3w5), ajuste compatível do schema de evidências e normalização de testes de leitura de fonte no Windows.

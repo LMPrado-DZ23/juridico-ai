@@ -6,6 +6,15 @@ não aumenta o percentual verificado.
 
 ## Estado atual
 
+### Checkpoint de validação pública — 2026-12-23
+
+- A execução Lighthouse foi ampliada para `/`, `/planos`, `/privacidade`, `/termos` e `/areas-juridicas`; o teste E2E público aplica Axe às três rotas legais/de planos verificadas.
+- O wrapper Lighthouse usa Wrangler local fixado em `4.177.0`, porta isolada `43173` (configurável por `LHCI_PORT`) e falha se o processo de preview encerrar antes do health check. Isso impede uma aplicação Vite já servida na porta 3000 de ser aceita como preview de produção.
+- Local: `npm --workspace apps/web run lint` e `npm --workspace apps/web run typecheck` passaram. O E2E Chromium focado em páginas legais e planos passou (3 testes no comando; 6 ignorados pelo filtro amplo no PowerShell). Lighthouse completou as cinco rotas: `/planos` 0,98/1/1/1; `/privacidade` 1/0,96/1/1; `/termos` 1/0,96/1/1; `/areas-juridicas` 0,98/1/1/1; home 0,85/1/1/1 (ordem: performance/accessibility/best-practices/SEO). O gate local falhou somente no desempenho da home (`0,85 < 0,95`); a medição foi executada em host Windows carregado e precisa de confirmação no runner GitHub. Não foi alterado o limite.
+- CI anterior ao checkpoint, SHA `0a0af24c30650298ef6817626f3b0b063d8ade18`: Frontend [51405404780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404780) e Backend [51405404930](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404930) concluídos com sucesso. Ele não cobre as mudanças listadas aqui.
+- O progresso da matriz e os percentuais oficiais permanecem sem alteração até CI do novo SHA confirmar cobertura. `portao` segue aguardando revisão independente; não há revisão simulada.
+- Próximo passo: commit e push desta fatia na branch `fatia/fe-05-02-response-validation`; aguardar CI do SHA enviado, corrigir eventual falha e só então registrar `CI_VERIFIED`.
+
 ### Execução W-1 — matriz de evidências (parcial)
 
 - A matriz `docs/frontend/ACEITE.csv` tem 10 colunas e 174 requisitos. `sha` e `nivel_ci=branch` foram preenchidos para 18 linhas automatizadas anteriormente `PASS`, usando o run verde abaixo. `portao` continua pendente de atribuição e revisão independente requisito a requisito.

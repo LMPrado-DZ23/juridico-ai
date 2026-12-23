@@ -1,20 +1,20 @@
 import { spawn } from "node:child_process";
+import { resolve } from "node:path";
 
-const port = process.env.PORT ?? "3000";
+// Keep the preview isolated from the common Vite development port. A pre-
+// existing server must never satisfy LHCI's readiness check by accident.
+const port = process.env.LHCI_PORT ?? "43173";
 const url = `http://127.0.0.1:${port}/`;
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 // Lighthouse must measure the artifact produced by the production build. The
 // Vite development server includes transformation/HMR overhead and produces a
 // materially different performance profile from the deployable frontend.
 // This build uses Nitro's Cloudflare preset, so Wrangler is the supported local
 // runtime for the generated SSR artifact (see `.output/nitro.json`).
+const wranglerCli = resolve(import.meta.dirname, "../../../node_modules/wrangler/bin/wrangler.js");
 const server = spawn(
-  npmCommand,
+  process.execPath,
   [
-    "exec",
-    "--yes",
-    "wrangler",
-    "--",
+    wranglerCli,
     "--cwd",
     ".output",
     "dev",
@@ -24,10 +24,14 @@ const server = spawn(
     "--port",
     port,
   ],
-  {
-    stdio: ["ignore", "pipe", "pipe"],
-  },
+  { stdio: ["ignore", "pipe", "pipe"] },
 );
+let spawnFailed = false;
+
+server.on("error", (error) => {
+  spawnFailed = true;
+  console.error(`Could not start Wrangler: ${error.message}`);
+});
 
 server.stdout.on("data", (chunk) => process.stdout.write(`[vite] ${chunk}`));
 server.stderr.on("data", (chunk) => process.stderr.write(`[vite] ${chunk}`));
@@ -43,6 +47,11 @@ process.on("exit", shutdown);
 const deadline = Date.now() + 120_000;
 let response;
 while (Date.now() < deadline) {
+  if (spawnFailed || server.exitCode !== null) {
+    console.error("Lighthouse server process exited before becoming healthy");
+    process.exit(1);
+  }
+
   try {
     response = await fetch(url, { redirect: "manual" });
     if (response.status >= 200 && response.status < 400) {
