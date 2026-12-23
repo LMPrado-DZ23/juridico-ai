@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## E2E de exportação CSV e estado dos gates — 2026-12-23
+
+- Commit `72064c8` foi enviado à branch `fatia/fe-05-02-response-validation`. Backend [51427941845](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427941845) passou. Frontend [51427942024](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024) terminou com falha somente no job iOS; Web, Desktop, contrato Mobile, Android e E2E autenticado Chromium/Firefox/WebKit passaram.
+- O job iOS compilou e instalou o app, mas falhou no passo do Maestro com `IOSDriverTimeoutException: iOS driver not ready in time` (job [158914040680](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024/job/158914040680)). Resultado classificado como falha do driver/simulador CI; não há evidência de regressão no código Web. Requer nova execução para confirmar estabilidade.
+- FE-14-08 recebeu E2E autenticado que abre `/processos` com permissão `process.export`, espera o caso sintético permitido, captura o download e valida nome `.csv`, BOM/cabeçalho, presença do Caso A e ausência do Caso B. O código foi reconhecido pelo Playwright na listagem; lint, typecheck e teste unitário CSV passaram localmente. O novo E2E ainda não foi executado e permanece sem promoção de estado.
+- No snapshot aceito anterior à nova evidência: Web MUST `61/85 = 71,8%`; MUST global `62/112 = 55,4%`; matriz completa em `81/174 = 46,6%` com evidência CI. Estes percentuais não sobem com implementação/teste local.
+- Previsão: não há estimativa confiável para `FRONTEND_10_DE_10` até reestimar W-1/W-2/W-3 e dependências reais. Referência histórica do plano de execução: `3–5 dias úteis` para fechamento visual e gates, e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend real, homologação e revisão independente; reavaliar após FE-14-08 e recuperação do iOS CI. Publicação não está autorizada.
+
 ## Checkpoint de validação Lighthouse — 2026-12-23
 
 - Branch: `fatia/fe-05-02-response-validation`; base local `0a0af24c30650298ef6817626f3b0b063d8ade18`.

@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { uploadResumeStorageKey } from "@/modules/documents/services/upload-resume-store";
@@ -388,6 +389,34 @@ test.describe("Central MCP autenticada", () => {
       path: "test-results/pilot-processes-authenticated.png",
       fullPage: true,
     });
+  });
+
+  test("exporta somente os processos carregados e autorizados em CSV", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
+      "settings.view",
+      "process.view",
+      "process.export",
+    ]);
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Caso E2E A")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Caso E2E B")).toHaveCount(0);
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^processos_\d{4}-\d{2}-\d{2}\.csv$/);
+
+    const filePath = await download.path();
+    expect(filePath).not.toBeNull();
+    const contents = await readFile(filePath!, "utf8");
+    expect(contents).toContain("\uFEFFNúmero;Título;Cliente;Status;Tribunal;Assunto;Data");
+    expect(contents).toContain("Caso E2E A");
+    expect(contents).not.toContain("Caso E2E B");
   });
 
   test("filtra a lista pela prioridade escolhida e mantém o estado sem resultados", async ({

@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### Checkpoint FE-14-08 — exportação de processos e CI — 2026-12-23
+
+- `72064c8` está no GitHub. Backend [51427941845](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427941845) passou. Frontend [51427942024](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024) passou em Web, Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Desktop, Mobile estrutural e Android; o job iOS falhou no startup do driver Maestro, não no build do app.
+- Log do iOS: [job 158914040680](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024/job/158914040680), `IOSDriverTimeoutException: iOS driver not ready in time`. A compilação e instalação do app passaram; o smoke falhou ao abrir o driver. Necessário rerun/novo CI para determinar se é transitório.
+- O E2E autenticado de FE-14-08 foi ampliado para capturar o CSV dos processos visíveis de um tenant sintético e conferir cabeçalho, BOM, linha permitida e exclusão do caso de outro tenant. Teste unitário CSV `2/2`, lint e typecheck locais passaram. A execução E2E do novo teste fica pendente no CI do próximo push.
+- FE-14-08 continua `LOCAL_VERIFIED`; não foi promovido com base em listagem de testes. Percentuais oficiais seguem Web MUST `61/85 = 71,8%`, global MUST `62/112 = 55,4%`, cobertura CI matriz `81/174 = 46,6%`.
+- Previsão de `FRONTEND_10_DE_10`: não estimável com evidência suficiente enquanto W-1/W-2/W-3 e as dependências de API real não forem reestimadas. A referência anterior de `3–5 dias úteis` para fechar gates visuais e `7–12 dias úteis` para `RELEASE_READY` é provisória, sujeita ao backend e à homologação independente; publicar permanece fora de escopo/autorização.
+
 Percentual é calculado como requisitos obrigatórios verificados com evidência real
 divididos pelo total de requisitos obrigatórios da missão. Implementação sem teste
 não aumenta o percentual verificado.
