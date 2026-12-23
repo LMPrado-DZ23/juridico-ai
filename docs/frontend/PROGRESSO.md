@@ -2,11 +2,12 @@
 
 ### Checkpoint local FE-14-01 — convite sem validação server-side — 2026-12-23
 
-- `apps/web/tests/e2e/public-site.spec.ts` ganhou E2E que abre cadastro com token sintético, confirma aviso de indisponibilidade, tenta aceitar e verifica que nenhum pedido de signup foi enviado.
-- EVIDENCE local: Playwright Chromium, caso focal `convite sem validação server-side não cria conta` -> `1/1 PASS` (exit code 0), no servidor isolado deste worktree e com variáveis públicas sintéticas da CI. `npm --workspace apps/web run typecheck` -> PASS (exit code 0); `npm --workspace apps/web run lint` -> PASS (exit code 0).
-- FE-14-01 segue `LOCAL_VERIFIED` até o novo teste passar em CI. A evidência não valida cadastro, convite ou API de identidade reais.
-- A CI do checkpoint anterior, Frontend gates [51444484085](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51444484085), SHA `cef2702`, e Backend gates [51444484064](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51444484064) concluiu `success` em todos os jobs.
-- Percentuais permanecem: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; cobertura CI da matriz `81/174 = 46,6%` (snapshot anterior à promoção deste E2E).
+- `apps/web/tests/e2e/public-site.spec.ts` abre cadastro com token sintético, confirma aviso de indisponibilidade, tenta aceitar e verifica que nenhum pedido de signup foi enviado. O teste fecha o aviso de cookies com o controle acessível para evitar que a sobreposição intercepte o formulário em mobile.
+- EVIDENCE local: Playwright, caso focal `convite sem validação server-side não cria conta` -> Chromium desktop `1/1 PASS` e mobile Chromium `1/1 PASS` (exit code 0), no servidor isolado deste worktree com variáveis públicas sintéticas da CI. Typecheck e lint globais passaram antes do último ajuste de overlay; ESLint focal dos arquivos E2E passou após os ajustes (exit code 0).
+- Frontend gates [51451165049](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51451165049), SHA `15a7f92`, falhou apenas no job Web, etapa E2E público: em mobile Chromium o aviso de cookies interceptou o clique e fez o teste exceder 60 s. Backend e demais jobs, incluindo E2E autenticado nos três navegadores, Android, iOS e Desktop, passaram. O teste corrigido ainda aguarda CI em novo SHA.
+- FE-14-01 segue `LOCAL_VERIFIED` até o reteste no novo SHA passar em CI. A evidência não valida cadastro, convite ou API de identidade reais.
+- Asserções E2E adicionadas na tela de Minutas/Fila (sem botões de aprovação/exportação) e Auditoria (exportação desabilitada) têm ESLint focal `PASS`; ainda aguardam E2E no CI do novo SHA.
+- Percentuais permanecem: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; cobertura CI da matriz `81/174 = 46,6%`.
 - Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` para `RELEASE_READY`, condicionados a backend, homologação e revisão independente. A ETA de 100% continua sem base confiável.
 
 ### Confirmação de CI FE-14-08 — 2026-12-23

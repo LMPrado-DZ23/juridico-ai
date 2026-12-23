@@ -922,6 +922,7 @@ test.describe("Central MCP autenticada", () => {
     );
     await expect(page.getByText(/Minutas e Aprovações indisponíveis neste ambiente/)).toBeVisible();
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
 
     await page.goto("/aprovacoes");
     await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
@@ -930,6 +931,7 @@ test.describe("Central MCP autenticada", () => {
       },
     );
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
   });
 
   test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {
@@ -941,6 +943,7 @@ test.describe("Central MCP autenticada", () => {
       timeout: 15_000,
     });
     await expect(page.getByText("Indisponível").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Solicitar exportação" })).toBeDisabled();
 
     await page.goto("/configuracoes");
     await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible({

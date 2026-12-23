@@ -170,6 +170,14 @@ test.describe("site público", () => {
     });
     await page.goto("/auth/register?token=synthetic-invite-token");
     await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
+    const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      if (await rejectCookies.isVisible().catch(() => false)) {
+        await rejectCookies.click();
+        break;
+      }
+      await page.waitForTimeout(250);
+    }
     await expect(page.getByText(/Convites estão temporariamente indisponíveis/)).toBeVisible();
     await page.getByLabel("Nome completo").fill("Pessoa Convidada Sintética");
     await page.getByLabel("E-mail").fill("convite-e2e@example.invalid");
