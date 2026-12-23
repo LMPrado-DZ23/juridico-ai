@@ -1,13 +1,21 @@
 # Progresso do frontend
 
-### Checkpoint local FE-14-01 — convite sem validação server-side — 2026-12-23
+### CI verde — convite fail-closed e proteções de Minutas — 2026-12-23
+
+- Frontend gates [51455804540](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51455804540) e Backend gates [51455804564](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51455804564), SHA `7e670f4085aaf946f16b06858106b2ad210f354c`, concluíram `success` em todos os jobs: Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android, iOS, Mobile estrutural e Desktop.
+- O E2E de convite foi retestado após a falha de [51451165049](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51451165049): no SHA anterior o aviso de cookies interceptou o clique no Mobile Chromium. O caso corrigido passou no run novo em todos os projetos públicos. FE-14-01 foi promovido a `CI_VERIFIED`.
+- FE-10-03 foi promovido a `CI_VERIFIED`: E2E autenticado verifica que Minutas/Fila não expõem controles de aprovar ou exportar enquanto não há contrato de decisão humana. FE-11-02 permanece `LOCAL_VERIFIED`: o teste CI confirma exportação desabilitada sem contrato, mas o fluxo habilitado, justificativa e idempotência não foram exercitados.
+- Percentuais recalculados pela matriz: Web MUST `63/85 = 74,1%`; global MUST `64/112 = 57,1%`; critérios `CI_VERIFIED` `83/174 = 47,7%`. Critérios locais e integrações reais não contam como homologação.
+- Previsão continua provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` para `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Ainda não existe ETA confiável para 100% do frontend.
+
+### Registro do primeiro run FE-14-01 — 2026-12-23
 
 - `apps/web/tests/e2e/public-site.spec.ts` abre cadastro com token sintético, confirma aviso de indisponibilidade, tenta aceitar e verifica que nenhum pedido de signup foi enviado. O teste fecha o aviso de cookies com o controle acessível para evitar que a sobreposição intercepte o formulário em mobile.
 - EVIDENCE local: Playwright, caso focal `convite sem validação server-side não cria conta` -> Chromium desktop `1/1 PASS` e mobile Chromium `1/1 PASS` (exit code 0), no servidor isolado deste worktree com variáveis públicas sintéticas da CI. Typecheck e lint globais passaram antes do último ajuste de overlay; ESLint focal dos arquivos E2E passou após os ajustes (exit code 0).
 - Frontend gates [51451165049](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51451165049), SHA `15a7f92`, falhou apenas no job Web, etapa E2E público: em mobile Chromium o aviso de cookies interceptou o clique e fez o teste exceder 60 s. Backend e demais jobs, incluindo E2E autenticado nos três navegadores, Android, iOS e Desktop, passaram. O teste corrigido ainda aguarda CI em novo SHA.
-- FE-14-01 segue `LOCAL_VERIFIED` até o reteste no novo SHA passar em CI. A evidência não valida cadastro, convite ou API de identidade reais.
+- Naquele SHA FE-14-01 ainda estava `LOCAL_VERIFIED`; o reteste verde seguinte está registrado acima. A evidência CI não valida cadastro, convite ou API de identidade reais.
 - Asserções E2E adicionadas na tela de Minutas/Fila (sem botões de aprovação/exportação) e Auditoria (exportação desabilitada) têm ESLint focal `PASS`; ainda aguardam E2E no CI do novo SHA.
-- Percentuais permanecem: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; cobertura CI da matriz `81/174 = 46,6%`.
+- Percentuais anteriores ao reteste: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; cobertura CI da matriz `81/174 = 46,6%`.
 - Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` para `RELEASE_READY`, condicionados a backend, homologação e revisão independente. A ETA de 100% continua sem base confiável.
 
 ### Confirmação de CI FE-14-08 — 2026-12-23
