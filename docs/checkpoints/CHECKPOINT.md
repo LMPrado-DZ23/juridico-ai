@@ -2792,3 +2792,18 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - A evidência de CI não homologa OIDC/MFA/Supabase remoto, serviços jurídicos externos, backend hospedado, VoiceOver/TalkBack manual nem todas as jornadas Mobile/Desktop. Os blocos funcionais continuam Web primeiro, depois Mobile e Desktop.
 - O teste integrado FE-05-02 e o smoke iOS já estão versionados e publicados na branch `fatia/fe-05-02-response-validation`; esta atualização fecha o checkpoint de CI, sem promoção adicional na matriz de aceite.
 - Próxima tarefa: auditar os MUST Web ainda sem `PASS`/`CI_VERIFIED` na matriz e selecionar a próxima fatia frontend verificável sem declarar integração real inexistente.
+
+## Auditoria de aceite FE-10-08 — fila de aprovação (2026-12-23)
+- Causa: a linha declarava `LOCAL_VERIFIED`, mas `LegalDraftsPage` apenas mostra bloqueio estático online/offline; não há leitura da fila nem E2E dos erros enumerados no requisito.
+- Evidência de contrato: `legalDraftService.getDrafts()` chama GET `/api/v1/minutas` com `DraftListSchema`, não `ApprovalQueueSchema`; a tela não chama esse serviço. O registry não declara GET para fila, aprovação/exportação são POST (`verifiedAgainstApi: false`) e nenhuma rota de minutas/aprovações foi encontrada no FastAPI.
+- Ajuste: FE-10-08 foi classificado como `BLOCKED_BY_BACKEND` no CSV. Isso preserva honestidade do aceite e não conta o estado como funcionalidade concluída. Não alterei código de produto nem inventei endpoint.
+- E2E exigido após contrato backend: carregamento/vazio, 401, 403, indisponibilidade e HTTP 200 com schema inválido; a autorização real continuará dependendo da API homologada.
+- Percentuais permanecem global `61/112 MUST = 54,5%`, Web completo `60/85 MUST = 70,6%` e Web piloto `47/66 MUST = 71,2%`.
+
+## Auditoria de aceite FE-08-03/04 — controles da sala de debate (2026-12-23)
+- Causa: a matriz classificava como `LOCAL_VERIFIED` configuração de papéis/tetos e ações de pausa/retomada/cancelamento/intervenção, mas `DebateRoomTab` contém somente papéis e estados descritivos, sem formulário de configuração, controles ou chamadas idempotentes.
+- Critério de produto: Plano Mestre §§5.1 e 9 exige provedores distintos, limite até 3 rodadas, tetos em tokens e reais, intervenção humana, pausa/retomada idempotente e cancelamento. Sem contrato FastAPI tenant-scoped e controles do servidor, não há fluxo verificável ou autorização segura.
+- Ajuste: FE-08-03 e FE-08-04 passam a `BLOCKED_BY_BACKEND`; nenhum controle de demonstração foi tratado como operação. A tela já declara motor e provedores não homologados.
+- Percentuais formais não mudam: esses itens eram `LOCAL_VERIFIED`, e só `PASS`/`CI_VERIFIED` entram no numerador. Global `61/112 MUST = 54,5%`; Web completo `60/85 MUST = 70,6%`; Web piloto `47/66 MUST = 71,2%`.
+- Instalação: `npm ci` concluiu com exit 0 (878 pacotes adicionados), mas npm reportou 26 vulnerabilidades (8 moderadas, 13 altas, 5 críticas); nenhuma correção automática foi aplicada.
+- Teste: `npm --workspace apps/web run test -- --run tests/frontend-acceptance-csv.test.ts` — 1 arquivo e 1 teste aprovados; `git diff --check` aprovado.
