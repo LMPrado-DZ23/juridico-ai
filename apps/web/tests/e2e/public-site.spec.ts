@@ -147,6 +147,19 @@ test.describe("site público", () => {
     const body = await response.text();
     expect(body).toContain("Disallow: /aprovacoes");
     expect(body).toContain("Disallow: /auditoria");
+    expect(body).toContain("Disallow: /auth");
+    expect(body).toContain("Disallow: /configuracoes");
+  });
+
+  test("marca rotas de acesso e configurações como não indexáveis", async ({ page }) => {
+    for (const route of ["/auth/forgot-password", "/auth/register", "/configuracoes"]) {
+      await page.goto(route);
+      await expect(page).toHaveURL(new RegExp(`${route.replaceAll("/", "\\/")}/?$`));
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        "noindex, nofollow",
+      );
+    }
   });
 
   test("não renderiza a área do piloto sem sessão autenticada", async ({ page }) => {

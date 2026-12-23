@@ -13,6 +13,13 @@
 - No push `b96ce72`, o job Web do Frontend [51416991619](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991619) falhou no E2E/Axe de Privacidade. O artifact mostrou ausência de `<main>` e links de e-mail sem sublinhado persistente, com contraste de 1,63:1 em relação ao texto próximo. A correção foi implementada em Privacidade e Termos.
 - Reteste local: E2E Playwright focado `3 passed, 6 skipped`; lint e typecheck passaram. Backend [51416991456](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991456) passou. No Frontend, Desktop, contrato Mobile, Android e os três E2E autenticados passaram; iOS ainda estava em execução no registro deste checkpoint. O CI da correção aguarda o próximo push.
 
+## SEO técnico e baseline verde — 2026-12-23
+
+- O SHA `a753fde48fb6c25c952f8e8c9ef553f4c2e9cfcc` foi validado: Frontend [51419287373](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287373) e Backend [51419287548](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287548) concluíram `success`. Todos os jobs Frontend passaram, inclusive iOS/Android, Web/Lighthouse, Desktop e E2E autenticado nos três navegadores.
+- FE-13-01…FE-13-05 foram atualizados para apontar ao job Web e SHA exatos do run `51419287373`.
+- A próxima alteração local amplia FE-13-06: E2E testa `noindex,nofollow` em cadastro, recuperação de senha e configurações e as regras `/auth` e `/configuracoes` no `robots.txt`. O teste Chromium passou `1/1`; CI ainda pendente.
+- Percentuais seguem `62/112 MUST = 55,4%` global e `61/85 MUST = 71,8%` Web. O novo teste precisa passar lint, typecheck, validação da matriz e CI antes de promover FE-13-06.
+
 ## Checkpoint de dependências e qualidade — 22/12/2026
 
 - Branch `fatia/fe-05-02-response-validation`; base remota anterior `e4b13fe`. Atualizações desta fatia incluem TanStack Start `1.168.60`/Router `1.170.41` para corrigir o advisory crítico GHSA-qx66-fv34-fjm8, Zod `4.6.7` (corrige GHSA-mrhx-c7xc-m3w5), ajuste compatível do schema de evidências e normalização de testes de leitura de fonte no Windows.

@@ -13,13 +13,21 @@ não aumenta o percentual verificado.
 - Local: `npm --workspace apps/web run lint` e `npm --workspace apps/web run typecheck` passaram. O E2E Chromium focado em páginas legais e planos passou (3 testes no comando; 6 ignorados pelo filtro amplo no PowerShell). Lighthouse completou as cinco rotas: `/planos` 0,98/1/1/1; `/privacidade` 1/0,96/1/1; `/termos` 1/0,96/1/1; `/areas-juridicas` 0,98/1/1/1; home 0,85/1/1/1 (ordem: performance/accessibility/best-practices/SEO). O gate local falhou somente no desempenho da home (`0,85 < 0,95`); a medição foi executada em host Windows carregado e precisa de confirmação no runner GitHub. Não foi alterado o limite.
 - CI anterior ao checkpoint, SHA `0a0af24c30650298ef6817626f3b0b063d8ade18`: Frontend [51405404780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404780) e Backend [51405404930](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404930) concluídos com sucesso. Ele não cobre as mudanças listadas aqui.
 - O progresso da matriz e os percentuais oficiais permanecem sem alteração até CI do novo SHA confirmar cobertura. `portao` segue aguardando revisão independente; não há revisão simulada.
-- Próximo passo: commit e push desta fatia na branch `fatia/fe-05-02-response-validation`; aguardar CI do SHA enviado, corrigir eventual falha e só então registrar `CI_VERIFIED`.
+- A etapa anterior foi enviada e validada; FE-13-06 segue como próxima verificação Web.
 
 ### Correção após CI — 2026-12-23
 
 - O push `b96ce72` disparou Frontend [51416991619](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991619) e Backend [51416991456](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991456). Backend passou. No Frontend, Mobile estrutural, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit passaram; o workflow ainda aguarda iOS. O job Web falhou no E2E público em `/privacidade`.
 - Artifact Playwright comprovou as violações: ausência do landmark `<main>` em Privacidade e links de e-mail em texto corrido sem sublinhado persistente, com contraste de 1,63:1 em relação ao texto vizinho. Termos usa o mesmo shell e os mesmos estilos de link. Correção aplicada: landmark semântico nas duas rotas e links violeta sublinhados com offset.
 - Reteste local após correção: E2E focado `3 passed, 6 skipped` (o filtro PowerShell também seleciona dois testes com “mantém” fora das páginas legais); `npm --workspace apps/web run lint` e `typecheck` passaram. O SHA corretivo ainda não foi enviado.
+- CI Frontend [51419287373](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287373), SHA `a753fde48fb6c25c952f8e8c9ef553f4c2e9cfcc`, concluiu `success` integralmente: Web com E2E/Axe, Lighthouse, typecheck, lint e build; Desktop; Mobile estrutural, Android e iOS; E2E autenticado Chromium/Firefox/WebKit. Backend [51419287548](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287548) também `success`.
+- As evidências de FE-13-01…FE-13-05 foram atualizadas na matriz com o job Web e o SHA exatos do run `51419287373`. Isso atualiza a procedência; o percentual MUST não sobe por revalidar critérios já aceitos.
+
+### SEO técnico — FE-13-06 em validação
+
+- O teste público agora verifica `noindex,nofollow` em `/auth/forgot-password`, `/auth/register` e `/configuracoes`, além de `Disallow: /auth` e `Disallow: /configuracoes` no `robots.txt`.
+- E2E Chromium local: novo teste `1/1 PASS`. Lint, typecheck, contrato da matriz e CI do novo SHA ainda precisam passar antes da promoção de `LOCAL_VERIFIED`.
+- Percentuais mantidos em `62/112 MUST = 55,4%` global e `61/85 MUST = 71,8%` Web até validar essa alteração.
 
 ### Execução W-1 — matriz de evidências (parcial)
 
