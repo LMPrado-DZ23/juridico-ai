@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Confirmação do FE-14-08 e recuperação do Lighthouse — 2026-12-23
+
+- Push `efcedd1` permanece no GitHub. Backend [51432719528](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719528) passou. Frontend [51432719392](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719392), attempt 2, terminou `success` com Web/Lighthouse, Chromium/Firefox/WebKit autenticados, Desktop e Mobile iOS/Android.
+- O primeiro attempt do mesmo run falhou no Lighthouse da homepage com performance `0,90 < 0,95`; rerodar os jobs falhos no mesmo SHA passou sem alteração de código. Registrar como medição transitória; limite `0,95` preservado. Evidência local do SHA (5 rotas, 1 execução cada) variou: home `0,80`, planos `0,81`, privacidade `1,00`, termos `0,92`, áreas jurídicas `0,96`; esse host Windows não equivale ao runner.
+- O E2E CSV foi executado e passou nos três navegadores autenticados. Ele verifica o download da lista de Processos autorizada do tenant sintético A, nome CSV, BOM/cabeçalho e que o caso sintético B não aparece. A pesquisa no código não encontrou exportação CSV em CRM nem Financeiro; FE-14-08 foi marcado `PARTIAL`, não integralmente verificado.
+- Percentuais oficiais inalterados: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; matriz CI `81/174 = 46,6%`. FE-14-08 não contribui ao percentual por cobrir só a superfície de Processos.
+- Revisão independente MCP não realizada: o launcher do agente recusou o repositório por `core.hooksPath` inseguro; nenhuma tentativa de contornar. Revisões e custo ficam documentados nos respectivos registros.
+- Estimativa mantida provisória: `3–5 dias úteis` para concluir gates visuais e `7–12 dias úteis` para `RELEASE_READY`, condicionada à integração real, homologação e revisão independente. Não há previsão confiável para `FRONTEND_10_DE_10` até reestimar W-1/W-2/W-3 e dependências reais.
+
 ## E2E de exportação CSV e estado dos gates — 2026-12-23
 
 - Commit `72064c8` foi enviado à branch `fatia/fe-05-02-response-validation`. Backend [51427941845](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427941845) passou. Frontend [51427942024](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024) terminou com falha somente no job iOS; Web, Desktop, contrato Mobile, Android e E2E autenticado Chromium/Firefox/WebKit passaram.

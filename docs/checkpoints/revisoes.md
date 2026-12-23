@@ -10,6 +10,12 @@ Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vaul
 
 ## Revisões do trilho frontend
 
+### FE-14-08 E2E de exportação CSV — 2026-12-23
+
+- Revisão independente pelo subagente MCP: `NOT_VERIFIED`. A ferramenta recusou executar Git porque a configuração do repositório inclui `core.hooksPath`; nenhum contorno foi tentado.
+- Auto-revisão Codex: o teste usa identidade sintética tenant A, espera conteúdo autorizado, captura download real, valida nome/estrutura do CSV e ausência do caso B. Chromium, Firefox e WebKit autenticados passaram em CI.
+- Pendente: revisor independente exigido pelo GOAL; observação adicional, a busca no código não encontrou exportação CSV em CRM e Financeiro.
+
 | Data       | Lote                            | Revisor                                   | Achados                                                                                                                                                               | Tratamento                                                                                                                                          | Estado                                                |
 | ---------- | ------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | 18/12/2026 | FE-10 fila, decisão e manifesto | subagente interno adversarial, sem edição | exportação fail-open, schemas permissivos, ausência de idempotência, campos MFA/hash editáveis, fila não acionável, erros colapsados e ausência de editor/referências | fail-closed, schemas estritos, Idempotency-Key, evidência server-side, abertura da versão exata, estados distintos e editor/referências do servidor | PARCIAL; aprovação/devolução e backend real pendentes |

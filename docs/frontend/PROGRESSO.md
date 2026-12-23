@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### Confirmação de CI FE-14-08 — 2026-12-23
+
+- Frontend gates [51432719392](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719392), attempt 2, e Backend gates [51432719528](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719528) concluíram `success`. O primeiro attempt do run falhou uma vez no Lighthouse da homepage (`0,90`, gate `0,95`); o rerun no mesmo SHA passou sem mudança de código, indício de oscilação do runner. Gate mantido.
+- E2E da exportação de Processos passou em Chromium, Firefox e WebKit autenticados. CSV contém BOM e cabeçalho tabular, inclui o caso do tenant A e não inclui o caso sintético B. FE-14-08 foi reclassificado para `PARTIAL`: o código atual não encontrou exportações CSV de CRM e Financeiro, que também fazem parte do critério.
+- Lighthouse local, uma execução por rota: home `0,80`, Planos `0,81`, Privacidade `1,00`, Termos `0,92`, Áreas Jurídicas `0,96`; na homepage, TBT `0 ms`, CLS `0`, FCP/LCP `1,8 s` e Speed Index `2,5 s`. Variação local não substitui CI; a mesma revisão de CI passou no segundo attempt.
+- Percentuais mantidos: Web MUST `61/85 = 71,8%`, global MUST `62/112 = 55,4%`, cobertura CI da matriz `81/174 = 46,6%`. FE-14-08 parcial não altera o numerador.
+- Previsão permanece provisória: `3–5 dias úteis` para fechamento dos gates visuais e `7–12 dias úteis` para `RELEASE_READY`, dependendo de backend, homologação e revisão independente. `FRONTEND_10_DE_10` ainda não tem ETA confiável.
+
 ### Checkpoint FE-14-08 — exportação de processos e CI — 2026-12-23
 
 - `72064c8` está no GitHub. Backend [51427941845](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427941845) passou. Frontend [51427942024](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024) passou em Web, Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Desktop, Mobile estrutural e Android; o job iOS falhou no startup do driver Maestro, não no build do app.
