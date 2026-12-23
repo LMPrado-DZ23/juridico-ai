@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+### Rerun iOS verde e FE-05-04 preparado — 2026-12-23
+
+- No Frontend gates [51459649613](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51459649613), SHA `44aa7af9fec09e5547c5593701d4e5b41f79ece5`, o attempt 1 falhou apenas no driver XCTest do Maestro iOS após build e instalação bem-sucedidos. `gh run rerun 51459649613 --failed` executou somente o job iOS; o attempt 2 concluiu `success`. Os outros jobs do workflow e o Backend gates [51459649676](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51459649676) já haviam passado no SHA original. A repetição sem mudança de código sustenta falha transitória do runner, registrada sem mascarar o primeiro resultado.
+- FE-05-04 recebeu asserções E2E autenticadas para confirmar inputs e botões de tarefa/anotação desabilitados quando o contrato de escrita não existe. ESLint focal e typecheck global passaram localmente. O caso E2E ainda não foi executado no CI; a matriz mantém `LOCAL_VERIFIED` até o próximo SHA.
+- Percentuais oficiais permanecem Web MUST `63/85 = 74,1%`, global MUST `64/112 = 57,1%`, critérios `CI_VERIFIED` `83/174 = 47,7%`. A mudança local de FE-05-04 não entra no numerador.
+- Previsão provisória: `3–5 dias úteis` para os gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend, homologação e revisão independente. Não há ETA confiável para `FRONTEND_10_DE_10`.
+
 ### CI verde — convite fail-closed e proteções de Minutas — 2026-12-23
 
 - Frontend gates [51455804540](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51455804540) e Backend gates [51455804564](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51455804564), SHA `7e670f4085aaf946f16b06858106b2ad210f354c`, concluíram `success` em todos os jobs: Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android, iOS, Mobile estrutural e Desktop.
