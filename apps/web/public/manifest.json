@@ -8,13 +8,18 @@
   "theme_color": "#4f46e5",
   "icons": [
     {
-      "src": "/dz23-juridico-mark.png",
-      "sizes": "498x660",
+      "src": "/dz23-pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/dz23-pwa-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     }
   ],
-  "orientation": "portrait",
   "scope": "/",
   "apple-mobile-web-app-capable": "yes",
   "apple-mobile-web-app-status-bar-style": "black-translucent",

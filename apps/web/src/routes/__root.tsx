@@ -165,7 +165,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.json" },
       {
         rel: "apple-touch-icon",
-        href: "/dz23-juridico-mark.png",
+        href: "/dz23-pwa-180.png",
       },
     ],
     scripts: [

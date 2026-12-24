@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Ícones instaláveis do PWA
+
+- Manifesto declara ícones PNG quadrados 192 e 512 px. iOS usa ícone 180 px. A marca é preservada com margem e fundo branco. Orientação livre.
+- Teste de dimensões PNG aprovado. Instalação em dispositivo real permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
 ## Registro do PWA após carregamento
 
 - O registro do service worker também ocorre quando a montagem acontece após o evento load. O listener pendente é removido ao desmontar.
