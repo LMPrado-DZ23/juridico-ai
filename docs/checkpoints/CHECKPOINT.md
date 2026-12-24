@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-12-03: transições do painel de configurações
+
+- Teste de renderização cobre carregamento, ausência de perfil e sessão disponível, incluindo retorno ao carregamento. Teste focal 1/1, typecheck e lint focal passaram.
+- FE-12-03 permanece LOCAL_VERIFIED até a CI executar o teste neste SHA. O teste usa identidade sintética e não homologa autorização do servidor.
+- Frontend 826 e Backend 792 passaram no SHA 79460863ef7c585bd2744430b4b1cab17e3dd9b9.
+- Progresso Web 68/85 MUST (80,0%), global 69/112 (61,6%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## Landing: fotografia e carrossel ilustrativo
 
 - Branch `fatia/site-composicao-visual`. A imagem editorial foi retirada de trás do painel e aparece inteira em uma seção própria. A prévia do hero agora tem composição sólida e navegação compacta no celular.
