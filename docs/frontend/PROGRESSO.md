@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Instalação do PWA pela landing
+
+- A landing oferece instalação nativa quando o navegador disponibiliza o evento e instruções alternativas para iOS e outros navegadores. Oculta a seção no modo standalone.
+- Typecheck passou. Lint focalizado detectou apenas formatação, corrigida com Prettier. Validação em dispositivo permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Estimativa provisória de 3–5 dias úteis para gates visuais e 7–12 até RELEASE_READY, condicionada a integrações e homologação.
+
 ## Ícones instaláveis do PWA
 
 - Manifesto declara ícones PNG quadrados 192 e 512 px. iOS usa ícone 180 px. A marca é preservada com margem e fundo branco. Orientação livre.

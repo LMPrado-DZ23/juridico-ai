@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { InstallApp } from "@/components/landing/InstallApp";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
@@ -577,6 +578,7 @@ function LandingPage() {
         <DebateSection />
         <GovernanceSection />
         <LegalAreasSection />
+        <InstallApp />
         <PilotSection />
       </main>
       <Footer />
