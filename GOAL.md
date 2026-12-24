@@ -61,7 +61,7 @@ Verificado em 18/12/2026:
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (30 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem Web → Celular → Computador, PWA, notificações e 10/10 por plataforma; §30 = superar a AdvogaIA) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (31 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem Web → Celular → Computador, PWA, notificações e 10/10 por plataforma; §30 = superar a AdvogaIA; §31 = produto completo em duas fases, simulação do processo e Bloco Escritório) | Só com nova rodada de revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
@@ -100,7 +100,7 @@ Antes da F1 (obrigatório):
 3. Iniciar o loop da fase:
 
 ```
-/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29 e §30 e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da etapa W-1 do Bloco Web (inclui a F0A-07, matriz docs/MATRIZ_ACEITE.csv) em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
+/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30 e §31 e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da etapa W-1 do Bloco Web (inclui a F0A-07, matriz docs/MATRIZ_ACEITE.csv) em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
 4. **Ordem vigente (21/12/2026):** a execução segue o Bloco Web do plano §29 (pendências da F0-A e da F1, depois F2 a F5 ligadas às telas), integrando em `fase/web` (plano §29.7.1); depois Celular e Computador. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
@@ -222,7 +222,7 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais · MCP de provas, fontes e citações | RQ-04, RQ-05, RQ-05b, RQ-06, RQ-26 (parte da F3); detecção ≥ 95% | `F3_CONCLUIDA` |
 | **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-15, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-MOB, G-DESK e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
@@ -234,6 +234,7 @@ O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto
 
 1. **Bloco Web** (inclui pendências da F0-A, conclusão e integração da F1 e F2 a F5), em três etapas: **W-1** interface completa (portão G-WEB-1) → **W-2** ponta a ponta com backend real (G-WEB-2) → **W-3** homologação (G-WEB-3). Inclui o PWA instalável com experiência de app no celular, as notificações push sem dado pessoal (plano §29.3.1), o processo de design com skills e MCPs (plano §29.3.2) e SEO técnico, UX e conversão do site público (plano §29.3.3), com os limiares do plano §29.3.4. As fatias de backend que destravam telas da web (F2 a F5 desta tabela) são executadas dentro do Bloco Web, na ordem das fases, como fatias de backend próprias. Fatias de backend e frontend do Bloco Web convergem em `fase/web` (plano §29.7.1).
 2. **Bloco Celular**, depois de G-WEB-3, até G-MOB.
+   Em trilha própria, que não bloqueia o piloto nem os apps nativos: **Bloco Escritório mínimo** (plano §31.5), em `fase/escritorio`, depois de G-WEB-2, até G-ESC-1; em conflito de capacidade, vencem W-3 e as correções do piloto. O Bloco Escritório completo (G-ESC-2) ganha GOAL próprio depois do piloto.
 3. **Bloco Computador**, depois de G-MOB, até G-DESK.
 
 Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria linha; itens marcados "GOAL pós-piloto" estão fora do escopo atual; V1 a V4 esperam decisão do dono. Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
@@ -270,7 +271,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 ## 14. Definição de "pronto para piloto"
 
 - [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, plano §12 e §29).
-- [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK e POS_PILOTO não bloqueiam.
+- [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Gemini, DeepSeek, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
 - [ ] CI verde na branch de integração; SBOM gerado.
@@ -297,6 +298,8 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 **MCP operacional (18/12/2026, plano §28):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
+
+**Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo (RQ-30) MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo. Ratificação pelo merge do PR que introduz a §31.
 
 **Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
 
