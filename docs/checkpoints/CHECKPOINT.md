@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## CI iOS: seleção explícita do simulador
+
+- Frontend 830 falhou duas vezes no início do driver iOS. Backend 796 passou, assim como os jobs Web.
+- O workflow agora passa ao Maestro o identificador do simulador instalado. A documentação do Maestro exige a opção global --device antes de test para selecionar o dispositivo. A eficácia para o timeout ainda depende da CI.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## FE-12-02: indisponibilidade administrativa e modo offline
 
 - Teste de renderização cobre aviso offline, ausência de usuários carregados e indisponibilidade de assentos. Dois testes focais e lint passaram.
