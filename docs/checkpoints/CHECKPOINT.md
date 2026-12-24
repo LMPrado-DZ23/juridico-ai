@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Registro do PWA após carregamento
+
+- O registro do service worker também ocorre quando a montagem acontece após o evento load. O listener pendente é removido ao desmontar.
+- Lint focalizado e typecheck executados. CI do commit anterior 9c74f36 aprovado nos fluxos Web e backend. Validação em navegador instalado permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
 ## Cache offline restrito a arquivos públicos
 
 - O service worker não armazena navegações nem respostas de API. A instalação usa somente três recursos públicos sem credenciais. Sem rede, navegações recebem a página offline.

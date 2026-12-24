@@ -228,7 +228,7 @@ function RootComponent() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator && import.meta.env.PROD) {
-      window.addEventListener("load", () => {
+      const registerWorker = () => {
         navigator.serviceWorker
           .register("/sw.js")
           .then((registration) => {
@@ -237,7 +237,12 @@ function RootComponent() {
           .catch((registrationError) => {
             logger.error("SW registration failed: ", registrationError);
           });
-      });
+      };
+      if (document.readyState === "complete") registerWorker();
+      else {
+        window.addEventListener("load", registerWorker, { once: true });
+        return () => window.removeEventListener("load", registerWorker);
+      }
     }
   }, []);
 
