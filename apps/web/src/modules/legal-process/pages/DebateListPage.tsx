@@ -50,8 +50,8 @@ export function DebateListPage() {
         <MessageSquare className="h-4 w-4" />
         <AlertTitle>Motor de debate não verificado</AlertTitle>
         <AlertDescription>
-          Esta tela não executa debate nem simula rodadas. A ficha do processo mantém a sala
-          bloqueada enquanto o contrato do motor não estiver homologado.
+          Esta tela não executa debate, não simula rodadas e não consome tokens. A ficha do processo
+          mantém a sala bloqueada enquanto o contrato do motor não estiver homologado.
         </AlertDescription>
       </Alert>
 

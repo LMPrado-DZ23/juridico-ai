@@ -1,5 +1,10 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Correção do texto de Debate após CI 819
+
+- Frontend gates [51513731013](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51513731013) falhou nos E2E autenticados por divergência entre texto e seletor. A descrição da lista voltou a explicitar que não executa debate nem consome tokens. Aguardando novo CI.
+- Progresso mantido em Web `68/85 = 80,0%`, global `69/112 = 61,6%`. Previsão provisória de `3–5 dias úteis` para gates visuais e `7–12 dias úteis` até `RELEASE_READY`, condicionada às integrações e homologação.
+
 ## Debate: consulta condicionada à permissão — 2026-12-24
 
 - Branch `fatia/fe-08-02-debate-permissoes`, baseada em `d8415b5`. A lista aguarda a identidade e habilita consulta somente com `process.view` ou administrador. A sala mantém o motor bloqueado sem contrato homologado; texto corrigido.
