@@ -22,6 +22,14 @@ export function useProcesses(filters: ProcessFilters = {}, enabled = true) {
   });
 }
 
+export function useProcessListPage(filters: ProcessFilters, scope: string) {
+  return useQuery({
+    queryKey: ["processes", "list-page", scope, filters],
+    queryFn: () => processService.listProcessPage(filters),
+    enabled: Boolean(scope),
+  });
+}
+
 export function useProcess(id: string) {
   return useQuery({
     queryKey: ["process", id],
@@ -79,9 +87,10 @@ export function useProcessSubjects() {
 }
 
 export function useProcessResponsibles() {
-  useAuth();
+  const { user, profile, loading } = useAuth();
   return useQuery({
-    queryKey: ["process-responsibles"],
+    queryKey: ["process-responsibles", user?.id ?? null, profile?.company_id ?? null],
+    enabled: !loading && Boolean(user?.id && profile?.company_id),
     queryFn: async () => {
       const { apiRequest } = await import("@/services/api-client");
       return apiRequest("/api/v1/usuarios/responsaveis", {

@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+### Lista de processos e exportação
+
+- Total da API preservado, exportação bloqueada para lista truncada ou total desconhecido. Seleção de assunto permanece estável durante filtros.
+- Cache de casos e responsáveis separado por identidade e empresa. Catálogo de assuntos pode ser parcial e informa essa condição. Filtro de prazo e catálogo completo aguardam contrato. FE-04-02 permanece PARTIAL.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
 ### Sala de Debate com configuração e controles preparados
 
 - A sala oferece seleção de provedores e modelos autorizados, papéis distintos, limites de rodadas e orçamento, histórico de argumentos, objeções, referências e intervenções. Controles dependem das capacidades recebidas e preservam a chave na repetição de comandos.

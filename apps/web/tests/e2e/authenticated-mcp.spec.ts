@@ -419,6 +419,23 @@ test.describe("Central MCP autenticada", () => {
     expect(contents).not.toContain("Caso E2E B");
   });
 
+  test("bloqueia exportação quando a lista autorizada está truncada", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
+      "settings.view",
+      "process.view",
+      "process.export",
+    ]);
+    await page.route("**/api/v1/casos", async (route) => {
+      const response = await route.fetch();
+      const payload = await response.json();
+      await route.fulfill({ response, json: { ...payload, total: payload.items.length + 1 } });
+    });
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByText("Lista possivelmente incompleta")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Exportar" })).toBeDisabled();
+  });
+
   test("filtra a lista pela prioridade escolhida e mantém o estado sem resultados", async ({
     page,
   }) => {

@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Lista de processos e exportação verificadas localmente
+
+- Branch `fatia/fe-04-filtros-processos`. A lista preserva o total retornado, bloqueia exportação incompleta e mantém a seleção de assunto durante filtros. Chaves de consulta de processos e responsáveis incluem identidade e empresa no cache local.
+- O catálogo deriva dos casos retornados e pode ser parcial devido ao limite de 100 da API. A interface informa essa limitação. Prazo e catálogo completo dependem de contratos autorizados. FE-04-02 permanece PARTIAL.
+- Revisão independente identificou cache de responsáveis sem escopo e catálogo incompleto. Correções aplicadas com testes React Query e aviso de parcialidade. E2E de truncamento aguarda CI.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
 ## Sala de Debate preparada para integração
 
 - Branch `fatia/fe-08-sala-debate-operacional`. Interface com configuração, sessão, referências, intervenções e controles condicionados a estado validado e capacidades do servidor. Retentativas preservam comando e chave. A aba confere vínculo com processo e aguarda confirmação da chave da operação pelo servidor.

@@ -92,6 +92,12 @@ function partialCasePayload(formData: Partial<ProcessFormData>): Record<string, 
 
 export const processService = {
   async listProcesses(filters: ProcessFilters = {}): Promise<Process[]> {
+    return (await this.listProcessPage(filters)).items;
+  },
+
+  async listProcessPage(
+    filters: ProcessFilters = {},
+  ): Promise<{ items: Process[]; total: number | null }> {
     try {
       const params = new URLSearchParams();
       const entries: Array<[string, string | undefined]> = [
@@ -111,7 +117,11 @@ export const processService = {
         schema: ProcessListResponseSchema,
       });
       const items = Array.isArray(response) ? response : response.items;
-      return items.map((item) => frontendProcess(item)) as unknown as Process[];
+      const total = Array.isArray(response) ? null : (response.total ?? null);
+      if (total !== null && total < items.length) {
+        throw new Error("Total de processos incompatível com a resposta.");
+      }
+      return { items: items.map((item) => frontendProcess(item)) as unknown as Process[], total };
     } catch (err) {
       logger.error("Error listing processes", { error: err, filters });
       throw err;
