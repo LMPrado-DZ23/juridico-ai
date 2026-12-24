@@ -145,14 +145,14 @@ Antes da F1 (obrigatório):
 |---|---|
 | Qualquer lote significativo | Codex (`/codex:review --wait`) + Qwen (`/qwen-review`, script `~/.claude/dz23-reviewers/qwen-review.mjs`) + Antigravity (`agy`, só leitura) + `revisor-claude` |
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e Antigravity com a instrução adversarial |
-| Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
+| Somente documentação | Codex (quando não for o executor) + um revisor externo; Plano Mestre e GOALs: Codex (quando não for o executor) + Qwen + Antigravity (`agy -p`, somente leitura) + Claude, todos sem achado crítico ou alto |
 
-**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen e Antigravity, sem o Codex como revisor, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
+**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen e Antigravity, sem o Codex como revisor (mudança no Plano Mestre ou nos GOALs exige também a revisão do Claude, em sessão independente), todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
 
-**Bateria de revisão vigente (decisão R1 do dono, 24/12/2026):** Codex (quando não é o executor), **Qwen 3.7 Flash**, **Antigravity** e Claude (`revisor-claude` ou sessão independente). Gemini e DeepSeek por API saíram da bateria obrigatória: devolveram HTTP 402 por falta de saldo. A falta deles não mantém portão aberto.
+**Bateria de revisão vigente (decisão R1 do dono, 24/12/2026):** Codex (quando não é o executor), **Qwen Flash**, **Antigravity** e Claude (`revisor-claude` ou sessão independente). Gemini e DeepSeek por API saíram da bateria obrigatória: devolveram HTTP 402 por falta de saldo. A falta deles não mantém portão aberto.
 
-- **Qwen:** `/qwen-review` (script `~/.claude/dz23-reviewers/qwen-review.mjs`), com o modelo Qwen 3.7 Flash definido na variável `DZ23_QWEN_REVIEW_MODEL`; o identificador que respondeu é conferido na nota gravada. Saída `0` aprova, `1` bloqueia, `2` ou `3` é falha a relatar.
-- **Antigravity:** `agy -p "<instrução de revisão>" --mode plan --output-format json`, na pasta do repositório, com a instrução de usar só a leitura de arquivos e de não editar nada; a resposta é gravada em `docs/checkpoints/revisoes.md`. Sem veredito explícito de aprovação, conta como falha a relatar.
+- **Qwen:** `/qwen-review` (script `~/.claude/dz23-reviewers/qwen-review.mjs`), com o modelo Flash definido na variável `DZ23_QWEN_REVIEW_MODEL`. Identificador verificado em 24/12/2026 na conta do dono: `qwen3.8-flash` (o dono pediu o "3.7 Flash", mas `qwen3.7-flash` não existe nessa conta: a API responde 404). O identificador que respondeu é conferido na nota gravada. Saída `0` aprova, `1` bloqueia, `2` ou `3` é falha a relatar.
+- **Antigravity:** `agy -p "<instrução de revisão>" --mode plan --output-format json`, na pasta do repositório, com a instrução de usar só a leitura de arquivos e de não editar nada. A instrução é um texto fixo: o conteúdo do diff nunca é colado no comando (o Antigravity lê os arquivos do repositório). A resposta é gravada em `docs/checkpoints/revisoes.md`. Sem veredito explícito de aprovação, conta como falha a relatar.
 - Falha de um revisor da bateria nunca vale como aprovação: relatar ao dono e manter a fatia aberta.
 
 **Revisor externo legado `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos; opcional, como reforço quando houver saldo; não faz parte da bateria obrigatória):
@@ -256,7 +256,7 @@ Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria l
 | Verificação no navegador | skill `dz23-e2e-browser-verifier`; navegador do app |
 | Documentação de bibliotecas | MCP Context7, sempre antes de usar uma API |
 | Legislação com vigência temporal | MCP "Legislação Brasileira – Eutrópio" (avaliado no G5) |
-| Revisão | plugin Codex (`/codex:review`, `/codex:adversarial-review`), `/qwen-review` (Qwen 3.7 Flash), Antigravity (`agy`), subagente `revisor-claude`; `scripts/revisao/revisor-extra.mjs` só como reforço opcional |
+| Revisão | plugin Codex (`/codex:review`, `/codex:adversarial-review`), `/qwen-review` (Qwen Flash), Antigravity (`agy`), subagente `revisor-claude`; `scripts/revisao/revisor-extra.mjs` só como reforço opcional |
 | Missões e memória entre agentes | MCP `dz23-subagents`: `mission_start`, `memory_checkpoint`, `handoff_export` |
 | Loop autônomo | plugin Ralph Loop (`/ralph-loop`) |
 | Memória compartilhada | vault `%USERPROFILE%\DZ23-Memoria` |
@@ -305,7 +305,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen 3.7 Flash, Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
+**Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen Flash (`qwen3.8-flash`), Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
 
 **Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo: RQ-30a MUST do G-WEB-2 e RQ-30b MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo · PC8 entrada com conta externa: federação pronta no G-WEB-2 (RQ-43a), Apple no app no G-MOB (RQ-43b) e ativação real quando o dono fornecer os registros (RQ-43c, não bloqueia); conexões com agenda, contatos e arquivos no G-ESC-1, desligadas por padrão e sem bloquear. Ratificação pelo merge do PR que introduz a §31.
 
