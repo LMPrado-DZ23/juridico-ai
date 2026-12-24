@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Carrossel com gestos no celular
+
+- Gestos horizontais trocam a funcionalidade exibida. Rolagem vertical e zoom permanecem disponíveis. A rotação automática pausa durante o gesto.
+- Quatro testes focais passaram, incluindo gesto vertical e cancelamento. Lint e typecheck passaram.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## Recuperação visível no editor de minutas
 
 - Após falha de confirmação, o editor preserva e bloqueia o texto até repetir a mesma operação ou confirmar abandono com aviso de possível duplicidade.

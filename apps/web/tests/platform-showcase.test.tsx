@@ -28,6 +28,25 @@ afterEach(() => {
 });
 
 describe("PlatformShowcase", () => {
+  it("navega por gestos horizontais sem capturar a rolagem vertical", () => {
+    render(<PlatformShowcase />);
+    const panel = screen.getByRole("tabpanel");
+    const selected = () => screen.getByRole("tab", { selected: true }).textContent;
+    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 110, clientY: 105 }] });
+    expect(selected()).toBe("Evidências");
+    fireEvent.touchStart(panel, { touches: [{ clientX: 110, clientY: 100 }] });
+    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 205, clientY: 105 }] });
+    expect(selected()).toBe("Autos");
+    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 130, clientY: 220 }] });
+    expect(selected()).toBe("Autos");
+    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchCancel(panel);
+    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 100, clientY: 100 }] });
+    expect(selected()).toBe("Autos");
+  });
+
   it("navega por abas, controles e teclado", () => {
     render(<PlatformShowcase />);
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));

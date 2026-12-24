@@ -111,6 +111,8 @@ export function PlatformShowcase() {
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [reduced, setReduced] = useState(true);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const canvas = useRef<HTMLDivElement>(null);
@@ -164,7 +166,7 @@ export function PlatformShowcase() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const rotating = playing && !reduced && !hovered && !focused;
+  const rotating = playing && !reduced && !hovered && !focused && !touching;
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setInterval(() => setActive((n) => (n + 1) % features.length), 6000);
@@ -246,7 +248,26 @@ export function PlatformShowcase() {
         id={`${id}-panel`}
         aria-labelledby={`${id}-tab-${active}`}
         tabIndex={0}
-        className="showcase-canvas relative grid items-center gap-4 rounded-xl bg-muted/40 p-4 lg:grid-cols-[1fr_1.65fr_1fr] lg:gap-12 lg:p-6"
+        className="showcase-canvas touch-pan-y touch-pinch-zoom relative grid items-center gap-4 rounded-xl bg-muted/40 p-4 lg:grid-cols-[1fr_1.65fr_1fr] lg:gap-12 lg:p-6"
+        onTouchStart={(event) => {
+          const touch = event.touches.length === 1 ? event.touches[0] : null;
+          touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+          setTouching(!!touch);
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          const touch = event.changedTouches[0];
+          touchStart.current = null;
+          setTouching(false);
+          if (!start || !touch || event.touches.length > 0) return;
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+        }}
+        onTouchCancel={() => {
+          touchStart.current = null;
+          setTouching(false);
+        }}
       >
         <svg
           aria-hidden="true"
