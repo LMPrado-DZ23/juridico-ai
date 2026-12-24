@@ -695,6 +695,39 @@ test.describe("Central MCP autenticada", () => {
     page,
   }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    const legacyProcessRequests: string[] = [];
+    const legacyProcessRelations = new Set([
+      "processes",
+      "process_parties",
+      "process_events",
+      "process_reminders",
+      "process_fees",
+      "process_sources",
+      "process_sync_logs",
+      "process_updates",
+      "tasks",
+    ]);
+    const configuredSupabaseOrigin = process.env.VITE_SUPABASE_URL
+      ? new URL(process.env.VITE_SUPABASE_URL).origin
+      : undefined;
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      const isSupabaseHost =
+        url.origin === configuredSupabaseOrigin ||
+        url.hostname === "supabase.co" ||
+        url.hostname.endsWith(".supabase.co") ||
+        url.hostname === "supabase.com" ||
+        url.hostname.endsWith(".supabase.com");
+      const relation = url.pathname.split("/")[3];
+      if (
+        isSupabaseHost &&
+        url.pathname.startsWith("/rest/v1/") &&
+        relation &&
+        legacyProcessRelations.has(relation)
+      ) {
+        legacyProcessRequests.push(`${request.method()} ${url.pathname}`);
+      }
+    });
     await page.goto(`/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
 
@@ -725,6 +758,7 @@ test.describe("Central MCP autenticada", () => {
     for (const fieldName of ["Termo de busca", "Tribunal", "Data", "Vigência", "Fonte"]) {
       await expect(page.getByLabel(fieldName, { exact: true })).toBeVisible();
     }
+    expect(legacyProcessRequests).toEqual([]);
   });
 
   test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {
