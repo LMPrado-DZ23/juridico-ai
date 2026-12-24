@@ -74,4 +74,4 @@ O que melhorou desde 22/12:
 - Capturas do Playwright em 360, 390, 768, 1280 e 1440 px, com regressão visual: sem rolagem horizontal, alvos ≥ 44 px e nenhum texto abaixo de 12 px.
 - No máximo 2 famílias de fonte, 1 cor de ação (azul-marinho) e 1 acento (azul-real de IA); nenhum roxo nem gradiente.
 - Nenhum dado legal, número, cliente ou depoimento inventado. O que depende do dono fica como pendência visível no relatório, nunca como texto falso na página.
-- O checklist pré-entrega da skill ui-ux-pro-max foi conferido e anexado ao relatório.
+- Checklist pré-entrega registrado em `docs/frontend/DESIGN.md` e conferido no relatório (sem emoji como ícone, estados de foco e de passar o cursor, contraste, `prefers-reduced-motion`, larguras de 360 a 1440 px). A skill ui-ux-pro-max ajuda quando estiver disponível na sessão, mas não é condição do aceite.

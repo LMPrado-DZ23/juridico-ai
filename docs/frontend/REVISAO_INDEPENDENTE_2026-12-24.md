@@ -55,8 +55,8 @@
 
 Distribuição por portão conforme o plano §31.7.
 
-1. Antes do G-WEB-1: A1, A3 e A8 (pequenos, isolados); retirar `window.__supabase` (parte de A2).
+1. Antes do G-WEB-1: A1, A3 e A8 (pequenos, isolados); retirar `window.__supabase` (parte de A2) e a escrita direta do navegador no registro de auditoria (parte de A7).
 2. Antes do G-WEB-1: A5 e o médio 1 (matriz honesta, com portão e SHA); A4 tratado por reclassificação das linhas sem backend.
-3. Antes do G-WEB-2, na fatia de autenticação da F1: o resto de A2, A6 e A7 juntos (identidade pela sessão da API) e as rotas de backend de A4.
+3. Adiados formalmente para o G-WEB-2 (regra de adiamento do plano §29.3), na fatia de autenticação da F1: o resto de A2, A6 e o envio da auditoria pela API (resto de A7), mais as rotas de backend de A4. Até lá, a área autenticada não é aberta a usuário real nem a dado real.
 4. Médios 3 a 7 (guarda de rotas, erros, cache).
 5. Médios 10 a 16 e 18 (acessibilidade e visual), seguindo o plano de design de 24/12.

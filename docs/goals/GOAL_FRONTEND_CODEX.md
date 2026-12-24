@@ -130,11 +130,12 @@ Cada tela tem todos os estados de RQ-14 (carregando, vazio, erro, sem permissão
 | Upload e inventário | P3 | Upload multipart retomável com progresso real, pausa e retomada, estimativa de tempo e custo, inventário por arquivo e por página com contadores separados | upload interrompido, arquivo falho, cota atingida | RQ-02, RQ-16, RQ-21, RQ-23 |
 | Matriz de provas | P1, P3 | Alegação × prova × estado (documentado, alegado, inferido, contraditório, ausente) × justificativa, com link para a página | sem provas, contraditório | RQ-04 |
 | Sala de debate | P1 | Papéis, provedores, rodadas, custo em tempo real, objeções, intervenção, pausa e retomada | teto atingido, provedor fora, cancelado | RQ-07 |
-| Simulação do processo | P1, P2 | Papéis e etapas do rito vindos do servidor, saída com página dos autos e citação validada, custo em tempo real, pausa, retomada, cancelamento, intervenção e rótulo fixo de "simulação" | autos incompletos, teto atingido, provedor fora | RQ-30a, plano §31.3 |
 | Editor de minuta | P1 | Texto com referências clicáveis, alertas por estado de citação (8 estados de §8.1), regra de exportação de §8.3 | citação bloqueada, liberação pendente | RQ-05, RQ-09, RQ-10 |
 | Fila de aprovação | P2, P10 | Versão com hash, trilha de deliberação, aprovar ou devolver com MFA, janela de reforço | aprovação invalidada por edição | RQ-08, §7 |
 | Painel do admin | P5 | Usuários, papéis, convites, provedores, cotas, orçamento, custo por caso e usuário | limite atingido | RQ-12 |
 | Auditoria | P6 | Trilha filtrável e exportável, somente leitura | — | T-09 |
+
+A simulação do processo (RQ-30a, plano §31.3) é um modo da Sala de debate, não uma décima tela: papéis e etapas do rito vindos do servidor, saída com página dos autos e estado da citação, custo em tempo real, pausa, retomada, cancelamento, intervenção e rótulo fixo de "simulação". A interface entra em W-2.
 
 Requisitos de desempenho do visualizador (RQ-18): navegar 10.000 páginas no computador sem travar (virtualização, carregamento sob demanda); no celular intermediário, abrir aprovação e página citada em menos de 3 s (medido com Lighthouse e Playwright em perfil móvel).
 
@@ -266,7 +267,8 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 
 - [ ] `lint`, `typecheck`, `test`, `test:e2e` e `build` verdes em `apps/web`, `apps/mobile` e `apps/desktop`, no CI e localmente, sem aviso ignorado.
 - [ ] As 9 telas do piloto completas com todos os estados, aceite por persona escrito e teste E2E de cada jornada (P1, P2, P3, P5, P6, P10 e P11, esta percorrendo todas as jornadas só com teclado e leitor de tela) e da página do canal do titular (P7). Personas definidas no plano §2.
-- [ ] Simulação do processo (plano §31.3): tela e E2E da RQ-30a no G-WEB-2, inclusive o teste negativo de previsão de resultado; avaliação RQ-30b no G-WEB-3.
+- [ ] Achados altos da revisão independente de 24/12/2026 fechados no portão indicado no plano §31.7; os adiados para o G-WEB-2 seguem a regra de adiamento do plano §29.3.
+- [ ] Simulação do processo (plano §31.3): modo da Sala de debate e E2E da RQ-30a no G-WEB-2, inclusive o teste negativo de previsão de resultado; avaliação RQ-30b no G-WEB-3.
 - [ ] Testes E2E de completude: arquivo não enumerado, página pendente, página em processamento, falha sem aceite, falha com aceite válido e tentativa de contornar o bloqueio por rota, recarga ou chamada repetida, na web e na jornada do celular.
 - [ ] Testes E2E de aprovação: janela de MFA ativa e expirada, MFA novo obrigatório, edição e mudança de estado de citação invalidando a aprovação, hash desatualizado, aprovação repetida e concorrente.
 - [ ] Teste negativo de interface para quem **não** deve acessar (outra empresa, papel sem permissão, sessão expirada) em cada tela.
