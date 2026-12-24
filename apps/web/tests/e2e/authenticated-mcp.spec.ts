@@ -777,6 +777,56 @@ test.describe("Central MCP autenticada", () => {
     expect(legacyProcessRequests).toEqual([]);
   });
 
+  test("mantém exportação bloqueada quando o inventário informa autos incompletos", async ({
+    page,
+  }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.route(`**/api/v1/processos/${CASE_A}/matriz-provas`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          alegacoes: [{ id: "alegacao-e2e", texto: "Alegação sintética" }],
+          provas: [{ id: "prova-e2e", titulo: "Documento sintético" }],
+          celulas: [
+            {
+              alegacao_id: "alegacao-e2e",
+              prova_id: "prova-e2e",
+              estado: "documentado",
+              justificativa: "Referência sintética para teste visual.",
+              pagina: 1,
+            },
+          ],
+          citacoes: [
+            {
+              id: "citacao-e2e",
+              texto: "Trecho sintético de teste.",
+              estado: "CONFIRMADA",
+            },
+          ],
+          autos_incompletos: "Uma página ainda aguarda contabilização.",
+        }),
+      });
+    });
+
+    await page.goto(`/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByRole("tab", { name: "Provas", exact: true }).click();
+
+    await expect(
+      page.getByRole("status").filter({
+        hasText: "Exportação bloqueada: o inventário informa autos incompletos.",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText("CONFIRMADA", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Nenhuma condição bloqueante nas citações retornadas."),
+    ).toHaveCount(0);
+  });
+
   test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     await page.goto("/documentos");

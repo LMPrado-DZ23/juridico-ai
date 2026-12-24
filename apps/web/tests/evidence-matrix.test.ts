@@ -7,6 +7,10 @@ import {
   PesquisaResponseSchema,
   ValidatorResultSchema,
 } from "@/modules/legal-process/contracts/evidence-matrix";
+import {
+  evaluateEvidenceExportGate,
+  resolveInventoryStatus,
+} from "@/modules/legal-process/services/evidence-export-gate";
 
 const evidenceMatrixSource = readFileSync(
   resolve(process.cwd(), "src/modules/legal-process/components/EvidenceMatrixTab.tsx"),
@@ -69,5 +73,50 @@ describe("contratos da matriz de provas", () => {
     expect(PesquisaResponseSchema.safeParse({ resultados: [{ titulo: "sem id" }] }).success).toBe(
       false,
     );
+  });
+});
+
+describe("portão de exportação da matriz de provas", () => {
+  it("distingue inventário confirmado, incompleto e sem estado informado", () => {
+    expect(resolveInventoryStatus(true, null)).toBe("completo");
+    expect(resolveInventoryStatus(true, "Uma página ainda aguarda contabilização.")).toBe(
+      "incompleto",
+    );
+    expect(resolveInventoryStatus(false)).toBe("desconhecido");
+  });
+
+  it("bloqueia uma citação confirmada quando o inventário informa autos incompletos", () => {
+    const gate = evaluateEvidenceExportGate(["CONFIRMADA"], "incompleto");
+
+    expect(gate.canExport).toBe(false);
+    expect(gate.inventoryBlocked).toBe(true);
+  });
+
+  it("bloqueia quando a resposta não confirma o estado do inventário", () => {
+    const gate = evaluateEvidenceExportGate(["CONFIRMADA"], "desconhecido");
+
+    expect(gate.canExport).toBe(false);
+    expect(gate.inventoryBlocked).toBe(true);
+  });
+
+  it("permite o portão somente com inventário explicitamente completo e citações liberadas", () => {
+    const gate = evaluateEvidenceExportGate(["CONFIRMADA"], "completo");
+
+    expect(gate.canExport).toBe(true);
+    expect(gate.inventoryBlocked).toBe(false);
+  });
+
+  it("mantém os estados bloqueantes do validador mesmo com inventário completo", () => {
+    const gate = evaluateEvidenceExportGate(["NÃO CONFIRMADA"], "completo");
+
+    expect(gate.canExport).toBe(false);
+    expect(gate.releaseRequired).toBe(true);
+  });
+
+  it("não libera o portão sem estado de citação retornado pelo validador", () => {
+    const gate = evaluateEvidenceExportGate([], "completo");
+
+    expect(gate.canExport).toBe(false);
+    expect(gate.citationStateMissing).toBe(true);
   });
 });
