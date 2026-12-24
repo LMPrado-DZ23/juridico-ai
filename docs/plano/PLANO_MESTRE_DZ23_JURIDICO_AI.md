@@ -357,7 +357,7 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-28 | MCP: operação e revogação em até 60 s | P5 | P1 | §28.11 |
 | RQ-29 | MCP: dados pessoais pseudonimizados por padrão | P7, P9 | P0 | §28.11 |
 
-RQ-30a, RQ-30b e RQ-31 a RQ-42 (simulação do processo e Bloco Escritório): tabela de §31.4, com portão por linha.
+RQ-30a, RQ-30b e RQ-31 a RQ-47 (simulação do processo, Bloco Escritório, entrada com conta externa e conexões): tabela de §31.4, com portão por linha.
 
 ## 13. Protocolo de avaliação
 
@@ -1018,7 +1018,7 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 
 | Indicador | Fonte | Uso |
 |---|---|---|
-| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2 ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-42 e ADV-01 a ADV-21, com os sufixos de §12, §30.2 e §31.4, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
+| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2 ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-47 e ADV-01 a ADV-21, com os sufixos de §12, §30.2 e §31.4, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
 | **Portões** | Estado de G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2 | Diz em que etapa a plataforma está |
 | **Fatias** | Fatias concluídas ÷ planejadas, ponderadas | Só para estimar prazo; nunca chamado de "% concluído" |
 
@@ -1042,7 +1042,7 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 | Etapa | O que entrega | Portão | Evidência mínima |
 |---|---|---|---|
 | **W-1 Interface completa** | Telas do piloto (§18), site público, PWA (29.3.1), design (29.3.2), SEO técnico, UX e conversão (29.3.3) e, para as telas herdadas fora do piloto, a regra de §31.5 (ocultas atrás de *flag* do servidor, tela única "Em planejamento"); telas do piloto com os seis estados de RQ-14, sem simulação nem botão morto | **G-WEB-1** | Toda linha MUST com portão G-WEB-1 em `PASS`/`CI_VERIFIED` (linhas que dependem de backend novo recebem portão G-WEB-2, com a fatia de backend que as destrava indicada); nenhum `PARTIAL` com portão G-WEB-1 (decisão do dono só resolve se mudar o texto do requisito pelo processo de 29.2); E2E Chromium, Firefox e WebKit verdes no CI; axe sem violação em todas as rotas; limiares de 29.3.4 marcados G-WEB-1; itens ADV com portão G-WEB-1 |
-| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real; inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5); simulação do processo (RQ-30a, §31.3, junto da F4) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
+| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real, inclusive a entrada com conta Google e Microsoft (RQ-43a, §31.12); inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5); simulação do processo (RQ-30a, §31.3, junto da F4) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
 | **W-3 Homologação** | Web pronta para uso real controlado | **G-WEB-3** | Limiares de 29.3.4 marcados G-WEB-3, medidos no ambiente hospedado; WCAG 2.2 AA com teste manual de leitor de tela (NVDA no Windows, VoiceOver no iPhone, TalkBack no Android) registrado; pentest leve (29.3.4); PWA e push testados à mão em aparelhos Android e iPhone físicos; teste de usabilidade (29.3.3); avaliação cega de ADV-01b sobre o conjunto sintético de §13 (o conjunto real pseudonimizado depende do RIPD e fica em FECHAMENTO_PILOTO, ADV-01c); avaliação da simulação do processo (RQ-30b, §13); itens ADV com portão G-WEB-3; revisão do portão (acima); homologação por sessão ou agente que não construiu, agindo como cada persona (§2); assinatura do dono |
 
 Só com G-WEB-3 aprovado a web recebe `WEB_10_DE_10`. Sem backend real verificado, o máximo é `WEB_PILOTO_VERIFICADO`.
@@ -1177,7 +1177,9 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | Participantes do teste de usabilidade e advogados da avaliação cega | 29.3.3, ADV-01b, §13 | G-WEB-3 | `BLOQUEADO_POR_DONO` |
 | Especialista de segurança para o pentest (parte web do G9) | Pentest leve | G-WEB-3 | `BLOQUEADO_POR_DONO` |
 | Aparelhos Android e iPhone físicos (ou serviço de aparelhos autorizado) | Testes manuais de PWA, push e leitores de tela | G-WEB-3, G-MOB | `BLOQUEADO_POR_DONO` |
-| Contas FCM e Apple Developer (APNs); macOS ou CI com iOS | Push nativo e iOS | G-MOB | `BLOQUEADO_POR_DONO` |
+| Contas FCM e Apple Developer (APNs e "Entrar com a Apple"); macOS ou CI com iOS | Push nativo, iOS e RQ-43b | G-MOB | `BLOQUEADO_POR_DONO` |
+| Projeto no Google Cloud e registro de aplicativo na Microsoft, com tela de consentimento e termos conferidos (G3) | RQ-43a | G-WEB-2 | `BLOQUEADO_POR_DONO`; a entrada por e-mail com MFA continua valendo |
+| Verificação do aplicativo pelo Google e pela Microsoft para os escopos de agenda, contatos e arquivos | RQ-44, RQ-45 e RQ-46 | G-ESC-1 | Conexão desligada; não bloqueia (linhas SHOULD) |
 | Certificado de assinatura de código | Assinatura e atualização automática do desktop | Distribuição (não bloqueia G-DESK) | Desktop sem assinatura, documentado |
 | Encerrar ou corrigir o projeto Supabase legado (conta do auditor e `handle_new_user`, GOAL do frontend §11.1) | Segurança e isolamento | G-WEB-2 | `BLOQUEADO_POR_DONO` |
 
@@ -1246,7 +1248,7 @@ Comparar pela documentação pública não prova superioridade. "Superar" signif
 | ADV-12 | Prazos processuais | Calculadora de prazos | Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte | Testes comuns de prazos e publicações de §31.4 | G-ESC-1 (§31.4, decisão PC4) | MUST |
 | ADV-13a | Atualização monetária e juros | Correção, revisional e honorários entre as calculadoras | Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo | Casos de referência validados pelo advogado revisor e regras de ADV-13a em §31.4 (falha fechada sem série oficial) | G-ESC-1 (§31.4) | MUST |
 | ADV-13b | Demais calculadoras | Verbas trabalhistas, pena, pensão, RMC | Mesmo motor, por pacote de área | Testes de referência por área | POS_PILOTO (pacote de área, §27) | COULD |
-| ADV-14 | Agenda e lembretes | Eventos por tipo, lembrete por WhatsApp | Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono | E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 | G-ESC-1 (§31.4, decisão PC4) | MUST |
+| ADV-14 | Agenda e lembretes | Eventos por tipo, lembrete por WhatsApp | Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); calendários externos pela RQ-44 (§31.12); e-mail e WhatsApp só na fase 2 (RQ-39), com provedor e contrato aprovados pelo dono | E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 | G-ESC-1 (§31.4, decisão PC4) | MUST |
 | ADV-15a | Publicações, intimações e andamentos | Buscas e movimentações | Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4) | E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 | G-ESC-1 (depois de V1 e G3) | MUST |
 | ADV-15b | Monitoramento com credencial de tribunal | Cofre de credenciais | Sem guardar senha de tribunal | Definida no GOAL pós-piloto após V3 | POS_PILOTO | COULD |
 | ADV-16 | Extensão para sistemas de tribunal | Extensão para PJe, eproc, Projudi, eSAJ, SEEU, SEI | Só após revisão de segurança e jurídica | Definida no GOAL pós-piloto após V2 | POS_PILOTO | COULD |
@@ -1328,8 +1330,14 @@ Extensão da matriz de §12. Aqui a prioridade usa MUST, SHOULD e COULD (MUST eq
 | RQ-40 | Painéis gerenciais | P2, P5 | SHOULD | G-ESC-2 | Produtividade, prazos, carteira e custo, só com dados reais do sistema; estado vazio honesto |
 | RQ-41 | Departamento jurídico de empresa | P4 | SHOULD | G-ESC-2 | Carteira por cliente corporativo, provisão por caso informada por advogado e relatórios; isolamento entre clientes do mesmo escritório |
 | RQ-42 | Assinatura digital por integração | P1, P5 | COULD | G-ESC-2 | Envio para assinatura por provedor aprovado; nunca protocolo nem assinatura automáticos (§24) |
+| RQ-43a | Entrar com conta Google ou Microsoft, na web e no PWA (31.12) | todos | MUST | G-WEB-2 | Regras de 31.12: federação pelo provedor de identidade, vínculo pelo identificador estável, e-mail verificado, acesso só com convite ou vínculo existente, MFA do sistema mantido. Testes negativos: conta externa sem convite não entra em empresa alguma; e-mail igual não vincula sozinho; resposta forjada ou repetida é recusada; nenhum token do provedor no navegador |
+| RQ-43b | Entrar com a Apple, no app de celular e na web (31.12) | todos | MUST | G-MOB | As mesmas regras e testes de RQ-43a, mais o e-mail de retransmissão da Apple tratado sem perder o vínculo |
+| RQ-44 | Agenda externa (Google Agenda e Microsoft 365) | P1, P13, P14 | SHOULD | G-ESC-1 | Regras comuns de 31.12. Só prazos confirmados e compromissos vão para a agenda externa, com título neutro e link (regra de §29.3.1); nada é lido da agenda do usuário; desconectar apaga os eventos criados ou os deixa sem vínculo, conforme a escolha do usuário. Testes: prazo só sugerido não é enviado; título sem nome de parte nem número de processo |
+| RQ-45 | Contatos (Google e Microsoft) | P13, P15 | SHOULD | G-ESC-1 | Regras comuns de 31.12. Importação só dos contatos que o usuário escolher, para o cadastro de clientes (RQ-31); sem sincronização contínua e sem escrita no provedor. Teste: contato não escolhido não é lido nem guardado |
+| RQ-46 | Arquivos (Google Drive e OneDrive) | P1, P3, P13 | SHOULD | G-ESC-1 | Regras comuns de 31.12. Importação só dos arquivos que o usuário escolher, com permissão por arquivo (sem acesso amplo à unidade); o arquivo entra pelo mesmo pipeline e controles de §5; exportação para a unidade externa só de documento que a regra de §8.3 libera. Testes: arquivo não escolhido é inacessível; arquivo malicioso é barrado como em §5 |
+| RQ-47 | Leitura de e-mail (Gmail e Outlook) | P1, P13 | COULD | G-ESC-2 | Só depois de parecer jurídico e de LGPD e da verificação exigida pelo provedor; nunca leitura automática de caixa inteira |
 
-**RQ-36 a RQ-42 são preliminares.** A prioridade e o teste de aceite definitivos de cada linha do G-ESC-2 são fechados no GOAL da fase 2, com revisão, antes de o portão abrir; o G-ESC-2 não pode ser fechado com base nesta tabela.
+**As linhas com portão G-ESC-2 (RQ-36 a RQ-42 e RQ-47) são preliminares.** A prioridade e o teste de aceite definitivos de cada linha do G-ESC-2 são fechados no GOAL da fase 2, com revisão, antes de o portão abrir; o G-ESC-2 não pode ser fechado com base nesta tabela.
 
 **Itens da §30 que mudam com esta seção (decisão PC4):**
 - **ADV-12** (prazos) e **ADV-14** (agenda e lembretes) passam de "G-WEB-3, SHOULD" para **G-ESC-1, MUST**.
@@ -1446,7 +1454,30 @@ Sem contar a espera por decisões do dono e pelos portões humanos, e sujeita à
 | PC5 | Identidade visual de 31.7 (dono autorizou mudar as cores do logotipo) |
 | PC6 | Componentes de 31.6 só depois do G1; repositórios recusados não são usados |
 | PC7 | Telas herdadas fora do piloto ficam ocultas até o portão do módulo |
+| PC8 | Entrada com conta Google e Microsoft no G-WEB-2 e com a Apple no G-MOB; conexões com agenda, contatos e arquivos no G-ESC-1, sem bloquear; leitura de e-mail só na fase 2 (dono, 24/12/2026; 31.12) |
 
-**Pendentes do dono** (também em §29.6): dados legais do rodapé (razão social, CNPJ, contato e encarregado de dados); V1 a V4 (§30.3); provedores de WhatsApp, e-mail, cobrança e assinatura; preço dos módulos de gestão. Até cada decisão, o item fica `BLOQUEADO_POR_DONO`.
+**Pendentes do dono** (também em §29.6): projeto no Google Cloud, registro na Microsoft e conta de desenvolvedor da Apple (31.12); dados legais do rodapé (razão social, CNPJ, contato e encarregado de dados); V1 a V4 (§30.3); provedores de WhatsApp, e-mail, cobrança e assinatura; preço dos módulos de gestão. Até cada decisão, o item fica `BLOQUEADO_POR_DONO`.
+
+### 31.12 Entrada com conta externa e conexões com agenda, contatos e arquivos
+
+**Entrada com Google, Microsoft e Apple (RQ-43a e RQ-43b) [R]:**
+- A conta externa é só um meio de **entrar**. A federação é feita pelo provedor de identidade do produto (OIDC com PKCE, `state` e `nonce`, F1); o navegador nunca recebe token do Google, da Microsoft ou da Apple.
+- **Vínculo:** pelo identificador estável da conta no provedor, nunca só pelo e-mail. E-mail igual ao de um usuário existente não vincula sozinho: exige confirmação dentro de uma sessão já autenticada ou convite. Só e-mail verificado pelo provedor é aceito. O e-mail de retransmissão da Apple não quebra o vínculo.
+- **Autorização:** entrar com conta externa não cria empresa, papel nem acesso. O acesso continua vindo de convite ou de vínculo existente (§6); empresa e papéis são decididos no servidor.
+- **MFA:** o MFA do sistema continua obrigatório para os papéis privilegiados e para o reforço da aprovação (§7), qualquer que seja a forma de entrada.
+- **Portal do cliente:** o `cliente_portal` pode entrar com conta externa só depois do convite de RQ-32.
+- **Sem dependência única:** a entrada por e-mail com MFA continua disponível; se um provedor externo sair do ar, ninguém perde o acesso.
+
+**Regras comuns das conexões (RQ-44 a RQ-47) [R]:**
+- A conexão é de cada usuário, pedida por ele, com a permissão mínima e pedida só quando o recurso é usado. O `admin_empresa` pode desligar cada conexão para a empresa inteira.
+- A autorização é trocada e guardada **no servidor**, cifrada, no cofre de segredos (§6); nunca no navegador. Desconectar revoga no provedor e apaga a credencial em até 60 s.
+- Dado importado herda o isolamento por empresa (RQ-01) e a trilha de auditoria. A credencial de um usuário nunca é usada por outro nem por outra empresa.
+- Nada sai do DZ23 para o provedor sem ação do usuário, a não ser os eventos de agenda de RQ-44, que são neutros.
+- A tela nunca afirma "conectado" sem resposta válida do servidor; com a conexão desligada ou sem verificação do provedor, mostra "indisponível".
+- Termos de uso e regras de verificação de cada provedor conferidos no G3; ROPA e RIPD atualizados (operador, finalidade e transferência internacional) antes de dado real.
+- As conexões ficam fora do catálogo do MCP (§28.4) até revisão própria.
+- **Testes negativos comuns:** credencial de um usuário usada por outro; outra empresa; permissão mais ampla que a pedida; conexão desligada pelo administrador; desconexão não efetiva em 60 s.
+
+As linhas FE-36-GOOGLE da matriz do frontend passam a citar RQ-43a e RQ-44 a RQ-46 e só fecham com o backend correspondente.
 
 Ratificação pelo merge do PR que introduz esta seção.
