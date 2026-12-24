@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-12-03 verificado na CI
+
+- Frontend 828 e Backend 794 concluíram verdes no SHA 0e1dd5af9816109cbbbe41e0791a0f7b045aed12. O log Web confirma execução do teste de transição de sessão.
+- FE-12-03 promovido a CI_VERIFIED. A verificação cobre a ordem dos hooks nas transições testadas.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%), matriz 89/174 CI_VERIFIED (51,1%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## FE-12-03: transições do painel de configurações
 
 - Teste de renderização cobre carregamento, ausência de perfil e sessão disponível, incluindo retorno ao carregamento. Teste focal 1/1, typecheck e lint focal passaram.
