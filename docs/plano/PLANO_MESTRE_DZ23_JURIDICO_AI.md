@@ -335,12 +335,15 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-10 | DOCX com referências e marca de rascunho | P1 | P1 | Validação estrutural; rascunho identificado; DOCX acessível |
 | RQ-11 | MCP com OAuth e empresa da identidade | P8 | P1 | Token de outra empresa recusado; identificador de empresa no payload ignorado |
 | RQ-12 | Painel de custo por caso e usuário | P5 | P1 | Custo conciliado com a fatura do provedor (±10% no fechamento mensal) |
-| RQ-13 | Acessibilidade WCAG 2.2 AA em todas as jornadas | P11 | P1 | Auditoria automática + teste manual com teclado e leitor de tela. Para o piloto: todas as jornadas da web e do PWA (G-WEB-3); jornadas dos apps nativos no G-MOB e no G-DESK (§29) |
+| RQ-13 | Acessibilidade WCAG 2.2 AA nas jornadas da web e do PWA | P11 | P1 | Auditoria automática (axe) + teste manual com teclado e leitor de tela (NVDA e VoiceOver) em todas as jornadas do piloto; portão G-WEB-3 |
+| RQ-13b | Acessibilidade WCAG 2.2 AA no app de celular | P11 | P1 | Mesma auditoria no app nativo, com TalkBack e VoiceOver à mão; portão G-MOB |
+| RQ-13c | Acessibilidade WCAG 2.2 AA no app de computador | P11 | P1 | Mesma auditoria no app Tauri, com teclado e NVDA ou VoiceOver; portão G-DESK |
 | RQ-14 | Todos os estados de tela | todos | P1 | Carregando, vazio, erro, sem permissão, offline, autos incompletos |
 | RQ-15 | Atendimento ao titular | P7 | P1 | Acesso, correção, eliminação e legal hold testados com dado sintético |
 | RQ-16 | Upload retomável | P3 | P0 | Upload de 2 GB com queda de rede retoma sem reenviar o que já subiu |
 | RQ-17 | Capacidade no limite anunciado | P1, P5 | P0 | Protocolo de §5.6: 20.000 páginas, 500 arquivos, 20 GB, 3 repetições |
-| RQ-18 | Visualizador de autos grandes | P1, P10 | P0 | Computador: navegar 10.000 páginas; celular intermediário: abrir aprovação e página citada em < 3 s. Para o piloto: navegador no computador e PWA no celular (G-WEB-2); a mesma medida no app nativo é a linha RQ-18b, do G-MOB (§29.3.4) |
+| RQ-18 | Visualizador de autos grandes (web e PWA) | P1, P10 | P0 | Computador, no navegador: navegar 10.000 páginas; celular intermediário, no PWA: abrir aprovação e página citada em < 3 s; limiares e protocolo em §29.3.4; portão G-WEB-2 |
+| RQ-18b | Visualizador no app de celular | P1, P10 | P0 | Celular intermediário, no app nativo: abrir aprovação e página citada com mediana < 3 s e pior de 3 execuções < 4 s, pelo protocolo de §29.3.4; portão G-MOB |
 | RQ-19 | Citação correta em processo grande | P1 | P0 | Busca e citação apontam a página certa em 10.000 páginas (amostra rotulada) |
 | RQ-20 | Cenários de falha | todos | P1 | Processamento parcial, OCR ruim, citação indisponível, debate interrompido, provedores divergentes, queda durante aprovação, conflito de edição, processo duplicado, exportação falha, upload interrompido |
 | RQ-21 | Inventário e completude | P1, P2 | P0 | Bloqueios e aceite de inventário de §5.3 |
@@ -493,7 +496,7 @@ Estas lacunas afetam todas as áreas e têm precedência sobre a expansão do ca
 | Sofia IA | respostas grounded somente no caso autorizado, fontes clicáveis, incerteza explícita, bloqueio de ação sensível e auditoria | RQ-01, RQ-03, RQ-08, RQ-14 | `PREPARAÇÃO VISUAL` |
 | MCP operacional | OAuth, escopos, empresa derivada da identidade, ferramentas de leitura/escrita, aprovação humana e trilha de entrada/saída | RQ-01, RQ-11, RQ-24 | `CONTRATO EM EVOLUÇÃO` |
 | Gestão do escritório | usuários, papéis, carteira, prazos auxiliares, custo por caso, orçamento, relatórios e integrações sem dados fictícios | RQ-12, RQ-14, §17 | `PARCIAL` |
-| Operação multiplataforma | web, desktop e mobile com o mesmo contrato, acessibilidade manual, offline seguro, atualização e recuperação | RQ-13, RQ-14, RQ-18, F6 e F10 | `PARCIAL / TOOLCHAINS NATIVOS NÃO HOMOLOGADOS` |
+| Operação multiplataforma | web, desktop e mobile com o mesmo contrato, acessibilidade manual, offline seguro, atualização e recuperação | RQ-13, RQ-13b, RQ-13c, RQ-14, RQ-18, RQ-18b, F6 e F10 | `PARCIAL / TOOLCHAINS NATIVOS NÃO HOMOLOGADOS` |
 
 #### B. Cobertura setorial a construir
 
@@ -1130,13 +1133,13 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 ### 29.4 Bloco Celular
 
 - **Começa** depois de G-WEB-3 aprovado (a web concluída primeiro, pedido do dono).
-- **Portão G-MOB:** jornada móvel de §18 completa (login com MFA, fila de aprovação, ficha, trilha, página citada sob demanda, aprovar ou devolver com MFA) contra a API real; sessão em Keychain/Keystore real; offline sem dados de caso e sem aprovar nada sem o servidor; RQ-18 celular (29.3.4); push nativo (FCM e APNs) com as mesmas regras de payload neutro e autoridade no servidor (29.3.1); E2E Android em emulador no CI; iOS em simulador no CI autorizado pelo dono; VoiceOver e TalkBack testados à mão; mesmos contratos e tokens da web; itens ADV com portão G-MOB (§30.2); revisão do portão (29.3).
+- **Portão G-MOB:** jornada móvel de §18 completa (login com MFA, fila de aprovação, ficha, trilha, página citada sob demanda, aprovar ou devolver com MFA) contra a API real; sessão em Keychain/Keystore real; offline sem dados de caso e sem aprovar nada sem o servidor; RQ-18b (§12 e 29.3.4); push nativo (FCM e APNs) com as mesmas regras de payload neutro e autoridade no servidor (29.3.1); E2E Android em emulador no CI; iOS em simulador no CI autorizado pelo dono; RQ-13b: VoiceOver e TalkBack testados à mão; mesmos contratos e tokens da web; itens ADV com portão G-MOB (§30.2); revisão do portão (29.3).
 - Publicação em loja fica fora até decisão do dono. Resultado: `MOBILE_10_DE_10`.
 
 ### 29.5 Bloco Computador
 
 - **Começa** depois de G-MOB aprovado.
-- **Portão G-DESK:** Tauri 2 carregando o build da web, Windows primeiro; CSP e permissões conforme 29.3.4; download de DOCX só pelo fluxo da web com confirmação; notificações do sistema com payload neutro; teste de fumaça autenticado no CI; os três testes negativos de 29.3.4; revisão do portão (29.3); arquivos locais do caso **ficam fora do G-DESK por padrão**; só podem ser adotados com decisão do dono, ADR, RIPD atualizado e controles mínimos: chave no cofre do sistema (DPAPI ou Keychain), isolamento por usuário e empresa na mesma máquina e apagamento automático em logout, troca de empresa, revogação de sessão e pedido de eliminação. Atualização automática e assinatura de código dependem de certificado do dono. Resultado: `DESKTOP_10_DE_10`.
+- **Portão G-DESK:** Tauri 2 carregando o build da web, Windows primeiro; CSP e permissões conforme 29.3.4; download de DOCX só pelo fluxo da web com confirmação; notificações do sistema com payload neutro; teste de fumaça autenticado no CI; RQ-13c; os três testes negativos de 29.3.4; revisão do portão (29.3); arquivos locais do caso **ficam fora do G-DESK por padrão**; só podem ser adotados com decisão do dono, ADR, RIPD atualizado e controles mínimos: chave no cofre do sistema (DPAPI ou Keychain), isolamento por usuário e empresa na mesma máquina e apagamento automático em logout, troca de empresa, revogação de sessão e pedido de eliminação. Atualização automática e assinatura de código dependem de certificado do dono. Resultado: `DESKTOP_10_DE_10`.
 
 `FRONTEND_10_DE_10` só existe com os três estados emitidos.
 

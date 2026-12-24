@@ -121,7 +121,7 @@ O gerenciador de pacotes é escolhido na FE-01 (pnpm ou bun com workspaces) e re
 
 ## 6. Telas do piloto (aplicação web) — plano §18
 
-Cada tela tem todos os estados de RQ-14 (carregando, vazio, erro, sem permissão, offline, autos incompletos) mais os da tabela, e é acessível (RQ-13).
+Cada tela tem todos os estados de RQ-14 (carregando, vazio, erro, sem permissão, offline, autos incompletos) mais os da tabela, e é acessível (RQ-13 na web e no PWA, RQ-13b no celular, RQ-13c no computador).
 
 | Tela | Persona | Essencial | Estados específicos | Requisitos do plano |
 |---|---|---|---|---|
@@ -184,7 +184,7 @@ Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprov
 
 - Mesmos contratos de `packages/contracts` e mesmos tokens visuais.
 - Token guardado em armazenamento seguro do sistema (Keychain/Keystore real), nunca em armazenamento comum.
-- Push nativo (FCM e APNs) com payload neutro e autoridade no servidor (§7.3); RQ-18 celular conforme plano §29.3.4.
+- Push nativo (FCM e APNs) com payload neutro e autoridade no servidor (§7.3); RQ-18b conforme plano §12 e §29.3.4; RQ-13b.
 - Funciona com conexão ruim: estados offline claros, nada aprovado sem confirmação do servidor.
 - Acessível (VoiceOver e TalkBack testados à mão, tamanhos de fonte do sistema).
 - Testes de componente e E2E (Maestro ou Detox) com dados sintéticos; build de desenvolvimento local. Publicação em loja **não** faz parte desta missão.
@@ -275,7 +275,7 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 - [ ] SEO, UX e CRO (§7.4): Lighthouse SEO 100 e limiares do plano §29.3.4 no CI; dados estruturados validados; teste de que rotas autenticadas têm `noindex` e não estão no sitemap; teste de que nenhum rastreador carrega antes do consentimento; relatório de heurísticas e de usabilidade no G-WEB-3.
 - [ ] PWA e notificações (§7.3): instalabilidade verificada no Chromium pelo protocolo de depuração, manifesto e service worker validados por teste no CI (a auditoria de PWA saiu do Lighthouse 12); E2E de instalação, offline sem dados de caso, atualização, logout e troca de empresa limpando cache em perfil móvel; E2E de inscrição, recebimento, clique e cancelamento de push contra o backend real; teste de que o payload é neutro (sem dado nem tipo de evento) e de que outra empresa, usuário removido ou sessão revogada não recebe; teste manual registrado em Android (Chrome) e iPhone (Safari, PWA instalado).
 - [ ] Nenhum segredo no código ou nos bundles (varredura no CI).
-- [ ] Celular (G-MOB): jornada móvel completa contra a API real em Android (emulador, CI) e iOS (simulador, CI autorizado); Keychain/Keystore real; push nativo com payload neutro; RQ-18 celular; VoiceOver e TalkBack à mão.
+- [ ] Celular (G-MOB): jornada móvel completa contra a API real em Android (emulador, CI) e iOS (simulador, CI autorizado); Keychain/Keystore real; push nativo com payload neutro; RQ-18b; RQ-13b (VoiceOver e TalkBack à mão).
 - [ ] Computador (G-DESK): teste de fumaça autenticado no CI, `SEGURANCA_DESKTOP.md` e os três testes negativos, notificações com payload neutro.
 - [ ] README de cada app, `.env.example` sem valores, ADRs das decisões, guia visual e `docs/frontend/PROGRESSO.md` atualizados.
 - [ ] Zero achado crítico ou alto aberto nas revisões internas e nas externas do GOAL master §8 (mais Antigravity); pentest leve, homologação independente e assinatura do dono no G-WEB-3.
