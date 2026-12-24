@@ -37,7 +37,7 @@ A etapa W-1 termina com o frontend web **construído e finalizado**. Ligar o bac
 
 1. **Tela completa:** leiaute, componentes, navegação, validação de formulário, acessibilidade e todos os estados de RQ-14, no celular e no computador. Não sobra pendência de frontend; só de backend.
 2. **Contrato escrito:** cada operação que a tela usa tem contrato tipado em `packages/contracts` (rota, método, entrada, saída, erros, paginação, idempotência e permissão exigida), validado em tempo de execução. O contrato é **proposta** até a API confirmá-lo; divergência entre proposta e API é resolvida pelo orquestrador, nunca adaptada em silêncio na tela.
-3. **Um só caminho para os dados:** toda chamada passa pelo cliente único de API. Nenhuma tela chama o Supabase legado nem guarda dado de caso no navegador.
+3. **Um só caminho para os dados:** toda chamada de dados passa pelo cliente único de API. Nenhuma tela busca nem grava dados no Supabase legado, nem guarda dado de caso no navegador. Única exceção até o G-WEB-2: a sessão de entrada legada, só em memória (plano §31.7); a troca para a sessão da API é a fatia de autenticação de W-2 e não refaz tela.
 4. **Honestidade em produção:** sem backend, a tela mostra "Indisponível até a homologação da integração"; nunca dado de exemplo (§5). Nos testes, a tela é exercitada com transporte de teste que segue o contrato.
 5. **Testes que sobrevivem à ligação:** os testes de tela e os E2E usam o contrato; em W-2 rodam contra a API real trocando só o transporte.
 6. **Registro por operação:** o registro de contratos diz, para cada operação, se já foi conferida contra a API. A linha da matriz fica `BLOQUEADO_POR_BACKEND`, nunca concluída, até a rota existir e o teste passar contra a pilha com a FastAPI (plano §29.2).
@@ -223,7 +223,7 @@ Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprov
 7. **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem do orquestrador informa a **% concluída** de cada app e da missão inteira pelo indicador oficial de aceite do plano §29.2 (só `PASS` e `CI_VERIFIED` no SHA, com numerador, denominador, SHA, data e mudanças no denominador), o estado dos portões, a **estimativa de término** (data provável ou número de fatias e sessões restantes, marcada como hipótese quando incerta), o que mudou desde o último relatório e o principal risco ao prazo. Os mesmos números vão para o topo de `docs/frontend/PROGRESSO.md`. Nunca omitir nem inflar a % sem evidência.
 8. **Registrar** em `docs/frontend/PROGRESSO.md`: estado (⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣), evidência em uma linha (`EVIDENCE: <comando> -> <resultado> (<arquivo>:<linha>)`), revisões e próxima fatia.
 
-Ao fim de cada bloco: PR da branch de fase (`fase/web`, depois `fase/mobile` e `fase/desktop`; na trilha do escritório, `fase/escritorio`) para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois da revisão do portão (plano §29.3: Qwen, DeepSeek, Gemini, Antigravity e Claude em sessão independente; o Codex não revisa o próprio trabalho).
+Ao fim de cada bloco: PR da branch de fase (`fase/web`, depois `fase/mobile` e `fase/desktop`; na trilha do escritório, `fase/escritorio`) para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois da revisão do portão (plano §29.3 e GOAL master §8: Qwen, Antigravity e Claude em sessão independente; o Codex não revisa o próprio trabalho).
 
 ### Fatias iniciais (o orquestrador detalha as demais)
 
@@ -380,7 +380,7 @@ O que melhorou desde 22/12:
 ### 14.4 Critérios de aceite
 
 - Lighthouse do build de produção, em perfil móvel: desempenho, acessibilidade e boas práticas ≥ 95 e SEO 100 (limiares do plano §29.3.4), com axe sem violações.
-- axe sem violações; foco visível; navegação completa por teclado; leitor de tela testado no hero, nas abas e no acordeão.
+- No G-WEB-1: axe sem violações, foco visível e navegação completa por teclado. No G-WEB-3: teste manual com leitor de tela no hero, nas abas e no acordeão (plano §29.3).
 - Capturas do Playwright em 360, 390, 768, 1280 e 1440 px, com regressão visual: sem rolagem horizontal, alvos ≥ 44 px e nenhum texto abaixo de 12 px.
 - No máximo 2 famílias de fonte, 1 cor de ação (azul-marinho) e 1 acento (azul-real de IA); nenhum roxo nem gradiente.
 - Nenhum dado legal, número, cliente ou depoimento inventado. O que depende do dono fica como pendência visível no relatório, nunca como texto falso na página.
@@ -449,7 +449,7 @@ Depois, aplique o mesmo sistema de design às telas autenticadas do piloto (logi
 CRITÉRIOS DE ACEITE (cada um com evidência no relatório)
 - Zero erro 500 nas rotas públicas e de autenticação. Um teste E2E percorre todos os links do menu e do rodapé sem erro.
 - Lighthouse do build de produção, em perfil móvel, em /, /areas-juridicas, /precos, /ajuda e /demo: desempenho, acessibilidade e boas práticas ≥ 95 e SEO 100 (plano §29.3.4).
-- axe sem violações em todas as páginas. Navegação completa por teclado, foco visível e leitor de tela testado.
+- No G-WEB-1: axe sem violações em todas as páginas, navegação completa por teclado e foco visível. O teste manual com leitor de tela é do G-WEB-3.
 - Capturas do Playwright em 360, 390, 768, 1280 e 1440 px, comparadas na regressão visual, sem rolagem horizontal e com alvos de toque ≥ 44 px.
 - Contraste AA em texto e componentes, inclusive nos selos "PLANEJADA" e "SINTÉTICO".
 - Nenhuma promessa falsa: todo número, integração ou área não disponível aparece como "planejado" ou "exemplo".
@@ -491,8 +491,8 @@ I-C. Módulos fora do piloto: tela honesta e lista para o dono (item 20).
 I-D a I-J. Cada tela do piloto, na ordem acima, com todos os estados e testes.
 
 **CRITÉRIOS DE ACEITE DA PARTE 2**
-- E2E percorre o fluxo do piloto do login à aprovação em 1440 e 390 px, com dados sintéticos e o backend de teste. Sem ambiente autenticado, o E2E fica como NAO_VERIFICADO, com o motivo.
-- Lighthouse autenticado, perfil móvel: desempenho ≥ 90 e acessibilidade ≥ 95 (plano §29.3.4).
+- Em W-1: E2E de cada tela em 1440 e 390 px, com o transporte de teste que segue o contrato (§1.1); a linha que depende da API fica `BLOQUEADO_POR_BACKEND`. No G-WEB-2: o mesmo E2E, do login à aprovação, contra a pilha com a API real.
+- No G-WEB-2 (e, hospedado, no G-WEB-3): Lighthouse autenticado, perfil móvel, com desempenho ≥ 90 e acessibilidade ≥ 95 (plano §29.3.4). Não é critério de W-1.
 - axe sem violações e navegação completa por teclado em todas as telas do piloto.
 - Nenhuma rota interna fica presa em carregamento infinito.
 - Nenhum módulo fora do piloto aparece na navegação.

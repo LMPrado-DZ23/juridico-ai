@@ -70,7 +70,7 @@ Verificado em 18/12/2026:
 | `docs/checkpoints/custos.md` | Custo de IA por fatia e por fase (G-A5) | Orquestrador, a cada fatia |
 | `docs/goals/GOAL_FRONTEND_CODEX.md` | Missão só de frontend executada pelo Codex (site, web, celular, computador). Documento único próprio; não substitui este GOAL | Orquestrador, com revisão |
 | `docs/f0/` | Entregáveis da F0 (licenças, fontes, custos, wireframes, ROPA, ameaças) | Executores da F0 |
-| `scripts/revisao/` | Revisor externo Gemini + DeepSeek e testes | Orquestrador, com revisão |
+| `scripts/revisao/` | Revisor externo legado (Gemini e DeepSeek por API, fora da bateria obrigatória desde 24/12/2026) e testes | Orquestrador, com revisão |
 | `.claude/agents/` · `.claude/settings.json` · `.githooks/` | Subagentes, bloqueios e hook | **Só o dono**, por PR (bloqueado para agentes) |
 | `CLAUDE.md` · `AGENTS.md` · `README.md` | Atalhos para este GOAL | Orquestrador |
 | `.env.example` · `package.json` | Variáveis (sem valores) e scripts | Orquestrador |
@@ -84,7 +84,7 @@ Antes de iniciar o loop:
 - [ ] Fazer o merge, na `main`, do PR que traz este GOAL (ratifica as decisões da §15).
 - [ ] Instalar o Ralph Loop: `/plugin` → marketplace oficial → `ralph-loop`.
 - [ ] Ativar o hook neste clone: `git config core.hooksPath .githooks` (comando bloqueado para agentes).
-- [ ] Conferir as chaves no `.env` do dz23-subagents (só por nome, nunca colar o valor): `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` (com créditos), `ALIBABA_API_KEY` (Qwen).
+- [ ] Conferir as chaves no `.env` do dz23-subagents (só por nome, nunca colar o valor): `ALIBABA_API_KEY` (Qwen). Conferir também que o Antigravity está instalado e autenticado (`agy`). `DEEPSEEK_API_KEY` e `GEMINI_API_KEY` são opcionais (revisor legado).
 
 Antes da F1 (obrigatório):
 - [ ] Proteger a `main` no GitHub: exigir PR, CI verde e revisão do dono; proibir push forçado e exclusão.
@@ -94,7 +94,7 @@ Antes da F1 (obrigatório):
 ## 5. Como começar
 
 1. Abrir o agente na pasta do repositório, na branch de fase vigente (`fase/web`, criada conforme o plano §29.7.1).
-2. Conferir o ambiente: `npm test` (29 testes verdes) e a simulação do revisor, que deve sair com código 4 (com alterações pendentes no diff; sem diff, sai 2):
+2. Conferir o ambiente: `npm test` (29 testes verdes), o Qwen (`/qwen-review` num diff pequeno) e o Antigravity (`agy --version`). Opcional, só se o revisor legado for usado: a simulação dele, que deve sair com código 4 (com alterações pendentes no diff; sem diff, sai 2):
    - PowerShell: `$env:REVISOR_EXTRA_DRY_RUN='1'; node scripts/revisao/revisor-extra.mjs --lote teste; Remove-Item Env:REVISOR_EXTRA_DRY_RUN`
    - Git Bash: `REVISOR_EXTRA_DRY_RUN=1 node scripts/revisao/revisor-extra.mjs --lote teste`
 3. Iniciar o loop da fase:
@@ -113,7 +113,7 @@ Antes da F1 (obrigatório):
 | **Executores** | Subagentes em worktree isolado | Implementam uma fatia com TDD numa branch `fatia/<fase>-<nn>-<nome>` | Tocar arquivos fora da fatia; push, PR, merge ou tag; mudar o escopo |
 | **QA** | `qa-testes` | Testes negativos, E2E, isolamento, carga e falha | Corrigir código de produção |
 | **Revisor Claude** | `revisor-claude`, sem contexto do executor | Revisão independente de correção e segurança, sobre o diff entregue pelo orquestrador | Editar arquivos ou rodar comandos |
-| **Revisores externos** | Codex, Qwen, Gemini, DeepSeek | Auditam cada lote (§8) | Implementar |
+| **Revisores externos** | Codex, Qwen, Antigravity | Auditam cada lote (§8) | Implementar |
 | **Dono** | Dono do produto | Portões humanos, ações externas, merge na `main`, decisões | — |
 
 **Regras de cada subagente** (valem mesmo onde o arquivo em `.claude/agents/` for menos restritivo):
@@ -143,13 +143,19 @@ Antes da F1 (obrigatório):
 
 | Tipo de mudança | Revisores obrigatórios |
 |---|---|
-| Qualquer lote significativo | Codex (`/codex:review --wait`) + Qwen (`/qwen-review`, script `~/.claude/dz23-reviewers/qwen-review.mjs`) + Gemini e DeepSeek (`revisor-extra.mjs`) + `revisor-claude` |
-| Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e `revisor-extra.mjs --adversarial` |
+| Qualquer lote significativo | Codex (`/codex:review --wait`) + Qwen (`/qwen-review`, script `~/.claude/dz23-reviewers/qwen-review.mjs`) + Antigravity (`agy`, só leitura) + `revisor-claude` |
+| Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e Antigravity com a instrução adversarial |
 | Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
 
-**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, sem o Codex como revisor, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
+**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen e Antigravity, sem o Codex como revisor, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
 
-**Revisor externo `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos):
+**Bateria de revisão vigente (decisão R1 do dono, 24/12/2026):** Codex (quando não é o executor), **Qwen 3.7 Flash**, **Antigravity** e Claude (`revisor-claude` ou sessão independente). Gemini e DeepSeek por API saíram da bateria obrigatória: devolveram HTTP 402 por falta de saldo. A falta deles não mantém portão aberto.
+
+- **Qwen:** `/qwen-review` (script `~/.claude/dz23-reviewers/qwen-review.mjs`), com o modelo Qwen 3.7 Flash definido na variável `DZ23_QWEN_REVIEW_MODEL`; o identificador que respondeu é conferido na nota gravada. Saída `0` aprova, `1` bloqueia, `2` ou `3` é falha a relatar.
+- **Antigravity:** `agy -p "<instrução de revisão>" --mode plan --output-format json`, na pasta do repositório, com a instrução de usar só a leitura de arquivos e de não editar nada; a resposta é gravada em `docs/checkpoints/revisoes.md`. Sem veredito explícito de aprovação, conta como falha a relatar.
+- Falha de um revisor da bateria nunca vale como aprovação: relatar ao dono e manter a fatia aberta.
+
+**Revisor externo legado `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos; opcional, como reforço quando houver saldo; não faz parte da bateria obrigatória):
 
 ```
 node scripts/revisao/revisor-extra.mjs --lote <nome> [--base <ref>] [--adversarial] [--so gemini,deepseek] [--paths a,b/] [--focus "texto"]
@@ -250,7 +256,7 @@ Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria l
 | Verificação no navegador | skill `dz23-e2e-browser-verifier`; navegador do app |
 | Documentação de bibliotecas | MCP Context7, sempre antes de usar uma API |
 | Legislação com vigência temporal | MCP "Legislação Brasileira – Eutrópio" (avaliado no G5) |
-| Revisão | plugin Codex (`/codex:review`, `/codex:adversarial-review`), `/qwen-review`, `scripts/revisao/revisor-extra.mjs`, subagente `revisor-claude` |
+| Revisão | plugin Codex (`/codex:review`, `/codex:adversarial-review`), `/qwen-review` (Qwen 3.7 Flash), Antigravity (`agy`), subagente `revisor-claude`; `scripts/revisao/revisor-extra.mjs` só como reforço opcional |
 | Missões e memória entre agentes | MCP `dz23-subagents`: `mission_start`, `memory_checkpoint`, `handoff_export` |
 | Loop autônomo | plugin Ralph Loop (`/ralph-loop`) |
 | Memória compartilhada | vault `%USERPROFILE%\DZ23-Memoria` |
@@ -273,7 +279,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b e RQ-43a; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42 e RQ-44 a RQ-47 são da trilha do escritório; plano §12, §29 e §31).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
-- [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Gemini, DeepSeek, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
+- [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
 - [ ] CI verde na branch de integração; SBOM gerado.
 - [ ] Portões G1 a G9 fechados (G7, G8 e G9 com assinatura humana).
 - [ ] README, `.env.example`, scripts `dev`/`build`/`test`/`lint`/`typecheck`, ADRs atualizados.
@@ -299,6 +305,8 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
+**Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen 3.7 Flash, Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
+
 **Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo: RQ-30a MUST do G-WEB-2 e RQ-30b MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo · PC8 entrada com conta externa: federação pronta no G-WEB-2 (RQ-43a), Apple no app no G-MOB (RQ-43b) e ativação real quando o dono fornecer os registros (RQ-43c, não bloqueia); conexões com agenda, contatos e arquivos no G-ESC-1, desligadas por padrão e sem bloquear. Ratificação pelo merge do PR que introduz a §31.
 
 **Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
@@ -308,7 +316,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 | Pendência | Dono | Quando |
 |---|---|---|
 | Proteção entre o início do loop e a F1: até a proteção da `main` no GitHub, a barreira contra push na `main` é o hook local (que o dono ativa antes do loop, §4) e as negações; recomendado ativar a proteção da `main` antes de iniciar o loop | Dono | Antes do loop |
-| Itens da §4 (merge do PR, Ralph Loop, hook, créditos do Gemini, proteção da `main`, token e CODEOWNERS) | Dono | Antes do loop / antes da F1 |
+| Itens da §4 (merge do PR, Ralph Loop, hook, proteção da `main`, token e CODEOWNERS) | Dono | Antes do loop / antes da F1 |
 | Ajustes nos arquivos bloqueados aos agentes: testes automatizados do hook, `--force-with-lease` e `git push origin <ref>:refs/heads/main` nas negações, texto de push dos 4 subagentes alinhado à §6, referências antigas do plano em `executor-ia.md` | Dono, por PR | Antes da F1 (até lá, vale a §6 deste GOAL) |
 | Revisão independente do G1 | Orquestrador | F0A-01 |
 | Detector de dados pessoais do revisor externo mais amplo (CPF com espaços, RG, telefone sem DDD) e registro do commit revisado em cada parecer | Orquestrador | F1 |
