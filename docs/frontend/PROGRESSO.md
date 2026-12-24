@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+## Referências de minutas com caminhos internos
+
+- O contrato rejeita referências externas, caminhos relativos de rede, barras invertidas e caracteres de controle. Dez casos focais, lint e typecheck passaram.
+- FE-10-09 continua LOCAL_VERIFIED. Visualizador e persistência dependem de integração real.
+- Frontend 831 e Backend 797 passaram no SHA a8e0b945d9b56bf7210d0af2d4fa3abca628c0a1.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## CI iOS: seleção explícita do simulador
 
 - Frontend 830 falhou duas vezes no início do driver iOS. Backend 796 passou, assim como os jobs Web.

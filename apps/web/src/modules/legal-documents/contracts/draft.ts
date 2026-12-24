@@ -10,6 +10,21 @@ const LinkSchema = z
   .object({ name: z.string().optional(), title: z.string().optional() })
   .passthrough();
 
+// Referências navegáveis devem permanecer na origem da aplicação.
+export const DraftReferencePathSchema = z.string().refine((path) => {
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return false;
+  if (
+    [...path].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+  )
+    return false;
+  if (/%(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)/i.test(path)) return false;
+  try {
+    return new URL(path, "https://dz23.invalid").origin === "https://dz23.invalid";
+  } catch {
+    return false;
+  }
+}, "Referência deve apontar para um caminho interno");
+
 export const LegalDraftSchema = z
   .object({
     id: z.string().min(1),
@@ -33,7 +48,7 @@ export const LegalDraftSchema = z
             page: z.number().int().positive(),
             version: z.string().optional(),
             state: z.string().min(1),
-            pagina_url: z.string().startsWith("/").optional(),
+            pagina_url: DraftReferencePathSchema.optional(),
           })
           .strict(),
       )
