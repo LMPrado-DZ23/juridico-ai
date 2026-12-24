@@ -14,7 +14,7 @@
 Deixar **todos os frontends** do DZ23 Jurídico AI com qualidade de produto profissional (10/10), fiéis ao Plano Mestre:
 
 1. **Site público** (`apps/web`, rotas públicas): apresentação do produto, planos, privacidade, termos, acessibilidade e SEO.
-2. **Aplicação web** (`apps/web`, área autenticada): as 9 telas do piloto (plano §18) completas, e as demais telas existentes revisadas.
+2. **Aplicação web** (`apps/web`, área autenticada): as 9 telas do piloto (plano §18) completas; as demais telas existentes ficam ocultas atrás de *flag* desligada, com a tela única "Em planejamento" e sem simulações, e só são revisadas no portão do seu módulo (plano §31.5, decisão PC7).
 3. **Aplicativo de celular** (`apps/mobile`, Expo / React Native): jornada móvel do piloto (plano §18 "Móvel no piloto").
 4. **Aplicativo de computador** (`apps/desktop`, Tauri): casca da aplicação web com recursos de desktop seguros.
 

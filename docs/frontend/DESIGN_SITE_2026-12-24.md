@@ -59,7 +59,7 @@ O que melhorou desde 22/12:
 5. **Plataforma**: o conteúdo das cinco abas atuais (autos, evidências, debate, minutas e governança) como grade ou lista com âncoras. Sem "Anterior/Próxima/Pausar".
 6. **Sala de Debate**: mantém a seção escura, com rótulos legíveis e explicação em linguagem simples.
 7. **Para quem é**: escritórios de contencioso de consumo e juizado, que é o que o piloto atende. Gestão completa para advogado autônomo e departamento jurídico aparecem só como "módulos planejados", sem prometer data nem benefício (plano §31).
-8. **Segurança e LGPD**: em linguagem simples ("seus dados não treinam IA", "cada escritório separado", "quem aprovou fica registrado"). O nome "MCP" só aparece em detalhe técnico. Sem nomes de fornecedores com selo "planejado".
+8. **Segurança e LGPD**: em linguagem simples. Cada afirmação (por exemplo, sobre treino de IA com dados do cliente, separação entre escritórios e registro de quem aprovou) só é publicada depois de verificada tecnicamente e aprovada no sign-off jurídico de textos comerciais (G8, plano §10.4); até lá, o item é omitido ou aparece como "planejado". O nome "MCP" só aparece em detalhe técnico. Sem nomes de fornecedores com selo "planejado".
 9. **Áreas jurídicas**: um cartão grande do piloto (Cível, consumo e JEC) e uma linha compacta de "Próximas áreas", com ícones próprios e um único selo discreto.
 10. **O que já funciona e o que está planejado**: tabela honesta.
 11. **Perguntas frequentes**: acordeão acessível.
