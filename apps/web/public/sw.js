@@ -1,84 +1,61 @@
-const CACHE_NAME = "dz23-juridico-v1.2";
-const ASSETS_TO_CACHE = ["/", "/manifest.json"];
+const CACHE_NAME = "dz23-juridico-v2";
+const CACHE_PREFIX = "dz23-juridico-";
+const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(
+        PUBLIC_ASSETS.map(
+          (path) =>
+            new Request(new URL(path, self.location.origin), {
+              credentials: "omit",
+              cache: "reload",
+            }),
+        ),
+      );
+      await self.skipWaiting();
     }),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then(async (cacheNames) => {
-        await Promise.all(
-          cacheNames
-            .filter((cacheName) => cacheName !== CACHE_NAME)
-            .map((cacheName) => caches.delete(cacheName)),
-        );
-        const cache = await caches.open(CACHE_NAME);
-        const requests = await cache.keys();
-        await Promise.all(
-          requests
-            .filter(
-              (request) => request.url.includes("/api/") || request.headers.has("Authorization"),
-            )
-            .map((request) => cache.delete(request)),
-        );
-      })
-      .then(() => self.clients.claim()),
+    caches.keys().then(async (names) => {
+      await Promise.all(
+        names
+          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+          .map((name) => caches.delete(name)),
+      );
+      await self.clients.claim();
+    }),
   );
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  // Nunca interceptar API ou recursos de outra origem.
+  if (request.url.startsWith(self.location.origin + "/api/") || url.origin !== self.location.origin)
+    return;
 
-  // Dados de API e requisições autenticadas nunca entram no Cache Storage.
-  const url = event.request.url;
-  if (
-    url.includes("supabase.co") ||
-    url.includes("api.openai.com") ||
-    (url.startsWith(self.location.origin + "/api/") && url.startsWith(self.location.origin)) ||
-    event.request.headers.has("Authorization") ||
-    event.request.credentials === "include"
-  ) {
+  // Navegações sempre consultam a rede. A resposta da página nunca é armazenada.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match("/offline.html")) ?? Response.error();
+      }),
+    );
     return;
   }
 
+  if (request.headers.has("Authorization") || request.credentials === "include") return;
+  if (url.search || !PUBLIC_ASSETS.includes(url.pathname)) return;
   event.respondWith(
     caches
-      .match(event.request)
-      .then((cachedResponse) => {
-        if (cachedResponse) return cachedResponse;
-
-        return fetch(event.request).then((networkResponse) => {
-          if (
-            !networkResponse ||
-            networkResponse.status !== 200 ||
-            networkResponse.type !== "basic"
-          ) {
-            return networkResponse;
-          }
-
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            if (event.request.url.startsWith(self.location.origin)) {
-              cache.put(event.request, responseToCache);
-            }
-          });
-
-          return networkResponse;
-        });
-      })
-      .catch(() => {
-        // Fallback response for images/pages when offline
-        if (event.request.mode === "navigate") {
-          return caches.match("/");
-        }
-      }),
+      .open(CACHE_NAME)
+      .then(async (cache) => (await cache.match(url.pathname)) ?? fetch(request)),
   );
 });

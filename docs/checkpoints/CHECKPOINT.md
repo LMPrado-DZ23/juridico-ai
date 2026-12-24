@@ -1,5 +1,249 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Testes de interação da instalação PWA
+
+- Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Estimativa provisória de 3–5 dias úteis para gates visuais e 7–12 até RELEASE_READY, condicionada a integrações e homologação.
+
+## Instalação do PWA pela landing
+
+- A landing oferece instalação nativa quando o navegador disponibiliza o evento e instruções alternativas para iOS e outros navegadores. Oculta a seção no modo standalone.
+- Typecheck passou. Lint focalizado detectou apenas formatação, corrigida com Prettier. Validação em dispositivo permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Estimativa provisória de 3–5 dias úteis para gates visuais e 7–12 até RELEASE_READY, condicionada a integrações e homologação.
+
+## Ícones instaláveis do PWA
+
+- Manifesto declara ícones PNG quadrados 192 e 512 px. iOS usa ícone 180 px. A marca é preservada com margem e fundo branco. Orientação livre.
+- Teste de dimensões PNG aprovado. Instalação em dispositivo real permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+## Registro do PWA após carregamento
+
+- O registro do service worker também ocorre quando a montagem acontece após o evento load. O listener pendente é removido ao desmontar.
+- Lint focalizado e typecheck executados. CI do commit anterior 9c74f36 aprovado nos fluxos Web e backend. Validação em navegador instalado permanece pendente.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+## Cache offline restrito a arquivos públicos
+
+- O service worker não armazena navegações nem respostas de API. A instalação usa somente três recursos públicos sem credenciais. Sem rede, navegações recebem a página offline.
+- Quatro testes focais de cache e fronteira, lint e typecheck passaram. A validação em navegador instalado permanece pendente.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+## Carrossel com gestos no celular
+
+- Gestos horizontais trocam a funcionalidade exibida. Rolagem vertical e zoom permanecem disponíveis. A rotação automática pausa durante o gesto.
+- Quatro testes focais passaram, incluindo gesto vertical e cancelamento. Lint e typecheck passaram.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Recuperação visível no editor de minutas
+
+- Após falha de confirmação, o editor preserva e bloqueia o texto até repetir a mesma operação ou confirmar abandono com aviso de possível duplicidade.
+- Quatro testes do editor, lint e typecheck passaram. O consumidor precisa fornecer a operação idempotente autorizada e a função de abandono.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Escopo de consultas de minutas
+
+- Consultas de minutas e modelos aguardam identidade e empresa e usam ambas na chave de cache. A troca de empresa cria uma consulta separada.
+- Testes focais verificaram ausência de consulta sem identidade e separação entre empresas. Quatro testes, lint e typecheck passaram.
+- O isolamento no servidor ainda exige homologação. Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Recuperação de edição de minutas
+
+- O hook retém a operação de edição após falha e permite repetir o mesmo conteúdo e a mesma chave. Conteúdo diferente exige resolver ou abandonar explicitamente a operação anterior.
+- Três testes focais, lint e typecheck passaram. A integração ao editor e a deduplicação no servidor ainda exigem contrato autorizado. FE-10-09 permanece LOCAL_VERIFIED.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Editor de versões e referências de minutas
+
+- Editor controlado recebe versão, texto e referências do consumidor autorizado. Preserva texto em falha, permite descarte local e bloqueia novo envio após confirmação até remontagem com a versão confirmada.
+- Página aceita o editor quando fornecido por um consumidor autorizado. Sem esse consumidor, mantém a indisponibilidade explícita. Offline impede edição.
+- 13 testes focais passaram, além de lint e typecheck. A integração de persistência, idempotência e autorização no servidor permanece pendente. FE-10-09 continua LOCAL_VERIFIED.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Referências de minutas com caminhos internos
+
+- O contrato rejeita referências externas, caminhos relativos de rede, barras invertidas e caracteres de controle. Dez casos focais, lint e typecheck passaram.
+- FE-10-09 continua LOCAL_VERIFIED. Visualizador e persistência dependem de integração real.
+- Frontend 831 e Backend 797 passaram no SHA a8e0b945d9b56bf7210d0af2d4fa3abca628c0a1.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## CI iOS: seleção explícita do simulador
+
+- Frontend 830 falhou duas vezes no início do driver iOS. Backend 796 passou, assim como os jobs Web.
+- O workflow agora passa ao Maestro o identificador do simulador instalado. A documentação do Maestro exige a opção global --device antes de test para selecionar o dispositivo. A eficácia para o timeout ainda depende da CI.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## FE-12-02: indisponibilidade administrativa e modo offline
+
+- Teste de renderização cobre aviso offline, ausência de usuários carregados e indisponibilidade de assentos. Dois testes focais e lint passaram.
+- FE-12-02 permanece LOCAL_VERIFIED. O estado vazio após resposta válida ainda depende do contrato administrativo.
+- Frontend 829 e Backend 795 passaram em 8da345d7c228effcb19f0fa6fcddb6f7c99f94ca. O job iOS passou na segunda tentativa após timeout do driver.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## FE-12-03 verificado na CI
+
+- Frontend 828 e Backend 794 concluíram verdes no SHA 0e1dd5af9816109cbbbe41e0791a0f7b045aed12. O log Web confirma execução do teste de transição de sessão.
+- FE-12-03 promovido a CI_VERIFIED. A verificação cobre a ordem dos hooks nas transições testadas.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%), matriz 89/174 CI_VERIFIED (51,1%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## FE-12-03: transições do painel de configurações
+
+- Teste de renderização cobre carregamento, ausência de perfil e sessão disponível, incluindo retorno ao carregamento. Teste focal 1/1, typecheck e lint focal passaram.
+- FE-12-03 permanece LOCAL_VERIFIED até a CI executar o teste neste SHA. O teste usa identidade sintética e não homologa autorização do servidor.
+- Frontend 826 e Backend 792 passaram no SHA 79460863ef7c585bd2744430b4b1cab17e3dd9b9.
+- Progresso Web 68/85 MUST (80,0%), global 69/112 (61,6%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
+## Landing: fotografia e carrossel ilustrativo
+
+- Branch `fatia/site-composicao-visual`. A imagem editorial foi retirada de trás do painel e aparece inteira em uma seção própria. A prévia do hero agora tem composição sólida e navegação compacta no celular.
+- Carrossel integrado na rota pública com cinco funcionalidades, linhas SVG medidas entre anotações e painel, animação de fluxo, troca automática, pausa por foco/hover, controles, teclado e movimento reduzido.
+- Chromium local: E2E da demonstração e imagem editorial PASS (1/1); testes de componente e integridade da marca PASS (8/8); lint, Prettier e typecheck PASS. A suíte Web da CI passou com 129 arquivos e 371 testes. Testes de viewport 1440/390 px verificaram navegação e largura sem overflow.
+- Revisão independente estática sem achados acionáveis, além de oportunidade de variantes responsivas da foto sem impacto medido. A revisão visual foi local, sem homologação com participantes.
+- Frontend gates [825](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845899) e Backend gates [791](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845831) concluíram verdes no SHA `11609eca79c44c5eb3d0f136ccc1c3d94bc052d2`. Esse checkpoint já está publicado.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. FE-08-03/04 seguem `LOCAL_VERIFIED` porque a CI com transporte sintético não prova autorização, deduplicação ou auditoria no servidor. Previsão provisória 3–5 dias úteis para os gates visuais restantes do Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
+## Composição visual e carrossel da plataforma
+
+- A foto editorial aparece em figura própria na seção da plataforma. A prévia do painel no hero tem fundo sólido e navegação adaptada ao celular.
+- Carrossel com cinco abas, painel ilustrativo, anotações conectadas por curvas SVG medidas no layout, fluxo animado, rotação de 6 segundos, pausa e controles por teclado. Movimento reduzido desativa animação e rotação.
+- Chromium local em 1440 e 390 px verificou troca de abas, ausência de erros de página e largura sem overflow. Quatro conexões foram medidas no desktop. Linhas ficam ocultas no celular para preservar leitura.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
+## Lista de processos e exportação verificadas localmente
+
+- Branch `fatia/fe-04-filtros-processos`. A lista preserva o total retornado, bloqueia exportação incompleta e mantém a seleção de assunto durante filtros. Chaves de consulta de processos e responsáveis incluem identidade e empresa no cache local.
+- O catálogo deriva dos casos retornados e pode ser parcial devido ao limite de 100 da API. A interface informa essa limitação. Prazo e catálogo completo dependem de contratos autorizados. FE-04-02 permanece PARTIAL.
+- Revisão independente identificou cache de responsáveis sem escopo e catálogo incompleto. Correções aplicadas com testes React Query e aviso de parcialidade. E2E de truncamento aguarda CI.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
+## Sala de Debate preparada para integração
+
+- Branch `fatia/fe-08-sala-debate-operacional`. Interface com configuração, sessão, referências, intervenções e controles condicionados a estado validado e capacidades do servidor. Retentativas preservam comando e chave. A aba confere vínculo com processo e aguarda confirmação da chave da operação pelo servidor.
+- O contrato interno e o mapeamento exigido estão em `docs/frontend/DEBATE_INTEGRACAO.md`. O backend não expõe motor de debate. A rota sem adaptador permanece indisponível. FE-08-03 e FE-08-04 são verificáveis localmente com transporte sintético, sem homologação real.
+- CI 819 falhou por texto esperado no E2E da lista. A correção foi enviada à branch anterior em `7c9b828`; Backend gates 786 passou e Frontend gates 820 ainda executava na última consulta.
+- Progresso oficial Web `68/85 MUST = 80,0%`, global `69/112 MUST = 61,6%`, matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória de `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+## Debate: consulta condicionada à permissão — 2026-12-24
+
+- Branch `fatia/fe-08-02-debate-permissoes`, baseada em `d8415b5`. A lista aguarda a identidade e habilita consulta somente com `process.view` ou administrador. A sala mantém o motor bloqueado sem contrato homologado; texto corrigido.
+- EVIDENCE: 2 testes locais PASS, typecheck PASS, ESLint focal PASS, `git diff --check` PASS. FE-08-02 não foi promovido: contrato operacional do cliente de debate ainda não homologado.
+- Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352) no SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee` terminou `success` em todos os jobs, inclusive iOS. Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) passou.
+- No SHA `d8415b5`, Backend gates [51512404875](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404875) passou; Web e três navegadores autenticados do Frontend gates [51512404855](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404855) passaram, jobs nativos ainda em execução na última consulta.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+- Próximo passo: commit/push desta fatia e acompanhar workflows; não promover cliente sem contrato e evidência.
+
+## FE-10-05: recuperação de criação de minuta — 2026-12-24
+
+- Branch `fatia/fe-10-05-idempotencia-minutas`, baseada em `99aa634`. Serviço prepara operação imutável; hook retém chave e conteúdo em falha e permite retry explícito, bloqueando novo envio enquanto há operação incerta.
+- EVIDENCE: testes focados de serviço/hook `5/5 PASS`, typecheck PASS, ESLint focal PASS e `git diff --check` PASS. Revisão independente identificou risco de recriar chave no consumidor; corrigido com retenção no hook e teste de falha/retry.
+- FE-10-05 permanece `LOCAL_VERIFIED`. Retenção limitada à montagem do hook; exportação real, deduplicação, autorização e recuperação após recarga dependem de integração e homologação.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, sujeita a backend, homologação e revisão independente; sem ETA confiável para 100%.
+- Próximo passo: enviar código e checkpoint, acompanhar CI desse SHA e corrigir falhas antes de promover requisitos. Sem merge/deploy.
+
+## FE-07-04 verificado no Web — 2026-12-24
+
+- SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee`, Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352): Web e E2E autenticado Chromium/Firefox/WebKit passaram, assim como Android, Desktop e Mobile estrutural. iOS ainda executava na última consulta. Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) passou.
+- FE-07-04 `CI_VERIFIED` para o bloqueio consultivo da interface com dados sintéticos; exportação real, autorização humana/MFA e backend não foram homologados.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+## FE-07-04 implementado localmente; CI pendente — 2026-12-24
+
+- Branch `fatia/fe-07-04-consultive-block`, commit de código `3ed8126`, baseada no checkpoint `fd87ede`. Implementação local do bloqueio consultivo: inventário incompleto/desconhecido, estado de citação ausente ou citação bloqueante impede liberação; somente estado explicitamente permitido libera o indicador da interface.
+- EVIDENCE local: teste focal `11/11 PASS`; ESLint focal PASS; typecheck PASS; build PASS; `git diff --check` PASS. E2E autenticado sintético foi adicionado, mas não rodou localmente por falta do serviço FastAPI. Revisão independente estática sem achados acionáveis.
+- Estado da aceitação FE-07-04: `LOCAL_VERIFIED`, aguardando CI no SHA da implementação. Não cobre exportação real, MFA/liberação humana ou backend homologado.
+- CI inicial Frontend gates [51506975244](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51506975244): Web, testes unitários/contratos, lint, build, E2E público/Axe e Lighthouse passaram; E2E autenticado falhou porque o seletor exato `CONFIRMADA` corresponde a múltiplos badges do próprio painel (ambiguidade de teste). Corrigido para localizar o badge no cartão da citação sintética. A falha original foi preservada; novo CI pendente.
+- SHA `73433a7`: Backend gates [51509458935](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51509458935) passou; Frontend gates [51509458996](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51509458996) falhou no lint Prettier do seletor. Expressão dividida em duas declarações; aguarda novo CI.
+- Progresso sem promoção: Web `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`.
+- Previsão provisória: `3–5 dias úteis` para gates visuais Web restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Não há ETA confiável para `FRONTEND_10_DE_10`.
+- Próximo passo: verificar diff, publicar correção do seletor e documentação, consultar novos Frontend/Backend gates, corrigir falhas ou registrar resultados reais. Sem merge ou deploy.
+
+## FE-16-03 e CI nativo — 2026-12-24
+
+- Branch `fatia/fe-05-02-response-validation`, SHA de código `68c3fd1683701fd9ed1216a2a99c7893d7a5ddbc` (`68c3fd1`). Frontend gates [51493861827](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861827) e Backend gates [51493861823](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861823) concluíram `success` no mesmo SHA.
+- Os oito jobs do Frontend gates passaram. A tentativa inicial do Android falhou com o emulador `device offline` antes de abrir o app; somente o job falho foi repetido e passou. iOS passou. Web, três navegadores autenticados, Mobile estrutural e Desktop também passaram.
+- FE-16-03 promovido a `CI_VERIFIED`: `processSyncService` não consulta Supabase nem endpoint inventado; suas quatro operações falham fechado enquanto o contrato FastAPI autorizado não existe. A CI executou os cinco testes focados como parte da suíte Web.
+- Percentuais após a promoção: Web completo `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`. Mobile e Desktop continuam depois do gate Web conforme OR1–OR3; os testes estruturais não equivalem a jornadas homologadas.
+- Previsão provisória: `3–5 dias úteis` para os gates visuais restantes do Web e `7–12 dias úteis` até `RELEASE_READY`, sob dependências de backend, homologação e revisão independente. Sem estimativa confiável para `FRONTEND_10_DE_10`.
+- Próxima fatia: W-1, próximo MUST Web `LOCAL_VERIFIED` sem depender de backend novo; resolver/levar ao dono os itens `PARTIAL`. Sem merge/deploy.
+
+## FE-16-01 validado pelos gates Web — 2026-12-24
+
+- Branch `fatia/fe-05-02-response-validation`, SHA de código `d34e0098ccca79d6a2569bf1d5611991d82a1839`. Backend gates [51488179270](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179270) passou. No Frontend gates [51488179340](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179340), Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium, Firefox e WebKit passaram.
+- FE-16-01 promovido a `CI_VERIFIED`: a ficha não chama tabelas REST legadas de processos/tarefas e apresenta tarefas/anotações indisponíveis quando não há contrato. A evidência usa backend sintético FastAPI/PostgreSQL; escrita real, backend hospedado e autos jurídicos reais não foram homologados.
+- Progresso: Web completo `65/85 MUST = 76,5%`; global `66/112 MUST = 58,9%`; matriz `85/174 CI_VERIFIED = 48,9%`.
+- No último status disponível, jobs Mobile iOS/Android ainda executavam; não declarar o workflow global completo. Consultas posteriores foram limitadas pela API do GitHub (`HTTP 403 rate limit`). Reconsultar antes de documentar o resultado terminal e registrar eventual falha/transitoriedade sem ocultá-la.
+- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend, homologação e revisão independente. Não há ETA confiável para 100%.
+
+## FE-16-02 com E2E autenticado preparado — 2026-12-24
+
+- `authenticated-mcp.spec.ts` verifica no fluxo autorizado do tenant A que o visualizador mostra indisponibilidade, não apresenta páginas/controles fictícios e não chama o endpoint de autos sem contrato.
+- Local: teste focal `2/2 PASS`, typecheck PASS, ESLint focal PASS. Frontend gates [51492142815](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51492142815), SHA `6bc3d74845a253397f8661dc85312a1217d69c6d`, passou Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium/Firefox/WebKit. FE-16-02 promovido a `CI_VERIFIED`.
+- Progresso: Web `66/85 MUST = 77,6%`; global `67/112 MUST = 59,8%`; matriz `86/174 CI_VERIFIED = 49,4%`.
+- Mobile iOS e Android ainda executavam na última observação. Os E2E usam FastAPI/PostgreSQL sintéticos; não comprovam OCR, documentos reais ou backend hospedado.
+- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a jobs nativos, backend, homologação e revisão independente.
+
+## Confirmação do FE-14-08 e recuperação do Lighthouse — 2026-12-23
+
+- Push `efcedd1` permanece no GitHub. Backend [51432719528](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719528) passou. Frontend [51432719392](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719392), attempt 2, terminou `success` com Web/Lighthouse, Chromium/Firefox/WebKit autenticados, Desktop e Mobile iOS/Android.
+- O primeiro attempt do mesmo run falhou no Lighthouse da homepage com performance `0,90 < 0,95`; rerodar os jobs falhos no mesmo SHA passou sem alteração de código. Registrar como medição transitória; limite `0,95` preservado. Evidência local do SHA (5 rotas, 1 execução cada) variou: home `0,80`, planos `0,81`, privacidade `1,00`, termos `0,92`, áreas jurídicas `0,96`; esse host Windows não equivale ao runner.
+- O E2E CSV foi executado e passou nos três navegadores autenticados. Ele verifica o download da lista de Processos autorizada do tenant sintético A, nome CSV, BOM/cabeçalho e que o caso sintético B não aparece. A pesquisa no código não encontrou exportação CSV em CRM nem Financeiro; FE-14-08 foi marcado `PARTIAL`, não integralmente verificado.
+- Percentuais oficiais inalterados: Web MUST `61/85 = 71,8%`; global MUST `62/112 = 55,4%`; matriz CI `81/174 = 46,6%`. FE-14-08 não contribui ao percentual por cobrir só a superfície de Processos.
+- Revisão independente MCP não realizada: o launcher do agente recusou o repositório por `core.hooksPath` inseguro; nenhuma tentativa de contornar. Revisões e custo ficam documentados nos respectivos registros.
+- Estimativa mantida provisória: `3–5 dias úteis` para concluir gates visuais e `7–12 dias úteis` para `RELEASE_READY`, condicionada à integração real, homologação e revisão independente. Não há previsão confiável para `FRONTEND_10_DE_10` até reestimar W-1/W-2/W-3 e dependências reais.
+
+## E2E de exportação CSV e estado dos gates — 2026-12-23
+
+- Commit `72064c8` foi enviado à branch `fatia/fe-05-02-response-validation`. Backend [51427941845](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427941845) passou. Frontend [51427942024](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024) terminou com falha somente no job iOS; Web, Desktop, contrato Mobile, Android e E2E autenticado Chromium/Firefox/WebKit passaram.
+- O job iOS compilou e instalou o app, mas falhou no passo do Maestro com `IOSDriverTimeoutException: iOS driver not ready in time` (job [158914040680](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51427942024/job/158914040680)). Resultado classificado como falha do driver/simulador CI; não há evidência de regressão no código Web. Requer nova execução para confirmar estabilidade.
+- FE-14-08 recebeu E2E autenticado que abre `/processos` com permissão `process.export`, espera o caso sintético permitido, captura o download e valida nome `.csv`, BOM/cabeçalho, presença do Caso A e ausência do Caso B. O código foi reconhecido pelo Playwright na listagem; lint, typecheck e teste unitário CSV passaram localmente. O novo E2E ainda não foi executado e permanece sem promoção de estado.
+- No snapshot aceito anterior à nova evidência: Web MUST `61/85 = 71,8%`; MUST global `62/112 = 55,4%`; matriz completa em `81/174 = 46,6%` com evidência CI. Estes percentuais não sobem com implementação/teste local.
+- Previsão: não há estimativa confiável para `FRONTEND_10_DE_10` até reestimar W-1/W-2/W-3 e dependências reais. Referência histórica do plano de execução: `3–5 dias úteis` para fechamento visual e gates, e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend real, homologação e revisão independente; reavaliar após FE-14-08 e recuperação do iOS CI. Publicação não está autorizada.
+
+## Checkpoint de validação Lighthouse — 2026-12-23
+
+- Branch: `fatia/fe-05-02-response-validation`; base local `0a0af24c30650298ef6817626f3b0b063d8ade18`.
+- Web: Axe foi incluído nas rotas `/planos`, `/privacidade` e `/termos`. Lighthouse passou a cobrir cinco rotas públicas. O servidor de medição usa Wrangler pinado e uma porta exclusiva; o health check agora detecta encerramento prematuro do processo.
+- Evidência local: lint e typecheck passaram. E2E público focado passou 3 testes e ignorou 6 testes fora do filtro efetivo. Lighthouse concluiu cinco páginas, mas o gate agregado falhou somente na performance da homepage (0,85, mínimo 0,95); as outras quatro categorias/páginas passaram. Resultados e limitação registrados em `docs/frontend/PROGRESSO.md`.
+- Run verde anterior não contém essas alterações: Frontend [51405404780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404780), Backend [51405404930](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51405404930), ambos no SHA `0a0af24c30650298ef6817626f3b0b063d8ade18`.
+- O checkpoint será enviado para a branch de trabalho e o estado CI será atualizado a partir do novo SHA. Até esse run concluir, o checkpoint não está homologado e o percentual formal não muda.
+
+## Correção de acessibilidade pós-CI — 2026-12-23
+
+- No push `b96ce72`, o job Web do Frontend [51416991619](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991619) falhou no E2E/Axe de Privacidade. O artifact mostrou ausência de `<main>` e links de e-mail sem sublinhado persistente, com contraste de 1,63:1 em relação ao texto próximo. A correção foi implementada em Privacidade e Termos.
+- Reteste local: E2E Playwright focado `3 passed, 6 skipped`; lint e typecheck passaram. Backend [51416991456](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51416991456) passou. No Frontend, Desktop, contrato Mobile, Android e os três E2E autenticados passaram; iOS ainda estava em execução no registro deste checkpoint. O CI da correção aguarda o próximo push.
+
+## SEO técnico e baseline verde — 2026-12-23
+
+- O SHA `a753fde48fb6c25c952f8e8c9ef553f4c2e9cfcc` foi validado: Frontend [51419287373](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287373) e Backend [51419287548](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51419287548) concluíram `success`. Todos os jobs Frontend passaram, inclusive iOS/Android, Web/Lighthouse, Desktop e E2E autenticado nos três navegadores.
+- FE-13-01…FE-13-05 foram atualizados para apontar ao job Web e SHA exatos do run `51419287373`.
+- FE-13-06 agora é `CI_VERIFIED`: E2E testa `noindex,nofollow` em cadastro, recuperação de senha e configurações e as regras `/auth` e `/configuracoes` no `robots.txt`. O teste Chromium local passou `1/1`; job Web CI do SHA `127edb50fde0c240b1fe9f589a16d80da83c0fc5` passou.
+- Job Web do Frontend [51425158638](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51425158638) e Backend [51425158673](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51425158673) concluíram `success`. Android/iOS permanecem em execução no Frontend; a conclusão integral aguarda esses jobs.
+- Snapshot: `81 CI_VERIFIED`, `67 LOCAL_VERIFIED`, `15 STATIC_VERIFIED`, `8 PARTIAL`, `3 BLOCKED_BY_BACKEND`; `81/174 = 46,6%` com evidência CI; MUST global `62/112 = 55,4%`; Web MUST `61/85 = 71,8%`. FE-13-01…FE-13-06 têm a evidência Web/SEO atualizada.
+
+## Checkpoint de dependências e qualidade — 22/12/2026
+
+- Branch `fatia/fe-05-02-response-validation`; base remota anterior `e4b13fe`. Atualizações desta fatia incluem TanStack Start `1.168.60`/Router `1.170.41` para corrigir o advisory crítico GHSA-qx66-fv34-fjm8, Zod `4.6.7` (corrige GHSA-mrhx-c7xc-m3w5), ajuste compatível do schema de evidências e normalização de testes de leitura de fonte no Windows.
+- `npm run typecheck`: PASS (Web, Mobile e Desktop; executado após atualizar Zod). `npm run lint`: PASS (Web, Mobile e Desktop). `npm run build`: PASS (Web/Nitro e Desktop; exit code 0). Testes focados `f1-10-cache-boundary` e `fe16-process-actions-integrity`: PASS, 4/4.
+- Suíte integral `npm test -- --run`: FAIL, 335/336 testes passaram; 1 falha era uma expectativa textual rígida quanto à formatação Prettier e foi ajustada, mais timeout ao iniciar worker `fe14-31-e2e-mcp-route-integrity`. Os testes afetados passaram isoladamente; a suíte integral precisa ser repetida sem concorrência local ou confirmada pelo CI antes de qualquer alegação de aprovação total.
+- `npm audit --omit=dev`: FAIL com 3 moderadas em `expo → @expo/fingerprint → minimatch` (GHSA-g3hv-75wg-m249 e GHSA-c859-jr93-m5j4). A sugestão automática requer downgrade quebrador para Expo 52.0.49; mantida como pendência para triagem Mobile. Não há vulnerabilidades high/critical reportadas nesta auditoria.
+- Builds mantêm avisos de diretivas `use client`, chunk circular e mistura de imports estático/dinâmico; sem falha de build.
+- CI Frontend [51400360106](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51400360106), SHA `72a0199a775ffca81d3cea5ef3d08e773b460037`: `completed/success`, incluindo iOS e Android Maestro, E2E autenticado nos três navegadores, job Web completo e Desktop. Backend [51400360244](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51400360244): `completed/success`.
+- O checkpoint de estrutura/aceite foi enviado em `72a0199` na mesma branch. Reclassificou 18 linhas automatizadas de `PASS` para `CI_VERIFIED` e preencheu `sha`/`nivel_ci=branch` com evidência do run verde. `portao` segue sem atribuição até revisão independente; essa pendência não muda `62/112 MUST = 55,4%`.
+- Revisão independente de `portao`: não obtida nesta rodada. Tentativa embutida recusou a solicitação; MCP apresentou respostas sem conteúdo utilizável, diversidade efetiva de um provedor e custo não informado. Registrar como `NOT_VERIFIED`, sem simular aprovação.
+
 **Atualizado:** 22/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
@@ -9,7 +253,7 @@ Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com 
 O dono esclareceu que a instrução anterior era para Claude revisar o Plano Mestre e o `GOAL.md`, não para encerrar o trabalho frontend. Goal ativo novamente; continuar pelo Web, depois Mobile e por último Desktop. Preservar `GOAL.md` e `docs/plano/**` enquanto Claude os atualiza.
 
 - Branch `fatia/f1-01-api-foundation`; HEAD `564a93f`; PR #3 aberto, sem merge.
-- Matriz vigente: MUST gerais `61/112 = 54,5%`; Web completo (site + piloto + telas herdadas + FE-20) `60/85 = 70,6%`; Web piloto FE-01–FE-12 `47/66 = 71,2%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
+- Matriz vigente: MUST gerais `62/112 = 55,4%`; Web completo (site + piloto + telas herdadas + FE-20) `61/85 = 71,8%`; Web piloto FE-01–FE-12 `48/66 = 72,7%`. Apenas estados `PASS` e `CI_VERIFIED` contam no percentual formal; Web permanece incompleto.
 - CI PR [50937533441](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/50937533441), SHA `564a93f`: workflow completo `success`; Web (typecheck, testes/contratos, lint, build, E2E público, axe/teclado e Lighthouse), E2E autenticado Chromium/Firefox/WebKit, Android Maestro, iOS Simulator, Mobile estrutural e Desktop passaram. O job Web sustentou sete promoções FE-14; FE-14-10 e FE-14-11 ficaram `LOCAL_VERIFIED` por cobertura de teste incompleta.
 - Limites: endpoints jurídicos reais, OIDC/Supabase e motor/provedores de debate não foram homologados por esses testes; FE-04-02 permanece `PARTIAL`, pois o contrato não define campo nem semântica do filtro de prazo.
 - Preservar `.gitignore` modificado e itens untracked em `.claude/`, `.github/`, `.playwright-mcp/`, `apps/web/artifacts/`, `artifacts/` e `pnpm-lock.yaml`. Não limpar nem incluir esses arquivos sem inspeção.
@@ -2778,3 +3022,38 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Evidência local do seletor de prioridade passou; o requisito composto FE-04-02 está `PARTIAL` porque origem e semântica do prazo não foram definidas no contrato/decisão de produto, e segue sem CI no diff atual. Percentuais: global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`.
 - Próxima ação: prosseguir na auditoria dos MUST Web, sem iniciar Mobile/Desktop e sem push/PR/merge pelo executor.
 - Achado de contrato no mesmo FE-04-02: `apps/api/src/dz23_api/cases.py` lista q/status/priority/responsible_id/court/subject; `CaseItem` não tem campo de prazo. Frontend não filtrará no navegador dados potencialmente incompletos; estado ajustado para `PARTIAL` até decisão de produto e definição da fonte/semântica de prazo. Isso não altera o numerador formal.
+
+## Checkpoint — FE-05-02 (2026-12-23)
+- Teste integrado adicionado: resposta sintética HTTP 200 sem `id` é rejeitada pelo schema real como `invalid_response`; a ficha mostra estado de erro e o título inválido não aparece no DOM.
+- Revisão independente local: sem achados restantes. Vitest focal 1/1 PASS; suíte local 123 arquivos/348 testes PASS; lint PASS; typecheck PASS; build PASS. E2E público vigente 92/92 PASS; não houve alteração de produção desde essa execução.
+- Publicação: branch `fatia/fe-05-02-response-validation`; CI remoto pendente. Sem merge/deploy.
+
+## Checkpoint — correção do gate iOS (2026-12-23)
+- CI do checkpoint anterior: Web, Backend, Desktop, Android e E2E autenticado Chromium/Firefox/WebKit verdes; somente iOS falhou no `assertVisible: Acesso seguro`.
+- Artefato iOS (`step-004` screenshot + screen hierarchy) mostra o título visível e elemento acessível. Atualizei o smoke para aguardar/verificar `E-mail profissional`, mantendo as verificações de falha de autenticação e envio desabilitado. Nenhum código mobile de produto foi alterado.
+- EVIDENCE: Frontend gates [51361048461](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51361048461) e Backend gates [51361048464](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51361048464), SHA `f4d6e1bc036bca09e4583880e6272ea3b6ee2578`: ambos `completed/success`. No Frontend gates, Web, lint, typecheck, testes, build, E2E público/axe/teclado/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Mobile estrutural, Android Maestro, iOS Simulator e Desktop concluíram `success`.
+- O ajuste resolveu o falso negativo do seletor Maestro e o fluxo iOS passou sem alterar código de produto Mobile. O workflow inteiro deste SHA está verde.
+- A evidência de CI não homologa OIDC/MFA/Supabase remoto, serviços jurídicos externos, backend hospedado, VoiceOver/TalkBack manual nem todas as jornadas Mobile/Desktop. Os blocos funcionais continuam Web primeiro, depois Mobile e Desktop.
+- O teste integrado FE-05-02 e o smoke iOS já estão versionados e publicados na branch `fatia/fe-05-02-response-validation`; esta atualização fecha o checkpoint de CI, sem promoção adicional na matriz de aceite.
+- Próxima tarefa: auditar os MUST Web ainda sem `PASS`/`CI_VERIFIED` na matriz e selecionar a próxima fatia frontend verificável sem declarar integração real inexistente.
+
+## Auditoria de aceite FE-10-08 — fila de aprovação (2026-12-23)
+- Causa: a linha declarava `LOCAL_VERIFIED`, mas `LegalDraftsPage` apenas mostra bloqueio estático online/offline; não há leitura da fila nem E2E dos erros enumerados no requisito.
+- Evidência de contrato: `legalDraftService.getDrafts()` chama GET `/api/v1/minutas` com `DraftListSchema`, não `ApprovalQueueSchema`; a tela não chama esse serviço. O registry não declara GET para fila, aprovação/exportação são POST (`verifiedAgainstApi: false`) e nenhuma rota de minutas/aprovações foi encontrada no FastAPI.
+- Ajuste: FE-10-08 foi classificado como `BLOCKED_BY_BACKEND` no CSV. Isso preserva honestidade do aceite e não conta o estado como funcionalidade concluída. Não alterei código de produto nem inventei endpoint.
+- E2E exigido após contrato backend: carregamento/vazio, 401, 403, indisponibilidade e HTTP 200 com schema inválido; a autorização real continuará dependendo da API homologada.
+- Percentuais permanecem global `61/112 MUST = 54,5%`, Web completo `60/85 MUST = 70,6%` e Web piloto `47/66 MUST = 71,2%`.
+
+## Auditoria de aceite FE-08-03/04 — controles da sala de debate (2026-12-23)
+- Causa: a matriz classificava como `LOCAL_VERIFIED` configuração de papéis/tetos e ações de pausa/retomada/cancelamento/intervenção, mas `DebateRoomTab` contém somente papéis e estados descritivos, sem formulário de configuração, controles ou chamadas idempotentes.
+- Critério de produto: Plano Mestre §§5.1 e 9 exige provedores distintos, limite até 3 rodadas, tetos em tokens e reais, intervenção humana, pausa/retomada idempotente e cancelamento. Sem contrato FastAPI tenant-scoped e controles do servidor, não há fluxo verificável ou autorização segura.
+- Ajuste: FE-08-03 e FE-08-04 passam a `BLOCKED_BY_BACKEND`; nenhum controle de demonstração foi tratado como operação. A tela já declara motor e provedores não homologados.
+- Percentuais formais não mudam: esses itens eram `LOCAL_VERIFIED`, e só `PASS`/`CI_VERIFIED` entram no numerador. Global `61/112 MUST = 54,5%`; Web completo `60/85 MUST = 70,6%`; Web piloto `47/66 MUST = 71,2%`.
+- Instalação: `npm ci` concluiu com exit 0 (878 pacotes adicionados), mas npm reportou 26 vulnerabilidades (8 moderadas, 13 altas, 5 críticas); nenhuma correção automática foi aplicada.
+- Teste: `npm --workspace apps/web run test -- --run tests/frontend-acceptance-csv.test.ts` — 1 arquivo e 1 teste aprovados; `git diff --check` aprovado.
+
+## CI do checkpoint cacc7dc e FE-01-07 (2026-12-23)
+- Frontend gates [51377758780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758780) e Backend gates [51377758649](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758649), ambos no SHA `cacc7dc96e43b4078bdb40da3f960715832e6306`, concluíram `completed/success`.
+- Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
+- FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
+- Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.

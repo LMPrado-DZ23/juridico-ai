@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -165,7 +165,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.json" },
       {
         rel: "apple-touch-icon",
-        href: "/dz23-juridico-mark.png",
+        href: "/dz23-pwa-180.png",
       },
     ],
     scripts: [
@@ -215,7 +215,9 @@ function RootComponent() {
         logger.info(`[Auth Event Root] ${event}`);
         if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
         window.setTimeout(() => {
-          queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "session" });
+          queryClient.removeQueries({
+            predicate: ({ queryKey }: Query) => queryKey[0] !== "session",
+          });
           router.invalidate();
         }, 0);
       });
@@ -226,7 +228,7 @@ function RootComponent() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator && import.meta.env.PROD) {
-      window.addEventListener("load", () => {
+      const registerWorker = () => {
         navigator.serviceWorker
           .register("/sw.js")
           .then((registration) => {
@@ -235,7 +237,12 @@ function RootComponent() {
           .catch((registrationError) => {
             logger.error("SW registration failed: ", registrationError);
           });
-      });
+      };
+      if (document.readyState === "complete") registerWorker();
+      else {
+        window.addEventListener("load", registerWorker, { once: true });
+        return () => window.removeEventListener("load", registerWorker);
+      }
     }
   }, []);
 

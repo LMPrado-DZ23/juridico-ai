@@ -25,7 +25,7 @@ describe("FE-20-50 processos e debate: acabamento editorial", () => {
 
     expect(processes).toContain("PermissionGate");
     expect(processes).toContain("handleExport");
-    expect(processes).toContain("useProcesses");
+    expect(processes).toContain("useProcessListPage");
     expect(debate).toContain("useProcesses");
     expect(debate).toContain("?aba=debate");
     expect(debate).toContain("Motor de debate não verificado");

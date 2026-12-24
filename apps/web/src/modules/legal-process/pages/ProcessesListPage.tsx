@@ -1,5 +1,10 @@
 import { useMemo, useState } from "react";
-import { useProcesses, useArchiveProcess, useProcessResponsibles } from "../hooks/use-process";
+import {
+  useProcessListPage,
+  useArchiveProcess,
+  useProcessResponsibles,
+} from "../hooks/use-process";
+import { useAuth } from "@/hooks/use-auth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,10 +41,19 @@ import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function ProcessesListPage() {
+  const { user, profile, loading } = useAuth();
+  if (loading) return <p role="status">Carregando identidade...</p>;
+  if (!user || !profile?.company_id) return <p role="alert">Acesso aos processos indisponível.</p>;
+  const scope = `${user.id}:${profile.company_id}`;
+  return <ProcessesListContent key={scope} scope={scope} />;
+}
+
+function ProcessesListContent({ scope }: { scope: string }) {
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
   const [assunto, setAssunto] = useState("");
+  const [assuntoLabel, setAssuntoLabel] = useState("");
   const [filters, setFilters] = useState({
     status: "",
     priority: "",
@@ -48,29 +62,35 @@ export function ProcessesListPage() {
   });
 
   const {
-    data: processes,
+    data: page,
     isLoading,
     isError,
     isFetching,
     error,
     refetch,
-  } = useProcesses({
-    search,
-    status: filters.status && filters.status !== "all" ? filters.status : undefined,
-    priority: filters.priority && filters.priority !== "all" ? filters.priority : undefined,
-    responsible_id:
-      filters.responsible_id && filters.responsible_id !== "all"
-        ? filters.responsible_id
-        : undefined,
-    court: filters.court.trim() ? filters.court.trim() : undefined,
-    subject: assunto && assunto !== "all" ? assunto : undefined,
-  });
+  } = useProcessListPage(
+    {
+      search: search.trim() || undefined,
+      status: filters.status && filters.status !== "all" ? filters.status : undefined,
+      priority: filters.priority && filters.priority !== "all" ? filters.priority : undefined,
+      responsible_id:
+        filters.responsible_id && filters.responsible_id !== "all"
+          ? filters.responsible_id
+          : undefined,
+      court: filters.court.trim() ? filters.court.trim() : undefined,
+      subject: assunto && assunto !== "all" ? assunto : undefined,
+    },
+    scope,
+  );
 
+  // A mesma chave da lista é reutilizada quando não há filtros.
+  const base = useProcessListPage({}, scope);
+  const processes = page?.items;
   const { data: responsibles } = useProcessResponsibles();
   const archiveProcess = useArchiveProcess();
 
   const assuntos = useMemo(() => {
-    const valores = (processes || [])
+    const valores = (base.isError ? [] : base.data?.items || [])
       .map((p) => ({
         value: p.subject_id ?? p.subject?.id,
         label: p.subject?.name ?? p.subject_id,
@@ -79,10 +99,12 @@ export function ProcessesListPage() {
         (assunto): assunto is { value: string; label: string } =>
           !!assunto.value && !!assunto.label,
       );
-    return Array.from(new Map(valores.map((item) => [item.value, item])).values()).sort((a, b) =>
-      a.label.localeCompare(b.label),
-    );
-  }, [processes]);
+    const options = new Map(valores.map((item) => [item.value, item]));
+    if (assunto && assunto !== "all" && assuntoLabel && !options.has(assunto)) {
+      options.set(assunto, { value: assunto, label: assuntoLabel });
+    }
+    return Array.from(options.values()).sort((a, b) => a.label.localeCompare(b.label));
+  }, [base.data, base.isError, assunto, assuntoLabel]);
 
   const processosVisiveis = useMemo(() => {
     const lista = processes || [];
@@ -97,6 +119,12 @@ export function ProcessesListPage() {
     }
     if (isError) {
       toast.error("Não foi possível carregar os processos para exportação.");
+      return;
+    }
+    if (isFetching || page?.total == null || page.total !== processosVisiveis.length) {
+      toast.warning(
+        "Exportação indisponível enquanto a lista estiver incompleta ou não verificada.",
+      );
       return;
     }
     if (processosVisiveis.length === 0) {
@@ -140,6 +168,7 @@ export function ProcessesListPage() {
   const limparFiltros = () => {
     setSearch("");
     setAssunto("");
+    setAssuntoLabel("");
     setFilters({ status: "", priority: "", responsible_id: "", court: "" });
   };
 
@@ -180,7 +209,17 @@ export function ProcessesListPage() {
         </div>
         <div className="flex gap-2">
           <PermissionGate permission="process.export">
-            <Button variant="outline" onClick={handleExport}>
+            <Button
+              variant="outline"
+              onClick={handleExport}
+              disabled={
+                isLoading ||
+                isFetching ||
+                isError ||
+                page?.total == null ||
+                page.total !== processosVisiveis.length
+              }
+            >
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
               Exportar
             </Button>
@@ -201,8 +240,8 @@ export function ProcessesListPage() {
             aria-hidden="true"
           />
           <Input
-            placeholder="Buscar por título, número ou cliente..."
-            aria-label="Buscar processos por título, número ou cliente"
+            placeholder="Buscar por título ou número..."
+            aria-label="Buscar processos por título ou número"
             className="rounded-md bg-card pl-10"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -257,7 +296,13 @@ export function ProcessesListPage() {
           </SelectContent>
         </Select>
 
-        <Select value={assunto} onValueChange={setAssunto}>
+        <Select
+          value={assunto}
+          onValueChange={(value) => {
+            setAssuntoLabel(assuntos.find((item) => item.value === value)?.label ?? "");
+            setAssunto(value);
+          }}
+        >
           <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por assunto">
             <SelectValue placeholder="Assunto" />
           </SelectTrigger>
@@ -284,10 +329,32 @@ export function ProcessesListPage() {
         </Button>
       </div>
 
+      {base.data &&
+        !base.isError &&
+        (base.data.total == null || base.data.total > base.data.items.length) && (
+          <Alert role="status">
+            <AlertTitle>Catálogo de assuntos parcial</AlertTitle>
+            <AlertDescription>
+              As opções refletem apenas os processos retornados na consulta base autorizada. Alguns
+              assuntos podem não aparecer.
+            </AlertDescription>
+          </Alert>
+        )}
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
         {processosVisiveis.length} processo(s) exibido(s).
+        {page?.total != null && ` Total informado — ${page.total}.`}
       </p>
 
+      {page && (page.total == null || page.total > processosVisiveis.length) && (
+        <Alert role="status">
+          <AlertTitle>Lista possivelmente incompleta</AlertTitle>
+          <AlertDescription>
+            {page.total == null
+              ? "O servidor não informou o total. Exportação bloqueada."
+              : "A lista foi truncada. A exportação está bloqueada para evitar um arquivo incompleto."}
+          </AlertDescription>
+        </Alert>
+      )}
       <Alert role="status" aria-live="polite">
         <AlertTitle>Completude dos autos não é determinada nesta lista</AlertTitle>
         <AlertDescription>

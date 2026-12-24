@@ -21,6 +21,8 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
+import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { InstallApp } from "@/components/landing/InstallApp";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
@@ -185,8 +187,8 @@ function CasePreview() {
           </span>
         </div>
         <div className="grid grid-cols-1 gap-0 sm:grid-cols-[128px_1fr] lg:grid-cols-[150px_1fr]">
-          <aside className="bg-[#091b2b] p-4 sm:border-r sm:border-white/10">
-            <p className="mb-3 text-[9px] font-bold uppercase tracking-widest text-slate-400">
+          <aside className="flex flex-wrap gap-1 bg-[#091b2b] p-3 sm:block sm:border-r sm:border-white/10 sm:p-4">
+            <p className="mb-1 w-full text-[9px] font-bold uppercase tracking-widest text-slate-400 sm:mb-3">
               No caso
             </p>
             {(
@@ -199,11 +201,11 @@ function CasePreview() {
             ).map(([Icon, label, count]) => (
               <div
                 key={label as string}
-                className={`mb-2 flex items-center gap-2 px-2 py-2 text-[11px] ${label === "Evidências" ? "bg-violet-500/15 font-semibold text-violet-200" : "text-slate-400"}`}
+                className={`flex items-center gap-2 px-2 py-2 text-[11px] sm:mb-2 ${label === "Evidências" ? "bg-violet-500/15 font-semibold text-violet-200" : "text-slate-400"}`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {label}
-                <span className="ml-auto text-[10px] text-slate-400">{count}</span>
+                <span className="text-[10px] text-slate-400 sm:ml-auto">{count}</span>
               </div>
             ))}
           </aside>
@@ -288,22 +290,8 @@ function Hero() {
             configuração do ambiente.
           </p>
         </div>
-        <div className="relative min-h-[520px] overflow-hidden border border-[#d9dee5] bg-[#0c2236] p-3 sm:p-5 lg:min-h-[560px] lg:p-6">
-          <img
-            src="/dz23-juridico-hero-office.webp"
-            alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"
-            width="1536"
-            height="1024"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,24,39,.18),rgba(8,24,39,.72)_58%,rgba(8,24,39,.94))]"
-          />
-          <div className="relative flex h-full min-h-[494px] items-end">
-            <CasePreview />
-          </div>
+        <div className="border border-[#d9dee5] bg-[#e8edf2] p-3 sm:p-5 lg:p-6">
+          <CasePreview />
         </div>
       </div>
       <div className="border-t border-[#d9dee5]">
@@ -327,23 +315,6 @@ function Hero() {
 }
 
 function PlatformSection() {
-  const items: Array<[LucideIcon, string, string]> = [
-    [
-      FileText,
-      "Gestão de autos e provas",
-      "Um inventário organizado para entender o que foi recebido, o que falta e o que exige revisão.",
-    ],
-    [
-      Search,
-      "Pesquisa e validação",
-      "Citações e referências com contexto de fonte, status de validação e trilha de auditoria.",
-    ],
-    [
-      FileCheck2,
-      "Minutas com aprovação humana",
-      "Compare versões, registre decisões e mantenha o advogado no controle antes de qualquer saída sensível.",
-    ],
-  ];
   return (
     <section id="plataforma" className="bg-[#f5f7fb] py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -356,26 +327,31 @@ function PlatformSection() {
             nem substituir o julgamento profissional.
           </p>
         </div>
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {items.map(([Icon, title, text], i) => (
-            <article
-              key={title as string}
-              className={`border border-slate-200 bg-white p-7 ${i === 1 ? "border-violet-300" : ""}`}
-            >
-              <div className="flex h-10 w-10 items-center justify-center border border-violet-200 bg-violet-50">
-                <Icon className="h-5 w-5 text-violet-600" />
-              </div>
-              <h3 className="mt-10 text-xl font-semibold text-[#10263a]">{title as string}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{text as string}</p>
-              <a
-                href="#piloto"
-                className="mt-6 inline-flex items-center text-sm font-semibold text-[#173b59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
-              >
-                Ver no piloto <ArrowUpRight className="ml-1 h-4 w-4" />
-              </a>
-            </article>
-          ))}
+        <div className="mt-14">
+          <PlatformShowcase />
         </div>
+        <figure className="mt-16 grid overflow-hidden border border-slate-200 bg-white lg:grid-cols-2">
+          <img
+            src="/dz23-juridico-hero-office.webp"
+            alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"
+            width="1536"
+            height="1024"
+            loading="lazy"
+            className="h-full max-h-[420px] w-full object-cover"
+          />
+          <figcaption className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#5a43bd]">
+              Fluxo de trabalho jurídico
+            </p>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#10263a]">
+              Dos autos à revisão do advogado
+            </h3>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              A proposta conecta documentos, fontes e versões para apoiar a análise de cada caso. A
+              disponibilidade de cada etapa depende da homologação dos serviços.
+            </p>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -602,6 +578,7 @@ function LandingPage() {
         <DebateSection />
         <GovernanceSection />
         <LegalAreasSection />
+        <InstallApp />
         <PilotSection />
       </main>
       <Footer />

@@ -81,7 +81,7 @@ type AdminUser = {
   role?: { id: string; name: string } | null;
 };
 
-function SettingsPage() {
+export function SettingsPage() {
   const { profile, loading } = useAuth();
   const online = useOnlineStatus();
   const [inviteEmail, setInviteEmail] = useState("");

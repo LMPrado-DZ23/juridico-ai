@@ -10,6 +10,12 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import {
+  createDebateWorkspaceConnection,
+  DebateWorkspaceSnapshotSchema,
+  type DebateWorkspaceConnection,
+} from "../contracts/debate-workspace";
+import { DebateWorkspace } from "./DebateWorkspace";
 
 const ROLES = [
   {
@@ -58,9 +64,25 @@ const ROOM_STATUS = [
  * de debates seja publicado e homologado. Nenhuma chamada, seleção ou custo é
  * apresentado como operacional enquanto o backend não existir neste ambiente.
  */
-export function DebateRoomTab({ processId }: { processId: string }) {
-  void processId;
+export function DebateRoomTab({
+  processId,
+  connection,
+}: {
+  processId: string;
+  connection?: DebateWorkspaceConnection;
+}) {
   const online = useOnlineStatus();
+  const validated = connection
+    ? DebateWorkspaceSnapshotSchema.safeParse(connection.snapshot)
+    : null;
+  if (online && connection && validated?.success && validated.data.processId === processId) {
+    return (
+      <DebateWorkspace
+        key={processId}
+        connection={createDebateWorkspaceConnection(validated.data, connection.execute)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -80,6 +102,14 @@ export function DebateRoomTab({ processId }: { processId: string }) {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          {online && connection && (
+            <Alert variant="destructive" role="status">
+              <AlertTitle>Dados da sala indisponíveis</AlertTitle>
+              <AlertDescription>
+                Não foi possível validar a sala para este processo.
+              </AlertDescription>
+            </Alert>
+          )}
           {!online && (
             <Alert variant="destructive" role="status" aria-live="assertive">
               <WifiOff className="h-4 w-4" aria-hidden="true" />

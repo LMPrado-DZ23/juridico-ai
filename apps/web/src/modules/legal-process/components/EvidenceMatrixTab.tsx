@@ -15,10 +15,14 @@ import {
   type EstadoCitacao,
   type ResultadoPesquisa,
 } from "../contracts/evidence-matrix";
+import {
+  efeitoExportacao,
+  evaluateEvidenceExportGate,
+  resolveInventoryStatus,
+  type EfeitoExportacao,
+} from "../services/evidence-export-gate";
 
 export type EstadoMatriz = "documentado" | "alegado" | "inferido" | "contraditorio" | "ausente";
-
-export type EfeitoExportacao = "permite" | "alerta" | "bloqueia" | "bloqueia_com_liberacao";
 
 const ESTADOS_MATRIZ: { valor: EstadoMatriz; rotulo: string; descricao: string }[] = [
   {
@@ -100,32 +104,6 @@ const ESTADOS_CITACAO: {
     descricao: "Em dúvida o validador marca NÃO CONFIRMADA com motivo; exige liberação humana.",
   },
 ];
-
-function efeitoExportacao(estado: EstadoCitacao): EfeitoExportacao {
-  switch (estado) {
-    case "CONFIRMADA":
-      return "permite";
-    case "SUBSTITUÍVEL":
-      return "alerta";
-    case "NÃO CONFIRMADA":
-    case "INDISPONÍVEL":
-      return "bloqueia_com_liberacao";
-    default:
-      return "bloqueia";
-  }
-}
-
-function avaliarExportacao(estados: EstadoCitacao[]) {
-  const bloqueios = estados.filter((e) => efeitoExportacao(e) === "bloqueia");
-  const liberacoes = estados.filter((e) => efeitoExportacao(e) === "bloqueia_com_liberacao");
-  const alertas = estados.filter((e) => efeitoExportacao(e) === "alerta");
-  return {
-    bloqueios,
-    liberacoes,
-    alertas,
-    podeExportar: bloqueios.length === 0 && liberacoes.length === 0,
-  };
-}
 
 function varianteDoEfeito(
   efeito: EfeitoExportacao,
@@ -239,7 +217,14 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   };
 
   const citacoes = matriz.data?.citacoes ?? [];
-  const portao = avaliarExportacao(citacoes.map((c) => c.estado));
+  const estadoInventario = resolveInventoryStatus(
+    matriz.data != null && Object.hasOwn(matriz.data, "autos_incompletos"),
+    matriz.data?.autos_incompletos,
+  );
+  const portao = evaluateEvidenceExportGate(
+    citacoes.map((citacao) => citacao.estado),
+    estadoInventario,
+  );
 
   return (
     <div className="space-y-6">
@@ -409,11 +394,6 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                   ) : null}
                 </div>
               ))}
-              <p className="text-xs font-medium" role="status">
-                {portao.podeExportar
-                  ? "Nenhuma condição bloqueante nas citações retornadas."
-                  : `Exportação bloqueada: ${portao.bloqueios.length} condição(ões) exigem remoção ou substituição e ${portao.liberacoes.length} exigem liberação humana com justificativa, MFA novo e manifesto.`}
-              </p>
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
@@ -421,6 +401,24 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               liberada por esta tela.
             </p>
           )}
+          <div className="space-y-1 text-xs font-medium" role="status">
+            {portao.inventoryStatus === "incompleto" ? (
+              <p>Exportação bloqueada: o inventário informa autos incompletos.</p>
+            ) : portao.inventoryStatus === "desconhecido" ? (
+              <p>Exportação bloqueada: o servidor não confirmou o estado do inventário.</p>
+            ) : null}
+            {portao.citationStateMissing ? (
+              <p>Exportação bloqueada: o validador não informou um estado de citação.</p>
+            ) : null}
+            {!portao.citationStateMissing && (portao.bloqueios > 0 || portao.releaseRequired) ? (
+              <p>
+                Exportação bloqueada: {portao.bloqueios} condição(ões) exigem remoção ou
+                substituição e {portao.liberacoes} exigem liberação humana com justificativa, MFA
+                novo e manifesto.
+              </p>
+            ) : null}
+            {portao.canExport ? <p>Nenhuma condição bloqueante nas citações retornadas.</p> : null}
+          </div>
         </CardContent>
       </Card>
 

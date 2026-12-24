@@ -27,7 +27,7 @@ export const Route = createFileRoute("/termos")({
 
 function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16 text-foreground">
+    <main className="mx-auto max-w-3xl px-6 py-16 text-foreground">
       <Link to="/" className="text-sm text-primary hover:underline">
         ← Voltar
       </Link>
@@ -41,7 +41,10 @@ function TermsPage() {
         <h2 className="text-xl font-semibold">1. Aceitação</h2>
         <p>
           Ao criar conta no DZ23 Jurídico.IA, você concorda com estes Termos e com a{" "}
-          <Link to="/privacidade" className="text-primary hover:underline">
+          <Link
+            to="/privacidade"
+            className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
+          >
             Política de Privacidade
           </Link>
           .
@@ -65,7 +68,10 @@ function TermsPage() {
         <p>
           Os preços, limites, recursos e condições comerciais aplicáveis devem ser informados na
           contratação. A página de{" "}
-          <Link to="/planos" className="text-primary hover:underline">
+          <Link
+            to="/planos"
+            className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
+          >
             planos e disponibilidade
           </Link>{" "}
           não constitui oferta automática nem substitui o instrumento contratual específico.
@@ -97,6 +103,6 @@ function TermsPage() {
           destes Termos.
         </p>
       </section>
-    </div>
+    </main>
   );
 }

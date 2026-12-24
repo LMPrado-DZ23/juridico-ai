@@ -32,6 +32,17 @@ const formData = {
 };
 
 describe("processService", () => {
+  it("preserva o total autorizado e identifica respostas truncadas ou sem total", async () => {
+    apiRequestMock.mockResolvedValueOnce({ items: [processResponse], total: 101 });
+    const page = await processService.listProcessPage();
+    expect(page.items).toHaveLength(1);
+    expect(page.total).toBe(101);
+    apiRequestMock.mockResolvedValueOnce([processResponse]);
+    expect((await processService.listProcessPage()).total).toBeNull();
+    apiRequestMock.mockResolvedValueOnce({ items: [processResponse], total: 0 });
+    await expect(processService.listProcessPage()).rejects.toThrow();
+  });
+
   beforeEach(() => {
     apiRequestMock.mockReset();
     apiRequestMock.mockResolvedValue(processResponse);

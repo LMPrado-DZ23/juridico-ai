@@ -1,0 +1,160 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DebateWorkspace } from "@/modules/legal-process/components/DebateWorkspace";
+import type { DebateWorkspaceSnapshot } from "@/modules/legal-process/contracts/debate-workspace";
+
+afterEach(cleanup);
+
+const snapshot = (): DebateWorkspaceSnapshot => ({
+  processId: "processo-sintetico",
+  acknowledgedOperationKeys: [],
+  revision: "rev-1",
+  inventoryComplete: true,
+  canStart: true,
+  canIntervene: false,
+  maxRounds: 3,
+  maxTokens: 1000,
+  maxCentavos: 500,
+  providers: ["a", "b", "c"].map((id) => ({
+    id,
+    nome: id,
+    oficial: true,
+    modelos: [
+      { id: `modelo-${id}`, nome: `Modelo ${id}`, autorizado: true },
+      { id: "restrito", nome: "Restrito", autorizado: false },
+    ],
+  })),
+  session: null,
+});
+
+describe("DebateWorkspace", () => {
+  it("permite revisar o estado atualizado após uma resposta incerta", async () => {
+    const execute = vi.fn().mockRejectedValueOnce(new Error("timeout sintético"));
+    const data = snapshot();
+    data.session = { id: "sessao", status: "ativo", controles: { pausar: true } };
+    const { rerender } = render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+    await screen.findByText("Falha ao enviar comando");
+    rerender(
+      <DebateWorkspace connection={{ snapshot: { ...data, revision: "rev-2" }, execute }} />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Revisar resultado confirmado" }),
+    ).not.toBeInTheDocument();
+    rerender(
+      <DebateWorkspace
+        connection={{
+          snapshot: {
+            ...data,
+            revision: "rev-2",
+            acknowledgedOperationKeys: [execute.mock.calls[0]![1]!],
+          },
+          execute,
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Revisar resultado confirmado" }));
+    expect(screen.queryByText("Falha ao enviar comando")).not.toBeInTheDocument();
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([{ inventoryComplete: false }, { canStart: false }])(
+    "bloqueia abertura sem requisitos",
+    (override) => {
+      const execute = vi.fn();
+      render(
+        <DebateWorkspace connection={{ snapshot: { ...snapshot(), ...override }, execute }} />,
+      );
+      expect(screen.getByText("Abertura bloqueada")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Iniciar debate" })).not.toBeInTheDocument();
+      expect(execute).not.toHaveBeenCalled();
+    },
+  );
+
+  it("valida seleção e repete o mesmo comando e chave após falha", async () => {
+    const execute = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("falha sintética"))
+      .mockResolvedValueOnce(undefined);
+    render(<DebateWorkspace connection={{ snapshot: snapshot(), execute }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar debate" }));
+    expect(execute).not.toHaveBeenCalled();
+    expect(screen.getByText("Verifique a configuração")).toBeInTheDocument();
+    for (const [role, id] of [
+      ["Defesa", "a"],
+      ["Crítico", "b"],
+      ["Avaliador", "c"],
+      ["Auditor", "b"],
+    ]) {
+      fireEvent.change(screen.getByLabelText(`${role} — provedor`), { target: { value: id } });
+      fireEvent.change(screen.getByLabelText(`${role} — modelo`), {
+        target: { value: `modelo-${id}` },
+      });
+    }
+    expect(screen.queryByText("Restrito")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar debate" }));
+    await screen.findByText("Falha ao enviar comando");
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    await waitFor(() => expect(execute).toHaveBeenCalledTimes(2));
+    expect(execute.mock.calls[1]).toEqual(execute.mock.calls[0]);
+    expect(execute.mock.calls[0]?.[0]?.type).toBe("start");
+  });
+
+  it("exibe sessão e respeita controles do servidor", async () => {
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const data = snapshot();
+    data.session = {
+      id: "sessao",
+      status: "pausado",
+      custoReais: 2,
+      intervencoes: [{ id: "int", instrucao: "Interven��o sint�tica" }],
+      controles: { retomar: true },
+      mensagens: [
+        {
+          id: "msg",
+          rodada: 1,
+          papel: "defesa",
+          resultado: "Resultado sintético",
+          referencias: [{ id: "ref", descricao: "Fonte sintética" }],
+        },
+      ],
+    };
+    const { rerender } = render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    expect(screen.getByText("Resultado sintético")).toBeInTheDocument();
+    expect(screen.getByText("Fonte sintética")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pausar" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar intervenção" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    await waitFor(() =>
+      expect(execute).toHaveBeenCalledWith(
+        { type: "resume", sessionId: "sessao" },
+        expect.any(String),
+      ),
+    );
+    await screen.findByText("Aguardando confirmação do comando pelo servidor.");
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    expect(execute).toHaveBeenCalledTimes(1);
+    rerender(
+      <DebateWorkspace connection={{ snapshot: { ...data, revision: "rev-2" }, execute }} />,
+    );
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeDisabled();
+    rerender(
+      <DebateWorkspace
+        connection={{
+          snapshot: {
+            ...data,
+            revision: "rev-3",
+            acknowledgedOperationKeys: [execute.mock.calls[0]![1]!],
+          },
+          execute,
+        }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeEnabled();
+    rerender(
+      <DebateWorkspace connection={{ snapshot: { ...data, revision: "rev-4" }, execute }} />,
+    );
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeEnabled();
+  });
+});

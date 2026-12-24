@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { uploadResumeStorageKey } from "@/modules/documents/services/upload-resume-store";
@@ -390,6 +391,51 @@ test.describe("Central MCP autenticada", () => {
     });
   });
 
+  test("exporta somente os processos carregados e autorizados em CSV", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
+      "settings.view",
+      "process.view",
+      "process.export",
+    ]);
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Caso E2E A")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("Caso E2E B")).toHaveCount(0);
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^processos_\d{4}-\d{2}-\d{2}\.csv$/);
+
+    const filePath = await download.path();
+    expect(filePath).not.toBeNull();
+    const contents = await readFile(filePath!, "utf8");
+    expect(contents).toContain("\uFEFFNúmero;Título;Cliente;Status;Tribunal;Assunto;Data");
+    expect(contents).toContain("Caso E2E A");
+    expect(contents).not.toContain("Caso E2E B");
+  });
+
+  test("bloqueia exportação quando a lista autorizada está truncada", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
+      "settings.view",
+      "process.view",
+      "process.export",
+    ]);
+    await page.route("**/api/v1/casos", async (route) => {
+      const response = await route.fetch();
+      const payload = await response.json();
+      await route.fulfill({ response, json: { ...payload, total: payload.items.length + 1 } });
+    });
+    await page.goto("/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByText("Lista possivelmente incompleta")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Exportar" })).toBeDisabled();
+  });
+
   test("filtra a lista pela prioridade escolhida e mantém o estado sem resultados", async ({
     page,
   }) => {
@@ -666,12 +712,61 @@ test.describe("Central MCP autenticada", () => {
     page,
   }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    const legacyProcessRequests: string[] = [];
+    const autosContractRequests: string[] = [];
+    const legacyProcessRelations = new Set([
+      "processes",
+      "process_parties",
+      "process_events",
+      "process_reminders",
+      "process_fees",
+      "process_sources",
+      "process_sync_logs",
+      "process_updates",
+      "tasks",
+    ]);
+    const configuredSupabaseOrigin = process.env.VITE_SUPABASE_URL
+      ? new URL(process.env.VITE_SUPABASE_URL).origin
+      : undefined;
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      const isSupabaseHost =
+        url.origin === configuredSupabaseOrigin ||
+        url.hostname === "supabase.co" ||
+        url.hostname.endsWith(".supabase.co") ||
+        url.hostname === "supabase.com" ||
+        url.hostname.endsWith(".supabase.com");
+      const relation = url.pathname.split("/")[3];
+      if (
+        isSupabaseHost &&
+        url.pathname.startsWith("/rest/v1/") &&
+        relation &&
+        legacyProcessRelations.has(relation)
+      ) {
+        legacyProcessRequests.push(`${request.method()} ${url.pathname}`);
+      }
+      if (
+        url.pathname === `/api/v1/processos/${CASE_A}/autos` ||
+        url.pathname.startsWith(`/api/v1/processos/${CASE_A}/autos/`)
+      ) {
+        autosContractRequests.push(`${request.method()} ${url.pathname}`);
+      }
+    });
     await page.goto(`/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
+    const autosViewer = page.locator(`[data-process-id="${CASE_A}"]`);
+    await expect(
+      autosViewer.getByRole("heading", { name: "Visualizador de autos indisponível" }),
+    ).toBeVisible();
+    await expect(autosViewer.getByText(/Nenhuma página ou referência foi carregada/)).toBeVisible();
+    await expect(autosViewer.getByRole("heading", { name: "Referências" })).toBeVisible();
+    await expect(autosViewer.getByRole("button")).toHaveCount(0);
+    await expect(autosViewer.getByText(/Página \d+ de \d+/)).toHaveCount(0);
+    expect(autosContractRequests).toEqual([]);
     await expect(page.getByText("Sofia IA no caso")).toBeVisible();
     await expect(page.getByText(/Nenhuma análise foi executada neste ambiente/)).toBeVisible();
     await expect(
@@ -681,12 +776,74 @@ test.describe("Central MCP autenticada", () => {
     await expect(
       page.getByText(/Tarefas indisponíveis até existir contrato FastAPI tenant-scoped/),
     ).toBeVisible();
+    await expect(page.getByPlaceholder("Título da tarefa...")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Adicionar", exact: true })).toBeDisabled();
+
+    await page.getByRole("tab", { name: /^Anotações(?:\s+\d+)?$/ }).click();
+    await expect(
+      page.getByText(/Anotações indisponíveis até existir contrato FastAPI tenant-scoped/),
+    ).toBeVisible();
+    await expect(page.getByPlaceholder(/Digite sua anotação/)).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Salvar Anotação" })).toBeDisabled();
 
     await page.getByRole("tab", { name: "Provas", exact: true }).click();
     await expect(page.getByText("Pesquisa autorizada", { exact: true })).toBeVisible();
     for (const fieldName of ["Termo de busca", "Tribunal", "Data", "Vigência", "Fonte"]) {
       await expect(page.getByLabel(fieldName, { exact: true })).toBeVisible();
     }
+    expect(legacyProcessRequests).toEqual([]);
+  });
+
+  test("mantém exportação bloqueada quando o inventário informa autos incompletos", async ({
+    page,
+  }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await page.route(`**/api/v1/processos/${CASE_A}/matriz-provas`, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          alegacoes: [{ id: "alegacao-e2e", texto: "Alegação sintética" }],
+          provas: [{ id: "prova-e2e", titulo: "Documento sintético" }],
+          celulas: [
+            {
+              alegacao_id: "alegacao-e2e",
+              prova_id: "prova-e2e",
+              estado: "documentado",
+              justificativa: "Referência sintética para teste visual.",
+              pagina: 1,
+            },
+          ],
+          citacoes: [
+            {
+              id: "citacao-e2e",
+              texto: "Trecho sintético de teste.",
+              estado: "CONFIRMADA",
+            },
+          ],
+          autos_incompletos: "Uma página ainda aguarda contabilização.",
+        }),
+      });
+    });
+
+    await page.goto(`/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByRole("tab", { name: "Provas", exact: true }).click();
+
+    await expect(
+      page.getByRole("status").filter({
+        hasText: "Exportação bloqueada: o inventário informa autos incompletos.",
+      }),
+    ).toBeVisible();
+    const citationText = page.getByText("Trecho sintético de teste.", { exact: true });
+    const citationCard = citationText.locator("..");
+    await expect(citationCard.getByText("CONFIRMADA", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Nenhuma condição bloqueante nas citações retornadas."),
+    ).toHaveCount(0);
   });
 
   test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {
@@ -893,6 +1050,7 @@ test.describe("Central MCP autenticada", () => {
     );
     await expect(page.getByText(/Minutas e Aprovações indisponíveis neste ambiente/)).toBeVisible();
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
 
     await page.goto("/aprovacoes");
     await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
@@ -901,6 +1059,7 @@ test.describe("Central MCP autenticada", () => {
       },
     );
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
   });
 
   test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {
@@ -912,6 +1071,7 @@ test.describe("Central MCP autenticada", () => {
       timeout: 15_000,
     });
     await expect(page.getByText("Indisponível").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Solicitar exportação" })).toBeDisabled();
 
     await page.goto("/configuracoes");
     await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible({

@@ -4,6 +4,27 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("site público", () => {
   test.setTimeout(60_000);
 
+  test("navega pela demonstração e exibe a imagem editorial separadamente", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+    const connections = showcase.locator("svg[data-showcase-ready]");
+    await expect(connections).toHaveAttribute("data-showcase-ready", "true", { timeout: 15_000 });
+    await expect(connections.locator("path.showcase-flow")).toHaveCount(4);
+    await page.getByRole("button", { name: "Rejeitar", exact: true }).click();
+    await expect(showcase.getByRole("button", { name: "Pausar" })).toBeDisabled();
+    await showcase.getByRole("tab", { name: "Evidências" }).click();
+    await expect(showcase.getByRole("heading", { name: "Matriz de evidências" })).toBeVisible();
+    await showcase.getByRole("button", { name: "Próxima" }).click();
+    await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
+    const photo = page.getByRole("img", { name: /Mesa de trabalho jurídico/ });
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  });
+
   test("apresenta proposta de valor e CTAs coerentes", async ({ page }, testInfo) => {
     await page.goto("/");
 
@@ -38,6 +59,8 @@ test.describe("site público", () => {
             /\/planos$/,
           );
         }
+        const accessibility = await new AxeBuilder({ page: legalPage }).analyze();
+        expect(accessibility.violations, `violações Axe em ${legalRoute.path}`).toEqual([]);
       } finally {
         await legalPage.close();
       }
@@ -145,6 +168,46 @@ test.describe("site público", () => {
     const body = await response.text();
     expect(body).toContain("Disallow: /aprovacoes");
     expect(body).toContain("Disallow: /auditoria");
+    expect(body).toContain("Disallow: /auth");
+    expect(body).toContain("Disallow: /configuracoes");
+  });
+
+  test("marca rotas de acesso e configurações como não indexáveis", async ({ page }) => {
+    for (const route of ["/auth/forgot-password", "/auth/register", "/configuracoes"]) {
+      await page.goto(route);
+      await expect(page).toHaveURL(new RegExp(`${route.replaceAll("/", "\\/")}/?$`));
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        "noindex, nofollow",
+      );
+    }
+  });
+
+  test("convite sem validação server-side não cria conta", async ({ page }) => {
+    let signupRequested = false;
+    await page.route("**/auth/v1/signup**", async (route) => {
+      signupRequested = true;
+      await route.fulfill({ status: 500, body: "unexpected signup" });
+    });
+    await page.goto("/auth/register?token=synthetic-invite-token");
+    await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
+    const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      if (await rejectCookies.isVisible().catch(() => false)) {
+        await rejectCookies.click();
+        break;
+      }
+      await page.waitForTimeout(250);
+    }
+    await expect(page.getByText(/Convites estão temporariamente indisponíveis/)).toBeVisible();
+    await page.getByLabel("Nome completo").fill("Pessoa Convidada Sintética");
+    await page.getByLabel("E-mail").fill("convite-e2e@example.invalid");
+    await page.getByLabel("Senha", { exact: true }).fill("SenhaSintetica-123!");
+    await page.getByLabel("Confirmar Senha").fill("SenhaSintetica-123!");
+    await page.getByRole("button", { name: "Criar Minha Conta" }).click();
+
+    await expect(page.getByText(/Não é possível concluir um convite/)).toBeVisible();
+    expect(signupRequested).toBe(false);
   });
 
   test("não renderiza a área do piloto sem sessão autenticada", async ({ page }) => {

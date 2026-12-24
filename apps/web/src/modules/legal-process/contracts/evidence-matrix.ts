@@ -60,7 +60,7 @@ export const ValidatorResultSchema = z
   .object({
     estado: EstadoCitacaoSchema,
     motivo: z.string().nullable().optional(),
-    checks: z.record(z.string()).optional(),
+    checks: z.record(z.string(), z.string()).optional(),
   })
   .passthrough();
 

@@ -6,14 +6,17 @@ import { useAuth } from "@/hooks/use-auth";
 
 /**
  * Lista de processos autorizados para abrir a sala de debate.
- * Nenhum debate é executado aqui: a execução fica na ficha do processo,
- * que tenta o serviço de debate e mostra indisponibilidade quando ele não responde.
+ * A ficha mostra o estado bloqueado enquanto o contrato do motor não for homologado.
  */
 export function DebateListPage() {
-  const { data: processes, isLoading, isError } = useProcesses();
   const { permissions, isAdmin, loading } = useAuth();
 
   const semPermissao = !loading && !isAdmin && !permissions.includes("process.view");
+  const { data: processes, isLoading, isError } = useProcesses({}, !loading && !semPermissao);
+
+  if (loading) {
+    return <p role="status">Verificando permissão de acesso…</p>;
+  }
 
   if (semPermissao) {
     return (
@@ -48,7 +51,7 @@ export function DebateListPage() {
         <AlertTitle>Motor de debate não verificado</AlertTitle>
         <AlertDescription>
           Esta tela não executa debate, não simula rodadas e não consome tokens. A ficha do processo
-          tenta o serviço de debate e exibe indisponibilidade quando ele não responde.
+          mantém a sala bloqueada enquanto o contrato do motor não estiver homologado.
         </AlertDescription>
       </Alert>
 
