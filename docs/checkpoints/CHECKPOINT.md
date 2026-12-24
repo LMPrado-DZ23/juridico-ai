@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Recuperação visível no editor de minutas
+
+- Após falha de confirmação, o editor preserva e bloqueia o texto até repetir a mesma operação ou confirmar abandono com aviso de possível duplicidade.
+- Quatro testes do editor, lint e typecheck passaram. O consumidor precisa fornecer a operação idempotente autorizada e a função de abandono.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## Escopo de consultas de minutas
 
 - Consultas de minutas e modelos aguardam identidade e empresa e usam ambas na chave de cache. A troca de empresa cria uma consulta separada.

@@ -5,6 +5,31 @@ import { DraftVersionEditor } from "@/modules/legal-documents/components/DraftVe
 afterEach(cleanup);
 
 describe("editor de versao de minuta", () => {
+  it("exige confirmação para abandonar uma operação incerta", async () => {
+    const abandon = vi.fn().mockReturnValue(true);
+    render(
+      <DraftVersionEditor
+        version={1}
+        content="Original"
+        references={[]}
+        canEdit
+        onSave={vi.fn().mockRejectedValue(new Error("timeout"))}
+        onAbandonPending={abandon}
+      />,
+    );
+    const input = screen.getByLabelText("Texto da minuta") as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: "Alterado" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar nova versão" }));
+    await screen.findByRole("button", { name: "Resolver operação pendente" });
+    fireEvent.click(screen.getByRole("button", { name: "Resolver operação pendente" }));
+    expect(abandon).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Resolver operação pendente" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar abandono" }));
+    expect(abandon).toHaveBeenCalledOnce();
+    expect(input.readOnly).toBe(false);
+    expect(input.value).toBe("Alterado");
+  });
   it("preserva alteracoes quando o servico falha e permite nova tentativa", async () => {
     const save = vi
       .fn()
@@ -24,7 +49,8 @@ describe("editor de versao de minuta", () => {
     fireEvent.click(screen.getByRole("button", { name: "Salvar nova versão" }));
     await screen.findByText(/Não foi possível confirmar/);
     expect((input as HTMLTextAreaElement).value).toBe("Texto revisado");
-    fireEvent.click(screen.getByRole("button", { name: "Salvar nova versão" }));
+    expect((input as HTMLTextAreaElement).readOnly).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Repetir mesma operação" }));
     await screen.findByText(/Solicitação de nova versão confirmada/);
     expect(save).toHaveBeenLastCalledWith("Texto revisado", 2);
   });

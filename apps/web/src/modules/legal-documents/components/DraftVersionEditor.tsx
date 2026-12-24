@@ -20,13 +20,24 @@ type Props = {
   references: Reference[];
   canEdit: boolean;
   onSave: (content: string, baseVersion: number) => Promise<void>;
+  /** Libera a operação pendente no consumidor após confirmação explícita do usuário. */
+  onAbandonPending?: () => boolean;
 };
 
 // O consumidor deve remontar o editor ao trocar a minuta ou a versão confirmada.
-export function DraftVersionEditor({ version, content, references, canEdit, onSave }: Props) {
+export function DraftVersionEditor({
+  version,
+  content,
+  references,
+  canEdit,
+  onSave,
+  onAbandonPending,
+}: Props) {
   const [value, setValue] = useState(content);
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
   const contentId = useId();
   const [message, setMessage] = useState("");
   const inFlight = useRef(false);
@@ -42,7 +53,10 @@ export function DraftVersionEditor({ version, content, references, canEdit, onSa
       setConfirmed(true);
       setMessage("Solicitação de nova versão confirmada pelo serviço.");
     } catch {
-      setMessage("Não foi possível confirmar a nova versão. O texto permanece no editor.");
+      setUncertain(true);
+      setMessage(
+        "Não foi possível confirmar a nova versão. Repita a mesma operação para consultar o resultado.",
+      );
     } finally {
       inFlight.current = false;
       setSaving(false);
@@ -56,7 +70,7 @@ export function DraftVersionEditor({ version, content, references, canEdit, onSa
       <Textarea
         id={contentId}
         value={value}
-        readOnly={!canEdit || saving || confirmed}
+        readOnly={!canEdit || saving || confirmed || uncertain}
         onChange={(event) => {
           setValue(event.target.value);
           setMessage("");
@@ -70,18 +84,54 @@ export function DraftVersionEditor({ version, content, references, canEdit, onSa
             disabled={!dirty || !value.trim() || saving || confirmed}
             onClick={save}
           >
-            {saving ? "Salvando…" : "Salvar nova versão"}
+            {saving ? "Salvando…" : uncertain ? "Repetir mesma operação" : "Salvar nova versão"}
           </Button>
           <Button
             type="button"
             variant="outline"
-            disabled={!dirty || saving || confirmed}
+            disabled={!dirty || saving || confirmed || uncertain}
             onClick={() => {
               setValue(content);
               setMessage("");
             }}
           >
             Descartar alterações locais
+          </Button>
+          {uncertain && onAbandonPending && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => setConfirmAbandon(true)}
+            >
+              Resolver operação pendente
+            </Button>
+          )}
+        </div>
+      )}
+      {confirmAbandon && uncertain && (
+        <div role="alert" className="space-y-2">
+          <p>
+            A operação anterior pode ter sido concluída. Abandoná-la pode gerar uma versão
+            duplicada.
+          </p>
+          <Button type="button" variant="outline" onClick={() => setConfirmAbandon(false)}>
+            Voltar
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => {
+              if (onAbandonPending?.()) {
+                setUncertain(false);
+                setConfirmAbandon(false);
+                setMessage(
+                  "Operação abandonada. Confira a versão no serviço antes de salvar novamente.",
+                );
+              }
+            }}
+          >
+            Confirmar abandono
           </Button>
         </div>
       )}
