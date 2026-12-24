@@ -1177,8 +1177,8 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | Participantes do teste de usabilidade e advogados da avaliação cega | 29.3.3, ADV-01b, §13 | G-WEB-3 | `BLOQUEADO_POR_DONO` |
 | Especialista de segurança para o pentest (parte web do G9) | Pentest leve | G-WEB-3 | `BLOQUEADO_POR_DONO` |
 | Aparelhos Android e iPhone físicos (ou serviço de aparelhos autorizado) | Testes manuais de PWA, push e leitores de tela | G-WEB-3, G-MOB | `BLOQUEADO_POR_DONO` |
-| Contas FCM e Apple Developer (APNs e "Entrar com a Apple"); macOS ou CI com iOS | Push nativo, iOS e RQ-43b | G-MOB | `BLOQUEADO_POR_DONO` |
-| Projeto no Google Cloud e registro de aplicativo na Microsoft, com tela de consentimento e termos conferidos (G3); para a Apple na web, a conta de desenvolvedor | RQ-43c | G-WEB-3 | `BLOQUEADO_POR_DONO`, sem bloquear o portão (linha SHOULD); a entrada por e-mail com MFA continua |
+| Contas FCM e Apple Developer (APNs e "Entrar com a Apple"); macOS ou CI com iOS | Push nativo, iOS e RQ-43b (linha MUST) | G-MOB | `BLOQUEADO_POR_DONO`; mantém o G-MOB aberto |
+| Projeto no Google Cloud e registro de aplicativo na Microsoft, com tela de consentimento e termos conferidos (G3); para a Apple na web, a conta de desenvolvedor | RQ-43c (só a ativação real na web; não é a RQ-43b) | G-WEB-3 | `BLOQUEADO_POR_DONO`, sem bloquear o portão (linha SHOULD); a entrada por e-mail com MFA continua |
 | Verificação do aplicativo pelo Google e pela Microsoft para os escopos de agenda, contatos e arquivos | RQ-44, RQ-45 e RQ-46 | G-ESC-1 | Conexão desligada; não bloqueia (linhas SHOULD) |
 | Certificado de assinatura de código | Assinatura e atualização automática do desktop | Distribuição (não bloqueia G-DESK) | Desktop sem assinatura, documentado |
 | Encerrar ou corrigir o projeto Supabase legado (conta do auditor e `handle_new_user`, GOAL do frontend §11.1) | Segurança e isolamento | G-WEB-2 | `BLOQUEADO_POR_DONO` |
