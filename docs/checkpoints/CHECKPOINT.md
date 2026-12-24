@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-16-03 e CI nativo — 2026-12-24
+
+- Branch `fatia/fe-05-02-response-validation`, SHA de código `68c3fd1683701fd9ed1216a2a99c7893d7a5ddbc` (`68c3fd1`). Frontend gates [51493861827](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861827) e Backend gates [51493861823](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861823) concluíram `success` no mesmo SHA.
+- Os oito jobs do Frontend gates passaram. A tentativa inicial do Android falhou com o emulador `device offline` antes de abrir o app; somente o job falho foi repetido e passou. iOS passou. Web, três navegadores autenticados, Mobile estrutural e Desktop também passaram.
+- FE-16-03 promovido a `CI_VERIFIED`: `processSyncService` não consulta Supabase nem endpoint inventado; suas quatro operações falham fechado enquanto o contrato FastAPI autorizado não existe. A CI executou os cinco testes focados como parte da suíte Web.
+- Percentuais após a promoção: Web completo `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`. Mobile e Desktop continuam depois do gate Web conforme OR1–OR3; os testes estruturais não equivalem a jornadas homologadas.
+- Previsão provisória: `3–5 dias úteis` para os gates visuais restantes do Web e `7–12 dias úteis` até `RELEASE_READY`, sob dependências de backend, homologação e revisão independente. Sem estimativa confiável para `FRONTEND_10_DE_10`.
+- Próxima fatia: W-1, próximo MUST Web `LOCAL_VERIFIED` sem depender de backend novo; resolver/levar ao dono os itens `PARTIAL`. Sem merge/deploy.
+
 ## FE-16-01 validado pelos gates Web — 2026-12-24
 
 - Branch `fatia/fe-05-02-response-validation`, SHA de código `d34e0098ccca79d6a2569bf1d5611991d82a1839`. Backend gates [51488179270](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179270) passou. No Frontend gates [51488179340](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179340), Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium, Firefox e WebKit passaram.

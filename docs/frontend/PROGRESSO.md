@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### FE-16-03 e gates nativos concluídos — 2026-12-24
+
+- A tentativa 2 do Frontend gates [51493861827](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861827), no SHA `68c3fd1683701fd9ed1216a2a99c7893d7a5ddbc`, concluiu `success` em todos os oito jobs: Web (typecheck, testes/contratos, lint, build, E2E público/Axe/teclado e Lighthouse), E2E autenticado Chromium/Firefox/WebKit, Mobile estrutural, Android Maestro, iOS Simulator e Desktop. Backend gates [51493861823](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861823), no mesmo SHA, também concluiu `success`.
+- Android falhou na tentativa inicial porque o emulador ficou `device offline` antes de iniciar o app; o re-run do job falho passou sem alteração de código. O iOS passou na primeira tentativa. A falha transitória e a repetição ficam preservadas como evidência, sem apagar o primeiro resultado.
+- FE-16-03 foi promovido a `CI_VERIFIED`: os cinco testes de `processSyncService` verificam ausência de consultas Supabase/endpoint inventado e falha fechada das quatro operações enquanto não existe contrato FastAPI autorizado. Isso não homologa sincronização real, backend hospedado nem isolamento real por tenant.
+- Percentuais oficiais após a promoção: Web completo `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`. Mobile e Desktop permanecem na ordem posterior definida por OR1–OR3; os gates estruturais/nativos desta execução não declaram suas jornadas funcionais concluídas.
+- Próxima ação: avançar no W-1 pelos MUST Web ainda em `LOCAL_VERIFIED` sem dependência de backend novo e resolver ou levar ao dono os itens `PARTIAL`. Previsão provisória: `3–5 dias úteis` para os gates visuais restantes do Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada ao backend, homologação e revisão independente; não há ETA confiável para `FRONTEND_10_DE_10`.
+
 ### E2E da ficha de caso validado em três navegadores — 2026-12-24
 
 - No SHA `d34e0098ccca79d6a2569bf1d5611991d82a1839`, o job Web do Frontend gates [51488179340](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179340) passou typecheck, testes/contratos, lint, build, E2E público/Axe/teclado e Lighthouse. Os E2E autenticados Chromium, Firefox e WebKit também passaram; Backend gates [51488179270](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179270) passou.
