@@ -713,7 +713,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByPlaceholder("Título da tarefa...")).toBeDisabled();
     await expect(page.getByRole("button", { name: "Adicionar", exact: true })).toBeDisabled();
 
-    await page.getByRole("tab", { name: "Anotações", exact: true }).click();
+    await page.getByRole("tab", { name: /^Anotações(?:\s+\d+)?$/ }).click();
     await expect(
       page.getByText(/Anotações indisponíveis até existir contrato FastAPI tenant-scoped/),
     ).toBeVisible();
