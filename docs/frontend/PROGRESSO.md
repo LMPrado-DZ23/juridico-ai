@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Cache offline restrito a arquivos públicos
+
+- O service worker não armazena navegações nem respostas de API. A instalação usa somente três recursos públicos sem credenciais. Sem rede, navegações recebem a página offline.
+- Quatro testes focais de cache e fronteira, lint e typecheck passaram. A validação em navegador instalado permanece pendente.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
 ## Carrossel com gestos no celular
 
 - Gestos horizontais trocam a funcionalidade exibida. Rolagem vertical e zoom permanecem disponíveis. A rotação automática pausa durante o gesto.
