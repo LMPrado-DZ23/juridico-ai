@@ -36,7 +36,8 @@ describe("FE-04-16 identidade oficial DZ23", () => {
 
     expect(root).toContain("/dz23-juridico-mark.png");
     expect(root).toContain("/dz23-juridico-logo.webp");
-    expect(manifest).toContain("/dz23-juridico-mark.png");
+    expect(manifest).toContain("/dz23-pwa-192.png");
+    expect(manifest).toContain("/dz23-pwa-512.png");
     expect(manifest).toContain('"type": "image/png"');
     expect(manifest).not.toContain("/favicon.ico");
   });
