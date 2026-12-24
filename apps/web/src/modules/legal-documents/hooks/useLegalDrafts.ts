@@ -1,14 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { legalDraftService } from "../services/legalDraftService";
+import { useRef } from "react";
+import {
+  legalDraftService,
+  prepareCreateDraft,
+  type CreateDraftInput,
+} from "../services/legalDraftService";
 import { toast } from "sonner";
-
-type NewDraftInput = {
-  title: string;
-  category: string;
-  template_id?: string;
-  client_id?: string;
-  process_id?: string;
-};
 
 export function useLegalTemplates() {
   return useQuery({
@@ -26,16 +23,54 @@ export function useLegalDrafts() {
 
 export function useCreateLegalDraft() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (draft: NewDraftInput) => {
-      return legalDraftService.createDraft(draft);
+  const pending = useRef<ReturnType<typeof prepareCreateDraft> | null>(null);
+  const sending = useRef(false);
+  const mutation = useMutation({
+    mutationFn: async (operation: ReturnType<typeof prepareCreateDraft>) => {
+      return legalDraftService.createDraft(operation);
     },
     onSuccess: () => {
+      pending.current = null;
       queryClient.invalidateQueries({ queryKey: ["legal-drafts"] });
       toast.success("Solicitação de minuta enviada ao serviço autorizado.");
     },
     onError: () => {
-      toast.error("Erro ao gerar peça. Tente novamente.");
+      toast.error("Não foi possível confirmar a solicitação. Tente novamente a mesma operação.");
+    },
+    onSettled: () => {
+      sending.current = false;
     },
   });
+
+  function retryPending() {
+    if (!pending.current || sending.current) return false;
+    sending.current = true;
+    mutation.mutate(pending.current);
+    return true;
+  }
+
+  function submitDraft(input: CreateDraftInput) {
+    if (pending.current || sending.current) return false;
+    pending.current = prepareCreateDraft(input);
+    return retryPending();
+  }
+
+  // Abandonar uma resposta incerta pode permitir duplicidade; a interface deve avisar antes.
+  function abandonPending() {
+    if (sending.current) return false;
+    pending.current = null;
+    mutation.reset();
+    return true;
+  }
+
+  return {
+    submitDraft,
+    retryPending,
+    abandonPending,
+    isPending: mutation.isPending,
+    isError: mutation.isError,
+    isSuccess: mutation.isSuccess,
+    error: mutation.error,
+    data: mutation.data,
+  };
 }

@@ -7,6 +7,25 @@ import {
 } from "../contracts/draft";
 import type { LegalDraft, LegalDraftTemplate, LegalDraftVersion } from "../types";
 
+export type CreateDraftInput = {
+  client_id?: string;
+  process_id?: string;
+  template_id?: string;
+  title: string;
+  category: string;
+};
+
+export type UpdateDraftInput = { title?: string; content?: string; category?: string };
+
+// Prepare once per logical operation; retry the same object after a transport failure.
+export function prepareCreateDraft(input: CreateDraftInput) {
+  return Object.freeze({ key: crypto.randomUUID(), input: Object.freeze({ ...input }) });
+}
+
+export function prepareUpdateDraft(id: string, input: UpdateDraftInput) {
+  return Object.freeze({ key: crypto.randomUUID(), id, input: Object.freeze({ ...input }) });
+}
+
 export const legalDraftService = {
   async getTemplates() {
     return apiRequest("/api/v1/minutas/modelos", {
@@ -20,18 +39,12 @@ export const legalDraftService = {
     >;
   },
 
-  async createDraft(draft: {
-    client_id?: string;
-    process_id?: string;
-    template_id?: string;
-    title: string;
-    category: string;
-  }) {
+  async createDraft(operation: ReturnType<typeof prepareCreateDraft>) {
     return apiRequest("/api/v1/minutas", {
       method: "POST",
-      body: draft,
+      body: operation.input,
       schema: DraftMutationResultSchema,
-      headers: { "Idempotency-Key": crypto.randomUUID() },
+      headers: { "Idempotency-Key": operation.key },
     }) as unknown as Promise<LegalDraft>;
   },
 
@@ -41,12 +54,12 @@ export const legalDraftService = {
     }) as unknown as Promise<LegalDraftVersion[]>;
   },
 
-  async updateDraft(id: string, updates: { title?: string; content?: string; category?: string }) {
-    return apiRequest(`/api/v1/minutas/${id}`, {
+  async updateDraft(operation: ReturnType<typeof prepareUpdateDraft>) {
+    return apiRequest(`/api/v1/minutas/${encodeURIComponent(operation.id)}`, {
       method: "PATCH",
-      body: updates,
+      body: operation.input,
       schema: DraftMutationResultSchema,
-      headers: { "Idempotency-Key": crypto.randomUUID() },
+      headers: { "Idempotency-Key": operation.key },
     }) as unknown as Promise<LegalDraft>;
   },
 };

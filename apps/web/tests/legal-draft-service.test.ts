@@ -4,7 +4,11 @@ const { apiRequestMock } = vi.hoisted(() => ({ apiRequestMock: vi.fn() }));
 
 vi.mock("@/services/api-client", () => ({ apiRequest: apiRequestMock }));
 
-import { legalDraftService } from "@/modules/legal-documents/services/legalDraftService";
+import {
+  legalDraftService,
+  prepareCreateDraft,
+  prepareUpdateDraft,
+} from "@/modules/legal-documents/services/legalDraftService";
 import {
   DraftListSchema,
   DraftMutationResultSchema,
@@ -31,8 +35,12 @@ describe("legalDraftService", () => {
   });
 
   it("envia criação e edição idempotentes com resposta contratualizada", async () => {
-    await legalDraftService.createDraft({ title: "Minuta sintética", category: "contrato" });
-    await legalDraftService.updateDraft("draft-synthetic", { title: "Versão revisada" });
+    await legalDraftService.createDraft(
+      prepareCreateDraft({ title: "Minuta sintética", category: "contrato" }),
+    );
+    await legalDraftService.updateDraft(
+      prepareUpdateDraft("draft-synthetic", { title: "Versão revisada" }),
+    );
 
     const [create, update] = apiRequestMock.mock.calls;
     expect(create?.[0]).toBe("/api/v1/minutas");
@@ -51,5 +59,29 @@ describe("legalDraftService", () => {
     });
     expect(update?.[1].headers["Idempotency-Key"]).toEqual(expect.any(String));
     expect(create?.[1].headers["Idempotency-Key"]).not.toBe(update?.[1].headers["Idempotency-Key"]);
+  });
+
+  it("preserva chave e conteúdo ao repetir a mesma criação após falha de transporte", async () => {
+    const input = { title: "Minuta sintética", category: "contrato" };
+    const operation = prepareCreateDraft(input);
+    apiRequestMock.mockRejectedValueOnce(new Error("timeout sintético"));
+    await expect(legalDraftService.createDraft(operation)).rejects.toThrow("timeout sintético");
+    input.title = "Título alterado depois";
+    await legalDraftService.createDraft(operation);
+    await legalDraftService.createDraft(prepareCreateDraft(input));
+
+    const [first, retry, next] = apiRequestMock.mock.calls;
+    expect(retry).toEqual(first);
+    expect(retry?.[1].body.title).toBe("Minuta sintética");
+    expect(next?.[1].headers["Idempotency-Key"]).not.toBe(first?.[1].headers["Idempotency-Key"]);
+  });
+
+  it("preserva chave e destino ao repetir uma edição", async () => {
+    const operation = prepareUpdateDraft("draft/synthetic", { title: "Versão revisada" });
+    apiRequestMock.mockRejectedValueOnce(new Error("timeout sintético"));
+    await expect(legalDraftService.updateDraft(operation)).rejects.toThrow("timeout sintético");
+    await legalDraftService.updateDraft(operation);
+    expect(apiRequestMock.mock.calls[1]).toEqual(apiRequestMock.mock.calls[0]);
+    expect(apiRequestMock.mock.calls[1]?.[0]).toBe("/api/v1/minutas/draft%2Fsynthetic");
   });
 });
