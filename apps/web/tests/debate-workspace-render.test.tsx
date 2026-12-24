@@ -152,5 +152,9 @@ describe("DebateWorkspace", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "Retomar" })).toBeEnabled();
+    rerender(
+      <DebateWorkspace connection={{ snapshot: { ...data, revision: "rev-4" }, execute }} />,
+    );
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeEnabled();
   });
 });

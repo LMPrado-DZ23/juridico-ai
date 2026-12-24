@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +39,11 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
   const [submitted, setSubmitted] = useState<string | null>(null);
   const awaitingConfirmation =
     submitted !== null && !snapshot.acknowledgedOperationKeys.includes(submitted);
+  useEffect(() => {
+    if (submitted && snapshot.acknowledgedOperationKeys.includes(submitted)) {
+      setSubmitted(null);
+    }
+  }, [submitted, snapshot.acknowledgedOperationKeys]);
   const session = snapshot.session;
   const input: DebateStartInput = {
     selections,
