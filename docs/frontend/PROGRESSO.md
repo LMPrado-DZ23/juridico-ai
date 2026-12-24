@@ -1,5 +1,21 @@
 # Progresso do frontend
 
+### Landing: composição visual e carrossel
+
+- Foto editorial separada da prévia do painel. Hero adaptado a desktop e celular, sem overflow horizontal nos viewports de 1440 e 390 px.
+- Carrossel ativo na landing com cinco abas, SVG responsivo com fluxo, autoplay, pausa, foco, teclado e movimento reduzido. Conteúdo sintético identificado.
+- E2E Chromium da interação e imagem PASS (1/1). Testes de componente e integridade da marca PASS (8/8), lint, Prettier e typecheck PASS. Revisão independente estática sem achados acionáveis.
+- Sem homologação com participantes. Variantes da imagem para redes menores continuam oportunidade sem ganho medido. Novo CI aguarda push.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
+### Composição visual da plataforma
+
+- Foto editorial em seção própria. Prévia do hero com fundo sólido. Carrossel ilustrativo com cinco abas, conexões SVG animadas, rotação automática, pausa, navegação por teclado e respeito a movimento reduzido.
+- Chromium local verificado em 1440 e 390 px, sem erro de página ou rolagem horizontal. Homologação visual completa e usabilidade com participantes seguem pendentes.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
 ### Lista de processos e exportação
 
 - Total da API preservado, exportação bloqueada para lista truncada ou total desconhecido. Seleção de assunto permanece estável durante filtros.

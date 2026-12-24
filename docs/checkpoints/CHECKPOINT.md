@@ -1,5 +1,23 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Landing: fotografia e carrossel ilustrativo
+
+- Branch `fatia/site-composicao-visual`. A imagem editorial foi retirada de trás do painel e aparece inteira em uma seção própria. A prévia do hero agora tem composição sólida e navegação compacta no celular.
+- Carrossel integrado na rota pública com cinco funcionalidades, linhas SVG medidas entre anotações e painel, animação de fluxo, troca automática, pausa por foco/hover, controles, teclado e movimento reduzido.
+- Chromium local: E2E da demonstração e imagem editorial PASS (1/1); testes de componente e integridade da marca PASS (8/8); lint, Prettier e typecheck PASS. Build local em execução. Testes de viewport 1440/390 px verificaram navegação e largura sem overflow.
+- Revisão independente estática sem achados acionáveis, além de oportunidade de variantes responsivas da foto sem impacto medido. A revisão visual foi local, sem homologação com participantes.
+- O último CI publicado no commit anterior `126db1d` terminou verde. O novo checkpoint visual aguarda build, push e CI próprio.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
+## Composição visual e carrossel da plataforma
+
+- A foto editorial aparece em figura própria na seção da plataforma. A prévia do painel no hero tem fundo sólido e navegação adaptada ao celular.
+- Carrossel com cinco abas, painel ilustrativo, anotações conectadas por curvas SVG medidas no layout, fluxo animado, rotação de 6 segundos, pausa e controles por teclado. Movimento reduzido desativa animação e rotação.
+- Chromium local em 1440 e 390 px verificou troca de abas, ausência de erros de página e largura sem overflow. Quatro conexões foram medidas no desktop. Linhas ficam ocultas no celular para preservar leitura.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
+
 ## Lista de processos e exportação verificadas localmente
 
 - Branch `fatia/fe-04-filtros-processos`. A lista preserva o total retornado, bloqueia exportação incompleta e mantém a seleção de assunto durante filtros. Chaves de consulta de processos e responsáveis incluem identidade e empresa no cache local.

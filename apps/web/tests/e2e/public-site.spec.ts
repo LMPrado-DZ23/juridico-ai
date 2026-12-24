@@ -4,6 +4,27 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("site público", () => {
   test.setTimeout(60_000);
 
+  test("navega pela demonstração e exibe a imagem editorial separadamente", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+    const connections = showcase.locator("svg[data-showcase-ready]");
+    await expect(connections).toHaveAttribute("data-showcase-ready", "true", { timeout: 15_000 });
+    await expect(connections.locator("path.showcase-flow")).toHaveCount(4);
+    await page.getByRole("button", { name: "Rejeitar", exact: true }).click();
+    await expect(showcase.getByRole("button", { name: "Pausar" })).toBeDisabled();
+    await showcase.getByRole("tab", { name: "Evidências" }).click();
+    await expect(showcase.getByRole("heading", { name: "Matriz de evidências" })).toBeVisible();
+    await showcase.getByRole("button", { name: "Próxima" }).click();
+    await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
+    const photo = page.getByRole("img", { name: /Mesa de trabalho jurídico/ });
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  });
+
   test("apresenta proposta de valor e CTAs coerentes", async ({ page }, testInfo) => {
     await page.goto("/");
 
