@@ -136,7 +136,7 @@ Antes da F1 (obrigatório):
 4. **Conferir escopo** (orquestrador): arquivos alterados = lista da fatia; diff sem debug, código comentado, mocks fora de teste ou dependências sem uso.
 5. **Revisar** (§8). Crítico ou alto de qualquer revisor bloqueia. Estado `REVISADA` só sem crítico nem alto.
 6. **Corrigir e revisar de novo**: até 3 ciclos; no 4º, para e escala ao dono.
-7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1; no Bloco Web, `fase/web`; depois, `fase/mobile` e `fase/desktop`, plano §29.7.1). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
+7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1; no Bloco Web, `fase/web`; depois, `fase/mobile` e `fase/desktop`, plano §29.7.1; na trilha do escritório, `fase/escritorio`, plano §31.5). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
 8. **Checkpoint** (§10) e ✅ `self-verified` no CHECKPOINT; `owner-signed-off` só com o dono.
 
 ## 8. Protocolo de revisão
@@ -147,7 +147,7 @@ Antes da F1 (obrigatório):
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait`, `/qwen-review --adversarial` e `revisor-extra.mjs --adversarial` |
 | Somente documentação | Codex + um revisor externo; Plano Mestre e GOALs: Codex + Qwen + Antigravity (`agy -p`, somente leitura), todos sem achado crítico ou alto |
 
-**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, sem o Codex como revisor, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
+**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen (com `--adversarial` quando tocar autenticação, consentimento OAuth, MFA, service worker, push, CSP ou permissões do Tauri, ou LGPD). Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra só com Qwen, `revisor-extra.mjs` (DeepSeek e Gemini) e Antigravity, sem o Codex como revisor, todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono.
 
 **Revisor externo `scripts/revisao/revisor-extra.mjs`** (Gemini e DeepSeek por API, sem ferramentas e sem acesso a arquivos):
 
@@ -220,7 +220,7 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa · MCP de autos (`buscar_nos_autos`, `obter_pagina`, só interno com dados sintéticos até RQ-29) | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-27 com corpus de injeção; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado | `F2_CONCLUIDA` |
 | Folga (12) | — | — | — |
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais · MCP de provas, fontes e citações | RQ-04, RQ-05, RQ-05b, RQ-06, RQ-26 (parte da F3); detecção ≥ 95% | `F3_CONCLUIDA` |
-| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, relatório debate × modelo único | `F4_CONCLUIDA` |
+| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §31.3) · MCP `iniciar_debate` e pseudonimização das respostas do MCP | RQ-07, RQ-24 no gateway, RQ-29, regressão de RQ-27, RQ-30a, relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) · MCP de rascunho e `solicitar_aprovacao` (nunca aprovar) | RQ-08, RQ-09, RQ-10, RQ-15, RQ-25, RQ-26 completo, regressão de RQ-27; testes de adulteração e replay | `F5_CONCLUIDA` |
 | **Pré-piloto** (23–24), folga (25) e início do piloto (26) | pentest leve (inclusive do MCP), teste do MCP com dois clientes de mercado, restauração testada, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
@@ -270,7 +270,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, plano §12 e §29).
+- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a e RQ-30b; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, e RQ-31 a RQ-42 são da trilha do escritório; plano §12, §29 e §31).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Gemini, DeepSeek, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
@@ -299,7 +299,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo (RQ-30) MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo. Ratificação pelo merge do PR que introduz a §31.
+**Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo: RQ-30a MUST do G-WEB-2 e RQ-30b MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo. Ratificação pelo merge do PR que introduz a §31.
 
 **Ordem de entrega e concorrente de referência (21/12/2026, plano §29 e §30):** OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
 

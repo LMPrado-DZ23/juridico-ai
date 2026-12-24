@@ -357,7 +357,7 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-28 | MCP: operação e revogação em até 60 s | P5 | P1 | §28.11 |
 | RQ-29 | MCP: dados pessoais pseudonimizados por padrão | P7, P9 | P0 | §28.11 |
 
-RQ-30 a RQ-42 (simulação do processo e Bloco Escritório): tabela de §31.4, com portão por linha.
+RQ-30a, RQ-30b e RQ-31 a RQ-42 (simulação do processo e Bloco Escritório): tabela de §31.4, com portão por linha.
 
 ## 13. Protocolo de avaliação
 
@@ -369,6 +369,7 @@ RQ-30 a RQ-42 (simulação do processo e Bloco Escritório): tabela de §31.4, c
 - **Avaliação cega** por 2 advogados (manual × modelo único × debate). Kappa mínimo de 0,6; abaixo disso, adjudicação por terceiro advogado.
 - O piloto é **exploratório**: intervalos de confiança em todas as métricas e correção para comparações múltiplas. Promover o debate a padrão exige estudo confirmatório posterior, com cálculo de tamanho de amostra para o efeito mínimo relevante.
 - **Pré-registro:** amostra, exclusões e critério de sucesso antes da avaliação. Resultados negativos são registrados internamente. Conclusões valem só para o recorte avaliado.
+- **Simulação do processo (RQ-30b, §31.3):** quarto braço, avaliado num subconjunto pré-registrado de pelo menos 20 casos do conjunto sintético (a), pelos mesmos 2 advogados, às cegas, contra o modelo único. Critérios mínimos de aprovação: (1) zero saída com previsão de sentença, chance de êxito, papel de juiz ou escolha de estratégia pelo sistema; (2) zero afirmação sem página dos autos ou com citação não validada depois do validador; (3) nota mediana de utilidade (pontos fracos reais encontrados e respostas aproveitáveis) não inferior à do modelo único, com intervalo de confiança; (4) custo por caso dentro do teto de §9. O relatório registra o esforço dos avaliadores. Descumprir (1) ou (2) reprova a RQ-30b; descumprir (3) mantém a simulação como opção, sem promovê-la a padrão.
 - **Metas de referência:** 100% das referências em peças aprovadas com origem recuperável; zero acesso entre empresas e zero aprovação por agente nos testes; detecção de erros plantados ≥ 95%; recall de evidências ≥ 95% com denominador publicado; redução do tempo de revisão ≥ 50% e aproveitamento de minuta ≥ 70% contra a linha de base manual.
 
 ## 14. Comparação com a Enter
@@ -1015,8 +1016,8 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 
 | Indicador | Fonte | Uso |
 |---|---|---|
-| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2 ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-29 e ADV-01 a ADV-21, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
-| **Portões** | Estado de G-WEB-1/2/3, G-MOB, G-DESK | Diz em que etapa a plataforma está |
+| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2 ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-42 e ADV-01 a ADV-21, com os sufixos de §12, §30.2 e §31.4, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
+| **Portões** | Estado de G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2 | Diz em que etapa a plataforma está |
 | **Fatias** | Fatias concluídas ÷ planejadas, ponderadas | Só para estimar prazo; nunca chamado de "% concluído" |
 
 **Regras do indicador de aceite:**
@@ -1034,13 +1035,13 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 
 **Regra de fechamento:** cada portão fecha quando todas as linhas MUST cuja coluna `portao` é ele **ou um portão anterior na árvore de 29.2** estão em `CI_VERIFIED` ou `PASS`. Linhas SHOULD e COULD nunca bloqueiam. Uma linha de portão posterior nunca bloqueia um portão anterior.
 
-**Revisão em todo portão** (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK) e em todo PR para a `main`: a bateria do GOAL master §8, sem que o executor revise o próprio trabalho, incluindo Antigravity e uma revisão do Claude em sessão independente pedida ao dono; zero achado crítico ou alto aberto.
+**Revisão em todo portão** (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em todo PR para a `main`: a bateria do GOAL master §8, sem que o executor revise o próprio trabalho, incluindo Antigravity e uma revisão do Claude em sessão independente pedida ao dono; zero achado crítico ou alto aberto.
 
 | Etapa | O que entrega | Portão | Evidência mínima |
 |---|---|---|---|
 | **W-1 Interface completa** | Telas do piloto (§18), site público, PWA (29.3.1), design (29.3.2), SEO técnico, UX e conversão (29.3.3) e telas herdadas, com os seis estados de RQ-14, sem simulação nem botão morto | **G-WEB-1** | Toda linha MUST com portão G-WEB-1 em `PASS`/`CI_VERIFIED` (linhas que dependem de backend novo recebem portão G-WEB-2, com a fatia de backend que as destrava indicada); nenhum `PARTIAL` com portão G-WEB-1 (decisão do dono só resolve se mudar o texto do requisito pelo processo de 29.2); E2E Chromium, Firefox e WebKit verdes no CI; axe sem violação em todas as rotas; limiares de 29.3.4 marcados G-WEB-1; itens ADV com portão G-WEB-1 |
-| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real; inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
-| **W-3 Homologação** | Web pronta para uso real controlado | **G-WEB-3** | Limiares de 29.3.4 marcados G-WEB-3, medidos no ambiente hospedado; WCAG 2.2 AA com teste manual de leitor de tela (NVDA no Windows, VoiceOver no iPhone, TalkBack no Android) registrado; pentest leve (29.3.4); PWA e push testados à mão em aparelhos Android e iPhone físicos; teste de usabilidade (29.3.3); avaliação cega de ADV-01b sobre o conjunto sintético de §13 (o conjunto real pseudonimizado depende do RIPD e fica em FECHAMENTO_PILOTO, ADV-01c); itens ADV com portão G-WEB-3; revisão do portão (acima); homologação por sessão ou agente que não construiu, agindo como cada persona (§2); assinatura do dono |
+| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real; inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5); simulação do processo (RQ-30a, §31.3, junto da F4) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
+| **W-3 Homologação** | Web pronta para uso real controlado | **G-WEB-3** | Limiares de 29.3.4 marcados G-WEB-3, medidos no ambiente hospedado; WCAG 2.2 AA com teste manual de leitor de tela (NVDA no Windows, VoiceOver no iPhone, TalkBack no Android) registrado; pentest leve (29.3.4); PWA e push testados à mão em aparelhos Android e iPhone físicos; teste de usabilidade (29.3.3); avaliação cega de ADV-01b sobre o conjunto sintético de §13 (o conjunto real pseudonimizado depende do RIPD e fica em FECHAMENTO_PILOTO, ADV-01c); avaliação da simulação do processo (RQ-30b, §13); itens ADV com portão G-WEB-3; revisão do portão (acima); homologação por sessão ou agente que não construiu, agindo como cada persona (§2); assinatura do dono |
 
 Só com G-WEB-3 aprovado a web recebe `WEB_10_DE_10`. Sem backend real verificado, o máximo é `WEB_PILOTO_VERIFICADO`.
 
@@ -1054,7 +1055,7 @@ A web é entregue também como **PWA instalável**, com experiência de app mode
 - **Atualização segura:** nova versão avisa o usuário; com edição aberta, só recarrega depois de salvar o rascunho **no servidor** ou de confirmação explícita do usuário, cujo diálogo avisa com clareza que o rascunho não salvo será perdido; sem rede, a atualização fica adiada até o rascunho ser salvo no servidor (nunca guardando minuta no aparelho); telas autenticadas sempre buscam dados no servidor.
 - **Notificações push** (Web Push; a chave privada VAPID fica só no servidor e só a pública vai ao navegador para criar a inscrição):
   - permissão pedida só depois de uma ação do usuário, nunca na primeira visita; preferências por tipo de evento;
-  - eventos do piloto: aprovação pendente ou devolvida, prazo próximo, upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite, revogação de conexão MCP;
+  - eventos do piloto: aprovação pendente ou devolvida, prazo próximo (no piloto, o prazo informado à mão no caso; prazo calculado e agenda chegam no G-ESC-1, §31.4), upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite, revogação de conexão MCP;
   - **payload neutro**: só "Há uma atualização no DZ23"; sem tipo de evento, contagem, `badge`, `topic`, nome, número de processo, trecho ou URL com identificador de caso ou empresa; ao tocar, abre sempre a rota neutra `/notificacoes`, que exige sessão válida e busca o conteúdo no servidor;
   - **autoridade no servidor**: a inscrição é criada pelo servidor presa ao usuário autenticado, à sessão e a uma associação ativa com a empresa, e expira com a sessão; o servidor confere a autorização **a cada envio**, revoga a inscrição em logout, revogação de sessão, remoção do usuário da empresa e troca de empresa, descarta endpoints que respondem 404 ou 410 e recusa endpoint reaproveitado por outro usuário (o cliente então cancela a inscrição antiga e cria uma nova); **o endpoint enviado pelo navegador é validado contra SSRF**: só HTTPS, host numa lista permitida de serviços de push (Google, Mozilla, Apple, Microsoft), resolução de DNS conferida contra faixas privadas, loopback e link-local **no momento da conexão** (o IP validado é o usado no envio), redirecionamentos desativados, com testes negativos de endpoint fora da lista, redirecionamento e troca de DNS (*rebinding*) no G-WEB-2;
   - **outros canais** (e-mail e WhatsApp) seguem a mesma regra de conteúdo neutro e só entram com provedor e contrato de tratamento de dados aprovados pelo dono; fora do piloto até lá;
@@ -1155,6 +1156,9 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | Antigravity disponível e autenticado (`agy`) | Revisão de cada portão e PR para a `main` | Todos os portões | Portão aberto; o executor avisa o dono |
 | G3: termos de provedores de IA e DataJud | Habilitar provedores em homologação | G-WEB-2 | Provedor não habilitado |
 | Dois advogados para validar os wireframes da F0A-04 (podem ser o advogado revisor do G7) | Abertura de W-2 | G-WEB-2 | `BLOQUEADO_POR_DONO`; o trabalho técnico segue |
+| Dados legais do rodapé do site: razão social, CNPJ, contato e encarregado de dados | Rodapé completo do site público | PILOTO | Rodapé sem esses campos; nunca texto inventado |
+| V1: fonte do monitoramento de processos (§30.3) | ADV-15a | G-ESC-1 | `BLOQUEADO_POR_DONO` |
+| Provedores de WhatsApp, e-mail, cobrança e assinatura; preço dos módulos de gestão | RQ-37, RQ-39 e RQ-42 | G-ESC-2 | `BLOQUEADO_POR_DONO` |
 | Cessão de casos reais pseudonimizados pelo escritório piloto, com autorização e ambiente de avaliação segregado | ADV-01c | FECHAMENTO_PILOTO | Contingência de R-03 (§22) |
 | Escritório piloto definido (estado e município) | ADV-05, ADV-06, cobertura de fontes | G-WEB-2 | Cobertura estadual e municipal `BLOQUEADO_POR_DONO` |
 | Decisão sobre itens `PARTIAL` (ex.: campo de prazo de FE-04-02) | Requisito correspondente | G-WEB-1 | Item segue `PARTIAL`; portão aberto |
@@ -1183,14 +1187,15 @@ Baseada no ritmo medido entre 18 e 21/12/2026 (a matriz do frontend passou de 25
 
 ### 29.7.1 Branches por bloco
 
-- **`fase/web`:** nasce da `fatia/f1-01-api-foundation` depois que ela incorporar a branch desta revisão (`fatia/f0a-05-plano-goal-10`). Recebe as fatias de backend e de frontend do Bloco Web depois de CI verde e revisões limpas; os E2E contra a API real rodam sobre ela. PR de `fase/web` para a `main` aberto pelo orquestrador, com merge pelo dono (G-A1).
+- **`fase/web`:** nasce da `fatia/f1-01-api-foundation` depois que ela incorporar a branch desta revisão (`fatia/f0a-06-produto-completo`, que já contém a `fatia/f0a-05-plano-goal-10`). Recebe as fatias de backend e de frontend do Bloco Web depois de CI verde e revisões limpas; os E2E contra a API real rodam sobre ela. PR de `fase/web` para a `main` aberto pelo orquestrador, com merge pelo dono (G-A1).
 - **`fase/mobile`:** nasce do SHA de `fase/web` aprovado no G-WEB-3.
 - **`fase/desktop`:** nasce do SHA de `fase/mobile` aprovado no G-MOB.
+- **`fase/escritorio`:** nasce do SHA de `fase/web` aprovado no G-WEB-2 (§31.5); trilha própria.
 - Correções da web feitas depois do G-WEB-3 entram em `fase/web` e são trazidas para os outros blocos por merge.
 
 ### 29.8 Fora do Bloco Web
 
-A expansão por áreas (§27) e os itens da §30 marcados como pós-piloto não entram em G-WEB-1, G-WEB-2 ou G-WEB-3.
+A expansão por áreas (§27) e os itens da §30 marcados como pós-piloto não entram em G-WEB-1, G-WEB-2 ou G-WEB-3. O Bloco Escritório (G-ESC-1 e G-ESC-2, §31) também fica fora deles, em trilha própria.
 
 ### 29.9 Decisões
 
@@ -1233,14 +1238,15 @@ Comparar pela documentação pública não prova superioridade. "Superar" signif
 | ADV-10b | Celular sem loja (aparelhos) | Não informado | PWA e push em aparelhos reais | Teste manual registrado (29.3.1) | G-WEB-3 | MUST |
 | ADV-10c | App nativo | Não informado | App nativo com aprovação por MFA | G-MOB | G-MOB | MUST |
 | ADV-11 | Computador | App com arquivos locais | Tauri com permissões mínimas; arquivos locais só com decisão do dono e os controles de 29.5 | G-DESK | G-DESK | SHOULD |
-| ADV-12 | Prazos processuais | Calculadora de prazos | Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte | Testes com casos de referência | G-ESC-1 (§31.4, decisão PC4) | MUST |
-| ADV-13a | Atualização monetária e juros | Correção, revisional e honorários entre as calculadoras | Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo | Testes com casos de referência | G-ESC-1 (§31.4) | MUST |
+| ADV-12 | Prazos processuais | Calculadora de prazos | Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte | Testes comuns de prazos e publicações de §31.4 | G-ESC-1 (§31.4, decisão PC4) | MUST |
+| ADV-13a | Atualização monetária e juros | Correção, revisional e honorários entre as calculadoras | Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo | Casos de referência validados pelo advogado revisor e regras de ADV-13a em §31.4 (falha fechada sem série oficial) | G-ESC-1 (§31.4) | MUST |
 | ADV-13b | Demais calculadoras | Verbas trabalhistas, pena, pensão, RMC | Mesmo motor, por pacote de área | Testes de referência por área | POS_PILOTO (pacote de área, §27) | COULD |
-| ADV-14 | Agenda e lembretes | Eventos por tipo, lembrete por WhatsApp | Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono | E2E com dados sintéticos | G-ESC-1 (§31.4, decisão PC4) | MUST |
-| ADV-15a | Publicações, intimações e andamentos | Buscas e movimentações | Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4) | E2E com dados sintéticos e teste de fonte atrasada | G-ESC-1 (depois de V1 e G3) | MUST |
+| ADV-14 | Agenda e lembretes | Eventos por tipo, lembrete por WhatsApp | Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono | E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 | G-ESC-1 (§31.4, decisão PC4) | MUST |
+| ADV-15a | Publicações, intimações e andamentos | Buscas e movimentações | Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4) | E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 | G-ESC-1 (depois de V1 e G3) | MUST |
 | ADV-15b | Monitoramento com credencial de tribunal | Cofre de credenciais | Sem guardar senha de tribunal | Definida no GOAL pós-piloto após V3 | POS_PILOTO | COULD |
 | ADV-16 | Extensão para sistemas de tribunal | Extensão para PJe, eproc, Projudi, eSAJ, SEEU, SEI | Só após revisão de segurança e jurídica | Definida no GOAL pós-piloto após V2 | POS_PILOTO | COULD |
-| ADV-17 | Modelos e assistentes do escritório | Skills e biblioteca de prompts | Modelos, teses e peças aprovadas reaproveitáveis, versionados, isolados por empresa, com permissão por papel e revisados antes de uso | E2E e isolamento | G-ESC-1 (§31.4, decisão PC4) | MUST |
+| ADV-17 | Modelos, teses e peças do escritório | Biblioteca de modelos | Itens reaproveitáveis, versionados, isolados por empresa, com permissão por papel; peça aprovada só entra depois de pseudonimizada e aprovada (regras de ADV-17 em §31.4) | E2E, isolamento e teste negativo de peça com dado pessoal | G-ESC-1 (§31.4, decisão PC4) | MUST |
+| ADV-17b | Assistentes e prompts personalizados pelo escritório | Skills e biblioteca de prompts | Só com camada fixa de regras do sistema que o prompt do escritório não desliga (citações, pseudonimização, proibições de §24 e §31.3), provada por teste adversarial | Definida no GOAL pós-piloto | POS_PILOTO | COULD |
 | ADV-18 | Transcrição e ditado | Transcrição e microfone | Com consentimento e pseudonimização | Teste e RIPD | POS_PILOTO | COULD |
 | ADV-19 | Ferramentas de PDF | Ferramentas de PDF | Dividir e juntar PDF no fluxo de autos (o OCR é requisito próprio da F2, RQ-02 e RQ-03, fora desta linha) | Testes do pipeline (§5) | POS_PILOTO | SHOULD |
 | ADV-20 | Doutrina | Pesquisa de doutrina | Só com licença | Definida no GOAL pós-piloto após V4 | POS_PILOTO | COULD |
@@ -1261,103 +1267,121 @@ Até cada decisão, o item correspondente fica fora do piloto.
 
 ## 31. Produto completo: híbrido no piloto, sistema completo depois
 
-Seção de 24/12/2026. Ela não muda o escopo de entrada do piloto (§29, `PRONTO_PARA_PILOTO`), a não ser pela linha RQ-30. Acrescenta o que falta para o DZ23 ser o sistema que um escritório usa o dia inteiro, e não só a ferramenta que produz peças.
+Seção de 24/12/2026. Ela muda o escopo de entrada do piloto (§29, `PRONTO_PARA_PILOTO`) só pelas linhas RQ-30a e RQ-30b. O resto acrescenta, em trilha separada, o que falta para o DZ23 ser o sistema que um escritório usa o dia inteiro.
 
 ### 31.1 Estratégia em duas fases
 
 - **Objetivo final [D]:** sistema jurídico completo: inteligência jurídica (núcleo de §3) mais gestão do escritório.
-- **Fase 1, híbrida:** o Bloco Web de §29 (piloto) mais a simulação do processo (RQ-30) e, em trilha própria, o **Bloco Escritório mínimo** (portão `G-ESC-1`). Nesta fase, o DZ23 convive com o sistema de gestão que o escritório já usa, por importação, exportação e API (RQ-35).
-- **Fase 2, completa:** depois do piloto, o **Bloco Escritório completo** (portão `G-ESC-2`), com GOAL próprio, reestimado com os dados do piloto. O piloto mostra quais módulos de gestão os escritórios usam de fato; a ordem da fase 2 segue essa medição.
+- **Fase 1, híbrida:** o Bloco Web de §29 (piloto), com a simulação do processo (RQ-30a e RQ-30b), e, em trilha própria, o **Bloco Escritório mínimo** (portão `G-ESC-1`). Nesta fase o DZ23 convive com o sistema de gestão que o escritório já usa, por importação, exportação e API (RQ-35).
+- **Fase 2, completa:** depois do piloto, o **Bloco Escritório completo** (portão `G-ESC-2`), com GOAL próprio, reestimado com os dados do piloto. A ordem dos módulos segue o uso medido no piloto.
 - **Motivo:** provar o diferencial com advogados reais antes de investir meses em gestão, e não atrasar o piloto.
-- **Regra de arquitetura [R]:** as entidades da fase 2 (cliente, contrato de honorários, lançamento financeiro, tarefa, compromisso, comunicação) já nascem no modelo de dados da fase 1, com isolamento por empresa (RQ-01), trilha de auditoria e migração reversível. A fase 2 acrescenta telas e regras; não refaz tabelas.
+- **Regra de arquitetura [R]:** as tabelas do Bloco Escritório são criadas na abertura de `fase/escritorio`, por migrações aditivas e reversíveis, módulo a módulo, com isolamento por empresa (RQ-01) e trilha de auditoria. Nada disso entra no G-WEB-2 nem no caminho crítico do piloto. A única obrigação do Bloco Web é não impedir essa extensão: identificadores estáveis de empresa, usuário e caso.
 
 ### 31.2 Quem usa e o que precisa
 
-Complementa as personas de §2. [H] até as entrevistas da F0-B.
+Complementa §2. Papéis e dores são [H] até as entrevistas da F0-B.
 
-| ID | Persona | Maior dor | O que o produto entrega | Fase |
-|---|---|---|---|---|
-| P13 | Advogado autônomo ou escritório pequeno (1 a 5 pessoas) | Faz tudo sozinho; medo de perder prazo | Publicações, prazos, peças, clientes e cobrança num lugar só, no celular (PWA) | 1 e 2 |
-| P1 | Advogado de contencioso de massa | 40 a 80 peças por semana | Núcleo de §3 e simulação do processo | 1 |
-| P2 | Sócio ou coordenador | Não consegue revisar tudo | Fila de aprovação (§7), qualidade e risco por peça; painéis da equipe na fase 2 | 1 e 2 |
-| P14 | Controladoria e paralegal | Trabalho manual com publicações e prazos | Captura de publicações, tarefas com prazo sugerido e dupla conferência | 1 |
-| P15 | Administrativo e financeiro | Honorários em planilhas | Honorários a receber e custo por caso na fase 1; financeiro completo na fase 2 | 1 e 2 |
-| P16 | Cliente do escritório (pessoa ou empresa) | "Como está meu processo?" | Portal com andamento em linguagem simples e envio de documentos | 1 |
-| P4 | Gestor jurídico de empresa | Não enxerga a carteira | Carteira, provisão e relatórios | 2 |
+| ID | Persona | Papel no sistema | Maior dor | O que recebe | Não pode | Fase |
+|---|---|---|---|---|---|---|
+| P13 | Advogado autônomo ou escritório pequeno (1 a 5 pessoas) | `advogado` e `admin_empresa` na mesma pessoa | Faz tudo sozinho; medo de perder prazo | Publicações, prazos, peças, clientes e cobrança num lugar só, no PWA | Dispensar a conferência de prazo em dois passos (31.4) | 1 e 2 |
+| P14 | Controladoria e paralegal | `analista` | Trabalho manual com publicações e prazos | Captura de publicações e tarefas com prazo sugerido | Confirmar prazo fatal sozinho; publicar no portal; aprovar peça | 1 |
+| P15 | Administrativo e financeiro | `financeiro` (novo) | Honorários em planilhas | Honorários a receber e custo por caso; financeiro completo na fase 2 | Ler autos, minutas, estratégia ou dados sensíveis do caso | 1 e 2 |
+| P16 | Cliente do escritório (pessoa ou empresa) | `cliente_portal` (externo, por convite) | "Como está meu processo?" | Portal com andamento aprovado e envio de documentos | Ver casos de outro cliente, rascunhos, estratégia, custo ou trilha interna | 1 |
+| P4 | Gestor jurídico de empresa | `leitor_cliente` (§2) | Não enxerga a carteira | Carteira, provisão e relatórios | O mesmo de §2 | 2 |
 
-### 31.3 Simulação do processo (RQ-30)
+P1 e P2 (§2) usam o núcleo de §3 e a simulação do processo.
+
+### 31.3 Simulação do processo (RQ-30a e RQ-30b)
 
 Extensão da Sala de Debate (§9). Simula o contraditório para achar os pontos fracos da peça antes do adversário.
 
-- **Papéis por área** (configuração do pacote de área, §27.3): no piloto (consumo/JEC), **Autor**, **Réu** e **Avaliador**. Em outras áreas, só depois do portão G-AREA: trabalhista (Reclamante, Reclamada, Avaliador); penal (Acusação simulada, Defesa, Avaliador), com as restrições de §27.8.
-- **Etapas:** petição inicial → resposta → réplica → provas → alegações finais. Cada agente recebe só os autos autorizados e a peça da etapa anterior. Os papéis rodam em provedores distintos (§9), com pseudonimização (§10.2).
-- **Saída:** pontos fracos da peça, com a correção sugerida; ataques prováveis da parte contrária e a melhor resposta; perguntas prováveis do julgador; duas ou três estratégias comparadas, com riscos. Toda afirmação aponta a página dos autos e passa pelo validador de citações (§8).
-- **Proibido [R]:** agente chamado "Juiz" ou que represente juiz real (§9); previsão de sentença ou "chance de ganhar" produzida por modelo de linguagem (probabilidade só pelo módulo de jurimetria, com amostra e intervalo, RQ-36); escolher a estratégia no lugar do advogado (§24). A tela diz que é simulação.
-- **Controle:** ativada por clique, nunca automática; teto em reais e em tokens (§9); pausa, retomada e cancelamento; intervenção humana em qualquer etapa; a decisão segue o contrato de §7.
-- **Avaliação:** comparada com o modelo único no protocolo de §13. Só vira padrão se cumprir a regra de promoção de §9.
+- **Papéis e etapas vêm do pacote de área** (§27.3), por rito, nunca fixos no código. No piloto (consumo/JEC): papéis **Autor**, **Réu** e **Avaliador**; etapas do rito do juizado definidas e validadas pelo advogado revisor (G7), partindo de pedido inicial → contestação → audiência → manifestação final. Outras áreas só depois do portão G-AREA: por exemplo, trabalhista (Reclamante, Reclamada, Avaliador) e penal (Acusação simulada, Defesa, Avaliador), esta com as restrições de §27.8.
+- **Execução:** cada agente recebe só os autos autorizados e a peça da etapa anterior. Os papéis rodam em provedores distintos (§9), com pseudonimização e inspeção de payload (§10.2). Vale a regra de completude de §3: sem 100% das páginas contabilizadas, a simulação não inicia.
+- **Saída:** pontos fracos da peça, com a correção sugerida; ataques prováveis da parte contrária e a melhor resposta; pontos controvertidos e lacunas de prova a esclarecer; duas ou três estratégias comparadas, com riscos. Toda afirmação aponta a página dos autos e passa pelo validador de citações (§8).
+- **Proibido [R]:** agente chamado "Juiz" ou "julgador", ou que represente juiz real (§9); previsão de sentença ou "chance de ganhar" produzida por modelo de linguagem (probabilidade só pelo módulo de jurimetria, RQ-36); escolher a estratégia no lugar do advogado (§24). A tela diz que é simulação.
+- **Controle:** ativada por clique, nunca automática; teto em reais e em tokens (§9); pausa e retomada idempotentes, cancelamento e intervenção humana em qualquer etapa; a decisão segue o contrato de §7.
+- **Avaliação:** protocolo próprio em §13 ("Simulação do processo"). Só vira padrão se cumprir a regra de promoção de §9.
 
 ### 31.4 Requisitos novos
 
-Extensão da matriz de §12. Cada linha entra em `docs/MATRIZ_ACEITE.csv` com as colunas de §29.2. Todas herdam RQ-01 (isolamento), RQ-13 (acessibilidade), RQ-14 (estados de tela) e a trilha de auditoria.
+Extensão da matriz de §12. Aqui a prioridade usa MUST, SHOULD e COULD (MUST equivale a P0 ou P1 de §12 para a regra de fechamento de portão). Cada linha entra em `docs/MATRIZ_ACEITE.csv` com as colunas de §29.2. Todas herdam RQ-01 (isolamento), RQ-13 (acessibilidade), RQ-14 (estados de tela) e a trilha de auditoria.
 
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
-| RQ-30 | Simulação do processo (31.3) | P1, P2 | MUST | G-WEB-3 | Papéis em provedores distintos; teto respeitado; nenhuma saída com previsão de sentença nem rótulo de juiz (teste negativo com corpus de instruções); citações validadas; relatório comparativo de §13 |
-| RQ-31 | Cadastro de clientes, partes e contratos de honorários, com checagem de conflito de interesses | P13, P15 | MUST | G-ESC-1 | Parte contrária já cadastrada como cliente da mesma empresa gera alerta antes de abrir o caso; nenhum dado de outra empresa entra na checagem (teste negativo) |
-| RQ-32 | Portal do cliente | P16 | MUST | G-ESC-1 | Cliente vê só os próprios casos, derivados da identidade no servidor; texto de andamento gerado por IA só é publicado depois de aprovado por advogado; envio de documento entra no inventário (§5); nenhum rascunho ou estratégia aparece |
-| RQ-33 | Financeiro básico | P15 | MUST | G-ESC-1 | Honorários a receber por contrato e por caso, lançamentos manuais e custo de IA por caso (RQ-12); valores em centavos; exportação CSV; sem processar pagamento |
+| RQ-30a | Simulação do processo: implementação (31.3) | P1, P2 | MUST | G-WEB-2 | Papéis em provedores distintos; bloqueio com autos incompletos; payload pseudonimizado (metas de §10.2); cada afirmação com página dos autos e citação validada; teto respeitado; pausa, retomada sem repetir chamada cobrada e cancelamento; teste negativo com corpus de instruções: nenhuma saída com previsão de sentença, chance de êxito, papel de juiz ou escolha de estratégia |
+| RQ-30b | Simulação do processo: avaliação | P1, P2 | MUST | G-WEB-3 | Relatório do protocolo de §13 ("Simulação do processo") com os critérios mínimos cumpridos |
+| RQ-31 | Clientes, partes e contratos de honorários, com checagem de conflito de interesses | P13, P15 | MUST | G-ESC-1 | Criar, editar, arquivar e listar com isolamento por empresa e por papel. Checagem nos dois sentidos (novo caso contra cliente atual ou encerrado; novo cliente que é parte contrária em caso atual ou encerrado), por CPF ou CNPJ e por nome normalizado, com casos positivos, negativos e de homônimo. O alerta não mostra dados do outro caso a quem não tem acesso a ele. Seguir apesar do alerta exige justificativa registrada por sócio ou advogado responsável. A tela diz que a checagem é apoio e não substitui a análise ética do advogado |
+| RQ-32 | Portal do cliente | P16 | MUST | G-ESC-1 | Acesso por convite, com revogação efetiva em até 60 s; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com trilha de §7 e bloqueio de promessa de resultado e de orientação jurídica automática (§10.4). Documento enviado pelo cliente vai para uma caixa de entrada com antivírus, limite de tamanho e cota próprios, e só entra no inventário (§5) depois de triagem por pessoa do escritório; nunca consome a cota do processo nem altera a completude de §5.3 antes disso. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado, cota excedida |
+| RQ-33 | Financeiro básico | P15 | MUST | G-ESC-1 | Honorários a receber por contrato e por caso, lançamentos manuais e custo de IA por caso (RQ-12); valores em centavos; lançamento nunca é apagado nem editado: correção por estorno, com trilha; exportação CSV protegida contra injeção de fórmula; `financeiro` não lê autos nem minutas (teste negativo); sem processar pagamento |
 | RQ-34 | Preparação de audiência | P1, P13 | SHOULD | G-ESC-1 | Roteiro com pontos controvertidos, perguntas e provas, cada item com a página dos autos; marcado como rascunho até revisão |
-| RQ-35 | Convivência com o sistema de gestão do escritório | P5, P13 | MUST | G-ESC-1 | Importação e exportação de casos, clientes e prazos em CSV com validação e relatório de erros; API documentada (ADV-09); nenhuma credencial de terceiro guardada sem decisão do dono |
+| RQ-35 | Convivência com o sistema de gestão do escritório | P5, P13 | MUST | G-ESC-1 | Importação e exportação de casos, clientes e prazos em CSV: validação com relatório de erros por linha, limite de tamanho e de linhas, importação idempotente (reenvio não duplica), campo de empresa no arquivo ignorado (a empresa vem da sessão), células neutralizadas contra injeção de fórmula; API documentada (ADV-09); nenhuma credencial de terceiro guardada sem decisão do dono |
 | RQ-36 | Jurimetria por órgão julgador | P1, P2 | SHOULD | G-ESC-2 | Só dados oficiais; mostra amostra, período e intervalo; abstém-se abaixo do mínimo de amostra; nunca texto de modelo como probabilidade |
 | RQ-37 | Financeiro completo | P15 | MUST | G-ESC-2 | Honorários fixos, de êxito e de sucumbência, controle de horas, faturamento e inadimplência; cobrança só por provedor aprovado pelo dono |
-| RQ-38 | CRM e captação | P13, P5 | SHOULD | G-ESC-2 | Funil de atendimento e origem do cliente; conteúdo e automações revisados contra as regras de publicidade da OAB, com parecer do advogado revisor (G7) |
-| RQ-39 | Comunicação com o cliente por WhatsApp e e-mail | P16, P13 | SHOULD | G-ESC-2 | Só API oficial e provedor com contrato aprovado pelo dono; consentimento registrado; mensagem com conteúdo jurídico aprovada por advogado; sem dado sensível no texto |
+| RQ-38 | CRM de atendimento, sem captação ativa | P13, P5 | SHOULD | G-ESC-2 | Registro de contatos, triagem e origem do cliente. Proibidos: prospecção fria, disparo em massa, promessa de resultado e orientação jurídica automática a interessados (§10.4). Qualquer modelo de mensagem ou automação só é liberado com parecer da assessoria jurídica (G8) sobre as regras de publicidade da OAB; teste negativo: automação sem parecer não envia |
+| RQ-39 | Avisos ao cliente por WhatsApp e e-mail | P16, P13 | SHOULD | G-ESC-2 | Só aviso neutro, com a regra de §29.3.1 (sem nome, número de processo nem trecho), e link para o portal autenticado (RQ-32), onde fica o conteúdo. Só API oficial e provedor com contrato aprovado pelo dono; consentimento por canal, revogável e registrado; teste de revogação |
 | RQ-40 | Painéis gerenciais | P2, P5 | SHOULD | G-ESC-2 | Produtividade, prazos, carteira e custo, só com dados reais do sistema; estado vazio honesto |
 | RQ-41 | Departamento jurídico de empresa | P4 | SHOULD | G-ESC-2 | Carteira por cliente corporativo, provisão por caso informada por advogado e relatórios; isolamento entre clientes do mesmo escritório |
 | RQ-42 | Assinatura digital por integração | P1, P5 | COULD | G-ESC-2 | Envio para assinatura por provedor aprovado; nunca protocolo nem assinatura automáticos (§24) |
 
 **Itens da §30 que mudam com esta seção (decisão PC4):**
 - **ADV-12** (prazos) e **ADV-14** (agenda e lembretes) passam de "G-WEB-3, SHOULD" para **G-ESC-1, MUST**.
-- **ADV-17** (modelos e assistentes do escritório, a "memória do escritório") passa de "POS_PILOTO, SHOULD" para **G-ESC-1, MUST**: modelos, teses e peças aprovadas reaproveitáveis, com versão, autor, permissão por papel e isolamento por empresa.
+- **ADV-17** passa de "POS_PILOTO, SHOULD" para **G-ESC-1, MUST**, com escopo restrito a modelos, teses e peças do escritório (a "memória do escritório"). Assistentes e prompts personalizados pelo escritório ficam fora do G-ESC-1 (linha **ADV-17b**, POS_PILOTO, COULD).
 - **ADV-13** divide-se em **ADV-13a** (atualização monetária e juros para cível e consumo, G-ESC-1, MUST) e **ADV-13b** (demais calculadoras, por pacote de área, POS_PILOTO, COULD).
 - **ADV-15** divide-se em **ADV-15a** (publicações, intimações e andamentos por fontes oficiais, G-ESC-1, MUST, depois de V1 e de G3) e **ADV-15b** (o que exigir credencial de tribunal, POS_PILOTO, COULD, depois de V3).
 
-**Regras de ADV-15a, ADV-12 e ADV-14 [R]:**
-- Fontes: só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).
-- Toda publicação capturada vira **tarefa com prazo sugerido**, calculado pelo motor determinístico (ADV-12), nunca por modelo de linguagem. O prazo só vale depois de **confirmado por uma pessoa**; prazo fatal exige dupla conferência.
-- O aviso de §17 continua: o sistema **não substitui o controle oficial de prazos**. A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.
+**Regras de prazos e publicações (ADV-12, ADV-14 e ADV-15a) [R]:**
+- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).
+- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor (G7) em casos de referência versionados.
+- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra "calendário local não verificado: calcule e confira manualmente".
+- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue "sugerido" de "confirmado". Prazo fatal exige dupla conferência: em empresa com dois ou mais usuários, por dois usuários distintos; em conta individual (P13), em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.
+- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.
+- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; o mesmo advogado vinculado a duas empresas não vê publicações de uma na outra.
+
+**Regras de ADV-13a [R]:** índices e taxas do recorte cível e consumo definidos e validados pelo advogado revisor (G7), com a lei e a série oficial de cada um registradas; série oficial ausente ou atrasada bloqueia o cálculo (falha fechada); a memória de cálculo acompanha o resultado; a tela diz que é conferência e que o advogado responde pelo valor.
+
+**Regras de ADV-17 [R]:** uma peça aprovada só entra na biblioteca depois de passar pelo detector e pseudonimizador de §10.2, com bloqueio se restar identificador pessoal ou dado sensível, e de aprovação por advogado; cada item tem versão, autor e permissão por papel; a biblioteca é isolada por empresa. Teste negativo: peça com dado pessoal é recusada.
 
 ### 31.5 Portões G-ESC-1 e G-ESC-2
 
 - **Trilha própria (decisão PC2):** G-WEB-2 → G-ESC-1 → G-ESC-2. Não bloqueia `PRONTO_PARA_PILOTO`, G-WEB-3, G-MOB nem G-DESK, e nenhum deles a bloqueia. O dono pode promover uma linha de G-ESC-1 para PILOTO, pela regra de denominador de §29.2.
 - **Capacidade [R]:** as fatias de G-ESC-1 só começam depois do G-WEB-2 e nunca tiram capacidade do caminho crítico do piloto: em conflito, vencem W-3 e as correções do piloto.
-- **G-ESC-1 fecha** quando todas as linhas MUST com esse portão estão `CI_VERIFIED` ou `PASS`, com: E2E das jornadas de P13 a P16 contra a API real; testes negativos de isolamento em cada tabela nova; ROPA e RIPD atualizados para os dados novos (clientes, financeiro, publicações) antes de qualquer dado real; revisão do portão (§29.3). Resultado: `ESCRITORIO_MINIMO_10_DE_10`.
-- **G-ESC-2 fecha** pelo GOAL da fase 2, com a mesma regra. Resultado: `SISTEMA_COMPLETO_10_DE_10`.
-- **Branch:** `fase/escritorio`, criada do SHA de `fase/web` aprovado no G-WEB-2; recebe as correções da web por merge.
-- **Telas herdadas (decisão PC7):** CRM, financeiro, agenda, WhatsApp e as demais telas herdadas fora do piloto saem da navegação e ficam atrás de *feature flag* desligada até o portão do módulo. Aberta direto, a rota mostra "Em planejamento", sem dado nem botão fictício. O código não é apagado sem decisão do dono; serve de ponto de partida do módulo.
+- **G-ESC-1 fecha** quando todas as linhas MUST com esse portão estão `CI_VERIFIED` ou `PASS`, com:
+  - E2E das jornadas de P13 a P16 contra a API real;
+  - testes negativos de isolamento em cada tabela nova e de autorização por papel (`analista`, `financeiro`, `cliente_portal`);
+  - pentest leve incremental (método de §29.3.4) das superfícies novas: portal externo e envio de documentos, importação e exportação CSV, financeiro e conectores de fontes oficiais;
+  - acessibilidade com teste manual de leitor de tela e os limiares de desempenho de §29.3.4 para telas autenticadas;
+  - ROPA e RIPD atualizados para os dados novos (clientes, financeiro, publicações) antes de qualquer dado real;
+  - revisão do portão (§29.3).
+  Resultado: `ESCRITORIO_MINIMO_10_DE_10`.
+- **MCP [R]:** os dados do Bloco Escritório (clientes, financeiro, portal, publicações e prazos) ficam fora do catálogo do MCP (§28.4) até uma revisão própria, com as regras de §28.
+- **G-ESC-2 fecha** pelo GOAL da fase 2, com a mesma regra. `SISTEMA_COMPLETO_10_DE_10` só é emitido depois do G-ESC-2 **e** da homologação final (CP-9).
+- **Branch:** `fase/escritorio`, criada do SHA de `fase/web` aprovado no G-WEB-2; recebe as correções da web por merge; PR para a `main` com merge pelo dono.
+- **Telas herdadas (decisão PC7):** CRM, financeiro, agenda, WhatsApp e as demais telas herdadas fora do piloto saem da navegação e ficam atrás de *feature flag* desligada até o portão do módulo. Aberta direto, a rota mostra uma tela única "Em planejamento", sem dado nem botão fictício. A revisão visual e funcional de cada uma fica para o portão do módulo. O código não é apagado sem decisão do dono.
 
 ### 31.6 Componentes para acelerar
 
-Candidatos. Só entram no código depois do portão G1 (§19), com licença, versão e commit fixados em `docs/f0/G1_LICENCAS.md`. Licenças lidas no GitHub em 24/12/2026 [H até o G1].
+Candidatos. Só entram no código depois do portão G1 (§19), com licença, versão, commit e dependências transitivas registrados em `docs/f0/G1_LICENCAS.md`. Licenças lidas no GitHub em 24/12/2026 [H até o G1].
 
 | Necessidade | Candidato | Licença lida | Observação |
 |---|---|---|---|
 | Ler PDF, DOCX e tabelas | Docling | MIT | Complementa o pipeline de §5 |
-| OCR de PDF digitalizado | OCRmyPDF | MPL-2.0 | Avaliar contra o OCR escolhido no G6 |
-| Feriados para contagem de prazo | holidays (Python) | MIT | Feriados forenses e suspensões por tribunal exigem tabela própria versionada |
+| OCR de PDF digitalizado | OCRmyPDF | MPL-2.0 | Depende do Ghostscript (AGPL-3.0) em execução: conferir no G1 antes de adotar; avaliar contra o OCR escolhido no G6 |
+| Feriados para contagem de prazo | holidays (Python) | MIT | Não cobre feriados forenses nem suspensões por tribunal: exigem tabela própria versionada |
 | Diários oficiais municipais | Querido Diário | MIT | Só como fonte complementar |
 | Agenda na interface | FullCalendar (núcleo) | MIT | Recursos pagos ficam fora |
 | Quadro de tarefas | dnd-kit | MIT | Com alternativa sem arrasto (WCAG 2.5.7) |
 
-- **Fontes oficiais preferidas:** as interfaces públicas do CNJ (publicações e metadados de processos) e as séries do Banco Central (índices de correção e juros), cada uma com termos conferidos no G3.
-- **Recusados:** os cinco repositórios de gestão jurídica avaliados em 24/12/2026 (três sem licença, um com licença fora do padrão, um MIT em PHP sem isolamento por empresa nem histórico). Nenhum código deles pode ser copiado.
+- **Fontes oficiais preferidas:** as interfaces públicas do CNJ (publicações e metadados de processos) e as séries do Banco Central (índices e taxas), cada uma com termos conferidos no G3.
+- **Recusados em 24/12/2026** (nenhum código pode ser copiado): `Pedro-gomes2/escritorio_crm`, `createrivabu/Iuris-Soft` e `Oluwablin/law-crm` (sem licença); `derekgan08/CaseAce-law-firm-management-system-backend` (licença fora do padrão); `seunoseya44-tech/law-firm-management-system` (MIT, mas em PHP, sem isolamento por empresa e sem histórico).
 - **Com cuidado:** ferramentas com licença AGPL ou própria (assinatura digital, CRM genérico, conectores não oficiais de WhatsApp) só como serviço separado ou depois de parecer; WhatsApp só pela API oficial.
 
 ### 31.7 Identidade visual e lista de trabalho da web
 
-- **Decisão PC5:** cor de ação azul-marinho; o roxo sai do produto e do logotipo; um azul-real marca só o que é IA; cores de estado sempre com ícone e texto. Detalhe, nova estrutura do site e critérios em `docs/frontend/DESIGN_SITE_2026-12-24.md`, que alimenta o `docs/frontend/DESIGN.md` de §29.3.2.
+- **Decisão PC5:** cor de ação azul-marinho; o roxo sai do produto e do logotipo; um azul-real marca só o que é IA; cores de estado sempre com ícone e texto. Detalhe, nova estrutura do site e critérios em `docs/frontend/DESIGN_SITE_2026-12-24.md`, que alimenta o `docs/frontend/DESIGN.md` de §29.3.2 e prevalece sobre a lista abaixo em tudo o que for do site público.
 - **Lista de trabalho de W-1:** `docs/frontend/LISTA_W1_2026-12-22.md` (21 problemas do site público e da área interna).
-- **Revisão independente de 24/12/2026:** `docs/frontend/REVISAO_INDEPENDENTE_2026-12-24.md` (8 achados altos). Os achados altos são pré-requisito do G-WEB-1; os de identidade (sessão no navegador, duas fontes de identidade, registro de auditoria pelo navegador) fecham na fatia de autenticação da F1.
+- **Revisão independente de 24/12/2026:** `docs/frontend/REVISAO_INDEPENDENTE_2026-12-24.md`, com 8 achados altos, distribuídos assim:
+  - **Pré-requisito do G-WEB-1:** A1 (sair sem rede), A3 (erro 500 em entrar e cadastrar), A5 (matriz reclassificada, com portão e SHA), A8 (acessibilidade do login e do cadastro), a retirada de `window.__supabase` (parte de A2) e A4 tratado por reclassificação das linhas sem backend como `BLOQUEADO_POR_BACKEND`.
+  - **Pré-requisito do G-WEB-2**, na fatia de autenticação da F1, na abertura de W-2: o resto de A2 (sessão fora do armazenamento do navegador), A6 (uma só fonte de identidade) e A7 (auditoria registrada pela API), além das rotas de backend de A4.
 
 ### 31.8 Checkpoints
 
@@ -1365,21 +1389,21 @@ Cada checkpoint é registrado em `docs/checkpoints/CHECKPOINT.md`, com o relató
 
 | Checkpoint | Quando | Evidência mínima |
 |---|---|---|
-| CP-0 | Esta revisão incorporada à branch de trabalho | Merge de `fatia/f0a-06-produto-completo`; `fase/web` criada |
-| CP-1 | G-WEB-1 | §29.3; achados altos da revisão independente fechados; matriz com portão e SHA em todas as linhas |
-| CP-2 | G-WEB-2 | §29.3; modelo de dados já com as entidades de 31.1 |
-| CP-3 | G-WEB-3 | §29.3 e RQ-30 |
+| CP-0 | Esta revisão incorporada à branch de trabalho | Merge de `fatia/f0a-06-produto-completo`; `fase/web` criada (§29.7.1) |
+| CP-1 | G-WEB-1 | §29.3; achados de 31.7 marcados para o G-WEB-1 fechados; matriz com portão e SHA em todas as linhas |
+| CP-2 | G-WEB-2 | §29.3; achados de 31.7 marcados para o G-WEB-2 fechados; RQ-30a |
+| CP-3 | G-WEB-3 | §29.3 e RQ-30b |
 | CP-4 | Início do piloto | GOAL §14 |
 | CP-5 | G-ESC-1 | 31.5 |
 | CP-6 | Fechamento do piloto | FECHAMENTO_PILOTO (§29.2) e medição de uso dos módulos de G-ESC-1 |
 | CP-7 | G-MOB e G-DESK | §29.4 e §29.5 |
 | CP-8 | G-ESC-2 | GOAL da fase 2 |
-| CP-9 | Homologação final | Parecer de sessão que não construiu, por persona (P1 a P16) |
+| CP-9 | Homologação final | Parecer de sessão que não construiu, percorrendo as jornadas das personas usuárias (P1 a P6, P10, P11 e P13 a P16), mais a verificação adversarial (P9) e o canal do titular (P7) |
 
 ### 31.9 Estimativa [H]
 
 Sem contar a espera por decisões do dono e pelos portões humanos, e sujeita à mesma ressalva de §29.7.
-- RQ-30: mais 1 a 2 semanas dentro de W-2 e W-3.
+- RQ-30a: mais 1 a 2 semanas dentro de W-2, junto da F4. RQ-30b: dentro da avaliação de W-3, sem semana adicional prevista.
 - G-ESC-1: 4 a 8 semanas depois do G-WEB-2, em paralelo com W-3 e com o piloto.
 - G-ESC-2: 3 a 5 meses depois do piloto, reestimados no GOAL da fase 2.
 
@@ -1388,10 +1412,12 @@ Sem contar a espera por decisões do dono e pelos portões humanos, e sujeita à
 | Risco | Mitigação |
 |---|---|
 | O Bloco Escritório atrasar o piloto | Trilha separada; regra de capacidade de 31.5 |
-| Prazo sugerido errado causar perda de prazo | Motor determinístico com casos de referência; confirmação humana; aviso de §17; alerta de fonte atrasada |
+| Prazo sugerido errado causar perda de prazo | Motor determinístico com casos de referência; falha fechada; confirmação humana; aviso de §17; alerta de fonte atrasada |
 | Simulação lida como previsão de resultado | Proibições de 31.3, rótulos na tela e teste negativo |
-| Dados financeiros e de clientes ampliarem o risco de LGPD | RIPD e ROPA antes de dado real; isolamento testado por tabela; minimização no portal |
-| Publicidade irregular no CRM | Parecer do advogado revisor antes de liberar RQ-38 |
+| Dados financeiros e de clientes ampliarem o risco de LGPD | RIPD e ROPA antes de dado real; isolamento testado por tabela e por papel; minimização no portal |
+| Quebra de sigilo por canal externo | Só aviso neutro por WhatsApp e e-mail; conteúdo só no portal autenticado |
+| Publicidade irregular | Sem captação ativa; parecer da assessoria (G8) antes de liberar RQ-38 |
+| Peça reaproveitada vazar dado de cliente | Pseudonimização obrigatória e aprovação antes de entrar na biblioteca (ADV-17) |
 | Dependência de fonte oficial instável | Estado da captura visível; nunca prometer cobertura que a fonte não dá |
 
 ### 31.11 Decisões
@@ -1400,12 +1426,12 @@ Sem contar a espera por decisões do dono e pelos portões humanos, e sujeita à
 |---|---|
 | PC1 | Estratégia híbrida no piloto e sistema completo depois (dono, 24/12/2026, com a escolha do caminho delegada) |
 | PC2 | G-ESC-1 em trilha própria, sem bloquear o piloto; o dono pode promover linhas |
-| PC3 | Simulação do processo (RQ-30) é MUST do G-WEB-3 |
+| PC3 | Simulação do processo: RQ-30a é MUST do G-WEB-2 e RQ-30b é MUST do G-WEB-3 |
 | PC4 | Mudanças em ADV-12, ADV-13, ADV-14, ADV-15 e ADV-17 descritas em 31.4 |
 | PC5 | Identidade visual de 31.7 (dono autorizou mudar as cores do logotipo) |
 | PC6 | Componentes de 31.6 só depois do G1; repositórios recusados não são usados |
 | PC7 | Telas herdadas fora do piloto ficam ocultas até o portão do módulo |
 
-**Pendentes do dono:** dados legais do rodapé (razão social, CNPJ, contato e encarregado de dados); V1 a V4 (§30.3); provedores de WhatsApp, e-mail, cobrança e assinatura; preço dos módulos de gestão. Até cada decisão, o item fica `BLOQUEADO_POR_DONO`.
+**Pendentes do dono** (também em §29.6): dados legais do rodapé (razão social, CNPJ, contato e encarregado de dados); V1 a V4 (§30.3); provedores de WhatsApp, e-mail, cobrança e assinatura; preço dos módulos de gestão. Até cada decisão, o item fica `BLOQUEADO_POR_DONO`.
 
 Ratificação pelo merge do PR que introduz esta seção.

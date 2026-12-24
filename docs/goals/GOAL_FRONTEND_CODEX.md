@@ -2,7 +2,7 @@
 
 **Executor:** Codex (vários agentes) · **Repositório:** https://github.com/LMPrado-DZ23/juridico-ai
 **Escopo:** só frontend. Site público, aplicação web, aplicativo de celular e aplicativo de computador.
-**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP, **§29 ordem de entrega, PWA, notificações e 10/10 por plataforma**, §30 superar a AdvogaIA).
+**Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP, **§29 ordem de entrega, PWA, notificações e 10/10 por plataforma**, §30 superar a AdvogaIA, §31 produto completo, simulação do processo e Bloco Escritório).
 **Não alterar:** `GOAL.md` (GOAL master), o Plano Mestre, `docs/plano/**`, `.claude/**`, `.githooks/**`, `scripts/revisao/**`.
 
 > Este documento basta para executar a missão. Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
@@ -56,7 +56,7 @@ codex --enable multi_agent_v2
 Prompt inicial para o Codex:
 
 ```
-Você é o orquestrador da missão de frontend do repositório juridico-ai. Leia inteiros o GOAL.md, este docs/goals/GOAL_FRONTEND_CODEX.md e o plano §29, §30 e §31. Execute na ordem obrigatória: Bloco Web (W-1 → G-WEB-1, W-2 → G-WEB-2, W-3 → G-WEB-3), depois Celular (G-MOB) e por último Computador (G-DESK), integrando em fase/web, depois fase/mobile e fase/desktop (plano §29.7.1). A F0A-07 (matriz do produto) fecha em W-1 e F0A-01 a F0A-06 na abertura de W-2; essas fatias e as de backend de W-2 são do GOAL master e entram em fase/web pelo orquestrador dele (você pode exercer esse papel em fatias separadas, com a revisão do GOAL master §8 para quando você é o executor); a fatia de frontend correspondente vem em seguida. Use vários agentes em paralelo conforme a §3.1, cada um na sua branch e worktree, sem arquivos em comum. Comece pela W-1 (tabela "Fatias a partir de 21/12/2026" da §10). Emita WEB_10_DE_10, MOBILE_10_DE_10 e DESKTOP_10_DE_10 só com o portão correspondente aprovado. Ao fim de cada bloco, informe o progresso pelo indicador oficial do plano §29.2. Pare e me chame nas condições da §11.
+Você é o orquestrador da missão de frontend do repositório juridico-ai. Leia inteiros o GOAL.md, este docs/goals/GOAL_FRONTEND_CODEX.md e o plano §29, §30 e §31. Execute na ordem obrigatória: Bloco Web (W-1 → G-WEB-1, W-2 → G-WEB-2, W-3 → G-WEB-3), depois Celular (G-MOB) e por último Computador (G-DESK), integrando em fase/web, depois fase/mobile e fase/desktop (plano §29.7.1). O Bloco Escritório mínimo (plano §31.5) corre em trilha própria, em fase/escritorio, só depois do G-WEB-2, até G-ESC-1 (ESCRITORIO_MINIMO_10_DE_10), sem bloquear o piloto nem tirar capacidade de W-3. A F0A-07 (matriz do produto) fecha em W-1 e F0A-01 a F0A-06 na abertura de W-2; essas fatias e as de backend de W-2 são do GOAL master e entram em fase/web pelo orquestrador dele (você pode exercer esse papel em fatias separadas, com a revisão do GOAL master §8 para quando você é o executor); a fatia de frontend correspondente vem em seguida. Use vários agentes em paralelo conforme a §3.1, cada um na sua branch e worktree, sem arquivos em comum. Comece pela W-1 (tabela "Fatias a partir de 21/12/2026" da §10). Emita WEB_10_DE_10, MOBILE_10_DE_10 e DESKTOP_10_DE_10 só com o portão correspondente aprovado. Ao fim de cada bloco, informe o progresso pelo indicador oficial do plano §29.2. Pare e me chame nas condições da §11.
 ```
 
 ### 3.1 Papéis
@@ -67,7 +67,7 @@ Você é o orquestrador da missão de frontend do repositório juridico-ai. Leia
 | **design-system** | Tokens, tipografia, cores, espaçamento, componentes base compartilhados, modo escuro, guia visual | Telas de negócio |
 | **web-piloto** (até 2 em paralelo) | As 9 telas do piloto (§6) | Mudar contratos sem o orquestrador |
 | **web-site** | Site público, SEO, desempenho, páginas legais | Área autenticada |
-| **web-legado** | Revisar telas fora do piloto: esconder atrás de flag, remover simulações, padronizar | Ampliar funcionalidades fora do plano |
+| **web-legado** | Telas fora do piloto: tirar da navegação, esconder atrás de flag desligada com a tela única "Em planejamento" e remover simulações (plano §31.5, decisão PC7); a revisão completa fica para o portão do módulo | Ampliar funcionalidades fora do plano |
 | **mobile** | `apps/mobile` (Expo) | Duplicar regra de negócio que deve vir da API |
 | **desktop** | `apps/desktop` (Tauri) | Liberar acesso a arquivos ou shell sem lista restrita |
 | **qa-e2e** | Testes unitários, de componente, E2E, visuais, de carga do visualizador | Corrigir código de produção |
@@ -130,6 +130,7 @@ Cada tela tem todos os estados de RQ-14 (carregando, vazio, erro, sem permissão
 | Upload e inventário | P3 | Upload multipart retomável com progresso real, pausa e retomada, estimativa de tempo e custo, inventário por arquivo e por página com contadores separados | upload interrompido, arquivo falho, cota atingida | RQ-02, RQ-16, RQ-21, RQ-23 |
 | Matriz de provas | P1, P3 | Alegação × prova × estado (documentado, alegado, inferido, contraditório, ausente) × justificativa, com link para a página | sem provas, contraditório | RQ-04 |
 | Sala de debate | P1 | Papéis, provedores, rodadas, custo em tempo real, objeções, intervenção, pausa e retomada | teto atingido, provedor fora, cancelado | RQ-07 |
+| Simulação do processo | P1, P2 | Papéis e etapas do rito vindos do servidor, saída com página dos autos e citação validada, custo em tempo real, pausa, retomada, cancelamento, intervenção e rótulo fixo de "simulação" | autos incompletos, teto atingido, provedor fora | RQ-30a, plano §31.3 |
 | Editor de minuta | P1 | Texto com referências clicáveis, alertas por estado de citação (8 estados de §8.1), regra de exportação de §8.3 | citação bloqueada, liberação pendente | RQ-05, RQ-09, RQ-10 |
 | Fila de aprovação | P2, P10 | Versão com hash, trilha de deliberação, aprovar ou devolver com MFA, janela de reforço | aprovação invalidada por edição | RQ-08, §7 |
 | Painel do admin | P5 | Usuários, papéis, convites, provedores, cotas, orçamento, custo por caso e usuário | limite atingido | RQ-12 |
@@ -139,9 +140,9 @@ Requisitos de desempenho do visualizador (RQ-18): navegar 10.000 páginas no com
 
 ## 7. Site público e telas fora do piloto
 
-- **Identidade e lista de trabalho (plano §31.7):** cores, logotipo, tipografia e nova estrutura do site em `docs/frontend/DESIGN_SITE_2026-12-24.md`; problemas a corrigir em `docs/frontend/LISTA_W1_2026-12-22.md` e `docs/frontend/REVISAO_INDEPENDENTE_2026-12-24.md` (os achados altos são pré-requisito do G-WEB-1).
+- **Identidade e lista de trabalho (plano §31.7):** cores, logotipo, tipografia e nova estrutura do site em `docs/frontend/DESIGN_SITE_2026-12-24.md`; problemas a corrigir em `docs/frontend/LISTA_W1_2026-12-22.md` e `docs/frontend/REVISAO_INDEPENDENTE_2026-12-24.md` (cada achado alto fecha no portão indicado no plano §31.7: parte no G-WEB-1, parte no G-WEB-2).
 - **Site público:** identidade visual própria e sóbria de produto jurídico B2B (nada de layout genérico de template); proposta de valor sem promessa não verificada (plano §14 e §24: sem "melhor que" nem números inventados); planos vindos de configuração, não de texto fixo; páginas de privacidade, termos e canal do titular LGPD (P7, RQ-15); SEO técnico (metadados, sitemap, Open Graph), Lighthouse ≥ 95 em desempenho, acessibilidade e boas práticas e SEO = 100 (plano §29.3.4).
-- **Telas fora do piloto** (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow, integrações): revisar com o mesmo padrão visual e de estados; o que depender de integração inexistente fica atrás de feature flag desligada por padrão ou mostra "indisponível". **Remover toda simulação** (ex.: conexão Google com `setTimeout`, selo "OAuth 2.0 Ativo" fixo). Não ampliar funcionalidade fora do plano.
+- **Telas fora do piloto** (CRM, financeiro, marketplace, WhatsApp, imobiliária, BI, workflow, integrações): saem da navegação e ficam atrás de feature flag desligada, com a tela única "Em planejamento" no acesso direto (plano §31.5, decisão PC7); a revisão visual e funcional de cada uma fica para o portão do módulo. **Remover toda simulação** (ex.: conexão Google com `setTimeout`, selo "OAuth 2.0 Ativo" fixo). Não ampliar funcionalidade fora do plano.
 - Remover código morto, rotas duplicadas (`src/pages/auth/*` versus `src/routes/auth/*`), `VITE_FOO` e afins, com prova de que nada usa.
 
 ### 7.1 Áreas do Direito (plano §27)
@@ -208,7 +209,7 @@ Jornada do plano §18 "Móvel no piloto" (P2, P10): login com MFA, fila de aprov
 7. **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem do orquestrador informa a **% concluída** de cada app e da missão inteira pelo indicador oficial de aceite do plano §29.2 (só `PASS` e `CI_VERIFIED` no SHA, com numerador, denominador, SHA, data e mudanças no denominador), o estado dos portões, a **estimativa de término** (data provável ou número de fatias e sessões restantes, marcada como hipótese quando incerta), o que mudou desde o último relatório e o principal risco ao prazo. Os mesmos números vão para o topo de `docs/frontend/PROGRESSO.md`. Nunca omitir nem inflar a % sem evidência.
 8. **Registrar** em `docs/frontend/PROGRESSO.md`: estado (⬜ 🌗 ✅ ⚠️ ❌ ➡️ 🟣), evidência em uma linha (`EVIDENCE: <comando> -> <resultado> (<arquivo>:<linha>)`), revisões e próxima fatia.
 
-Ao fim de cada bloco: PR da branch de fase (`fase/web`, depois `fase/mobile` e `fase/desktop`) para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois da revisão do portão (plano §29.3: Qwen, DeepSeek, Gemini, Antigravity e Claude em sessão independente; o Codex não revisa o próprio trabalho).
+Ao fim de cada bloco: PR da branch de fase (`fase/web`, depois `fase/mobile` e `fase/desktop`; na trilha do escritório, `fase/escritorio`) para a `main`, com o relatório da §13. **O merge na `main` é do dono**, depois da revisão do portão (plano §29.3: Qwen, DeepSeek, Gemini, Antigravity e Claude em sessão independente; o Codex não revisa o próprio trabalho).
 
 ### Fatias iniciais (o orquestrador detalha as demais)
 
@@ -229,9 +230,9 @@ Ao fim de cada bloco: PR da branch de fase (`fase/web`, depois `fase/mobile` e `
 | Bloco | Fatias | Saída |
 |---|---|---|
 | **W-1** | (0) reclassificar as linhas `PASS` de verificações automatizadas (`CI_VERIFIED` com run e SHA, ou `LOCAL_VERIFIED`), acrescentar as colunas `portao`, `sha` e `nivel_ci` (atribuição revisada por quem não executou) e publicar o número recalculado; (1) levar ao CI cada MUST da web em `LOCAL_VERIFIED` que não dependa de backend novo; (2) resolver ou levar ao dono cada `PARTIAL` com portão G-WEB-1 (ex.: FE-04-02 precisa de decisão sobre o campo de prazo); (3) passada de design por tela com skills e MCPs (§3.3) e regressão visual no CI; (4) PWA instalável, experiência de app no celular, cache restrito e atualização (§7.3), com E2E em perfil móvel nos três motores; (4b) SEO técnico, UX, conversão e central de ajuda pública (§7.4) com os limiares do plano §29.3.4; (4c) registrar em `docs/frontend/ACEITE.csv` as linhas de frontend dos itens ADV do plano §30.2, citando o ID do produto; a matriz do produto (F0A-07) é fechada nesta etapa pelo orquestrador do GOAL master; (5) central de notificações e tela de preferências, com estados honestos enquanto o backend de push não existir; (6) marcar o restante como `BLOQUEADO_POR_BACKEND` com a fatia de backend que o destrava | G-WEB-1 |
-| **W-2** | Na abertura: F0A-01 a F0A-06 e o restante da F1 (GOAL master). Depois, para cada tela do piloto, na ordem F2 → F3 → F4 → F5 do GOAL master: fatia de backend (contrato OpenAPI, autorização, testes A/B) e depois fatia de frontend (ligação real, teste de contrato, E2E autenticado contra a API real); login OIDC/PKCE com MFA; Web Push no servidor; itens da AdvogaIA com portão G-WEB-2 na tabela do plano §30.2 (ADV-01a, ADV-02 a ADV-06, ADV-07a, ADV-08a e ADV-09) | G-WEB-2 |
-| **W-3** | Homologação: teste de usabilidade e heurísticas (§7.4), avaliação cega (ADV-01b), simulação do processo (RQ-30, plano §31.3), leitor de tela manual, Lighthouse e RQ-18 no ambiente hospedado, pentest leve da web, PWA e push testados à mão em aparelhos Android e iPhone, revisores do GOAL master §8 mais Antigravity, homologação por quem não construiu, assinatura do dono | G-WEB-3 → `WEB_10_DE_10` |
-| **Escritório mínimo** (trilha própria, depois de G-WEB-2; não bloqueia o piloto) | Telas de publicações e prazos (ADV-15a, ADV-12), agenda (ADV-14), clientes e conflito de interesses (RQ-31), portal do cliente (RQ-32), financeiro básico (RQ-33), cálculos (ADV-13a), modelos do escritório (ADV-17), preparação de audiência (RQ-34) e importação e exportação (RQ-35), em `fase/escritorio`, cada uma só depois do contrato de backend; telas herdadas ficam ocultas até lá (plano §31.5) | G-ESC-1 → `ESCRITORIO_MINIMO_10_DE_10` |
+| **W-2** | Na abertura: F0A-01 a F0A-06 e o restante da F1 (GOAL master). Depois, para cada tela do piloto, na ordem F2 → F3 → F4 → F5 do GOAL master: fatia de backend (contrato OpenAPI, autorização, testes A/B) e depois fatia de frontend (ligação real, teste de contrato, E2E autenticado contra a API real); login OIDC/PKCE com MFA; Web Push no servidor; itens da AdvogaIA com portão G-WEB-2 na tabela do plano §30.2 (ADV-01a, ADV-02 a ADV-06, ADV-07a, ADV-08a e ADV-09, mais a RQ-30a) | G-WEB-2 |
+| **W-3** | Homologação: teste de usabilidade e heurísticas (§7.4), avaliação cega (ADV-01b), avaliação da simulação do processo (RQ-30b, plano §13 e §31.3), leitor de tela manual, Lighthouse e RQ-18 no ambiente hospedado, pentest leve da web, PWA e push testados à mão em aparelhos Android e iPhone, revisores do GOAL master §8 mais Antigravity, homologação por quem não construiu, assinatura do dono | G-WEB-3 → `WEB_10_DE_10` |
+| **Escritório mínimo** (trilha própria, depois de G-WEB-2; não bloqueia o piloto) | Telas de publicações e prazos (ADV-15a, ADV-12), agenda (ADV-14), clientes e conflito de interesses (RQ-31), portal do cliente (RQ-32), financeiro básico (RQ-33), cálculos (ADV-13a), modelos do escritório (ADV-17), preparação de audiência (RQ-34, SHOULD, não bloqueia) e importação e exportação (RQ-35), em `fase/escritorio`, cada uma só depois do contrato de backend; telas herdadas ficam ocultas até lá (plano §31.5) | G-ESC-1 → `ESCRITORIO_MINIMO_10_DE_10` |
 | **Celular** | Jornada móvel de §8 contra a API real, Keychain/Keystore, push nativo, E2E Android no CI, iOS no CI autorizado, leitores de tela | G-MOB → `MOBILE_10_DE_10` |
 | **Computador** | Tauri com permissões mínimas, notificações do sistema, teste de fumaça autenticado no CI | G-DESK → `DESKTOP_10_DE_10` |
 
@@ -253,7 +254,7 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 
 ## 12. Definição de 10/10 (critério de aceite da missão)
 
-**Estados por plataforma (plano §29):** `WEB_10_DE_10` (G-WEB-3), `MOBILE_10_DE_10` (G-MOB) e `DESKTOP_10_DE_10` (G-DESK) são emitidos separadamente, nessa ordem. `FRONTEND_10_DE_10` = os três.
+**Estados por plataforma (plano §29):** `WEB_10_DE_10` (G-WEB-3), `MOBILE_10_DE_10` (G-MOB) e `DESKTOP_10_DE_10` (G-DESK) são emitidos separadamente, nessa ordem. `FRONTEND_10_DE_10` = os três. `ESCRITORIO_MINIMO_10_DE_10` (G-ESC-1, plano §31.5) é emitido à parte, na trilha do escritório, e não entra em `FRONTEND_10_DE_10` nem o bloqueia.
 
 **Bloqueio:** `FRONTEND_10_DE_10` **não pode** ser emitido enquanto houver vulnerabilidade conhecida de autenticação, autorização, RLS, Edge Functions ou isolamento entre empresas aberta (inclusive as da §11.1), nem enquanto os testes de autorização e isolamento não tiverem rodado contra uma API real. Sem backend verificado, o máximo é cada app em `*_VERIFICADO` com os itens dependentes em `BLOQUEADO_POR_BACKEND`, nunca 10/10.
 
@@ -265,6 +266,7 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 
 - [ ] `lint`, `typecheck`, `test`, `test:e2e` e `build` verdes em `apps/web`, `apps/mobile` e `apps/desktop`, no CI e localmente, sem aviso ignorado.
 - [ ] As 9 telas do piloto completas com todos os estados, aceite por persona escrito e teste E2E de cada jornada (P1, P2, P3, P5, P6, P10 e P11, esta percorrendo todas as jornadas só com teclado e leitor de tela) e da página do canal do titular (P7). Personas definidas no plano §2.
+- [ ] Simulação do processo (plano §31.3): tela e E2E da RQ-30a no G-WEB-2, inclusive o teste negativo de previsão de resultado; avaliação RQ-30b no G-WEB-3.
 - [ ] Testes E2E de completude: arquivo não enumerado, página pendente, página em processamento, falha sem aceite, falha com aceite válido e tentativa de contornar o bloqueio por rota, recarga ou chamada repetida, na web e na jornada do celular.
 - [ ] Testes E2E de aprovação: janela de MFA ativa e expirada, MFA novo obrigatório, edição e mudança de estado de citação invalidando a aprovação, hash desatualizado, aprovação repetida e concorrente.
 - [ ] Teste negativo de interface para quem **não** deve acessar (outra empresa, papel sem permissão, sessão expirada) em cada tela.
@@ -281,7 +283,7 @@ Encontrados na importação; **não** corrigir nesta missão, só não depender 
 - [ ] Computador (G-DESK): teste de fumaça autenticado no CI, `SEGURANCA_DESKTOP.md` e os três testes negativos, notificações com payload neutro.
 - [ ] README de cada app, `.env.example` sem valores, ADRs das decisões, guia visual e `docs/frontend/PROGRESSO.md` atualizados.
 - [ ] Zero achado crítico ou alto aberto nas revisões internas e nas externas do GOAL master §8 (mais Antigravity); pentest leve, homologação independente e assinatura do dono no G-WEB-3.
-- [ ] Relatório (§13) no PR de cada branch de fase (`fase/web`, `fase/mobile`, `fase/desktop`) para a `main`.
+- [ ] Relatório (§13) no PR de cada branch de fase (`fase/web`, `fase/mobile`, `fase/desktop` e, na trilha do escritório, `fase/escritorio`) para a `main`.
 
 ## 13. Relatório final
 

@@ -23,7 +23,7 @@ O que melhorou desde 22/12:
 | D10 | Alvos de toque | Links do menu com 20 px de altura; botões com 36 a 40 px; "Ver catálogo", "Solicitar acesso", "Privacidade" e "Termos" com 20 px. O mínimo é 44 × 44 px. | Alta |
 | D11 | Texto pequeno | 19 textos com menos de 12 px (selos, rótulos da demonstração, "Prévia visual"). | Média |
 | D12 | Logo | Arquivo WebP de 2086 px para exibir cerca de 30 px de altura. Deve virar SVG. | Média |
-| D13 | Seções que faltam | Como funciona (passos), Para quem é (advogado autônomo, escritório, departamento jurídico), Segurança e LGPD em linguagem simples, Perguntas frequentes, O que já funciona e o que está planejado. | Alta |
+| D13 | Seções que faltam | Como funciona (passos), Para quem é (só o que o piloto atende), Segurança e LGPD em linguagem simples, Perguntas frequentes, O que já funciona e o que está planejado. | Alta |
 | D14 | Celular | Página longa, com a demonstração empurrando o conteúdo para baixo. A faixa de confiança aparece depois da demonstração e o carrossel tem botões pequenos. | Alta |
 | D15 | Ritmo | Grandes áreas vazias entre seções (de 100 a 150 px sem conteúdo) e fundos quase iguais (bege, cinza-claro e branco), sem separação clara. | Média |
 
@@ -58,18 +58,18 @@ O que melhorou desde 22/12:
 4. **Como funciona**: quatro passos numerados, sem carrossel (enviar autos → inventário e evidências → debate entre IAs → revisão e aprovação do advogado), cada um com uma captura da demonstração.
 5. **Plataforma**: o conteúdo das cinco abas atuais (autos, evidências, debate, minutas e governança) como grade ou lista com âncoras. Sem "Anterior/Próxima/Pausar".
 6. **Sala de Debate**: mantém a seção escura, com rótulos legíveis e explicação em linguagem simples.
-7. **Para quem é**: advogado autônomo, escritório e departamento jurídico, com o benefício de cada um.
+7. **Para quem é**: escritórios de contencioso de consumo e juizado, que é o que o piloto atende. Gestão completa para advogado autônomo e departamento jurídico aparecem só como "módulos planejados", sem prometer data nem benefício (plano §31).
 8. **Segurança e LGPD**: em linguagem simples ("seus dados não treinam IA", "cada escritório separado", "quem aprovou fica registrado"). O nome "MCP" só aparece em detalhe técnico. Sem nomes de fornecedores com selo "planejado".
 9. **Áreas jurídicas**: um cartão grande do piloto (Cível, consumo e JEC) e uma linha compacta de "Próximas áreas", com ícones próprios e um único selo discreto.
 10. **O que já funciona e o que está planejado**: tabela honesta.
 11. **Perguntas frequentes**: acordeão acessível.
 12. **Chamada final**: formulário curto do piloto (ou link para ele), com o mesmo botão principal azul-marinho e sem o texto defensivo.
 13. **Rodapé completo**: dados legais do dono, links de Privacidade, Termos e canal do titular (LGPD), Ajuda e redes sociais, se houver. Alvos com no mínimo 44 px.
-14. **Aviso de cookies**: barra compacta encostada embaixo, com altura máxima de 72 px no computador. "Rejeitar" com o mesmo peso de "Aceitar" e link para preferências. Some depois da escolha e não cobre botões.
+14. **Aviso de cookies**: barra compacta encostada embaixo, com altura máxima de 72 px no computador. "Rejeitar" com o mesmo peso de "Aceitar" e link para preferências. Some depois da escolha e não cobre botões. No celular, o botão principal fixo só aparece depois que o aviso for respondido.
 
 ## 4. Critérios de aceite
 
-- Lighthouse do build de produção, em perfil móvel: desempenho ≥ 95, acessibilidade 100, boas práticas ≥ 95 e SEO 100.
+- Lighthouse do build de produção, em perfil móvel: desempenho, acessibilidade e boas práticas ≥ 95 e SEO 100 (limiares do plano §29.3.4), com axe sem violações.
 - axe sem violações; foco visível; navegação completa por teclado; leitor de tela testado no hero, nas abas e no acordeão.
 - Capturas do Playwright em 360, 390, 768, 1280 e 1440 px, com regressão visual: sem rolagem horizontal, alvos ≥ 44 px e nenhum texto abaixo de 12 px.
 - No máximo 2 famílias de fonte, 1 cor de ação (azul-marinho) e 1 acento (azul-real de IA); nenhum roxo nem gradiente.
