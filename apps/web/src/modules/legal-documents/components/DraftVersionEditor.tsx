@@ -1,0 +1,117 @@
+import { useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { DraftReferencePathSchema } from "../contracts/draft";
+
+type Reference = {
+  id: string;
+  label: string;
+  source: string;
+  page: number;
+  version?: string;
+  state: string;
+  pagina_url?: string;
+};
+
+type Props = {
+  version: number;
+  content: string;
+  references: Reference[];
+  canEdit: boolean;
+  onSave: (content: string, baseVersion: number) => Promise<void>;
+};
+
+// O consumidor deve remontar o editor ao trocar a minuta ou a versão confirmada.
+export function DraftVersionEditor({ version, content, references, canEdit, onSave }: Props) {
+  const [value, setValue] = useState(content);
+  const [saving, setSaving] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const contentId = useId();
+  const [message, setMessage] = useState("");
+  const inFlight = useRef(false);
+  const dirty = value !== content;
+
+  async function save() {
+    if (!canEdit || !dirty || !value.trim() || confirmed || inFlight.current) return;
+    inFlight.current = true;
+    setSaving(true);
+    setMessage("");
+    try {
+      await onSave(value, version);
+      setConfirmed(true);
+      setMessage("Solicitação de nova versão confirmada pelo serviço.");
+    } catch {
+      setMessage("Não foi possível confirmar a nova versão. O texto permanece no editor.");
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="space-y-4" aria-label="Editor de minuta">
+      <h2 className="font-serif text-xl">Versão {version}</h2>
+      <Label htmlFor={contentId}>Texto da minuta</Label>
+      <Textarea
+        id={contentId}
+        value={value}
+        readOnly={!canEdit || saving || confirmed}
+        onChange={(event) => {
+          setValue(event.target.value);
+          setMessage("");
+        }}
+        rows={12}
+      />
+      {canEdit && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={!dirty || !value.trim() || saving || confirmed}
+            onClick={save}
+          >
+            {saving ? "Salvando…" : "Salvar nova versão"}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!dirty || saving || confirmed}
+            onClick={() => {
+              setValue(content);
+              setMessage("");
+            }}
+          >
+            Descartar alterações locais
+          </Button>
+        </div>
+      )}
+      <p role="status" aria-live="polite">
+        {message}
+      </p>
+      <h3 className="font-medium">Referências da versão</h3>
+      {references.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nenhuma referência informada pelo serviço.</p>
+      ) : (
+        <ul className="space-y-2 text-sm">
+          {references.map((reference) => (
+            <li key={reference.id}>
+              {reference.pagina_url &&
+              DraftReferencePathSchema.safeParse(reference.pagina_url).success ? (
+                <a className="text-primary underline" href={reference.pagina_url}>
+                  {reference.label}
+                </a>
+              ) : (
+                <span>{reference.label}</span>
+              )}
+              {" · "}
+              {reference.source}, página {reference.page}
+              {reference.version ? ` · versão ${reference.version}` : ""}
+              {" · "}
+              {reference.state}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

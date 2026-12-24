@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+## Editor de versões e referências de minutas
+
+- Editor controlado recebe versão, texto e referências do consumidor autorizado. Preserva texto em falha, permite descarte local e bloqueia novo envio após confirmação até remontagem com a versão confirmada.
+- Página aceita o editor quando fornecido por um consumidor autorizado. Sem esse consumidor, mantém a indisponibilidade explícita. Offline impede edição.
+- 13 testes focais passaram, além de lint e typecheck. A integração de persistência, idempotência e autorização no servidor permanece pendente. FE-10-09 continua LOCAL_VERIFIED.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## Referências de minutas com caminhos internos
 
 - O contrato rejeita referências externas, caminhos relativos de rede, barras invertidas e caracteres de controle. Dez casos focais, lint e typecheck passaram.
