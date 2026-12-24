@@ -1,5 +1,18 @@
 # Progresso do frontend
 
+### FE-10-05: repetição de minutas preparada — 2026-12-24
+
+- O serviço prepara chave e cópia imutável do conteúdo por operação. O hook retém a criação após falha, impede novo envio enquanto há resultado incerto e oferece tentativa explícita com a mesma chave. Abandonar a operação exige decisão explícita do consumidor.
+- EVIDENCE local: `npm --workspace apps/web run test -- --run tests/legal-draft-service.test.ts tests/legal-draft-retry.test.tsx` -> `5/5 PASS`; typecheck, ESLint focal e `git diff --check` PASS. A revisão independente identificou risco de nova chave no retry da interface; o hook e seu teste foram ajustados.
+- FE-10-05 permanece `LOCAL_VERIFIED`: retenção dura enquanto o hook está montado; a página ainda bloqueia exportação sem contrato. Deduplicação server-side, autorização, exportação real e recuperação após recarga não foram homologadas.
+- Progresso oficial permanece Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para `FRONTEND_10_DE_10`.
+
+### FE-07-04 verificado no Web — 2026-12-24
+
+- Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352), SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee`: Web, E2E autenticado Chromium/Firefox/WebKit, Android, Desktop e Mobile estrutural passaram. iOS estava em execução na última consulta; Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) passou.
+- FE-07-04 promovido a `CI_VERIFIED`: o E2E sintético verifica a citação confirmada no seu cartão e o bloqueio de exportação por inventário incompleto. Exportação real, liberação humana e MFA seguem dependentes do servidor.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para `FRONTEND_10_DE_10`.
+
 ### FE-07-04 implementado localmente — aguardando CI — 2026-12-24
 
 - O portão consultivo agora bloqueia a exportação quando o inventário está incompleto ou não confirmado, quando falta estado de citação e quando há citação bloqueante. Só mostra liberação quando inventário e estados contratuais permitem.

@@ -1,5 +1,19 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-10-05: recuperação de criação de minuta — 2026-12-24
+
+- Branch `fatia/fe-10-05-idempotencia-minutas`, baseada em `99aa634`. Serviço prepara operação imutável; hook retém chave e conteúdo em falha e permite retry explícito, bloqueando novo envio enquanto há operação incerta.
+- EVIDENCE: testes focados de serviço/hook `5/5 PASS`, typecheck PASS, ESLint focal PASS e `git diff --check` PASS. Revisão independente identificou risco de recriar chave no consumidor; corrigido com retenção no hook e teste de falha/retry.
+- FE-10-05 permanece `LOCAL_VERIFIED`. Retenção limitada à montagem do hook; exportação real, deduplicação, autorização e recuperação após recarga dependem de integração e homologação.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, sujeita a backend, homologação e revisão independente; sem ETA confiável para 100%.
+- Próximo passo: enviar código e checkpoint, acompanhar CI desse SHA e corrigir falhas antes de promover requisitos. Sem merge/deploy.
+
+## FE-07-04 verificado no Web — 2026-12-24
+
+- SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee`, Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352): Web e E2E autenticado Chromium/Firefox/WebKit passaram, assim como Android, Desktop e Mobile estrutural. iOS ainda executava na última consulta. Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) passou.
+- FE-07-04 `CI_VERIFIED` para o bloqueio consultivo da interface com dados sintéticos; exportação real, autorização humana/MFA e backend não foram homologados.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
 ## FE-07-04 implementado localmente; CI pendente — 2026-12-24
 
 - Branch `fatia/fe-07-04-consultive-block`, commit de código `3ed8126`, baseada no checkpoint `fd87ede`. Implementação local do bloqueio consultivo: inventário incompleto/desconhecido, estado de citação ausente ou citação bloqueante impede liberação; somente estado explicitamente permitido libera o indicador da interface.
