@@ -4,10 +4,10 @@
 
 - Branch `fatia/site-composicao-visual`. A imagem editorial foi retirada de trás do painel e aparece inteira em uma seção própria. A prévia do hero agora tem composição sólida e navegação compacta no celular.
 - Carrossel integrado na rota pública com cinco funcionalidades, linhas SVG medidas entre anotações e painel, animação de fluxo, troca automática, pausa por foco/hover, controles, teclado e movimento reduzido.
-- Chromium local: E2E da demonstração e imagem editorial PASS (1/1); testes de componente e integridade da marca PASS (8/8); lint, Prettier e typecheck PASS. Build local em execução. Testes de viewport 1440/390 px verificaram navegação e largura sem overflow.
+- Chromium local: E2E da demonstração e imagem editorial PASS (1/1); testes de componente e integridade da marca PASS (8/8); lint, Prettier e typecheck PASS. A suíte Web da CI passou com 129 arquivos e 371 testes. Testes de viewport 1440/390 px verificaram navegação e largura sem overflow.
 - Revisão independente estática sem achados acionáveis, além de oportunidade de variantes responsivas da foto sem impacto medido. A revisão visual foi local, sem homologação com participantes.
-- O último CI publicado no commit anterior `126db1d` terminou verde. O novo checkpoint visual aguarda build, push e CI próprio.
-- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+- Frontend gates [825](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845899) e Backend gates [791](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845831) concluíram verdes no SHA `11609eca79c44c5eb3d0f136ccc1c3d94bc052d2`. Esse checkpoint já está publicado.
+- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. FE-08-03/04 seguem `LOCAL_VERIFIED` porque a CI com transporte sintético não prova autorização, deduplicação ou auditoria no servidor. Previsão provisória 3–5 dias úteis para os gates visuais restantes do Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
 
 
 ## Composição visual e carrossel da plataforma

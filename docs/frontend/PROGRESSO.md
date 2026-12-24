@@ -5,8 +5,9 @@
 - Foto editorial separada da prévia do painel. Hero adaptado a desktop e celular, sem overflow horizontal nos viewports de 1440 e 390 px.
 - Carrossel ativo na landing com cinco abas, SVG responsivo com fluxo, autoplay, pausa, foco, teclado e movimento reduzido. Conteúdo sintético identificado.
 - E2E Chromium da interação e imagem PASS (1/1). Testes de componente e integridade da marca PASS (8/8), lint, Prettier e typecheck PASS. Revisão independente estática sem achados acionáveis.
-- Sem homologação com participantes. Variantes da imagem para redes menores continuam oportunidade sem ganho medido. Novo CI aguarda push.
-- Progresso oficial Web 68/85 MUST = 80,0%, global 69/112 MUST = 61,6%, matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória 3–5 dias úteis para gates visuais Web e 7–12 para RELEASE_READY, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+- Frontend gates [825](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845899) e Backend gates [791](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51533845831) concluíram verdes no SHA `11609eca79c44c5eb3d0f136ccc1c3d94bc052d2`. A suíte Web executou 129 arquivos e 371 testes.
+- Sem homologação com participantes. Variantes da imagem para redes menores continuam oportunidade sem ganho medido. FE-08-03/04 permanecem locais: transporte sintético não verifica autorização, deduplicação ou auditoria no servidor.
+- Progresso oficial: Web 68/85 MUST = 80,0%; global 69/112 MUST = 61,6%; matriz 88/174 CI_VERIFIED = 50,6%. Previsão provisória: 3–5 dias úteis para os gates visuais restantes do Web e 7–12 dias úteis até RELEASE_READY, condicionada a backend, homologação e revisão independente. Não há ETA confiável para 100%.
 
 
 ### Composição visual da plataforma
