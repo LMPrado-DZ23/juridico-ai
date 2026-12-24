@@ -10,11 +10,11 @@
 
 ## FE-16-02 com E2E autenticado preparado — 2026-12-24
 
-- `authenticated-mcp.spec.ts` agora verifica no fluxo autorizado do tenant A que o visualizador de autos mostra indisponibilidade, não apresenta páginas/referências ou botões operacionais fictícios e não chama o endpoint de autos sem contrato.
-- Local: `fe16-autos-viewer.test.tsx` `2/2 PASS`, typecheck PASS, ESLint focal PASS após ajuste de formatação. O E2E deste diff ainda aguarda Frontend gates; FE-16-02 continua `LOCAL_VERIFIED`.
-- Percentuais sem mudança: Web `65/85 MUST = 76,5%`; global `66/112 MUST = 58,9%`; matriz `85/174 CI_VERIFIED = 48,9%`.
-- A consulta dos runs do commit documental `441710a` foi bloqueada por rate limit da API GitHub; o SHA remoto foi confirmado por `git ls-remote`. Resultado terminal dos jobs nativos daquele run permanece sem confirmação.
-- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`; homologação real e revisão independente ainda são necessárias.
+- `authenticated-mcp.spec.ts` verifica no fluxo autorizado do tenant A que o visualizador mostra indisponibilidade, não apresenta páginas/controles fictícios e não chama o endpoint de autos sem contrato.
+- Local: teste focal `2/2 PASS`, typecheck PASS, ESLint focal PASS. Frontend gates [51492142815](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51492142815), SHA `6bc3d74845a253397f8661dc85312a1217d69c6d`, passou Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium/Firefox/WebKit. FE-16-02 promovido a `CI_VERIFIED`.
+- Progresso: Web `66/85 MUST = 77,6%`; global `67/112 MUST = 59,8%`; matriz `86/174 CI_VERIFIED = 49,4%`.
+- Mobile iOS e Android ainda executavam na última observação. Os E2E usam FastAPI/PostgreSQL sintéticos; não comprovam OCR, documentos reais ou backend hospedado.
+- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a jobs nativos, backend, homologação e revisão independente.
 
 ## Confirmação do FE-14-08 e recuperação do Lighthouse — 2026-12-23
 

@@ -11,9 +11,11 @@
 ### E2E do visualizador de autos preparado — 2026-12-24
 
 - FE-16-02 recebeu asserções no E2E autenticado para verificar o aviso de indisponibilidade, ausência de páginas e controles operacionais e ausência de chamada ao endpoint de autos quando o contrato não existe.
-- EVIDENCE local: teste focal `fe16-autos-viewer.test.tsx` -> `2/2 PASS`; typecheck e ESLint focal -> PASS após correção de formatação; E2E autenticado ainda não executado no CI para este diff.
-- FE-16-02 permanece `LOCAL_VERIFIED`; nenhum percentual foi alterado. A API do GitHub retornou `HTTP 403 rate limit` ao consultar o run disparado pelo push documental `441710a`; a validação do E2E anterior e os jobs Mobile continuam sem consulta terminal confirmada.
-- Próximo gate: Frontend gates para asserções de autos em Chromium/Firefox/WebKit; atualizar a matriz somente após resultado verde.
+- EVIDENCE local: teste focal `fe16-autos-viewer.test.tsx` -> `2/2 PASS`; typecheck e ESLint focal -> PASS após correção de formatação.
+- EVIDENCE CI: Frontend gates [51492142815](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51492142815), SHA `6bc3d74845a253397f8661dc85312a1217d69c6d`: Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium/Firefox/WebKit passaram. FE-16-02 foi promovido a `CI_VERIFIED`.
+- Percentuais recalculados: Web completo `66/85 MUST = 77,6%`; global `67/112 MUST = 59,8%`; matriz `86/174 CI_VERIFIED = 49,4%`.
+- No último status, Mobile iOS e Android ainda executavam no Frontend gates; não inferir CI global completo. O E2E usa FastAPI/PostgreSQL sintéticos e não homologa backend hospedado, OCR ou autos reais.
+- Previsão provisória: `3–5 dias úteis` para os gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionada aos jobs nativos, backend, homologação e revisão independente.
 
 ### CI verde e FE-05-04 verificado — 2026-12-24
 
