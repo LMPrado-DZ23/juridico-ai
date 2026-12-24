@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-07-04 implementado localmente; CI pendente — 2026-12-24
+
+- Branch `fatia/fe-07-04-consultive-block`, commit de código `3ed8126`, baseada no checkpoint `fd87ede`. Implementação local do bloqueio consultivo: inventário incompleto/desconhecido, estado de citação ausente ou citação bloqueante impede liberação; somente estado explicitamente permitido libera o indicador da interface.
+- EVIDENCE local: teste focal `11/11 PASS`; ESLint focal PASS; typecheck PASS; build PASS; `git diff --check` PASS. E2E autenticado sintético foi adicionado, mas não rodou localmente por falta do serviço FastAPI. Revisão independente estática sem achados acionáveis.
+- Estado da aceitação FE-07-04: `LOCAL_VERIFIED`, aguardando CI no SHA da implementação. Não cobre exportação real, MFA/liberação humana ou backend homologado.
+- Progresso sem promoção: Web `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`.
+- Previsão provisória: `3–5 dias úteis` para gates visuais Web restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Não há ETA confiável para `FRONTEND_10_DE_10`.
+- Próximo passo: verificar diff, commit/push desta branch, consultar Frontend e Backend gates, corrigir falhas ou registrar os resultados reais. Sem merge ou deploy.
+
 ## FE-16-03 e CI nativo — 2026-12-24
 
 - Branch `fatia/fe-05-02-response-validation`, SHA de código `68c3fd1683701fd9ed1216a2a99c7893d7a5ddbc` (`68c3fd1`). Frontend gates [51493861827](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861827) e Backend gates [51493861823](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861823) concluíram `success` no mesmo SHA.

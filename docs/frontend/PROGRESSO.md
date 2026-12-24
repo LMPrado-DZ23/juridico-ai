@@ -1,5 +1,14 @@
 # Progresso do frontend
 
+### FE-07-04 implementado localmente — aguardando CI — 2026-12-24
+
+- O portão consultivo agora bloqueia a exportação quando o inventário está incompleto ou não confirmado, quando falta estado de citação e quando há citação bloqueante. Só mostra liberação quando inventário e estados contratuais permitem.
+- EVIDENCE local: `npm --workspace apps/web run test -- --run tests/evidence-matrix.test.ts` -> `11/11 PASS`; ESLint focal -> PASS; `npm --workspace apps/web run typecheck` -> PASS; `npm --workspace apps/web run build` -> PASS; `git diff --check` -> PASS. O build preservou avisos existentes de imports/Rollup e diretivas `use client`.
+- Um E2E autenticado com resposta sintética foi acrescentado para cobrir inventário incompleto apesar de citação `CONFIRMADA`; não foi executado localmente porque o serviço FastAPI de teste não está disponível. A revisão independente do diff foi estática e não encontrou achado acionável.
+- FE-07-04 permanece `LOCAL_VERIFIED` até CI passar. Isso verifica o bloqueio da interface; não homologa autorização humana/MFA, exportação real ou backend.
+- Progresso permanece Web `67/85 MUST = 78,8%`; global `68/112 MUST = 60,7%`; matriz `87/174 CI_VERIFIED = 50,0%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web restantes e `7–12 dias úteis` para `RELEASE_READY`, condicionada a backend, homologação e revisão independente; sem ETA confiável para `FRONTEND_10_DE_10`.
+- Código registrado no commit `3ed8126` da branch `fatia/fe-07-04-consultive-block`; aguarda push autorizado pelo usuário e os resultados dos workflows.
+
 ### FE-16-03 e gates nativos concluídos — 2026-12-24
 
 - A tentativa 2 do Frontend gates [51493861827](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861827), no SHA `68c3fd1683701fd9ed1216a2a99c7893d7a5ddbc`, concluiu `success` em todos os oito jobs: Web (typecheck, testes/contratos, lint, build, E2E público/Axe/teclado e Lighthouse), E2E autenticado Chromium/Firefox/WebKit, Mobile estrutural, Android Maestro, iOS Simulator e Desktop. Backend gates [51493861823](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51493861823), no mesmo SHA, também concluiu `success`.
