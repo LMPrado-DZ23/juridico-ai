@@ -8,6 +8,13 @@
 - O workflow Frontend gates ainda tinha Mobile iOS e Android em execução na última observação; o conjunto completo do workflow, portanto, ainda não estava terminal. Há limitação temporária da API REST do GitHub (`HTTP 403 rate limit`), e consultas adicionais do run podem falhar durante a recuperação. Não usar esta promoção como evidência de CI nativo completo.
 - Previsão provisória mantida: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, sujeita aos resultados nativos, backend, homologação e revisão independente. Ainda não há ETA confiável para `FRONTEND_10_DE_10`.
 
+### E2E do visualizador de autos preparado — 2026-12-24
+
+- FE-16-02 recebeu asserções no E2E autenticado para verificar o aviso de indisponibilidade, ausência de páginas e controles operacionais e ausência de chamada ao endpoint de autos quando o contrato não existe.
+- EVIDENCE local: teste focal `fe16-autos-viewer.test.tsx` -> `2/2 PASS`; typecheck e ESLint focal -> PASS após correção de formatação; E2E autenticado ainda não executado no CI para este diff.
+- FE-16-02 permanece `LOCAL_VERIFIED`; nenhum percentual foi alterado. A API do GitHub retornou `HTTP 403 rate limit` ao consultar o run disparado pelo push documental `441710a`; a validação do E2E anterior e os jobs Mobile continuam sem consulta terminal confirmada.
+- Próximo gate: Frontend gates para asserções de autos em Chromium/Firefox/WebKit; atualizar a matriz somente após resultado verde.
+
 ### CI verde e FE-05-04 verificado — 2026-12-24
 
 - No SHA `882635f4f35c2e26af432d0a629321397be3eaae`, o Frontend gates [51470735314](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735314) concluiu `success` na tentativa 2; o Backend gates [51470735366](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735366) também concluiu `success`. Typecheck, testes/contratos, lint, build, E2E público/Axe/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android, iOS, Mobile estrutural e Desktop passaram.

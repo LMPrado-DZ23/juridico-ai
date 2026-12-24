@@ -696,6 +696,7 @@ test.describe("Central MCP autenticada", () => {
   }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     const legacyProcessRequests: string[] = [];
+    const autosContractRequests: string[] = [];
     const legacyProcessRelations = new Set([
       "processes",
       "process_parties",
@@ -727,6 +728,12 @@ test.describe("Central MCP autenticada", () => {
       ) {
         legacyProcessRequests.push(`${request.method()} ${url.pathname}`);
       }
+      if (
+        url.pathname === `/api/v1/processos/${CASE_A}/autos` ||
+        url.pathname.startsWith(`/api/v1/processos/${CASE_A}/autos/`)
+      ) {
+        autosContractRequests.push(`${request.method()} ${url.pathname}`);
+      }
     });
     await page.goto(`/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
@@ -734,6 +741,15 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
+    const autosViewer = page.locator(`[data-process-id="${CASE_A}"]`);
+    await expect(
+      autosViewer.getByRole("heading", { name: "Visualizador de autos indisponível" }),
+    ).toBeVisible();
+    await expect(autosViewer.getByText(/Nenhuma página ou referência foi carregada/)).toBeVisible();
+    await expect(autosViewer.getByRole("heading", { name: "Referências" })).toBeVisible();
+    await expect(autosViewer.getByRole("button")).toHaveCount(0);
+    await expect(autosViewer.getByText(/Página \d+ de \d+/)).toHaveCount(0);
+    expect(autosContractRequests).toEqual([]);
     await expect(page.getByText("Sofia IA no caso")).toBeVisible();
     await expect(page.getByText(/Nenhuma análise foi executada neste ambiente/)).toBeVisible();
     await expect(
