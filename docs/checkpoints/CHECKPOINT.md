@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Debate: consulta condicionada à permissão — 2026-12-24
+
+- Branch `fatia/fe-08-02-debate-permissoes`, baseada em `d8415b5`. A lista aguarda a identidade e habilita consulta somente com `process.view` ou administrador. A sala mantém o motor bloqueado sem contrato homologado; texto corrigido.
+- EVIDENCE: 2 testes locais PASS, typecheck PASS, ESLint focal PASS, `git diff --check` PASS. FE-08-02 não foi promovido: contrato operacional do cliente de debate ainda não homologado.
+- Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352) no SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee` terminou `success` em todos os jobs, inclusive iOS. Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) passou.
+- No SHA `d8415b5`, Backend gates [51512404875](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404875) passou; Web e três navegadores autenticados do Frontend gates [51512404855](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404855) passaram, jobs nativos ainda em execução na última consulta.
+- Progresso: Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+- Próximo passo: commit/push desta fatia e acompanhar workflows; não promover cliente sem contrato e evidência.
+
 ## FE-10-05: recuperação de criação de minuta — 2026-12-24
 
 - Branch `fatia/fe-10-05-idempotencia-minutas`, baseada em `99aa634`. Serviço prepara operação imutável; hook retém chave e conteúdo em falha e permite retry explícito, bloqueando novo envio enquanto há operação incerta.

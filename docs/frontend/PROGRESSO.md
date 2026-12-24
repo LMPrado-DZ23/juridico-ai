@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### Debate: consulta condicionada à permissão — 2026-12-24
+
+- A lista aguarda a identidade e só habilita a consulta de processos com `process.view` ou perfil administrador. A sala permanece bloqueada sem contrato do motor homologado; o texto agora descreve esse estado.
+- EVIDENCE local: `tests/debate-permissions.test.tsx` -> `2/2 PASS` (carregamento, acesso negado, acesso permitido e sala online/offline); typecheck, ESLint focal e `git diff --check` PASS. FE-08-02 permanece `LOCAL_VERIFIED`; integração real do cliente de debate ainda não verificada.
+- Frontend gates [51510272352](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272352), SHA `99aa634d0e0f5d4daf8878ee05ae7641af3c04ee`, concluiu `success` em todos os jobs, inclusive iOS. Backend gates [51510272358](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51510272358) também passou.
+- No SHA `d8415b5`, Backend gates [51512404875](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404875) passou; no Frontend gates [51512404855](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51512404855), Web e os três navegadores autenticados passaram, com testes nativos ainda em execução na última consulta. FE-10-05 segue sem promoção.
+- Progresso oficial Web `68/85 MUST = 80,0%`; global `69/112 MUST = 61,6%`; matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória: `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente; sem ETA confiável para `FRONTEND_10_DE_10`.
+
 ### FE-10-05: repetição de minutas preparada — 2026-12-24
 
 - O serviço prepara chave e cópia imutável do conteúdo por operação. O hook retém a criação após falha, impede novo envio enquanto há resultado incerto e oferece tentativa explícita com a mesma chave. Abandonar a operação exige decisão explícita do consumidor.
