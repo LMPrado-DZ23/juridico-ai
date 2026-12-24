@@ -14,10 +14,11 @@ function unavailableProcessLookup(resource: string): never {
 
 type ProcessLookupOption = { id: string; name: string };
 
-export function useProcesses(filters: ProcessFilters = {}) {
+export function useProcesses(filters: ProcessFilters = {}, enabled = true) {
   return useQuery({
     queryKey: ["processes", filters],
     queryFn: () => processService.listProcesses(filters),
+    enabled,
   });
 }
 
