@@ -3,6 +3,7 @@ import { useRef } from "react";
 import {
   legalDraftService,
   prepareCreateDraft,
+  prepareUpdateDraft,
   type CreateDraftInput,
 } from "../services/legalDraftService";
 import { toast } from "sonner";
@@ -19,6 +20,47 @@ export function useLegalDrafts() {
     queryKey: ["legal-drafts"],
     queryFn: () => legalDraftService.getDrafts(),
   });
+}
+
+// O consumidor deve remontar o hook ao trocar de minuta ou identidade autenticada.
+export function useUpdateLegalDraft(draftId: string) {
+  const pending = useRef<ReturnType<typeof prepareUpdateDraft> | null>(null);
+  const sending = useRef(false);
+
+  async function save(content: string) {
+    if (sending.current) throw new Error("Salvamento em andamento.");
+    if (
+      pending.current &&
+      (pending.current.id !== draftId || pending.current.input.content !== content)
+    ) {
+      throw new Error("Confirme a operação anterior antes de alterar o texto.");
+    }
+    const operation = pending.current ?? prepareUpdateDraft(draftId, { content });
+    pending.current = operation;
+    sending.current = true;
+    try {
+      const result = await legalDraftService.updateDraft(operation);
+      pending.current = null;
+      return result;
+    } finally {
+      sending.current = false;
+    }
+  }
+
+  async function retryPending() {
+    const operation = pending.current;
+    if (!operation || operation.id !== draftId) throw new Error("Nenhuma operação pendente.");
+    return save(operation.input.content ?? "");
+  }
+
+  // Só chamar após o usuário aceitar o risco de uma resposta anterior incerta.
+  function abandonPending() {
+    if (sending.current) return false;
+    pending.current = null;
+    return true;
+  }
+
+  return { save, retryPending, abandonPending };
 }
 
 export function useCreateLegalDraft() {

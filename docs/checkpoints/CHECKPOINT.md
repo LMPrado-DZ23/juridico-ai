@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Recuperação de edição de minutas
+
+- O hook retém a operação de edição após falha e permite repetir o mesmo conteúdo e a mesma chave. Conteúdo diferente exige resolver ou abandonar explicitamente a operação anterior.
+- Três testes focais, lint e typecheck passaram. A integração ao editor e a deduplicação no servidor ainda exigem contrato autorizado. FE-10-09 permanece LOCAL_VERIFIED.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## Editor de versões e referências de minutas
 
 - Editor controlado recebe versão, texto e referências do consumidor autorizado. Preserva texto em falha, permite descarte local e bloqueia novo envio após confirmação até remontagem com a versão confirmada.
