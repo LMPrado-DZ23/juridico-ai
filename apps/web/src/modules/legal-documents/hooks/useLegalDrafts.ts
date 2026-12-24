@@ -7,17 +7,22 @@ import {
   type CreateDraftInput,
 } from "../services/legalDraftService";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 export function useLegalTemplates() {
+  const { user, profile, loading } = useAuth();
   return useQuery({
-    queryKey: ["legal-templates"],
+    queryKey: ["legal-templates", user?.id, profile?.company_id],
+    enabled: !loading && !!user?.id && !!profile?.company_id,
     queryFn: () => legalDraftService.getTemplates(),
   });
 }
 
 export function useLegalDrafts() {
+  const { user, profile, loading } = useAuth();
   return useQuery({
-    queryKey: ["legal-drafts"],
+    queryKey: ["legal-drafts", user?.id, profile?.company_id],
+    enabled: !loading && !!user?.id && !!profile?.company_id,
     queryFn: () => legalDraftService.getDrafts(),
   });
 }
