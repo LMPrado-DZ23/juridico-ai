@@ -1,5 +1,10 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Testes de interação da instalação PWA
+
+- Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
+- Web 69/85 MUST (81,2%), global 70/112 (62,5%). Estimativa provisória de 3–5 dias úteis para gates visuais e 7–12 até RELEASE_READY, condicionada a integrações e homologação.
+
 ## Instalação do PWA pela landing
 
 - A landing oferece instalação nativa quando o navegador disponibiliza o evento e instruções alternativas para iOS e outros navegadores. Oculta a seção no modo standalone.
