@@ -821,7 +821,8 @@ test.describe("Central MCP autenticada", () => {
         hasText: "Exportação bloqueada: o inventário informa autos incompletos.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("CONFIRMADA", { exact: true }).first()).toBeVisible();
+    const citationCard = page.getByText("Trecho sintético de teste.", { exact: true }).locator("..");
+    await expect(citationCard.getByText("CONFIRMADA", { exact: true })).toBeVisible();
     await expect(
       page.getByText("Nenhuma condição bloqueante nas citações retornadas."),
     ).toHaveCount(0);
