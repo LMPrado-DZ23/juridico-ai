@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### Sala de Debate com configuração e controles preparados
+
+- A sala oferece seleção de provedores e modelos autorizados, papéis distintos, limites de rodadas e orçamento, histórico de argumentos, objeções, referências e intervenções. Controles dependem das capacidades recebidas e preservam a chave na repetição de comandos.
+- A conexão valida o estado, vincula a sala ao processo e aguarda a confirmação da chave da operação pelo servidor após um comando. Sem adaptador válido, a rota mantém a sala indisponível. O modelo interno e as pendências de integração estão em [DEBATE_INTEGRACAO.md](DEBATE_INTEGRACAO.md).
+- O backend atual não expõe execução de debate. FE-08-03 e FE-08-04 têm implementação local com transporte sintético, sem homologação de autorização, custo ou deduplicação no servidor. FE-08-02 ainda depende do cliente HTTP real.
+- Progresso oficial permanece Web `68/85 MUST = 80,0%`, global `69/112 MUST = 61,6%`, matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória de `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+- O CI 819 falhou por divergência de texto no E2E da lista de Debate. A correção foi enviada à branch anterior no SHA `7c9b828`, com Frontend gates [51515033442](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51515033442) em execução na última consulta e Backend gates [51515033486](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51515033486) aprovado.
+
 ### Debate: consulta condicionada à permissão — 2026-12-24
 
 - A lista aguarda a identidade e só habilita a consulta de processos com `process.view` ou perfil administrador. A sala permanece bloqueada sem contrato do motor homologado; o texto agora descreve esse estado.

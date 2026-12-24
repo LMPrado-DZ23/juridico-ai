@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Sala de Debate preparada para integração
+
+- Branch `fatia/fe-08-sala-debate-operacional`. Interface com configuração, sessão, referências, intervenções e controles condicionados a estado validado e capacidades do servidor. Retentativas preservam comando e chave. A aba confere vínculo com processo e aguarda confirmação da chave da operação pelo servidor.
+- O contrato interno e o mapeamento exigido estão em `docs/frontend/DEBATE_INTEGRACAO.md`. O backend não expõe motor de debate. A rota sem adaptador permanece indisponível. FE-08-03 e FE-08-04 são verificáveis localmente com transporte sintético, sem homologação real.
+- CI 819 falhou por texto esperado no E2E da lista. A correção foi enviada à branch anterior em `7c9b828`; Backend gates 786 passou e Frontend gates 820 ainda executava na última consulta.
+- Progresso oficial Web `68/85 MUST = 80,0%`, global `69/112 MUST = 61,6%`, matriz `88/174 CI_VERIFIED = 50,6%`. Previsão provisória de `3–5 dias úteis` para gates visuais Web e `7–12 dias úteis` até `RELEASE_READY`, condicionada a backend, homologação e revisão independente. Sem ETA confiável para 100%.
+
 ## Debate: consulta condicionada à permissão — 2026-12-24
 
 - Branch `fatia/fe-08-02-debate-permissoes`, baseada em `d8415b5`. A lista aguarda a identidade e habilita consulta somente com `process.view` ou administrador. A sala mantém o motor bloqueado sem contrato homologado; texto corrigido.
