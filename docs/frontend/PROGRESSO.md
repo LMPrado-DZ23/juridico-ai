@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+### CI verde e FE-05-04 verificado — 2026-12-24
+
+- No SHA `882635f4f35c2e26af432d0a629321397be3eaae`, o Frontend gates [51470735314](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735314) concluiu `success` na tentativa 2; o Backend gates [51470735366](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735366) também concluiu `success`. Typecheck, testes/contratos, lint, build, E2E público/Axe/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android, iOS, Mobile estrutural e Desktop passaram.
+- FE-05-04 foi promovido a `CI_VERIFIED`: a ficha do processo confirma as mensagens de indisponibilidade e mantém desabilitados os controles de tarefa e anotação sem contrato de escrita. A primeira tentativa iOS falhou com `IOSDriverTimeoutException` ao iniciar o XCTest driver após build/instalação; o runner emitiu aviso de capacidade macOS. O job isolado repetido no mesmo SHA passou na tentativa 2; falha original preservada no histórico.
+- Percentuais recalculados pela matriz: Web MUST `64/85 = 75,3%`; global MUST `65/112 = 58,0%`; critérios `CI_VERIFIED` `84/174 = 48,3%`. Esta mudança é cobertura verificada do requisito Web; não equivale a homologação de escrita real no backend.
+- Previsão provisória mantida: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend, homologação e revisão independente. Ainda não há ETA confiável para `FRONTEND_10_DE_10`.
+
 ### Rerun iOS verde e FE-05-04 preparado — 2026-12-23
 
 - No Frontend gates [51459649613](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51459649613), SHA `44aa7af9fec09e5547c5593701d4e5b41f79ece5`, o attempt 1 falhou apenas no driver XCTest do Maestro iOS após build e instalação bem-sucedidos. `gh run rerun 51459649613 --failed` executou somente o job iOS; o attempt 2 concluiu `success`. Os outros jobs do workflow e o Backend gates [51459649676](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51459649676) já haviam passado no SHA original. A repetição sem mudança de código sustenta falha transitória do runner, registrada sem mascarar o primeiro resultado.
