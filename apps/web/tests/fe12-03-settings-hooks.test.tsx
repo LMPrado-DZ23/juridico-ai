@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettingsPage } from "@/routes/configuracoes/index";
+
+afterEach(cleanup);
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), online: vi.fn() }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: mocks.auth }));
@@ -28,5 +30,17 @@ describe("FE-12-03 ordem dos hooks de configurações", () => {
     mocks.auth.mockReturnValue({ loading: false, profile: { id: "perfil-sintetico" } });
     rerender(<SettingsPage />);
     expect(screen.getByText("Administração indisponível neste ambiente")).toBeTruthy();
+  });
+});
+
+describe("FE-12-02 estados administrativos sem contrato", () => {
+  it("informa ausência de dados e conexão sem apresentar usuários fictícios", () => {
+    mocks.online.mockReturnValue(false);
+    mocks.auth.mockReturnValue({ loading: false, profile: { id: "perfil-sintetico" } });
+    render(<SettingsPage />);
+    expect(screen.getByText("Sem conexão · alterações pausadas")).toBeTruthy();
+    expect(screen.getByText("Administração indisponível neste ambiente")).toBeTruthy();
+    expect(screen.getByText(/Nenhum usuário foi carregado/)).toBeTruthy();
+    expect(screen.getByText("Dados de assentos indisponíveis")).toBeTruthy();
   });
 });

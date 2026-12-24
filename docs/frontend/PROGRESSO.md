@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+## FE-12-02: indisponibilidade administrativa e modo offline
+
+- Teste de renderização cobre aviso offline, ausência de usuários carregados e indisponibilidade de assentos. Dois testes focais e lint passaram.
+- FE-12-02 permanece LOCAL_VERIFIED. O estado vazio após resposta válida ainda depende do contrato administrativo.
+- Frontend 829 e Backend 795 passaram em 8da345d7c228effcb19f0fa6fcddb6f7c99f94ca. O job iOS passou na segunda tentativa após timeout do driver.
+- Progresso Web 69/85 MUST (81,2%), global 70/112 (62,5%). Previsão provisória de 3–5 dias úteis para gates visuais Web e 7–12 até RELEASE_READY, condicionada a backend e homologação.
+
+
 ## FE-12-03 verificado na CI
 
 - Frontend 828 e Backend 794 concluíram verdes no SHA 0e1dd5af9816109cbbbe41e0791a0f7b045aed12. O log Web confirma execução do teste de transição de sessão.
