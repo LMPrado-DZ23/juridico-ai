@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+### E2E da ficha de caso validado em três navegadores — 2026-12-24
+
+- No SHA `d34e0098ccca79d6a2569bf1d5611991d82a1839`, o job Web do Frontend gates [51488179340](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179340) passou typecheck, testes/contratos, lint, build, E2E público/Axe/teclado e Lighthouse. Os E2E autenticados Chromium, Firefox e WebKit também passaram; Backend gates [51488179270](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179270) passou.
+- FE-16-01 foi promovido a `CI_VERIFIED`: o teste observa as requisições antes das fixtures e falha se a ficha consultar relações REST legadas de processos/tarefas; a UI mantém indisponíveis tarefas e anotações sem contrato de escrita. Os ambientes E2E usam FastAPI/PostgreSQL sintéticos; backend hospedado, escrita real e dados jurídicos reais não foram homologados.
+- Percentuais recalculados: Web completo `65/85 MUST = 76,5%`; global `66/112 MUST = 58,9%`; matriz `85/174 CI_VERIFIED = 48,9%`. A promoção cobre somente o critério FE-16-01.
+- O workflow Frontend gates ainda tinha Mobile iOS e Android em execução na última observação; o conjunto completo do workflow, portanto, ainda não estava terminal. Há limitação temporária da API REST do GitHub (`HTTP 403 rate limit`), e consultas adicionais do run podem falhar durante a recuperação. Não usar esta promoção como evidência de CI nativo completo.
+- Previsão provisória mantida: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, sujeita aos resultados nativos, backend, homologação e revisão independente. Ainda não há ETA confiável para `FRONTEND_10_DE_10`.
+
 ### CI verde e FE-05-04 verificado — 2026-12-24
 
 - No SHA `882635f4f35c2e26af432d0a629321397be3eaae`, o Frontend gates [51470735314](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735314) concluiu `success` na tentativa 2; o Backend gates [51470735366](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51470735366) também concluiu `success`. Typecheck, testes/contratos, lint, build, E2E público/Axe/Lighthouse, E2E autenticado Chromium/Firefox/WebKit, Android, iOS, Mobile estrutural e Desktop passaram.

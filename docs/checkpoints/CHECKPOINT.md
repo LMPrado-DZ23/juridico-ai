@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## FE-16-01 validado pelos gates Web — 2026-12-24
+
+- Branch `fatia/fe-05-02-response-validation`, SHA de código `d34e0098ccca79d6a2569bf1d5611991d82a1839`. Backend gates [51488179270](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179270) passou. No Frontend gates [51488179340](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51488179340), Web/typecheck/testes/lint/build/E2E público/Axe/Lighthouse e E2E autenticado Chromium, Firefox e WebKit passaram.
+- FE-16-01 promovido a `CI_VERIFIED`: a ficha não chama tabelas REST legadas de processos/tarefas e apresenta tarefas/anotações indisponíveis quando não há contrato. A evidência usa backend sintético FastAPI/PostgreSQL; escrita real, backend hospedado e autos jurídicos reais não foram homologados.
+- Progresso: Web completo `65/85 MUST = 76,5%`; global `66/112 MUST = 58,9%`; matriz `85/174 CI_VERIFIED = 48,9%`.
+- No último status disponível, jobs Mobile iOS/Android ainda executavam; não declarar o workflow global completo. Consultas posteriores foram limitadas pela API do GitHub (`HTTP 403 rate limit`). Reconsultar antes de documentar o resultado terminal e registrar eventual falha/transitoriedade sem ocultá-la.
+- Previsão provisória: `3–5 dias úteis` para gates visuais restantes e `7–12 dias úteis` até `RELEASE_READY`, condicionados a backend, homologação e revisão independente. Não há ETA confiável para 100%.
+
 ## Confirmação do FE-14-08 e recuperação do Lighthouse — 2026-12-23
 
 - Push `efcedd1` permanece no GitHub. Backend [51432719528](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719528) passou. Frontend [51432719392](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51432719392), attempt 2, terminou `success` com Web/Lighthouse, Chromium/Firefox/WebKit autenticados, Desktop e Mobile iOS/Android.
