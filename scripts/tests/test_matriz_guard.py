@@ -120,6 +120,11 @@ class MatrixGuardTests(unittest.TestCase):
                 before = {'A': {'prioridade': 'MUST'}}
                 after = {'A': {'prioridade': 'SHOULD'}}
                 self.assertTrue(guard.changes('produto', before, after))
+                git('update-ref', 'refs/remotes/origin/fase/web', base)
+                fatia = 'refs/heads/fatia/teste'
+                event = {'repository': {'full_name': guard.REPOSITORY}, 'ref': fatia,
+                         'before': squash, 'after': head}
+                self.assertEqual(guard.ci_base('push', event, head, fatia), base)
 
     def test_guard_bootstrap_and_maintenance_after_squash(self):
         import csv
@@ -339,8 +344,10 @@ class MatrixGuardTests(unittest.TestCase):
                 row = rows[key]
                 self.assertEqual([row[f] for f in ('requisito', 'persona', 'prioridade',
                                                     'portao', 'criterio_aceite')], cells[1:])
-                self.assertIn('d10287297dca65b55a1d2355097da76a065d8cc3', row['origem_plano'])
+                self.assertEqual(row['origem_plano'], 'Plano Mestre consolidado 2.0 §32.5')
                 self.assertEqual(row['estado'], 'NOT_VERIFIED')
+                self.assertTrue(guard.official_addition(key, row, fixture))
+                self.assertFalse(guard.official_addition(key, {**row, 'origem_plano': 'origem falsa'}, fixture))
         plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
         reference = guard.trusted_reference()
         plan += '\n' + fixture

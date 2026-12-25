@@ -1,3 +1,5 @@
+Fixture candidata do PR #6, SHA `d10287297dca65b55a1d2355097da76a065d8cc3`. A ratificação depende do plano na base.
+
 ### 32.5 Requisitos
 
 Extensão da matriz de §12, com as regras de §31.4 para prioridade e herança.

@@ -1,5 +1,25 @@
 # Progresso do frontend
 
+## Reconciliação provisória da fatia da matriz
+
+Base de comparação informada `353b29f`. Indicadores separados conforme §29.2. A contagem abaixo descreve o candidato local, ainda sujeito à revisão independente e à ratificação da §32.5.
+
+| Matriz e recorte | MUST com aceite comprovado nesta fatia | Denominador MUST |
+|---|---:|---:|
+| Frontend Web (G-WEB-1/2/3) | 0 | 121 |
+| Frontend Mobile (G-MOB) | 0 | 5 |
+| Frontend Desktop (G-DESK) | 0 | 0 |
+| Frontend demais portões | 0 | 8 |
+| Produto G-WEB-1/2/3 | 0 | 46 |
+| Produto G-MOB | 0 | 3 |
+| Produto G-DESK | 0 | 1 |
+| Produto demais portões, incluindo G-LOCAL preliminar | 0 | 16 |
+
+Frontend 134 MUST e produto 66 MUST, sem soma entre matrizes. As linhas locais, parciais e bloqueadas não contam como aceite. A CI de frontend da fase no SHA base passou no run [51730574654](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51730574654), incluindo Android após a falha anterior de dispositivo offline. A execução verde não homologa automaticamente cada requisito nem o candidato atual. Nenhuma linha foi promovida a CI_VERIFIED nesta reconciliação.
+
+O portão sensível aguarda revisão independente do Claude. A proteção externa do workflow e a ratificação do PR #6 permanecem pendentes de verificação.
+
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

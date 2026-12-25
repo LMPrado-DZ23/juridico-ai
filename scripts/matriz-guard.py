@@ -84,7 +84,7 @@ def run_ids(evidence):
 
 
 REFERENCE = ROOT / 'scripts/matriz-guard-reference.json'
-REFERENCE_HASH = '4ec6fe89196d4041c1d58e3dd4ab3c2f9e8df3bdd584de4a00e2b6f9e20d15ce'
+REFERENCE_HASH = 'dbbe5fbe1cfb30c70da8eeeeb9a8c61664b789181f25f746b22ecb4ed2704523'
 REPOSITORY = 'LMPrado-DZ23/juridico-ai'
 CHECKPOINT = ROOT / 'docs/checkpoints/CHECKPOINT.md'
 # Aprovações são verificadas exclusivamente por approved_records via API.
@@ -272,8 +272,11 @@ def ci_base(event_name, event, head, ref):
                         '--unshallow', 'origin', base, head], cwd=ROOT, check=True)
     if not git_ancestor(base, head):
         raise ValueError('Base ausente, inválida ou sem ancestralidade; obtenha o histórico completo')
-    # O evento comprova a continuidade do checkout. A comparação de política
-    # usa sempre a fase fixada, inclusive após vários pushes na mesma branch.
+    if event_name == 'push' and ref.startswith('refs/heads/fatia/'):
+        phase = git('merge-base', head, 'origin/fase/web').decode().strip()
+        if not valid_sha(phase) or not git_ancestor(phase, base):
+            raise ValueError('Fatia sem base de fase verificável')
+        return phase
     return base
 
 
@@ -449,13 +452,14 @@ def bootstrap_errors(rows, plan, candidate=False):
 
 def official_addition(key, row, plan):
     """Aceita somente campos literais de uma tabela da base ratificada."""
-    tables = [plan_table_325(plan), plan_table(plan, '31.4', '31.5')]
-    for table in tables:
+    for section in ('32.5', '31.4'):
+        table = plan_table_325(plan) if section == '32.5' else plan_table(plan, '31.4', '31.5')
         if key in table:
             c = table[key]
+            origin = f'Plano Mestre consolidado 2.0 §{section}'
             return all(row.get(k) == v for k, v in dict(
                 requisito=c[1], persona=c[2], prioridade=c[3], portao=c[4],
-                criterio_aceite=c[5]).items())
+                criterio_aceite=c[5], origem_plano=origin).items())
     return False
 
 
