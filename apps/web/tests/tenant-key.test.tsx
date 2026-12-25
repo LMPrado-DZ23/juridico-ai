@@ -75,6 +75,23 @@ describe("chave própria de IA", () => {
       expect(KeyMutationSchema.safeParse(mutation("segredo-" + suffix)).success).toBe(false);
     }
   });
+  it.each(["cadastrar", "trocar"] as const)("valida limites e controles na ação %s", (acao) => {
+    const mutation = (chave: string) => ({
+      acao, provedor: "openai", desafio_id: "d", codigo_mfa: "123456", chave,
+      aceite_lgpd: { tipo_conta: "Conta", sem_treinamento: true, retencao: true, contrato: true, transferencia: true },
+    });
+    for (const key of ["abcd!0~Z", "abcdefgh", "é 🔑-!0~Z", "a".repeat(4092) + "!0~Z"]) {
+      expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(true);
+    }
+    for (const key of ["abc!0~Z", "a".repeat(4093) + "!0~Z", "abcdabc ", "abcdabc~\u007f", "abcdabcé"]) {
+      expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(false);
+    }
+    for (const control of ["\u0000", "\r", "\n", "\t", "\u001f", "\u007f", "\u0085", "\u009f"]) {
+      for (const key of [control + "abcd1234", "abcd" + control + "1234", "abcd123" + control]) {
+        expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(false);
+      }
+    }
+  });
   it("preserva pendência em memória ao remontar se a gravação no storage falhar", async () => {
     const storageWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("Gravação indisponível", "QuotaExceededError");

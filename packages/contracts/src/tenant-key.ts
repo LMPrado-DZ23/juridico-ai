@@ -65,6 +65,7 @@ const KeyWriteSchema = z
       .string()
       .min(8)
       .max(4096)
+      .refine((value) => !/\p{Cc}/u.test(value), "A chave não pode conter caracteres de controle.")
       .refine((value) => value.trim().length >= 8 && keySuffixPattern.test(value.slice(-4))),
     aceite_lgpd: z
       .object({
