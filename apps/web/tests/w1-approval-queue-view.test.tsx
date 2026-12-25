@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createHash, webcrypto } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApprovalQueueReadSchema, approvalQueueForCompanySchema } from "@dz23/contracts";
+import {
+  ApprovalQueueReadSchema,
+  approvalQueueForCompanySchema,
+  canonicalizeApprovalV1,
+  verifyApprovalV1,
+} from "@dz23/contracts";
 import { ApprovalQueueView } from "@/modules/legal-documents/components/ApprovalQueueView";
 import { ApiClientError, apiRequest, type ApiErrorKind } from "@/services/api-client";
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
@@ -17,11 +23,37 @@ vi.mock("@/services/api-client", () => ({
 }));
 
 const request = vi.mocked(apiRequest);
+const canonicalPayload = {
+  contrato: "aprovacao-canonica-v1" as const,
+  company_id: "empresa-teste",
+  minuta_id: "minuta-teste",
+  versao: 3,
+  texto: "Texto da versão três",
+  vinculos_citacao: [
+    {
+      citacao: "Artigo de teste",
+      fonte: "Fonte de teste",
+      pagina: 2,
+      versao_fonte: "1",
+      estado: "CONFIRMADA" as const,
+    },
+  ],
+  decisao_humana: {
+    advogado_oab: "OAB-SINTETICA",
+    teses_descartadas: ["tese-b", "tese-a"],
+    instrucao: "Revisar",
+    alcada_max_centavos: 100,
+    politica_alcada_versao: "p1",
+    evento_mfa_id: "mfa-teste",
+    timestamp: "2026-01-01T00:00:00.000Z",
+  },
+};
+const hash = createHash("sha256").update(canonicalizeApprovalV1(canonicalPayload)).digest("hex");
 const item = {
   minuta_id: "minuta-teste",
   titulo: "Parecer de teste",
   versao_exata: 3,
-  hash_canonico: "a".repeat(64),
+  hash_canonico: hash,
   vinculos_citacao: [{ citacao: "Artigo de teste", fonte: "Fonte de teste", pagina: 2 }],
 };
 const queue = { company_id: "empresa-teste", items: [item] };
@@ -29,6 +61,7 @@ const props = { userId: "usuario-teste", companyId: queue.company_id };
 let online: boolean;
 
 beforeEach(() => {
+  vi.stubGlobal("crypto", webcrypto);
   online = true;
   vi.spyOn(window.navigator, "onLine", "get").mockImplementation(() => online);
   request.mockReset();
@@ -37,9 +70,48 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("contrato de leitura da fila", () => {
+  it("normaliza Unicode e ordena teses sem perder campos semânticos", async () => {
+    const equivalent = {
+      ...canonicalPayload,
+      texto: canonicalPayload.texto.normalize("NFD"),
+      decisao_humana: {
+        ...canonicalPayload.decisao_humana,
+        teses_descartadas: ["tese-a", "tese-b"],
+      },
+    };
+    expect(canonicalizeApprovalV1(equivalent)).toBe(canonicalizeApprovalV1(canonicalPayload));
+    const expected = { companyId: props.companyId, minutaId: item.minuta_id, versao: 3, hash };
+    await expect(verifyApprovalV1(equivalent, expected)).resolves.toMatchObject({ versao: 3 });
+    await expect(
+      verifyApprovalV1(canonicalPayload, { ...expected, companyId: "outra" }),
+    ).rejects.toThrow();
+    await expect(
+      verifyApprovalV1(
+        {
+          ...canonicalPayload,
+          decisao_humana: { ...canonicalPayload.decisao_humana, hash_trilha: "derivado" },
+        },
+        expected,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      verifyApprovalV1(
+        {
+          ...canonicalPayload,
+          decisao_humana: {
+            ...canonicalPayload.decisao_humana,
+            timestamp: "2026-02-30T00:00:00.000Z",
+          },
+        },
+        expected,
+      ),
+    ).rejects.toThrow();
+  });
+
   it("aceita envelope completo da empresa autenticada", () => {
     expect(approvalQueueForCompanySchema(props.companyId).safeParse(queue).success).toBe(true);
     expect(ApprovalQueueReadSchema.safeParse({ ...queue, items: [] }).success).toBe(true);
@@ -67,12 +139,38 @@ describe("contrato de leitura da fila", () => {
 });
 
 describe("fila de aprovação FE-10-08", () => {
+  it.each(["unauthorized", "forbidden"] as const)("trata %s ao abrir versão", async (kind) => {
+    request.mockResolvedValueOnce(queue).mockRejectedValueOnce(new ApiClientError(kind, kind));
+    render(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      kind === "unauthorized" ? "sessão expirou" : "não tem permissão",
+    );
+    expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument();
+  });
+
+  it("cancela a leitura ao fechar e ignora resposta tardia", async () => {
+    let finish!: (value: unknown) => void;
+    request.mockResolvedValueOnce(queue).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+    const signal = request.mock.calls[1]?.[1]?.signal;
+    fireEvent.click(screen.getByRole("button", { name: "Fechar versão" }));
+    expect(signal?.aborted).toBe(true);
+    finish([{ canonical_payload: canonicalPayload }]);
+    await waitFor(() => expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument());
+  });
   it("abre sob demanda somente a versão exata da minuta autenticada", async () => {
     request.mockImplementation(async (path, options) => {
       const payload = path.endsWith("/versoes")
         ? [
-            { id: "v4", draft_id: item.minuta_id, version: 4, content: "Versão posterior" },
-            { id: "v3", draft_id: item.minuta_id, version: 3, content: "Texto da versão três" },
+            { canonical_payload: { ...canonicalPayload, versao: 4, texto: "Versão posterior" } },
+            { canonical_payload: canonicalPayload },
           ]
         : queue;
       return options.schema.parse(payload);
@@ -93,11 +191,27 @@ describe("fila de aprovação FE-10-08", () => {
   });
 
   it.each([
-    [{ id: "v", draft_id: "outra-minuta", version: 3, content: "Conteúdo indevido" }],
-    [{ id: "v", draft_id: item.minuta_id, version: 4, content: "Conteúdo indevido" }],
+    [{ canonical_payload: { ...canonicalPayload, minuta_id: "outra-minuta" } }],
+    [{ canonical_payload: { ...canonicalPayload, versao: 4 } }],
+    [{ canonical_payload: canonicalPayload }, { canonical_payload: canonicalPayload }],
+    [{ id: "v3", draft_id: item.minuta_id, version: 3, content: canonicalPayload.texto }],
+    [{ canonical_payload: { ...canonicalPayload, company_id: "outra-empresa" } }],
+    [{ canonical_payload: { ...canonicalPayload, texto: "Conteúdo adulterado" } }],
     [
-      { id: "v1", draft_id: item.minuta_id, version: 3, content: "Conteúdo indevido" },
-      { id: "v2", draft_id: item.minuta_id, version: 3, content: "Conteúdo indevido" },
+      {
+        canonical_payload: {
+          ...canonicalPayload,
+          vinculos_citacao: [{ ...canonicalPayload.vinculos_citacao[0], estado: "REVOGADA" }],
+        },
+      },
+    ],
+    [
+      {
+        canonical_payload: {
+          ...canonicalPayload,
+          decisao_humana: { ...canonicalPayload.decisao_humana, instrucao: "Alterada" },
+        },
+      },
     ],
   ])("recusa versões divergentes ou duplicadas %#", async (...versions) => {
     request.mockImplementation(async (path, options) =>
