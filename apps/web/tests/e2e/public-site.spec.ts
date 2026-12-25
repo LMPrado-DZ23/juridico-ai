@@ -18,7 +18,7 @@ test.describe("site público", () => {
     await expect(showcase.getByRole("heading", { name: "Matriz de evidências" })).toBeVisible();
     await showcase.getByRole("button", { name: "Próxima" }).click();
     await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
-    const photo = page.getByRole("img", { name: "DZ23 Jurídico.IA" });
+    const photo = page.getByRole("banner").getByRole("img", { name: "DZ23 Jurídico.IA" });
     await photo.scrollIntoViewIfNeeded();
     await expect(photo).toBeVisible();
     await expect

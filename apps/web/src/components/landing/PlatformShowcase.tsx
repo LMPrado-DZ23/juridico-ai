@@ -189,8 +189,8 @@ export function PlatformShowcase() {
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlaying(false);
+      onFocusCapture={() => {
+        setPlaying(false);
       }}
     >
       <style>{`
