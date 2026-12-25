@@ -57,15 +57,18 @@ export function useAuth() {
         queryClient.setQueryData(["session"], null);
         return;
       }
-      if (
-        !(await verifyLegacySession(
-          candidate.user.id,
-          () => mounted && ticket === generation,
-          candidate.access_token,
-        ))
-      )
-        return;
+      const verified = await verifyLegacySession(
+        candidate.user.id,
+        () => mounted && ticket === generation,
+        candidate.access_token,
+      );
       if (!mounted || ticket !== generation) return;
+      if (!verified) {
+        setSession(null);
+        setAuthReady(true);
+        queryClient.setQueryData(["session"], null);
+        return;
+      }
       setSession(candidate);
       setAuthReady(true);
       queryClient.setQueryData(["session"], candidate);

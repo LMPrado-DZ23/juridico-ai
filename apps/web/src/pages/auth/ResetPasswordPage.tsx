@@ -17,6 +17,8 @@ export function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [recovery, setRecovery] = useState<"checking" | "ready" | "invalid">("checking");
   const mountedRef = useRef(false);
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const [confirmationError, setConfirmationError] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     mountedRef.current = true;
@@ -36,7 +38,8 @@ export function ResetPasswordPage() {
 
     if (recovery !== "ready" || loading) return;
     if (password !== confirmPassword) {
-      toast.error("As senhas não coincidem");
+      setConfirmationError(true);
+      confirmRef.current?.focus();
       return;
     }
 
@@ -88,18 +91,34 @@ export function ResetPasswordPage() {
                   type="password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setConfirmationError(false);
+                  }}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">Confirmar nova senha</Label>
                 <Input
                   id="confirm-password"
+                  ref={confirmRef}
+                  autoComplete="new-password"
+                  aria-invalid={confirmationError}
+                  aria-describedby={confirmationError ? "confirmation-error" : undefined}
                   type="password"
                   required
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setConfirmationError(false);
+                  }}
                 />
+                {confirmationError && (
+                  <p id="confirmation-error" role="alert">
+                    As senhas não coincidem.
+                  </p>
+                )}
               </div>
             </CardContent>
             <CardFooter>
