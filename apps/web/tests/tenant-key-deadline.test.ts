@@ -5,7 +5,9 @@ vi.mock("@/services/api-client", () => ({
   ApiClientError: class extends Error {},
   SENSITIVE_REQUESTS_SUPPORTED: true,
 }));
-import { tenantKeyService } from "../src/modules/ai/tenant-key/service";
+import { createTenantKeyService } from "../src/modules/ai/tenant-key/service";
+
+const tenantKeyService = createTenantKeyService(true);
 
 afterEach(() => {
   vi.useRealTimers();

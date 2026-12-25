@@ -18,7 +18,12 @@ vi.mock("@/services/api-client", () => ({
   apiRequest: client.request,
   ApiClientError: client.ClientError,
 }));
-import { tenantKeyService } from "../src/modules/ai/tenant-key/service";
+import {
+  createTenantKeyService,
+  tenantKeyService as defaultService,
+} from "../src/modules/ai/tenant-key/service";
+
+const tenantKeyService = createTenantKeyService(true);
 
 beforeEach(() => {
   client.supported = true;

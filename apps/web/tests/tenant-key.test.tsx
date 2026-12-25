@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KeyOverviewSchema, KeyMutationSchema, KeyChallengeRequestSchema } from "@dz23/contracts";
 
 const mocks = vi.hoisted(() => ({
+  backend: true,
   auth: vi.fn(),
   online: vi.fn(),
   overview: vi.fn(),
@@ -12,6 +13,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/hooks/use-auth", () => ({ useAuth: mocks.auth }));
 vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: mocks.online }));
 vi.mock("../src/modules/ai/tenant-key/service", () => ({
+  get KEY_BACKEND_HOMOLOGADO() {
+    return mocks.backend;
+  },
   KeyServiceError: class extends Error {
     constructor(readonly kind: string) {
       super("erro sintético");
@@ -29,6 +33,7 @@ const overview = {
   chaves: [{ provedor: "openai", ultimos_quatro: "1234" }],
 };
 beforeEach(() => {
+  mocks.backend = true;
   vi.resetAllMocks();
   mocks.auth.mockReturnValue({
     loading: false,
@@ -53,21 +58,50 @@ afterEach(() => {
 
 describe("chave própria de IA", () => {
   it("rejeita provedores e chaves duplicados no resumo", () => {
-    expect(KeyOverviewSchema.safeParse({ ...overview, provedores_permitidos: ["openai", "openai"] }).success).toBe(false);
-    expect(KeyOverviewSchema.safeParse({ ...overview, chaves: [...overview.chaves, { provedor: "openai", ultimos_quatro: "5678" }] }).success).toBe(false);
-    expect(KeyOverviewSchema.safeParse({ ...overview, chaves: [{ provedor: "legado", ultimos_quatro: "1234" }, { provedor: "legado", ultimos_quatro: "1234" }] }).success).toBe(false);
+    expect(
+      KeyOverviewSchema.safeParse({ ...overview, provedores_permitidos: ["openai", "openai"] })
+        .success,
+    ).toBe(false);
+    expect(
+      KeyOverviewSchema.safeParse({
+        ...overview,
+        chaves: [...overview.chaves, { provedor: "openai", ultimos_quatro: "5678" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      KeyOverviewSchema.safeParse({
+        ...overview,
+        chaves: [
+          { provedor: "legado", ultimos_quatro: "1234" },
+          { provedor: "legado", ultimos_quatro: "1234" },
+        ],
+      }).success,
+    ).toBe(false);
   });
 
   it("aceita sufixos ASCII imprimíveis sem espaços e rejeita os demais", () => {
     const key = "segredo-!@##";
-    const summary = (suffix: string) => ({ ...overview, chaves: [{ provedor: "openai", ultimos_quatro: suffix }] });
+    const summary = (suffix: string) => ({
+      ...overview,
+      chaves: [{ provedor: "openai", ultimos_quatro: suffix }],
+    });
     expect(KeyOverviewSchema.safeParse(summary(key.slice(-4))).success).toBe(true);
     expect(KeyOverviewSchema.safeParse(summary("a\u0000bc")).success).toBe(false);
     expect(KeyOverviewSchema.safeParse(summary("abc")).success).toBe(false);
     expect(KeyOverviewSchema.safeParse(summary("abcde")).success).toBe(false);
     const mutation = (chave: string) => ({
-      acao: "trocar", provedor: "openai", desafio_id: "d", codigo_mfa: "123456", chave,
-      aceite_lgpd: { tipo_conta: "Conta", sem_treinamento: true, retencao: true, contrato: true, transferencia: true },
+      acao: "trocar",
+      provedor: "openai",
+      desafio_id: "d",
+      codigo_mfa: "123456",
+      chave,
+      aceite_lgpd: {
+        tipo_conta: "Conta",
+        sem_treinamento: true,
+        retencao: true,
+        contrato: true,
+        transferencia: true,
+      },
     });
     expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(true);
     for (const suffix of ["abc ", "abé#", "ab\u202ec", "ab\u200bc", "ab\n#", "ab😀"]) {
@@ -77,13 +111,29 @@ describe("chave própria de IA", () => {
   });
   it.each(["cadastrar", "trocar"] as const)("valida limites e controles na ação %s", (acao) => {
     const mutation = (chave: string) => ({
-      acao, provedor: "openai", desafio_id: "d", codigo_mfa: "123456", chave,
-      aceite_lgpd: { tipo_conta: "Conta", sem_treinamento: true, retencao: true, contrato: true, transferencia: true },
+      acao,
+      provedor: "openai",
+      desafio_id: "d",
+      codigo_mfa: "123456",
+      chave,
+      aceite_lgpd: {
+        tipo_conta: "Conta",
+        sem_treinamento: true,
+        retencao: true,
+        contrato: true,
+        transferencia: true,
+      },
     });
     for (const key of ["abcd!0~Z", "abcdefgh", "é 🔑-!0~Z", "a".repeat(4092) + "!0~Z"]) {
       expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(true);
     }
-    for (const key of ["abc!0~Z", "a".repeat(4093) + "!0~Z", "abcdabc ", "abcdabc~\u007f", "abcdabcé"]) {
+    for (const key of [
+      "abc!0~Z",
+      "a".repeat(4093) + "!0~Z",
+      "abcdabc ",
+      "abcdabc~\u007f",
+      "abcdabcé",
+    ]) {
       expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(false);
     }
     for (const control of ["\u0000", "\r", "\n", "\t", "\u001f", "\u007f", "\u0085", "\u009f"]) {

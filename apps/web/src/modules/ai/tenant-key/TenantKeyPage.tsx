@@ -10,7 +10,7 @@ import {
   type KeyAction,
   type KeyOverview,
 } from "@dz23/contracts";
-import { KeyServiceError, tenantKeyService } from "./service";
+import { KEY_BACKEND_HOMOLOGADO, KeyServiceError, tenantKeyService } from "./service";
 
 const names: Partial<Record<string, string>> = {
   openai: "OpenAI",
@@ -63,6 +63,27 @@ export function TenantKeyPage() {
     profile.role?.name !== "admin_empresa"
   ) {
     return <p role="alert">Acesso restrito ao administrador da empresa.</p>;
+  }
+  if (!KEY_BACKEND_HOMOLOGADO) {
+    return (
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        <header className="space-y-2 border-b pb-5">
+          <p className="text-sm text-muted-foreground">Configura��es da empresa</p>
+          <h1 className="text-2xl font-semibold">Chaves pr�prias de IA</h1>
+        </header>
+        <section role="alert" className="space-y-3">
+          <h2 className="font-semibold">BLOQUEADO_POR_BACKEND</h2>
+          <p>O backend de chaves ainda n�o foi homologado. Nenhuma chave ser� solicitada.</p>
+        </section>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled>Cadastrar</Button>
+          <Button disabled>Trocar</Button>
+          <Button disabled variant="outline">
+            Apagar
+          </Button>
+        </div>
+      </main>
+    );
   }
   return (
     <TenantKeyControls
