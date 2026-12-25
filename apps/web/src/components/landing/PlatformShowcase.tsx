@@ -108,6 +108,7 @@ const features = [
 export function PlatformShowcase() {
   const id = useId();
   const [active, setActive] = useState(0);
+  const [announcement, setAnnouncement] = useState({ text: "", sequence: 0 });
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const pointerPlaying = useRef<boolean | null>(null);
@@ -177,7 +178,12 @@ export function PlatformShowcase() {
   }, [rotating, active]);
   const feature = features[active]!;
   function move(step: number) {
-    setActive((n) => (n + step + features.length) % features.length);
+    const next = (active + step + features.length) % features.length;
+    setActive(next);
+    setAnnouncement((previous) => ({
+      text: `${features[next]!.heading}, ${next + 1} de ${features.length}`,
+      sequence: previous.sequence + 1,
+    }));
   }
   return (
     <section
@@ -189,8 +195,8 @@ export function PlatformShowcase() {
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlaying(false);
+      onFocusCapture={() => {
+        setPlaying(false);
       }}
     >
       <style>{`
@@ -345,6 +351,9 @@ export function PlatformShowcase() {
             <ShowcaseNote key={note} note={note} side="right" />
           ))}
         </div>
+      </div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement.text && <span key={announcement.sequence}>{announcement.text}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button

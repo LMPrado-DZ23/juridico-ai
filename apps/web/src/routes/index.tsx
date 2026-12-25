@@ -17,7 +17,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { PublicFooter } from "@/components/public/PublicFooter";
@@ -66,6 +66,18 @@ export const Route = createFileRoute("/")({
 
 function Header() {
   const menu = useRef<HTMLDialogElement>(null);
+  const desktopStart = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = () => {
+      if (!desktop.matches || !menu.current?.open) return;
+      menu.current.close();
+      desktopStart.current?.focus();
+    };
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   const links = [
     ["Plataforma", "#plataforma"],
     ["Como funciona", "#como-funciona"],
@@ -92,6 +104,7 @@ function Header() {
           {links.map(([label, href]) => (
             <a
               key={href}
+              ref={href === "#plataforma" ? desktopStart : undefined}
               href={href}
               className="inline-flex min-h-11 items-center px-2 text-sm text-[#415166] hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
             >

@@ -167,3 +167,17 @@ test("prepara pedido de piloto sem enviar dados automaticamente", async ({ page 
   await page.getByLabel("Nome", { exact: true }).fill("Outra pessoa");
   await expect(link).toHaveCount(0);
 });
+
+test("fecha o menu móvel ao ampliar e devolve foco à navegação desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
+  await page.goto("/");
+  await waitForShowcase(page);
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  const dialog = page.getByRole("dialog", { name: "Menu do site" });
+  await expect(dialog).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(dialog).toBeHidden();
+  const desktop = page.getByRole("navigation", { name: "Navegação principal", exact: true });
+  await expect(desktop.getByRole("link", { name: "Plataforma" })).toBeFocused();
+});

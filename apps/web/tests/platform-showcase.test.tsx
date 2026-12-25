@@ -122,4 +122,48 @@ describe("PlatformShowcase", () => {
     act(() => vi.advanceTimersByTime(12000));
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Autos");
   });
+
+  it("pausa novamente ao mover o foco dentro do carrossel após retomar pelo teclado", () => {
+    render(<PlatformShowcase />);
+    const control = screen.getByRole("button", { name: "Pausar" });
+    fireEvent.focus(control);
+    fireEvent.click(screen.getByRole("button", { name: "Retomar" }), { detail: 0 });
+    act(() => vi.advanceTimersByTime(6000));
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+    fireEvent.blur(control, { relatedTarget: screen.getByRole("tab", { name: "Evidências" }) });
+    fireEvent.focus(screen.getByRole("tab", { name: "Evidências" }), { relatedTarget: control });
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(12000));
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+  });
+
+  it.each(["mouse", "touch"])("preserva pausa e retomada explícitas por %s", (pointerType) => {
+    render(<PlatformShowcase />);
+    const control = screen.getByRole("button", { name: "Pausar" });
+    fireEvent.pointerDown(control, { pointerType });
+    fireEvent.focus(control);
+    fireEvent.click(control, { detail: 1 });
+    expect(screen.getByRole("button", { name: "Retomar" })).toBe(control);
+    fireEvent.pointerDown(control, { pointerType });
+    fireEvent.click(control, { detail: 1 });
+    expect(screen.getByRole("button", { name: "Pausar" })).toBe(control);
+    act(() => vi.advanceTimersByTime(6000));
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+  });
+
+
+  it("anuncia navegação manual sem anunciar a rotação automática", () => {
+    render(<PlatformShowcase />);
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    act(() => vi.advanceTimersByTime(6000));
+    expect(status).toBeEmptyDOMElement();
+    fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(status).toHaveTextContent("Sala de debate, 3 de 5");
+    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(status).toHaveTextContent("Matriz de evidências, 2 de 5");
+    act(() => vi.advanceTimersByTime(6000));
+    expect(status).toHaveTextContent("Matriz de evidências, 2 de 5");
+  });
+
 });
