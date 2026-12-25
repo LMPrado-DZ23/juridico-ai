@@ -226,20 +226,20 @@ async function readBody(response: Response): Promise<unknown> {
     return contentType.includes("json") ? await response.json() : await response.text();
   } catch (error) {
     if (error instanceof SyntaxError)
-      throw new ApiClientError("invalid_response", "A resposta da API n„o contÈm JSON v·lido.", response.status);
+      throw new ApiClientError("invalid_response", "A resposta da API n√£o cont√©m JSON v√°lido.", response.status);
     throw error;
   }
 }
 
 function interruption(signal: AbortSignal | undefined, session: AbortSignal, timedOut: boolean) {
   if (signal?.aborted || session.aborted)
-    return new ApiClientError("aborted", "A solicitaÁ„o foi cancelada.");
-  if (timedOut) return new ApiClientError("timeout", "O tempo limite da solicitaÁ„o foi excedido.");
+    return new ApiClientError("aborted", "A solicita√ß√£o foi cancelada.");
+  if (timedOut) return new ApiClientError("timeout", "O tempo limite da solicita√ß√£o foi excedido.");
   return undefined;
 }
 
 function transportError(error: unknown) {
-  return new ApiClientError("offline", "N„o foi possÌvel alcanÁar o serviÁo.", undefined, undefined, error);
+  return new ApiClientError("offline", "N√£o foi poss√≠vel alcan√ßar o servi√ßo.", undefined, undefined, error);
 }
 
 /**
