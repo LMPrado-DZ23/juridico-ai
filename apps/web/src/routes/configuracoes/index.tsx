@@ -1,3 +1,4 @@
+import { AdminAiKeyPanel } from "@/modules/ai-keys/AdminAiKeyPanel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Skeleton } from "../../components/ui/skeleton";
@@ -507,6 +508,7 @@ export function SettingsPage() {
             </div>
           </TabsContent>
           <TabsContent value="provedores" className="mt-6 space-y-4">
+            <AdminAiKeyPanel />
             <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">
