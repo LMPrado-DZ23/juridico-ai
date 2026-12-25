@@ -12,6 +12,10 @@ export function invalidateLegacySession(deferClear = false) {
   return dispose;
 }
 
+export class LegacySessionUnavailableError extends Error {
+  constructor() { super("Não foi possível confirmar a sessão pela rede."); }
+}
+
 // getSession lê a memória local. getUser confirma a identidade no servidor.
 export async function verifyLegacySession(
   expectedUserId: string,
@@ -29,9 +33,19 @@ export async function verifyLegacySession(
       }),
     ]);
     if (legacySessionSignal() !== signal || signal.aborted || !isCurrent()) return false;
-    if (result && !result.error && result.data.user?.id === expectedUserId) return true;
+    if (!result) throw new LegacySessionUnavailableError();
+    if (result.error) {
+      if (result.error.status === 401 || result.error.status === 403 ||
+          result.error.name === "AuthSessionMissingError") {
+        if (isCurrent()) invalidateLegacySession();
+        return false;
+      }
+      throw new LegacySessionUnavailableError();
+    }
+    if (result.data.user?.id === expectedUserId) return true;
   } catch {
-    // Falha de rede também impede a liberação de uma sessão não confirmada.
+    if (legacySessionSignal() !== signal || signal.aborted || !isCurrent()) return false;
+    throw new LegacySessionUnavailableError();
   } finally {
     if (timer) clearTimeout(timer);
   }

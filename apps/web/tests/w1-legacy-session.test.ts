@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   verifyLegacySession,
   LEGACY_SESSION_INVALIDATED,
+  LegacySessionUnavailableError,
 } from "../src/services/auth/legacy-session";
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
@@ -37,8 +38,14 @@ describe("Verificação de sessão legada", () => {
     }
   });
 
-  it("invalida a geração atual quando a verificação falha", async () => {
+  it("preserva a sessão local quando a rede falha", async () => {
     mocks.getUser.mockRejectedValueOnce(new Error("offline"));
+    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    expect(mocks.clear).not.toHaveBeenCalled();
+  });
+
+  it.each([401, 403])("invalida a sessão recusada pelo servidor (%i)", async (status) => {
+    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status } });
     expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
     expect(mocks.clear).toHaveBeenCalledOnce();
   });
