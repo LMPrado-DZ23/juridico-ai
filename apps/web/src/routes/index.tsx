@@ -17,7 +17,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { PublicFooter } from "@/components/public/PublicFooter";
@@ -65,9 +65,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Header() {
+  const [hydrated, setHydrated] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const desktopStart = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
+    setHydrated(true);
     const desktop = window.matchMedia("(min-width: 80rem)");
     const closeOnDesktop = () => {
       if (!desktop.matches || !menu.current?.open) return;
@@ -138,6 +140,7 @@ function Header() {
         <button
           type="button"
           onClick={() => menu.current?.showModal()}
+          disabled={!hydrated}
           aria-haspopup="dialog"
           className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-[#10263a] focus-visible:outline-2 focus-visible:outline-blue-700 xl:hidden"
           aria-label="Abrir menu"
