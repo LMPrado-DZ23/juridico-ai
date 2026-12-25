@@ -151,4 +151,19 @@ describe("PlatformShowcase", () => {
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
   });
 
+
+  it("anuncia navegação manual sem anunciar a rotação automática", () => {
+    render(<PlatformShowcase />);
+    const status = screen.getByRole("status");
+    expect(status).toBeEmptyDOMElement();
+    act(() => vi.advanceTimersByTime(6000));
+    expect(status).toBeEmptyDOMElement();
+    fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(status).toHaveTextContent("Sala de debate, 3 de 5");
+    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(status).toHaveTextContent("Matriz de evidências, 2 de 5");
+    act(() => vi.advanceTimersByTime(6000));
+    expect(status).toHaveTextContent("Matriz de evidências, 2 de 5");
+  });
+
 });
