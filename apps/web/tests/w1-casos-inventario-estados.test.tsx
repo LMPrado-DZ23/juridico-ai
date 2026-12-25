@@ -1,0 +1,102 @@
+import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { InventoryTab } from "@/modules/legal-process/components/InventoryTab";
+import { ApiClientError, apiRequest } from "@/services/api-client";
+
+vi.mock("@/services/api-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/api-client")>()),
+  apiRequest: vi.fn(),
+}));
+
+const inventario = {
+  arquivos: [{ nome: "arquivo-sintetico.pdf", aceito: 1, enumerado: 1, falhou: 0, ilegivel: 0 }],
+  paginas: { pendente: 0, processando: 0, pronta: 1, falhou: 0, ilegivel: 0 },
+  completude: {
+    arquivos_contabilizados: 1,
+    arquivos_total: 1,
+    paginas_contabilizadas: 1,
+    paginas_total: 1,
+  },
+};
+
+function montar() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(
+    <QueryClientProvider client={client}>
+      <InventoryTab processId="caso-sintetico" />
+    </QueryClientProvider>,
+  );
+  return client;
+}
+
+afterEach(() => {
+  cleanup();
+  onlineManager.setOnline(true);
+  vi.mocked(apiRequest).mockReset();
+});
+
+describe("lista de arquivos do inventário", () => {
+  it("anuncia carregamento e exibe a resposta tipada do inventário", async () => {
+    vi.mocked(apiRequest).mockResolvedValue(inventario);
+    montar();
+    expect(screen.getByRole("status", { name: "Consultando inventário" })).toBeInTheDocument();
+    expect(await screen.findByText("arquivo-sintetico.pdf")).toBeInTheDocument();
+    expect(apiRequest).toHaveBeenCalledWith("/api/v1/casos/caso-sintetico/inventario", {
+      schema: expect.anything(),
+    });
+  });
+
+  it("oculta arquivos e contadores após uma atualização proibida", async () => {
+    vi.mocked(apiRequest)
+      .mockResolvedValueOnce(inventario)
+      .mockRejectedValueOnce(new ApiClientError("forbidden", "Acesso negado"));
+    montar();
+    await screen.findByText("arquivo-sintetico.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar inventário" }));
+    expect(await screen.findByText("Acesso ao inventário não permitido")).toBeInTheDocument();
+    expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();
+  });
+
+  it("permite recuperar de falha de rede sem mostrar dados antigos", async () => {
+    vi.mocked(apiRequest)
+      .mockResolvedValueOnce(inventario)
+      .mockRejectedValueOnce(new ApiClientError("offline", "Sem conexão"))
+      .mockResolvedValueOnce(inventario);
+    montar();
+    await screen.findByText("arquivo-sintetico.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar inventário" }));
+    expect(await screen.findByText("Sem conexão com o serviço de inventário")).toBeInTheDocument();
+    expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByText("arquivo-sintetico.pdf")).toBeInTheDocument();
+  });
+
+  it("informa inventário vazio sem declarar autos completos", async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      arquivos: [],
+      paginas: { pendente: 0, processando: 0, pronta: 0, falhou: 0, ilegivel: 0 },
+      completude: {
+        arquivos_contabilizados: 0,
+        arquivos_total: 0,
+        paginas_contabilizadas: 0,
+        paginas_total: 0,
+      },
+    });
+    montar();
+    expect(await screen.findByText("Inventário vazio")).toBeInTheDocument();
+    expect(screen.queryByText("Sem pendências no inventário")).not.toBeInTheDocument();
+  });
+
+  it("informa consulta pausada offline sem deixar o carregamento indefinido", async () => {
+    onlineManager.setOnline(false);
+    montar();
+    await waitFor(() =>
+      expect(screen.getByText("Sem conexão com o serviço de inventário")).toBeInTheDocument(),
+    );
+    expect(screen.queryByText("Consultando inventário…")).not.toBeInTheDocument();
+    expect(apiRequest).not.toHaveBeenCalled();
+  });
+});

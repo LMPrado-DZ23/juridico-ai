@@ -143,11 +143,24 @@ function ContagemCard({
 }
 
 export function InventoryTab({ processId }: { processId: string }) {
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
+  const {
+    data: resposta,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+    fetchStatus,
+  } = useQuery({
     queryKey: ["inventario", processId],
     queryFn: () => buscarInventario(processId),
     retry: false,
   });
+
+  // Uma atualização pode falhar mantendo a última resposta no cache da consulta.
+  // Não exiba essa resposta após uma falha ou enquanto a consulta estiver pausada.
+  const pausado = fetchStatus === "paused";
+  const data = isError || pausado ? undefined : resposta;
 
   const erro = isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
@@ -183,10 +196,24 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          Consultando inventário…
-        </p>
+      {isPending && !pausado && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-3"
+          aria-label="Consultando inventário"
+        >
+          <span className="sr-only">Consultando inventário…</span>
+          <div aria-hidden="true" className="h-20 rounded-md bg-muted" />
+          <div aria-hidden="true" className="h-32 rounded-md bg-muted" />
+        </div>
+      )}
+
+      {pausado && (
+        <Alert role="status">
+          <AlertTitle>Sem conexão com o serviço de inventário</AlertTitle>
+          <AlertDescription>Verifique a conexão para consultar o inventário.</AlertDescription>
+        </Alert>
       )}
 
       {erro && (
@@ -194,7 +221,18 @@ export function InventoryTab({ processId }: { processId: string }) {
           <Lock className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>{erro.titulo}</AlertTitle>
           <AlertDescription>
-            {erro.descricao} Nenhuma contagem fictícia foi exibida.
+            {erro.descricao} Os dados anteriores foram ocultados.
+            {!(error instanceof ApiClientError && error.kind === "forbidden") && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 block"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                Tentar novamente
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}
