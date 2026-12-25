@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "theme_color": "#10263a",
   "icons": [
     {
       "src": "/dz23-pwa-192.png",

@@ -7,6 +7,22 @@ function read(file: string): string {
 }
 
 describe("FE-04-16 identidade oficial DZ23", () => {
+  it("preserva os contornos e usa somente os tons azuis nas variantes SVG", () => {
+    const light = read("public/dz23-brand.svg");
+    const dark = read("public/dz23-brand-dark.svg");
+    const mark = read("public/dz23-brand-mark.svg");
+    for (const svg of [light, dark]) {
+      expect(svg).toContain('viewBox="0 0 2086 660"');
+      expect(svg).toContain('fill-rule="evenodd"');
+      expect(svg).not.toMatch(/#(?:[89ab][0-9a-f][0-9a-f]{4}|[0-9a-f]{2}46e5)/i);
+    }
+    expect(light).toContain('fill="#10263a"');
+    expect(light).toContain('fill="#245cdb"');
+    expect(dark).toContain('fill="#e5edf7"');
+    expect(dark).toContain('fill="#79a5ff"');
+    expect(mark).toContain('fill="#10263a"');
+    expect(light.match(/ d="([^"]+)"/g)).toEqual(dark.match(/ d="([^"]+)"/g));
+  });
   it("usa o asset oficial em autenticação e nas superfícies públicas compartilhadas", () => {
     const files = [
       "src/components/public/PublicPageShell.tsx",
@@ -20,7 +36,10 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     ];
     for (const file of files) {
       const source = read(file);
-      expect(source, file).toContain('src="/dz23-juridico-logo.webp"');
+      const asset = file.includes("pages/auth/") || file.includes("routes/auth/")
+        ? "/dz23-juridico-logo.webp"
+        : file.includes("PublicFooter") ? "/dz23-brand-dark.svg" : "/dz23-brand.svg";
+      expect(source, file).toContain(`src="${asset}"`);
       expect(source, file).toContain('alt="DZ23 Jurídico.IA"');
     }
   });
@@ -36,7 +55,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
   it("mantém PWA e structured data apontando para a identidade oficial", () => {
     const root = read("src/routes/__root.tsx");
     const manifest = JSON.parse(read("public/manifest.json"));
-    expect(root).toContain('href: "/dz23-juridico-mark.png"');
+    expect(root).toContain('href: "/dz23-brand-mark.svg"');
     expect(root).toContain('href: "/dz23-pwa-180.png"');
     expect(root).toContain('logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.webp"');
     expect(manifest.icons).toEqual(
@@ -65,15 +84,15 @@ describe("FE-04-16 identidade oficial DZ23", () => {
 
   it("preserva marca e texto alternativo na sessão e na barra lateral", () => {
     const sidebar = read("src/components/layout/SidebarLayout.tsx");
-    expect(sidebar).toContain('src="/dz23-juridico-mark.png"');
-    expect(sidebar).toContain('src="/dz23-juridico-logo.webp"');
+    expect(sidebar).toContain('src="/dz23-brand-mark.svg"');
+    expect(sidebar).toContain('src="/dz23-brand.svg"');
     expect(sidebar).toContain('alt="DZ23 Jurídico.IA"');
     expect(sidebar).not.toContain('<ShieldCheck className="mx-auto');
   });
 
   it("mantém a apresentação editorial e identifica o exemplo da landing", () => {
     const landing = read("src/routes/index.tsx");
-    expect(landing).toContain('src="/dz23-juridico-logo.webp"');
+    expect(landing).toContain('src="/dz23-brand.svg"');
     expect(landing).toContain("font-serif");
     expect(landing).toContain("<CasePreview />");
     expect(landing).toContain("Exemplo · caso sintético");

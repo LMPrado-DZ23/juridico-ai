@@ -95,7 +95,7 @@ function Header() {
       <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
         <a href="/" className="shrink-0">
           <img
-            src="/dz23-juridico-logo.webp"
+            src="/dz23-brand.svg"
             alt="DZ23 Jurídico.IA"
             width={800}
             height={253}
