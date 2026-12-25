@@ -97,6 +97,33 @@ describe("cache público do service worker", () => {
     expect(caches.delete).toHaveBeenCalledWith("dz23-juridico-v1.2");
   });
 
+  it("rejeita a instalação sem gravar cache quando o PNG tem conteúdo adulterado", async () => {
+    const { handlers, cache, fetch } = createWorker();
+    const corrupted = new Response(new Uint8Array([1, 2, 3]), {
+      headers: { "Content-Type": "image/png" },
+    });
+    Object.defineProperties(corrupted, {
+      type: { value: "basic" },
+      url: { value: "https://dz23.example/dz23-juridico-mark.png" },
+    });
+    fetch.mockImplementation(async (request: Request) => {
+      const path = new URL(request.url).pathname;
+      if (path === "/dz23-juridico-mark.png") return corrupted;
+      const response = new Response(readFileSync(resolve(process.cwd(), "public" + path)), {
+        headers: { "Content-Type": path.endsWith(".html") ? "text/html" : "application/json" },
+      });
+      Object.defineProperties(response, {
+        type: { value: "basic" },
+        url: { value: new URL(path, "https://dz23.example").href },
+      });
+      return response;
+    });
+    let work: Promise<unknown> = Promise.resolve();
+    handlers.install!({ waitUntil: (promise) => { work = promise; } });
+    await expect(work).rejects.toThrow("Recurso público inválido para cache.");
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
   it("não intercepta dados privados e usa página offline para navegação sem rede", async () => {
     const { handlers, cache, fetch } = createWorker();
     fetch.mockRejectedValueOnce(new Error("offline"));
@@ -137,7 +164,7 @@ describe("cache público do service worker", () => {
     expect(await response.text()).toContain("Você está sem conexão");
     expect(fetch).toHaveBeenCalledOnce();
     expect(cache.match).toHaveBeenCalledWith("/offline.html", {
-      cacheName: "dz23-juridico-public-v7-c49767402e4d",
+      cacheName: "dz23-juridico-public-v8-1486f4214637",
     });
     expect(cache.put).not.toHaveBeenCalled();
   });
@@ -159,7 +186,7 @@ it("vincula a versao do cache ao conteudo dos recursos publicos", () => {
     readFileSync(resolve(process.cwd(), "public/sw.js")),
   );
   expect(source).toContain(
-    'const CACHE_NAME = "dz23-juridico-public-v7-' + hash.digest("hex").slice(0, 12) + '"',
+    'const CACHE_NAME = "dz23-juridico-public-v8-' + hash.digest("hex").slice(0, 12) + '"',
   );
 });
 
