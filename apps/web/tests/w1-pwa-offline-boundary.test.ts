@@ -276,7 +276,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toBe("offline público");
     expect(sw.match).toHaveBeenCalledWith("/offline.html", {
-      cacheName: "dz23-juridico-public-v6",
+      cacheName: "dz23-juridico-public-v7-c49767402e4d",
     });
   });
 
@@ -289,14 +289,14 @@ describe("W1 — limites PWA e offline", () => {
   });
 });
 
-it("n�o ativa se a leitura ap�s a grava��o n�o confirmar todos os recursos", async () => {
+it("não ativa se a leitura após a gravação não confirmar todos os recursos", async () => {
   const sw = worker();
   sw.put.mockImplementationOnce(async () => {});
-  await expect(sw.lifetime("install")).rejects.toThrow("Cache p�blico incompleto");
+  await expect(sw.lifetime("install")).rejects.toThrow("Cache público incompleto");
   expect(sw.skipWaiting).not.toHaveBeenCalled();
 });
 
-it("devolve a resposta da rede sem armazenar quando o cache p�blico n�o a aceita", async () => {
+it("devolve a resposta da rede sem armazenar quando o cache público não a aceita", async () => {
   const sw = worker();
   const response = publicResponse("/manifest.json", "resposta da rede");
   response.headers.set("Cache-Control", "private");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "dz23-juridico-public-v6";
+const CACHE_NAME = "dz23-juridico-public-v7-c49767402e4d";
 // Somente versões conhecidas como antigas podem ser removidas por este worker.
 const RETIRED_CACHES = new Set([
   "dz23-juridico-v1.2",
@@ -6,6 +6,7 @@ const RETIRED_CACHES = new Set([
   "dz23-juridico-public-v3",
   "dz23-juridico-public-v4",
   "dz23-juridico-public-v5",
+  "dz23-juridico-public-v6",
 ]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_TYPES = {
@@ -76,7 +77,7 @@ self.addEventListener("install", (event) => {
         throw failure.reason;
       }
       const verified = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
-      if (verified.some((entry) => !entry)) throw new Error("Cache p�blico incompleto.");
+      if (verified.some((entry) => !entry)) throw new Error("Cache público incompleto.");
       await self.skipWaiting();
     })(),
   );

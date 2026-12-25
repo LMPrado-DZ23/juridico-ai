@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
@@ -128,8 +129,28 @@ describe("cache público do service worker", () => {
     expect(await response.text()).toBe("offline");
     expect(fetch).toHaveBeenCalledOnce();
     expect(cache.match).toHaveBeenCalledWith("/offline.html", {
-      cacheName: "dz23-juridico-public-v6",
+      cacheName: "dz23-juridico-public-v7-c49767402e4d",
     });
     expect(cache.put).not.toHaveBeenCalled();
   });
+});
+
+it("vincula a versao do cache ao conteudo dos recursos publicos", () => {
+  const hash = createHash("sha256");
+  for (const name of ["offline.html", "manifest.json", "dz23-juridico-mark.png"]) {
+    const bytes = readFileSync(resolve(process.cwd(), "public", name));
+    const content =
+      name.endsWith(".html") || name.endsWith(".json")
+        ? Buffer.from(
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n"),
+          )
+        : bytes;
+    hash.update(name).update("\0").update(content);
+  }
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(
+    readFileSync(resolve(process.cwd(), "public/sw.js")),
+  );
+  expect(source).toContain(
+    'const CACHE_NAME = "dz23-juridico-public-v7-' + hash.digest("hex").slice(0, 12) + '"',
+  );
 });
