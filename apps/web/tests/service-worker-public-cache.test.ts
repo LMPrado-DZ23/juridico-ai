@@ -108,7 +108,9 @@ describe("cache público do service worker", () => {
     expect(response.status).toBe(503);
     expect(await response.text()).toBe("offline");
     expect(fetch).toHaveBeenCalledOnce();
-    expect(cache.match).toHaveBeenCalledWith("/offline.html", { cacheName: "dz23-juridico-public-v6" });
+    expect(cache.match).toHaveBeenCalledWith("/offline.html", {
+      cacheName: "dz23-juridico-public-v6",
+    });
     expect(cache.put).not.toHaveBeenCalled();
   });
 });

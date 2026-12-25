@@ -1,8 +1,11 @@
 const CACHE_NAME = "dz23-juridico-public-v6";
 // Somente versões conhecidas como antigas podem ser removidas por este worker.
 const RETIRED_CACHES = new Set([
-  "dz23-juridico-v1.2", "dz23-juridico-v2", "dz23-juridico-public-v3",
-  "dz23-juridico-public-v4", "dz23-juridico-public-v5",
+  "dz23-juridico-v1.2",
+  "dz23-juridico-v2",
+  "dz23-juridico-public-v3",
+  "dz23-juridico-public-v4",
+  "dz23-juridico-public-v5",
 ]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_TYPES = {
@@ -28,7 +31,9 @@ async function publicAssetResponse(path) {
     response.redirected ||
     !ASSET_TYPES[path].includes(type) ||
     /(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) ||
-    vary.split(",").some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
+    vary
+      .split(",")
+      .some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
   ) {
     throw new Error("Recurso público inválido para cache.");
   }
@@ -40,7 +45,9 @@ self.addEventListener("install", (event) => {
     (async () => {
       // Uma instalação com a mesma versão nunca altera o cache já ativo.
       if (await caches.has(CACHE_NAME)) {
-        const entries = await Promise.all(PUBLIC_ASSETS.map((path) => caches.match(path, { cacheName: CACHE_NAME })));
+        const entries = await Promise.all(
+          PUBLIC_ASSETS.map((path) => caches.match(path, { cacheName: CACHE_NAME })),
+        );
         if (entries.some((entry) => !entry)) throw new Error("Cache público existente incompleto.");
         await self.skipWaiting();
         return;
@@ -64,9 +71,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then(async (names) => {
       await Promise.all(
-        names
-          .filter((name) => RETIRED_CACHES.has(name))
-          .map((name) => caches.delete(name)),
+        names.filter((name) => RETIRED_CACHES.has(name)).map((name) => caches.delete(name)),
       );
       await self.clients.claim();
     }),
@@ -98,7 +103,10 @@ self.addEventListener("fetch", (event) => {
           headers.set("X-Content-Type-Options", "nosniff");
           headers.set("X-Frame-Options", "DENY");
           headers.set("Referrer-Policy", "no-referrer");
-          headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+          headers.set(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+          );
           return new Response(offline.body, {
             status: 503,
             headers,

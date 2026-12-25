@@ -244,7 +244,9 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toBe("offline público");
-    expect(sw.match).toHaveBeenCalledWith("/offline.html", { cacheName: "dz23-juridico-public-v6" });
+    expect(sw.match).toHaveBeenCalledWith("/offline.html", {
+      cacheName: "dz23-juridico-public-v6",
+    });
   });
 
   it("não transforma falha de armazenamento em falha de rede para recurso público", async () => {
