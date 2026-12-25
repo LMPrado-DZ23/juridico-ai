@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -142,7 +143,25 @@ function ContagemCard({
   );
 }
 
-export function InventoryTab({ processId }: { processId: string }) {
+function assinarConexao(notificar: () => void) {
+  window.addEventListener("online", notificar);
+  window.addEventListener("offline", notificar);
+  return () => {
+    window.removeEventListener("online", notificar);
+    window.removeEventListener("offline", notificar);
+  };
+}
+
+export function InventoryTab({
+  processId,
+  userId,
+  companyId,
+}: {
+  processId: string;
+  userId: string | null;
+  companyId: string | null;
+}) {
+  const conectado = useSyncExternalStore(assinarConexao, () => navigator.onLine, () => false);
   const {
     data: resposta,
     isPending,
@@ -152,17 +171,19 @@ export function InventoryTab({ processId }: { processId: string }) {
     isFetching,
     fetchStatus,
   } = useQuery({
-    queryKey: ["inventario", processId],
+    queryKey: ["inventario", userId, companyId, processId],
+    enabled: Boolean(userId && companyId && conectado),
     queryFn: () => buscarInventario(processId),
     retry: false,
   });
 
   // Uma atualização pode falhar mantendo a última resposta no cache da consulta.
   // Não exiba essa resposta após uma falha ou enquanto a consulta estiver pausada.
-  const pausado = fetchStatus === "paused";
-  const data = isError || pausado ? undefined : resposta;
+  const pausado = !conectado || fetchStatus === "paused";
+  const autorizado = Boolean(userId && companyId);
+  const data = !autorizado || isError || pausado ? undefined : resposta;
 
-  const erro = isError ? mensagemDoErro(error) : null;
+  const erro = autorizado && !pausado && isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
     ? data.paginas.pendente + data.paginas.processando + data.paginas.falhou + data.paginas.ilegivel
@@ -188,7 +209,7 @@ export function InventoryTab({ processId }: { processId: string }) {
         <Button
           variant="outline"
           onClick={() => void refetch()}
-          disabled={isFetching}
+          disabled={isFetching || !autorizado || pausado}
           aria-label="Atualizar inventário"
         >
           <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -196,7 +217,14 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {isPending && !pausado && (
+      {!autorizado && (
+        <Alert role="status">
+          <AlertTitle>Identidade indisponível</AlertTitle>
+          <AlertDescription>Entre na empresa para consultar o inventário.</AlertDescription>
+        </Alert>
+      )}
+
+      {autorizado && isPending && !pausado && (
         <div
           role="status"
           aria-live="polite"
@@ -209,7 +237,7 @@ export function InventoryTab({ processId }: { processId: string }) {
         </div>
       )}
 
-      {pausado && (
+      {autorizado && pausado && (
         <Alert role="status">
           <AlertTitle>Sem conexão com o serviço de inventário</AlertTitle>
           <AlertDescription>Verifique a conexão para consultar o inventário.</AlertDescription>
@@ -321,8 +349,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             />
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead className="w-[42%]">Arquivo</TableHead>
@@ -343,8 +371,8 @@ export function InventoryTab({ processId }: { processId: string }) {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  data.arquivos.map((arquivo) => (
-                    <TableRow key={arquivo.nome}>
+                  data.arquivos.map((arquivo, indice) => (
+                    <TableRow key={`${indice}:${arquivo.nome}`}>
                       <TableCell className="font-medium">
                         <div className="flex min-w-0 items-center gap-2">
                           <FileText
@@ -375,8 +403,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             </Table>
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead>Páginas pendentes</TableHead>

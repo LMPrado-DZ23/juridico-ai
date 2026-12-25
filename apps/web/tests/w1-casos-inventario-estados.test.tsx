@@ -24,7 +24,7 @@ function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   render(
     <QueryClientProvider client={client}>
-      <InventoryTab processId="caso-sintetico" />
+      <InventoryTab processId="caso-sintetico" userId="usuario-a" companyId="empresa-a" />
     </QueryClientProvider>,
   );
   return client;
@@ -37,6 +37,59 @@ afterEach(() => {
 });
 
 describe("lista de arquivos do inventário", () => {
+  it("separa o cache ao trocar usuário ou empresa e bloqueia identidade ausente", async () => {
+    vi.mocked(apiRequest)
+      .mockResolvedValueOnce(inventario)
+      .mockResolvedValueOnce({ ...inventario, arquivos: [{ ...inventario.arquivos[0], nome: "outro.pdf" }] });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    const tela = (userId: string | null, companyId: string | null) => (
+      <QueryClientProvider client={client}>
+        <InventoryTab processId="caso-sintetico" userId={userId} companyId={companyId} />
+      </QueryClientProvider>
+    );
+    const view = render(tela("usuario-a", "empresa-a"));
+    await screen.findByText("arquivo-sintetico.pdf");
+    view.rerender(tela("usuario-b", "empresa-b"));
+    expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+    await screen.findByText("outro.pdf");
+    view.rerender(tela(null, null));
+    expect(screen.queryByText("outro.pdf")).not.toBeInTheDocument();
+    expect(screen.getByText("Identidade indisponível")).toBeInTheDocument();
+    expect(client.getQueryData(["inventario", "usuario-a", "empresa-a", "caso-sintetico"])).toEqual(inventario);
+  });
+
+  it("oculta dados já carregados ao perder conexão e recupera após reconexão", async () => {
+    const original = Object.getOwnPropertyDescriptor(navigator, "onLine");
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    try {
+      vi.mocked(apiRequest).mockResolvedValue(inventario);
+      montar();
+      await screen.findByText("arquivo-sintetico.pdf");
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+      fireEvent(window, new Event("offline"));
+      expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+      expect(screen.getByText("Sem conexão com o serviço de inventário")).toBeInTheDocument();
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+      fireEvent(window, new Event("online"));
+      await screen.findByText("arquivo-sintetico.pdf");
+    } finally {
+      if (original) Object.defineProperty(navigator, "onLine", original);
+      else Reflect.deleteProperty(navigator, "onLine");
+    }
+  });
+
+  it("preserva nomes repetidos em tabelas roláveis acessíveis", async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      ...inventario,
+      arquivos: [inventario.arquivos[0], { ...inventario.arquivos[0], falhou: 1 }],
+    });
+    montar();
+    expect(await screen.findAllByText("arquivo-sintetico.pdf")).toHaveLength(2);
+    const areas = screen.getAllByLabelText("Tabela de dados com rolagem horizontal");
+    expect(areas).toHaveLength(2);
+    areas.forEach((area) => expect(area).toHaveAttribute("tabindex", "0"));
+    expect(screen.getAllByRole("table")).toHaveLength(2);
+  });
   it("anuncia carregamento e exibe a resposta tipada do inventário", async () => {
     vi.mocked(apiRequest).mockResolvedValue(inventario);
     montar();
