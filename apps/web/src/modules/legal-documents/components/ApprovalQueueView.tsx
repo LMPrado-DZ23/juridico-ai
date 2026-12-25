@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   approvalQueueForCompanySchema,
+  ApprovalOpaqueIdSchema,
   ApprovalCanonicalPayloadV1Schema,
   verifyApprovalV1,
   type ApprovalQueueReadItem,
@@ -192,7 +193,10 @@ function errorKind(error: unknown): Exclude<State["kind"], "loading" | "ready"> 
 
 /** A identidade deve vir da sessão autenticada. A autorização permanece no servidor. */
 export function ApprovalQueueView({ userId, companyId }: Props) {
-  if (!userId || !companyId || userId !== userId.trim() || companyId !== companyId.trim()) {
+  if (
+    !ApprovalOpaqueIdSchema.safeParse(userId).success ||
+    !ApprovalOpaqueIdSchema.safeParse(companyId).success
+  ) {
     return <MissingIdentity />;
   }
   return (
