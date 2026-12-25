@@ -37,11 +37,49 @@ afterEach(() => {
 });
 
 describe("lista de arquivos do inventário", () => {
+  it("exige nova autorização ao remontar com a mesma identidade e cache existente", async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+    });
+    let negar!: (reason: Error) => void;
+    const consultaPendente = new Promise<never>((_, reject) => {
+      negar = reject;
+    });
+    vi.mocked(apiRequest)
+      .mockResolvedValueOnce(inventario)
+      .mockReturnValueOnce(consultaPendente);
+    const tela = () => (
+      <QueryClientProvider client={client}>
+        <InventoryTab processId="caso-sintetico" userId="usuario-a" companyId="empresa-a" />
+      </QueryClientProvider>
+    );
+    const primeira = render(tela());
+    await screen.findByText("arquivo-sintetico.pdf");
+    primeira.unmount();
+    expect(client.getQueryData(["inventario", "usuario-a", "empresa-a", "caso-sintetico"])).toEqual(
+      inventario,
+    );
+
+    render(tela());
+    expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    await waitFor(() => expect(apiRequest).toHaveBeenCalledTimes(2));
+    negar(new ApiClientError("forbidden", "Acesso negado"));
+    expect(await screen.findByText("Acesso ao inventário não permitido")).toBeInTheDocument();
+    expect(screen.queryByText("arquivo-sintetico.pdf")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    client.clear();
+  });
   it("separa o cache ao trocar usuário ou empresa e bloqueia identidade ausente", async () => {
     vi.mocked(apiRequest)
       .mockResolvedValueOnce(inventario)
-      .mockResolvedValueOnce({ ...inventario, arquivos: [{ ...inventario.arquivos[0], nome: "outro.pdf" }] });
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+      .mockResolvedValueOnce({
+        ...inventario,
+        arquivos: [{ ...inventario.arquivos[0], nome: "outro.pdf" }],
+      });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
     const tela = (userId: string | null, companyId: string | null) => (
       <QueryClientProvider client={client}>
         <InventoryTab processId="caso-sintetico" userId={userId} companyId={companyId} />
@@ -55,7 +93,9 @@ describe("lista de arquivos do inventário", () => {
     view.rerender(tela(null, null));
     expect(screen.queryByText("outro.pdf")).not.toBeInTheDocument();
     expect(screen.getByText("Identidade indisponível")).toBeInTheDocument();
-    expect(client.getQueryData(["inventario", "usuario-a", "empresa-a", "caso-sintetico"])).toEqual(inventario);
+    expect(client.getQueryData(["inventario", "usuario-a", "empresa-a", "caso-sintetico"])).toEqual(
+      inventario,
+    );
   });
 
   it("oculta dados já carregados ao perder conexão e recupera após reconexão", async () => {
@@ -97,6 +137,7 @@ describe("lista de arquivos do inventário", () => {
     expect(await screen.findByText("arquivo-sintetico.pdf")).toBeInTheDocument();
     expect(apiRequest).toHaveBeenCalledWith("/api/v1/casos/caso-sintetico/inventario", {
       schema: expect.anything(),
+      signal: expect.any(AbortSignal),
     });
   });
 

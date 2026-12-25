@@ -52,9 +52,10 @@ export const InventarioSchema = z.object({
 
 type Inventario = z.infer<typeof InventarioSchema>;
 
-async function buscarInventario(processId: string): Promise<Inventario> {
+async function buscarInventario(processId: string, signal: AbortSignal): Promise<Inventario> {
   return apiRequest(`/api/v1/casos/${processId}/inventario`, {
     schema: InventarioSchema,
+    signal,
   });
 }
 
@@ -169,19 +170,24 @@ export function InventoryTab({
     error,
     refetch,
     isFetching,
+    isFetchedAfterMount,
     fetchStatus,
   } = useQuery({
     queryKey: ["inventario", userId, companyId, processId],
     enabled: Boolean(userId && companyId && conectado),
-    queryFn: () => buscarInventario(processId),
+    queryFn: ({ signal }) => buscarInventario(processId, signal),
     retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   // Uma atualização pode falhar mantendo a última resposta no cache da consulta.
   // Não exiba essa resposta após uma falha ou enquanto a consulta estiver pausada.
   const pausado = !conectado || fetchStatus === "paused";
   const autorizado = Boolean(userId && companyId);
-  const data = !autorizado || isError || pausado ? undefined : resposta;
+  // O cache pode sobreviver ao logout e ao retorno com a mesma identidade.
+  // Só apresente a resposta após uma consulta desta montagem ter sido concluída.
+  const data = !autorizado || !isFetchedAfterMount || isError || pausado ? undefined : resposta;
 
   const erro = autorizado && !pausado && isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
@@ -224,7 +230,7 @@ export function InventoryTab({
         </Alert>
       )}
 
-      {autorizado && isPending && !pausado && (
+      {autorizado && (isPending || !isFetchedAfterMount) && !pausado && (
         <div
           role="status"
           aria-live="polite"
