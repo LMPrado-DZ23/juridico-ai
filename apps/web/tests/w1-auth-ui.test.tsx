@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RegisterPage } from "@/routes/auth/register";
-import { LoginPage } from "@/routes/auth/login";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { LoginPage } from "@/pages/auth/LoginPage";
 import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 const mocks = vi.hoisted(() => ({

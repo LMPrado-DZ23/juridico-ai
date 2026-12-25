@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LoginPage } from "@/routes/auth/login";
-import { RegisterPage } from "@/routes/auth/register";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
 
 const mocks = vi.hoisted(() => ({
   search: {} as { token?: string; saida?: string },

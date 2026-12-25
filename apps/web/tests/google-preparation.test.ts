@@ -350,7 +350,7 @@ describe("preparação Google — contratos e fail-closed", () => {
 
   it("recusa o retorno Google até existir OIDC e limpa a URL", () => {
     const callback = source("src/routes/auth/google-callback.tsx");
-    const login = source("src/routes/auth/login.tsx");
+    const login = source("src/pages/auth/LoginPage.tsx");
     expect(callback).toContain('robots", content: "noindex, nofollow"');
     expect(callback).toContain("window.history.replaceState");
     expect(callback).toContain("Autorização Google indisponível");
