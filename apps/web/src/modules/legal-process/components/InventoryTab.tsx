@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -51,9 +52,10 @@ export const InventarioSchema = z.object({
 
 type Inventario = z.infer<typeof InventarioSchema>;
 
-async function buscarInventario(processId: string): Promise<Inventario> {
+async function buscarInventario(processId: string, signal: AbortSignal): Promise<Inventario> {
   return apiRequest(`/api/v1/casos/${processId}/inventario`, {
     schema: InventarioSchema,
+    signal,
   });
 }
 
@@ -142,14 +144,56 @@ function ContagemCard({
   );
 }
 
-export function InventoryTab({ processId }: { processId: string }) {
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["inventario", processId],
-    queryFn: () => buscarInventario(processId),
+function assinarConexao(notificar: () => void) {
+  window.addEventListener("online", notificar);
+  window.addEventListener("offline", notificar);
+  return () => {
+    window.removeEventListener("online", notificar);
+    window.removeEventListener("offline", notificar);
+  };
+}
+
+export function InventoryTab({
+  processId,
+  userId,
+  companyId,
+}: {
+  processId: string;
+  userId: string | null;
+  companyId: string | null;
+}) {
+  const conectado = useSyncExternalStore(
+    assinarConexao,
+    () => navigator.onLine,
+    () => false,
+  );
+  const {
+    data: resposta,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+    isFetchedAfterMount,
+    fetchStatus,
+  } = useQuery({
+    queryKey: ["inventario", userId, companyId, processId],
+    enabled: Boolean(userId && companyId && conectado),
+    queryFn: ({ signal }) => buscarInventario(processId, signal),
     retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
-  const erro = isError ? mensagemDoErro(error) : null;
+  // Uma atualização pode falhar mantendo a última resposta no cache da consulta.
+  // Não exiba essa resposta após uma falha ou enquanto a consulta estiver pausada.
+  const pausado = !conectado || fetchStatus === "paused";
+  const autorizado = Boolean(userId && companyId);
+  // O cache pode sobreviver ao logout e ao retorno com a mesma identidade.
+  // Só apresente a resposta após uma consulta desta montagem ter sido concluída.
+  const data = !autorizado || !isFetchedAfterMount || isError || pausado ? undefined : resposta;
+
+  const erro = autorizado && !pausado && isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
     ? data.paginas.pendente + data.paginas.processando + data.paginas.falhou + data.paginas.ilegivel
@@ -175,7 +219,7 @@ export function InventoryTab({ processId }: { processId: string }) {
         <Button
           variant="outline"
           onClick={() => void refetch()}
-          disabled={isFetching}
+          disabled={isFetching || !autorizado || pausado}
           aria-label="Atualizar inventário"
         >
           <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -183,10 +227,31 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          Consultando inventário…
-        </p>
+      {!autorizado && (
+        <Alert role="status">
+          <AlertTitle>Identidade indisponível</AlertTitle>
+          <AlertDescription>Entre na empresa para consultar o inventário.</AlertDescription>
+        </Alert>
+      )}
+
+      {autorizado && (isPending || !isFetchedAfterMount) && !pausado && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-3"
+          aria-label="Consultando inventário"
+        >
+          <span className="sr-only">Consultando inventário…</span>
+          <div aria-hidden="true" className="h-20 rounded-md bg-muted" />
+          <div aria-hidden="true" className="h-32 rounded-md bg-muted" />
+        </div>
+      )}
+
+      {autorizado && pausado && (
+        <Alert role="status">
+          <AlertTitle>Sem conexão com o serviço de inventário</AlertTitle>
+          <AlertDescription>Verifique a conexão para consultar o inventário.</AlertDescription>
+        </Alert>
       )}
 
       {erro && (
@@ -194,7 +259,18 @@ export function InventoryTab({ processId }: { processId: string }) {
           <Lock className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>{erro.titulo}</AlertTitle>
           <AlertDescription>
-            {erro.descricao} Nenhuma contagem fictícia foi exibida.
+            {erro.descricao} Os dados anteriores foram ocultados.
+            {!(error instanceof ApiClientError && error.kind === "forbidden") && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 block"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                Tentar novamente
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}
@@ -283,8 +359,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             />
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead className="w-[42%]">Arquivo</TableHead>
@@ -305,8 +381,8 @@ export function InventoryTab({ processId }: { processId: string }) {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  data.arquivos.map((arquivo) => (
-                    <TableRow key={arquivo.nome}>
+                  data.arquivos.map((arquivo, indice) => (
+                    <TableRow key={`${indice}:${arquivo.nome}`}>
                       <TableCell className="font-medium">
                         <div className="flex min-w-0 items-center gap-2">
                           <FileText
@@ -337,8 +413,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             </Table>
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead>Páginas pendentes</TableHead>
