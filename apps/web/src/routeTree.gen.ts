@@ -15,6 +15,7 @@ import { Route as PrecosRouteImport } from './routes/precos'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PilotoRouteImport } from './routes/piloto'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as MinhaEmpresaRouteImport } from './routes/minha-empresa'
 import { Route as ImobiliariaRouteImport } from './routes/imobiliaria'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -97,6 +98,11 @@ const PilotoRoute = PilotoRouteImport.update({
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificacoesRoute = NotificacoesRouteImport.update({
+  id: '/notificacoes',
+  path: '/notificacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MinhaEmpresaRoute = MinhaEmpresaRouteImport.update({
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/perfil': typeof PerfilRoute
   '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
@@ -443,6 +450,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/perfil': typeof PerfilRoute
   '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
@@ -505,6 +513,7 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/perfil': typeof PerfilRoute
   '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
@@ -568,6 +577,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
+    | '/notificacoes'
     | '/perfil'
     | '/piloto'
     | '/planos'
@@ -629,6 +639,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
+    | '/notificacoes'
     | '/perfil'
     | '/piloto'
     | '/planos'
@@ -690,6 +701,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
+    | '/notificacoes'
     | '/perfil'
     | '/piloto'
     | '/planos'
@@ -752,6 +764,7 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   ImobiliariaRoute: typeof ImobiliariaRoute
   MinhaEmpresaRoute: typeof MinhaEmpresaRoute
+  NotificacoesRoute: typeof NotificacoesRoute
   PerfilRoute: typeof PerfilRoute
   PilotoRoute: typeof PilotoRoute
   PlanosRoute: typeof PlanosRoute
@@ -840,6 +853,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificacoes': {
+      id: '/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof NotificacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/minha-empresa': {
@@ -1247,6 +1267,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   ImobiliariaRoute: ImobiliariaRoute,
   MinhaEmpresaRoute: MinhaEmpresaRoute,
+  NotificacoesRoute: NotificacoesRoute,
   PerfilRoute: PerfilRoute,
   PilotoRoute: PilotoRoute,
   PlanosRoute: PlanosRoute,
@@ -1296,13 +1317,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

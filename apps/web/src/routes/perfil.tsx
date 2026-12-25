@@ -3,6 +3,7 @@ import { Lock, User } from "lucide-react";
 import { PermissionGate } from "../components/auth/PermissionGate";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { PushPreferences } from "@/modules/notifications/PushPreferences";
 
 export const Route = createFileRoute("/perfil")({
   component: ProfilePage,
@@ -42,6 +43,7 @@ function ProfileUnavailable() {
           offline.
         </CardContent>
       </Card>
+      <PushPreferences />
     </div>
   );
 }

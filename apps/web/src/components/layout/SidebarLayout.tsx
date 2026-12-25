@@ -92,6 +92,12 @@ const PILOT_MENU: MenuGroup[] = [
         keywords: ["processo", "autos", "cnj"],
       },
       {
+        title: "Notificações",
+        icon: Bell,
+        path: "/notificacoes",
+        keywords: ["notificacao", "aviso", "alerta"],
+      },
+      {
         title: "Agenda",
         icon: Calendar,
         path: "/agenda",
