@@ -15,11 +15,7 @@ import {
 } from "../../components/ui/card";
 import { toast } from "sonner";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
-import {
-  invalidateLegacySession,
-  LEGACY_SESSION_INVALIDATED,
-  verifyLegacySession,
-} from "@/services/auth/legacy-session";
+import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 export const Route = createFileRoute("/auth/login")({
   validateSearch: (search: Record<string, unknown>): { saida?: "local" } =>
@@ -61,7 +57,6 @@ export function LoginPage() {
       .getSession()
       .then(async ({ data, error }) => {
         if (error) {
-          if (isCurrent()) invalidateLegacySession();
           return;
         }
         if (
@@ -73,7 +68,7 @@ export function LoginPage() {
         }
       })
       .catch(() => {
-        if (isCurrent()) invalidateLegacySession();
+        // Uma falha de leitura ou de rede não revoga a sessão.
       })
       .finally(() => {
         if (active) setCheckingSession(false);
@@ -118,7 +113,7 @@ export function LoginPage() {
       navigate({ to: "/dashboard" });
     } catch {
       const message = "O serviço de autenticação está indisponível. Tente novamente em instantes.";
-      setSubmitError(message);
+      if (isCurrent()) setSubmitError(message);
     } finally {
       setLoading(false);
     }

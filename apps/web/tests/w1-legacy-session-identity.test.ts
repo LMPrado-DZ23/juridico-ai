@@ -46,12 +46,12 @@ describe("identidade da sessão legada", () => {
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 
-  it("invalida divergência de identidade apenas para a geração atual", async () => {
+  it("recusa divergência de identidade sem limpar o cliente principal", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "b" } }, error: null });
     expect(await verifyLegacySession("a", () => false, "token-a")).toBe(false);
     expect(mocks.clear).not.toHaveBeenCalled();
     expect(await verifyLegacySession("a", () => true, "token-a")).toBe(false);
-    expect(mocks.clear).toHaveBeenCalledOnce();
+    expect(mocks.clear).not.toHaveBeenCalled();
   });
 
   it("falha fechado em erro e timeout", async () => {
