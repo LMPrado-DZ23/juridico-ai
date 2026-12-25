@@ -22,7 +22,7 @@ function createWorker() {
   const handlers: Record<string, Handler> = {};
   const cache = {
     put: vi.fn((_path: string, _response: Response) => Promise.resolve()),
-    match: vi.fn((path: string) => Promise.resolve(publicResponse(path, "offline"))),
+    match: vi.fn((_path: string): Promise<Response | undefined> => Promise.resolve(undefined)),
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
@@ -86,6 +86,14 @@ describe("cache público do service worker", () => {
   it("não intercepta dados privados e usa página offline para navegação sem rede", async () => {
     const { handlers, cache, fetch } = createWorker();
     fetch.mockRejectedValueOnce(new Error("offline"));
+    cache.match.mockResolvedValueOnce((() => {
+      const response = new Response("offline", { headers: { "Content-Type": "text/html" } });
+      Object.defineProperties(response, {
+        type: { value: "basic" },
+        url: { value: "https://dz23.example/offline.html" },
+      });
+      return response;
+    })());
     const respondWith = vi.fn();
     const request = {
       method: "GET",
