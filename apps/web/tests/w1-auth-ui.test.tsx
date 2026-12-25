@@ -220,3 +220,19 @@ describe("W1 — desmontagem durante autenticação", () => {
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 });
+
+it.each(["login", "cadastro"] as const)(
+  "preserva a sessão de %s quando a confirmação inicial falha pela rede",
+  async (page) => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: { user: { id: "synthetic" }, access_token: "token-a" } },
+      error: null,
+    });
+    mocks.getUser.mockRejectedValue(new Error("offline"));
+    render(page === "login" ? <LoginPage /> : <RegisterPage />);
+    await waitFor(() => expect(mocks.getUser).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
+    expect(mocks.clear).not.toHaveBeenCalled();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  },
+);

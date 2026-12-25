@@ -19,7 +19,12 @@ function GoogleCallbackPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <section className="w-full max-w-md space-y-4 rounded-md border p-6">
+      <section className="w-full max-w-md space-y-4 rounded-md border border-border bg-card p-6 shadow-none">
+        <img
+          src="/dz23-juridico-logo.webp"
+          alt="DZ23 Jurídico.IA"
+          className="mb-3 h-12 w-auto max-w-[190px] object-contain object-left"
+        />
         <h1 className="text-xl font-semibold">Autorização Google indisponível</h1>
         <p role="alert">O retorno não pode ser validado até a integração OIDC estar disponível.</p>
         <Link className="underline" to="/auth/login">

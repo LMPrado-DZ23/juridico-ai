@@ -3,9 +3,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "../src/services/api-client";
 
-const getSessionMock = vi.hoisted(() => vi.fn());
+const { getSessionMock, signal } = vi.hoisted(() => ({
+  getSessionMock: vi.fn(),
+  signal: new AbortController().signal,
+}));
 
 vi.mock("../src/integrations/supabase/client", () => ({
+  legacySessionSignal: () => signal,
   supabase: { auth: { getSession: getSessionMock } },
 }));
 

@@ -47,15 +47,28 @@ describe("Verificação de sessão legada", () => {
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 
-  it.each([401, 403])("invalida a sessão recusada pelo servidor (%i)", async (status) => {
-    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status } });
+  it.each([401, 403])("recusa a sessão sem limpar o cliente principal (%i)", async (status) => {
+    mocks.getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: { status, code: "bad_jwt" },
+    });
     expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
-    expect(mocks.clear).toHaveBeenCalledOnce();
+    expect(mocks.clear).not.toHaveBeenCalled();
   });
-  it.each(["bad_jwt", "user_not_found"])("invalida erro 400 %s", async (code) => {
+  it.each([401, 403])(
+    "trata resposta sem código do provedor como indisponibilidade (%i)",
+    async (status) => {
+      mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status } });
+      await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(
+        LegacySessionUnavailableError,
+      );
+      expect(mocks.clear).not.toHaveBeenCalled();
+    },
+  );
+  it.each(["bad_jwt", "user_not_found"])("recusa erro 400 %s", async (code) => {
     mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 400, code } });
     expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
-    expect(mocks.clear).toHaveBeenCalledOnce();
+    expect(mocks.clear).not.toHaveBeenCalled();
   });
   it("não invalida por 400 desconhecido", async () => {
     mocks.getUser.mockResolvedValueOnce({

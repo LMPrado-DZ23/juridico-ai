@@ -2,12 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
+const sessionSignal = vi.hoisted(() => ({ controller: new AbortController() }));
 vi.mock("../src/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: getSessionMock } },
-  legacySessionSignal: () => new AbortController().signal,
+  legacySessionSignal: () => sessionSignal.controller.signal,
 }));
 
-import { apiRequest } from "../src/services/api-client";
+import { apiRequest, apiBinaryRequest, signedBinaryRequest } from "../src/services/api-client";
 import { McpOperationResponseSchema } from "../src/modules/mcp/contracts/mcp";
 
 const ResponseSchema = z.object({ ok: z.boolean() });
@@ -55,6 +56,7 @@ describe("apiRequest", () => {
   });
 
   afterEach(() => {
+    sessionSignal.controller = new AbortController();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -205,9 +207,70 @@ describe("apiRequest", () => {
     );
 
     const request = apiRequest("/api/v1/sintetico", { schema: ResponseSchema, timeoutMs: 10 });
-    const assertion = expect(request).rejects.toMatchObject({ kind: "offline" });
+    const assertion = expect(request).rejects.toMatchObject({ kind: "timeout" });
     await vi.advanceTimersByTimeAsync(10);
     await assertion;
     vi.useRealTimers();
   });
+  it.each([
+    [() => new Response("{", { headers: { "content-type": "application/json" } }), "invalid_response"],
+    [() => ({ status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }), json: async () => { throw new TypeError("stream failure"); } }) as unknown as Response, "offline"],
+    [() => ({ status: 200, ok: true, headers: new Headers({ "content-type": "text/plain" }), text: async () => { throw new TypeError("stream failure"); } }) as unknown as Response, "offline"],
+  ] as const)("classifica falhas ao consumir o corpo", async (makeResponse, kind) => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(makeResponse()));
+    await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject({ kind });
+  });
+
+  it("preserva cancelamento durante a leitura do corpo", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    const caller = new AbortController();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }),
+      json: async () => { caller.abort(); throw new DOMException("Aborted", "AbortError"); },
+    }));
+    await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema, signal: caller.signal }))
+      .rejects.toMatchObject({ kind: "aborted" });
+  });
+
+  it.each(["caller", "session", "timeout", "transport", "contract"] as const)(
+    "classifica leitura binária interrompida ou inválida por %s",
+    async (mode) => {
+      getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+      const caller = new AbortController();
+      vi.useFakeTimers();
+      let reading!: () => void;
+      const started = new Promise<void>((resolve) => { reading = resolve; });
+      vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => ({
+        status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }),
+        json: async () => {
+          reading();
+          if (mode === "contract") return { ok: "inválido" };
+          if (mode === "transport") throw new TypeError("stream failure");
+          return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError"))));
+        },
+      }) as unknown as Response));
+      const request = apiBinaryRequest("/api/v1/sintetico", {
+        method: "POST", body: "sintético", schema: ResponseSchema, signal: caller.signal, timeoutMs: 10,
+      });
+      const assertion = expect(request).rejects.toMatchObject({
+        kind: mode === "timeout" ? "timeout" : mode === "transport" ? "offline" : mode === "contract" ? "invalid_response" : "aborted",
+      });
+      await started;
+      if (mode === "caller") caller.abort();
+      if (mode === "session") sessionSignal.controller.abort();
+      if (mode === "timeout") await vi.advanceTimersByTimeAsync(10);
+      await assertion;
+    },
+  );
+
+  it("classifica falha de leitura no erro do storage assinado", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      status: 500, ok: false, headers: new Headers({ "content-type": "application/json" }),
+      json: async () => { throw new TypeError("stream failure"); },
+    }));
+    await expect(signedBinaryRequest("https://storage.example.test/object", { method: "PUT", body: "sintético" }))
+      .rejects.toMatchObject({ kind: "offline" });
+  });
+
 });
