@@ -344,7 +344,7 @@ def approved_records(checkpoint, reviews_by_pr, head):
             continue
         latest = max(owner, key=lambda r: (r.get('submitted_at') or '', r.get('id') or 0))
         reviewed = latest.get('commit_id')
-        if latest.get('state') != 'APPROVED' or not (reviewed == head or git_ancestor(reviewed, head)):
+        if latest.get('state') != 'APPROVED' or not valid_sha(head) or reviewed != head:
             continue
         # O corpo precisa vincular o registro inteiro, inclusive PR e valores.
         if any(record_key(r) == record_key(record) for r in records(latest.get('body') or '').values()):
@@ -380,16 +380,23 @@ def fetch_reviews(checkpoint, head):
 
 
 def plan_table_325(plan):
-    if '### 32.5 Requisitos' not in plan:
+    inicio = list(re.finditer(r'^### 32\.5 Requisitos[^\r\n]*', plan, re.M))
+    fim = list(re.finditer(r'^### 32\.6(?:\s|$)[^\r\n]*', plan, re.M))
+    if not inicio and not fim:
         return {}
-    section = plan.split('### 32.5 Requisitos', 1)[1].split('### 32.6', 1)[0]
+    if len(inicio) != 1 or len(fim) != 1 or inicio[0].end() >= fim[0].start():
+        raise ValueError('Seção §32.5 inválida')
+    section = plan[inicio[0].end():fim[0].start()]
     result = {}
     for line in section.splitlines():
         cells = [c.strip() for c in line.strip().strip('|').split('|')]
-        if line.startswith('|') and re.fullmatch(r'RQ-[0-9]{2}', cells[0]):
-            if len(cells) != 6 or cells[0] in result:
+        if line.startswith('|') and cells[0].startswith('RQ-'):
+            if (not re.fullmatch(r'RQ-[0-9]{2}', cells[0])
+                    or len(cells) != 6 or cells[0] in result):
                 raise ValueError('Tabela §32.5 inválida')
             result[cells[0]] = cells
+    if set(result) != {f'RQ-{n}' for n in range(48, 53)}:
+        raise ValueError('IDs §32.5 inválidos')
     return result
 
 

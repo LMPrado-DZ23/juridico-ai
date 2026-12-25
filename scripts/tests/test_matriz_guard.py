@@ -204,6 +204,18 @@ class MatrixGuardTests(unittest.TestCase):
             self.assertFalse(guard.approved_records(checkpoint, {12: [bad]}, self.sha))
         self.assertFalse(guard.approved_records(checkpoint, {12: [review, {**review, 'id': 2, 'state': 'CHANGES_REQUESTED'}]}, self.sha))
 
+    def test_owner_approval_must_cover_current_head(self):
+        import json
+        from unittest.mock import patch
+        record = {'registro': 'r1', 'pr': 12, 'matriz': 'frontend', 'id': 'FE-01-01',
+                  'antes': {'prioridade': 'MUST'}, 'depois': {'prioridade': 'SHOULD'}}
+        body = 'APROVACAO_DONO_MATRIZ_V2: ' + json.dumps(record)
+        review = {'user': {'login': 'LMPrado-DZ23'}, 'state': 'APPROVED',
+                  'commit_id': 'b' * 40, 'body': body, 'id': 1}
+        with patch.object(guard, 'git_ancestor', return_value=True):
+            self.assertFalse(guard.approved_records(body, {12: [review]}, self.sha))
+            self.assertTrue(guard.approved_records(body, {12: [{**review, 'commit_id': self.sha}]}, self.sha))
+
     def test_reference_tampering_rejected(self):
         from unittest.mock import patch
         from tempfile import TemporaryDirectory
@@ -354,6 +366,16 @@ class MatrixGuardTests(unittest.TestCase):
         self.assertEqual(guard.bootstrap_errors(reference['produto'], plan), [])
         reference['produto']['RQ-50']['criterio_aceite'] = 'alterado'
         self.assertTrue(guard.bootstrap_errors(reference['produto'], plan))
+
+    def test_pr6_section_must_be_unique_and_complete(self):
+        fixture = (guard.ROOT / 'scripts/tests/fixtures/plan-325-candidato.md').read_text(encoding='utf8')
+        self.assertEqual(guard.plan_table_325('plano sem a seção'), {})
+        for invalid in (fixture + '\n' + fixture,
+                        fixture.replace('### 32.6', '### 32.7'),
+                        fixture.replace('| RQ-52 |', '| RQ-52x |'),
+                        '\n'.join(line for line in fixture.splitlines() if not line.startswith('| RQ-52 |'))):
+            with self.subTest(invalid=invalid[-80:]), self.assertRaises(ValueError):
+                guard.plan_table_325(invalid)
 
     def test_plan_tables_are_authoritative(self):
         plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
