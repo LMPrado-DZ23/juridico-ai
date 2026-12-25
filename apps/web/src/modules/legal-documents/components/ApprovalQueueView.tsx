@@ -1,9 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { approvalQueueForCompanySchema, type ApprovalQueueReadItem } from "@dz23/contracts";
+import {
+  approvalQueueForCompanySchema,
+  ApprovalCanonicalPayloadV1Schema,
+  verifyApprovalV1,
+  type ApprovalQueueReadItem,
+  type ApprovalCanonicalPayloadV1,
+} from "@dz23/contracts";
+import { z } from "zod";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, ApiClientError } from "@/services/api-client";
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
-import { DraftVersionListSchema } from "../contracts/draft";
+
+// A versão legada com apenas content não comprova o hash aprovado.
+const versionListSchema = z.union([
+  z.array(z.object({ canonical_payload: ApprovalCanonicalPayloadV1Schema }).strict()),
+  z
+    .object({
+      items: z.array(z.object({ canonical_payload: ApprovalCanonicalPayloadV1Schema }).strict()),
+    })
+    .strict(),
+]);
 
 type Props = { userId: string; companyId: string };
 type State =
@@ -20,24 +36,40 @@ const messages = {
 };
 
 /** Consulta somente a versão solicitada e descarta respostas de outra minuta. */
-function QueueVersion({ item, userId }: { item: ApprovalQueueReadItem; userId: string }) {
+function QueueVersion({
+  item,
+  userId,
+  companyId,
+}: {
+  item: ApprovalQueueReadItem;
+  userId: string;
+  companyId: string;
+}) {
   const online = useOnlineStatus();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<
-    { kind: "loading" } | { kind: "ready"; content: string } | { kind: "error" }
+    | { kind: "loading" }
+    | { kind: "ready"; payload: ApprovalCanonicalPayloadV1 }
+    | { kind: "error" | "unauthorized" | "forbidden" }
   >({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!online) {
+      setState({ kind: "loading" });
+      return;
+    }
     if (!open || !online || !navigator.onLine) return;
     const controller = new AbortController();
     setState({ kind: "loading" });
-    const schema = DraftVersionListSchema.refine((versions) => {
-      const matches = versions.filter(
-        (version) => version.draft_id === item.minuta_id && version.version === item.versao_exata,
-      );
+    const schema = versionListSchema.refine((response) => {
+      const versions = Array.isArray(response) ? response : response.items;
       return (
-        versions.every((version) => version.draft_id === item.minuta_id) && matches.length === 1
+        versions.every(
+          ({ canonical_payload: p }) =>
+            p.company_id === companyId && p.minuta_id === item.minuta_id,
+        ) &&
+        versions.filter(({ canonical_payload: p }) => p.versao === item.versao_exata).length === 1
       );
     });
     void apiRequest(`/api/v1/minutas/${encodeURIComponent(item.minuta_id)}/versoes`, {
@@ -46,19 +78,36 @@ function QueueVersion({ item, userId }: { item: ApprovalQueueReadItem; userId: s
       expectedUserId: userId,
       schema,
       signal: controller.signal,
-    }).then(
-      (versions) => {
-        const list = Array.isArray(versions) ? versions : versions.items;
-        const version = list.find((entry) => entry.version === item.versao_exata);
-        if (!controller.signal.aborted && version)
-          setState({ kind: "ready", content: version.content });
-      },
-      () => {
-        if (!controller.signal.aborted) setState({ kind: "error" });
-      },
-    );
+    })
+      .then(async (response) => {
+        const versions = Array.isArray(response) ? response : response.items;
+        const version = versions.find(({ canonical_payload: p }) => p.versao === item.versao_exata);
+        if (!version) throw new Error("Versão ausente.");
+        const payload = await verifyApprovalV1(version.canonical_payload, {
+          companyId,
+          minutaId: item.minuta_id,
+          versao: item.versao_exata,
+          hash: item.hash_canonico,
+        });
+        if (!controller.signal.aborted) setState({ kind: "ready", payload });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          const kind = errorKind(error);
+          setState({ kind: kind === "unauthorized" || kind === "forbidden" ? kind : "error" });
+        }
+      });
     return () => controller.abort();
-  }, [open, online, attempt, item.minuta_id, item.versao_exata, userId]);
+  }, [
+    open,
+    online,
+    attempt,
+    item.minuta_id,
+    item.versao_exata,
+    item.hash_canonico,
+    userId,
+    companyId,
+  ]);
 
   return (
     <div className="mt-3 space-y-2">
@@ -66,7 +115,10 @@ function QueueVersion({ item, userId }: { item: ApprovalQueueReadItem; userId: s
         type="button"
         aria-expanded={open}
         className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setState({ kind: "loading" });
+          setOpen((value) => !value);
+        }}
       >
         {open ? "Fechar versão" : "Abrir versão exata"}
       </button>
@@ -75,8 +127,38 @@ function QueueVersion({ item, userId }: { item: ApprovalQueueReadItem; userId: s
           {!online && <p role="status">Sem conexão para consultar a versão.</p>}
           {online && state.kind === "loading" && <p role="status">Carregando versão…</p>}
           {online && state.kind === "ready" && (
-            <pre className="whitespace-pre-wrap break-words font-sans">{state.content}</pre>
+            <>
+              <pre className="whitespace-pre-wrap break-words font-sans">{state.payload.texto}</pre>
+              <ul aria-label="Citações verificadas">
+                {state.payload.vinculos_citacao.map((c, index) => (
+                  <li key={index}>
+                    {c.citacao} · Fonte: {c.fonte} · Página: {c.pagina} · Versão da fonte:{" "}
+                    {c.versao_fonte} · Estado: {c.estado}
+                  </li>
+                ))}
+              </ul>
+              <dl className="grid gap-1 text-sm">
+                <dt>OAB</dt>
+                <dd>{state.payload.decisao_humana.advogado_oab}</dd>
+                <dt>Teses descartadas</dt>
+                <dd>{state.payload.decisao_humana.teses_descartadas.join(", ") || "Nenhuma"}</dd>
+                <dt>Instrução</dt>
+                <dd>{state.payload.decisao_humana.instrucao}</dd>
+                <dt>Alçada em centavos</dt>
+                <dd>{state.payload.decisao_humana.alcada_max_centavos}</dd>
+                <dt>Política</dt>
+                <dd>{state.payload.decisao_humana.politica_alcada_versao}</dd>
+                <dt>Evento MFA</dt>
+                <dd>{state.payload.decisao_humana.evento_mfa_id}</dd>
+                <dt>Data da decisão</dt>
+                <dd>{state.payload.decisao_humana.timestamp}</dd>
+              </dl>
+            </>
           )}
+          {online && (state.kind === "unauthorized" || state.kind === "forbidden") && (
+            <p role="alert">{messages[state.kind]}</p>
+          )}
+          {online && state.kind === "unauthorized" && <SessionExitButton />}
           {online && state.kind === "error" && (
             <>
               <p role="alert">Não foi possível validar e abrir a versão solicitada.</p>
@@ -123,30 +205,36 @@ export function ApprovalQueueView({ userId, companyId }: Props) {
 }
 
 function MissingIdentity() {
-  const signingOut = useRef(false);
-  const [pending, setPending] = useState(false);
   return (
     <section aria-label="Fila de aprovação">
       <h2>Fila de aprovação</h2>
       <p role="alert">
         Não foi possível identificar a sessão e a empresa. Entre novamente para consultar a fila.
       </p>
-      <button
-        type="button"
-        aria-disabled={pending}
-        className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        onClick={() => {
-          if (signingOut.current) return;
-          signingOut.current = true;
-          setPending(true);
-          void logoutLegacySession().finally(() =>
-            window.location.assign("/auth/login?saida=local"),
-          );
-        }}
-      >
-        {pending ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
-      </button>
+      <SessionExitButton />
     </section>
+  );
+}
+
+function SessionExitButton() {
+  const signingOut = useRef(false);
+  const [pending, setPending] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-disabled={pending}
+      className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      onClick={() => {
+        if (signingOut.current) return;
+        signingOut.current = true;
+        setPending(true);
+        void logoutLegacySession()
+          .catch(() => false)
+          .then(() => window.location.assign("/auth/login?saida=local"));
+      }}
+    >
+      {pending ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
+    </button>
   );
 }
 
@@ -154,7 +242,6 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
   const online = useOnlineStatus();
   const heading = useRef<HTMLHeadingElement>(null);
   const [attempt, setAttempt] = useState(0);
-  const [signingOut, setSigningOut] = useState(false);
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -220,22 +307,12 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
                   <dt>Hash canônico</dt>
                   <dd className="break-all font-mono">{item.hash_canonico}</dd>
                 </dl>
-                <QueueVersion item={item} userId={userId} />
-                {item.vinculos_citacao?.length ? (
-                  <ul aria-label="Citações vinculadas">
-                    {item.vinculos_citacao.map((citation, index) => (
-                      <li key={index}>
-                        {citation.citacao}
-                        {citation.fonte && <> · Fonte: {citation.fonte}</>}
-                        {citation.pagina != null && <> · Página: {citation.pagina}</>}
-                        {citation.versao_fonte && <> · Versão da fonte: {citation.versao_fonte}</>}
-                        {citation.estado && <> · Estado: {citation.estado}</>}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>Nenhuma citação informada.</p>
-                )}
+                <QueueVersion
+                  key={JSON.stringify([item.minuta_id, item.versao_exata, item.hash_canonico])}
+                  item={item}
+                  userId={userId}
+                  companyId={companyId}
+                />
               </li>
             ))}
           </ul>
@@ -243,22 +320,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
       {visible.kind !== "loading" && visible.kind !== "ready" && (
         <>
           <p role="alert">{messages[visible.kind]}</p>
-          {visible.kind === "unauthorized" && (
-            <button
-              type="button"
-              aria-disabled={signingOut}
-              className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              onClick={() => {
-                if (signingOut) return;
-                setSigningOut(true);
-                void logoutLegacySession().finally(() =>
-                  window.location.assign("/auth/login?saida=local"),
-                );
-              }}
-            >
-              {signingOut ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
-            </button>
-          )}
+          {visible.kind === "unauthorized" && <SessionExitButton />}
           {online && visible.kind !== "unauthorized" && visible.kind !== "forbidden" && (
             <button
               type="button"

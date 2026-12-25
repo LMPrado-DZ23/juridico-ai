@@ -1,20 +1,12 @@
 import { z } from "zod";
+import { CitationStateSchema } from "./citation-state";
+export { CitationStateSchema } from "./citation-state";
+export * from "./approval-canonical";
 
 /** Contratos compartilhados entre web e mobile; regras de autorização continuam server-side. */
 export const StoredSessionSchema = z
   .object({ accessToken: z.string().min(1), expiresAt: z.string().datetime() })
   .strict();
-
-export const CitationStateSchema = z.enum([
-  "CONFIRMADA",
-  "SUBSTITUÍVEL",
-  "FORÇADA",
-  "INEXISTENTE",
-  "REVOGADA",
-  "CONTRADITÓRIA",
-  "INDISPONÍVEL",
-  "NÃO CONFIRMADA",
-]);
 
 export const ApprovalQueueItemSchema = z
   .object({
