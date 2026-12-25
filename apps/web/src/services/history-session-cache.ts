@@ -28,8 +28,14 @@ export async function revalidateApiProfile(client: QueryClient, userId: string) 
         retry: false,
       }),
     );
-    if (profile.id !== userId || !profile.company_id || !profile.role_id || !profile.role)
-      throw new SessionValidationError("invalid");
+    if (
+      !profile ||
+      profile.id !== userId ||
+      !profile.company_id ||
+      !profile.role_id ||
+      !profile.role
+    )
+      throw new SessionValidationError("unavailable");
     return profile;
   } catch (error) {
     if (profileValidationGeneration.get(client) === generation)
@@ -40,7 +46,11 @@ export async function revalidateApiProfile(client: QueryClient, userId: string) 
       error &&
       typeof error === "object" &&
       "kind" in error &&
-      (error.kind === "unavailable" || error.kind === "forbidden")
+      (("status" in error && error.status === 404) ||
+        error.kind === "not_found" ||
+        error.kind === "invalid_response" ||
+        error.kind === "unavailable" ||
+        error.kind === "forbidden")
     )
       throw new SessionValidationError("unavailable");
     if (error && typeof error === "object" && "kind" in error && error.kind === "unauthorized")

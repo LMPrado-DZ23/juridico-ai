@@ -175,7 +175,7 @@ test.describe("site público", () => {
 
   test("marca rotas de acesso e configurações como não indexáveis", async ({ page }) => {
     for (const route of ["/auth/forgot-password", "/auth/register", "/configuracoes"]) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(new RegExp(`${route.replaceAll("/", "\\/")}/?$`));
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
         "content",
@@ -191,23 +191,13 @@ test.describe("site público", () => {
       await route.fulfill({ status: 500, body: "unexpected signup" });
     });
     await page.goto("/auth/register?token=synthetic-invite-token");
-    await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
-    const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-    for (let attempt = 0; attempt < 24; attempt += 1) {
-      if (await rejectCookies.isVisible().catch(() => false)) {
-        await rejectCookies.click();
-        break;
-      }
-      await page.waitForTimeout(250);
-    }
-    await expect(page.getByText(/Convites estão temporariamente indisponíveis/)).toBeVisible();
-    await page.getByLabel("Nome completo").fill("Pessoa Convidada Sintética");
-    await page.getByLabel("E-mail").fill("convite-e2e@example.invalid");
-    await page.getByLabel("Senha", { exact: true }).fill("SenhaSintetica-123!");
-    await page.getByLabel("Confirmar Senha").fill("SenhaSintetica-123!");
-    await page.getByRole("button", { name: "Criar Minha Conta" }).click();
-
-    await expect(page.getByText(/Não é possível concluir um convite/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Convite indisponível" })).toBeVisible();
+    await expect(page.getByRole("status")).toContainText(/ainda não pode ser validado e consumido/);
+    await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
+    await expect(page.getByRole("button", { name: "Criar Minha Conta" })).toHaveCount(0);
     expect(signupRequested).toBe(false);
   });
 
