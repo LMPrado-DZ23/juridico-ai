@@ -68,12 +68,12 @@ export function TenantKeyPage() {
     return (
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
         <header className="space-y-2 border-b pb-5">
-          <p className="text-sm text-muted-foreground">Configura��es da empresa</p>
-          <h1 className="text-2xl font-semibold">Chaves pr�prias de IA</h1>
+          <p className="text-sm text-muted-foreground">Configurações da empresa</p>
+          <h1 className="text-2xl font-semibold">Chaves próprias de IA</h1>
         </header>
         <section role="alert" className="space-y-3">
           <h2 className="font-semibold">BLOQUEADO_POR_BACKEND</h2>
-          <p>O backend de chaves ainda n�o foi homologado. Nenhuma chave ser� solicitada.</p>
+          <p>O backend de chaves ainda não foi homologado. Nenhuma chave será solicitada.</p>
         </section>
         <div className="flex flex-wrap gap-2">
           <Button disabled>Cadastrar</Button>
