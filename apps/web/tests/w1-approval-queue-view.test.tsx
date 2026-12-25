@@ -170,9 +170,8 @@ describe("fila de aprovação FE-10-08", () => {
 it("oferece entrada novamente quando a sessao expira", async () => {
   request.mockRejectedValue(new ApiClientError("unauthorized", "sessao"));
   render(<ApprovalQueueView {...props} />);
-  expect(await screen.findByRole("link", { name: "Entrar novamente" })).toHaveAttribute(
-    "href",
-    "/auth/login",
-  );
+  expect(
+    await screen.findByRole("button", { name: "Encerrar sessão local e entrar novamente" }),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();
 });
