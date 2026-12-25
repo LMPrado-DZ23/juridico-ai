@@ -108,6 +108,18 @@ test("foco interrompe a rotação até retomada explícita", async ({ page }) =>
   await expect(showcase).toHaveAttribute("data-playing", "true");
 });
 
+test("controle de reprodução funciona com ponteiro após receber foco", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await waitForShowcase(page);
+  const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+  await showcase.getByRole("button", { name: "Pausar" }).click();
+  await expect(showcase).toHaveAttribute("data-playing", "false");
+  await showcase.getByRole("button", { name: "Retomar" }).click();
+  await expect(showcase).toHaveAttribute("data-playing", "true");
+  await page.mouse.move(0, 0);
+  await expect(showcase).toHaveAttribute("data-flow-playing", "true");
+});
+
 test("linhas do carrossel pausam durante a interação", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
