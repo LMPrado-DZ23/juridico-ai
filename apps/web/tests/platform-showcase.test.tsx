@@ -1,6 +1,27 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { PlatformGrid, PlatformShowcase } from "@/components/landing/PlatformShowcase";
+
+describe("PlatformGrid", () => {
+  it("expõe as cinco funcionalidades simultaneamente com âncoras válidas", () => {
+    render(<PlatformGrid />);
+    const nav = screen.getByRole("navigation", { name: "Atalhos das funcionalidades" });
+    for (const [name, slug] of [
+      ["Autos", "autos"],
+      ["Evidências", "evidencias"],
+      ["Debate", "debate"],
+      ["Minutas", "minutas"],
+      ["Governança", "governanca"],
+    ]) {
+      const link = within(nav).getByRole("link", { name });
+      expect(link).toHaveAttribute("href", `#plataforma-${slug}`);
+      const article = document.getElementById(`plataforma-${slug}`);
+      expect(article).toContainElement(screen.getByRole("heading", { name, level: 4 }));
+      expect(article?.querySelectorAll("li")).toHaveLength(4);
+    }
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
 
 let reduced: boolean;
 let change: (() => void) | undefined;
