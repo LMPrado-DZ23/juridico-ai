@@ -4,7 +4,6 @@ import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LEGACY_SESSION_INVALIDATED,
-  invalidateLegacySession,
   verifyLegacySession,
 } from "@/services/auth/legacy-session";
 
@@ -57,11 +56,16 @@ export function useAuth() {
         queryClient.setQueryData(["session"], null);
         return;
       }
-      const verified = await verifyLegacySession(
-        candidate.user.id,
-        () => mounted && ticket === generation,
-        candidate.access_token,
-      );
+      let verified = false;
+      try {
+        verified = await verifyLegacySession(
+          candidate.user.id,
+          () => mounted && ticket === generation,
+          candidate.access_token,
+        );
+      } catch {
+        // Falha de transporte não revoga a sessão mantida pelo SDK.
+      }
       if (!mounted || ticket !== generation) return;
       if (!verified) {
         setSession(null);
@@ -84,7 +88,11 @@ export function useAuth() {
     )
       .then((candidate) => applySession(candidate, initialTicket))
       .catch(() => {
-        if (mounted && initialTicket === generation) invalidateLegacySession();
+        if (mounted && initialTicket === generation) {
+          setSession(null);
+          setAuthReady(true);
+          queryClient.setQueryData(["session"], null);
+        }
       });
 
     const {
@@ -98,12 +106,10 @@ export function useAuth() {
       )
         return;
       const ticket = ++generation;
-      const current = queryClient.getQueryData<AuthSession>(["session"]);
-      if (!nextSession || current?.user.id !== nextSession.user.id) {
-        setSession(null);
-        setAuthReady(!nextSession);
-        queryClient.setQueryData(["session"], null);
-      }
+      // Cada token recebido precisa de confirmação antes de liberar a sessão.
+      setSession(null);
+      setAuthReady(!nextSession);
+      queryClient.setQueryData(["session"], null);
       // getUser fora do callback evita bloquear o lock interno do Supabase.
       window.setTimeout(() => {
         void applySession(nextSession, ticket);
