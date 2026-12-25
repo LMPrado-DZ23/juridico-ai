@@ -26,7 +26,9 @@ describe("transporte de chaves próprias", () => {
       chave: "segredo-sintetico",
       aceite_lgpd: true,
     });
-    const [url, options] = fetchMock.mock.calls[0];
+    const call = fetchMock.mock.calls[0];
+    if (!call) throw new Error("Requisição esperada não ocorreu.");
+    const [url, options] = call;
     expect(url).toBe("/api/v1/configuracoes/ia/chaves/operacoes");
     expect(JSON.parse(options.body)).not.toHaveProperty("company_id");
     expect(options.cache).toBe("no-store");
