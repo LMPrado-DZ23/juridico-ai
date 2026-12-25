@@ -49,10 +49,8 @@ it("termina o carregamento quando a verificação atual recusa a sessão", async
 
 it("não libera sessão sem confirmação na rede e aceita nova confirmação", async () => {
   const candidate = { user: { id: "u" }, access_token: "synthetic" };
-  let onChange!: (event: string, session: typeof candidate) => void;
   mocks.getSession.mockResolvedValue({ data: { session: candidate }, error: null });
-  mocks.onAuthStateChange.mockImplementation((callback) => {
-    onChange = callback;
+  mocks.onAuthStateChange.mockImplementation(() => {
     return { data: { subscription: { unsubscribe: vi.fn() } } };
   });
   mocks.verify.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(true);
@@ -64,8 +62,38 @@ it("não libera sessão sem confirmação na rede e aceita nova confirmação", 
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.isAuthenticated).toBe(false);
   expect(client.getQueryData(["session"])).toBeNull();
-  await act(async () => { onChange("SIGNED_IN", candidate); });
+  await act(async () => { window.dispatchEvent(new Event("online")); });
   await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+  unmount();
+  client.clear();
+});
+
+it("preserva formulário no refresh e bloqueia troca de identidade até confirmar", async () => {
+  const a = { user: { id: "a" }, access_token: "a" };
+  let change!: (event: string, session: typeof a) => void;
+  mocks.getSession.mockResolvedValue({ data: { session: a }, error: null });
+  mocks.onAuthStateChange.mockImplementation((callback) => {
+    change = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } };
+  });
+  let finish!: (value: boolean) => void;
+  mocks.verify.mockResolvedValueOnce(true).mockReturnValueOnce(new Promise((r) => { finish = r; }))
+    .mockResolvedValueOnce(false);
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+  act(() => change("TOKEN_REFRESHED", { ...a, access_token: "new" }));
+  expect(result.current.user?.id).toBe("a");
+  expect(client.getQueryData<typeof a>(["session"])?.access_token).toBe("a");
+  await waitFor(() => expect(finish).toBeDefined());
+  act(() => change("TOKEN_REFRESHED", { user: { id: "b" }, access_token: "b" }));
+  expect(result.current.isAuthenticated).toBe(false);
+  await act(async () => finish(true));
+  await waitFor(() => expect(mocks.verify).toHaveBeenCalledTimes(3));
+  expect(result.current.isAuthenticated).toBe(false);
   unmount();
   client.clear();
 });

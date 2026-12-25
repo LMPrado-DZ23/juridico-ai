@@ -36,6 +36,8 @@ export async function verifyLegacySession(
     if (!result) throw new LegacySessionUnavailableError();
     if (result.error) {
       if (result.error.status === 401 || result.error.status === 403 ||
+          (result.error.status === 400 &&
+            ["bad_jwt", "user_not_found"].includes(result.error.code ?? "")) ||
           result.error.name === "AuthSessionMissingError") {
         if (isCurrent()) invalidateLegacySession();
         return false;
