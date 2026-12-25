@@ -32,8 +32,10 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
   it("não valida nem aceita convite diretamente no navegador", () => {
     const register = read("src/routes/auth/register.tsx");
 
-    expect(register).toContain("Convites estão temporariamente indisponíveis");
-    expect(register).toContain("Não é possível concluir um convite");
+    expect(register).toContain("Convite indisponível");
+    expect(register).toContain(
+      "Este convite ainda não pode ser validado e consumido pelo serviço autorizado.",
+    );
     expect(register).not.toContain('from("user_invites"');
     expect(register).not.toContain('.eq("token", token)');
     expect(register).not.toContain("aguarda confirmação do serviço autorizado");

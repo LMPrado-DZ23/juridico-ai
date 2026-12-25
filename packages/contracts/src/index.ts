@@ -63,3 +63,8 @@ export type StoredSession = z.infer<typeof StoredSessionSchema>;
 export type ApprovalQueueItem = z.infer<typeof ApprovalQueueItemSchema>;
 export type ApprovalQueue = z.infer<typeof ApprovalQueueSchema>;
 export type HumanDecisionResponse = z.infer<typeof HumanDecisionResponseSchema>;
+export {
+  PilotProfileSchema,
+  PILOT_PROFILE_PATH,
+  type PilotProfile,
+} from "./auth-profile";

@@ -348,13 +348,17 @@ describe("preparação Google — contratos e fail-closed", () => {
     );
   });
 
-  it("mantém uma rota de callback sem persistir o código OAuth", () => {
+  it("recusa o retorno Google até existir OIDC e limpa a URL", () => {
     const callback = source("src/routes/auth/google-callback.tsx");
-    expect(callback).toMatch(/googleOAuth[\s\S]*completeCallback/);
+    const login = source("src/routes/auth/login.tsx");
     expect(callback).toContain('robots", content: "noindex, nofollow"');
-    expect(callback).toContain("window.location.replace(response.redirect_to)");
+    expect(callback).toContain("window.history.replaceState");
+    expect(callback).toContain("Autorização Google indisponível");
+    expect(callback).not.toContain("completeCallback");
     expect(callback).not.toContain("localStorage");
     expect(callback).not.toContain("sessionStorage");
+    expect(login).toContain('aria-describedby="google-unavailable"');
+    expect(login).not.toContain("googleOAuth.startLogin");
   });
 
   it("não deixa a futura camada Google armazenar segredo, token ou estado temporário no cliente", () => {

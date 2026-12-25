@@ -1,12 +1,16 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-
-const authHook = readFileSync(resolve(process.cwd(), "src/hooks/use-auth.ts"), "utf8");
+import { createQueryClient } from "../src/services/query-client";
 
 describe("F1-13 — cache sensível do Portal no logout", () => {
-  it("remove resumo e processos quando a sessão termina", () => {
-    expect(authHook).toMatch(/removeQueries\(\{ queryKey: \["portal-summary"\] \}\)/);
-    expect(authHook).toMatch(/removeQueries\(\{ queryKey: \["portal-processes"\] \}\)/);
+  it("descarta resumo e processos ao encerrar a sessão", () => {
+    const client = createQueryClient();
+    client.setQueryData(["session"], { user: { id: "usuario" } });
+    client.setQueryData(["profile", "usuario"], { company_id: "empresa" });
+    client.setQueryData(["portal-summary"], { total: 1 });
+    client.setQueryData(["portal-processes"], ["processo-sintetico"]);
+    client.setQueryData(["session"], null);
+    expect(client.getQueryData(["portal-summary"])).toBeUndefined();
+    expect(client.getQueryData(["portal-processes"])).toBeUndefined();
+    client.clear();
   });
 });
