@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { KeyOverviewSchema, KeyMutationSchema } from "../../../packages/contracts/src/tenant-key";
+import { KeyOverviewSchema, KeyMutationSchema } from "@dz23/contracts";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -104,7 +104,7 @@ describe("chave própria de IA", () => {
   });
   it("exige desafio novo, aceite e código para troca e limpa o formulário", async () => {
     render(<TenantKeyPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Trocar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
     const key = await screen.findByLabelText("Chave do provedor");
     fireEvent.change(key, { target: { value: "segredo-sintetico" } });
     fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
@@ -134,7 +134,7 @@ describe("chave própria de IA", () => {
   });
   it("exige desafio também para excluir e avisa sobre cobrança", async () => {
     render(<TenantKeyPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Apagar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
     await screen.findByLabelText("Código MFA novo");
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
     expect(screen.getByText(/pode continuar sendo processada e cobrada/)).toBeTruthy();
@@ -155,9 +155,28 @@ describe("chave própria de IA", () => {
     expect(screen.getByRole("alert").textContent).toContain("Offline");
     expect(mocks.overview).not.toHaveBeenCalled();
   });
+  it("impede envio duplo síncrono e mantém bloqueio após falha", async () => {
+    let rejectMutation: (error: unknown) => void = () => {};
+    mocks.mutate.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectMutation = reject;
+      }),
+    );
+    render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
+    const code = await screen.findByLabelText("Código MFA novo");
+    fireEvent.change(code, { target: { value: "123456" } });
+    const form = code.closest("form");
+    if (!form) throw new Error("Formulário ausente");
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(mocks.mutate).toHaveBeenCalledTimes(1);
+    await act(async () => rejectMutation(new KeyServiceError("bloqueado")));
+    expect(await screen.findByText("BLOQUEADO_POR_BACKEND")).toBeTruthy();
+  });
   it("move e restaura o foco ao abrir e cancelar", async () => {
     render(<TenantKeyPage />);
-    const button = await screen.findByRole("button", { name: "Trocar" });
+    const button = await screen.findByRole("button", { name: "Trocar chave de OpenAI" });
     fireEvent.click(button);
     const input = await screen.findByLabelText("Chave do provedor");
     await waitFor(() => expect(document.activeElement).toBe(input));
@@ -172,13 +191,13 @@ describe("chave própria de IA", () => {
       }),
     );
     const view = render(<TenantKeyPage />);
-    fireEvent.click(await screen.findByRole("button", { name: "Trocar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
     mocks.online.mockReturnValue(false);
     view.rerender(<TenantKeyPage />);
     expect(screen.getByRole("alert").textContent).toContain("Offline");
     mocks.online.mockReturnValue(true);
     view.rerender(<TenantKeyPage />);
-    await screen.findByRole("button", { name: "Trocar" });
+    await screen.findByRole("button", { name: "Trocar chave de OpenAI" });
     await act(async () => resolveChallenge({ desafio_id: "antigo" }));
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
   });

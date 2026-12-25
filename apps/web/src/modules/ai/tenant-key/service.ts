@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import * as apiClient from "@/services/api-client";
+import { apiRequest, ApiClientError, SENSITIVE_REQUESTS_SUPPORTED } from "@/services/api-client";
 import {
   KeyChallengeRequestSchema,
   KeyChallengeSchema,
@@ -9,7 +9,7 @@ import {
   type KeyAction,
   type KeyMutation,
   type Provider,
-} from "../../../../../../packages/contracts/src/tenant-key";
+} from "@dz23/contracts";
 
 const basePath = "/api/v1/configuracoes/ia/chaves";
 export class KeyServiceError extends Error {
@@ -25,8 +25,7 @@ async function request<T>(
   body?: unknown,
 ): Promise<T> {
   // O suporte precisa estar integrado no cliente único antes de qualquer envio de segredo.
-  if (!userId || Reflect.get(apiClient, "SENSITIVE_REQUESTS_SUPPORTED") !== true)
-    throw new KeyServiceError("bloqueado");
+  if (!userId || !SENSITIVE_REQUESTS_SUPPORTED) throw new KeyServiceError("bloqueado");
   try {
     const options = {
       schema,
@@ -35,9 +34,9 @@ async function request<T>(
       sensitive: true as const,
       expectedUserId: userId,
     };
-    return await apiClient.apiRequest(basePath + path, options);
+    return await apiRequest(basePath + path, options);
   } catch (error) {
-    if (error instanceof apiClient.ApiClientError) {
+    if (error instanceof ApiClientError) {
       if (error.status === 401 || error.kind === "unauthorized")
         throw new KeyServiceError("sessao");
       if (error.status === 403 || error.kind === "forbidden") throw new KeyServiceError("proibido");
@@ -65,6 +64,9 @@ export const tenantKeyService = {
       KeyChallengeSchema,
       KeyChallengeRequestSchema.parse({ acao, provedor }),
     ),
-  mutate: (userId: string, input: KeyMutation) =>
-    request(userId, "/operacoes", KeyMutationResponseSchema, KeyMutationSchema.parse(input)),
+  mutate: async (userId: string, input: KeyMutation) => {
+    const parsed = KeyMutationSchema.safeParse(input);
+    if (!parsed.success) throw new KeyServiceError("falha");
+    return request(userId, "/operacoes", KeyMutationResponseSchema, parsed.data);
+  },
 };

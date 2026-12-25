@@ -4,11 +4,7 @@ import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  type KeyAction,
-  type KeyOverview,
-  type Provider,
-} from "../../../../../../packages/contracts/src/tenant-key";
+import { type KeyAction, type KeyOverview, type Provider } from "@dz23/contracts";
 import { KeyServiceError, tenantKeyService } from "./service";
 
 const names: Record<Provider, string> = {
@@ -45,9 +41,15 @@ function TenantKeyControls({ userId }: { userId: string }) {
   const [message, setMessage] = useState("");
   const [revision, setRevision] = useState(0);
   const generation = useRef(0);
+  const inFlight = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const originRef = useRef<HTMLButtonElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (message) messageRef.current?.focus();
+  }, [message]);
 
   useEffect(() => {
     if (challenge) formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
@@ -57,6 +59,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
     let current = true;
     const requestSequence = generation;
     requestSequence.current++;
+    inFlight.current = false;
     setBusy(false);
     setOverview(null);
     setChallenge(null);
@@ -106,7 +109,8 @@ function TenantKeyControls({ userId }: { userId: string }) {
   }
 
   async function start(action: KeyAction, provider: Provider, origin: HTMLButtonElement) {
-    if (busy || !online || state !== "ready") return;
+    if (inFlight.current || !online || state !== "ready") return;
+    inFlight.current = true;
     const requestGeneration = ++generation.current;
     originRef.current = origin;
     setBusy(true);
@@ -122,13 +126,16 @@ function TenantKeyControls({ userId }: { userId: string }) {
       if (error instanceof KeyServiceError && error.kind === "bloqueado") setState("blocked");
       setMessage("Não foi possível iniciar a verificação MFA. Tente novamente.");
     } finally {
-      if (generation.current === requestGeneration) setBusy(false);
+      if (generation.current === requestGeneration) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!challenge || busy || !online) return;
+    if (!challenge || inFlight.current || !online) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const code = String(data.get("codigo") ?? "");
@@ -140,7 +147,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
       ) && !!overview?.tipos_conta_permitidos[challenge.provider]?.includes(tipoConta);
     if (
       !/^\d{6}$/.test(code) ||
-      (challenge.action !== "apagar" && (key.length < 8 || key.length > 4096 || !consent))
+      (challenge.action !== "apagar" && (key.trim().length < 8 || key.length > 4096 || !consent))
     ) {
       setMessage("Confira o código MFA, a chave e o aceite solicitado.");
       return;
@@ -162,6 +169,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
             },
           };
     form.reset();
+    inFlight.current = true;
     setBusy(true);
     setMessage("");
     setChallenge(null);
@@ -175,7 +183,13 @@ function TenantKeyControls({ userId }: { userId: string }) {
     } catch (error) {
       if (generation.current !== requestGeneration) return;
       if (showAccessError(error)) return;
-      if (error instanceof KeyServiceError && error.kind === "bloqueado") setState("blocked");
+      if (error instanceof KeyServiceError && error.kind === "bloqueado") {
+        setState("blocked");
+        setMessage(
+          "Não foi possível confirmar a operação. Consulte o estado antes de tentar novamente.",
+        );
+        return;
+      }
       setMessage(
         error instanceof KeyServiceError && error.kind === "mfa"
           ? "MFA inválido ou desafio expirado. Inicie uma nova verificação."
@@ -185,7 +199,10 @@ function TenantKeyControls({ userId }: { userId: string }) {
       );
       setRevision((n) => n + 1);
     } finally {
-      if (generation.current === requestGeneration) setBusy(false);
+      if (generation.current === requestGeneration) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }
 
@@ -210,7 +227,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
         </p>
       </aside>
       {message && (
-        <p role="status" aria-live="polite">
+        <p ref={messageRef} tabIndex={-1} role="status" aria-live="polite">
           {message}
         </p>
       )}
@@ -259,6 +276,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button
+                      aria-label={`${key ? "Trocar" : "Cadastrar"} chave de ${names[provider]}`}
                       disabled={busy || accountTypes.length === 0}
                       onClick={(event) =>
                         void start(key ? "trocar" : "cadastrar", provider, event.currentTarget)
@@ -271,6 +289,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
                     )}
                     {key && (
                       <Button
+                        aria-label={`Apagar chave de ${names[provider]}`}
                         variant="outline"
                         disabled={busy}
                         onClick={(event) => void start("apagar", provider, event.currentTarget)}
@@ -327,26 +346,29 @@ function TenantKeyControls({ userId }: { userId: string }) {
                         ))}
                       </select>
                     </div>
-                    {[
-                      [
-                        "sem_treinamento",
-                        "A conta está configurada para não usar os dados em treinamento.",
-                      ],
-                      ["retencao", "Conferi a política de retenção de dados aprovada no G3."],
-                      [
-                        "contrato",
-                        "A conta possui o contrato de tratamento de dados exigido no G3.",
-                      ],
-                      [
-                        "transferencia",
-                        "Conferi as condições de transferência internacional aprovadas no G3.",
-                      ],
-                    ].map(([field, label]) => (
-                      <label key={field} className="flex items-start gap-2 text-sm">
-                        <input name={field} type="checkbox" required className="mt-1" />
-                        {label}
-                      </label>
-                    ))}
+                    <fieldset className="space-y-2">
+                      <legend className="font-medium">Declarações de tratamento de dados</legend>
+                      {[
+                        [
+                          "sem_treinamento",
+                          "A conta está configurada para não usar os dados em treinamento.",
+                        ],
+                        ["retencao", "Conferi a política de retenção de dados aprovada no G3."],
+                        [
+                          "contrato",
+                          "A conta possui o contrato de tratamento de dados exigido no G3.",
+                        ],
+                        [
+                          "transferencia",
+                          "Conferi as condições de transferência internacional aprovadas no G3.",
+                        ],
+                      ].map(([field, label]) => (
+                        <label key={field} className="flex items-start gap-2 text-sm">
+                          <input name={field} type="checkbox" required className="mt-1" />
+                          {label}
+                        </label>
+                      ))}
+                    </fieldset>
                   </>
                 )}
                 <div className="space-y-2">

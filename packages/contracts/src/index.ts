@@ -68,3 +68,4 @@ export {
   PILOT_PROFILE_PATH,
   type PilotProfile,
 } from "./auth-profile";
+export * from "./tenant-key";
