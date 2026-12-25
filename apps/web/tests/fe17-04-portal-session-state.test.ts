@@ -21,12 +21,18 @@ const portalRoutes = [
 
 describe("FE-17-04 — estados de sessão do Portal", () => {
   it("centraliza a distinção entre sessão carregando, ausente e contrato indisponível", () => {
-    expect(guard).toContain("const { loading, isAuthenticated } = useAuth()");
+    expect(guard).toMatch(
+      /const \{[^}]*\bloading\b[^}]*\bisAuthenticated\b[^}]*\bverificationUnavailable\b[^}]*\} = useAuth\(\)/,
+    );
     expect(guard).toContain("Validando sua sessão");
     expect(guard).toContain("Sessão necessária");
     expect(guard).toContain('to="/auth/login"');
     expect(guard).toContain("if (loading)");
     expect(guard).toContain("if (!isAuthenticated)");
+    expect(guard).toContain("if (verificationUnavailable)");
+    expect(guard.normalize("NFD").replace(/\p{Diacritic}/gu, "")).toContain(
+      "Nao foi possivel confirmar sua sessao",
+    );
   });
 
   it("mantém as sete rotas Portal sem consulta legada ou sucesso fictício", () => {

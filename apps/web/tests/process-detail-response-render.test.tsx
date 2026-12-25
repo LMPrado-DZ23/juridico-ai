@@ -6,8 +6,10 @@ import { ApiClientError } from "../src/services/api-client";
 const getSessionMock = vi.hoisted(() => vi.fn());
 const unsubscribeMock = vi.hoisted(() => vi.fn());
 const onAuthStateChangeMock = vi.hoisted(() => vi.fn());
+const signal = vi.hoisted(() => new AbortController().signal);
 
 vi.mock("../src/integrations/supabase/client", () => ({
+  legacySessionSignal: () => signal,
   supabase: {
     auth: { getSession: getSessionMock, onAuthStateChange: onAuthStateChangeMock },
   },

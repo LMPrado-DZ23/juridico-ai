@@ -37,7 +37,9 @@ describe("FE-20-54 páginas públicas: confiança institucional", () => {
     expect(contact).toContain('SUPPORT_EMAIL = "suporte@dz23juridico.com.br"');
     expect(terms).toContain('name: "robots", content: "index, follow"');
     expect(privacy).toContain('name: "robots", content: "index, follow"');
-    expect(callback).toMatch(/googleOAuth\s*\.completeCallback/);
+    expect(callback).not.toMatch(/googleOAuth\s*\.completeCallback/);
+    expect(callback).toContain("Autorização Google indisponível");
+    expect(callback).toContain("window.history.replaceState");
     expect(callback).toContain('to="/auth/login"');
   });
 });
