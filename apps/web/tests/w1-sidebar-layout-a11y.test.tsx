@@ -81,9 +81,10 @@ describe("acessibilidade responsiva do layout interno", () => {
     expect(screen.getByRole("dialog", { name: "Menu de navegação" })).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Processos" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
     fireEvent.change(search, { target: { value: "processos" } });
-    fireEvent.submit(search.closest("form")!);
+    fireEvent.click(screen.getByRole("button", { name: "Processos" }));
     expect(state.navigate).toHaveBeenCalledWith({ to: "/processos" });
   });
 
@@ -108,10 +109,12 @@ describe("regressões de navegação acessível W1", () => {
     view.rerender(<SidebarLayout>Conteúdo atualizado</SidebarLayout>);
     expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
     expect(document.activeElement).toBe(link);
-    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
     search.focus();
     fireEvent.change(search, { target: { value: "processos" } });
-    expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
+    expect(link.isConnected).toBe(true);
+    expect(screen.getByRole("button", { name: "Processos" })).toBeTruthy();
     expect(document.activeElement).toBe(search);
   });
   it("marca somente rotas completas ou descendentes por segmento", () => {
@@ -131,12 +134,14 @@ describe("regressões de navegação acessível W1", () => {
     state.permissions = ["document.view"];
     render(<SidebarLayout>Conteúdo</SidebarLayout>);
     expect(screen.queryByRole("link", { name: "Processos" })).toBeNull();
-    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
     fireEvent.change(search, { target: { value: "processos" } });
-    fireEvent.submit(search.closest("form")!);
+    expect(screen.queryByRole("button", { name: "Processos" })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("Nenhuma página");
     expect(state.navigate).not.toHaveBeenCalled();
     fireEvent.change(search, { target: { value: "peca" } });
-    fireEvent.submit(search.closest("form")!);
+    fireEvent.click(screen.getByRole("button", { name: "Peças jurídicas" }));
     expect(state.navigate).toHaveBeenCalledWith({ to: "/pecas-juridicas" });
   });
 });
