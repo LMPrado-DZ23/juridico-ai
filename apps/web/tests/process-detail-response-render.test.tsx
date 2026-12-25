@@ -4,9 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "../src/services/api-client";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
+const unsubscribeMock = vi.hoisted(() => vi.fn());
+const onAuthStateChangeMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../src/integrations/supabase/client", () => ({
-  supabase: { auth: { getSession: getSessionMock } },
+  supabase: {
+    auth: { getSession: getSessionMock, onAuthStateChange: onAuthStateChangeMock },
+  },
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -29,6 +33,9 @@ describe("validação da resposta antes de renderizar a ficha do processo", () =
 
   beforeEach(() => {
     getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    onAuthStateChangeMock.mockReturnValue({
+      data: { subscription: { unsubscribe: unsubscribeMock } },
+    });
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     });

@@ -21,6 +21,8 @@ describe("FE-16-10 leitura visual do inventário", () => {
     expect(source).toContain('role="progressbar"');
     expect(source).toContain("aria-valuetext");
     expect(source).toContain("aria-label={`${arquivo.aceito} aceito`}");
-    expect(source).toContain("Nenhuma contagem fictícia foi exibida.");
+    expect(source).toContain("aria-valuemin={0}");
+    expect(source).toContain("aria-valuenow={contabilizados}");
+    expect(source).toContain('percentual === null ? "não determinado"');
   });
 });
