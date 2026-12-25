@@ -3057,3 +3057,15 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## Checkpoint — reconciliação W-1 com §32 — 25/12/2026
+
+- Branch local `fatia/w1-01-interface-candidata`. Código candidato em `5cfb3cd`. O PR #6 permaneceu aberto na consulta e a base de fase ainda não recebeu o §32. O merge condicionado ao proprietário não foi executado.
+- A reconciliação local incorpora os requisitos RQ-48 a RQ-52 à matriz de produto, preserva preços em definição e prepara a tela administrativa e o contrato RQ-48 sem ativar a integração. Embeddings permanecem na plataforma. A trilha Local não foi iniciada.
+- Foram ajustados busca acessível, preferências de notificações, edição do perfil, SEO e geração estática. A interface de notificações e a edição de perfil dependem dos adaptadores autenticados.
+- Indicador provisório do candidato frontend, contando somente PASS/CI_VERIFIED válidos no SHA entregue, Web 0/121, celular 0/5, computador sem MUST nesta matriz, total 0/134. Matriz de produto separada, Web 0/46, celular 0/3, computador 0/1, total 0/66. Nenhum portão aprovado.
+- Build local em `31ca441` passou com alias temporário de verificação para os contratos da worktree, sem alteração versionada da configuração. Oito páginas estáticas verificadas. Typecheck e lint locais passaram antes das últimas alterações restritas a testes e texto de aviso.
+- Testes de integridade 57 arquivos e 136 testes passaram em configuração local com alias dos contratos. Testes Python da matriz 19/19 e guarda local passaram. A suíte isolada em `5cfb3cd` registrou 167 arquivos e 654 testes aprovados, com cinco erros de inicialização de workers. Não equivale a PASS completo. Os quatro testes comportamentais adicionados em `1aa9218` passaram separadamente.
+- Revisão independente local encontrou e ajudou a corrigir lacunas de foco, metadados e textos de perfil. Revisões Qwen adversarial e Antigravity permanecem pendentes. Não há aprovação Claude de portão.
+- Sem push neste checkpoint. A guarda de CI exige a base com o §32 ratificado e evidência no SHA entregue. Não houve merge na main, publicação ou envio forçado.
+- Próximo passo após merge do PR #6 pelo proprietário é integrar a base por merge normal na candidata e na fase autorizada, revalidar a guarda, obter as revisões e acompanhar a CI. Não promover linhas pela execução local.

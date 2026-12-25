@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+## Reconciliação com o §32 — candidato W-1, 25/12/2026
+
+- O candidato local usa a classificação dos portões do plano atualizado. Na matriz frontend, Web tem 0/121 MUST com PASS ou CI_VERIFIED válido no SHA entregue, celular 0/5 e computador sem MUST classificado nesta matriz. Total frontend 0/134. Os oito MUST restantes pertencem ao piloto e ao Escritório.
+- Na matriz de produto, separada da matriz frontend, Web tem 0/46, celular 0/3 e computador 0/1. Total 0/66. Estes números são provisórios e refletem a ausência de evidência no SHA candidato sob o novo critério.
+- O histórico abaixo usa outro denominador e outra classificação. Seus percentuais não são diretamente comparáveis ao indicador atual.
+- O PR #6 permanecia aberto na última consulta. A promoção depende da integração do plano na base, da CI no SHA entregue e das revisões exigidas. Nenhum portão foi aprovado neste checkpoint.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

@@ -621,3 +621,10 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+## Revisão W-1 — reconciliação §32 — 25/12/2026
+
+- Revisor local independente examinou a busca acessível, a renovação de notificações e o perfil. Os achados de foco, recuperação de falha de inscrição e edição durante salvamento foram corrigidos e reexaminados estaticamente.
+- Na revisão dos testes, foram identificadas lacunas de retorno de foco e de metadados da matriz. Os testes passaram a verificar ambos. A revisão também detectou duas asserções de texto de perfil obsoletas, corrigidas em `5cfb3cd`. Teste comportamental de acesso ao próprio perfil incluído em `1aa9218`.
+- O aviso de privacidade foi confrontado com o código disponível. A ausência de analytics na implantação hospedada ainda precisa ser verificada em tráfego real.
+- Qwen `qwen3.8-flash` adversarial e Antigravity não produziram revisão válida nesta sessão. Não houve aprovação desses provedores. Revisão Claude de portão permanece a cargo do proprietário.
