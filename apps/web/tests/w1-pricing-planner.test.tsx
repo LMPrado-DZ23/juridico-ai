@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { PricingPlanner } from "@/components/public/PricingPlanner";
+
+afterEach(cleanup);
 
 describe("planejamento de consulta de preços", () => {
   it("atualiza o perfil e a quantidade sem divulgar valores", () => {
