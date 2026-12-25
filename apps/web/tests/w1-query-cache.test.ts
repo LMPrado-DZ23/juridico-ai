@@ -1,8 +1,45 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MutationObserver } from "@tanstack/react-query";
 import { clearSensitiveQueries, createQueryClient } from "../src/services/query-client";
 
 describe("Fatia W1 — fronteira de cache", () => {
+  it("limpa dados sensíveis em success manual ao encerrar a sessão", () => {
+    const client = createQueryClient();
+    const manual: boolean[] = [];
+    const unsubscribe = client.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "success") {
+        manual.push(event.action.manual === true);
+      }
+    });
+    client.setQueryData(["session"], { user: { id: "a" } });
+    client.setQueryData(["business"], "dado-a");
+    client.setQueryData(["session"], null);
+    expect(manual).toEqual([true, true, true]);
+    expect(client.getQueryData(["business"])).toBeUndefined();
+    unsubscribe();
+    client.clear();
+  });
+
+  it.each([false, true])("não executa mutationFn obsoleta (onMutate iniciado: %s)", async (started) => {
+    const client = createQueryClient();
+    client.setQueryData(["session"], { user: { id: "a" } });
+    let release!: () => void;
+    let entered!: () => void;
+    const enteredPromise = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    if (!started) client.getMutationCache().config.onMutate = () => gate;
+    const onMutate = vi.fn(async () => { entered(); await gate; });
+    const mutationFn = vi.fn(async () => "resultado-a");
+    const mutation = client.getMutationCache().build(client, { onMutate, mutationFn });
+    const pending = mutation.execute(undefined).catch((error: unknown) => error);
+    if (started) await enteredPromise;
+    client.setQueryData(["session"], { user: { id: "b" } });
+    release();
+    await pending;
+    expect(onMutate).toHaveBeenCalledTimes(started ? 1 : 0);
+    expect(mutationFn).not.toHaveBeenCalled();
+    client.clear();
+  });
   it.each(["success", "error"] as const)(
     "ignora callbacks tardios de %s após troca de sessão",
     async (outcome) => {
