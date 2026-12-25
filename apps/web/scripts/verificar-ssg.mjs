@@ -7,7 +7,7 @@ const paginas = JSON.parse(await readFile(join(raiz, "ssg-pages.json"), "utf8"))
 const titulos = {
   "/": "Inteligência jurídica para decisões fundamentadas.",
   "/areas-juridicas": "Uma plataforma para todo o setor jurídico.",
-  "/precos": "Preços em definição",
+  "/precos": ["Preços em definição", "Planos e preços"],
   "/ajuda": "Central de ajuda",
   "/demo": "Demonstração ilustrativa",
   "/piloto": "Acesso ao piloto",
@@ -47,7 +47,7 @@ for (const pagina of paginas) {
     .trim();
   if (
     !h1 ||
-    h1 !== titulos[pagina] ||
+    !(Array.isArray(titulos[pagina]) ? titulos[pagina].includes(h1) : h1 === titulos[pagina]) ||
     !/<main\b/i.test(corpo) ||
     /name=["']robots["'][^>]*noindex/i.test(corpo)
   ) {

@@ -54,7 +54,15 @@ export async function enablePush(port: PushPort, preferences: PushPreferences, s
   if (permission !== "granted" || signal.aborted) throw new Error("Permissão não concedida.");
   const registration = await navigator.serviceWorker.getRegistration();
   if (!registration || signal.aborted) throw new Error("Aplicativo ainda não está pronto.");
-  const previous = await registration.pushManager.getSubscription();
+  const existing = await registration.pushManager.getSubscription();
+  const existingKey = existing?.options.applicationServerKey;
+  const sameKey = existingKey != null &&
+    new Uint8Array(existingKey).length === key.length &&
+    new Uint8Array(existingKey).every((byte, index) => byte === key[index]);
+  if (existing && !sameKey && !(await existing.unsubscribe())) {
+    throw new Error("Não foi possível renovar a inscrição.");
+  }
+  const previous = sameKey ? existing : null;
   let subscription = previous ?? await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: key,

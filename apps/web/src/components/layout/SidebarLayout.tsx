@@ -1,6 +1,7 @@
 import { cn } from "../../lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import {
   LayoutDashboard,
   FileText,
@@ -337,6 +338,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [commandOpen, setCommandOpen] = useState(false);
   const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
@@ -354,26 +356,33 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     setMobileOpen(false);
   }, [location.pathname, isMobile]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const openCommands = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener("keydown", openCommands);
+    return () => window.removeEventListener("keydown", openCommands);
+  }, [isAuthenticated]);
 
-    const targets = menuGroups.flatMap((g) => g.items);
-    const match = targets.find(
+  const commandTargets = menuGroups.flatMap((group) => group.items).filter(
       (item) =>
         (!item.permissions?.length ||
           isAdmin ||
           item.permissions.some((permission) => permissions.includes(permission))) &&
-        item.keywords?.some((keyword) => query.includes(keyword)),
-    );
+        [item.title, ...(item.keywords ?? [])].some((term) =>
+          term.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .includes(searchQuery.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")),
+        ),
+  );
 
-    // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
-    if (match) {
-      navigate({ to: match.path as never });
-    }
-
+  const openTarget = (path: string) => {
+    setCommandOpen(false);
     setSearchQuery("");
+    void navigate({ to: path as never });
   };
 
   const handleLogout = async () => {
@@ -385,16 +394,6 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       void navigate({ to: "/auth/login", search: { saida: "local" }, replace: true });
     }
   };
-
-  const isPublic =
-    location.pathname === "/" ||
-    location.pathname === "/areas-juridicas" ||
-    location.pathname === "/planos" ||
-    location.pathname.startsWith("/auth");
-
-  if (isPublic) {
-    return <>{children}</>;
-  }
 
   if (loading) {
     return (
@@ -690,31 +689,43 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </Sheet>
             )}
           </div>
-          <form
-            onSubmit={handleSearch}
-            className="relative col-span-3 row-start-2 w-full md:col-span-1 md:row-start-1 md:max-w-md"
-            role="search"
-          >
+          <button type="button" onClick={() => setCommandOpen(true)}
+            className="relative col-span-3 row-start-2 w-full text-left md:col-span-1 md:row-start-1 md:max-w-md">
             <Search
               className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
               aria-hidden="true"
             />
-            <input
-              placeholder="Buscar processos, documentos, peças…"
-              aria-label="Buscar nos módulos disponíveis"
-              className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
+            <span className="flex min-h-11 items-center justify-between rounded-md border bg-muted/50 pl-10 pr-3 text-sm text-muted-foreground">
+              Buscar páginas <kbd className="hidden text-xs md:inline">Ctrl / Cmd + K</kbd>
+            </span>
+          </button>
+          <Dialog open={commandOpen} onOpenChange={(open) => { setCommandOpen(open); if (!open) setSearchQuery(""); }}>
+            <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Buscar páginas</DialogTitle>
+                <DialogDescription>Acesse uma área disponível para sua conta.</DialogDescription>
+              </DialogHeader>
+              <input autoFocus type="search" aria-label="Buscar páginas" value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="min-h-11 rounded-md border bg-background px-3" />
+              <div className="space-y-1">
+                {commandTargets.length === 0 && <p role="status">Nenhuma página encontrada.</p>}
+                {commandTargets.map((item) => <button key={item.path} type="button"
+                  onClick={() => openTarget(item.path)}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-muted focus-visible:bg-muted">
+                  <item.icon size={18} aria-hidden="true" />{item.title}
+                </button>)}
+              </div>
+            </DialogContent>
+          </Dialog>
 
           <div className="col-start-3 row-start-1 flex items-center gap-2">
-            {isPortal && (
+            {isAuthenticated && (
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Notificações do portal do cliente"
-                onClick={() => navigate({ to: "/portal-cliente/notificacoes" as never })}
+                aria-label="Notificações"
+                onClick={() => navigate({ to: (isPortal ? "/portal-cliente/notificacoes" : "/notificacoes") as never })}
               >
                 <Bell size={20} aria-hidden="true" />
               </Button>
@@ -776,7 +787,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   </DropdownMenuItem>
                 </PermissionGate>
                 <DropdownMenuItem
-                  onClick={() => (window.location.href = "mailto:suporte@dz23.com.br")}
+                  onClick={() => (window.location.href = "mailto:suporte@dz23juridico.com.br")}
                 >
                   <MessageSquare className="mr-2 h-4 w-4" aria-hidden="true" />
                   Suporte
@@ -793,6 +804,25 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         >
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
+        {isMobile && isAuthenticated && !isPortal && (
+          <nav aria-label="Navegação principal no celular"
+            className="grid shrink-0 grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)]">
+            {([
+              ["/processos", "Casos", Gavel],
+              ["/aprovacoes", "Aprovações", ShieldCheck],
+              ["/notificacoes", "Avisos", Bell],
+              ["/perfil", "Perfil", UserIcon],
+            ] as const).filter(([path]) =>
+              path === "/processos" ? isAdmin || permissions.includes("process.view") :
+              path === "/aprovacoes" ? isAdmin || permissions.includes("draft.view") : true
+            ).map(([path, label, Icon]) => (
+              <Link key={path} to={path} aria-current={location.pathname === path || location.pathname.startsWith(path + "/") ? "page" : undefined}
+                className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary">
+                <Icon size={20} aria-hidden="true" />{label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );

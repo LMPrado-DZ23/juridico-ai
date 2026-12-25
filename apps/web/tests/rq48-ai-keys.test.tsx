@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
 import {
   aiKeyRequestSchema,
   aiKeyResponseSchema,
   podeExibirAdminChaveIa,
 } from "../src/modules/ai-keys/contract";
 import { AdminAiKeyPanel } from "../src/modules/ai-keys/AdminAiKeyPanel";
+
+afterEach(cleanup);
 
 const auth = vi.hoisted(() => ({
   value: {
@@ -61,6 +63,8 @@ describe("RQ48", () => {
       };
       expect(aiKeyRequestSchema.safeParse(payload).success).toBe(true);
       expect(aiKeyRequestSchema.safeParse({ ...payload, mfa_prova: "" }).success).toBe(false);
+      expect(aiKeyRequestSchema.safeParse({ ...payload, mfa_prova: " " }).success).toBe(false);
+      expect(aiKeyRequestSchema.safeParse({ ...payload, conta_api: " " }).success).toBe(false);
       expect(
         aiKeyRequestSchema.safeParse({ ...payload, consentimento_conta_api: false }).success,
       ).toBe(false);

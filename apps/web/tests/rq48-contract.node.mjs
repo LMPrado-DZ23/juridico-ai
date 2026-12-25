@@ -30,6 +30,8 @@ test("cada operação exige MFA e consentimento", () => {
     assert.equal(aiKeyRequestSchema.safeParse(payload).success, true);
     for (const change of [
       { mfa_prova: "" },
+      { mfa_prova: " " },
+      { conta_api: " " },
       { consentimento_conta_api: false },
       { empresa_id: "outra" },
     ])

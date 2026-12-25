@@ -23,9 +23,9 @@ export type AiKeyResponse = z.infer<typeof aiKeyResponseSchema>;
 // O consentimento deve corresponder à conta de API escolhida, separada do login do sistema.
 const authorizationSchema = z
   .object({
-    mfa_prova: z.string().min(1),
+    mfa_prova: z.string().refine((value) => value.trim().length > 0),
     consentimento_conta_api: z.literal(true),
-    conta_api: z.string().min(1),
+    conta_api: z.string().refine((value) => value.trim().length > 0),
   })
   .strict();
 

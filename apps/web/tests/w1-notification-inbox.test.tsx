@@ -7,7 +7,7 @@ afterEach(cleanup);
 describe("caixa de notificações", () => {
   it("informa indisponibilidade sem conexão autenticada", () => {
     render(<NotificationInbox />);
-    expect(screen.getByRole("status").textContent).toContain("servidor");
+    expect(screen.getByText(/aguarda a conexão segura com o servidor/)).toBeTruthy();
   });
   it("carrega e marca somente após confirmação do servidor", async () => {
     const port: InboxPort = {
