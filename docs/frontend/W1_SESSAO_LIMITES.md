@@ -15,3 +15,6 @@ retorno implícito de recuperação. O cliente é isolado, mantém a sessão em
 memória e não persiste tokens. Links PKCE sem verificador disponível exigem
 novo link de recuperação compatível. A troca é bloqueada até a validação.
 O ambiente real do provedor e o OIDC W2 ainda exigem homologação.
+
+A recuperação local expira em cinco minutos e é descartada no logout. Uma atualização
+em andamento não invalida uma recuperação iniciada posteriormente.

@@ -13,6 +13,7 @@ import {
   beginPasswordRecovery,
   discardPasswordRecovery,
   updateRecoveredPassword,
+  PASSWORD_RECOVERY_TTL_MS,
 } from "@/services/auth/password-recovery";
 const session = { access_token: "synthetic-access", refresh_token: "synthetic-refresh" };
 const user = { id: "synthetic-user" };
@@ -29,6 +30,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   discardPasswordRecovery();
+  vi.useRealTimers();
   vi.resetAllMocks();
   vi.unstubAllEnvs();
   window.history.replaceState({}, "", "/");
@@ -65,5 +67,65 @@ describe("recuperação isolada", () => {
     await expect(beginPasswordRecovery()).resolves.toBe(false);
     expect(mocks.create).not.toHaveBeenCalled();
     expect(window.location.search).toBe("");
+  });
+
+  it("expira a recuperação local mesmo se o temporizador estiver atrasado", async () => {
+    vi.useFakeTimers();
+    window.history.replaceState({}, "", "/auth/reset-password?type=recovery&token_hash=synthetic");
+    await expect(beginPasswordRecovery()).resolves.toBe(true);
+    vi.setSystemTime(Date.now() + PASSWORD_RECOVERY_TTL_MS);
+    await expect(updateRecoveredPassword("synthetic-password")).resolves.toBe(false);
+    await expect(beginPasswordRecovery()).resolves.toBe(false);
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("descarta validação pendente ao expirar ou receber logout", async () => {
+    vi.useFakeTimers();
+    let finish!: (value: unknown) => void;
+    mocks.verifyOtp.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    window.history.replaceState({}, "", "/auth/reset-password?type=recovery&token_hash=synthetic");
+    const pending = beginPasswordRecovery();
+    window.dispatchEvent(new Event("dz23:legacy-session-invalidated"));
+    vi.advanceTimersByTime(PASSWORD_RECOVERY_TTL_MS);
+    finish({ data: { session, user }, error: null });
+    await expect(pending).resolves.toBe(false);
+    await expect(updateRecoveredPassword("synthetic-password")).resolves.toBe(false);
+  });
+
+  it("concluir uma atualização antiga preserva o cliente da nova geração", async () => {
+    let finish!: (value: unknown) => void;
+    const oldAuth = {
+      verifyOtp: vi.fn().mockResolvedValue({ data: { session, user }, error: null }),
+      getUser: vi.fn().mockResolvedValue({ data: { user }, error: null }),
+      updateUser: vi.fn().mockReturnValue(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      ),
+      signOut: vi.fn().mockResolvedValue({ error: null }),
+    };
+    const newAuth = {
+      verifyOtp: vi.fn().mockResolvedValue({ data: { session, user }, error: null }),
+      getUser: vi.fn().mockResolvedValue({ data: { user }, error: null }),
+      updateUser: vi.fn().mockResolvedValue({ error: null }),
+      signOut: vi.fn().mockResolvedValue({ error: null }),
+    };
+    mocks.create.mockReturnValueOnce({ auth: oldAuth }).mockReturnValueOnce({ auth: newAuth });
+    window.history.replaceState({}, "", "/auth/reset-password?type=recovery&token_hash=old");
+    await expect(beginPasswordRecovery()).resolves.toBe(true);
+    const updating = updateRecoveredPassword("old-password");
+    await expect(updateRecoveredPassword("duplicate")).resolves.toBe(false);
+    window.history.replaceState({}, "", "/auth/reset-password?type=recovery&token_hash=new");
+    await expect(beginPasswordRecovery()).resolves.toBe(true);
+    finish({ error: null });
+    await expect(updating).resolves.toBe(true);
+    expect(oldAuth.signOut).toHaveBeenCalledOnce();
+    expect(newAuth.signOut).not.toHaveBeenCalled();
+    await expect(updateRecoveredPassword("new-password")).resolves.toBe(true);
+    expect(newAuth.updateUser).toHaveBeenCalledWith({ password: "new-password" });
   });
 });
