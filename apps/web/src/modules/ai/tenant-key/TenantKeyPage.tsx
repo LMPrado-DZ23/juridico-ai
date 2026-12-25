@@ -4,7 +4,7 @@ import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { type KeyAction, type KeyOverview, type Provider } from "@dz23/contracts";
+import { KeyMutationSchema, type KeyAction, type KeyOverview, type Provider } from "@dz23/contracts";
 import { KeyServiceError, tenantKeyService } from "./service";
 
 const names: Record<Provider, string> = {
@@ -13,6 +13,21 @@ const names: Record<Provider, string> = {
   google: "Google",
   deepseek: "DeepSeek",
 };
+// O marcador não contém chave, código MFA ou conteúdo da operação.
+const pendingOperations = new Set<string>();
+function hasPending(scope: string) {
+  try { return pendingOperations.has(scope) || sessionStorage.getItem("tenant-key-pending:" + scope) === "1"; }
+  catch { return pendingOperations.has(scope); }
+}
+function markPending(scope: string, pending: boolean) {
+  if (pending) pendingOperations.add(scope);
+  else pendingOperations.delete(scope);
+  try {
+    if (pending) sessionStorage.setItem("tenant-key-pending:" + scope, "1");
+    else sessionStorage.removeItem("tenant-key-pending:" + scope);
+  } catch { /* O marcador em memória continua disponível. */ }
+}
+
 type Challenge = { action: KeyAction; provider: Provider; id: string };
 
 export function TenantKeyPage() {
@@ -27,10 +42,10 @@ export function TenantKeyPage() {
   ) {
     return <p role="alert">Acesso restrito ao administrador da empresa.</p>;
   }
-  return <TenantKeyControls key={`${user.id}:${profile.company_id}`} userId={user.id} />;
+  return <TenantKeyControls key={`${user.id}:${profile.company_id}`} userId={user.id} scope={`${user.id}:${profile.company_id}`} />;
 }
 
-function TenantKeyControls({ userId }: { userId: string }) {
+function TenantKeyControls({ userId, scope }: { userId: string; scope: string }) {
   const online = useOnlineStatus();
   const [overview, setOverview] = useState<KeyOverview | null>(null);
   const [state, setState] = useState<"loading" | "blocked" | "ready" | "sessao" | "proibido">(
@@ -40,6 +55,10 @@ function TenantKeyControls({ userId }: { userId: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [revision, setRevision] = useState(0);
+  const [uncertain, setUncertain] = useState(() => hasPending(scope));
+  const challengeRequest = useRef<AbortController | null>(null);
+  const mutationRequest = useRef<AbortController | null>(null);
+  const mounted = useRef(false);
   const generation = useRef(0);
   const inFlight = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -56,42 +75,49 @@ function TenantKeyControls({ userId }: { userId: string }) {
   }, [challenge]);
 
   useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      challengeRequest.current?.abort();
+      mutationRequest.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     let current = true;
+    const controller = new AbortController();
     const requestSequence = generation;
     requestSequence.current++;
-    inFlight.current = false;
-    setBusy(false);
+    challengeRequest.current?.abort();
+    challengeRequest.current = null;
+    // A conectividade não libera o envio de uma mutação ainda em andamento.
+    if (!mutationRequest.current) {
+      inFlight.current = false;
+      setBusy(false);
+    }
     setOverview(null);
     setChallenge(null);
     if (!online) {
       setState("blocked");
-      return () => {
-        current = false;
-        requestSequence.current++;
-      };
+    } else {
+      setState("loading");
+      tenantKeyService.overview(userId, controller.signal)
+        .then((result) => {
+          if (current) {
+            setOverview(result);
+            setState("ready");
+          }
+        })
+        .catch((error: unknown) => {
+          if (current) {
+            setState(error instanceof KeyServiceError &&
+              (error.kind === "sessao" || error.kind === "proibido") ? error.kind : "blocked");
+          }
+        });
     }
-    setState("loading");
-    tenantKeyService
-      .overview(userId)
-      .then((result) => {
-        if (current) {
-          setOverview(result);
-          setState("ready");
-        }
-      })
-      .catch((error: unknown) => {
-        if (current) {
-          setState(
-            error instanceof KeyServiceError &&
-              (error.kind === "sessao" || error.kind === "proibido")
-              ? error.kind
-              : "blocked",
-          );
-        }
-      });
     return () => {
       current = false;
-      requestSequence.current++;
+      controller.abort();
     };
   }, [online, revision, userId]);
 
@@ -109,24 +135,27 @@ function TenantKeyControls({ userId }: { userId: string }) {
   }
 
   async function start(action: KeyAction, provider: Provider, origin: HTMLButtonElement) {
-    if (inFlight.current || !online || state !== "ready") return;
+    if (inFlight.current || hasPending(scope) || !online || state !== "ready") return;
     inFlight.current = true;
     const requestGeneration = ++generation.current;
+    const controller = new AbortController();
+    challengeRequest.current = controller;
     originRef.current = origin;
     setBusy(true);
     setMessage("");
     setChallenge(null);
     try {
-      const result = await tenantKeyService.challenge(userId, action, provider);
-      if (generation.current !== requestGeneration) return;
+      const result = await tenantKeyService.challenge(userId, action, provider, controller.signal);
+      if (controller.signal.aborted || !mounted.current || generation.current !== requestGeneration) return;
       setChallenge({ action, provider, id: result.desafio_id });
     } catch (error) {
-      if (generation.current !== requestGeneration) return;
+      if (controller.signal.aborted || !mounted.current || generation.current !== requestGeneration) return;
       if (showAccessError(error)) return;
       if (error instanceof KeyServiceError && error.kind === "bloqueado") setState("blocked");
       setMessage("NÃ£o foi possÃ­vel iniciar a verificaÃ§Ã£o MFA. Tente novamente.");
     } finally {
-      if (generation.current === requestGeneration) {
+      if (!controller.signal.aborted && mounted.current && generation.current === requestGeneration) {
+        challengeRequest.current = null;
         inFlight.current = false;
         setBusy(false);
       }
@@ -135,7 +164,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!challenge || inFlight.current || !online) return;
+    if (!challenge || inFlight.current || hasPending(scope) || !online || state !== "ready") return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const code = String(data.get("codigo") ?? "");
@@ -168,40 +197,46 @@ function TenantKeyControls({ userId }: { userId: string }) {
               transferencia: true as const,
             },
           };
+    // Valida o contrato completo antes de apagar o formulário ou marcar o envio.
+    if (!KeyMutationSchema.safeParse(operation).success) {
+      setMessage("Confira o código MFA, a chave e o aceite solicitado.");
+      return;
+    }
     form.reset();
+    const controller = new AbortController();
+    mutationRequest.current = controller;
+    markPending(scope, true);
+    setUncertain(true);
     inFlight.current = true;
     setBusy(true);
     setMessage("");
     setChallenge(null);
     headingRef.current?.focus();
-    const requestGeneration = ++generation.current;
     try {
-      await tenantKeyService.mutate(userId, operation);
-      if (generation.current !== requestGeneration) return;
-      setMessage("OperaÃ§Ã£o confirmada pelo servidor.");
-      setRevision((n) => n + 1);
+      await tenantKeyService.mutate(userId, operation, controller.signal);
+      markPending(scope, false);
+      if (!mounted.current) return;
+      setUncertain(false);
+      setMessage("Operação confirmada pelo servidor.");
     } catch (error) {
-      if (generation.current !== requestGeneration) return;
+      // Apenas rejeições explícitas permitem uma nova tentativa sem reconciliação.
+      const rejected = error instanceof KeyServiceError &&
+        (error.kind === "mfa" || error.kind === "provedor");
+      if (rejected) markPending(scope, false);
+      if (!mounted.current) return;
+      setUncertain(!rejected);
       if (showAccessError(error)) return;
-      if (error instanceof KeyServiceError && error.kind === "bloqueado") {
-        setState("blocked");
-        setMessage(
-          "NÃ£o foi possÃ­vel confirmar a operaÃ§Ã£o. Consulte o estado antes de tentar novamente.",
-        );
-        return;
-      }
-      setMessage(
-        error instanceof KeyServiceError && error.kind === "mfa"
-          ? "MFA invÃ¡lido ou desafio expirado. Inicie uma nova verificaÃ§Ã£o."
-          : error instanceof KeyServiceError && error.kind === "provedor"
-            ? "O provedor recusou a chave ou a validaÃ§Ã£o. Inicie uma nova verificaÃ§Ã£o."
-            : "NÃ£o foi possÃ­vel confirmar a operaÃ§Ã£o. Consulte o estado antes de tentar novamente.",
-      );
-      setRevision((n) => n + 1);
+      setMessage(error instanceof KeyServiceError && error.kind === "mfa"
+        ? "MFA inválido ou desafio expirado. Inicie uma nova verificação."
+        : error instanceof KeyServiceError && error.kind === "provedor"
+          ? "O provedor recusou a chave ou a validação. Inicie uma nova verificação."
+          : "Não foi possível confirmar a operação. Consulte o estado antes de tentar novamente.");
     } finally {
-      if (generation.current === requestGeneration) {
+      mutationRequest.current = null;
+      if (mounted.current) {
         inFlight.current = false;
         setBusy(false);
+        setRevision((n) => n + 1);
       }
     }
   }
@@ -230,6 +265,20 @@ function TenantKeyControls({ userId }: { userId: string }) {
         <p ref={messageRef} tabIndex={-1} role="status" aria-live="polite">
           {message}
         </p>
+      )}
+      {uncertain && !busy && online && state === "ready" && (
+        <section role="alert" className="space-y-3 border p-4">
+          <p>O resultado da operação anterior é incerto. Confira o estado atual e confirme no
+            servidor ou no painel do provedor que não há operação pendente antes de continuar.
+            A indicação dos últimos quatro caracteres pode não distinguir uma troca.</p>
+          <Button variant="outline" onClick={() => setRevision((n) => n + 1)}>Atualizar estado</Button>
+          <Button onClick={() => {
+            if (inFlight.current || state !== "ready") return;
+            markPending(scope, false);
+            setUncertain(false);
+            setMessage("Reconciliação reconhecida. Uma nova operação exige novo desafio MFA.");
+          }}>Confirmo que verifiquei a operação anterior</Button>
+        </section>
       )}
       {!online ? (
         <p role="alert">Offline. Conecte-se para gerenciar chaves.</p>
@@ -263,7 +312,8 @@ function TenantKeyControls({ userId }: { userId: string }) {
           <section className="space-y-4">
             <h2 className="text-lg font-semibold">Provedores permitidos</h2>
             {overview.provedores_permitidos.length === 0 && <p>Nenhum provedor disponÃ­vel.</p>}
-            {overview.provedores_permitidos.map((provider) => {
+            {Array.from(new Set([...overview.provedores_permitidos, ...overview.chaves.map((key) => key.provedor)])).map((provider) => {
+              const allowed = overview.provedores_permitidos.includes(provider);
               const key = overview.chaves.find((item) => item.provedor === provider);
               const accountTypes = overview.tipos_conta_permitidos[provider] ?? [];
               return (
@@ -275,23 +325,24 @@ function TenantKeyControls({ userId }: { userId: string }) {
                       : "Sem chave cadastrada"}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Button
+                    {allowed && <Button
                       aria-label={`${key ? "Trocar" : "Cadastrar"} chave de ${names[provider]}`}
-                      disabled={busy || accountTypes.length === 0}
+                      disabled={busy || uncertain || accountTypes.length === 0}
                       onClick={(event) =>
                         void start(key ? "trocar" : "cadastrar", provider, event.currentTarget)
                       }
                     >
                       {key ? "Trocar" : "Cadastrar"}
-                    </Button>
+                    </Button>}
                     {accountTypes.length === 0 && (
                       <p className="text-sm">Tipo de conta aprovado no G3 indisponÃ­vel.</p>
                     )}
+                    {!allowed && <p className="text-sm">Provedor fora da lista permitida. A exclusão permanece disponível.</p>}
                     {key && (
                       <Button
                         aria-label={`Apagar chave de ${names[provider]}`}
                         variant="outline"
-                        disabled={busy}
+                        disabled={busy || uncertain}
                         onClick={(event) => void start("apagar", provider, event.currentTarget)}
                       >
                         Apagar
@@ -384,7 +435,7 @@ function TenantKeyControls({ userId }: { userId: string }) {
                   />
                 </div>
                 <div className="flex gap-2">
-                  <Button type="submit" disabled={busy}>
+                  <Button type="submit" disabled={busy || uncertain}>
                     {challenge.action === "apagar" ? "Confirmar exclusÃ£o" : "Confirmar operaÃ§Ã£o"}
                   </Button>
                   <Button

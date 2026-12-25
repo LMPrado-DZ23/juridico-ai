@@ -42,7 +42,10 @@ beforeEach(() => {
   mocks.challenge.mockResolvedValue({ desafio_id: "desafio-sintetico" });
   mocks.mutate.mockResolvedValue({ status: "CONCLUIDO" });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
 describe("chave prÃ³pria de IA", () => {
   it("rejeita respostas com segredo e operaÃ§Ãµes sem MFA ou aceite", () => {
@@ -172,7 +175,8 @@ describe("chave prÃ³pria de IA", () => {
     fireEvent.submit(form);
     expect(mocks.mutate).toHaveBeenCalledTimes(1);
     await act(async () => rejectMutation(new KeyServiceError("bloqueado")));
-    expect(await screen.findByText("BLOQUEADO_POR_BACKEND")).toBeTruthy();
+    expect(await screen.findByText(/resultado da operação anterior é incerto/)).toBeTruthy();
+    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(true);
   });
   it("move e restaura o foco ao abrir e cancelar", async () => {
     render(<TenantKeyPage />);
@@ -201,4 +205,56 @@ describe("chave prÃ³pria de IA", () => {
     await act(async () => resolveChallenge({ desafio_id: "antigo" }));
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
   });
+  it("não libera mutação na reconexão e exige reconciliação após falha ambígua", async () => {
+    let rejectMutation: (error: unknown) => void = () => {};
+    mocks.mutate.mockReturnValue(new Promise((_, reject) => { rejectMutation = reject; }));
+    const view = render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
+    const code = await screen.findByLabelText("Código MFA novo");
+    fireEvent.change(code, { target: { value: "123456" } });
+    const form = code.closest("form");
+    if (!form) throw new Error("Formulário ausente");
+    fireEvent.submit(form);
+    mocks.online.mockReturnValue(false);
+    view.rerender(<TenantKeyPage />);
+    mocks.online.mockReturnValue(true);
+    view.rerender(<TenantKeyPage />);
+    const button = await screen.findByRole("button", { name: "Apagar chave de OpenAI" });
+    expect(button.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(button);
+    expect(mocks.challenge).toHaveBeenCalledTimes(1);
+    await act(async () => rejectMutation(new Error("conexão interrompida")));
+    const acknowledge = await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
+    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(acknowledge);
+    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(false);
+    expect(mocks.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("permite apagar chave de provedor removido sem permitir cadastro ou troca", async () => {
+    mocks.overview.mockResolvedValue({ ...overview, provedores_permitidos: [], tipos_conta_permitidos: {} });
+    render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
+    expect(screen.queryByRole("button", { name: "Trocar chave de OpenAI" })).toBeNull();
+    await screen.findByLabelText("Código MFA novo");
+    expect(mocks.challenge).toHaveBeenCalledWith("usuario-sintetico", "apagar", "openai", expect.any(AbortSignal));
+  });
+
+  it("preserva o formulário quando o contrato rejeita o tipo de conta", async () => {
+    const longType = "a".repeat(121);
+    mocks.overview.mockResolvedValue({ ...overview, tipos_conta_permitidos: { openai: [longType] } });
+    render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
+    const key = await screen.findByLabelText("Chave do provedor");
+    fireEvent.change(key, { target: { value: "segredo-sintetico" } });
+    fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
+    fireEvent.change(screen.getByLabelText("Tipo de conta aprovado no G3"), { target: { value: longType } });
+    screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
+    const form = key.closest("form");
+    if (!form) throw new Error("Formulário ausente");
+    fireEvent.submit(form);
+    expect((key as HTMLInputElement).value).toBe("segredo-sintetico");
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
 });
