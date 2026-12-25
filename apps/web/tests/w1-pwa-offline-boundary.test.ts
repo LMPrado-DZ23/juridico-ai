@@ -293,3 +293,13 @@ it("não ativa se a leitura após a gravação não confirmar todos os recursos", asy
   await expect(sw.lifetime("install")).rejects.toThrow("Cache público incompleto");
   expect(sw.skipWaiting).not.toHaveBeenCalled();
 });
+
+it("devolve a resposta da rede sem armazenar quando o cache público não a aceita", async () => {
+  const sw = worker();
+  const response = publicResponse("/manifest.json", "resposta da rede");
+  response.headers.set("Cache-Control", "private");
+  sw.fetch.mockResolvedValueOnce(response);
+  const result = await responseFrom(sw.request("/manifest.json"));
+  expect(await result.text()).toBe("resposta da rede");
+  expect(sw.put).not.toHaveBeenCalled();
+});

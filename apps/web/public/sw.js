@@ -32,14 +32,18 @@ function isPublicAsset(response, path) {
   );
 }
 
-async function publicAssetResponse(path) {
-  const response = await fetch(
+async function fetchPublicAsset(path) {
+  return fetch(
     new Request(new URL(path, self.location.origin), {
       credentials: "omit",
       cache: "reload",
       redirect: "error",
     }),
   );
+}
+
+async function publicAssetResponse(path) {
+  const response = await fetchPublicAsset(path);
   if (!isPublicAsset(response, path)) {
     throw new Error("Recurso público inválido para cache.");
   }
@@ -136,7 +140,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     cachedPublicAsset(url.pathname)
       .catch(() => undefined)
-      .then((cached) => cached ?? publicAssetResponse(url.pathname)),
+      .then((cached) => cached ?? fetchPublicAsset(url.pathname)),
   );
 });
 
