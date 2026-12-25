@@ -32,7 +32,9 @@ const overview = {
   tipos_conta_permitidos: { openai: ["Conta aprovada G3"] },
   chaves: [{ provedor: "openai", ultimos_quatro: "1234" }],
 };
+let testScope = 0;
 beforeEach(() => {
+  testScope += 1;
   mocks.backend = true;
   vi.resetAllMocks();
   mocks.auth.mockReturnValue({
@@ -40,7 +42,7 @@ beforeEach(() => {
     isAuthenticated: true,
     user: { id: "usuario-sintetico" },
     hasProfileError: false,
-    profile: { company_id: "empresa-sintetica", role: { name: "admin_empresa" } },
+    profile: { company_id: `empresa-sintetica-${testScope}`, role: { name: "admin_empresa" } },
   });
   mocks.online.mockReturnValue(true);
   mocks.overview.mockResolvedValue(overview);
@@ -48,10 +50,6 @@ beforeEach(() => {
   mocks.mutate.mockResolvedValue({ status: "CONCLUIDO" });
 });
 afterEach(() => {
-  const acknowledge = screen.queryByRole("button", {
-    name: "Confirmo que verifiquei a operação anterior",
-  });
-  if (acknowledge) fireEvent.click(acknowledge);
   cleanup();
   sessionStorage.clear();
 });
@@ -154,27 +152,22 @@ describe("chave própria de IA", () => {
         target: { value: "123456" },
       });
       fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
-      await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
+      await screen.findByText(/resultado da operação anterior é incerto/);
       expect(storageWrite).toHaveBeenCalled();
       expect(
         sessionStorage.getItem("tenant-key-pending:usuario-sintetico:empresa-sintetica"),
       ).toBeNull();
       view.unmount();
       render(<TenantKeyPage />);
-      const acknowledge = await screen.findByRole("button", {
-        name: "Confirmo que verifiquei a operação anterior",
-      });
+      await screen.findByText(/resultado da operação anterior é incerto/);
+      expect(screen.queryByRole("button", { name: /Confirmo que verifiquei/ })).toBeNull();
       expect(
-        (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
-          "disabled",
-        ),
+        (
+          (await screen.findByRole("button", {
+            name: "Apagar chave de OpenAI",
+          })) as HTMLButtonElement
+        ).disabled,
       ).toBe(true);
-      fireEvent.click(acknowledge);
-      expect(
-        (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
-          "disabled",
-        ),
-      ).toBe(false);
       expect(mocks.mutate).toHaveBeenCalledTimes(1);
     } finally {
       storageWrite.mockRestore();
@@ -225,7 +218,7 @@ describe("chave própria de IA", () => {
       target: { value: "123456" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
-    await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
+    await screen.findByText(/resultado da operação anterior é incerto/);
     expect(
       ((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })) as HTMLButtonElement)
         .disabled,
@@ -423,20 +416,20 @@ describe("chave própria de IA", () => {
     fireEvent.click(button);
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
     await act(async () => rejectMutation(new Error("conexão interrompida")));
-    const acknowledge = await screen.findByRole("button", {
-      name: "Confirmo que verifiquei a operação anterior",
-    });
+    await screen.findByText(/resultado da operação anterior é incerto/);
+    expect(screen.queryByRole("button", { name: /Confirmo que verifiquei/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar estado" }));
+    await waitFor(() => expect(mocks.overview.mock.calls.length).toBeGreaterThan(1));
+    const blocked = await screen.findByRole("button", { name: "Apagar chave de OpenAI" });
+    expect((blocked as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(blocked);
+    expect(mocks.challenge).toHaveBeenCalledTimes(1);
+    view.unmount();
+    render(<TenantKeyPage />);
     expect(
-      (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
-        "disabled",
-      ),
+      ((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })) as HTMLButtonElement)
+        .disabled,
     ).toBe(true);
-    fireEvent.click(acknowledge);
-    expect(
-      (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
-        "disabled",
-      ),
-    ).toBe(false);
     expect(mocks.mutate).toHaveBeenCalledTimes(1);
   });
 

@@ -325,22 +325,12 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
       {uncertain && !busy && online && state === "ready" && (
         <section role="alert" className="space-y-3 border p-4">
           <p>
-            O resultado da operação anterior é incerto. Confira o estado atual e confirme no
-            servidor ou no painel do provedor que não há operação pendente antes de continuar. A
-            indicação dos últimos quatro caracteres pode não distinguir uma troca.
+            O resultado da operação anterior é incerto. Novas operações permanecem bloqueadas até
+            que o servidor comprove a reconciliação. A consulta de estado e os últimos quatro
+            caracteres não comprovam o resultado da operação anterior.
           </p>
           <Button variant="outline" onClick={() => setRevision((n) => n + 1)}>
             Atualizar estado
-          </Button>
-          <Button
-            onClick={() => {
-              if (inFlight.current || state !== "ready") return;
-              markPending(scope, false);
-              setUncertain(false);
-              setMessage("Reconciliação reconhecida. Uma nova operação exige novo desafio MFA.");
-            }}
-          >
-            Confirmo que verifiquei a operação anterior
           </Button>
         </section>
       )}
