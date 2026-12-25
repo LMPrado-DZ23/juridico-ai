@@ -7,8 +7,19 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../src/", import.meta.url));
 const read = (name) => readFile(path.join(root, name), "utf8");
 
+function assertPublicAuthRoute(source, name) {
+  assert.doesNotMatch(source, /\bbeforeLoad\s*[:(]/, name);
+  assert.doesNotMatch(
+    source,
+    /\b(?:getSession|getUser|useSession|useAuth|onAuthStateChange|createServerFn)\s*\(/,
+    name,
+  );
+}
+
 test("rotas de autenticação não consultam sessão em beforeLoad", async () => {
   for (const route of ["login", "register"]) {
+    const routePath = `routes/auth/${route}.tsx`;
+    assertPublicAuthRoute(await read(routePath), routePath);
     const source = await read(`pages/auth/${route === "login" ? "LoginPage" : "RegisterPage"}.tsx`);
     assert.doesNotMatch(source, /beforeLoad\s*:/);
     assert.match(source, /isAuthConfigured/);
@@ -20,6 +31,17 @@ test("rotas de autenticação não consultam sessão em beforeLoad", async () =>
   const register = await read("pages/auth/RegisterPage.tsx");
   assert.match(register, /aria-describedby=\{passwordError/);
   assert.match(register, /id="password-error" role="alert"/);
+});
+
+test("fronteira rejeita exemplos de carregamento e consulta de sessão", () => {
+  for (const source of [
+    "beforeLoad: async () => {}",
+    "beforeLoad() {}",
+    "const session = await supabase.auth.getSession()",
+    "useAuth()",
+  ]) {
+    assert.throws(() => assertPublicAuthRoute(source, "exemplo"), assert.AssertionError);
+  }
 });
 
 test("cliente legado não expõe sessão nem cliente global", async () => {
