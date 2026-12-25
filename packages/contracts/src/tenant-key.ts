@@ -13,6 +13,12 @@ export const KeyOverviewSchema = z
   .object({
     versao_contrato: z.literal(1),
     provedores_permitidos: z.array(ProviderSchema),
+    tipos_conta_permitidos: z.object({
+      openai: z.array(z.string().min(1).max(120)).optional(),
+      anthropic: z.array(z.string().min(1).max(120)).optional(),
+      google: z.array(z.string().min(1).max(120)).optional(),
+      deepseek: z.array(z.string().min(1).max(120)).optional(),
+    }).strict(),
     chaves: z.array(KeyViewSchema),
   })
   .strict();
@@ -34,7 +40,15 @@ const KeyWriteSchema = z
     desafio_id: z.string().min(1),
     codigo_mfa: z.string().regex(/^\d{6}$/),
     chave: z.string().min(8).max(4096),
-    aceite_lgpd: z.literal(true),
+    aceite_lgpd: z
+      .object({
+        tipo_conta: z.string().min(1).max(120),
+        sem_treinamento: z.literal(true),
+        retencao: z.literal(true),
+        contrato: z.literal(true),
+        transferencia: z.literal(true),
+      })
+      .strict(),
   })
   .strict();
 export const KeyMutationSchema = z.union([

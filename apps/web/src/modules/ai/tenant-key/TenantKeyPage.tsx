@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { type KeyAction, type KeyOverview, type Provider } from "./contracts";
+import {
+  type KeyAction,
+  type KeyOverview,
+  type Provider,
+} from "../../../../../../packages/contracts/src/tenant-key";
 import { KeyServiceError, tenantKeyService } from "./service";
 
 const names: Record<Provider, string> = {
@@ -16,63 +20,109 @@ const names: Record<Provider, string> = {
 type Challenge = { action: KeyAction; provider: Provider; id: string };
 
 export function TenantKeyPage() {
-  const { loading, isAuthenticated, hasProfileError, profile } = useAuth();
+  const { loading, isAuthenticated, hasProfileError, profile, user } = useAuth();
   if (loading) return <p role="status">Validando sessão…</p>;
-  if (hasProfileError || !isAuthenticated || profile?.role?.name !== "admin_empresa") {
+  if (
+    hasProfileError ||
+    !isAuthenticated ||
+    !user?.id ||
+    !profile?.company_id ||
+    profile.role?.name !== "admin_empresa"
+  ) {
     return <p role="alert">Acesso restrito ao administrador da empresa.</p>;
   }
-  return <TenantKeyControls key={profile.company_id} />;
+  return <TenantKeyControls key={`${user.id}:${profile.company_id}`} userId={user.id} />;
 }
 
-function TenantKeyControls() {
+function TenantKeyControls({ userId }: { userId: string }) {
   const online = useOnlineStatus();
   const [overview, setOverview] = useState<KeyOverview | null>(null);
-  const [state, setState] = useState<"loading" | "blocked" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "blocked" | "ready" | "sessao" | "proibido">(
+    "loading",
+  );
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [revision, setRevision] = useState(0);
+  const generation = useRef(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const originRef = useRef<HTMLButtonElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (challenge) formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [challenge]);
 
   useEffect(() => {
     let current = true;
+    const requestSequence = generation;
+    requestSequence.current++;
+    setBusy(false);
     setOverview(null);
     setChallenge(null);
     if (!online) {
       setState("blocked");
       return () => {
         current = false;
+        requestSequence.current++;
       };
     }
     setState("loading");
     tenantKeyService
-      .overview()
+      .overview(userId)
       .then((result) => {
         if (current) {
           setOverview(result);
           setState("ready");
         }
       })
-      .catch(() => {
-        if (current) setState("blocked");
+      .catch((error: unknown) => {
+        if (current) {
+          setState(
+            error instanceof KeyServiceError &&
+              (error.kind === "sessao" || error.kind === "proibido")
+              ? error.kind
+              : "blocked",
+          );
+        }
       });
     return () => {
       current = false;
+      requestSequence.current++;
     };
-  }, [online, revision]);
+  }, [online, revision, userId]);
 
-  async function start(action: KeyAction, provider: Provider) {
+  function showAccessError(error: unknown) {
+    if (!(error instanceof KeyServiceError)) return false;
+    if (error.kind === "sessao") {
+      setState("sessao");
+      return true;
+    }
+    if (error.kind === "proibido") {
+      setState("proibido");
+      return true;
+    }
+    return false;
+  }
+
+  async function start(action: KeyAction, provider: Provider, origin: HTMLButtonElement) {
     if (busy || !online || state !== "ready") return;
+    const requestGeneration = ++generation.current;
+    originRef.current = origin;
     setBusy(true);
     setMessage("");
     setChallenge(null);
     try {
-      const result = await tenantKeyService.challenge(action, provider);
+      const result = await tenantKeyService.challenge(userId, action, provider);
+      if (generation.current !== requestGeneration) return;
       setChallenge({ action, provider, id: result.desafio_id });
     } catch (error) {
+      if (generation.current !== requestGeneration) return;
+      if (showAccessError(error)) return;
       if (error instanceof KeyServiceError && error.kind === "bloqueado") setState("blocked");
       setMessage("Não foi possível iniciar a verificação MFA. Tente novamente.");
     } finally {
-      setBusy(false);
+      if (generation.current === requestGeneration) setBusy(false);
     }
   }
 
@@ -83,7 +133,11 @@ function TenantKeyControls() {
     const data = new FormData(form);
     const code = String(data.get("codigo") ?? "");
     const key = String(data.get("chave") ?? "");
-    const consent = data.get("aceite") === "on";
+    const tipoConta = String(data.get("tipo_conta") ?? "");
+    const consent =
+      ["sem_treinamento", "retencao", "contrato", "transferencia"].every(
+        (field) => data.get(field) === "on",
+      ) && !!overview?.tipos_conta_permitidos[challenge.provider]?.includes(tipoConta);
     if (
       !/^\d{6}$/.test(code) ||
       (challenge.action !== "apagar" && (key.length < 8 || key.length > 4096 || !consent))
@@ -95,16 +149,32 @@ function TenantKeyControls() {
     const operation =
       challenge.action === "apagar"
         ? { ...common, acao: "apagar" as const }
-        : { ...common, acao: challenge.action, chave: key, aceite_lgpd: true as const };
+        : {
+            ...common,
+            acao: challenge.action,
+            chave: key,
+            aceite_lgpd: {
+              tipo_conta: tipoConta,
+              sem_treinamento: true as const,
+              retencao: true as const,
+              contrato: true as const,
+              transferencia: true as const,
+            },
+          };
     form.reset();
     setBusy(true);
     setMessage("");
     setChallenge(null);
+    headingRef.current?.focus();
+    const requestGeneration = ++generation.current;
     try {
-      await tenantKeyService.mutate(operation);
+      await tenantKeyService.mutate(userId, operation);
+      if (generation.current !== requestGeneration) return;
       setMessage("Operação confirmada pelo servidor.");
       setRevision((n) => n + 1);
     } catch (error) {
+      if (generation.current !== requestGeneration) return;
+      if (showAccessError(error)) return;
       if (error instanceof KeyServiceError && error.kind === "bloqueado") setState("blocked");
       setMessage(
         error instanceof KeyServiceError && error.kind === "mfa"
@@ -115,7 +185,7 @@ function TenantKeyControls() {
       );
       setRevision((n) => n + 1);
     } finally {
-      setBusy(false);
+      if (generation.current === requestGeneration) setBusy(false);
     }
   }
 
@@ -123,7 +193,9 @@ function TenantKeyControls() {
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <header className="space-y-2 border-b pb-5">
         <p className="text-sm text-muted-foreground">Configurações da empresa</p>
-        <h1 className="text-2xl font-semibold">Chaves próprias de IA</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold">
+          Chaves próprias de IA
+        </h1>
         <p>Gerencie as credenciais dos provedores contratados pela empresa.</p>
       </header>
       <aside className="space-y-2 rounded-md border p-4 text-sm">
@@ -146,6 +218,18 @@ function TenantKeyControls() {
         <p role="alert">Offline. Conecte-se para gerenciar chaves.</p>
       ) : state === "loading" ? (
         <p role="status">Consultando o servidor…</p>
+      ) : state === "sessao" ? (
+        <section role="alert">
+          Sua sessão expirou.{" "}
+          <a className="underline" href="/auth/login">
+            Entre novamente
+          </a>{" "}
+          para gerenciar chaves.
+        </section>
+      ) : state === "proibido" ? (
+        <p role="alert">
+          Acesso negado pelo servidor. Solicite acesso ao administrador da empresa.
+        </p>
       ) : state === "blocked" ? (
         <section role="alert" className="space-y-3">
           <h2 className="font-semibold">BLOQUEADO_POR_BACKEND</h2>
@@ -164,6 +248,7 @@ function TenantKeyControls() {
             {overview.provedores_permitidos.length === 0 && <p>Nenhum provedor disponível.</p>}
             {overview.provedores_permitidos.map((provider) => {
               const key = overview.chaves.find((item) => item.provedor === provider);
+              const accountTypes = overview.tipos_conta_permitidos[provider] ?? [];
               return (
                 <div key={provider} className="space-y-3 rounded-md border p-4">
                   <h3 className="font-medium">{names[provider]}</h3>
@@ -174,16 +259,21 @@ function TenantKeyControls() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Button
-                      disabled={busy}
-                      onClick={() => void start(key ? "trocar" : "cadastrar", provider)}
+                      disabled={busy || accountTypes.length === 0}
+                      onClick={(event) =>
+                        void start(key ? "trocar" : "cadastrar", provider, event.currentTarget)
+                      }
                     >
                       {key ? "Trocar" : "Cadastrar"}
                     </Button>
+                    {accountTypes.length === 0 && (
+                      <p className="text-sm">Tipo de conta aprovado no G3 indisponível.</p>
+                    )}
                     {key && (
                       <Button
                         variant="outline"
                         disabled={busy}
-                        onClick={() => void start("apagar", provider)}
+                        onClick={(event) => void start("apagar", provider, event.currentTarget)}
                       >
                         Apagar
                       </Button>
@@ -195,6 +285,7 @@ function TenantKeyControls() {
             {challenge && (
               <form
                 key={challenge.id}
+                ref={formRef}
                 onSubmit={submit}
                 className="space-y-4 rounded-md border p-4"
               >
@@ -219,11 +310,43 @@ function TenantKeyControls() {
                         maxLength={4096}
                       />
                     </div>
-                    <label className="flex items-start gap-2 text-sm">
-                      <input name="aceite" type="checkbox" required className="mt-1" />
-                      Declaro que a conta contratada atende aos requisitos de tratamento de dados e
-                      está configurada conforme as condições LGPD aplicáveis.
-                    </label>
+                    <div className="space-y-2">
+                      <Label htmlFor="tipo-conta">Tipo de conta aprovado no G3</Label>
+                      <select
+                        id="tipo-conta"
+                        name="tipo_conta"
+                        required
+                        defaultValue=""
+                        className="w-full rounded-md border bg-background p-2"
+                      >
+                        <option value="">Selecione o tipo de conta</option>
+                        {(overview.tipos_conta_permitidos[challenge.provider] ?? []).map((tipo) => (
+                          <option key={tipo} value={tipo}>
+                            {tipo}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {[
+                      [
+                        "sem_treinamento",
+                        "A conta está configurada para não usar os dados em treinamento.",
+                      ],
+                      ["retencao", "Conferi a política de retenção de dados aprovada no G3."],
+                      [
+                        "contrato",
+                        "A conta possui o contrato de tratamento de dados exigido no G3.",
+                      ],
+                      [
+                        "transferencia",
+                        "Conferi as condições de transferência internacional aprovadas no G3.",
+                      ],
+                    ].map(([field, label]) => (
+                      <label key={field} className="flex items-start gap-2 text-sm">
+                        <input name={field} type="checkbox" required className="mt-1" />
+                        {label}
+                      </label>
+                    ))}
                   </>
                 )}
                 <div className="space-y-2">
@@ -248,6 +371,7 @@ function TenantKeyControls() {
                     onClick={() => {
                       setChallenge(null);
                       setMessage("");
+                      originRef.current?.focus();
                     }}
                   >
                     Cancelar

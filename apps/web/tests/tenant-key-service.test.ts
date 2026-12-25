@@ -1,77 +1,78 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const getSession = vi.hoisted(() => vi.fn());
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { auth: { getSession } },
+const client = vi.hoisted(() => {
+  class ClientError extends Error {
+    constructor(
+      readonly kind: string,
+      readonly status?: number,
+    ) {
+      super("erro sintético");
+    }
+  }
+  return { supported: true, request: vi.fn(), ClientError };
+});
+vi.mock("@/services/api-client", () => ({
+  get SENSITIVE_REQUESTS_SUPPORTED() {
+    return client.supported;
+  },
+  apiRequest: client.request,
+  ApiClientError: client.ClientError,
 }));
-import { KeyServiceError, tenantKeyService } from "../src/modules/ai/tenant-key/service";
+import { tenantKeyService } from "../src/modules/ai/tenant-key/service";
 
 beforeEach(() => {
-  getSession.mockResolvedValue({
-    data: { session: { access_token: "sessao-sintetica" } },
-    error: null,
-  });
+  client.supported = true;
+  client.request.mockReset();
 });
-afterEach(() => vi.unstubAllGlobals());
 
 describe("transporte de chaves próprias", () => {
-  it("envia segredo apenas na operação e não envia empresa", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(Response.json({ status: "CONCLUIDO" }));
-    vi.stubGlobal("fetch", fetchMock);
-    await tenantKeyService.mutate({
+  it("usa o cliente único com identidade esperada e marcação sensível", async () => {
+    client.request.mockResolvedValue({ status: "CONCLUIDO" });
+    await tenantKeyService.mutate("usuario-sintetico", {
       acao: "cadastrar",
       provedor: "openai",
       desafio_id: "desafio-sintetico",
       codigo_mfa: "123456",
       chave: "segredo-sintetico",
-      aceite_lgpd: true,
+      aceite_lgpd: {
+        tipo_conta: "Conta aprovada G3",
+        sem_treinamento: true,
+        retencao: true,
+        contrato: true,
+        transferencia: true,
+      },
     });
-    const call = fetchMock.mock.calls[0];
+    const call = client.request.mock.calls[0];
     if (!call) throw new Error("Requisição esperada não ocorreu.");
-    const [url, options] = call;
-    expect(url).toBe("/api/v1/configuracoes/ia/chaves/operacoes");
-    expect(JSON.parse(options.body)).not.toHaveProperty("company_id");
-    expect(options.cache).toBe("no-store");
-    expect(options.redirect).toBe("error");
+    expect(call[0]).toBe("/api/v1/configuracoes/ia/chaves/operacoes");
+    expect(call[1]).toMatchObject({
+      sensitive: true,
+      expectedUserId: "usuario-sintetico",
+      method: "POST",
+    });
+    expect(call[1].body).not.toHaveProperty("company_id");
   });
-  it("rejeita retorno com segredo e não expõe erro do provedor", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json({
-          status: "CONCLUIDO",
-          chave: "segredo-sintetico",
-        }),
-      ),
-    );
-    await expect(
-      tenantKeyService.mutate({
-        acao: "apagar",
-        provedor: "openai",
-        desafio_id: "desafio-sintetico",
-        codigo_mfa: "123456",
+  it("não envia nada sem suporte sensível integrado", async () => {
+    client.supported = false;
+    await expect(tenantKeyService.overview("usuario-sintetico")).rejects.toMatchObject({
+      kind: "bloqueado",
+    });
+    expect(client.request).not.toHaveBeenCalled();
+  });
+  it.each([
+    { status: 401, kind: "sessao" },
+    { status: 403, kind: "proibido" },
+    { status: 422, kind: "provedor" },
+  ])("filtra erros HTTP $status", async ({ status, kind }) => {
+    client.request.mockRejectedValue(
+      Object.assign(new client.ClientError("validation", status), {
+        message: "segredo-sintetico",
+        cause: { chave: "segredo-sintetico" },
       }),
-    ).rejects.toMatchObject({ kind: "bloqueado" });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        Response.json(
-          {
-            detail: "segredo-sintetico",
-          },
-          { status: 422 },
-        ),
-      ),
     );
-    const error = await tenantKeyService.overview().catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(KeyServiceError);
+    const error = await tenantKeyService.overview("usuario-sintetico").catch((e: unknown) => e);
+    expect(error).toMatchObject({ kind });
     expect(String(error)).not.toContain("segredo-sintetico");
-  });
-  it("não consulta a rota sem sessão", async () => {
-    getSession.mockResolvedValue({ data: { session: null }, error: null });
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(tenantKeyService.overview()).rejects.toMatchObject({ kind: "proibido" });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(error).not.toHaveProperty("cause");
   });
 });

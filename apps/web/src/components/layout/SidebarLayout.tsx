@@ -305,7 +305,22 @@ const getMenuGroups = (
 ): MenuGroup[] => {
   if (role === "CLIENTE_PORTAL") return PORTAL_MENU;
 
-  const groups = [...PILOT_MENU];
+  const groups = PILOT_MENU.map((group) =>
+    role === "admin_empresa" && group.group === "Administração"
+      ? {
+          ...group,
+          items: [
+            ...group.items,
+            {
+              title: "Chaves próprias de IA",
+              icon: Lock,
+              path: "/configuracoes/chaves-ia",
+              keywords: ["chave", "ia", "provedor"],
+            },
+          ],
+        }
+      : group,
+  );
 
   // Falha fechada: flag ausente, com erro ou ainda carregando mantém os módulos legados fora do menu.
   const legacyEnabled = !!flags?.[LEGACY_FLAG];

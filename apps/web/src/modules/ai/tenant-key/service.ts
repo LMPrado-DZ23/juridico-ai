@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+import * as apiClient from "@/services/api-client";
 import {
   KeyChallengeRequestSchema,
   KeyChallengeSchema,
@@ -9,85 +9,62 @@ import {
   type KeyAction,
   type KeyMutation,
   type Provider,
-} from "./contracts";
+} from "../../../../../../packages/contracts/src/tenant-key";
 
-// Rotas propostas para integração futura. Nenhum identificador de empresa é enviado.
 const basePath = "/api/v1/configuracoes/ia/chaves";
 export class KeyServiceError extends Error {
-  constructor(readonly kind: "bloqueado" | "proibido" | "mfa" | "provedor" | "falha") {
+  constructor(readonly kind: "bloqueado" | "sessao" | "proibido" | "mfa" | "provedor" | "falha") {
     super("Não foi possível concluir a operação de chave.");
   }
 }
 
-function endpoint(path: string): string {
-  const configured = import.meta.env.VITE_API_BASE_URL?.trim();
-  if (!configured) return basePath + path;
-  let url: URL;
-  try {
-    url = new URL(configured);
-  } catch {
+async function request<T>(
+  userId: string,
+  path: string,
+  schema: z.ZodType<T>,
+  body?: unknown,
+): Promise<T> {
+  // O suporte precisa estar integrado no cliente único antes de qualquer envio de segredo.
+  if (!userId || Reflect.get(apiClient, "SENSITIVE_REQUESTS_SUPPORTED") !== true)
     throw new KeyServiceError("bloqueado");
-  }
-  const local = import.meta.env.DEV && ["localhost", "127.0.0.1"].includes(url.hostname);
-  if (
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash ||
-    (url.protocol !== "https:" && !(local && url.protocol === "http:"))
-  ) {
-    throw new KeyServiceError("bloqueado");
-  }
-  return configured.replace(/\/+$/, "") + basePath + path;
-}
-
-async function request<T>(path: string, schema: z.ZodType<T>, body?: unknown): Promise<T> {
   try {
-    const { data, error } = await supabase.auth.getSession();
-    if (error || !data.session?.access_token) throw new KeyServiceError("proibido");
-    const response = await fetch(endpoint(path), {
+    const options = {
+      schema,
       method: body === undefined ? "GET" : "POST",
-      headers: {
-        Authorization: `Bearer ${data.session.access_token}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store",
-      credentials: "omit",
-      redirect: "error",
-      signal: AbortSignal.timeout(15_000),
-    });
-    // Não ler mensagens do provedor ou anexar corpos a exceções.
-    if (!response.ok) {
+      body,
+      sensitive: true as const,
+      expectedUserId: userId,
+    };
+    return await apiClient.apiRequest(basePath + path, options);
+  } catch (error) {
+    if (error instanceof apiClient.ApiClientError) {
+      if (error.status === 401 || error.kind === "unauthorized")
+        throw new KeyServiceError("sessao");
+      if (error.status === 403 || error.kind === "forbidden") throw new KeyServiceError("proibido");
+      if (error.status === 409 || error.status === 410) throw new KeyServiceError("mfa");
+      if (error.status === 422) throw new KeyServiceError("provedor");
       if (
-        response.status === 404 ||
-        response.status === 405 ||
-        response.status === 501 ||
-        response.status === 503
+        error.status === 404 ||
+        error.status === 405 ||
+        error.status === 501 ||
+        error.kind === "invalid_response" ||
+        error.kind === "offline"
       )
         throw new KeyServiceError("bloqueado");
-      if (response.status === 401 || response.status === 403) throw new KeyServiceError("proibido");
-      if (response.status === 409 || response.status === 410) throw new KeyServiceError("mfa");
-      if (response.status === 422) throw new KeyServiceError("provedor");
-      throw new KeyServiceError("falha");
     }
-    const parsed = schema.safeParse(await response.json());
-    if (!parsed.success) throw new KeyServiceError("bloqueado");
-    return parsed.data;
-  } catch (error) {
-    if (error instanceof KeyServiceError) throw error;
-    throw new KeyServiceError("bloqueado");
+    throw new KeyServiceError("falha");
   }
 }
 
 export const tenantKeyService = {
-  overview: () => request("", KeyOverviewSchema),
-  challenge: (acao: KeyAction, provedor: Provider) =>
+  overview: (userId: string) => request(userId, "", KeyOverviewSchema),
+  challenge: (userId: string, acao: KeyAction, provedor: Provider) =>
     request(
+      userId,
       "/desafio-mfa",
       KeyChallengeSchema,
       KeyChallengeRequestSchema.parse({ acao, provedor }),
     ),
-  mutate: (input: KeyMutation) =>
-    request("/operacoes", KeyMutationResponseSchema, KeyMutationSchema.parse(input)),
+  mutate: (userId: string, input: KeyMutation) =>
+    request(userId, "/operacoes", KeyMutationResponseSchema, KeyMutationSchema.parse(input)),
 };
