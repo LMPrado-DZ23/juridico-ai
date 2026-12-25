@@ -110,7 +110,7 @@ export function PlatformShowcase() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const pointerPlaying = useRef<boolean | null>(null);
   const [touching, setTouching] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [reduced, setReduced] = useState(true);
@@ -169,7 +169,7 @@ export function PlatformShowcase() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const rotating = playing && !reduced && !hovered && !focused && !touching;
+  const rotating = playing && !reduced && !hovered && !touching;
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setInterval(() => setActive((n) => (n + 1) % features.length), 6000);
@@ -189,9 +189,8 @@ export function PlatformShowcase() {
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      onFocusCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlaying(false);
       }}
     >
       <style>{`
@@ -342,7 +341,14 @@ export function PlatformShowcase() {
         <button
           type="button"
           disabled={reduced}
-          onClick={() => setPlaying((p) => !p)}
+            onPointerDown={() => {
+              pointerPlaying.current = playing;
+            }}
+            onClick={(event) => {
+              const previous = event.detail > 0 ? pointerPlaying.current : null;
+              pointerPlaying.current = null;
+              setPlaying(previous === null ? (p) => !p : !previous);
+            }}
           className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
         >
           {playing ? "Pausar" : "Retomar"}

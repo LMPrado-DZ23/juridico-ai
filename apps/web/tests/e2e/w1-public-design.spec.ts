@@ -85,12 +85,27 @@ test("carrossel respeita movimento reduzido e mantém navegação manual", async
   await showcase.getByRole("tab", { name: "Evidências" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
+  await page.waitForTimeout(6500);
+  await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
   if (await showcase.locator("path.showcase-flow").first().isVisible()) {
     await expect(showcase.locator("path.showcase-flow").first()).toHaveCSS(
       "animation-name",
       "none",
     );
   }
+});
+
+test("foco interrompe a rotação até retomada explícita", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await waitForShowcase(page);
+  const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+  await showcase.getByRole("tab", { name: "Autos" }).focus();
+  await expect(showcase).toHaveAttribute("data-playing", "false");
+  await page.getByRole("heading", { name: "Como funciona" }).click();
+  await expect(showcase).toHaveAttribute("data-playing", "false");
+  await showcase.getByRole("button", { name: "Retomar" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(showcase).toHaveAttribute("data-playing", "true");
 });
 
 test("linhas do carrossel pausam durante a interação", async ({ page }) => {
