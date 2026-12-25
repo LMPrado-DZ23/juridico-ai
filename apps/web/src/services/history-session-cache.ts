@@ -35,14 +35,15 @@ export async function revalidateApiProfile(client: QueryClient, userId: string) 
     if (profileValidationGeneration.get(client) === generation)
       await client.cancelQueries({ queryKey: ["profile", userId], exact: true });
     if (error instanceof SessionValidationError) throw error;
-    if (error && typeof error === "object" && "kind" in error && error.kind === "unavailable")
-      throw new SessionValidationError("unavailable");
+    // Um 403 impede o acesso ao perfil, mas não invalida a sessão autenticada.
     if (
       error &&
       typeof error === "object" &&
       "kind" in error &&
-      (error.kind === "unauthorized" || error.kind === "forbidden")
+      (error.kind === "unavailable" || error.kind === "forbidden")
     )
+      throw new SessionValidationError("unavailable");
+    if (error && typeof error === "object" && "kind" in error && error.kind === "unauthorized")
       throw new SessionValidationError("invalid");
     throw new SessionValidationError("network");
   }
@@ -208,7 +209,7 @@ export function showSessionValidationNotice(reason: SessionValidationFailure, re
     reason === "invalid"
       ? "Sua sessão expirou ou não é mais válida. Entre novamente para continuar."
       : reason === "unavailable"
-        ? "O serviço de perfil está indisponível. O acesso à área segura permanece bloqueado até a confirmação do perfil."
+        ? "Não foi possível acessar o perfil. O acesso à área segura permanece bloqueado até a confirmação do perfil."
         : "Não foi possível confirmar sua sessão. Verifique a conexão e tente novamente.";
   notice.append(message);
   if (reason === "invalid") {
