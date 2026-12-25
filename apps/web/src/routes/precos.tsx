@@ -1,3 +1,4 @@
+import { PricingPlanner } from "@/components/public/PricingPlanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 
@@ -31,6 +32,7 @@ function Page() {
         <p className="mt-5 text-lg leading-8 text-slate-600">
           Preços em definição. As condições serão informadas após aprovação.
         </p>
+        <PricingPlanner />
         <section className="mt-10 border-t border-slate-300 pt-6">
           <h2 className="text-xl font-semibold">Informações sobre o piloto</h2>
           <p className="mt-3 leading-7 text-slate-600">
