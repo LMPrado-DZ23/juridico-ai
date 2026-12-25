@@ -2,13 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
 let controller = new AbortController();
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   legacySessionSignal: () => controller.signal,
   clearLegacyAuthMemory: mocks.clear,
   supabase: { auth: { getUser: mocks.getUser } },
 }));
 
-import { verifyLegacySession, LegacySessionUnavailableError } from "../src/services/auth/legacy-session";
+import {
+  verifyLegacySession,
+  LegacySessionUnavailableError,
+} from "../src/services/auth/legacy-session";
 beforeEach(() => {
   controller = new AbortController();
 });
@@ -59,7 +63,9 @@ describe("identidade da sessão legada", () => {
     await rejected;
     expect(mocks.clear).not.toHaveBeenCalled();
     mocks.getUser.mockRejectedValue(new Error("offline"));
-    await expect(verifyLegacySession("a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    await expect(verifyLegacySession("a", () => true, "token-a")).rejects.toBeInstanceOf(
+      LegacySessionUnavailableError,
+    );
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 });

@@ -35,7 +35,9 @@ export function PortalRouteGuard({ children }: { children: ReactNode }) {
       return (
         <Alert role="alert">
           <AlertTitle>Não foi possível confirmar sua sessão</AlertTitle>
-          <AlertDescription>Verifique sua conexão. A confirmação será tentada quando a conexão retornar.</AlertDescription>
+          <AlertDescription>
+            Verifique sua conexão. A confirmação será tentada quando a conexão retornar.
+          </AlertDescription>
         </Alert>
       );
     }

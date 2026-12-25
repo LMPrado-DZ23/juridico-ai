@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  LEGACY_SESSION_INVALIDATED,
-  verifyLegacySession,
-} from "@/services/auth/legacy-session";
+import { clearSensitiveQueries } from "@/services/query-client";
+import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 type AuthSession = Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"];
 const hasSupabaseConfig = Boolean(
@@ -51,6 +49,7 @@ export function useAuth() {
     const onInvalidated = () => {
       generation++;
       if (!mounted) return;
+      confirmed.current = null;
       setSession(null);
       setAuthReady(true);
       queryClient.clear();
@@ -125,9 +124,19 @@ export function useAuth() {
       retry = null;
       setVerificationUnavailable(false);
       // Durante refresh da mesma identidade, mantenha apenas a sessão já confirmada.
-      const keep = event === "TOKEN_REFRESHED" && !!nextSession &&
+      const keep =
+        event === "TOKEN_REFRESHED" &&
+        !!nextSession &&
         confirmed.current?.user.id === nextSession.user.id;
       if (!keep) {
+        // Uma nova entrada, saída ou troca de identidade encerra o acesso ao cache anterior.
+        if (
+          event === "SIGNED_IN" ||
+          event === "SIGNED_OUT" ||
+          confirmed.current?.user.id !== nextSession?.user.id
+        ) {
+          clearSensitiveQueries(queryClient);
+        }
         expose(null);
         setAuthReady(!nextSession);
       }
