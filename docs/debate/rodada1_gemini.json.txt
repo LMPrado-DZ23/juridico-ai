@@ -1,0 +1,71 @@
+{
+  "revisor": "Gemini",
+  "nota": 7.8,
+  "aprova": false,
+  "objecoes": [
+    {
+      "id": "GEM-01",
+      "severidade": "alta",
+      "secao": "v1.2 §4 (item 3) e v1.3 §2 (RQ-06)",
+      "problema": "A regra de checagem de vigência 'na data dos fatos' é inadequada quando aplicada indistintamente a normas processuais e jurisprudência vinculante. Pelo art. 14 do CPC e art. 6º da LINDB (tempus regit actum), normas processuais têm aplicação imediata aos atos em curso, aplicando-se a lei da data da prática do ato ou do ajuizamento, e não a dos fatos de direito material. Além disso, teses e súmulas vinculantes (art. 927 do CPC) contam com regras próprias de modulação temporal (ex nunc / pro futuro) pelo STF/STJ que não coincidem com marcos legislativos.",
+      "proposta": "Bifurcar o motor de validação temporal na F3: (a) normas de direito material são validadas contra a vigência na data dos fatos; (b) normas de direito processual são validadas contra a data da prática do ato ou ajuizamento da ação; (c) precedentes qualificados contêm metadados de modulação de efeitos temporais, cancelamento e superação (overruling)."
+    },
+    {
+      "id": "GEM-02",
+      "severidade": "alta",
+      "secao": "v1.3 §7 (LGPD, sigilo profissional e OAB) e v1.3 §5 (T-07)",
+      "problema": "O uso de provedores de LLM externos (OpenAI, Anthropic, Google) transfere o processamento para fora do Brasil, configurando Transferência Internacional de Dados (art. 33 da LGPD e Resolução CD/ANPD nº 19/2024), o que exige salvaguardas contratuais específicas (Cláusulas-Padrão Contratuais). Ademais, o plano não define módulo de anonimização/pseudonimização obrigatório pré-envio de PII dos autos, nem trata o tratamento de autos em segredo de justiça (art. 189 do CPC) e sigilo profissional da advocacia (Estatuto da OAB), criando risco direto de ilicitude disciplinar e civil para os escritórios clientes.",
+      "proposta": "Instituir na F1/F2 uma etapa mandatória de anonimização/pseudonimização de PII no gateway antes da transmissão a LLMs externos (com re-identificação local restrita à minuta). Adicionar a flag 'segredo_de_justica' no cadastro do caso, que bloqueia o roteamento para provedores externos sem contrato de soberania nacional ou força a execução em modelo local/on-premise isolado."
+    },
+    {
+      "id": "GEM-03",
+      "severidade": "alta",
+      "secao": "v1.2 §4 (item 6) e v1.3 §2 (RQ-09)",
+      "problema": "O bloqueio intransigente de exportação aprovada quando houver citação 'não confirmada' (RQ-09) é incompatível com a rotina de prazos preclusivos fatais da advocacia de contencioso de massa. Se uma citação for recente, extraída de acórdão local ou fonte doutrinária legítima ainda não indexada pelo validador, o bloqueio impedirá o protocolo tempestivo da contestação, gerando prejuízo processual gravíssimo e perda de prazo.",
+      "proposta": "Substituir o bloqueio rígido por um alerta impeditivo com mecanismo de 'override humano justificado'. O sistema mantém o bloqueio como padrão, mas permite ao advogado (P1/P2) assumir formalmente a responsabilidade pela citação manual na 'decisao_humana', registrando sua justificativa e hash na trilha imutável para autorizar a exportação."
+    },
+    {
+      "id": "GEM-04",
+      "severidade": "alta",
+      "secao": "v1.2 §4 (item 4), §6 e v1.3 §3",
+      "problema": "O debate multi-provedor em 3 rodadas com teto de 200.000 tokens não especifica a estratégia de compressão de contexto para autos de 150 páginas (~40k-60k tokens). Enviar o conteúdo bruto ou integral dos autos em múltiplas iterações ultrapassará o limite orçamentário (R$ 25,00/R$ 37,00) e a meta de latência (p95 < 6 min), além de introduzir perda de aderência analítica (lost in the middle).",
+      "proposta": "Definir que a Sala de Debate opera exclusivamente sobre a síntese estruturada do Grafo do Caso (Ficha, Matriz Alegação x Prova e trechos controvertidos específicos), e nunca sobre o texto integral dos autos. Adicionar ao contrato do debate o parâmetro 'escopo_teses' (lista de teses específicas a submeter à contradita), garantindo previsibilidade de tokens e controle rígido de latência."
+    },
+    {
+      "id": "GEM-05",
+      "severidade": "media",
+      "secao": "v1.2 §5 e v1.3 §2 (RQ-01)",
+      "problema": "A combinação de PostgreSQL com pgvector e RLS estrito em nível de linha pode causar degradação severa de desempenho (seq scans contornando índices HNSW/IVFFlat) devido à complexidade do otimizador de consultas em correlacionar filtros vetoriais aproximados com predicados dinâmicos de sessão multi-tenant.",
+      "proposta": "Prever na modelagem da F1 o particionamento declarativo das tabelas vetoriais por tenant_id ou a definição de índices HNSW compostos com predicado explícito por organização, incluindo no RQ-01 testes de carga de recuperação vetorial sob concorrência multi-tenant."
+    },
+    {
+      "id": "GEM-06",
+      "severidade": "media",
+      "secao": "v1.2 §9 e v1.3 §6, §11",
+      "problema": "Subordinar a comprovação de superação sobre a Enter a 'acesso autorizado' gera risco de inviabilidade da métrica, uma vez que a empresa concorrente não concederá acesso para fins de benchmark comparativo.",
+      "proposta": "Estabelecer como protocolo alternativo a realização de benchmark cego em parceria com o escritório piloto ou clientes que possuam acervo histórico de peças produzidas pela Enter em casos idênticos e anonimizados de JEC/consumo, submetendo os mesmos autos à DZ23 e avaliando os resultados sob comitê cego de 3 advogados."
+    },
+    {
+      "id": "GEM-07",
+      "severidade": "media",
+      "secao": "v1.2 §11, v1.3 §4 e §14",
+      "problema": "A existência de dois cronogramas conflitantes para o piloto (14 semanas para equipe completa vs. 20-26 semanas para equipe reduzida), atrelada à pendência das decisões E1 a E8 do dono, cria instabilidade de planejamento e indefinição de marcos para os portões da F0.",
+      "proposta": "Instituir um marco formal de alinhamento prévio (Semana 0) para que o Dono formalize as decisões E1 a E8 com matriz de trade-offs de custo/prazo concluída, fixando uma única linha de base temporal oficial antes de disparar a F0."
+    },
+    {
+      "id": "GEM-08",
+      "severidade": "baixa",
+      "secao": "v1.2 §4 (item 6) e v1.3 §2 (RQ-08)",
+      "problema": "Vincular a integridade da aprovação humana ao hash criptográfico do arquivo binário DOCX gera falsos positivos de adulteração, pois a estrutura ZIP e metadados internos de data/hora do Office alteram o SHA-256 do arquivo a cada salvamento, sem qualquer alteração do conteúdo jurídico.",
+      "proposta": "Especificar que o 'hash_versao_aprovada' incide estritamente sobre a representação canônica em texto/JSON (RFC 8785) da minuta e suas amarrações de citação, utilizando o hash do DOCX apenas como controle de integridade da entrega binária."
+    }
+  ],
+  "pontos_fortes": [
+    "Trilha de deliberação humana com registro formal de teses descartadas e alçada fixada (decisao_humana), fornecendo blindagem regulatória real perante a OAB e compliance ético.",
+    "Postura de sobriedade e transparência técnica, tratando a superioridade sobre a Enter como hipótese a ser comprovada por testes cegos e mensuráveis, e não como assertiva de marketing.",
+    "Arquitetura defensiva consistente com RLS derivado exclusivamente da identidade autenticada, sem tolerância a bypass de tenant no payload nem nos serviços MCP.",
+    "Governança rigorosa no uso de acervos e repositórios open-source, bloqueando tempestivamente dependências com licenças comerciais restritivas (PolyForm) ou contaminantes (AGPL).",
+    "Desenho da Sala de Debate com papéis antagônicos em provedores de IA distintos e validador determinístico independente, superando a ingenuidade de usar modelos únicos como juízes de si mesmos."
+  ],
+  "comentario_final": "O Plano v1.3 atinge um nível notável de maturidade e rigor arquitetural, destacando-se pela trilha de deliberação humana e responsabilidade regulatória. Contudo, não pode ser aprovado para execução imediata antes de sanar as fragilidades em direito intertemporal (LINDB vs. CPC), salvaguardas de sigilo/LGPD na transmissão a LLMs externos e mecanismo de override para prazos fatais. Ajustando essas salvaguardas e destravando as decisões do proprietário, o plano alcançará a solidez necessária para um 10/10."
+}

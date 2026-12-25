@@ -1,0 +1,27 @@
+appId: ai.dz23.juridico
+---
+- launchApp:
+    clearState: true
+- setAirplaneMode: enabled
+- assertVisible: "Acesso seguro"
+- assertVisible: "Você está offline"
+- scrollUntilVisible:
+    element: "E-mail profissional"
+    direction: DOWN
+- tapOn: "E-mail profissional"
+- inputText: "qa@example.invalid"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Senha"
+    direction: DOWN
+- tapOn: "Senha"
+- inputText: "senha-ficticia-nao-real"
+- scrollUntilVisible:
+    element: "Entrar com segurança"
+    direction: DOWN
+- assertVisible:
+    text: "Entrar com segurança"
+    enabled: false
+- takeScreenshot: mobile-login-font-200-keyboard
+- hideKeyboard
+- assertVisible: "Você está offline"

@@ -1,0 +1,396 @@
+name: Frontend gates
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "fatia/**"
+      - "fase/**"
+  pull_request:
+    branches:
+      - main
+      - "fase/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web — typecheck, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and contract tests
+        run: npm test -- --run
+      - name: Frontend lint — Web, Mobile e Desktop
+        run: npm run lint
+      - name: Production build
+        run: npm run build
+      - name: Install browsers for public E2E
+        run: npm --workspace apps/web exec -- playwright install --with-deps chromium firefox webkit
+      - name: Restore Linux native parser binding
+        working-directory: apps/web
+        run: npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
+      - name: Public E2E, axe and keyboard
+        env:
+          E2E_START_SERVER: "1"
+        run: >-
+          npm --workspace apps/web run test:e2e --
+          --project=chromium --project=firefox --project=webkit --project=mobile-chromium
+      - name: Lighthouse performance, accessibility and SEO
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=./lighthouserc.cjs
+        working-directory: apps/web
+      - name: Upload public frontend evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-frontend-evidence
+          if-no-files-found: warn
+          path: |
+            apps/web/test-results
+            apps/web/playwright-report
+            apps/web/.lighthouseci
+
+  authenticated-mcp-e2e:
+    name: E2E autenticado MCP — ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+      VITE_API_BASE_URL: http://127.0.0.1:8010
+      VITE_E2E_AUTHENTICATED: "1"
+      E2E_AUTHENTICATED: "1"
+      DZ23_E2E_ALLOW_SYNTHETIC: "1"
+      DZ23_JWT_SECRET: e2e-only-secret-that-is-long-enough-123456
+      DZ23_JWT_ISSUER: https://issuer.test
+      DZ23_JWT_AUDIENCE: juridico-ai-api
+      DZ23_AUTH_MODE: hmac
+      DZ23_CORS_ALLOWED_ORIGINS: http://127.0.0.1:3000
+      DZ23_DATABASE_URL: postgresql://dz23_mcp_e2e_app:dz23-mcp-e2e-test-only-password@127.0.0.1:5432/postgres
+      DZ23_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      DZ23_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Sync API dependencies
+        run: uv sync --locked --project apps/api --group dev
+      - name: Prepare synthetic tenant A/B database
+        run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py setup
+      - name: Prepare synthetic document upload schema
+        run: |
+          uv run --project apps/api python - <<'PY'
+          import os
+          from pathlib import Path
+
+          import psycopg
+
+          migration_root = Path("apps/api/migrations")
+          migrations = (
+              "006_f2_01_documents_inventory.up.sql",
+              "007_f2_02_upload_sessions.up.sql",
+              "008_f2_03_object_storage.up.sql",
+              "009_f2_04_upload_reconciliation.up.sql",
+              "010_f2_06_zip_jobs.up.sql",
+              "011_f2_07_zip_extraction.up.sql",
+              "012_f2_08_page_inventory_jobs.up.sql",
+              "013_f2_09_selective_page_processing.up.sql",
+              "014_f2_02_upload_part_size.up.sql",
+          )
+          grants = (
+              "GRANT SELECT, INSERT, UPDATE ON f201_documents, f201_document_pages TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f202_upload_sessions, f202_upload_parts TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f204_upload_quotas, f204_upload_cleanup_tasks TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f205_zip_jobs TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT ON f206_zip_entries TO dz23_mcp_e2e_app",
+              "GRANT SELECT, INSERT, UPDATE ON f207_page_inventory_jobs, f208_page_processing_jobs TO dz23_mcp_e2e_app",
+          )
+
+          with psycopg.connect(os.environ["DZ23_TEST_ADMIN_DATABASE_URL"], autocommit=True) as connection:
+              for filename in migrations:
+                  connection.execute((migration_root / filename).read_text(encoding="utf-8"))
+              for grant in grants:
+                  connection.execute(grant)
+          PY
+      - name: Install ${{ matrix.browser }} and native parser binding
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps ${{ matrix.browser }}
+          npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
+      - name: Run authenticated MCP E2E
+        env:
+          DZ23_UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/dz23-upload-storage
+        run: >-
+          npm --workspace apps/web run test:e2e -- --project=${{ matrix.browser }}
+          authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts
+      - name: Remove synthetic tenant A/B database
+        if: always()
+        run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py cleanup
+
+  mobile:
+    name: Mobile — contrato Expo, typecheck e testes estruturais
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Expo dependency contract
+        run: npx --yes expo@58.1.4 install --check
+      - name: Typecheck
+        run: npm --workspace apps/mobile run typecheck
+      - name: Tests
+        run: npm --workspace apps/mobile run test
+
+  mobile-android-e2e:
+    name: Mobile — E2E nativo Android (Maestro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "360000"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Enable KVM group permissions
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Setup Java 17
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install pinned Maestro CLI with checksum verification
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip \
+            --output "$RUNNER_TEMP/maestro.zip"
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          mkdir -p "$RUNNER_TEMP/maestro"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro"
+          echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/maestro/maestro/bin/maestro" --version
+      - name: Generate Android native project from Expo config
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+      - name: Build and test Android emulator flows
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: apps/mobile/android
+          script: |
+            ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+            for attempt in $(seq 1 120); do if adb shell cmd package list packages 2>&1 | grep -q '^package:'; then break; fi; sleep 2; done; if ! adb shell cmd package list packages 2>&1 | grep -q '^package:'; then adb shell ps -A || true; adb logcat -d -b all -t 500 || true; echo "Android package manager did not become ready after 240 seconds" >&2; exit 1; fi
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell settings put system font_scale 1.0
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-offline" ../e2e/maestro/login-offline.yaml
+            adb shell settings put system font_scale 2.0
+            maestro test --no-ansi --format JUNIT --output "$RUNNER_TEMP/mobile-maestro-font-junit.xml" --test-output-dir "$RUNNER_TEMP/mobile-maestro-font-200" ../e2e/maestro/login-font-200-offline.yaml
+      - name: Upload Android E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mobile-android-maestro-evidence
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/mobile-maestro-*.xml
+            ${{ runner.temp }}/mobile-maestro-offline
+            ${{ runner.temp }}/mobile-maestro-font-200
+
+  mobile-ios-build:
+    name: Mobile — E2E nativo iOS Simulator (Maestro)
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "360000"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install pinned Maestro CLI with checksum verification
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip \
+            --output "$RUNNER_TEMP/maestro.zip"
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c
+          mkdir -p "$RUNNER_TEMP/maestro"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP/maestro"
+          echo "$RUNNER_TEMP/maestro/maestro/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/maestro/maestro/bin/maestro" --version
+      - name: Select Xcode 26.5 for iOS Simulator compatibility
+        shell: bash
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.5.app
+          xcodebuild -version
+      - name: Generate iOS native project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install
+      - name: Install iOS CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build iOS Simulator app without signing
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          if [[ -z "$workspace" ]]; then
+            echo "Expo prebuild did not create an iOS workspace" >&2
+            exit 1
+          fi
+          project="$(find ios -maxdepth 1 -name '*.xcodeproj' -print -quit)"
+          if [[ -z "$project" ]]; then
+            echo "Expo prebuild did not create an iOS project" >&2
+            exit 1
+          fi
+          scheme="$(basename "$project" .xcodeproj)"
+          if ! xcodebuild -list -json -workspace "$workspace" | python3 -c 'import json,sys; data=json.load(sys.stdin); sys.exit(0 if sys.argv[1] in data.get("workspace",{}).get("schemes",[]) else 1)' "$scheme"; then
+            echo "Application scheme not found in generated iOS workspace: $scheme" >&2
+            exit 1
+          fi
+          echo "IOS_SCHEME=$scheme" >> "$GITHUB_ENV"
+          xcodebuild \
+            -workspace "$workspace" \
+            -scheme "$scheme" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dz23-mobile-ios-derived" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Install and run fail-closed iOS smoke flow
+        working-directory: apps/mobile
+        shell: bash
+        run: |
+          device_id="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); print(next(device["udid"] for devices in data["devices"].values() for device in devices if device["isAvailable"] and "iPhone" in device["name"]))')"
+          app_path="$RUNNER_TEMP/dz23-mobile-ios-derived/Build/Products/Release-iphonesimulator/$IOS_SCHEME.app"
+          if [[ ! -d "$app_path" ]]; then
+            echo "iOS Simulator app not found: $app_path" >&2
+            exit 1
+          fi
+          if [[ ! -s "$app_path/main.jsbundle" ]]; then
+            echo "Release iOS app is missing its embedded JavaScript bundle: $app_path/main.jsbundle" >&2
+            exit 1
+          fi
+          xcrun simctl boot "$device_id" || true
+          xcrun simctl bootstatus "$device_id" -b
+          xcrun simctl install "$device_id" "$app_path"
+          maestro test --no-ansi --format JUNIT \
+            --output "$RUNNER_TEMP/mobile-ios-maestro-junit.xml" \
+            --test-output-dir "$RUNNER_TEMP/mobile-ios-maestro" \
+            e2e/maestro/login-unavailable-ios.yaml
+      - name: Upload iOS E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mobile-ios-maestro-evidence
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/mobile-ios-maestro-junit.xml
+            ${{ runner.temp }}/mobile-ios-maestro
+
+  desktop:
+    name: Desktop — build da casca web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Typecheck desktop
+        run: npm --workspace apps/desktop run typecheck
+      - name: Build desktop shell
+        run: npm run build:desktop
+      - name: Validate desktop scaffold
+        shell: pwsh
+        run: ./apps/desktop/tests/validate-scaffold.ps1
+      - name: Smoke test desktop seguro
+        run: npm --workspace apps/desktop test

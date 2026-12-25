@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "DZ23 Jurídico.IA",
+    "slug": "dz23-juridico-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "dz23-juridico-ai",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ai.dz23.juridico"
+    },
+    "android": {
+      "package": "ai.dz23.juridico"
+    },
+    "plugins": ["expo-secure-store"]
+  }
+}

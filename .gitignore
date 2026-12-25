@@ -221,3 +221,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# juridico-ai
+.revisoes/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+dados-reais/
+.claude/settings.local.json
+.claude/memory/
+
+# Frontend: pastas lib/ de código TypeScript são versionadas
+!apps/**/src/lib/
+
+# Frontend local dependencies and generated evidence
+node_modules/
+apps/**/node_modules/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/desktop/src-tauri/target/
+apps/api/.build-artifacts/

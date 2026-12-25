@@ -1,0 +1,20 @@
+appId: ai.dz23.juridico
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Acesso seguro"
+    timeout: 30000
+- tapOn: "E-mail profissional"
+- inputText: "qa@example.invalid"
+- tapOn: "Senha"
+- inputText: "senha-ficticia-nao-real"
+- hideKeyboard
+- assertVisible:
+    text: "Entrar com segurança"
+    enabled: true
+- tapOn: "Entrar com segurança"
+- assertVisible:
+    text: 'Não foi possível entrar.*Nenhuma ação foi executada[.]'
+- assertVisible: "Acesso seguro"
+- takeScreenshot: mobile-login-backend-unavailable-ios

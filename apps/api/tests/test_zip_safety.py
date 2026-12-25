@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+import io
+import zipfile
+
+import pytest
+
+from dz23_api.zip_safety import ZipSafetyError, ZipSafetyPolicy, inspect_zip
+
+
+def _zip(entries: list[tuple[str, bytes]]) -> io.BytesIO:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in entries:
+            archive.writestr(name, content)
+    stream.seek(0)
+    return stream
+
+
+def test_inspection_counts_actual_streamed_bytes_and_manifest():
+    result = inspect_zip(_zip([("autos/peca.pdf", b"abc"), ("indice.txt", b"ok")]))
+
+    assert result.uncompressed_bytes == 5
+    assert [entry.name for entry in result.entries] == ["autos/peca.pdf", "indice.txt"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["/absolute.pdf", "../escape.pdf", "autos/../../escape.pdf", "autos\\..\\escape.pdf"],
+)
+def test_rejects_path_traversal_or_absolute_names(name: str):
+    with pytest.raises(ZipSafetyError, match="caminho"):
+        inspect_zip(_zip([(name, b"x")]))
+
+
+def test_rejects_depth_and_entry_count():
+    with pytest.raises(ZipSafetyError, match="profundidade"):
+        inspect_zip(_zip([("a/b/c.pdf", b"x")]), ZipSafetyPolicy(max_depth=2))
+    with pytest.raises(ZipSafetyError, match="entradas"):
+        inspect_zip(_zip([("a", b"x"), ("b", b"y")]), ZipSafetyPolicy(max_entries=1))
+
+
+def test_rejects_actual_uncompressed_overage_even_when_header_is_not_used():
+    with pytest.raises(ZipSafetyError, match="descompactado"):
+        inspect_zip(_zip([("piece.txt", b"0123456789")]), ZipSafetyPolicy(max_uncompressed_bytes=5))
+
+
+def test_rejects_suspicious_compression_ratio():
+    with pytest.raises(ZipSafetyError, match="compressão"):
+        inspect_zip(
+            _zip([("piece.txt", b"a" * 1000)]),
+            ZipSafetyPolicy(max_entry_compression_ratio=1.0),
+        )

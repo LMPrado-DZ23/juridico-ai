@@ -1,0 +1,24 @@
+#!/bin/sh
+# Só permite push de branches fatia/* e fase/*, sempre fast-forward. Recusa main, tags e remoção.
+# Ative uma vez por clone: git config core.hooksPath .githooks
+# Este hook é uma camada local (pode ser contornado com --no-verify); a barreira definitiva é a
+# proteção da main no GitHub, configurada pelo dono.
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/fatia/*|refs/heads/fase/*) ;;
+    *)
+      echo "BLOQUEADO: push só é permitido para fatia/* e fase/* (destino: $remote_ref)." >&2
+      exit 1
+      ;;
+  esac
+  if [ "$local_sha" = "$zero" ]; then
+    echo "BLOQUEADO: remoção de branch remota ($remote_ref) não é permitida a agentes." >&2
+    exit 1
+  fi
+  if [ "$remote_sha" != "$zero" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "BLOQUEADO: push não fast-forward (forçado) em $remote_ref." >&2
+    exit 1
+  fi
+done
+exit 0
