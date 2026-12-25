@@ -34,7 +34,9 @@ function publicResponse(path: string, body = "rede", contentType?: string) {
 function worker() {
   const handlers: Record<string, (event: never) => void> = {};
   const entries = new Map<string, Response>();
-  const put = vi.fn(async (path: string, response: Response) => { entries.set(path, response); });
+  const put = vi.fn(async (path: string, response: Response) => {
+    entries.set(path, response);
+  });
   const match = vi.fn(async (path: string): Promise<Response | undefined> => entries.get(path));
   const open = vi.fn(async (_name: string) => ({ put, match }));
   const has = vi.fn(async (_name: string) => false);
@@ -287,14 +289,14 @@ describe("W1 â€” limites PWA e offline", () => {
   });
 });
 
-it("não ativa se a leitura após a gravação não confirmar todos os recursos", async () => {
+it("nï¿½o ativa se a leitura apï¿½s a gravaï¿½ï¿½o nï¿½o confirmar todos os recursos", async () => {
   const sw = worker();
   sw.put.mockImplementationOnce(async () => {});
-  await expect(sw.lifetime("install")).rejects.toThrow("Cache público incompleto");
+  await expect(sw.lifetime("install")).rejects.toThrow("Cache pï¿½blico incompleto");
   expect(sw.skipWaiting).not.toHaveBeenCalled();
 });
 
-it("devolve a resposta da rede sem armazenar quando o cache público não a aceita", async () => {
+it("devolve a resposta da rede sem armazenar quando o cache pï¿½blico nï¿½o a aceita", async () => {
   const sw = worker();
   const response = publicResponse("/manifest.json", "resposta da rede");
   response.headers.set("Cache-Control", "private");

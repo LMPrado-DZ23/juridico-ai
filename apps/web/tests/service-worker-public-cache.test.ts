@@ -11,7 +11,11 @@ type Handler = (event: {
 
 function createWorker() {
   function publicResponse(path: string, body: string) {
-    const type = path.endsWith(".html") ? "text/html" : path.endsWith(".png") ? "image/png" : "application/json";
+    const type = path.endsWith(".html")
+      ? "text/html"
+      : path.endsWith(".png")
+        ? "image/png"
+        : "application/json";
     const response = new Response(body, { headers: { "Content-Type": type } });
     Object.defineProperties(response, {
       type: { value: "basic" },
@@ -22,7 +26,9 @@ function createWorker() {
   const handlers: Record<string, Handler> = {};
   const entries = new Map<string, Response>();
   const cache = {
-    put: vi.fn(async (path: string, response: Response) => { entries.set(path, response); }),
+    put: vi.fn(async (path: string, response: Response) => {
+      entries.set(path, response);
+    }),
     match: vi.fn(async (path: string): Promise<Response | undefined> => entries.get(path)),
   };
   const caches = {
@@ -87,14 +93,16 @@ describe("cache público do service worker", () => {
   it("não intercepta dados privados e usa página offline para navegação sem rede", async () => {
     const { handlers, cache, fetch } = createWorker();
     fetch.mockRejectedValueOnce(new Error("offline"));
-    cache.match.mockResolvedValueOnce((() => {
-      const response = new Response("offline", { headers: { "Content-Type": "text/html" } });
-      Object.defineProperties(response, {
-        type: { value: "basic" },
-        url: { value: "https://dz23.example/offline.html" },
-      });
-      return response;
-    })());
+    cache.match.mockResolvedValueOnce(
+      (() => {
+        const response = new Response("offline", { headers: { "Content-Type": "text/html" } });
+        Object.defineProperties(response, {
+          type: { value: "basic" },
+          url: { value: "https://dz23.example/offline.html" },
+        });
+        return response;
+      })(),
+    );
     const respondWith = vi.fn();
     const request = {
       method: "GET",
