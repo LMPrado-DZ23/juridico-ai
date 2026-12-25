@@ -17,6 +17,7 @@ function createWorker() {
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
+    has: vi.fn().mockResolvedValue(false),
     match: cache.match,
     keys: vi.fn().mockResolvedValue(["dz23-juridico-v1.2", "other-app"]),
     delete: vi.fn().mockResolvedValue(true),
@@ -107,7 +108,7 @@ describe("cache público do service worker", () => {
     expect(response.status).toBe(503);
     expect(await response.text()).toBe("offline");
     expect(fetch).toHaveBeenCalledOnce();
-    expect(cache.match).toHaveBeenCalledWith("/offline.html");
+    expect(cache.match).toHaveBeenCalledWith("/offline.html", { cacheName: "dz23-juridico-public-v6" });
     expect(cache.put).not.toHaveBeenCalled();
   });
 });

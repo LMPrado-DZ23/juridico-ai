@@ -20,6 +20,7 @@ function worker() {
   const put = vi.fn(async (_path: string, _response: Response) => {});
   const match = vi.fn(async (_path: string): Promise<Response | undefined> => undefined);
   const open = vi.fn(async (_name: string) => ({ put, match }));
+  const has = vi.fn(async (_name: string) => false);
   const keys = vi.fn(async () => [
     "dz23-juridico-v2",
     "dz23-juridico-public-v3",
@@ -53,7 +54,7 @@ function worker() {
       registration: { showNotification },
       skipWaiting,
     },
-    caches: { open, keys, delete: del, match },
+    caches: { open, has, keys, delete: del, match },
     URL,
     Request,
     Response,
@@ -104,6 +105,7 @@ function worker() {
     put,
     match,
     open,
+    has,
     del,
     claim,
     skipWaiting,
@@ -150,6 +152,18 @@ describe("W1 — limites PWA e offline", () => {
     await expect(sw.lifetime("install")).rejects.toThrow("quota");
     expect(sw.del).toHaveBeenCalledWith("dz23-juridico-public-v6");
     expect(sw.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it("preserva cache existente e versões desconhecidas durante atualização", async () => {
+    const sw = worker();
+    sw.has.mockResolvedValueOnce(true);
+    sw.match.mockResolvedValue(new Response("público"));
+    await sw.lifetime("install");
+    expect(sw.put).not.toHaveBeenCalled();
+    expect(sw.del).not.toHaveBeenCalled();
+    sw.keys.mockResolvedValueOnce(["dz23-juridico-public-v7", "dz23-juridico-public-v5"]);
+    await sw.lifetime("activate");
+    expect(sw.del.mock.calls).toEqual([["dz23-juridico-public-v5"]]);
   });
 
   it("exibe push neutro e abre somente a central sem usar o payload", async () => {
@@ -230,7 +244,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toBe("offline público");
-    expect(sw.match).toHaveBeenCalledWith("/offline.html");
+    expect(sw.match).toHaveBeenCalledWith("/offline.html", { cacheName: "dz23-juridico-public-v6" });
   });
 
   it("não transforma falha de armazenamento em falha de rede para recurso público", async () => {

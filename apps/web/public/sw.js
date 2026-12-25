@@ -1,5 +1,9 @@
 const CACHE_NAME = "dz23-juridico-public-v6";
-const CACHE_PREFIX = "dz23-juridico-";
+// Somente versões conhecidas como antigas podem ser removidas por este worker.
+const RETIRED_CACHES = new Set([
+  "dz23-juridico-v1.2", "dz23-juridico-v2", "dz23-juridico-public-v3",
+  "dz23-juridico-public-v4", "dz23-juridico-public-v5",
+]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_TYPES = {
   "/offline.html": ["text/html"],
@@ -33,7 +37,15 @@ async function publicAssetResponse(path) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    Promise.all(PUBLIC_ASSETS.map(publicAssetResponse)).then(async (responses) => {
+    (async () => {
+      // Uma instalação com a mesma versão nunca altera o cache já ativo.
+      if (await caches.has(CACHE_NAME)) {
+        const entries = await Promise.all(PUBLIC_ASSETS.map((path) => caches.match(path, { cacheName: CACHE_NAME })));
+        if (entries.some((entry) => !entry)) throw new Error("Cache público existente incompleto.");
+        await self.skipWaiting();
+        return;
+      }
+      const responses = await Promise.all(PUBLIC_ASSETS.map(publicAssetResponse));
       const cache = await caches.open(CACHE_NAME);
       const writes = await Promise.allSettled(
         responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
@@ -44,7 +56,7 @@ self.addEventListener("install", (event) => {
         throw failure.reason;
       }
       await self.skipWaiting();
-    }),
+    })(),
   );
 });
 
@@ -53,7 +65,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then(async (names) => {
       await Promise.all(
         names
-          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+          .filter((name) => RETIRED_CACHES.has(name))
           .map((name) => caches.delete(name)),
       );
       await self.clients.claim();
