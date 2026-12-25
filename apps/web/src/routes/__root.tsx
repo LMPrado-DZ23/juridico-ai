@@ -1,4 +1,5 @@
-import { isPublicRoute } from "@/lib/public-route";
+import { isIndexablePublicRoute, isPublicRoute } from "@/lib/public-route";
+import { PUBLIC_SITE_ORIGIN } from "@/lib/public-contact";
 import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
@@ -90,6 +91,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
+      <meta name="robots" content="noindex, nofollow" />
       <div className="max-w-2xl w-full text-center">
         <h1 className="text-xl font-semibold tracking-tight">A página não pôde ser carregada</h1>
         <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>
@@ -145,7 +147,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "DZ23 Jurídico.IA" },
       { property: "og:locale", content: "pt_BR" },
-      { property: "og:image", content: "https://www.dz23juridico.com.br/dz23-og.png" },
+      { property: "og:image", content: `${PUBLIC_SITE_ORIGIN}/dz23-og.png` },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
@@ -154,8 +156,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "DZ23 Jurídico.IA — marca oficial",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://www.dz23juridico.com.br/dz23-og.png" },
-      { name: "robots", content: "index, follow" },
+      { name: "twitter:image", content: `${PUBLIC_SITE_ORIGIN}/dz23-og.png` },
       { name: "theme-color", content: "#10263a" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -178,8 +179,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "DZ23 Jurídico.IA",
-          url: "https://www.dz23juridico.com.br",
-          logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.webp",
+          url: PUBLIC_SITE_ORIGIN,
+          logo: `${PUBLIC_SITE_ORIGIN}/dz23-juridico-logo.webp`,
           sameAs: [],
           description:
             "Plataforma brasileira de inteligência artificial jurídica para escritórios de advocacia.",
@@ -248,6 +249,7 @@ function RootComponent() {
     <html lang="pt-BR">
       <head>
         <HeadContent />
+        {!isIndexablePublicRoute(pathname) && <meta name="robots" content="noindex, nofollow" />}
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20">
         <QueryClientProvider client={queryClient}>
