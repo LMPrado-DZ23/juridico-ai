@@ -35,8 +35,8 @@ export function CookieBanner() {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-foreground/90">
-          Usamos cookies essenciais para o funcionamento da plataforma e cookies analíticos para
-          melhorar sua experiência. Leia a{" "}
+          Usamos armazenamento local para lembrar sua preferência de privacidade. Cookies analíticos
+          não estão ativos nesta versão. Leia a{" "}
           <Link to="/privacidade" className="text-primary underline-offset-2 hover:underline">
             Política de Privacidade
           </Link>
