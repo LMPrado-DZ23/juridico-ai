@@ -64,6 +64,9 @@ describe("matriz de aceite do frontend", () => {
       expect(id, `id na linha ${index + 2}`).not.toBe("");
       expect(ids.has(id), `id duplicado ${id} na linha ${index + 2}`).toBe(false);
       ids.add(id);
+      for (const column of [10, 11, 12]) {
+        expect(columns[column]?.trim(), `metadados na linha ${index + 2}`).toBeTruthy();
+      }
       expect(["MUST", "SHOULD", "COULD"], `prioridade na linha ${index + 2}`).toContain(
         columns[1]?.trim(),
       );

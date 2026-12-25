@@ -102,6 +102,16 @@ describe("acessibilidade responsiva do layout interno", () => {
   });
 });
 describe("regressões de navegação acessível W1", () => {
+  it("restaura o foco ao fechar a busca pelo teclado", async () => {
+    render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    const trigger = screen.getByRole("button", { name: /Buscar páginas/ });
+    trigger.focus();
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByRole("searchbox", { name: "Buscar páginas" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it("preserva o foco e o nó da navegação ao digitar na busca", () => {
     const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
     const link = screen.getByRole("link", { name: "Processos" });
