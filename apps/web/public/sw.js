@@ -40,7 +40,30 @@ function isPublicAsset(response, path) {
 
 async function hasExpectedContent(response, path) {
   if (!isPublicAsset(response, path)) return false;
-  let bytes = await response.clone().arrayBuffer();
+  const limit = path.endsWith(".png") ? 262144 : 16384;
+  const declared = Number(response.headers.get("Content-Length"));
+  if (declared > limit) return false;
+  const reader = response.clone().body?.getReader();
+  if (!reader) return false;
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      void reader.cancel().catch(() => {});
+      return false;
+    }
+    chunks.push(value);
+  }
+  const combined = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let bytes = combined;
   if (path.endsWith(".html") || path.endsWith(".json")) {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n");
     bytes = new TextEncoder().encode(text);
@@ -162,7 +185,8 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     cachedPublicAsset(url.pathname)
       .catch(() => undefined)
-      .then((cached) => cached ?? fetchPublicAsset(url.pathname)),
+      .then((cached) => cached ?? publicAssetResponse(url.pathname))
+      .catch(() => Response.error()),
   );
 });
 

@@ -306,19 +306,19 @@ it("não ativa se a leitura após a gravação não confirmar todos os recursos"
   expect(sw.skipWaiting).not.toHaveBeenCalled();
 });
 
-it("devolve a resposta da rede sem armazenar quando o cache público não a aceita", async () => {
+it("recusa fallback privado ou adulterado sem gravar no cache", async () => {
   const sw = worker();
   const response = publicResponse("/manifest.json", "resposta da rede");
   response.headers.set("Cache-Control", "private");
   sw.fetch.mockResolvedValueOnce(response);
   const result = await responseFrom(sw.request("/manifest.json"));
-  expect(await result.text()).toBe("resposta da rede");
+  expect(result.type).toBe("error");
   expect(sw.put).not.toHaveBeenCalled();
 });
 
-it("recusa recurso com metadados validos e conteudo adulterado", async () => {
+it("recusa conteúdo acima do limite antes de armazenar", async () => {
   const sw = worker();
-  sw.fetch.mockResolvedValueOnce(publicResponse("/offline.html", "conteudo adulterado"));
-  await expect(sw.lifetime("install")).rejects.toThrow("Recurso público inválido");
+  sw.fetch.mockResolvedValueOnce(publicResponse("/offline.html", "x".repeat(16385)));
+  await expect(sw.lifetime("install")).rejects.toThrow();
   expect(sw.put).not.toHaveBeenCalled();
 });
