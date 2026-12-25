@@ -30,13 +30,13 @@ export const getRouter = () => {
 
   if (typeof window !== "undefined") {
     let validationGeneration = 0;
-    let invalidCandidate: { generation: number; signal: AbortSignal; token?: string } | undefined;
+    let invalidCandidate: { signal: AbortSignal; token?: string } | undefined;
     window.addEventListener(LEGACY_SESSION_INVALIDATED, () => {
       validationGeneration++;
     });
     const validate = async (pathname: string) => {
       const generation = ++validationGeneration;
-      invalidCandidate = undefined;
+      if (!isPublicRoute(pathname)) invalidCandidate = undefined;
       const signal = legacySessionSignal();
       const isCurrent = () =>
         generation === validationGeneration && !signal.aborted && legacySessionSignal() === signal;
@@ -82,7 +82,7 @@ export const getRouter = () => {
       } catch (error) {
         if (!isCurrent()) throw new SessionValidationError("network");
         if (error instanceof SessionValidationError) {
-          if (error.reason === "invalid") invalidCandidate = { generation, signal, token };
+          if (error.reason === "invalid") invalidCandidate = { signal, token };
           throw error;
         }
         throw new SessionValidationError("network");
@@ -94,7 +94,7 @@ export const getRouter = () => {
         if (!candidate) return;
         void withSessionValidationTimeout(supabase.auth.getSession())
           .then(({ data, error }) => {
-            if (candidate.generation !== validationGeneration) return;
+            if (invalidCandidate !== candidate) return;
             if (
               error ||
               candidate.signal.aborted ||
@@ -110,7 +110,7 @@ export const getRouter = () => {
           })
           .catch(() => {
             if (
-              candidate.generation === validationGeneration &&
+              invalidCandidate === candidate &&
               !candidate.signal.aborted &&
               legacySessionSignal() === candidate.signal
             )
