@@ -561,10 +561,10 @@ function ProblemSection() {
 
 function WorkFlowSection() {
   const steps = [
-    ["Enviar os autos", "Reunir documentos do caso para análise."],
-    ["Organizar evidências", "Conferir o inventário e a origem dos trechos."],
-    ["Comparar perspectivas", "Examinar argumentos e objeções com apoio de IA."],
-    ["Revisar e aprovar", "O advogado confere as fontes e decide a próxima ação."],
+    ["Enviar os autos", "Reunir documentos do caso para análise.", "autos"],
+    ["Organizar evidências", "Conferir o inventário e a origem dos trechos.", "evidencias"],
+    ["Comparar perspectivas", "Examinar argumentos e objeções com apoio de IA.", "debate"],
+    ["Revisar e aprovar", "O advogado confere as fontes e decide a próxima ação.", "minutas"],
   ];
   return (
     <section id="como-funciona" className="bg-white py-12 lg:py-20">
@@ -576,11 +576,21 @@ function WorkFlowSection() {
           Fluxo previsto para o piloto, sujeito à homologação dos serviços.
         </p>
         <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(([title, text], index) => (
+          {steps.map(([title, text, preview], index) => (
             <li key={title} className="rounded-lg border border-slate-300 p-5">
               <span className="text-sm font-bold text-[#173b59]">0{index + 1}</span>
               <h3 className="mt-3 text-lg font-semibold text-[#10263a]">{title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+              <figure className="mt-4">
+                <img
+                  src={`/workflow/${preview}.png`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/10] w-full object-contain"
+                />
+                <figcaption className="mt-1 text-xs text-slate-600">Exemplo ilustrativo</figcaption>
+              </figure>
             </li>
           ))}
         </ol>
@@ -588,7 +598,6 @@ function WorkFlowSection() {
     </section>
   );
 }
-
 function StatusSection() {
   return (
     <section className="bg-white py-12 lg:py-20" aria-labelledby="estado-produto">
