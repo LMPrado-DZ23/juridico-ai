@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "verificar:ssg": "node scripts/verificar-ssg.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint src tests",
