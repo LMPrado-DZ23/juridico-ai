@@ -33,6 +33,9 @@ const overview = {
   chaves: [{ provedor: "openai", ultimos_quatro: "1234" }],
 };
 let testScope = 0;
+function pendingStorageKey() {
+  return `tenant-key-pending:usuario-sintetico:empresa-sintetica-${testScope}`;
+}
 beforeEach(() => {
   testScope += 1;
   mocks.backend = true;
@@ -153,10 +156,8 @@ describe("chave própria de IA", () => {
       });
       fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
       await screen.findByText(/resultado da operação anterior é incerto/);
-      expect(storageWrite).toHaveBeenCalled();
-      expect(
-        sessionStorage.getItem("tenant-key-pending:usuario-sintetico:empresa-sintetica"),
-      ).toBeNull();
+      expect(storageWrite).toHaveBeenCalledWith(pendingStorageKey(), "1");
+      expect(sessionStorage.getItem(pendingStorageKey())).toBeNull();
       view.unmount();
       render(<TenantKeyPage />);
       await screen.findByText(/resultado da operação anterior é incerto/);
@@ -424,6 +425,7 @@ describe("chave própria de IA", () => {
     expect((blocked as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(blocked);
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem(pendingStorageKey())).toBe("1");
     view.unmount();
     render(<TenantKeyPage />);
     expect(

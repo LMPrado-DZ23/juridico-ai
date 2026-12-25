@@ -7,9 +7,9 @@ resposta inválida ou erro sem código de negócio contratado. Os status 409, 41
 422 isolados não comprovam rejeição definitiva de MFA ou do provedor. O marcador
 contém apenas o escopo da sessão, sem chave ou código MFA.
 
-O administrador pode atualizar o resumo e reconhecer manualmente a verificação.
-O resumo exibe somente os últimos quatro caracteres e não comprova a conclusão
-de uma troca. O reconhecimento é uma limitação operacional do contrato proposto.
+O administrador pode atualizar o resumo. O resumo exibe somente os últimos quatro
+caracteres e não comprova a conclusão de uma troca. Atualizar o estado não libera
+novas operações enquanto a reconciliação permanecer incerta.
 O backend ainda precisa oferecer consulta verificável de operações ou mecanismo
 equivalente de idempotência e reconciliação antes da homologação integrada.
 
