@@ -18,6 +18,11 @@ describe("FE-20-39 planos: composição editorial e honestidade comercial", () =
   it("não inventa preços ou promete oferta específica sem aprovação", () => {
     expect(source).toContain("Preços em definição");
     expect(source).toContain("As condições serão informadas após aprovação");
+    expect(source).toContain('to="/piloto"');
+    expect(source.replace(/\s+/g, " ")).toContain(
+      "A solicitação não garante acesso ou condições comerciais.",
+    );
+    expect(source).not.toMatch(/IA DZ23|DZ23 Jurídico\.IA/i);
     expect(source).not.toMatch(/R\$|\bBRL\b|grandes departamentos jurídicos e tribunais/i);
   });
 });

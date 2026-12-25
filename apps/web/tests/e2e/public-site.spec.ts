@@ -36,7 +36,10 @@ test.describe("site público", () => {
     await expect(
       page.getByRole("link", { name: "Solicitar acesso ao piloto" }).first(),
     ).toHaveAttribute("href", "/piloto");
-    await expect(page.getByRole("link", { name: "Ver demonstração" })).toHaveAttribute("href", "/demo");
+    await expect(page.getByRole("link", { name: "Ver demonstração" })).toHaveAttribute(
+      "href",
+      "/demo",
+    );
     await expect(page.getByText("Testar Grátis")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("landing.png"), fullPage: true });
   });
@@ -164,7 +167,9 @@ test.describe("site público", () => {
     await page.keyboard.press("Tab");
     await expect(menu.getByRole("link").first()).toBeFocused();
 
-    const results = await new AxeBuilder({ page }).include('dialog[aria-label="Menu do site"]').analyze();
+    const results = await new AxeBuilder({ page })
+      .include('dialog[aria-label="Menu do site"]')
+      .analyze();
     expect(results.violations).toEqual([]);
 
     await page.keyboard.press("Escape");
