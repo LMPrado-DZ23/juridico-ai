@@ -110,10 +110,11 @@ export function PlatformShowcase() {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const pointerPlaying = useRef<boolean | null>(null);
   const [touching, setTouching] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [reduced, setReduced] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const canvas = useRef<HTMLDivElement>(null);
   const [connections, setConnections] = useState<{
@@ -160,13 +161,15 @@ export function PlatformShowcase() {
     };
   }, [active]);
   useEffect(() => {
+    setHydrated(true);
+    if (typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReduced(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const rotating = playing && !reduced && !hovered && !focused && !touching;
+  const rotating = playing && !reduced && !hovered && !touching;
   useEffect(() => {
     if (!rotating) return;
     const timer = window.setInterval(() => setActive((n) => (n + 1) % features.length), 6000);
@@ -181,19 +184,24 @@ export function PlatformShowcase() {
       aria-label="Funcionalidades da plataforma"
       aria-roledescription="carrossel"
       data-playing={playing}
+      data-flow-playing={rotating}
+      data-hydrated={hydrated}
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      onFocusCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlaying(false);
       }}
     >
       <style>{`
         @keyframes showcase-flow { to { stroke-dashoffset: -48; } }
+        .showcase-canvas {
+          background-image: linear-gradient(to right, hsl(var(--border) / .55) 1px, transparent 1px),
+            linear-gradient(to bottom, hsl(var(--border) / .55) 1px, transparent 1px);
+          background-size: 28px 28px;
+        }
         .showcase-flow { stroke-dasharray: 5 11; animation: showcase-flow 1.5s linear infinite; }
-        [data-playing="false"] .showcase-flow { animation-play-state: paused; }
-        .showcase-canvas { background-image: linear-gradient(to right, rgb(100 116 139 / .10) 1px, transparent 1px), linear-gradient(to bottom, rgb(100 116 139 / .10) 1px, transparent 1px); background-size: 24px 24px; }
+        [data-flow-playing="false"] .showcase-flow { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .showcase-flow { animation: none; } }
       `}</style>
       <div className="space-y-2">
@@ -333,7 +341,14 @@ export function PlatformShowcase() {
         <button
           type="button"
           disabled={reduced}
-          onClick={() => setPlaying((p) => !p)}
+          onPointerDown={() => {
+            pointerPlaying.current = playing;
+          }}
+          onClick={(event) => {
+            const previous = event.detail > 0 ? pointerPlaying.current : null;
+            pointerPlaying.current = null;
+            setPlaying(previous === null ? (p) => !p : !previous);
+          }}
           className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
         >
           {playing ? "Pausar" : "Retomar"}

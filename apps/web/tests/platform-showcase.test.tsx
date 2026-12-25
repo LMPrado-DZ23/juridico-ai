@@ -77,12 +77,17 @@ describe("PlatformShowcase", () => {
     act(() => vi.advanceTimersByTime(12000));
     expect(selected()).toBe("Evidências");
     fireEvent.blur(screen.getByRole("tab", { name: "Evidências" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
     act(() => vi.advanceTimersByTime(12000));
     expect(selected()).toBe("Evidências");
     fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
     act(() => vi.advanceTimersByTime(6000));
     expect(selected()).toBe("Debate");
+    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+    act(() => vi.advanceTimersByTime(12000));
+    expect(selected()).toBe("Debate");
+    fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    act(() => vi.advanceTimersByTime(6000));
+    expect(selected()).toBe("Minutas");
   });
 
   it("respeita a preferência de movimento reduzido", () => {
