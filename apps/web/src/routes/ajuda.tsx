@@ -4,9 +4,6 @@ import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { searchHelpTopics } from "@/lib/help-topics";
 
 export const Route = createFileRoute("/ajuda")({
-  validateSearch: (search: Record<string, unknown>): { q: string } => ({
-    q: typeof search.q === "string" ? search.q.slice(0, 200) : "",
-  }),
   head: () => ({
     meta: [
       { title: "Central de ajuda — DZ23 Jurídico.IA" },
@@ -27,7 +24,6 @@ export const Route = createFileRoute("/ajuda")({
 });
 
 function Page() {
-  const { q } = Route.useSearch();
   return (
     <PublicPageShell>
       <main className="mx-auto max-w-3xl px-5 py-12 lg:py-20">
@@ -38,27 +34,25 @@ function Page() {
           Consulte os fluxos previstos para o piloto e as orientações de segurança e privacidade. A
           disponibilidade dos recursos depende de homologação.
         </p>
-        <HelpTopics key={q} query={q} />
+        <HelpTopics />
       </main>
     </PublicPageShell>
   );
 }
 
-function HelpTopics({ query }: { query: string }) {
-  const navigate = Route.useNavigate();
-  const [input, setInput] = useState(query);
+function HelpTopics() {
+  const [input, setInput] = useState("");
+  const [query, setQuery] = useState("");
   const topics = searchHelpTopics(query);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void navigate({ search: { q: input.trim() } });
+    setQuery(input.trim());
   }
 
   return (
     <section className="mt-8 space-y-4" aria-label="Busca e orientações">
       <form
-        action="/ajuda"
-        method="get"
         onSubmit={search}
         role="search"
         className="flex flex-wrap gap-3"
@@ -67,7 +61,6 @@ function HelpTopics({ query }: { query: string }) {
           Buscar na ajuda
           <input
             type="search"
-            name="q"
             maxLength={200}
             value={input}
             onChange={(event) => setInput(event.target.value)}
@@ -78,19 +71,17 @@ function HelpTopics({ query }: { query: string }) {
           Buscar
         </button>
       </form>
+      <p className="text-sm text-slate-600">Evite incluir nomes ou dados de processos na busca.</p>
       <p role="status" aria-live="polite" className="text-sm text-slate-600">
         {query
           ? `${topics.length} resultado(s) para a busca.`
           : "Explore todos os tópicos de ajuda."}
       </p>
       {query && (
-        <Link
-          to="/ajuda"
-          search={{ q: "" }}
-          className="inline-flex min-h-11 items-center underline"
-        >
+        <button type="button" onClick={() => { setInput(""); setQuery(""); }}
+          className="inline-flex min-h-11 items-center underline">
           Limpar busca
-        </Link>
+        </button>
       )}
       {topics.length === 0 && (
         <p className="text-slate-700">

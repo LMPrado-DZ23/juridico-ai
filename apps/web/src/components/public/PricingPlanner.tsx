@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { estimateCostPerCase, publicPricing, type ApprovedPricing } from "./pricing-estimate";
+import { formatCostPerCase, quotePricing, publicPricing, type ApprovedPricing } from "./pricing-estimate";
 
 const profiles = [
   {
@@ -35,7 +35,8 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
   const profile = profiles.find((item) => item.id === profileId) ?? profiles[1];
   const count = profile.singleUser ? 1 : Number(users);
   const valid = Number.isSafeInteger(count) && count > 0;
-  const estimate = valid ? estimateCostPerCase(pricing, profile.id, Number(cases)) : null;
+  const validCases = Number.isSafeInteger(Number(cases)) && Number(cases) > 0;
+  const estimate = valid && validCases ? quotePricing(pricing, profile.id, count, Number(cases)) : null;
 
   return (
     <section aria-labelledby="planejar-plano" className="mt-10 border-t border-slate-300 pt-6">
@@ -90,9 +91,16 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
             step="1"
             value={cases}
             onChange={(event) => setCases(event.target.value)}
+            aria-invalid={!validCases}
+            aria-describedby={!validCases ? "casos-erro" : undefined}
             className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"
           />
         </label>
+      )}
+      {pricing.status === "aprovado" && !validCases && (
+        <p id="casos-erro" role="alert" className="mt-2 text-sm text-red-800">
+          Informe uma quantidade inteira de casos maior que zero.
+        </p>
       )}
       <div className="mt-5 border-l-4 border-[#245cdb] bg-slate-50 p-4" aria-live="polite">
         <p className="font-semibold">{profile.label}</p>
@@ -107,10 +115,11 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
             Preços em definição. Nenhum valor foi aprovado para divulgação.
           </p>
         ) : estimate !== null ? (
-          <p className="mt-2 text-sm font-medium text-[#10263a]">
-            Estimativa de custo por caso{" "}
-            {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(estimate / 100)}
-          </p>
+          <div className="mt-2 space-y-1 text-sm text-[#10263a]">
+            <p>Mensalidade estimada {formatCostPerCase(estimate.monthlyCents)}</p>
+            <p className="font-medium">Estimativa de custo por caso {formatCostPerCase(estimate.centsPerCase)}</p>
+            <p>{estimate.conditions}</p>
+          </div>
         ) : (
           <p className="mt-2 text-sm text-[#10263a]">
             Informe uma quantidade válida de casos e consulte a disponibilidade do perfil.

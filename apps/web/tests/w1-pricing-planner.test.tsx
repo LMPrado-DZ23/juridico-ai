@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PricingPlanner } from "@/components/public/PricingPlanner";
-import { estimateCostPerCase } from "@/components/public/pricing-estimate";
+import { formatCostPerCase, quotePricing } from "@/components/public/pricing-estimate";
 
 afterEach(cleanup);
 
@@ -12,13 +12,15 @@ describe("planejamento de consulta de preços", () => {
     const config = {
       status: "aprovado" as const,
       currency: "BRL" as const,
-      plans: { escritorio: { monthlyCents: testUnits } },
+      plans: { escritorio: [{ minUsers: 1, monthlyCents: testUnits, additionalUserCents: testUnits, conditions: "Condição sintética de teste" }] },
     };
-    expect(estimateCostPerCase({ status: "em_definicao" }, "escritorio", 1)).toBeNull();
-    expect(estimateCostPerCase(config, "escritorio", 1)).toBe(testUnits);
-    expect(estimateCostPerCase(config, "ausente", 1)).toBeNull();
-    expect(estimateCostPerCase(config, "escritorio", 0)).toBeNull();
-    expect(estimateCostPerCase(config, "escritorio", NaN)).toBeNull();
+    expect(quotePricing({ status: "em_definicao" }, "escritorio", 1, 1)).toBeNull();
+    expect(quotePricing(config, "escritorio", 1, 1)?.centsPerCase).toBe(testUnits);
+    expect(quotePricing(config, "escritorio", 2, 1)?.monthlyCents).toBe(testUnits * 2);
+    expect(quotePricing(config, "ausente", 1, 1)).toBeNull();
+    expect(quotePricing(config, "escritorio", 1, 0)).toBeNull();
+    expect(quotePricing(config, "escritorio", 1, NaN)).toBeNull();
+    expect(formatCostPerCase(1 / (testUnits + 1))).toMatch(/^</);
     render(<PricingPlanner pricing={config} />);
     expect(screen.getByText(/Estimativa de custo por caso/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Casos por mês"), { target: { value: "0" } });
