@@ -56,6 +56,7 @@ describe("SEO público W-1", () => {
         new Response("conteúdo", { status: 200 }),
       );
       expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(response.headers.get("Cache-Control")).toBe("no-store, private");
       expect(await response.text()).toBe("conteúdo");
     }
     const error = applyRobotsHeader(
