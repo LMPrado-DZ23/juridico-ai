@@ -244,3 +244,27 @@ it("preserva um token novo após navegação pública durante a confirmação", 
   expect(mocks.invalidate).not.toHaveBeenCalled();
   expect(mocks.setQueryData).not.toHaveBeenCalled();
 });
+
+it("preserva a sessão validada novamente enquanto a falha anterior é reconfirmada", async () => {
+  mocks.getUser.mockResolvedValueOnce({
+    data: { user: null },
+    error: { status: 403, code: "session_not_found" },
+  });
+  getRouter();
+  const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+  const failure = mocks.install.mock.calls[0]?.[2] as (reason: "invalid") => void;
+  await expect(validate("/processos")).rejects.toMatchObject({ reason: "invalid" });
+  let finish!: (value: unknown) => void;
+  mocks.getSession.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  failure("invalid");
+  await validate("/dashboard");
+  finish({ data: { session: { user: { id: "u" }, access_token: "token-u" } }, error: null });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(mocks.invalidate).not.toHaveBeenCalled();
+  expect(mocks.notice).not.toHaveBeenCalled();
+});

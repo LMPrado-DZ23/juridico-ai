@@ -94,6 +94,7 @@ export const getRouter = () => {
         if (!candidate) return;
         void withSessionValidationTimeout(supabase.auth.getSession())
           .then(({ data, error }) => {
+            if (invalidCandidate !== candidate) return;
             if (
               error ||
               candidate.signal.aborted ||
@@ -108,7 +109,11 @@ export const getRouter = () => {
             showSessionValidationNotice(reason, retry);
           })
           .catch(() => {
-            if (!candidate.signal.aborted && legacySessionSignal() === candidate.signal)
+            if (
+              invalidCandidate === candidate &&
+              !candidate.signal.aborted &&
+              legacySessionSignal() === candidate.signal
+            )
               showSessionValidationNotice("network", retry);
           });
         return;
