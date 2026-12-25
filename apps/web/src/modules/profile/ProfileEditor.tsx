@@ -45,7 +45,7 @@ export function ProfileEditor({
       <h2 className="text-lg font-semibold">Dados da conta</h2>
       <label className="grid gap-2 text-sm font-medium">
         Nome
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120}
+        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={busy}
           autoComplete="name" aria-invalid={!valid} aria-describedby={!valid ? "perfil-nome-erro" : undefined}
           className="min-h-11 rounded-md border border-border bg-background px-3" />
       </label>

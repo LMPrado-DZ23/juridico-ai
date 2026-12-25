@@ -32,7 +32,7 @@ import {
   Shield,
   Plug,
 } from "lucide-react";
-import { useState, useMemo, memo, useEffect } from "react";
+import { useState, useMemo, memo, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../hooks/use-auth";
 import { useFeatureFlags } from "../../hooks/use-feature-flags";
@@ -339,6 +339,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [commandOpen, setCommandOpen] = useState(false);
+  const commandOrigin = useRef<HTMLElement | null>(null);
   const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
@@ -361,12 +362,13 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     const openCommands = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        if (document.activeElement instanceof HTMLElement && !commandOpen) commandOrigin.current = document.activeElement;
         setCommandOpen(true);
       }
     };
     window.addEventListener("keydown", openCommands);
     return () => window.removeEventListener("keydown", openCommands);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, commandOpen]);
 
   const commandTargets = menuGroups.flatMap((group) => group.items).filter(
       (item) =>
@@ -689,7 +691,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </Sheet>
             )}
           </div>
-          <button type="button" onClick={() => setCommandOpen(true)}
+          <button type="button" onClick={(event) => { commandOrigin.current = event.currentTarget; setCommandOpen(true); }}
             className="relative col-span-3 row-start-2 w-full text-left md:col-span-1 md:row-start-1 md:max-w-md">
             <Search
               className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
@@ -700,7 +702,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             </span>
           </button>
           <Dialog open={commandOpen} onOpenChange={(open) => { setCommandOpen(open); if (!open) setSearchQuery(""); }}>
-            <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto">
+            <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto"
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                const origin = commandOrigin.current;
+                if (origin?.isConnected) origin.focus();
+              }}>
               <DialogHeader>
                 <DialogTitle>Buscar páginas</DialogTitle>
                 <DialogDescription>Acesse uma área disponível para sua conta.</DialogDescription>

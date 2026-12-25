@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { disablePush, enablePush, pushCapability, pushEvents, type PushEvent, type PushPort, type PushPreferences as Preferences } from "./push";
+import { disablePush, enablePush, pushCapability, pushEvents, PushRenewalError, type PushEvent, type PushPort, type PushPreferences as Preferences } from "./push";
 
 const labels: Record<PushEvent, string> = {
   aprovacao_pendente: "Aprovação pendente",
@@ -47,8 +47,11 @@ export function PushPreferences({ port, initial }: Props) {
       if (signal.aborted) return;
       setEnabled(enable);
       setMessage(enable ? "Preferências de notificações salvas." : "Notificações desativadas neste dispositivo.");
-    } catch {
-      if (!signal.aborted) setMessage("Não foi possível concluir. Confira a permissão do navegador e tente novamente.");
+    } catch (error) {
+      if (!signal.aborted && error instanceof PushRenewalError) {
+        setEnabled(false);
+        setMessage("A inscrição anterior foi removida e a renovação falhou. Ative os avisos novamente.");
+      } else if (!signal.aborted) setMessage("Não foi possível concluir. Confira a permissão do navegador e tente novamente.");
     } finally {
       pending.current = false;
       if (!signal.aborted) setBusy(false);
@@ -62,6 +65,7 @@ export function PushPreferences({ port, initial }: Props) {
       <p className="text-sm text-muted-foreground">
         Os avisos exibem apenas “Há uma atualização no DZ23”. Entre na sua conta para consultar os detalhes.
       </p>
+      {enabled && <p className="text-sm text-muted-foreground">Se a inscrição precisar ser renovada e houver falha, será necessário ativar os avisos novamente.</p>}
       {capability === "install_required" && (
         <p role="status" className="text-sm">No iPhone, instale o aplicativo na tela inicial para receber avisos. Requer iOS 16.4 ou superior.</p>
       )}

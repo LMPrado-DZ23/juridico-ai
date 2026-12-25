@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { disablePush, enablePush, pushEvents, PushOwnershipConflict, type PushPreferences, type PushPort } from "@/modules/notifications/push";
+import { disablePush, enablePush, pushEvents, PushOwnershipConflict, PushRenewalError, type PushPreferences, type PushPort } from "@/modules/notifications/push";
 
 const preferences = Object.fromEntries(pushEvents.map((event) => [event, true])) as PushPreferences;
 const vapid = Buffer.from([4, ...Array(64).fill(0)]).toString("base64url");
@@ -51,5 +51,11 @@ describe("inscrição push", () => {
     await enablePush(port, preferences, new AbortController().signal);
     expect(unsubscribe).toHaveBeenCalledOnce();
     expect(subscribe).toHaveBeenCalledOnce();
+  });
+  it("informa quando a renovação falha após remover a inscrição anterior", async () => {
+    const { port, subscribe, subscription } = setup(true);
+    subscription.options.applicationServerKey = new Uint8Array(65).buffer;
+    subscribe.mockRejectedValueOnce(new Error("indisponível"));
+    await expect(enablePush(port, preferences, new AbortController().signal)).rejects.toBeInstanceOf(PushRenewalError);
   });
 });
