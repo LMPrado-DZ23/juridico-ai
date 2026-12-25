@@ -1,0 +1,142 @@
+import { cleanup, fireEvent, render, within, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SidebarLayout } from "@/components/layout/SidebarLayout";
+
+const screen = within(document.body);
+
+const state = vi.hoisted(() => ({
+  mobile: false,
+  admin: true,
+  permissions: [] as string[],
+  navigate: vi.fn(),
+  pathname: "/dashboard",
+}));
+
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    profile: { id: "synthetic", full_name: "Pessoa Teste", role: { name: "ADMIN" } },
+    isAuthenticated: true,
+    permissions: state.permissions,
+    loading: false,
+    isAdmin: state.admin,
+  }),
+}));
+vi.mock("@/hooks/use-feature-flags", () => ({ useFeatureFlags: () => ({ data: {} }) }));
+vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ clear: vi.fn() }) }));
+vi.mock("@tanstack/react-router", () => ({
+  useLocation: () => ({ pathname: state.pathname }),
+  useNavigate: () => state.navigate,
+  Link: ({
+    to,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@/components/feedback/OfflineBanner", () => ({ OfflineBanner: () => null }));
+vi.mock("@/services/auth/legacy-logout", () => ({ logoutLegacySession: vi.fn() }));
+
+beforeEach(() => {
+  state.mobile = false;
+  state.admin = true;
+  state.permissions = [];
+  state.pathname = "/dashboard";
+  state.navigate.mockClear();
+});
+afterEach(cleanup);
+
+describe("acessibilidade responsiva do layout interno", () => {
+  it("oferece salto ao conteúdo e nomes aos links recolhidos", () => {
+    render(
+      <SidebarLayout>
+        <h1>Conteúdo</h1>
+      </SidebarLayout>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Pular para o conteúdo principal" }).getAttribute("href"),
+    ).toBe("#conteudo-principal");
+    expect(screen.getByRole("main").id).toBe("conteudo-principal");
+    fireEvent.click(screen.getByRole("button", { name: "Recolher menu lateral" }));
+    expect(screen.getByRole("link", { name: "Processos" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Visão geral" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Expandir menu lateral" }));
+    expect(screen.getByRole("button", { name: "Recolher menu lateral" })).toBeTruthy();
+  });
+
+  it("identifica o diálogo móvel, fecha ao selecionar e mantém busca disponível", () => {
+    state.mobile = true;
+    render(
+      <SidebarLayout>
+        <h1>Conteúdo</h1>
+      </SidebarLayout>,
+    );
+    const trigger = screen.getByRole("button", { name: "Abrir menu de navegação" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Menu de navegação" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Processos" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(search, { target: { value: "processos" } });
+    fireEvent.submit(search.closest("form")!);
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/processos" });
+  });
+
+  it("fecha o diálogo com Escape e ao mudar para desktop", async () => {
+    state.mobile = true;
+    const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu de navegação" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu de navegação" }));
+    state.mobile = false;
+    view.rerender(<SidebarLayout>Conteudo atualizado</SidebarLayout>);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("navigation", { name: "Menu principal" })).toBeTruthy();
+  });
+});
+describe("regressões de navegação acessível W1", () => {
+  it("preserva o foco e o nó da navegação ao digitar na busca", () => {
+    const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    const link = screen.getByRole("link", { name: "Processos" });
+    link.focus();
+    view.rerender(<SidebarLayout>Conteúdo atualizado</SidebarLayout>);
+    expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
+    expect(document.activeElement).toBe(link);
+    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    search.focus();
+    fireEvent.change(search, { target: { value: "processos" } });
+    expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
+    expect(document.activeElement).toBe(search);
+  });
+  it("marca somente rotas completas ou descendentes por segmento", () => {
+    state.pathname = "/processos/123";
+    const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    expect(screen.getByRole("link", { name: "Processos" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    state.pathname = "/processos-arquivados";
+    view.rerender(<SidebarLayout>Conteúdo atualizado</SidebarLayout>);
+    expect(screen.getByRole("link", { name: "Processos" }).hasAttribute("aria-current")).toBe(
+      false,
+    );
+  });
+  it("não navega pela busca para itens negados e respeita permissões alternativas", () => {
+    state.admin = false;
+    state.permissions = ["document.view"];
+    render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    expect(screen.queryByRole("link", { name: "Processos" })).toBeNull();
+    const search = screen.getByRole("textbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(search, { target: { value: "processos" } });
+    fireEvent.submit(search.closest("form")!);
+    expect(state.navigate).not.toHaveBeenCalled();
+    fireEvent.change(search, { target: { value: "peca" } });
+    fireEvent.submit(search.closest("form")!);
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/pecas-juridicas" });
+  });
+});
