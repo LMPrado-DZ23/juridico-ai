@@ -1,31 +1,138 @@
-const CACHE_NAME = "dz23-juridico-v2";
-const CACHE_PREFIX = "dz23-juridico-";
+const CACHE_NAME = "dz23-juridico-public-v7-c49767402e4d";
+// Somente versões conhecidas como antigas podem ser removidas por este worker.
+const RETIRED_CACHES = new Set([
+  "dz23-juridico-v1.2",
+  "dz23-juridico-v2",
+  "dz23-juridico-public-v3",
+  "dz23-juridico-public-v4",
+  "dz23-juridico-public-v5",
+  "dz23-juridico-public-v6",
+]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
+const ASSET_HASHES = {
+  "/offline.html": "5363a5b2279c0d067d8ac88340573ec3800a4e06b2384227ce205f2576a00aee",
+  "/manifest.json": "8ec09c2c81cc2939b4b6f292dc5f228f4638663647bd358754373f4d4671e02c",
+  "/dz23-juridico-mark.png": "e640760962238587dad4542012011aa98d33811b9eb8e600ea2cba98fc534a15"
+};
+const ASSET_TYPES = {
+  "/offline.html": ["text/html"],
+  "/manifest.json": ["application/manifest+json", "application/json"],
+  "/dz23-juridico-mark.png": ["image/png"],
+};
+
+function isPublicAsset(response, path) {
+  if (!response || !PUBLIC_ASSETS.includes(path)) return false;
+  const type = (response.headers.get("Content-Type") ?? "").split(";", 1)[0].trim().toLowerCase();
+  const cacheControl = response.headers.get("Cache-Control") ?? "";
+  const vary = response.headers.get("Vary") ?? "";
+  return (
+    response.status === 200 &&
+    response.type === "basic" &&
+    !response.redirected &&
+    response.url === new URL(path, self.location.origin).href &&
+    ASSET_TYPES[path].includes(type) &&
+    !/(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) &&
+    !vary
+      .split(",")
+      .some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
+  );
+}
+
+async function hasExpectedContent(response, path) {
+  if (!isPublicAsset(response, path)) return false;
+  const limit = path.endsWith(".png") ? 262144 : 16384;
+  const declared = Number(response.headers.get("Content-Length"));
+  if (declared > limit) return false;
+  const reader = response.clone().body?.getReader();
+  if (!reader) return false;
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      void reader.cancel().catch(() => {});
+      return false;
+    }
+    chunks.push(value);
+  }
+  const combined = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let bytes = combined;
+  if (path.endsWith(".html") || path.endsWith(".json")) {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n");
+    bytes = new TextEncoder().encode(text);
+  }
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex === ASSET_HASHES[path];
+}
+
+async function fetchPublicAsset(path) {
+  return fetch(
+    new Request(new URL(path, self.location.origin), {
+      credentials: "omit",
+      cache: "reload",
+      redirect: "error",
+    }),
+  );
+}
+
+async function publicAssetResponse(path) {
+  const response = await fetchPublicAsset(path);
+  if (!(await hasExpectedContent(response, path))) {
+    throw new Error("Recurso público inválido para cache.");
+  }
+  return response;
+}
+
+async function cachedPublicAsset(path) {
+  const response = await caches.match(path, { cacheName: CACHE_NAME });
+  try {
+    return (await hasExpectedContent(response, path)) ? response : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(
-        PUBLIC_ASSETS.map(
-          (path) =>
-            new Request(new URL(path, self.location.origin), {
-              credentials: "omit",
-              cache: "reload",
-            }),
-        ),
+    (async () => {
+      // Entradas válidas permanecem intactas. Uma instalação interrompida pode ser retomada.
+      const entries = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
+      const missing = PUBLIC_ASSETS.filter((_path, index) => !entries[index]);
+      if (missing.length === 0) {
+        await self.skipWaiting();
+        return;
+      }
+      const responses = await Promise.all(missing.map(publicAssetResponse));
+      const cache = await caches.open(CACHE_NAME);
+      const writes = await Promise.allSettled(
+        responses.map((response, index) => cache.put(missing[index], response)),
       );
+      const failure = writes.find((result) => result.status === "rejected");
+      if (failure) {
+        // Uma instalação concorrente pode usar o mesmo cache. Nunca o exclua aqui.
+        throw failure.reason;
+      }
+      const verified = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
+      if (verified.some((entry) => !entry)) throw new Error("Cache público incompleto.");
       await self.skipWaiting();
-    }),
+    })(),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then(async (names) => {
-      await Promise.all(
-        names
-          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-          .map((name) => caches.delete(name)),
+      // Uma falha ao remover um cache antigo não impede a ativação do worker atual.
+      await Promise.allSettled(
+        names.filter((name) => RETIRED_CACHES.has(name)).map((name) => caches.delete(name)),
       );
       await self.clients.claim();
     }),
@@ -34,28 +141,88 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  // Nunca interceptar API ou recursos de outra origem.
-  if (request.url.startsWith(self.location.origin + "/api/") || url.origin !== self.location.origin)
+  if (
+    request.method !== "GET" ||
+    request.cache === "only-if-cached" ||
+    request.headers.has("Authorization") ||
+    request.headers.has("Range")
+  )
     return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || /^\/api(?:\/|$)/i.test(url.pathname)) return;
 
-  // Navegações sempre consultam a rede. A resposta da página nunca é armazenada.
+  // Navegações não entram no cache. Somente a falha de rede usa a página pública.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cache = await caches.open(CACHE_NAME);
-        return (await cache.match("/offline.html")) ?? Response.error();
+        try {
+          const offline = await cachedPublicAsset("/offline.html");
+          if (!offline) return Response.error();
+          const headers = new Headers();
+          headers.set("Content-Type", "text/html; charset=utf-8");
+          headers.set("Cache-Control", "no-store");
+          headers.set("X-Content-Type-Options", "nosniff");
+          headers.set("X-Frame-Options", "DENY");
+          headers.set("Referrer-Policy", "no-referrer");
+          headers.set(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+          );
+          return new Response(offline.body, {
+            status: 503,
+            headers,
+          });
+        } catch {
+          return Response.error();
+        }
       }),
     );
     return;
   }
 
-  if (request.headers.has("Authorization") || request.credentials === "include") return;
   if (url.search || !PUBLIC_ASSETS.includes(url.pathname)) return;
+  // A leitura usa apenas o cache instalado. Uma ausência nunca grava a resposta.
   event.respondWith(
-    caches
-      .open(CACHE_NAME)
-      .then(async (cache) => (await cache.match(url.pathname)) ?? fetch(request)),
+    cachedPublicAsset(url.pathname)
+      .catch(() => undefined)
+      .then((cached) => cached ?? publicAssetResponse(url.pathname))
+      .catch(() => Response.error()),
+  );
+});
+
+// O conteúdo recebido nunca é exibido ou persistido. O aviso é sempre neutro.
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    self.registration.showNotification("DZ23 Jurídico.IA", {
+      body: "Há uma atualização no DZ23.",
+      icon: "/dz23-juridico-mark.png",
+      tag: "dz23-atualizacao",
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const target = new URL("/notificacoes", self.location.origin).href;
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = clients.find((client) => {
+        try {
+          const url = new URL(client.url);
+          return url.origin === self.location.origin && url.pathname === "/notificacoes";
+        } catch {
+          return false;
+        }
+      });
+      if (existing) {
+        try {
+          return await existing.focus();
+        } catch {
+          // A aba pode ter sido fechada durante o clique.
+        }
+      }
+      return self.clients.openWindow(target);
+    })(),
   );
 });

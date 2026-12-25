@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash, webcrypto } from "node:crypto";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
@@ -10,17 +11,40 @@ type Handler = (event: {
 }) => void;
 
 function createWorker() {
+  function publicResponse(path: string) {
+    const type = path.endsWith(".html")
+      ? "text/html"
+      : path.endsWith(".png")
+        ? "image/png"
+        : "application/json";
+    const response = new Response(readFileSync(resolve(process.cwd(), "public" + path)), {
+      headers: { "Content-Type": type },
+    });
+    Object.defineProperties(response, {
+      type: { value: "basic" },
+      url: { value: new URL(path, "https://dz23.example").href },
+    });
+    return response;
+  }
   const handlers: Record<string, Handler> = {};
+  const entries = new Map<string, Response>();
   const cache = {
-    addAll: vi.fn((_requests: Request[]) => Promise.resolve()),
-    match: vi.fn((_path: string) => Promise.resolve("offline")),
+    put: vi.fn(async (path: string, response: Response) => {
+      entries.set(path, response);
+    }),
+    match: vi.fn(async (path: string): Promise<Response | undefined> => entries.get(path)),
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
+    has: vi.fn().mockResolvedValue(false),
+    match: cache.match,
     keys: vi.fn().mockResolvedValue(["dz23-juridico-v1.2", "other-app"]),
     delete: vi.fn().mockResolvedValue(true),
   };
-  const fetch = vi.fn().mockRejectedValue(new Error("offline"));
+  const fetch = vi.fn(async (request: Request) => {
+    const path = new URL(request.url).pathname;
+    return publicResponse(path);
+  });
   const self = {
     location: { origin: "https://dz23.example" },
     addEventListener: (name: string, handler: Handler) => {
@@ -34,15 +58,20 @@ function createWorker() {
     caches,
     fetch,
     URL,
+    crypto: webcrypto,
+    TextDecoder,
+    TextEncoder,
+    Uint8Array,
     Request,
     Response,
+    Headers,
   });
   return { handlers, cache, caches, fetch };
 }
 
 describe("cache público do service worker", () => {
   it("instala somente arquivos públicos sem credenciais e remove apenas caches próprios antigos", async () => {
-    const { handlers, cache, caches } = createWorker();
+    const { handlers, cache, caches, fetch } = createWorker();
     let work: Promise<unknown> = Promise.resolve();
     handlers.install!({
       waitUntil: (promise) => {
@@ -50,13 +79,14 @@ describe("cache público do service worker", () => {
       },
     });
     await work;
-    const requests = cache.addAll.mock.calls[0]?.[0] as Request[];
+    const requests = fetch.mock.calls.map(([request]) => request);
     expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
       "/offline.html",
       "/manifest.json",
       "/dz23-juridico-mark.png",
     ]);
     expect(requests.every((request) => request.credentials === "omit")).toBe(true);
+    expect(cache.put).toHaveBeenCalledTimes(3);
     handlers.activate!({
       waitUntil: (promise) => {
         work = promise;
@@ -69,6 +99,19 @@ describe("cache público do service worker", () => {
 
   it("não intercepta dados privados e usa página offline para navegação sem rede", async () => {
     const { handlers, cache, fetch } = createWorker();
+    fetch.mockRejectedValueOnce(new Error("offline"));
+    cache.match.mockResolvedValueOnce(
+      (() => {
+        const response = new Response(readFileSync(resolve(process.cwd(), "public/offline.html")), {
+          headers: { "Content-Type": "text/html" },
+        });
+        Object.defineProperties(response, {
+          type: { value: "basic" },
+          url: { value: "https://dz23.example/offline.html" },
+        });
+        return response;
+      })(),
+    );
     const respondWith = vi.fn();
     const request = {
       method: "GET",
@@ -89,9 +132,52 @@ describe("cache público do service worker", () => {
       },
       respondWith,
     });
-    await expect(respondWith.mock.calls[0]?.[0]).resolves.toBe("offline");
+    const response = (await respondWith.mock.calls[0]?.[0]) as Response;
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain("Você está sem conexão");
     expect(fetch).toHaveBeenCalledOnce();
-    expect(cache.match).toHaveBeenCalledWith("/offline.html");
-    expect(cache.addAll).not.toHaveBeenCalled();
+    expect(cache.match).toHaveBeenCalledWith("/offline.html", {
+      cacheName: "dz23-juridico-public-v7-c49767402e4d",
+    });
+    expect(cache.put).not.toHaveBeenCalled();
   });
+});
+
+it("vincula a versao do cache ao conteudo dos recursos publicos", () => {
+  const hash = createHash("sha256");
+  for (const name of ["offline.html", "manifest.json", "dz23-juridico-mark.png"]) {
+    const bytes = readFileSync(resolve(process.cwd(), "public", name));
+    const content =
+      name.endsWith(".html") || name.endsWith(".json")
+        ? Buffer.from(
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n"),
+          )
+        : bytes;
+    hash.update(name).update("\0").update(content);
+  }
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(
+    readFileSync(resolve(process.cwd(), "public/sw.js")),
+  );
+  expect(source).toContain(
+    'const CACHE_NAME = "dz23-juridico-public-v7-' + hash.digest("hex").slice(0, 12) + '"',
+  );
+});
+
+it("confere os hashes individuais usados na validacao de integridade", () => {
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(
+    readFileSync(resolve(process.cwd(), "public/sw.js")),
+  );
+  const match = source.match(/const ASSET_HASHES = (\{[\s\S]*?\});/);
+  expect(match).not.toBeNull();
+  const hashes = JSON.parse(match![1]!) as Record<string, string>;
+  for (const name of ["offline.html", "manifest.json", "dz23-juridico-mark.png"]) {
+    const bytes = readFileSync(resolve(process.cwd(), "public", name));
+    const content =
+      name.endsWith(".html") || name.endsWith(".json")
+        ? Buffer.from(
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n"),
+          )
+        : bytes;
+    expect(hashes["/" + name]).toBe(createHash("sha256").update(content).digest("hex"));
+  }
 });
