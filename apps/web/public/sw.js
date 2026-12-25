@@ -68,7 +68,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then(async (names) => {
-      await Promise.all(
+      // Uma falha ao remover um cache antigo não impede a ativação do worker atual.
+      await Promise.allSettled(
         names.filter((name) => RETIRED_CACHES.has(name)).map((name) => caches.delete(name)),
       );
       await self.clients.claim();

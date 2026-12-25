@@ -170,6 +170,13 @@ describe("W1 — limites PWA e offline", () => {
     expect(sw.del.mock.calls).toEqual([["dz23-juridico-public-v5"]]);
   });
 
+  it("ativa o worker mesmo quando a limpeza de um cache antigo falha", async () => {
+    const sw = worker();
+    sw.del.mockRejectedValueOnce(new Error("storage"));
+    await sw.lifetime("activate");
+    expect(sw.claim).toHaveBeenCalledOnce();
+  });
+
   it("descarta respostas de cache sintéticas e busca o recurso público válido", async () => {
     const sw = worker();
     sw.match.mockResolvedValueOnce(new Response("conteúdo adulterado"));
