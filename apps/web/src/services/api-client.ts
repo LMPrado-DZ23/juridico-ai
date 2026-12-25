@@ -37,6 +37,7 @@ export type ApiRequestOptions<T> = Omit<RequestInit, "body" | "headers" | "signa
   body?: unknown;
   headers?: HeadersInit;
   schema: z.ZodType<T>;
+  expectedUserId?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
@@ -169,7 +170,15 @@ async function readBody(response: Response): Promise<unknown> {
  * resposta devolvida pelo servidor.
  */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>): Promise<T> {
-  const { schema, body, headers, signal, timeoutMs = 15_000, ...requestInit } = options;
+  const {
+    schema,
+    body,
+    headers,
+    signal,
+    expectedUserId,
+    timeoutMs = 15_000,
+    ...requestInit
+  } = options;
   const url = requestUrl(path);
   const controller = new AbortController();
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
@@ -197,10 +206,14 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
         );
       }
 
+      if (expectedUserId && (!session?.access_token || session.user?.id !== expectedUserId)) {
+        throw new ApiClientError("unauthorized", "A identidade da sessão mudou.", 401);
+      }
+
       response = await fetch(url, {
         ...requestInit,
         body: body === undefined ? undefined : JSON.stringify(body),
-        credentials: "include",
+        credentials: expectedUserId ? "omit" : "include",
         headers: {
           Accept: "application/json",
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),

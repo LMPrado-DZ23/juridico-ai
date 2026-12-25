@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { approvalQueueForCompanySchema, type ApprovalQueueReadItem } from "@dz23/contracts";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, ApiClientError } from "@/services/api-client";
+import { logoutLegacySession } from "@/services/auth/legacy-logout";
 
 type Props = { userId: string; companyId: string };
 type State =
@@ -48,6 +49,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
   const online = useOnlineStatus();
   const heading = useRef<HTMLHeadingElement>(null);
   const [attempt, setAttempt] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
@@ -86,12 +88,12 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
         (visible.items.length === 0 ? (
           <p role="status">Nenhuma minuta aguardando aprovação.</p>
         ) : (
-          <ul aria-label="Minutas aguardando aprovação">
+          <ul aria-label="Minutas aguardando aprovação" className="mt-4 grid gap-3">
             {visible.items.map((item) => (
-              <li key={item.minuta_id}>
+              <li key={item.minuta_id} className="min-w-0 rounded-lg border border-border bg-card p-4 text-card-foreground">
                 <h3>{item.titulo?.trim() || item.minuta_id}</h3>
                 {item.titulo && <p>Identificador da minuta · {item.minuta_id}</p>}
-                <dl>
+                <dl className="mt-3 grid gap-1 text-sm">
                   <dt>Versão exata</dt>
                   <dd>{item.versao_exata}</dd>
                   <dt>Hash canônico</dt>
@@ -120,9 +122,18 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
         <>
           <p role="alert">{messages[visible.kind]}</p>
           {visible.kind === "unauthorized" && (
-            <a href="/auth/login" className="underline focus-visible:outline-2">
-              Entrar novamente
-            </a>
+            <button
+              type="button"
+              aria-disabled={signingOut}
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              onClick={() => {
+                if (signingOut) return;
+                setSigningOut(true);
+                void logoutLegacySession().finally(() => window.location.assign("/auth/login?saida=local"));
+              }}
+            >
+              {signingOut ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
+            </button>
           )}
           {online && visible.kind !== "unauthorized" && visible.kind !== "forbidden" && (
             <button

@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApprovalQueueReadSchema, approvalQueueForCompanySchema } from "@dz23/contracts";
 import { ApprovalQueueView } from "@/modules/legal-documents/components/ApprovalQueueView";
 import { ApiClientError, apiRequest, type ApiErrorKind } from "@/services/api-client";
+import { logoutLegacySession } from "@/services/auth/legacy-logout";
+
+vi.mock("@/services/auth/legacy-logout", () => ({ logoutLegacySession: vi.fn() }));
 
 vi.mock("@/services/api-client", () => ({
   apiRequest: vi.fn(),
@@ -48,6 +51,7 @@ describe("contrato de leitura da fila", () => {
     { ...queue, items: [{ ...item, versao_exata: undefined }] },
     { ...queue, items: [{ ...item, hash_canonico: undefined }] },
     { ...queue, items: [{ ...item, hash_canonico: "  " }] },
+    { ...queue, items: [{ ...item, hash_canonico: "x" }] },
     { ...queue, items: [{ ...item, company_id: "outra-empresa" }] },
     { ...queue, items: [item, item] },
   ])("recusa resposta incompleta ou inconsistente %#", (response) => {
@@ -62,6 +66,20 @@ describe("contrato de leitura da fila", () => {
 });
 
 describe("fila de aprovação FE-10-08", () => {
+  it("encerra a sessão local por ação explícita antes de oferecer novo login", async () => {
+    vi.mocked(logoutLegacySession).mockReturnValue(new Promise(() => {}));
+    request.mockRejectedValue(new ApiClientError("unauthorized", "sessão"));
+    render(<ApprovalQueueView {...props} />);
+    const button = await screen.findByRole("button", {
+      name: "Encerrar sessão local e entrar novamente",
+    });
+    expect(logoutLegacySession).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(logoutLegacySession).toHaveBeenCalledOnce();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(logoutLegacySession).toHaveBeenCalledOnce();
+  });
   it("consulta sem enviar empresa e distingue títulos iguais pelo identificador", async () => {
     request.mockResolvedValue({ ...queue, items: [item, { ...item, minuta_id: "outra-minuta" }] });
     render(<ApprovalQueueView {...props} />);
@@ -72,6 +90,7 @@ describe("fila de aprovação FE-10-08", () => {
     expect(path).toBe("/api/v1/aprovacoes/fila");
     expect(options).toEqual({
       method: "GET",
+      expectedUserId: props.userId,
       schema: expect.any(Object),
       signal: expect.any(AbortSignal),
     });

@@ -166,3 +166,32 @@ describe("apiRequest", () => {
     vi.useRealTimers();
   });
 });
+
+it("recusa token de outra identidade antes de enviar a requisicao", async () => {
+  getSessionMock.mockResolvedValueOnce({
+    data: { session: { access_token: "token-sintetico", user: { id: "usuario-b" } } },
+    error: null,
+  });
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  await expect(
+    apiRequest("/api/v1/sintetico", {
+      schema: ResponseSchema,
+      expectedUserId: "usuario-a",
+    }),
+  ).rejects.toMatchObject({ kind: "unauthorized" });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("envia somente o token da identidade esperada", async () => {
+  getSessionMock.mockResolvedValueOnce({
+    data: { session: { access_token: "token-sintetico", user: { id: "usuario-a" } } },
+    error: null,
+  });
+  const fetchMock = vi.fn().mockResolvedValue(response(200, { ok: true }));
+  vi.stubGlobal("fetch", fetchMock);
+  await apiRequest("/api/v1/sintetico", { schema: ResponseSchema, expectedUserId: "usuario-a" });
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(init.credentials).toBe("omit");
+  expect(new Headers(init.headers).get("Authorization")).toBe("Bearer token-sintetico");
+});
