@@ -103,4 +103,13 @@ describe("PlatformShowcase", () => {
     act(() => vi.advanceTimersByTime(6000));
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
   });
+
+  it("pausa ao focar o controle e retoma apenas com a ação identificada", () => {
+    render(<PlatformShowcase />);
+    fireEvent.focus(screen.getByRole("button", { name: "Pausar" }));
+    const resume = screen.getByRole("button", { name: "Retomar" });
+    fireEvent.click(resume, { detail: 0 });
+    act(() => vi.advanceTimersByTime(6000));
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+  });
 });

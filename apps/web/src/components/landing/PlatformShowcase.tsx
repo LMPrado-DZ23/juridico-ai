@@ -344,6 +344,12 @@ export function PlatformShowcase() {
           onPointerDown={() => {
             pointerPlaying.current = playing;
           }}
+          onPointerCancel={() => {
+            pointerPlaying.current = null;
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") pointerPlaying.current = null;
+          }}
           onClick={(event) => {
             const previous = event.detail > 0 ? pointerPlaying.current : null;
             pointerPlaying.current = null;
