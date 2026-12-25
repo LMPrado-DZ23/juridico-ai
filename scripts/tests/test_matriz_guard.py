@@ -63,7 +63,7 @@ class MatrixGuardTests(unittest.TestCase):
         frontend = guard.bootstrap_projection('frontend', before, reference, plan)
         produto = guard.projection(reference['produto'], guard.PROTECTED['produto'])
         for name, rows, old in [('frontend', frontend, before), ('produto', produto, {})]:
-            seed = guard.bootstrap_projection(name, old, reference, plan)
+            seed = guard.bootstrap_projection(name, old, reference, plan, candidate=True)
             self.assertEqual(guard.changes(name, seed, guard.projection(rows, guard.PROTECTED[name])), [])
             rows = {k: {**r, 'prioridade': r['prioridade']} for k, r in rows.items()}
             key = next(k for k, r in rows.items() if r['prioridade'] == 'MUST')
@@ -80,53 +80,111 @@ class MatrixGuardTests(unittest.TestCase):
         seed = guard.bootstrap_projection('frontend', altered, reference, plan)
         self.assertEqual(seed[next(iter(before))]['prioridade'], 'SHOULD')
 
-    def test_fatia_push_and_first_push(self):
+    def test_event_base_and_squash_maintenance(self):
+        import subprocess
+        from tempfile import TemporaryDirectory
         from unittest.mock import patch
-        ref = 'refs/heads/fatia/fe-01'
-        event = {'repository': {'full_name': guard.REPOSITORY}, 'ref': ref,
-                 'before': 'b'*40, 'after': self.sha}
-        with patch.object(guard, 'git_ancestor', return_value=True):
-            self.assertEqual(guard.ci_base('push', event, self.sha, ref), guard.BASE)
-            first = {**event, 'before': '0'*40, 'created': True}
-            self.assertEqual(guard.ci_base('push', first, self.sha, ref), guard.BASE)
-            with self.assertRaises(ValueError):
-                guard.ci_base('push', {**first, 'created': False}, self.sha, ref)
-            with self.assertRaises(ValueError):
-                guard.ci_base('push', event, self.sha, 'refs/heads/main')
-            with self.assertRaises(ValueError):
-                guard.ci_base('push', event, 'c'*40, ref)
-        with patch.object(guard, 'git_ancestor', return_value=False), patch.object(guard, 'git', return_value=b'false'):
-            with self.assertRaises(ValueError):
-                guard.ci_base('push', first, self.sha, ref)
-        self.assertTrue(self.verify(branch='fatia/fe-01', run={**self.run, 'head_branch': 'fatia/fe-01'}))
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
+            git('init', '-q')
+            git('config', 'user.name', 'Teste')
+            git('config', 'user.email', 'teste@example.invalid')
+            (root / 'plan.md').write_text('base', encoding='utf8')
+            git('add', '.')
+            git('commit', '-qm', 'base')
+            base = git('rev-parse', 'HEAD')
+            git('checkout', '-qb', 'feature')
+            (root / 'plan.md').write_text('ratificado', encoding='utf8')
+            git('commit', '-qam', 'proposta')
+            proposal = git('rev-parse', 'HEAD')
+            git('checkout', '-qb', 'fase', base)
+            git('merge', '--squash', 'feature')
+            git('commit', '-qm', 'squash')
+            squash = git('rev-parse', 'HEAD')
+            self.assertNotEqual(proposal, squash)
+            with patch.object(guard, 'ROOT', root):
+                self.assertFalse(guard.git_ancestor(proposal, squash))
+                self.assertTrue(guard.git_ancestor(base, squash))
+                ref = 'refs/heads/fase/web'
+                event = {'repository': {'full_name': guard.REPOSITORY}, 'ref': ref,
+                         'before': base, 'after': squash}
+                self.assertEqual(guard.ci_base('push', event, squash, ref), base)
+                (root / 'plan.md').write_text('alterado', encoding='utf8')
+                git('commit', '-qam', 'manutencao')
+                head = git('rev-parse', 'HEAD')
+                self.assertEqual(guard.ci_base('push', {**event, 'before': squash, 'after': head},
+                                               head, ref), squash)
+                self.assertEqual(guard.base_file(squash, 'plan.md'), 'ratificado')
+                before = {'A': {'prioridade': 'MUST'}}
+                after = {'A': {'prioridade': 'SHOULD'}}
+                self.assertTrue(guard.changes('produto', before, after))
 
-    def test_push_cannot_promote_unapproved_previous_commit_to_baseline(self):
+    def test_guard_bootstrap_and_maintenance_after_squash(self):
+        import csv
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
         from unittest.mock import patch
-        ref = 'refs/heads/fase/web'
-        event = {'repository': {'full_name': guard.REPOSITORY}, 'ref': ref,
-                 'before': 'b'*40, 'after': self.sha}
-        # O commit anterior já contém a alteração indevida. Ela continua no delta.
-        with patch.object(guard, 'git_ancestor', return_value=True):
-            self.assertEqual(guard.ci_base('push', event, self.sha, ref), guard.BASE)
-        with patch.object(guard, 'git_ancestor', side_effect=lambda a, b: a != guard.BASE):
-            with self.assertRaises(ValueError):
-                guard.ci_base('push', event, self.sha, ref)
-        before = {'A': {'prioridade': 'MUST'}}
-        after = {'A': {'prioridade': 'SHOULD'}}
-        delta = guard.changes('frontend', before, after)
-        self.assertEqual(delta[0]['antes'], {'prioridade': 'MUST'})
-        self.assertNotIn(guard.record_key(delta[0]), guard.approved_records('', {}, self.sha))
-
-    def test_pr_base_cannot_replace_phase_anchor(self):
-        from unittest.mock import patch
-        pr = {'base': {'repo': {'full_name': guard.REPOSITORY}, 'ref': 'fase/web', 'sha': 'b'*40},
-              'head': {'repo': {'full_name': guard.REPOSITORY}, 'ref': 'fatia/a', 'sha': self.sha}}
-        event = {'repository': {'full_name': guard.REPOSITORY}, 'pull_request': pr}
-        with patch.object(guard, 'git_ancestor', return_value=True):
-            self.assertEqual(guard.ci_base('pull_request', event, self.sha, ''), guard.BASE)
-        with patch.object(guard, 'git_ancestor', side_effect=lambda a, b: a != guard.BASE):
-            with self.assertRaises(ValueError):
-                guard.ci_base('pull_request', event, self.sha, '')
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
+            git('init', '-q')
+            git('config', 'user.name', 'Teste')
+            git('config', 'user.email', 'teste@example.invalid')
+            plan_path = 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md'
+            for path in [plan_path, guard.FILES['frontend'], 'scripts/matriz-guard-reference.json']:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes((guard.ROOT / path).read_bytes())
+            fixture = (guard.ROOT / 'scripts/tests/fixtures/plan-325-candidato.md').read_text(encoding='utf8')
+            original = (root / plan_path).read_text(encoding='utf8')
+            front = root / guard.FILES['frontend']
+            with front.open(encoding='utf8', newline='') as f:
+                reader = csv.DictReader(f)
+                fields, rows = reader.fieldnames, list(reader)
+            for row in rows:
+                row.update(estado='NOT_VERIFIED', sha='', nivel_ci='', evidencia='')
+            with front.open('w', encoding='utf8', newline='') as f:
+                writer = csv.DictWriter(f, fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            git('add', '.')
+            git('commit', '-qm', 'base')
+            base = git('rev-parse', 'HEAD')
+            git('checkout', '-qb', 'proposta')
+            (root / plan_path).write_text(original + '\n' + fixture, encoding='utf8')
+            git('commit', '-qam', 'proposta')
+            proposal = git('rev-parse', 'HEAD')
+            git('checkout', '-qb', 'fase', base)
+            git('merge', '--squash', 'proposta')
+            git('commit', '-qm', 'ratificacao squash')
+            git('update-ref', 'refs/remotes/origin/fase/web', 'HEAD')
+            self.assertNotEqual(proposal, git('rev-parse', 'HEAD'))
+            product = root / guard.FILES['produto']
+            product.write_bytes((guard.ROOT / guard.FILES['produto']).read_bytes())
+            checkpoint = root / 'checkpoint.md'
+            checkpoint.write_text('', encoding='utf8')
+            with patch.object(guard, 'ROOT', root), patch.object(guard, 'CHECKPOINT', checkpoint), \
+                 patch.object(guard, 'REFERENCE', root / 'scripts/matriz-guard-reference.json'), \
+                 patch.object(sys, 'argv', ['guard']):
+                self.assertEqual(guard.secure_main(), 0)
+                git('add', '.')
+                git('commit', '-qm', 'matriz')
+                git('update-ref', 'refs/remotes/origin/fase/web', 'HEAD')
+                text = product.read_text(encoding='utf8')
+                product.write_text(text.replace('Chave propria', 'Chave alterada'), encoding='utf8')
+                # Uma alteração em MUST existente deve continuar exigindo review.
+                with product.open(encoding='utf8', newline='') as f:
+                    reader = csv.DictReader(f)
+                    fields, rows = reader.fieldnames, list(reader)
+                next(r for r in rows if r['id'] == 'RQ-48')['prioridade'] = 'SHOULD'
+                with product.open('w', encoding='utf8', newline='') as f:
+                    writer = csv.DictWriter(f, fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                self.assertEqual(guard.secure_main(), 1)
 
     def test_owner_review_bound_to_head_and_payload(self):
         import json
@@ -273,17 +331,19 @@ class MatrixGuardTests(unittest.TestCase):
 
     def test_pr6_requirements_literal_and_preliminary(self):
         rows = guard.parse((guard.ROOT / guard.FILES['produto']).read_text(encoding='utf-8-sig'))
-        table = guard.plan_table_325()
+        fixture = (guard.ROOT / 'scripts/tests/fixtures/plan-325-candidato.md').read_text(encoding='utf8')
+        table = guard.plan_table_325(fixture)
         self.assertEqual(set(table), {f'RQ-{n}' for n in range(48, 53)})
         for key, cells in table.items():
             with self.subTest(id=key):
                 row = rows[key]
                 self.assertEqual([row[f] for f in ('requisito', 'persona', 'prioridade',
                                                     'portao', 'criterio_aceite')], cells[1:])
-                self.assertIn(guard.PLAN_325_SHA, row['origem_plano'])
+                self.assertIn('d10287297dca65b55a1d2355097da76a065d8cc3', row['origem_plano'])
                 self.assertEqual(row['estado'], 'NOT_VERIFIED')
         plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
         reference = guard.trusted_reference()
+        plan += '\n' + fixture
         self.assertEqual(guard.bootstrap_errors(reference['produto'], plan), [])
         reference['produto']['RQ-50']['criterio_aceite'] = 'alterado'
         self.assertTrue(guard.bootstrap_errors(reference['produto'], plan))

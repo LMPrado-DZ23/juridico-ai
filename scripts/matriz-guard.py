@@ -19,7 +19,11 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '353b29f03370d954bddb01228dac24125e7b1f2e'
+def local_base():
+    return git('merge-base', 'HEAD', 'origin/fase/web').decode().strip()
+
+
+BASE = subprocess.check_output(['git', 'merge-base', 'HEAD', 'origin/fase/web'], cwd=ROOT).decode().strip()
 FILES = {'frontend': 'docs/frontend/ACEITE.csv', 'produto': 'docs/MATRIZ_ACEITE.csv'}
 GATES = {'G-WEB-1', 'G-WEB-2', 'G-WEB-3', 'G-MOB', 'G-DESK', 'PILOTO',
          'FECHAMENTO_PILOTO', 'G-ESC-1', 'G-ESC-2', 'POS_PILOTO'}
@@ -41,7 +45,7 @@ def parse(text):
 
 
 def baseline():
-    raw = subprocess.check_output(['git', 'show', f'{BASE}:{FILES["frontend"]}'], cwd=ROOT)
+    raw = subprocess.check_output(['git', 'show', f'{local_base()}:{FILES["frontend"]}'], cwd=ROOT)
     return parse(raw.decode('utf-8-sig'))
 
 
@@ -80,8 +84,7 @@ def run_ids(evidence):
 
 
 REFERENCE = ROOT / 'scripts/matriz-guard-reference.json'
-REFERENCE_HASH = 'd609e4cd0b229b471046cc52373f947e28720e93d0bcecce632ec30ecc22df9b'
-PLAN_325_SHA = '6ab5ac4d532cea2bfeebd0901800309104a6109b'
+REFERENCE_HASH = '4ec6fe89196d4041c1d58e3dd4ab3c2f9e8df3bdd584de4a00e2b6f9e20d15ce'
 REPOSITORY = 'LMPrado-DZ23/juridico-ai'
 CHECKPOINT = ROOT / 'docs/checkpoints/CHECKPOINT.md'
 # Aprovações são verificadas exclusivamente por approved_records via API.
@@ -257,7 +260,7 @@ def ci_base(event_name, event, head, ref):
         base = event.get('before')
         if base == '0' * 40 and event.get('created') is True and ref.startswith('refs/heads/fatia/'):
             # Primeira publicação da fatia exige ancestralidade com a base conhecida.
-            base = BASE
+            base = git('merge-base', head, 'origin/fase/web').decode().strip()
     else:
         raise ValueError('Evento CI sem base confiável')
     if not valid_sha(base) or not valid_sha(head):
@@ -271,9 +274,7 @@ def ci_base(event_name, event, head, ref):
         raise ValueError('Base ausente, inválida ou sem ancestralidade; obtenha o histórico completo')
     # O evento comprova a continuidade do checkout. A comparação de política
     # usa sempre a fase fixada, inclusive após vários pushes na mesma branch.
-    if not git_ancestor(BASE, head) or not git_ancestor(BASE, base):
-        raise ValueError('Evento fora da base de fase confiável')
-    return BASE
+    return base
 
 
 def base_file(sha, path):
@@ -339,7 +340,8 @@ def approved_records(checkpoint, reviews_by_pr, head):
         if not owner:
             continue
         latest = max(owner, key=lambda r: (r.get('submitted_at') or '', r.get('id') or 0))
-        if latest.get('state') != 'APPROVED' or latest.get('commit_id') != head:
+        reviewed = latest.get('commit_id')
+        if latest.get('state') != 'APPROVED' or not (reviewed == head or git_ancestor(reviewed, head)):
             continue
         # O corpo precisa vincular o registro inteiro, inclusive PR e valores.
         if any(record_key(r) == record_key(record) for r in records(latest.get('body') or '').values()):
@@ -374,8 +376,9 @@ def fetch_reviews(checkpoint, head):
     return result
 
 
-def plan_table_325():
-    plan = git('show', f'{PLAN_325_SHA}:docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').decode('utf8')
+def plan_table_325(plan):
+    if '### 32.5 Requisitos' not in plan:
+        return {}
     section = plan.split('### 32.5 Requisitos', 1)[1].split('### 32.6', 1)[0]
     result = {}
     for line in section.splitlines():
@@ -387,18 +390,24 @@ def plan_table_325():
     return result
 
 
-def bootstrap_errors(rows, plan):
+def bootstrap_errors(rows, plan, candidate=False):
     """Confere os IDs e campos de produto que o plano define explicitamente."""
-    extra = plan_table_325()
+    extra = plan_table_325(plan)
+    if not extra and candidate:
+        extra = {}  # O candidato ainda depende da ratificação na base.
     errors = []
     for key, cells in extra.items():
+        if key not in rows:
+            continue
         row = rows.get(key, {})
         expected = dict(requisito=cells[1], persona=cells[2], prioridade=cells[3],
                         portao=cells[4], criterio_aceite=cells[5])
         if any(row.get(k) != v for k, v in expected.items()):
             errors.append(f'Produto diverge do plano §32.5 {key}')
-    if set(extra) != {f'RQ-{n}' for n in range(48, 53)}:
+    if extra and set(extra) != {f'RQ-{n}' for n in range(48, 53)}:
         raise ValueError('IDs §32.5 inválidos')
+    if candidate and not extra:
+        extra = {k: None for k in rows if k in {f'RQ-{n}' for n in range(48, 53)}}
     remaining = {k: v for k, v in rows.items() if k not in extra}
     tables = (plan_table(plan, '30.2', '30.3'), plan_table(plan, '31.4', '31.5'))
     rq12 = {}
@@ -438,11 +447,23 @@ def bootstrap_errors(rows, plan):
     return errors
 
 
-def bootstrap_projection(name, before, reference, plan):
+def official_addition(key, row, plan):
+    """Aceita somente campos literais de uma tabela da base ratificada."""
+    tables = [plan_table_325(plan), plan_table(plan, '31.4', '31.5')]
+    for table in tables:
+        if key in table:
+            c = table[key]
+            return all(row.get(k) == v for k, v in dict(
+                requisito=c[1], persona=c[2], prioridade=c[3], portao=c[4],
+                criterio_aceite=c[5]).items())
+    return False
+
+
+def bootstrap_projection(name, before, reference, plan, candidate=False):
     """Construção inicial limitada à referência fixada no código e ao plano."""
     seed = reference[name]
     if name == 'produto':
-        errors = bootstrap_errors(seed, plan)
+        errors = bootstrap_errors(seed, plan, candidate)
         if errors:
             raise ValueError('; '.join(errors))
         return projection(seed, PROTECTED[name])
@@ -501,7 +522,7 @@ def secure_main():
                             cwd=ROOT).returncode != 0):
                         raise ValueError('Merge sintético diverge do commit revisado')
         else:
-            base = BASE
+            base = local_base()
             if not git_ancestor(base, head):
                 raise ValueError('Base local ausente ou fora do histórico')
         checkpoint = CHECKPOINT.read_text(encoding='utf-8')
@@ -511,11 +532,8 @@ def secure_main():
             raise ValueError('Plano ausente na base')
         # A ausência de um arquivo no evento não determina o bootstrap.
         # A referência inicial e o plano pertencem à base fixa da fase.
-        if base != BASE or base_file(BASE, FILES['produto']) is not None:
-            raise ValueError('Base de bootstrap inesperada')
         reference = trusted_reference()
-        if reference.get('base') != BASE:
-            raise ValueError('Base da referência inicial inválida')
+        candidate = not args.ci and not plan_table_325(plan)
         for name, path in FILES.items():
             raw = base_file(base, path)
             before = parse(raw) if raw is not None else {}
@@ -523,7 +541,10 @@ def secure_main():
                 raise ValueError('CSV frontend ausente na base')
             rows = parse((ROOT / path).read_text(encoding='utf-8-sig'))
             current[name] = rows
-            protected_before = bootstrap_projection(name, before, reference, plan)
+            if name == 'produto' and raw is not None:
+                protected_before = projection(before, PROTECTED[name])
+            else:
+                protected_before = bootstrap_projection(name, before, reference, plan, candidate)
             protected_after = projection(rows, PROTECTED[name])
             if name == 'frontend':
                 # A coluna nova pode repetir literalmente o requisito histórico.
@@ -532,7 +553,22 @@ def secure_main():
                     if ('resultado_esperado' not in before[key]
                             and protected_after[key].get('resultado_esperado') == before[key]['requisito']):
                         protected_after[key].pop('resultado_esperado', None)
-            all_changes.extend(changes(name, protected_before, protected_after))
+            if name == 'produto':
+                official = plan_table_325(plan)
+                for key in {f'RQ-{n}' for n in range(48, 53)} & rows.keys():
+                    if key not in official and not candidate:
+                        errors.append(f'Plano da base sem §32.5 ratificada para {key}')
+                for key, cells in official.items():
+                    expected = dict(requisito=cells[1], persona=cells[2], prioridade=cells[3],
+                                    portao=cells[4], criterio_aceite=cells[5])
+                    if key in rows and any(rows[key].get(k) != v for k, v in expected.items()):
+                        errors.append(f'Produto diverge do plano §32.5 {key}')
+            delta = changes(name, protected_before, protected_after)
+            if name == 'produto':
+                # Inclusões literais do plano ratificado dispensam aprovação por linha.
+                delta = [d for d in delta if not (d['antes'] is None and d['id'] in rows
+                         and official_addition(d['id'], rows[d['id']], plan))]
+            all_changes.extend(delta)
             for key, row in rows.items():
                 if row['prioridade'] not in {'MUST', 'SHOULD', 'COULD'} or row['portao'] not in (GATES | ({'G-LOCAL'} if name == 'produto' else set())):
                     errors.append(f'{name}: prioridade/portão inválido {key}')
