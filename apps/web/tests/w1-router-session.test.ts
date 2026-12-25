@@ -199,3 +199,48 @@ it("trata uma resposta 403 sem código de sessão como falha transitória", asyn
   expect(mocks.invalidate).not.toHaveBeenCalled();
   expect(mocks.profile).not.toHaveBeenCalled();
 });
+
+it("invalida o mesmo token recusado mesmo após navegar para uma rota pública", async () => {
+  mocks.getUser.mockResolvedValueOnce({
+    data: { user: null },
+    error: { status: 403, code: "session_not_found" },
+  });
+  getRouter();
+  const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+  const failure = mocks.install.mock.calls[0]?.[2] as (reason: "invalid") => void;
+  await expect(validate("/processos")).rejects.toMatchObject({ reason: "invalid" });
+  let finish!: (value: unknown) => void;
+  mocks.getSession.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  failure("invalid");
+  await validate("/auth/login");
+  finish({ data: { session: { user: { id: "u" }, access_token: "token-u" } }, error: null });
+  await vi.waitFor(() => expect(mocks.invalidate).toHaveBeenCalledOnce());
+  expect(mocks.setQueryData).toHaveBeenCalledWith(["session"], null);
+});
+
+it("preserva um token novo após navegação pública durante a confirmação", async () => {
+  mocks.getUser.mockResolvedValueOnce({
+    data: { user: null },
+    error: { status: 403, code: "session_not_found" },
+  });
+  getRouter();
+  const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+  const failure = mocks.install.mock.calls[0]?.[2] as (reason: "invalid") => void;
+  await expect(validate("/processos")).rejects.toMatchObject({ reason: "invalid" });
+  let finish!: (value: unknown) => void;
+  mocks.getSession.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  failure("invalid");
+  await validate("/auth/login");
+  finish({ data: { session: { user: { id: "u" }, access_token: "novo" } }, error: null });
+  await vi.waitFor(() => expect(mocks.notice).toHaveBeenCalledWith("network", undefined));
+  expect(mocks.invalidate).not.toHaveBeenCalled();
+  expect(mocks.setQueryData).not.toHaveBeenCalled();
+});
