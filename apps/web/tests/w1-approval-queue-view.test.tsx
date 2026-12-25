@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createHash, webcrypto } from "node:crypto";
+import vectors from "./fixtures/approval-canonical-v1.json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApprovalQueueReadSchema,
@@ -23,32 +24,8 @@ vi.mock("@/services/api-client", () => ({
 }));
 
 const request = vi.mocked(apiRequest);
-const canonicalPayload = {
-  contrato: "aprovacao-canonica-v1" as const,
-  company_id: "empresa-teste",
-  minuta_id: "minuta-teste",
-  versao: 3,
-  texto: "Texto da versão três",
-  vinculos_citacao: [
-    {
-      citacao: "Artigo de teste",
-      fonte: "Fonte de teste",
-      pagina: 2,
-      versao_fonte: "1",
-      estado: "CONFIRMADA" as const,
-    },
-  ],
-  decisao_humana: {
-    advogado_oab: "OAB-SINTETICA",
-    teses_descartadas: ["tese-b", "tese-a"],
-    instrucao: "Revisar",
-    alcada_max_centavos: 100,
-    politica_alcada_versao: "p1",
-    evento_mfa_id: "mfa-teste",
-    timestamp: "2026-01-01T00:00:00.000Z",
-  },
-};
-const hash = createHash("sha256").update(canonicalizeApprovalV1(canonicalPayload)).digest("hex");
+const canonicalPayload = vectors[0]!.payload;
+const hash = vectors[0]!.sha256;
 const item = {
   minuta_id: "minuta-teste",
   titulo: "Parecer de teste",
@@ -74,6 +51,39 @@ afterEach(() => {
 });
 
 describe("contrato de leitura da fila", () => {
+  it.each(vectors)("confere JSON e SHA-256 independentes %#", async ({ payload, json, sha256 }) => {
+    expect(createHash("sha256").update(json, "utf8").digest("hex")).toBe(sha256);
+    expect(canonicalizeApprovalV1(payload)).toBe(json);
+    await expect(
+      verifyApprovalV1(payload, {
+        companyId: payload.company_id,
+        minutaId: payload.minuta_id,
+        versao: payload.versao,
+        hash: sha256,
+      }),
+    ).resolves.toMatchObject({ versao: payload.versao });
+  });
+
+  it("recusa representações opacas alternativas e limites inválidos", () => {
+    for (const id of ["e\u0301", "\u00e9", "a b", "a\n", "", "a".repeat(129)]) {
+      expect(() => canonicalizeApprovalV1({ ...canonicalPayload, company_id: id })).toThrow();
+      expect(ApprovalQueueReadSchema.safeParse({ ...queue, company_id: id }).success).toBe(false);
+    }
+    for (const value of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => canonicalizeApprovalV1({ ...canonicalPayload, versao: value })).toThrow();
+    }
+    expect(() => canonicalizeApprovalV1({ ...canonicalPayload, texto: "\ud800" })).toThrow();
+    expect(() =>
+      canonicalizeApprovalV1({
+        ...canonicalPayload,
+        decisao_humana: {
+          ...canonicalPayload.decisao_humana,
+          teses_descartadas: ["\u00e1", "a\u0301"],
+        },
+      }),
+    ).toThrow();
+  });
+
   it("normaliza Unicode e ordena teses sem perder campos semânticos", async () => {
     const equivalent = {
       ...canonicalPayload,
@@ -125,6 +135,9 @@ describe("contrato de leitura da fila", () => {
     { ...queue, items: [{ ...item, hash_canonico: undefined }] },
     { ...queue, items: [{ ...item, hash_canonico: "  " }] },
     { ...queue, items: [{ ...item, hash_canonico: "x" }] },
+    { ...queue, items: [{ ...item, hash_canonico: hash.toUpperCase() }] },
+    { ...queue, items: [{ ...item, hash_canonico: hash + "\n" }] },
+    { ...queue, items: [{ ...item, minuta_id: "minuta\u0301" }] },
     { ...queue, items: [{ ...item, company_id: "outra-empresa" }] },
     { ...queue, items: [item, item] },
   ])("recusa resposta incompleta ou inconsistente %#", (response) => {
@@ -165,6 +178,53 @@ describe("fila de aprovação FE-10-08", () => {
     finish([{ canonical_payload: canonicalPayload }]);
     await waitFor(() => expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument());
   });
+  it.each(["reabrir", "trocar identidade"] as const)(
+    "ignora digest pendente ao %s",
+    async (action) => {
+      const completions: Array<() => Promise<void>> = [];
+      const digest = vi.fn(
+        (_algorithm: string, bytes: Uint8Array) =>
+          new Promise<ArrayBuffer>((resolve, reject) => {
+            completions.push(async () => {
+              await webcrypto.subtle.digest("SHA-256", bytes).then(resolve, reject);
+            });
+          }),
+      );
+      vi.stubGlobal("crypto", { subtle: { digest } });
+      request
+        .mockResolvedValueOnce(queue)
+        .mockResolvedValueOnce([{ canonical_payload: canonicalPayload }])
+        .mockResolvedValueOnce(
+          action === "reabrir"
+            ? [{ canonical_payload: canonicalPayload }]
+            : {
+                company_id: "outra-empresa",
+                items: [],
+              },
+        );
+      const view = render(<ApprovalQueueView {...props} />);
+      fireEvent.click(await screen.findByRole("button", { name: "Abrir vers\u00e3o exata" }));
+      await waitFor(() => expect(digest).toHaveBeenCalledOnce());
+      if (action === "reabrir") {
+        fireEvent.click(screen.getByRole("button", { name: "Fechar vers\u00e3o" }));
+        fireEvent.click(screen.getByRole("button", { name: "Abrir vers\u00e3o exata" }));
+        await waitFor(() => expect(digest).toHaveBeenCalledTimes(2));
+      } else {
+        view.rerender(<ApprovalQueueView userId="outro-usuario" companyId="outra-empresa" />);
+        await screen.findByText("Nenhuma minuta aguardando aprova\u00e7\u00e3o.");
+      }
+      await act(async () => {
+        await completions[0]!();
+      });
+      expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument();
+      if (action === "reabrir") {
+        await act(async () => {
+          await completions[1]!();
+        });
+        expect(await screen.findByText(canonicalPayload.texto)).toBeInTheDocument();
+      }
+    },
+  );
   it("abre sob demanda somente a versão exata da minuta autenticada", async () => {
     request.mockImplementation(async (path, options) => {
       const payload = path.endsWith("/versoes")
@@ -332,6 +392,7 @@ describe("fila de aprovação FE-10-08", () => {
   });
 
   it.each([
+    { userId: "usuario\u0301", companyId: props.companyId },
     { userId: " usuario-teste", companyId: props.companyId },
     { userId: props.userId, companyId: "empresa-teste " },
     { userId: props.userId, companyId: "   " },

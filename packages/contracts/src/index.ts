@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ApprovalHashSchema, ApprovalOpaqueIdSchema } from "./approval-canonical";
 import { CitationStateSchema } from "./citation-state";
 export { CitationStateSchema } from "./citation-state";
 export * from "./approval-canonical";
@@ -41,14 +42,15 @@ export const ApprovalQueueSchema = z.union([
 
 /** Contrato proposto para leitura da fila vinculada à empresa. */
 export const ApprovalQueueReadItemSchema = ApprovalQueueItemSchema.extend({
-  versao_exata: z.number().int().nonnegative(),
-  hash_canonico: z.string().regex(/^[a-f0-9]{64}$/i),
-  company_id: z.string().min(1).optional(),
+  minuta_id: ApprovalOpaqueIdSchema,
+  versao_exata: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  hash_canonico: ApprovalHashSchema,
+  company_id: ApprovalOpaqueIdSchema.optional(),
 });
 
 export const ApprovalQueueReadSchema = z
   .object({
-    company_id: z.string().refine((value) => value.trim().length > 0),
+    company_id: ApprovalOpaqueIdSchema,
     items: z.array(ApprovalQueueReadItemSchema),
   })
   .superRefine((queue, context) => {

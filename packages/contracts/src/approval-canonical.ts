@@ -5,6 +5,10 @@ const identifier = z
   .string()
   .min(1)
   .refine((s) => s === s.trim());
+/** IDs opacos ASCII, com caixa significativa e sem normalizacao.
+ * A representacao recebida e a representacao assinada. */
+export const ApprovalOpaqueIdSchema = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/);
+export const ApprovalHashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const integer = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const timestamp = z
   .string()
@@ -18,8 +22,8 @@ const timestamp = z
 export const ApprovalCanonicalPayloadV1Schema = z
   .object({
     contrato: z.literal("aprovacao-canonica-v1"),
-    company_id: identifier,
-    minuta_id: identifier,
+    company_id: ApprovalOpaqueIdSchema,
+    minuta_id: ApprovalOpaqueIdSchema,
     versao: integer,
     texto: z.string(),
     vinculos_citacao: z.array(
@@ -28,7 +32,7 @@ export const ApprovalCanonicalPayloadV1Schema = z
           citacao: identifier,
           fonte: identifier,
           pagina: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-          versao_fonte: identifier,
+          versao_fonte: ApprovalOpaqueIdSchema,
           estado: CitationStateSchema,
         })
         .strict(),
@@ -39,8 +43,8 @@ export const ApprovalCanonicalPayloadV1Schema = z
         teses_descartadas: z.array(identifier),
         instrucao: z.string(),
         alcada_max_centavos: integer,
-        politica_alcada_versao: identifier,
-        evento_mfa_id: identifier,
+        politica_alcada_versao: ApprovalOpaqueIdSchema,
+        evento_mfa_id: ApprovalOpaqueIdSchema,
         timestamp,
       })
       .strict(),
@@ -113,7 +117,7 @@ export async function verifyApprovalV1(
     payload.company_id !== expected.companyId ||
     payload.minuta_id !== expected.minutaId ||
     payload.versao !== expected.versao ||
-    !/^[a-f0-9]{64}$/.test(expected.hash)
+    !ApprovalHashSchema.safeParse(expected.hash).success
   ) {
     throw new Error("Identidade ou hash divergente.");
   }
