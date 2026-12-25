@@ -19,6 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 vi.mock("@/lib/auth-availability", () => ({ isAuthConfigured: true }));
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   clearLegacyAuthMemory: vi.fn(),
   supabase: {

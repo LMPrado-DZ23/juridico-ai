@@ -13,9 +13,13 @@ const listeners = new Set<() => void>();
 export const getPasswordRecoveryGeneration = () => generation;
 export function subscribePasswordRecovery(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
-const notify = () => { for (const listener of [...listeners]) listener(); };
+const notify = () => {
+  for (const listener of [...listeners]) listener();
+};
 const invalidatedEvent = "dz23:legacy-session-invalidated";
 
 // Cliente isolado, sem armazenamento persistente e sem alterar a sessão da aplicação.
@@ -110,9 +114,10 @@ export function discardPasswordRecovery(expectedGeneration?: number) {
   expiresAt = 0;
   if (expiryTimer !== undefined) clearTimeout(expiryTimer);
   expiryTimer = undefined;
-  if (typeof window !== "undefined")
-    window.removeEventListener(invalidatedEvent, onInvalidated);
+  if (typeof window !== "undefined") window.removeEventListener(invalidatedEvent, onInvalidated);
   notify();
 }
 
-function onInvalidated() { discardPasswordRecovery(); }
+function onInvalidated() {
+  discardPasswordRecovery();
+}

@@ -62,7 +62,9 @@ it("não libera sessão sem confirmação na rede e aceita nova confirmação", 
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.isAuthenticated).toBe(false);
   expect(client.getQueryData(["session"])).toBeNull();
-  await act(async () => { window.dispatchEvent(new Event("online")); });
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
   await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
   unmount();
   client.clear();
@@ -77,7 +79,13 @@ it("preserva formulário no refresh e bloqueia troca de identidade até confirma
     return { data: { subscription: { unsubscribe: vi.fn() } } };
   });
   let finish!: (value: boolean) => void;
-  mocks.verify.mockResolvedValueOnce(true).mockReturnValueOnce(new Promise((r) => { finish = r; }))
+  mocks.verify
+    .mockResolvedValueOnce(true)
+    .mockReturnValueOnce(
+      new Promise((r) => {
+        finish = r;
+      }),
+    )
     .mockResolvedValueOnce(false);
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -94,6 +102,46 @@ it("preserva formulário no refresh e bloqueia troca de identidade até confirma
   await act(async () => finish(true));
   await waitFor(() => expect(mocks.verify).toHaveBeenCalledTimes(3));
   expect(result.current.isAuthenticated).toBe(false);
+  unmount();
+  client.clear();
+});
+
+it("remove inventário em voo no logout antes de entrar novamente com a mesma identidade", async () => {
+  const candidate = { user: { id: "u" }, access_token: "synthetic" };
+  let change!: (event: string, session: typeof candidate | null) => void;
+  mocks.getSession.mockResolvedValue({ data: { session: candidate }, error: null });
+  mocks.verify.mockReset().mockResolvedValue(true);
+  mocks.onAuthStateChange.mockImplementation((callback) => {
+    change = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } };
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const { result, unmount } = renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+  client.setQueryData(["inventario", "processo"], { arquivo: "sintetico" });
+  client.setQueryData(["matriz-provas", "processo"], ["sintetico"]);
+  let finish!: (value: string) => void;
+  const pending = client
+    .fetchQuery({
+      queryKey: ["inventario", "outro"],
+      queryFn: () =>
+        new Promise<string>((resolve) => {
+          finish = resolve;
+        }),
+    })
+    .catch(() => undefined);
+  act(() => change("SIGNED_OUT", null));
+  expect(client.getQueryData(["inventario", "processo"])).toBeUndefined();
+  expect(client.getQueryData(["matriz-provas", "processo"])).toBeUndefined();
+  act(() => change("SIGNED_IN", candidate));
+  finish("resposta antiga");
+  await pending;
+  await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+  expect(client.getQueryData(["inventario", "processo"])).toBeUndefined();
+  expect(client.getQueryData(["inventario", "outro"])).toBeUndefined();
   unmount();
   client.clear();
 });
