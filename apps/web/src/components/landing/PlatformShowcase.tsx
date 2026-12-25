@@ -105,6 +105,50 @@ const features = [
   },
 ];
 
+const featureAnchors = ["autos", "evidencias", "debate", "minutas", "governanca"] as const;
+
+export function PlatformGrid() {
+  return (
+    <div className="space-y-5">
+      <h3 id="plataforma-funcionalidades" className="text-xl font-semibold text-[#10263a]">
+        Funcionalidades da plataforma
+      </h3>
+      <nav aria-label="Atalhos das funcionalidades" className="flex flex-wrap gap-2">
+        {features.map((feature, index) => (
+          <a
+            key={feature.name}
+            href={`#plataforma-${featureAnchors[index]}`}
+            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-[#10263a] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {feature.name}
+          </a>
+        ))}
+      </nav>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((feature, index) => (
+          <article
+            key={feature.name}
+            id={`plataforma-${featureAnchors[index]}`}
+            tabIndex={-1}
+            className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5 text-[#10263a] focus-visible:outline focus-visible:outline-2"
+          >
+            <h4 className="text-lg font-semibold">{feature.name}</h4>
+            <p className="mt-1 text-sm text-slate-600">{feature.heading}</p>
+            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              {[...feature.left, ...feature.right].map((note) => (
+                <li key={note}>
+                  <strong className="text-[#10263a]">{note.trim()}</strong> ·{" "}
+                  {descriptions[note.trim()]}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PlatformShowcase() {
   const id = useId();
   const [active, setActive] = useState(0);

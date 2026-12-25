@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { PlatformGrid, PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import "./public-site.css";
 
@@ -372,7 +372,8 @@ function PlatformSection() {
             nem substituir o julgamento profissional.
           </p>
         </div>
-        <div className="mt-8">
+        <div className="mt-8 space-y-8">
+          <PlatformGrid />
           <PlatformShowcase />
         </div>
       </div>

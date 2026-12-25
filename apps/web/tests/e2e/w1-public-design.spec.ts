@@ -2,6 +2,28 @@ import { expect, test } from "@playwright/test";
 
 test.setTimeout(120_000);
 
+test("grade estática oferece cinco âncoras e preserva a demonstração", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const nav = page.getByRole("navigation", { name: "Atalhos das funcionalidades" });
+  for (const [name, slug] of [
+    ["Autos", "autos"],
+    ["Evidências", "evidencias"],
+    ["Debate", "debate"],
+    ["Minutas", "minutas"],
+    ["Governança", "governanca"],
+  ]) {
+    const link = nav.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", `#plataforma-${slug}`);
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`#plataforma-${slug}$`));
+    await expect(page.locator(`#plataforma-${slug}`).getByRole("heading", { name })).toBeVisible();
+  }
+  const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+  await expect(showcase).toBeVisible();
+  await expect(showcase).toHaveAttribute("data-hydrated", "true", { timeout: 60_000 });
+});
+
 async function waitForShowcase(page: import("@playwright/test").Page) {
   await expect(page.getByRole("region", { name: "Funcionalidades da plataforma" })).toHaveAttribute(
     "data-hydrated",
