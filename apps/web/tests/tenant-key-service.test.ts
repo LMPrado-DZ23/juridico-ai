@@ -7,7 +7,10 @@ vi.mock("@/services/api-client", () => ({
 }));
 import { tenantKeyService } from "../src/modules/ai/tenant-key/service";
 
-afterEach(() => { vi.useRealTimers(); vi.resetAllMocks(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
 describe("prazo das chaves de IA", () => {
   it("limita a consulta mesmo quando a sessÃ£o permanece pendente", async () => {
     vi.useFakeTimers();
@@ -21,9 +24,16 @@ describe("prazo das chaves de IA", () => {
   it("cancela a mutaÃ§Ã£o sem repetir o envio", async () => {
     mocks.request.mockReturnValue(new Promise(() => {}));
     const controller = new AbortController();
-    const result = tenantKeyService.mutate("usuario-sintetico", {
-      acao: "apagar", provedor: "openai", desafio_id: "desafio", codigo_mfa: "123456",
-    }, controller.signal);
+    const result = tenantKeyService.mutate(
+      "usuario-sintetico",
+      {
+        acao: "apagar",
+        provedor: "openai",
+        desafio_id: "desafio",
+        codigo_mfa: "123456",
+      },
+      controller.signal,
+    );
     const assertion = expect(result).rejects.toMatchObject({ kind: "falha" });
     controller.abort();
     await assertion;

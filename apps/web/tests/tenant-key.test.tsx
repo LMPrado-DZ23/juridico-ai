@@ -1,520 +1,291 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import { KeyOverviewSchema, KeyMutationSchema } from "@dz23/contracts";
 
-
-
 const mocks = vi.hoisted(() => ({
-
   auth: vi.fn(),
-
   online: vi.fn(),
-
   overview: vi.fn(),
-
   challenge: vi.fn(),
-
   mutate: vi.fn(),
-
 }));
-
 vi.mock("@/hooks/use-auth", () => ({ useAuth: mocks.auth }));
-
 vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: mocks.online }));
-
 vi.mock("../src/modules/ai/tenant-key/service", () => ({
-
   KeyServiceError: class extends Error {
-
     constructor(readonly kind: string) {
-
       super("erro sintético");
-
     }
-
   },
-
   tenantKeyService: { overview: mocks.overview, challenge: mocks.challenge, mutate: mocks.mutate },
-
 }));
-
 import { TenantKeyPage } from "../src/modules/ai/tenant-key/TenantKeyPage";
-
 import { KeyServiceError } from "../src/modules/ai/tenant-key/service";
 
-
-
 const overview = {
-
   versao_contrato: 1,
-
   provedores_permitidos: ["openai"],
-
   tipos_conta_permitidos: { openai: ["Conta aprovada G3"] },
-
   chaves: [{ provedor: "openai", ultimos_quatro: "1234" }],
-
 };
-
 beforeEach(() => {
-
   vi.resetAllMocks();
-
   mocks.auth.mockReturnValue({
-
     loading: false,
-
     isAuthenticated: true,
-
     user: { id: "usuario-sintetico" },
-
     hasProfileError: false,
-
     profile: { company_id: "empresa-sintetica", role: { name: "admin_empresa" } },
-
   });
-
   mocks.online.mockReturnValue(true);
-
   mocks.overview.mockResolvedValue(overview);
-
   mocks.challenge.mockResolvedValue({ desafio_id: "desafio-sintetico" });
-
   mocks.mutate.mockResolvedValue({ status: "CONCLUIDO" });
-
 });
-
 afterEach(() => {
-
   cleanup();
-
   sessionStorage.clear();
-
 });
-
-
 
 describe("chave própria de IA", () => {
-
   it("rejeita respostas com segredo e operações sem MFA ou aceite", () => {
-
     expect(KeyOverviewSchema.safeParse({ ...overview, chave: "segredo-sintetico" }).success).toBe(
-
       false,
-
     );
-
     expect(
-
       KeyOverviewSchema.safeParse({
-
         ...overview,
-
         chaves: [{ ...overview.chaves[0], chave: "segredo" }],
-
       }).success,
-
     ).toBe(false);
-
     expect(
-
       KeyMutationSchema.safeParse({
-
         acao: "cadastrar",
-
         provedor: "openai",
-
         desafio_id: "x",
-
         chave: "segredo-sintetico",
-
         aceite_lgpd: true,
-
       }).success,
-
     ).toBe(false);
-
     expect(
-
       KeyMutationSchema.safeParse({
-
         acao: "trocar",
-
         provedor: "openai",
-
         desafio_id: "x",
-
         codigo_mfa: "123456",
-
         chave: "segredo-sintetico",
-
         aceite_lgpd: false,
-
       }).success,
-
     ).toBe(false);
-
   });
-
   it.each(["advogado", "SUPER_ADMIN", "Super Admin", "Administrador"])(
-
     "nega o papel %s sem consultar o servidor",
-
     (role) => {
-
       mocks.auth.mockReturnValue({
-
         loading: false,
-
         isAuthenticated: true,
-
         profile: { role: { name: role } },
-
       });
-
       render(<TenantKeyPage />);
-
       expect(screen.getByRole("alert").textContent).toContain("restrito");
-
       expect(mocks.overview).not.toHaveBeenCalled();
-
     },
-
   );
-
   it("mostra bloqueio quando a rota não está disponível", async () => {
-
     mocks.overview.mockRejectedValue(new Error("falha"));
-
     render(<TenantKeyPage />);
-
     expect(await screen.findByText("BLOQUEADO_POR_BACKEND")).toBeTruthy();
-
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
-
   });
-
   it.each([
-
     { kind: "sessao" as const, text: "Sua sessão expirou" },
-
     { kind: "proibido" as const, text: "Acesso negado pelo servidor" },
-
   ])("orienta sobre $kind sem revelar erro do servidor", async ({ kind, text }) => {
-
     mocks.overview.mockRejectedValue(new KeyServiceError(kind));
-
     render(<TenantKeyPage />);
-
     expect((await screen.findByRole("alert")).textContent).toContain(text);
-
   });
-
   it("exige desafio novo, aceite e código para troca e limpa o formulário", async () => {
-
     render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
-
     const key = await screen.findByLabelText("Chave do provedor");
-
     fireEvent.change(key, { target: { value: "segredo-sintetico" } });
-
     fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
-
     fireEvent.change(screen.getByLabelText("Tipo de conta aprovado no G3"), {
-
       target: { value: "Conta aprovada G3" },
-
     });
-
     screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
-
     fireEvent.click(screen.getByRole("button", { name: "Confirmar operação" }));
-
     await waitFor(() =>
-
       expect(mocks.mutate).toHaveBeenCalledWith("usuario-sintetico", {
-
         acao: "trocar",
-
         provedor: "openai",
-
         desafio_id: "desafio-sintetico",
-
         codigo_mfa: "123456",
-
         chave: "segredo-sintetico",
-
         aceite_lgpd: {
-
           tipo_conta: "Conta aprovada G3",
-
           sem_treinamento: true,
-
           retencao: true,
-
           contrato: true,
-
           transferencia: true,
-
         },
-
       }),
-
     );
-
     expect(key.getAttribute("value")).not.toBe("segredo-sintetico");
-
     expect(await screen.findByText("Operação confirmada pelo servidor.")).toBeTruthy();
-
   });
-
   it("exige desafio também para excluir e avisa sobre cobrança", async () => {
-
     render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
-
     await screen.findByLabelText("Código MFA novo");
-
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
-
     expect(screen.getByText(/pode continuar sendo processada e cobrada/)).toBeTruthy();
-
     fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
-
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
-
     await waitFor(() =>
-
       expect(mocks.mutate).toHaveBeenCalledWith("usuario-sintetico", {
-
         acao: "apagar",
-
         provedor: "openai",
-
         desafio_id: "desafio-sintetico",
-
         codigo_mfa: "123456",
-
       }),
-
     );
-
   });
-
   it("bloqueia operações offline", () => {
-
     mocks.online.mockReturnValue(false);
-
     render(<TenantKeyPage />);
-
     expect(screen.getByRole("alert").textContent).toContain("Offline");
-
     expect(mocks.overview).not.toHaveBeenCalled();
-
   });
-
   it("impede envio duplo síncrono e mantém bloqueio após falha", async () => {
-
     let rejectMutation: (error: unknown) => void = () => {};
-
     mocks.mutate.mockReturnValue(
-
       new Promise((_resolve, reject) => {
-
         rejectMutation = reject;
-
       }),
-
     );
-
     render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
-
     const code = await screen.findByLabelText("Código MFA novo");
-
     fireEvent.change(code, { target: { value: "123456" } });
-
     const form = code.closest("form");
-
     if (!form) throw new Error("Formulário ausente");
-
     fireEvent.submit(form);
-
     fireEvent.submit(form);
-
     expect(mocks.mutate).toHaveBeenCalledTimes(1);
-
     await act(async () => rejectMutation(new KeyServiceError("bloqueado")));
-
     expect(await screen.findByText(/resultado da operação anterior é incerto/)).toBeTruthy();
-
-    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(true);
-
+    expect(
+      (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
+        "disabled",
+      ),
+    ).toBe(true);
   });
-
   it("move e restaura o foco ao abrir e cancelar", async () => {
-
     render(<TenantKeyPage />);
-
     const button = await screen.findByRole("button", { name: "Trocar chave de OpenAI" });
-
     fireEvent.click(button);
-
     const input = await screen.findByLabelText("Chave do provedor");
-
     await waitFor(() => expect(document.activeElement).toBe(input));
-
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-
     expect(document.activeElement).toBe(button);
-
   });
-
   it("ignora desafio tardio após ficar offline e reconectar", async () => {
-
     let resolveChallenge: (value: { desafio_id: string }) => void = () => {};
-
     mocks.challenge.mockReturnValue(
-
       new Promise((resolve) => {
-
         resolveChallenge = resolve;
-
       }),
-
     );
-
     const view = render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
-
     mocks.online.mockReturnValue(false);
-
     view.rerender(<TenantKeyPage />);
-
     expect(screen.getByRole("alert").textContent).toContain("Offline");
-
     mocks.online.mockReturnValue(true);
-
     view.rerender(<TenantKeyPage />);
-
     await screen.findByRole("button", { name: "Trocar chave de OpenAI" });
-
     await act(async () => resolveChallenge({ desafio_id: "antigo" }));
-
     expect(screen.queryByLabelText("Chave do provedor")).toBeNull();
-
   });
-
   it("não libera mutação na reconexão e exige reconciliação após falha ambígua", async () => {
-
     let rejectMutation: (error: unknown) => void = () => {};
-
-    mocks.mutate.mockReturnValue(new Promise((_, reject) => { rejectMutation = reject; }));
-
+    mocks.mutate.mockReturnValue(
+      new Promise((_, reject) => {
+        rejectMutation = reject;
+      }),
+    );
     const view = render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
-
     const code = await screen.findByLabelText("Código MFA novo");
-
     fireEvent.change(code, { target: { value: "123456" } });
-
     const form = code.closest("form");
-
     if (!form) throw new Error("Formulário ausente");
-
     fireEvent.submit(form);
-
     mocks.online.mockReturnValue(false);
-
     view.rerender(<TenantKeyPage />);
-
     mocks.online.mockReturnValue(true);
-
     view.rerender(<TenantKeyPage />);
-
     const button = await screen.findByRole("button", { name: "Apagar chave de OpenAI" });
-
     expect(button.hasAttribute("disabled")).toBe(true);
-
     fireEvent.click(button);
-
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
-
     await act(async () => rejectMutation(new Error("conexão interrompida")));
-
-    const acknowledge = await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
-
-    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(true);
-
+    const acknowledge = await screen.findByRole("button", {
+      name: "Confirmo que verifiquei a operação anterior",
+    });
+    expect(
+      (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
+        "disabled",
+      ),
+    ).toBe(true);
     fireEvent.click(acknowledge);
-
-    expect((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute("disabled")).toBe(false);
-
+    expect(
+      (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
+        "disabled",
+      ),
+    ).toBe(false);
     expect(mocks.mutate).toHaveBeenCalledTimes(1);
-
   });
-
-
 
   it("permite apagar chave de provedor removido sem permitir cadastro ou troca", async () => {
-
-    mocks.overview.mockResolvedValue({ ...overview, provedores_permitidos: [], tipos_conta_permitidos: {} });
-
+    mocks.overview.mockResolvedValue({
+      ...overview,
+      provedores_permitidos: [],
+      tipos_conta_permitidos: {},
+    });
     render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
-
     expect(screen.queryByRole("button", { name: "Trocar chave de OpenAI" })).toBeNull();
-
     await screen.findByLabelText("Código MFA novo");
-
-    expect(mocks.challenge).toHaveBeenCalledWith("usuario-sintetico", "apagar", "openai", expect.any(AbortSignal));
-
+    expect(mocks.challenge).toHaveBeenCalledWith(
+      "usuario-sintetico",
+      "apagar",
+      "openai",
+      expect.any(AbortSignal),
+    );
   });
-
-
 
   it("preserva o formulário quando o contrato rejeita o tipo de conta", async () => {
-
     const longType = "a".repeat(121);
-
-    mocks.overview.mockResolvedValue({ ...overview, tipos_conta_permitidos: { openai: [longType] } });
-
+    mocks.overview.mockResolvedValue({
+      ...overview,
+      tipos_conta_permitidos: { openai: [longType] },
+    });
     render(<TenantKeyPage />);
-
     fireEvent.click(await screen.findByRole("button", { name: "Trocar chave de OpenAI" }));
-
     const key = await screen.findByLabelText("Chave do provedor");
-
     fireEvent.change(key, { target: { value: "segredo-sintetico" } });
-
     fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
-
-    fireEvent.change(screen.getByLabelText("Tipo de conta aprovado no G3"), { target: { value: longType } });
-
+    fireEvent.change(screen.getByLabelText("Tipo de conta aprovado no G3"), {
+      target: { value: longType },
+    });
     screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
-
     const form = key.closest("form");
-
     if (!form) throw new Error("Formulário ausente");
-
     fireEvent.submit(form);
-
     expect((key as HTMLInputElement).value).toBe("segredo-sintetico");
-
     expect(mocks.mutate).not.toHaveBeenCalled();
-
   });
-
-
-
 });
-
