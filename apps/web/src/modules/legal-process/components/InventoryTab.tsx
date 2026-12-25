@@ -162,7 +162,11 @@ export function InventoryTab({
   userId: string | null;
   companyId: string | null;
 }) {
-  const conectado = useSyncExternalStore(assinarConexao, () => navigator.onLine, () => false);
+  const conectado = useSyncExternalStore(
+    assinarConexao,
+    () => navigator.onLine,
+    () => false,
+  );
   const {
     data: resposta,
     isPending,

@@ -45,9 +45,7 @@ describe("lista de arquivos do inventário", () => {
     const consultaPendente = new Promise<never>((_, reject) => {
       negar = reject;
     });
-    vi.mocked(apiRequest)
-      .mockResolvedValueOnce(inventario)
-      .mockReturnValueOnce(consultaPendente);
+    vi.mocked(apiRequest).mockResolvedValueOnce(inventario).mockReturnValueOnce(consultaPendente);
     const tela = () => (
       <QueryClientProvider client={client}>
         <InventoryTab processId="caso-sintetico" userId="usuario-a" companyId="empresa-a" />
