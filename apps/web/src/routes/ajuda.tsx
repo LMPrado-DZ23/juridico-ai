@@ -52,11 +52,7 @@ function HelpTopics() {
 
   return (
     <section className="mt-8 space-y-4" aria-label="Busca e orientações">
-      <form
-        onSubmit={search}
-        role="search"
-        className="flex flex-wrap gap-3"
-      >
+      <form onSubmit={search} role="search" className="flex flex-wrap gap-3">
         <label className="grid flex-1 gap-2 text-sm font-semibold">
           Buscar na ajuda
           <input
@@ -78,8 +74,14 @@ function HelpTopics() {
           : "Explore todos os tópicos de ajuda."}
       </p>
       {query && (
-        <button type="button" onClick={() => { setInput(""); setQuery(""); }}
-          className="inline-flex min-h-11 items-center underline">
+        <button
+          type="button"
+          onClick={() => {
+            setInput("");
+            setQuery("");
+          }}
+          className="inline-flex min-h-11 items-center underline"
+        >
           Limpar busca
         </button>
       )}

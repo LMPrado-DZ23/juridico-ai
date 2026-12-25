@@ -12,7 +12,16 @@ describe("planejamento de consulta de preços", () => {
     const config = {
       status: "aprovado" as const,
       currency: "BRL" as const,
-      plans: { escritorio: [{ minUsers: 1, monthlyCents: testUnits, additionalUserCents: testUnits, conditions: "Condição sintética de teste" }] },
+      plans: {
+        escritorio: [
+          {
+            minUsers: 1,
+            monthlyCents: testUnits,
+            additionalUserCents: testUnits,
+            conditions: "Condição sintética de teste",
+          },
+        ],
+      },
     };
     expect(quotePricing({ status: "em_definicao" }, "escritorio", 1, 1)).toBeNull();
     expect(quotePricing(config, "escritorio", 1, 1)?.centsPerCase).toBe(testUnits);

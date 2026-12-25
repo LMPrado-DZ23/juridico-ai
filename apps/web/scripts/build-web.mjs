@@ -9,8 +9,13 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const require = createRequire(import.meta.url);
 const vite = join(dirname(require.resolve("vite/package.json")), "bin", "vite.js");
 function run(script, args, env = process.env) {
-  const result = spawnSync(process.execPath, [script, ...args], { cwd: root, env, stdio: "inherit" });
-  if (result.error || result.status !== 0) throw result.error ?? new Error(`Build falhou com código ${result.status}.`);
+  const result = spawnSync(process.execPath, [script, ...args], {
+    cwd: root,
+    env,
+    stdio: "inherit",
+  });
+  if (result.error || result.status !== 0)
+    throw result.error ?? new Error(`Build falhou com código ${result.status}.`);
 }
 
 async function copyAssets(source, destination) {
@@ -45,7 +50,10 @@ try {
   run(join(root, "scripts", "verificar-ssg.mjs"), [join(root, ".output", "public")]);
 } finally {
   // Só remove o diretório temporário criado por esta execução.
-  if (dirname(resolve(temp)) === resolve(tmpdir()) && temp.startsWith(join(tmpdir(), "dz23-ssg-"))) {
+  if (
+    dirname(resolve(temp)) === resolve(tmpdir()) &&
+    temp.startsWith(join(tmpdir(), "dz23-ssg-"))
+  ) {
     await rm(temp, { recursive: true, force: true });
   }
 }

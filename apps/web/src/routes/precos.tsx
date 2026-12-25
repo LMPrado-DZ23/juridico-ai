@@ -9,9 +9,15 @@ export const Route = createFileRoute("/precos")({
       { title: publicPricing.status === "aprovado" ? "Planos e preços" : "Preços em definição" },
       {
         name: "description",
-        content: publicPricing.status === "aprovado" ? "Consulte as condições dos planos disponíveis." : "Preços em definição. As condições serão informadas após aprovação.",
+        content:
+          publicPricing.status === "aprovado"
+            ? "Consulte as condições dos planos disponíveis."
+            : "Preços em definição. As condições serão informadas após aprovação.",
       },
-      { property: "og:title", content: publicPricing.status === "aprovado" ? "Planos e preços" : "Preços em definição" },
+      {
+        property: "og:title",
+        content: publicPricing.status === "aprovado" ? "Planos e preços" : "Preços em definição",
+      },
       {
         property: "og:description",
         content: "Preços em definição. As condições serão informadas após aprovação.",
@@ -31,7 +37,9 @@ function Page() {
           {publicPricing.status === "aprovado" ? "Planos e preços" : "Preços em definição"}
         </h1>
         <p className="mt-5 text-lg leading-8 text-slate-600">
-          {publicPricing.status === "aprovado" ? "Consulte as condições e estime o custo por caso." : "Preços em definição. As condições serão informadas após aprovação."}
+          {publicPricing.status === "aprovado"
+            ? "Consulte as condições e estime o custo por caso."
+            : "Preços em definição. As condições serão informadas após aprovação."}
         </p>
         <PricingPlanner />
         <section className="mt-10 border-t border-slate-300 pt-6">

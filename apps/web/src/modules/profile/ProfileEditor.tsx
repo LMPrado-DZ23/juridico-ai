@@ -7,8 +7,14 @@ export interface ProfileEditorPort {
 }
 
 export function ProfileEditor({
-  fullName, email, port,
-}: { fullName?: string | null; email?: string | null; port?: ProfileEditorPort }) {
+  fullName,
+  email,
+  port,
+}: {
+  fullName?: string | null;
+  email?: string | null;
+  port?: ProfileEditorPort;
+}) {
   const [name, setName] = useState(fullName ?? "");
   const [saved, setSaved] = useState(fullName ?? "");
   const [message, setMessage] = useState("");
@@ -41,30 +47,67 @@ export function ProfileEditor({
   }
 
   return (
-    <form onSubmit={(event) => void save(event)} className="space-y-4 rounded-md border border-border bg-card p-5">
+    <form
+      onSubmit={(event) => void save(event)}
+      className="space-y-4 rounded-md border border-border bg-card p-5"
+    >
       <h2 className="text-lg font-semibold">Dados da conta</h2>
       <label className="grid gap-2 text-sm font-medium">
         Nome
-        <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} disabled={busy}
-          autoComplete="name" aria-invalid={!valid} aria-describedby={!valid ? "perfil-nome-erro" : undefined}
-          className="min-h-11 rounded-md border border-border bg-background px-3" />
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={120}
+          disabled={busy}
+          autoComplete="name"
+          aria-invalid={!valid}
+          aria-describedby={!valid ? "perfil-nome-erro" : undefined}
+          className="min-h-11 rounded-md border border-border bg-background px-3"
+        />
       </label>
-      {!valid && <p id="perfil-nome-erro" className="text-sm">Informe um nome com 2 a 120 caracteres.</p>}
+      {!valid && (
+        <p id="perfil-nome-erro" className="text-sm">
+          Informe um nome com 2 a 120 caracteres.
+        </p>
+      )}
       <label className="grid gap-2 text-sm font-medium">
         E-mail da conta
-        <input value={email ?? ""} readOnly type="email" autoComplete="email"
-          className="min-h-11 rounded-md border border-border bg-muted px-3" />
+        <input
+          value={email ?? ""}
+          readOnly
+          type="email"
+          autoComplete="email"
+          className="min-h-11 rounded-md border border-border bg-muted px-3"
+        />
       </label>
-      {!port && <p role="status" className="text-sm text-muted-foreground">A alteração aguarda a conexão segura com o servidor.</p>}
+      {!port && (
+        <p role="status" className="text-sm text-muted-foreground">
+          A alteração aguarda a conexão segura com o servidor.
+        </p>
+      )}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={!port || !valid || busy || name.trim() === saved}
-          className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={!port || !valid || busy || name.trim() === saved}
+          className="min-h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        >
           {busy ? "Salvando…" : "Salvar alterações"}
         </button>
-        <button type="button" disabled={busy || name === saved} onClick={() => { setName(saved); setMessage(""); }}
-          className="min-h-11 rounded-md border px-4 text-sm disabled:opacity-50">Cancelar</button>
+        <button
+          type="button"
+          disabled={busy || name === saved}
+          onClick={() => {
+            setName(saved);
+            setMessage("");
+          }}
+          className="min-h-11 rounded-md border px-4 text-sm disabled:opacity-50"
+        >
+          Cancelar
+        </button>
       </div>
-      <p role="status" aria-live="polite" className="text-sm">{message}</p>
+      <p role="status" aria-live="polite" className="text-sm">
+        {message}
+      </p>
     </form>
   );
 }

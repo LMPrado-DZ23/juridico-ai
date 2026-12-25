@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { formatCostPerCase, quotePricing, publicPricing, type ApprovedPricing } from "./pricing-estimate";
+import {
+  formatCostPerCase,
+  quotePricing,
+  publicPricing,
+  type ApprovedPricing,
+} from "./pricing-estimate";
 
 const profiles = [
   {
@@ -36,7 +41,8 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
   const count = profile.singleUser ? 1 : Number(users);
   const valid = Number.isSafeInteger(count) && count > 0;
   const validCases = Number.isSafeInteger(Number(cases)) && Number(cases) > 0;
-  const estimate = valid && validCases ? quotePricing(pricing, profile.id, count, Number(cases)) : null;
+  const estimate =
+    valid && validCases ? quotePricing(pricing, profile.id, count, Number(cases)) : null;
 
   return (
     <section aria-labelledby="planejar-plano" className="mt-10 border-t border-slate-300 pt-6">
@@ -117,7 +123,9 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
         ) : estimate !== null ? (
           <div className="mt-2 space-y-1 text-sm text-[#10263a]">
             <p>Mensalidade estimada {formatCostPerCase(estimate.monthlyCents)}</p>
-            <p className="font-medium">Estimativa de custo por caso {formatCostPerCase(estimate.centsPerCase)}</p>
+            <p className="font-medium">
+              Estimativa de custo por caso {formatCostPerCase(estimate.centsPerCase)}
+            </p>
             <p>{estimate.conditions}</p>
           </div>
         ) : (

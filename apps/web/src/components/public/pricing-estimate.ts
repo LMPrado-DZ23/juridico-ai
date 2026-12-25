@@ -13,18 +13,41 @@ export type ApprovedPricing =
 // Valores comerciais só podem ser publicados após aprovação do proprietário.
 export const publicPricing: ApprovedPricing = { status: "em_definicao" };
 
-export function quotePricing(pricing: ApprovedPricing, profile: string, users: number, cases: number) {
-  if (pricing.status !== "aprovado" || pricing.currency !== "BRL" ||
-    !Number.isSafeInteger(users) || users < 1 || !Number.isSafeInteger(cases) || cases < 1) return null;
+export function quotePricing(
+  pricing: ApprovedPricing,
+  profile: string,
+  users: number,
+  cases: number,
+) {
+  if (
+    pricing.status !== "aprovado" ||
+    pricing.currency !== "BRL" ||
+    !Number.isSafeInteger(users) ||
+    users < 1 ||
+    !Number.isSafeInteger(cases) ||
+    cases < 1
+  )
+    return null;
   const bands = pricing.plans[profile];
-  if (!bands?.length || bands.some((b) =>
-    !Number.isSafeInteger(b.minUsers) || b.minUsers < 1 ||
-    (b.maxUsers !== undefined && (!Number.isSafeInteger(b.maxUsers) || b.maxUsers < b.minUsers)) ||
-    !Number.isSafeInteger(b.monthlyCents) || b.monthlyCents < 0 ||
-    (b.additionalUserCents !== undefined && (!Number.isSafeInteger(b.additionalUserCents) || b.additionalUserCents < 0)) ||
-    !b.conditions.trim()
-  )) return null;
-  const matches = bands.filter((b) => users >= b.minUsers && (b.maxUsers === undefined || users <= b.maxUsers));
+  if (
+    !bands?.length ||
+    bands.some(
+      (b) =>
+        !Number.isSafeInteger(b.minUsers) ||
+        b.minUsers < 1 ||
+        (b.maxUsers !== undefined &&
+          (!Number.isSafeInteger(b.maxUsers) || b.maxUsers < b.minUsers)) ||
+        !Number.isSafeInteger(b.monthlyCents) ||
+        b.monthlyCents < 0 ||
+        (b.additionalUserCents !== undefined &&
+          (!Number.isSafeInteger(b.additionalUserCents) || b.additionalUserCents < 0)) ||
+        !b.conditions.trim(),
+    )
+  )
+    return null;
+  const matches = bands.filter(
+    (b) => users >= b.minUsers && (b.maxUsers === undefined || users <= b.maxUsers),
+  );
   if (matches.length !== 1) return null;
   const band = matches[0];
   if (!band) return null;

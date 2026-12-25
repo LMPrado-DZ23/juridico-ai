@@ -21,7 +21,9 @@ function NotificationsPage() {
       <section className="space-y-3 p-6">
         <h1 className="text-2xl font-semibold">Notificações</h1>
         <p>Entre com uma sessão válida para consultar seus avisos.</p>
-        <Link to="/auth/login" className="inline-flex min-h-11 items-center underline">Entrar</Link>
+        <Link to="/auth/login" className="inline-flex min-h-11 items-center underline">
+          Entrar
+        </Link>
       </section>
     );
   }

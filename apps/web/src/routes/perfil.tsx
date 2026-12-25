@@ -10,7 +10,15 @@ export const Route = createFileRoute("/perfil")({
   component: ProfilePage,
 });
 
-function ProfileUnavailable({ name, email, identity }: { name?: string | null; email?: string | null; identity?: string }) {
+function ProfileUnavailable({
+  name,
+  email,
+  identity,
+}: {
+  name?: string | null;
+  email?: string | null;
+  identity?: string;
+}) {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 py-8">
       <header className="space-y-2 border-b border-border pb-6">
@@ -54,5 +62,7 @@ function ProfilePage() {
   if (!isAuthenticated || hasProfileError) {
     return <p role="alert">Entre com uma sessão válida para consultar seu perfil.</p>;
   }
-  return <ProfileUnavailable name={profile?.full_name} email={profile?.email} identity={profile?.id} />;
+  return (
+    <ProfileUnavailable name={profile?.full_name} email={profile?.email} identity={profile?.id} />
+  );
 }

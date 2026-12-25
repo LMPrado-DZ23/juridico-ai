@@ -8,7 +8,9 @@ describe("edição do perfil", () => {
   it("não confirma alterações sem conexão autenticada", () => {
     render(<ProfileEditor fullName="Nome sintético" email="teste@example.test" />);
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Outro nome" } });
-    expect((screen.getByRole("button", { name: "Salvar alterações" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: "Salvar alterações" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect((screen.getByLabelText("Nome") as HTMLInputElement).value).toBe("Nome sintético");
   });

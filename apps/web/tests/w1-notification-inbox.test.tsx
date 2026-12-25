@@ -12,7 +12,15 @@ describe("caixa de notificações", () => {
   it("carrega e marca somente após confirmação do servidor", async () => {
     const port: InboxPort = {
       list: vi.fn().mockResolvedValue({
-        items: [{ id: "teste", title: "Aviso sintético", description: "Exemplo", createdAt: new Date().toISOString(), read: false }],
+        items: [
+          {
+            id: "teste",
+            title: "Aviso sintético",
+            description: "Exemplo",
+            createdAt: new Date().toISOString(),
+            read: false,
+          },
+        ],
       }),
       markRead: vi.fn().mockResolvedValue(undefined),
     };

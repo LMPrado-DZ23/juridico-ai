@@ -7,16 +7,18 @@ export default defineConfig({
   ...(process.env.DZ23_PRERENDER_STAGE === "1" ? { nitro: false } : {}),
   tanstackStart: {
     server: { entry: "server" },
-    ...(process.env.DZ23_PRERENDER_STAGE === "1" ? {
-      pages: paginasEstaticas.map((path) => ({ path })),
-      prerender: {
-        enabled: true,
-        autoStaticPathsDiscovery: false,
-        crawlLinks: false,
-        failOnError: true,
-        filter: (pagina: { path: string }) => paginasEstaticas.includes(pagina.path),
-      },
-    } : {}),
+    ...(process.env.DZ23_PRERENDER_STAGE === "1"
+      ? {
+          pages: paginasEstaticas.map((path) => ({ path })),
+          prerender: {
+            enabled: true,
+            autoStaticPathsDiscovery: false,
+            crawlLinks: false,
+            failOnError: true,
+            filter: (pagina: { path: string }) => paginasEstaticas.includes(pagina.path),
+          },
+        }
+      : {}),
     sitemap: { enabled: false },
   },
   vite: {

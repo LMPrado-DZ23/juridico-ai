@@ -1,19 +1,50 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { disablePush, enablePush, pushEvents, PushOwnershipConflict, PushRenewalError, type PushPreferences, type PushPort } from "@/modules/notifications/push";
+import {
+  disablePush,
+  enablePush,
+  pushEvents,
+  PushOwnershipConflict,
+  PushRenewalError,
+  type PushPreferences,
+  type PushPort,
+} from "@/modules/notifications/push";
 
 const preferences = Object.fromEntries(pushEvents.map((event) => [event, true])) as PushPreferences;
 const vapid = Buffer.from([4, ...Array(64).fill(0)]).toString("base64url");
 
 function setup(previous = false) {
   const unsubscribe = vi.fn().mockResolvedValue(true);
-  const subscription = { endpoint: "https://push.example.test/synthetic", options: { applicationServerKey: Uint8Array.from([4, ...Array(64).fill(0)]).buffer }, toJSON: () => ({ endpoint: "https://push.example.test/synthetic" }), unsubscribe };
+  const subscription = {
+    endpoint: "https://push.example.test/synthetic",
+    options: { applicationServerKey: Uint8Array.from([4, ...Array(64).fill(0)]).buffer },
+    toJSON: () => ({ endpoint: "https://push.example.test/synthetic" }),
+    unsubscribe,
+  };
   const subscribe = vi.fn().mockResolvedValue(subscription);
-  const registration = { pushManager: { getSubscription: vi.fn().mockResolvedValue(previous ? subscription : null), subscribe } };
+  const registration = {
+    pushManager: {
+      getSubscription: vi.fn().mockResolvedValue(previous ? subscription : null),
+      subscribe,
+    },
+  };
   const requestPermission = vi.fn().mockResolvedValue("granted");
-  vi.stubGlobal("window", { isSecureContext: true, PushManager: {}, Notification: {}, matchMedia: () => ({ matches: false }) });
-  vi.stubGlobal("navigator", { userAgent: "test", platform: "test", serviceWorker: { getRegistration: async () => registration } });
+  vi.stubGlobal("window", {
+    isSecureContext: true,
+    PushManager: {},
+    Notification: {},
+    matchMedia: () => ({ matches: false }),
+  });
+  vi.stubGlobal("navigator", {
+    userAgent: "test",
+    platform: "test",
+    serviceWorker: { getRegistration: async () => registration },
+  });
   vi.stubGlobal("Notification", { requestPermission });
-  const port: PushPort = { publicVapidKey: vapid, saveSubscription: vi.fn().mockResolvedValue(undefined), removeSubscription: vi.fn().mockResolvedValue(undefined) };
+  const port: PushPort = {
+    publicVapidKey: vapid,
+    saveSubscription: vi.fn().mockResolvedValue(undefined),
+    removeSubscription: vi.fn().mockResolvedValue(undefined),
+  };
   return { port, subscribe, unsubscribe, requestPermission, subscription };
 }
 
@@ -42,7 +73,9 @@ describe("inscrição push", () => {
   });
   it("não solicita permissão para configuração inválida", async () => {
     const { port, requestPermission } = setup();
-    await expect(enablePush({ ...port, publicVapidKey: "!" }, preferences, new AbortController().signal)).rejects.toThrow();
+    await expect(
+      enablePush({ ...port, publicVapidKey: "!" }, preferences, new AbortController().signal),
+    ).rejects.toThrow();
     expect(requestPermission).not.toHaveBeenCalled();
   });
   it("renova uma inscrição de outra chave VAPID", async () => {
@@ -56,6 +89,8 @@ describe("inscrição push", () => {
     const { port, subscribe, subscription } = setup(true);
     subscription.options.applicationServerKey = new Uint8Array(65).buffer;
     subscribe.mockRejectedValueOnce(new Error("indisponível"));
-    await expect(enablePush(port, preferences, new AbortController().signal)).rejects.toBeInstanceOf(PushRenewalError);
+    await expect(
+      enablePush(port, preferences, new AbortController().signal),
+    ).rejects.toBeInstanceOf(PushRenewalError);
   });
 });

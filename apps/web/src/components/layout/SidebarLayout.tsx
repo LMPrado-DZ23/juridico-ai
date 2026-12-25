@@ -362,7 +362,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     const openCommands = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (document.activeElement instanceof HTMLElement && !commandOpen) commandOrigin.current = document.activeElement;
+        if (document.activeElement instanceof HTMLElement && !commandOpen)
+          commandOrigin.current = document.activeElement;
         setCommandOpen(true);
       }
     };
@@ -370,16 +371,27 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     return () => window.removeEventListener("keydown", openCommands);
   }, [isAuthenticated, commandOpen]);
 
-  const commandTargets = menuGroups.flatMap((group) => group.items).filter(
+  const commandTargets = menuGroups
+    .flatMap((group) => group.items)
+    .filter(
       (item) =>
         (!item.permissions?.length ||
           isAdmin ||
           item.permissions.some((permission) => permissions.includes(permission))) &&
         [item.title, ...(item.keywords ?? [])].some((term) =>
-          term.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-            .includes(searchQuery.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")),
+          term
+            .toLocaleLowerCase("pt-BR")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .includes(
+              searchQuery
+                .trim()
+                .toLocaleLowerCase("pt-BR")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, ""),
+            ),
         ),
-  );
+    );
 
   const openTarget = (path: string) => {
     setCommandOpen(false);
@@ -691,8 +703,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </Sheet>
             )}
           </div>
-          <button type="button" onClick={(event) => { commandOrigin.current = event.currentTarget; setCommandOpen(true); }}
-            className="relative col-span-3 row-start-2 w-full text-left md:col-span-1 md:row-start-1 md:max-w-md">
+          <button
+            type="button"
+            onClick={(event) => {
+              commandOrigin.current = event.currentTarget;
+              setCommandOpen(true);
+            }}
+            className="relative col-span-3 row-start-2 w-full text-left md:col-span-1 md:row-start-1 md:max-w-md"
+          >
             <Search
               className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
               aria-hidden="true"
@@ -701,27 +719,46 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               Buscar páginas <kbd className="hidden text-xs md:inline">Ctrl / Cmd + K</kbd>
             </span>
           </button>
-          <Dialog open={commandOpen} onOpenChange={(open) => { setCommandOpen(open); if (!open) setSearchQuery(""); }}>
-            <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto"
+          <Dialog
+            open={commandOpen}
+            onOpenChange={(open) => {
+              setCommandOpen(open);
+              if (!open) setSearchQuery("");
+            }}
+          >
+            <DialogContent
+              className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto"
               onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 const origin = commandOrigin.current;
                 if (origin?.isConnected) origin.focus();
-              }}>
+              }}
+            >
               <DialogHeader>
                 <DialogTitle>Buscar páginas</DialogTitle>
                 <DialogDescription>Acesse uma área disponível para sua conta.</DialogDescription>
               </DialogHeader>
-              <input autoFocus type="search" aria-label="Buscar páginas" value={searchQuery}
+              <input
+                autoFocus
+                type="search"
+                aria-label="Buscar páginas"
+                value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="min-h-11 rounded-md border bg-background px-3" />
+                className="min-h-11 rounded-md border bg-background px-3"
+              />
               <div className="space-y-1">
                 {commandTargets.length === 0 && <p role="status">Nenhuma página encontrada.</p>}
-                {commandTargets.map((item) => <button key={item.path} type="button"
-                  onClick={() => openTarget(item.path)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-muted focus-visible:bg-muted">
-                  <item.icon size={18} aria-hidden="true" />{item.title}
-                </button>)}
+                {commandTargets.map((item) => (
+                  <button
+                    key={item.path}
+                    type="button"
+                    onClick={() => openTarget(item.path)}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-muted focus-visible:bg-muted"
+                  >
+                    <item.icon size={18} aria-hidden="true" />
+                    {item.title}
+                  </button>
+                ))}
               </div>
             </DialogContent>
           </Dialog>
@@ -732,7 +769,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 variant="ghost"
                 size="icon"
                 aria-label="Notificações"
-                onClick={() => navigate({ to: (isPortal ? "/portal-cliente/notificacoes" : "/notificacoes") as never })}
+                onClick={() =>
+                  navigate({
+                    to: (isPortal ? "/portal-cliente/notificacoes" : "/notificacoes") as never,
+                  })
+                }
               >
                 <Bell size={20} aria-hidden="true" />
               </Button>
@@ -812,22 +853,40 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
         {isMobile && isAuthenticated && !isPortal && (
-          <nav aria-label="Navegação principal no celular"
-            className="grid shrink-0 grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)]">
-            {([
-              ["/processos", "Casos", Gavel],
-              ["/aprovacoes", "Aprovações", ShieldCheck],
-              ["/notificacoes", "Avisos", Bell],
-              ["/perfil", "Perfil", UserIcon],
-            ] as const).filter(([path]) =>
-              path === "/processos" ? isAdmin || permissions.includes("process.view") :
-              path === "/aprovacoes" ? isAdmin || permissions.includes("draft.view") : true
-            ).map(([path, label, Icon]) => (
-              <Link key={path} to={path} aria-current={location.pathname === path || location.pathname.startsWith(path + "/") ? "page" : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary">
-                <Icon size={20} aria-hidden="true" />{label}
-              </Link>
-            ))}
+          <nav
+            aria-label="Navegação principal no celular"
+            className="grid shrink-0 grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)]"
+          >
+            {(
+              [
+                ["/processos", "Casos", Gavel],
+                ["/aprovacoes", "Aprovações", ShieldCheck],
+                ["/notificacoes", "Avisos", Bell],
+                ["/perfil", "Perfil", UserIcon],
+              ] as const
+            )
+              .filter(([path]) =>
+                path === "/processos"
+                  ? isAdmin || permissions.includes("process.view")
+                  : path === "/aprovacoes"
+                    ? isAdmin || permissions.includes("draft.view")
+                    : true,
+              )
+              .map(([path, label, Icon]) => (
+                <Link
+                  key={path}
+                  to={path}
+                  aria-current={
+                    location.pathname === path || location.pathname.startsWith(path + "/")
+                      ? "page"
+                      : undefined
+                  }
+                  className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
           </nav>
         )}
       </div>
