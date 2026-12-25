@@ -15,6 +15,16 @@ async function responseFrom(respondWith: ReturnType<typeof vi.fn>): Promise<Resp
   return (await promise) as Response;
 }
 
+function publicResponse(path: string, body = "rede", contentType?: string) {
+  const type = contentType ?? (path.endsWith(".png") ? "image/png" : path.endsWith(".html") ? "text/html" : "application/json");
+  const response = new Response(body, { headers: { "Content-Type": type } });
+  Object.defineProperties(response, {
+    type: { value: "basic" },
+    url: { value: new URL(path, "https://app.test").href },
+  });
+  return response;
+}
+
 function worker() {
   const handlers: Record<string, (event: never) => void> = {};
   const put = vi.fn(async (_path: string, _response: Response) => {});
@@ -35,14 +45,7 @@ function worker() {
   const openWindow = vi.fn(async (_url: string) => {});
   const fetch = vi.fn(async (request: Request): Promise<Response> => {
     const path = new URL(request.url).pathname;
-    const type = path.endsWith(".png")
-      ? "image/png"
-      : path.endsWith(".html")
-        ? "text/html"
-        : "application/json";
-    const response = new Response("rede", { headers: { "Content-Type": type } });
-    Object.defineProperty(response, "type", { value: "basic" });
-    return response;
+    return publicResponse(path);
   });
   runInNewContext(readFileSync("public/sw.js", "utf8"), {
     self: {
@@ -106,6 +109,7 @@ function worker() {
     match,
     open,
     has,
+    keys,
     del,
     claim,
     skipWaiting,
@@ -146,24 +150,32 @@ describe("W1 — limites PWA e offline", () => {
     expect(sw.claim).toHaveBeenCalledOnce();
   });
 
-  it("remove cache parcialmente gravado se uma escrita falhar", async () => {
+  it("não ativa cache parcialmente gravado se uma escrita falhar", async () => {
     const sw = worker();
     sw.put.mockRejectedValueOnce(new Error("quota"));
     await expect(sw.lifetime("install")).rejects.toThrow("quota");
-    expect(sw.del).toHaveBeenCalledWith("dz23-juridico-public-v6");
+    expect(sw.del).not.toHaveBeenCalled();
     expect(sw.skipWaiting).not.toHaveBeenCalled();
   });
 
   it("preserva cache existente e versões desconhecidas durante atualização", async () => {
     const sw = worker();
     sw.has.mockResolvedValueOnce(true);
-    sw.match.mockResolvedValue(new Response("público"));
+    sw.match.mockImplementation(async (path) => publicResponse(path, "público"));
     await sw.lifetime("install");
     expect(sw.put).not.toHaveBeenCalled();
     expect(sw.del).not.toHaveBeenCalled();
     sw.keys.mockResolvedValueOnce(["dz23-juridico-public-v7", "dz23-juridico-public-v5"]);
     await sw.lifetime("activate");
     expect(sw.del.mock.calls).toEqual([["dz23-juridico-public-v5"]]);
+  });
+
+  it("descarta respostas de cache sintéticas e busca o recurso público válido", async () => {
+    const sw = worker();
+    sw.match.mockResolvedValueOnce(new Response("conteúdo adulterado"));
+    const response = await responseFrom(sw.request("/manifest.json"));
+    expect(await response.text()).toBe("rede");
+    expect(sw.fetch).toHaveBeenCalledOnce();
   });
 
   it("exibe push neutro e abre somente a central sem usar o payload", async () => {
@@ -205,7 +217,7 @@ describe("W1 — limites PWA e offline", () => {
 
   it("serve imagens públicas instaladas mesmo com credenciais do navegador", async () => {
     const sw = worker();
-    sw.match.mockResolvedValueOnce(new Response("imagem pública"));
+    sw.match.mockResolvedValueOnce(publicResponse("/dz23-juridico-mark.png", "imagem pública"));
     const result = sw.request("/dz23-juridico-mark.png", { credentials: "include" });
     expect(await (await responseFrom(result)).text()).toBe("imagem pública");
     expect(sw.fetch).not.toHaveBeenCalled();
@@ -222,7 +234,10 @@ describe("W1 — limites PWA e offline", () => {
       status,
       headers: { "Content-Type": type, "Cache-Control": control },
     });
-    Object.defineProperty(response, "type", { value: "basic" });
+    Object.defineProperties(response, {
+      type: { value: "basic" },
+      url: { value: "https://app.test/offline.html" },
+    });
     sw.fetch.mockResolvedValueOnce(response);
     await expect(sw.lifetime("install")).rejects.toThrow("Recurso público inválido");
     expect(sw.put).not.toHaveBeenCalled();
@@ -235,7 +250,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(await online.mock.calls[0]?.[0]).toBeInstanceOf(Response);
     expect(sw.open).not.toHaveBeenCalled();
     sw.fetch.mockRejectedValueOnce(new Error("offline"));
-    sw.match.mockResolvedValueOnce(new Response("offline público"));
+    sw.match.mockResolvedValueOnce(publicResponse("/offline.html", "offline público"));
     const offline = sw.request("/privado", { mode: "navigate" });
     const response = await responseFrom(offline);
     expect(response.status).toBe(503);

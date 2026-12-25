@@ -10,10 +10,19 @@ type Handler = (event: {
 }) => void;
 
 function createWorker() {
+  function publicResponse(path: string, body: string) {
+    const type = path.endsWith(".html") ? "text/html" : path.endsWith(".png") ? "image/png" : "application/json";
+    const response = new Response(body, { headers: { "Content-Type": type } });
+    Object.defineProperties(response, {
+      type: { value: "basic" },
+      url: { value: new URL(path, "https://dz23.example").href },
+    });
+    return response;
+  }
   const handlers: Record<string, Handler> = {};
   const cache = {
     put: vi.fn((_path: string, _response: Response) => Promise.resolve()),
-    match: vi.fn((_path: string) => Promise.resolve(new Response("offline"))),
+    match: vi.fn((path: string) => Promise.resolve(publicResponse(path, "offline"))),
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
@@ -24,14 +33,7 @@ function createWorker() {
   };
   const fetch = vi.fn(async (request: Request) => {
     const path = new URL(request.url).pathname;
-    const type = path.endsWith(".html")
-      ? "text/html"
-      : path.endsWith(".png")
-        ? "image/png"
-        : "application/json";
-    const response = new Response("public", { headers: { "Content-Type": type } });
-    Object.defineProperty(response, "type", { value: "basic" });
-    return response;
+    return publicResponse(path, "public");
   });
   const self = {
     location: { origin: "https://dz23.example" },

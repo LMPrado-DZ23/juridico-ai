@@ -14,52 +14,50 @@ const ASSET_TYPES = {
   "/dz23-juridico-mark.png": ["image/png"],
 };
 
-async function publicAssetResponse(path) {
-  const response = await fetch(
-    new Request(new URL(path, self.location.origin), {
-      credentials: "omit",
-      cache: "reload",
-      redirect: "error",
-    }),
-  );
+function isPublicAsset(response, path) {
+  if (!response || !PUBLIC_ASSETS.includes(path)) return false;
   const type = (response.headers.get("Content-Type") ?? "").split(";", 1)[0].trim().toLowerCase();
   const cacheControl = response.headers.get("Cache-Control") ?? "";
   const vary = response.headers.get("Vary") ?? "";
-  if (
-    response.status !== 200 ||
-    response.type !== "basic" ||
-    response.redirected ||
-    !ASSET_TYPES[path].includes(type) ||
-    /(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) ||
-    vary
-      .split(",")
-      .some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
-  ) {
+  return response.status === 200 && response.type === "basic" && !response.redirected &&
+    response.url === new URL(path, self.location.origin).href && ASSET_TYPES[path].includes(type) &&
+    !/(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) &&
+    !vary.split(",").some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()));
+}
+
+async function publicAssetResponse(path) {
+  const response = await fetch(new Request(new URL(path, self.location.origin), {
+    credentials: "omit", cache: "reload", redirect: "error",
+  }));
+  if (!isPublicAsset(response, path)) {
     throw new Error("Recurso público inválido para cache.");
   }
   return response;
 }
 
+async function cachedPublicAsset(path) {
+  const response = await caches.match(path, { cacheName: CACHE_NAME });
+  return isPublicAsset(response, path) ? response : undefined;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      // Uma instalação com a mesma versão nunca altera o cache já ativo.
-      if (await caches.has(CACHE_NAME)) {
-        const entries = await Promise.all(
-          PUBLIC_ASSETS.map((path) => caches.match(path, { cacheName: CACHE_NAME })),
-        );
-        if (entries.some((entry) => !entry)) throw new Error("Cache público existente incompleto.");
+      // Entradas válidas permanecem intactas. Uma instalação interrompida pode ser retomada.
+      const entries = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
+      const missing = PUBLIC_ASSETS.filter((_path, index) => !entries[index]);
+      if (missing.length === 0) {
         await self.skipWaiting();
         return;
       }
-      const responses = await Promise.all(PUBLIC_ASSETS.map(publicAssetResponse));
+      const responses = await Promise.all(missing.map(publicAssetResponse));
       const cache = await caches.open(CACHE_NAME);
       const writes = await Promise.allSettled(
-        responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
+        responses.map((response, index) => cache.put(missing[index], response)),
       );
       const failure = writes.find((result) => result.status === "rejected");
       if (failure) {
-        await caches.delete(CACHE_NAME);
+        // Uma instalação concorrente pode usar o mesmo cache. Nunca o exclua aqui.
         throw failure.reason;
       }
       await self.skipWaiting();
@@ -95,7 +93,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).catch(async () => {
         try {
-          const offline = await caches.match("/offline.html", { cacheName: CACHE_NAME });
+          const offline = await cachedPublicAsset("/offline.html");
           if (!offline) return Response.error();
           const headers = new Headers();
           headers.set("Content-Type", "text/html; charset=utf-8");
@@ -122,8 +120,7 @@ self.addEventListener("fetch", (event) => {
   if (url.search || !PUBLIC_ASSETS.includes(url.pathname)) return;
   // A leitura usa apenas o cache instalado. Uma ausência nunca grava a resposta.
   event.respondWith(
-    caches
-      .match(url.pathname, { cacheName: CACHE_NAME })
+    cachedPublicAsset(url.pathname)
       .catch(() => undefined)
       .then((cached) => cached ?? publicAssetResponse(url.pathname)),
   );
