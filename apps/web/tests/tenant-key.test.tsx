@@ -58,13 +58,22 @@ describe("chave própria de IA", () => {
     expect(KeyOverviewSchema.safeParse({ ...overview, chaves: [{ provedor: "legado", ultimos_quatro: "1234" }, { provedor: "legado", ultimos_quatro: "1234" }] }).success).toBe(false);
   });
 
-  it("aceita sufixos literais não-controle e rejeita controles ou tamanho inválido", () => {
-    const key = "segredo-!@é#";
+  it("aceita sufixos ASCII imprimíveis sem espaços e rejeita os demais", () => {
+    const key = "segredo-!@##";
     const summary = (suffix: string) => ({ ...overview, chaves: [{ provedor: "openai", ultimos_quatro: suffix }] });
     expect(KeyOverviewSchema.safeParse(summary(key.slice(-4))).success).toBe(true);
     expect(KeyOverviewSchema.safeParse(summary("a\u0000bc")).success).toBe(false);
     expect(KeyOverviewSchema.safeParse(summary("abc")).success).toBe(false);
     expect(KeyOverviewSchema.safeParse(summary("abcde")).success).toBe(false);
+    const mutation = (chave: string) => ({
+      acao: "trocar", provedor: "openai", desafio_id: "d", codigo_mfa: "123456", chave,
+      aceite_lgpd: { tipo_conta: "Conta", sem_treinamento: true, retencao: true, contrato: true, transferencia: true },
+    });
+    expect(KeyMutationSchema.safeParse(mutation(key)).success).toBe(true);
+    for (const suffix of ["abc ", "abé#", "ab\u202ec", "ab\u200bc", "ab\n#", "ab😀"]) {
+      expect(KeyOverviewSchema.safeParse(summary(suffix)).success).toBe(false);
+      expect(KeyMutationSchema.safeParse(mutation("segredo-" + suffix)).success).toBe(false);
+    }
   });
   it("preserva pendência em memória ao remontar se a gravação no storage falhar", async () => {
     const storageWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {

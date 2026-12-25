@@ -12,10 +12,11 @@ export const HistoricalProviderSchema = z
   .string()
   .regex(/^[a-z][a-z0-9_-]{0,63}$/);
 export const KeyActionSchema = z.enum(["cadastrar", "trocar", "apagar"]);
+const keySuffixPattern = /^[!-~]{4}$/;
 export const KeyViewSchema = z
   .object({
     provedor: HistoricalProviderSchema,
-    ultimos_quatro: z.string().regex(/^[^\p{Cc}]{4}$/u),
+    ultimos_quatro: z.string().regex(keySuffixPattern),
   })
   .strict();
 export const KeyOverviewSchema = z
@@ -64,7 +65,7 @@ const KeyWriteSchema = z
       .string()
       .min(8)
       .max(4096)
-      .refine((value) => value.trim().length >= 8),
+      .refine((value) => value.trim().length >= 8 && keySuffixPattern.test(value.slice(-4))),
     aceite_lgpd: z
       .object({
         tipo_conta: z.string().min(1).max(120),
