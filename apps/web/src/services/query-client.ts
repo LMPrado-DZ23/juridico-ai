@@ -1,24 +1,41 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, type QueryKey } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-/**
- * Factory to create a pre-configured QueryClient
- */
-export const createQueryClient = () => {
-  return new QueryClient({
+const identityKeys = new Set(["session", "profile"]);
+
+function isIdentityQuery(key: QueryKey) {
+  return identityKeys.has(String(key[0] ?? ""));
+}
+
+type SessionIdentity = { user?: { id?: string } } | null;
+type ProfileIdentity = { company_id?: string | null } | null;
+
+/** Mantém consultas de negócio separadas por identidade e descarta dados da fronteira anterior. */
+export function createQueryClient() {
+  let userId: string | null = null;
+  let companyId: string | null = null;
+
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 1000 * 60 * 5, // 5 minutes
-        gcTime: 1000 * 60 * 30, // 30 minutes (replaces cacheTime)
-        refetchOnWindowFocus: false, // Prevents aggressive refetching
+        staleTime: 1000 * 60 * 5,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
         retry: (failureCount, error: unknown) => {
-          // Don't retry on auth or validation errors
           if (
             error &&
             typeof error === "object" &&
-            "type" in error &&
-            (error.type === "unauthorized" || error.type === "validation")
+            "kind" in error &&
+            [
+              "unauthorized",
+              "forbidden",
+              "validation",
+              "aborted",
+              "expired",
+              "not_found",
+              "invalid_response",
+            ].includes(String(error.kind))
           )
             return false;
           return failureCount < 2;
@@ -33,4 +50,32 @@ export const createQueryClient = () => {
       },
     },
   });
-};
+
+  // Permissões e flags também dependem da empresa, mesmo quando a chave não a inclui.
+  const removeTenantQueries = () => {
+    client.removeQueries({ predicate: (query) => !isIdentityQuery(query.queryKey) });
+    client.getMutationCache().clear();
+  };
+
+  client.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "success") return;
+    const { queryKey, state } = event.query;
+    if (queryKey[0] === "session") {
+      const nextUser = (state.data as SessionIdentity)?.user?.id ?? null;
+      if (nextUser === userId) return;
+      userId = nextUser;
+      companyId = null;
+      removeTenantQueries();
+      client.removeQueries({
+        predicate: (query) => isIdentityQuery(query.queryKey) && query.queryKey[0] !== "session",
+      });
+    } else if (queryKey[0] === "profile" && userId && queryKey[1] === userId) {
+      const nextCompany = (state.data as ProfileIdentity)?.company_id ?? null;
+      if (nextCompany === companyId) return;
+      companyId = nextCompany;
+      removeTenantQueries();
+    }
+  });
+
+  return client;
+}

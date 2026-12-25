@@ -1,23 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  LEGACY_SESSION_INVALIDATED,
+  invalidateLegacySession,
+  verifyLegacySession,
+} from "@/services/auth/legacy-session";
 
 type AuthSession = Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"];
-type AuthProfile = {
-  id: string;
-  email?: string;
-  full_name?: string;
-  avatar_url?: string;
-  company_id: string;
-  role_id: string;
-  role?: { name?: string | null } | null;
-};
-type ProfileQueryResult = { data: AuthProfile | null; error: Error | null };
-type PermissionQueryResult = {
-  data: Array<{ permissions?: { name?: string | null } | null }> | null;
-  error: Error | null;
-};
-
 const hasSupabaseConfig = Boolean(
   import.meta.env.VITE_SUPABASE_URL &&
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
@@ -34,10 +25,10 @@ export function useAuth() {
   const queryClient = useQueryClient();
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<AuthSession>(null);
-  const lastCompanyId = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     let mounted = true;
+    let generation = 0;
 
     if (!hasSupabaseConfig) {
       setSession(null);
@@ -48,7 +39,39 @@ export function useAuth() {
       };
     }
 
-    withTimeout(
+    const onInvalidated = () => {
+      generation++;
+      if (!mounted) return;
+      setSession(null);
+      setAuthReady(true);
+      queryClient.clear();
+      queryClient.setQueryData(["session"], null);
+    };
+    window.addEventListener(LEGACY_SESSION_INVALIDATED, onInvalidated);
+
+    const applySession = async (candidate: AuthSession, ticket: number) => {
+      if (!mounted || ticket !== generation) return;
+      if (!candidate) {
+        setSession(null);
+        setAuthReady(true);
+        queryClient.setQueryData(["session"], null);
+        return;
+      }
+      if (
+        !(await verifyLegacySession(
+          candidate.user.id,
+          () => mounted && ticket === generation,
+          candidate.access_token,
+        ))
+      )
+        return;
+      if (!mounted || ticket !== generation) return;
+      setSession(candidate);
+      setAuthReady(true);
+      queryClient.setQueryData(["session"], candidate);
+    };
+    const initialTicket = ++generation;
+    void withTimeout(
       supabase.auth.getSession().then(({ data, error }) => {
         if (error) throw error;
         return data.session;
@@ -56,52 +79,38 @@ export function useAuth() {
       2500,
       null,
     )
-      .then((initialSession) => {
-        if (!mounted) return;
-        setSession(initialSession);
-        queryClient.setQueryData(["session"], initialSession);
-      })
+      .then((candidate) => applySession(candidate, initialTicket))
       .catch(() => {
-        if (!mounted) return;
-        // Falha fechada: sem sessão confirmada, nada é liberado.
-        setSession(null);
-        queryClient.setQueryData(["session"], null);
-      })
-      .finally(() => {
-        if (mounted) setAuthReady(true);
+        if (mounted && initialTicket === generation) invalidateLegacySession();
       });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (
-        event !== "INITIAL_SESSION" &&
         event !== "SIGNED_IN" &&
         event !== "SIGNED_OUT" &&
         event !== "USER_UPDATED" &&
         event !== "TOKEN_REFRESHED"
       )
         return;
-      setSession(nextSession);
-      setAuthReady(true);
-      queryClient.setQueryData(["session"], nextSession);
+      const ticket = ++generation;
+      const current = queryClient.getQueryData<AuthSession>(["session"]);
+      if (!nextSession || current?.user.id !== nextSession.user.id) {
+        setSession(null);
+        setAuthReady(!nextSession);
+        queryClient.setQueryData(["session"], null);
+      }
+      // getUser fora do callback evita bloquear o lock interno do Supabase.
       window.setTimeout(() => {
-        if (nextSession?.user?.id) {
-          queryClient.invalidateQueries({ queryKey: ["profile", nextSession.user.id] });
-        } else {
-          queryClient.removeQueries({ queryKey: ["profile"] });
-          queryClient.removeQueries({ queryKey: ["permissions"] });
-          queryClient.removeQueries({ queryKey: ["feature-flags"] });
-          // Dados do Portal são sensíveis à sessão e ao grant atual; nunca
-          // podem sobreviver a logout/reautenticação no mesmo QueryClient.
-          queryClient.removeQueries({ queryKey: ["portal-summary"] });
-          queryClient.removeQueries({ queryKey: ["portal-processes"] });
-        }
+        void applySession(nextSession, ticket);
       }, 0);
     });
 
     return () => {
       mounted = false;
+      generation++;
+      window.removeEventListener(LEGACY_SESSION_INVALIDATED, onInvalidated);
       subscription.unsubscribe();
     };
   }, [queryClient]);
@@ -117,88 +126,21 @@ export function useAuth() {
     queryFn: async () => {
       if (!user?.id) return null;
 
-      const result = await withTimeout<ProfileQueryResult | null>(
-        Promise.resolve(
-          supabase
-            .from("users")
-            .select("*, role:roles(id, name)")
-            .eq("id", user.id)
-            .maybeSingle() as unknown as Promise<ProfileQueryResult>,
-        ),
-        3500,
-        null,
-      );
-
-      // Timeout, erro ou perfil ausente não concedem acesso: o estado de erro é propagado
-      // e nenhum perfil substituto é inventado a partir dos metadados da sessão.
-      if (!result) throw new Error("PROFILE_TIMEOUT");
-      if (result.error) throw result.error;
-      return result.data ?? null;
+      return authService.getProfile(user.id);
     },
     enabled: authReady && !!user?.id,
-    staleTime: 1000 * 60 * 15,
+    staleTime: 0,
+    refetchOnMount: false,
+    refetchOnWindowFocus: "always",
     retry: false,
   });
 
-  const {
-    data: permissions = [],
-    isLoading: isPermissionsLoading,
-    isError: isPermissionsError,
-  } = useQuery({
-    queryKey: ["permissions", profileData?.role_id],
-    queryFn: async () => {
-      if (!profileData?.role_id) return [];
+  const permissions = isProfileError ? [] : (profileData?.permissions ?? []);
 
-      const result = await withTimeout<PermissionQueryResult | null>(
-        Promise.resolve(
-          supabase
-            .from("role_permissions")
-            .select("permissions(name)")
-            .eq("role_id", profileData.role_id) as unknown as Promise<PermissionQueryResult>,
-        ),
-        2500,
-        null,
-      );
+  const profile = isProfileError ? undefined : profileData;
 
-      if (!result) throw new Error("PERMISSIONS_TIMEOUT");
-      if (result.error) throw result.error;
-
-      const mapped = result.data?.map((p) => p.permissions?.name).filter(Boolean) || [];
-      return mapped;
-    },
-    enabled: !!profileData?.role_id,
-    staleTime: 1000 * 60 * 30,
-    retry: false,
-  });
-
-  const profile = profileData;
-
-  // Troca de empresa: limpa todo o cache de dados para não vazar informação entre empresas.
-  useEffect(() => {
-    const companyId = profile?.company_id ?? null;
-    if (lastCompanyId.current === undefined) {
-      // A ausência inicial do perfil faz parte da hidratação da sessão, não
-      // representa uma troca de empresa. Registre somente a primeira empresa
-      // autenticada para evitar invalidar queries recém-montadas.
-      if (companyId !== null) lastCompanyId.current = companyId;
-      return;
-    }
-    if (lastCompanyId.current !== companyId) {
-      lastCompanyId.current = companyId;
-      // Troca de empresa invalida dados de negócio, mas não pode remover o
-      // próprio perfil/permissões que determinaram a empresa atual. Limpar o
-      // QueryClient inteiro fazia o perfil alternar entre null e a empresa
-      // autenticada, mantendo telas protegidas em carregamento infinito.
-      const identityQueries = new Set(["session", "profile", "permissions", "feature-flags"]);
-      queryClient.removeQueries({
-        predicate: (query) => !identityQueries.has(String(query.queryKey[0] ?? "")),
-      });
-      queryClient.setQueryData(["session"], session);
-    }
-  }, [profile?.company_id, queryClient, session]);
-
-  const loading =
-    !authReady || (!!user && isProfileLoading) || (!!profileData?.role_id && isPermissionsLoading);
+  // A fronteira de empresa é limpa sincronamente pelo assinante do QueryClient.
+  const loading = !authReady || (!!user && isProfileLoading);
 
   const isAdmin =
     profile?.role?.name === "SUPER_ADMIN" ||
@@ -214,6 +156,6 @@ export function useAuth() {
     isAdmin,
     permissions,
     // Sinaliza falha de carregamento: a interface deve tratar como acesso negado, não como liberado.
-    hasProfileError: isProfileError || isPermissionsError,
+    hasProfileError: isProfileError,
   };
 }

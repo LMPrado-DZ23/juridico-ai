@@ -1,24 +1,40 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  beginPasswordRecovery,
+  discardPasswordRecovery,
+  updateRecoveredPassword,
+} from "@/services/auth/password-recovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { toast } from "sonner";
-import { getLogger } from "@/services/logger";
-
-const logger = getLogger("ResetPasswordPage");
 
 export function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [recovery, setRecovery] = useState<"checking" | "ready" | "invalid">("checking");
+  const mountedRef = useRef(false);
   const navigate = useNavigate();
+  useEffect(() => {
+    mountedRef.current = true;
+    void beginPasswordRecovery().then((valid) => {
+      if (mountedRef.current) setRecovery(valid ? "ready" : "invalid");
+    });
+    return () => {
+      mountedRef.current = false;
+      queueMicrotask(() => {
+        if (!mountedRef.current) discardPasswordRecovery();
+      });
+    };
+  }, []);
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (recovery !== "ready" || loading) return;
     if (password !== confirmPassword) {
       toast.error("As senhas não coincidem");
       return;
@@ -27,26 +43,15 @@ export function ResetPasswordPage() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: password,
-      });
-
-      if (error) {
-        logger.error("Password update failed", { error: error.message });
-        toast.error("Erro ao atualizar senha", {
-          description: error.message,
-        });
+      if (!(await updateRecoveredPassword(password))) {
+        toast.error("Não foi possível atualizar a senha. Solicite um novo link se necessário.");
         return;
       }
-
-      logger.info("Password updated successfully");
-      toast.success("Senha atualizada!", {
-        description: "Sua senha foi alterada com sucesso.",
-      });
-      navigate({ to: "/" });
-    } catch (err) {
-      logger.error("Unexpected error during password update", { error: err });
-      toast.error("Ocorreu um erro inesperado.");
+      toast.success("Senha atualizada!");
+      discardPasswordRecovery();
+      void navigate({ to: "/auth/login", replace: true });
+    } catch {
+      toast.error("Não foi possível atualizar a senha.");
     } finally {
       setLoading(false);
     }
@@ -64,35 +69,46 @@ export function ResetPasswordPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Nova senha</h1>
           <CardDescription>Escolha uma nova senha segura para sua conta</CardDescription>
         </CardHeader>
-        <form onSubmit={handleUpdate}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="password">Nova senha</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirmar nova senha</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                required
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
-              {loading ? "Atualizando..." : "Atualizar senha"}
+        {recovery === "checking" && <p role="status">Validando o link de recuperação…</p>}
+        {recovery === "invalid" && (
+          <div role="alert">
+            <p>Link inválido, expirado ou indisponível. Solicite uma nova recuperação.</p>
+            <Button onClick={() => void navigate({ to: "/auth/forgot-password" })}>
+              Solicitar novo link
             </Button>
-          </CardFooter>
-        </form>
+          </div>
+        )}
+        {recovery === "ready" && (
+          <form onSubmit={handleUpdate}>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="password">Nova senha</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirmar nova senha</Label>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
+                {loading ? "Atualizando..." : "Atualizar senha"}
+              </Button>
+            </CardFooter>
+          </form>
+        )}
       </Card>
     </div>
   );

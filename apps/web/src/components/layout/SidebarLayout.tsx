@@ -36,9 +36,15 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../hooks/use-auth";
 import { useFeatureFlags } from "../../hooks/use-feature-flags";
 import { useIsMobile } from "../../hooks/use-mobile";
-import { Sheet, SheetContent, SheetTrigger } from "../../components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetTitle,
+  SheetDescription,
+} from "../../components/ui/sheet";
 
-import { supabase } from "../../integrations/supabase/client";
+import { logoutLegacySession } from "@/services/auth/legacy-logout";
 
 import {
   DropdownMenu,
@@ -325,7 +331,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -340,7 +346,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, isMobile]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -348,7 +354,13 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     if (!query) return;
 
     const targets = menuGroups.flatMap((g) => g.items);
-    const match = targets.find((item) => item.keywords?.some((k) => query.includes(k)));
+    const match = targets.find(
+      (item) =>
+        (!item.permissions?.length ||
+          isAdmin ||
+          item.permissions.some((permission) => permissions.includes(permission))) &&
+        item.keywords?.some((keyword) => query.includes(keyword)),
+    );
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
@@ -359,9 +371,13 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    const revoked = await logoutLegacySession();
     queryClient.clear();
-    window.location.href = "/";
+    if (revoked) {
+      void navigate({ to: "/", replace: true });
+    } else {
+      void navigate({ to: "/auth/login", search: { saida: "local" }, replace: true });
+    }
   };
 
   const isPublic =
@@ -372,6 +388,26 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   if (isPublic) {
     return <>{children}</>;
+  }
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background" role="status">
+        Carregando área segura…
+      </main>
+    );
+  }
+
+  if (isAuthenticated && (hasProfileError || !profile)) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4">
+        <div className="space-y-4 text-center">
+          <h1 className="text-xl font-semibold">Perfil indisponível</h1>
+          <p>Não foi possível confirmar as permissões desta sessão.</p>
+          <Button onClick={() => void handleLogout()}>Sair da sessão</Button>
+        </div>
+      </main>
+    );
   }
 
   const noPermissions = !loading && !isAdmin && permissions.length === 0;
@@ -397,7 +433,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     );
   }
 
-  const SidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
+  // Render directly so state changes preserve the existing navigation DOM and focus.
+  const renderSidebarContent = (isMobileView = false) => (
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
       <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">
         <div className="flex items-center gap-2">
@@ -462,13 +499,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             {group.items.map((item) => {
               const isActive =
                 location.pathname === item.path ||
-                (item.path !== "/" && location.pathname.startsWith(item.path));
+                (item.path !== "/" && location.pathname.startsWith(`${item.path}/`));
 
               const content = (
                 <Link
                   key={item.title}
                   to={item.path}
                   aria-current={isActive ? "page" : undefined}
+                  aria-label={item.title}
+                  onClick={() => {
+                    if (isMobileView) setMobileOpen(false);
+                  }}
                   title={collapsed && !isMobileView ? item.title : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -606,19 +647,19 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       {!isMobile && (
         <aside
           className={cn(
-            "border-r bg-card transition-all duration-300 z-20 shrink-0",
+            "border-r bg-card transition-[width] duration-300 motion-reduce:transition-none z-20 shrink-0",
             collapsed ? "w-16" : "w-64",
           )}
         >
-          <SidebarContent />
+          {renderSidebarContent()}
         </aside>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0 h-full">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full">
         <OfflineBanner />
 
-        <header className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
-          <div className="flex items-center gap-4 flex-1">
+        <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 border-b bg-card px-4 py-2 md:h-16 md:px-6 shrink-0 z-10">
+          <div className="flex items-center gap-4">
             {isMobile && (
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
@@ -627,30 +668,34 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="p-0 w-72">
-                  <SidebarContent isMobileView />
+                  <SheetTitle className="sr-only">{"Menu de navega\u00e7\u00e3o"}</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    {"Acesse os m\u00f3dulos dispon\u00edveis da aplica\u00e7\u00e3o."}
+                  </SheetDescription>
+                  {renderSidebarContent(true)}
                 </SheetContent>
               </Sheet>
             )}
-            <form
-              onSubmit={handleSearch}
-              className="relative w-full max-w-md hidden md:block"
-              role="search"
-            >
-              <Search
-                className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                placeholder="Buscar processos, documentos, peças…"
-                aria-label="Buscar nos módulos disponíveis"
-                className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
           </div>
+          <form
+            onSubmit={handleSearch}
+            className="relative col-span-3 row-start-2 w-full md:col-span-1 md:row-start-1 md:max-w-md"
+            role="search"
+          >
+            <Search
+              className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              placeholder="Buscar processos, documentos, peças…"
+              aria-label="Buscar nos módulos disponíveis"
+              className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </form>
 
-          <div className="flex items-center gap-2">
+          <div className="col-start-3 row-start-1 flex items-center gap-2">
             {isPortal && (
               <Button
                 variant="ghost"

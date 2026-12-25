@@ -1,0 +1,45 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  verifyLegacySession,
+  LEGACY_SESSION_INVALIDATED,
+} from "../src/services/auth/legacy-session";
+
+const mocks = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
+const stableSignal = new AbortController().signal;
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { auth: { getUser: mocks.getUser } },
+  legacySessionSignal: () => stableSignal,
+  clearLegacyAuthMemory: mocks.clear,
+}));
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("Verificação de sessão legada", () => {
+  it("preserva a sessão nova quando a verificação anterior falha", async () => {
+    let generation = 1;
+    let reject!: (error: Error) => void;
+    mocks.getUser.mockReturnValueOnce(
+      new Promise((_, fail) => {
+        reject = fail;
+      }),
+    );
+    const invalidated = vi.fn();
+    window.addEventListener(LEGACY_SESSION_INVALIDATED, invalidated);
+    try {
+      const pending = verifyLegacySession("user-a", () => generation === 1, "token-a");
+      generation = 2;
+      reject(new Error("offline"));
+      expect(await pending).toBe(false);
+      expect(mocks.clear).not.toHaveBeenCalled();
+      expect(invalidated).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(LEGACY_SESSION_INVALIDATED, invalidated);
+    }
+  });
+
+  it("invalida a geração atual quando a verificação falha", async () => {
+    mocks.getUser.mockRejectedValueOnce(new Error("offline"));
+    expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
+    expect(mocks.clear).toHaveBeenCalledOnce();
+  });
+});
