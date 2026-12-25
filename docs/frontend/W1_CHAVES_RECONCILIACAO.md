@@ -21,3 +21,13 @@ continuam limitados ao enum de provedores conhecidos e à lista permitida.
 O servidor deve autorizar a exclusão pela identidade e associação à empresa,
 inclusive para provedores descontinuados, e validar o desafio MFA de uso único.
 O formato dos campos enviados permanece o mesmo.
+
+## Risco condicional de exclusão histórica
+
+O achado alto do Qwen é condicional à ausência de autorização no backend.
+No portão G-WEB-2/F4, verificar que a empresa deriva da identidade autenticada,
+que o papel é administrador dessa empresa e que o MFA de uso único está vinculado
+à exclusão, ao provedor e à empresa. Incluir testes negativos com outro tenant,
+papel sem privilégio, MFA inválido, reutilizado ou vinculado a outra operação.
+O controle compensatório até a implementação e verificação do backend é manter
+a rota ausente. A revisão externa permanece pendente, sem aprovação registrada.

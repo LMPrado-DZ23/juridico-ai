@@ -52,6 +52,20 @@ afterEach(() => {
 });
 
 describe("chave própria de IA", () => {
+  it("rejeita provedores e chaves duplicados no resumo", () => {
+    expect(KeyOverviewSchema.safeParse({ ...overview, provedores_permitidos: ["openai", "openai"] }).success).toBe(false);
+    expect(KeyOverviewSchema.safeParse({ ...overview, chaves: [...overview.chaves, { provedor: "openai", ultimos_quatro: "5678" }] }).success).toBe(false);
+    expect(KeyOverviewSchema.safeParse({ ...overview, chaves: [{ provedor: "legado", ultimos_quatro: "1234" }, { provedor: "legado", ultimos_quatro: "1234" }] }).success).toBe(false);
+  });
+
+  it("aceita sufixos literais não-controle e rejeita controles ou tamanho inválido", () => {
+    const key = "segredo-!@é#";
+    const summary = (suffix: string) => ({ ...overview, chaves: [{ provedor: "openai", ultimos_quatro: suffix }] });
+    expect(KeyOverviewSchema.safeParse(summary(key.slice(-4))).success).toBe(true);
+    expect(KeyOverviewSchema.safeParse(summary("a\u0000bc")).success).toBe(false);
+    expect(KeyOverviewSchema.safeParse(summary("abc")).success).toBe(false);
+    expect(KeyOverviewSchema.safeParse(summary("abcde")).success).toBe(false);
+  });
   it("preserva pendência em memória ao remontar se a gravação no storage falhar", async () => {
     const storageWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("Gravação indisponível", "QuotaExceededError");

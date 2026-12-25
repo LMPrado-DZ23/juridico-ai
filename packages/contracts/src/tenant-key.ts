@@ -15,7 +15,7 @@ export const KeyActionSchema = z.enum(["cadastrar", "trocar", "apagar"]);
 export const KeyViewSchema = z
   .object({
     provedor: HistoricalProviderSchema,
-    ultimos_quatro: z.string().regex(/^[A-Za-z0-9_-]{4}$/),
+    ultimos_quatro: z.string().regex(/^[^\p{Cc}]{4}$/u),
   })
   .strict();
 export const KeyOverviewSchema = z
@@ -32,7 +32,15 @@ export const KeyOverviewSchema = z
       .strict(),
     chaves: z.array(KeyViewSchema),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (new Set(value.provedores_permitidos).size !== value.provedores_permitidos.length) {
+      ctx.addIssue({ code: "custom", path: ["provedores_permitidos"], message: "Provedor duplicado." });
+    }
+    if (new Set(value.chaves.map((key) => key.provedor)).size !== value.chaves.length) {
+      ctx.addIssue({ code: "custom", path: ["chaves"], message: "Chave duplicada por provedor." });
+    }
+  });
 export const KeyChallengeRequestSchema = z.discriminatedUnion("acao", [
   z
     .object({ acao: z.enum(["cadastrar", "trocar"]), provedor: ProviderSchema })
