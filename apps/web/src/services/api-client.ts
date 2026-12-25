@@ -41,6 +41,7 @@ export const API_ERROR_KINDS = [
   "server",
   "offline",
   "aborted",
+  "timeout",
   "unavailable",
   "invalid_response",
 ] as const;
@@ -211,10 +212,24 @@ function errorForStatus(response: Response, body: unknown): ApiClientError {
 async function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return undefined;
   const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("json") || contentType.includes("+json")) {
-    return response.json().catch(() => undefined);
+  try {
+    return contentType.includes("json") ? await response.json() : await response.text();
+  } catch (error) {
+    if (error instanceof SyntaxError)
+      throw new ApiClientError("invalid_response", "A resposta da API não contém JSON válido.", response.status);
+    throw error;
   }
-  return response.text().catch(() => undefined);
+}
+
+function interruption(signal: AbortSignal | undefined, session: AbortSignal, timedOut: boolean) {
+  if (signal?.aborted || session.aborted)
+    return new ApiClientError("aborted", "A solicitação foi cancelada.");
+  if (timedOut) return new ApiClientError("timeout", "O tempo limite da solicitação foi excedido.");
+  return undefined;
+}
+
+function transportError(error: unknown) {
+  return new ApiClientError("offline", "Não foi possível alcançar o serviço.", undefined, undefined, error);
 }
 
 /**
@@ -244,13 +259,14 @@ async function sensitiveApiRequest<T>(path: string, options: JsonRequestOptions<
   let sessionSignal: AbortSignal | undefined;
   const abort = () => controller.abort();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
   try {
     const url = requestUrl(path);
     sessionSignal = legacySessionSignal();
     if (signal?.aborted || sessionSignal.aborted) abort();
     signal?.addEventListener("abort", abort, { once: true });
     sessionSignal.addEventListener("abort", abort, { once: true });
-    timer = setTimeout(abort, timeoutMs);
+    timer = setTimeout(() => { timedOut = true; abort(); }, timeoutMs);
     const token = await getLegacyAccessToken(expectedUserId);
     if (!token) throw sensitiveError("unauthorized", 401);
     if (controller.signal.aborted) throw sensitiveError("aborted");
@@ -295,7 +311,7 @@ async function sensitiveApiRequest<T>(path: string, options: JsonRequestOptions<
     return parsed.data;
   } catch (error) {
     if (controller.signal.aborted)
-      throw sensitiveError(signal?.aborted || sessionSignal?.aborted ? "aborted" : "offline");
+      throw sensitiveError(signal?.aborted || sessionSignal?.aborted ? "aborted" : timedOut ? "timeout" : "offline");
     if (error instanceof ApiClientError) {
       const kind = API_ERROR_KINDS.includes(error.kind) ? error.kind : "unavailable";
       const status =
@@ -332,7 +348,8 @@ async function standardApiRequest<T>(path: string, options: JsonRequestOptions<T
   const sessionSignal = legacySessionSignal();
   const abortSession = () => controller.abort();
   sessionSignal.addEventListener("abort", abortSession, { once: true });
-  const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timeout = globalThis.setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
   const abortFromCaller = () => controller.abort();
 
   if (signal) {
@@ -396,6 +413,11 @@ async function standardApiRequest<T>(path: string, options: JsonRequestOptions<T
       );
     }
     return parsed.data;
+  } catch (error) {
+    const interrupted = interruption(signal, sessionSignal, timedOut);
+    if (interrupted) throw interrupted;
+    if (error instanceof ApiClientError) throw error;
+    throw transportError(error);
   } finally {
     globalThis.clearTimeout(timeout);
     signal?.removeEventListener("abort", abortFromCaller);

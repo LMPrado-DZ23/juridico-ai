@@ -205,9 +205,30 @@ describe("apiRequest", () => {
     );
 
     const request = apiRequest("/api/v1/sintetico", { schema: ResponseSchema, timeoutMs: 10 });
-    const assertion = expect(request).rejects.toMatchObject({ kind: "offline" });
+    const assertion = expect(request).rejects.toMatchObject({ kind: "timeout" });
     await vi.advanceTimersByTimeAsync(10);
     await assertion;
     vi.useRealTimers();
   });
+  it.each([
+    [() => new Response("{", { headers: { "content-type": "application/json" } }), "invalid_response"],
+    [() => ({ status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }), json: async () => { throw new TypeError("stream failure"); } }) as unknown as Response, "offline"],
+    [() => ({ status: 200, ok: true, headers: new Headers({ "content-type": "text/plain" }), text: async () => { throw new TypeError("stream failure"); } }) as unknown as Response, "offline"],
+  ] as const)("classifica falhas ao consumir o corpo", async (makeResponse, kind) => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(makeResponse()));
+    await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject({ kind });
+  });
+
+  it("preserva cancelamento durante a leitura do corpo", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    const caller = new AbortController();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }),
+      json: async () => { caller.abort(); throw new DOMException("Aborted", "AbortError"); },
+    }));
+    await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema, signal: caller.signal }))
+      .rejects.toMatchObject({ kind: "aborted" });
+  });
+
 });
