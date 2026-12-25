@@ -3,18 +3,20 @@ import tailwindcss from "@tailwindcss/vite";
 import paginasEstaticas from "./ssg-pages.json";
 
 export default defineConfig({
-  // O pré-renderizador do Start usa a saída nativa dist/server durante o build.
-  nitro: false,
+  // A etapa de pré-renderização usa a saída nativa do Start.
+  ...(process.env.DZ23_PRERENDER_STAGE === "1" ? { nitro: false } : {}),
   tanstackStart: {
     server: { entry: "server" },
-    pages: paginasEstaticas.map((path) => ({ path })),
-    prerender: {
-      enabled: true,
-      autoStaticPathsDiscovery: false,
-      crawlLinks: false,
-      failOnError: true,
-      filter: (pagina: { path: string }) => paginasEstaticas.includes(pagina.path),
-    },
+    ...(process.env.DZ23_PRERENDER_STAGE === "1" ? {
+      pages: paginasEstaticas.map((path) => ({ path })),
+      prerender: {
+        enabled: true,
+        autoStaticPathsDiscovery: false,
+        crawlLinks: false,
+        failOnError: true,
+        filter: (pagina: { path: string }) => paginasEstaticas.includes(pagina.path),
+      },
+    } : {}),
     sitemap: { enabled: false },
   },
   vite: {

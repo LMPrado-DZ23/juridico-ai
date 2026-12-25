@@ -27,6 +27,7 @@ export function quotePricing(pricing: ApprovedPricing, profile: string, users: n
   const matches = bands.filter((b) => users >= b.minUsers && (b.maxUsers === undefined || users <= b.maxUsers));
   if (matches.length !== 1) return null;
   const band = matches[0];
+  if (!band) return null;
   const extra = users - band.minUsers;
   if (extra > 0 && band.additionalUserCents === undefined) return null;
   const monthlyCents = band.monthlyCents + extra * (band.additionalUserCents ?? 0);
