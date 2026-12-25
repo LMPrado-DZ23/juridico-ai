@@ -12,15 +12,25 @@ type Handler = (event: {
 function createWorker() {
   const handlers: Record<string, Handler> = {};
   const cache = {
-    addAll: vi.fn((_requests: Request[]) => Promise.resolve()),
-    match: vi.fn((_path: string) => Promise.resolve("offline")),
+    put: vi.fn((_path: string, _response: Response) => Promise.resolve()),
+    match: vi.fn((_path: string) => Promise.resolve(new Response("offline"))),
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
     keys: vi.fn().mockResolvedValue(["dz23-juridico-v1.2", "other-app"]),
     delete: vi.fn().mockResolvedValue(true),
   };
-  const fetch = vi.fn().mockRejectedValue(new Error("offline"));
+  const fetch = vi.fn(async (request: Request) => {
+    const path = new URL(request.url).pathname;
+    const type = path.endsWith(".html")
+      ? "text/html"
+      : path.endsWith(".png")
+        ? "image/png"
+        : "application/json";
+    const response = new Response("public", { headers: { "Content-Type": type } });
+    Object.defineProperty(response, "type", { value: "basic" });
+    return response;
+  });
   const self = {
     location: { origin: "https://dz23.example" },
     addEventListener: (name: string, handler: Handler) => {
@@ -42,7 +52,7 @@ function createWorker() {
 
 describe("cache público do service worker", () => {
   it("instala somente arquivos públicos sem credenciais e remove apenas caches próprios antigos", async () => {
-    const { handlers, cache, caches } = createWorker();
+    const { handlers, cache, caches, fetch } = createWorker();
     let work: Promise<unknown> = Promise.resolve();
     handlers.install!({
       waitUntil: (promise) => {
@@ -50,13 +60,14 @@ describe("cache público do service worker", () => {
       },
     });
     await work;
-    const requests = cache.addAll.mock.calls[0]?.[0] as Request[];
+    const requests = fetch.mock.calls.map(([request]) => request);
     expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
       "/offline.html",
       "/manifest.json",
       "/dz23-juridico-mark.png",
     ]);
     expect(requests.every((request) => request.credentials === "omit")).toBe(true);
+    expect(cache.put).toHaveBeenCalledTimes(3);
     handlers.activate!({
       waitUntil: (promise) => {
         work = promise;
@@ -69,6 +80,7 @@ describe("cache público do service worker", () => {
 
   it("não intercepta dados privados e usa página offline para navegação sem rede", async () => {
     const { handlers, cache, fetch } = createWorker();
+    fetch.mockRejectedValueOnce(new Error("offline"));
     const respondWith = vi.fn();
     const request = {
       method: "GET",
@@ -89,9 +101,11 @@ describe("cache público do service worker", () => {
       },
       respondWith,
     });
-    await expect(respondWith.mock.calls[0]?.[0]).resolves.toBe("offline");
+    const response = (await respondWith.mock.calls[0]?.[0]) as Response;
+    expect(response.status).toBe(503);
+    expect(await response.text()).toBe("offline");
     expect(fetch).toHaveBeenCalledOnce();
     expect(cache.match).toHaveBeenCalledWith("/offline.html");
-    expect(cache.addAll).not.toHaveBeenCalled();
+    expect(cache.put).not.toHaveBeenCalled();
   });
 });
