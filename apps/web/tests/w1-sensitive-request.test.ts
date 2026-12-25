@@ -119,14 +119,21 @@ describe("transporte sensível RQ48", () => {
 });
 
 describe("regressao do transporte W1", () => {
-  it.each([[401, "unauthorized"], [403, "forbidden"]])(
-    "preserva HTTP %s com JSON invalido", async (status, kind) => {
-      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{", {
-        status: Number(status), headers: { "content-type": "application/json" },
-      })));
-      await expect(apiRequest("/api/seguro", options)).rejects.toMatchObject({ kind, status });
-    },
-  );
+  it.each([
+    [401, "unauthorized"],
+    [403, "forbidden"],
+  ])("preserva HTTP %s com JSON invalido", async (status, kind) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response("{", {
+          status: Number(status),
+          headers: { "content-type": "application/json" },
+        }),
+      ),
+    );
+    await expect(apiRequest("/api/seguro", options)).rejects.toMatchObject({ kind, status });
+  });
   it("cancela enquanto aguarda a sessao", async () => {
     getSession.mockReturnValue(new Promise(() => {}));
     const fetcher = vi.fn();
@@ -139,7 +146,8 @@ describe("regressao do transporte W1", () => {
   });
   it("limita espera pela sessao", async () => {
     getSession.mockReturnValue(new Promise(() => {}));
-    await expect(apiRequest("/api/seguro", { ...options, timeoutMs: 10 }))
-      .rejects.toMatchObject({ kind: "timeout" });
+    await expect(apiRequest("/api/seguro", { ...options, timeoutMs: 10 })).rejects.toMatchObject({
+      kind: "timeout",
+    });
   });
 });

@@ -89,10 +89,12 @@ export function createQueryClient() {
     const guardedOptions = (options: Options): Options => ({
       ...options,
       onMutate: (...args) => (current() ? options.onMutate?.(...args) : undefined),
-      mutationFn: options.mutationFn && ((...args) => {
-        if (!current()) throw new Error("A identidade da sessão mudou");
-        return options.mutationFn!(...args);
-      }),
+      mutationFn:
+        options.mutationFn &&
+        ((...args) => {
+          if (!current()) throw new Error("A identidade da sessão mudou");
+          return options.mutationFn!(...args);
+        }),
       onSuccess: (...args) => (current() ? options.onSuccess?.(...args) : undefined),
       onError: (...args) => (current() ? options.onError?.(...args) : undefined),
       onSettled: (...args) => (current() ? options.onSettled?.(...args) : undefined),

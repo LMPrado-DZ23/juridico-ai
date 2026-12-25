@@ -61,7 +61,8 @@ describe("SEC-01 entrada em rota protegida", () => {
     await validate("/dashboard");
     expect(mocks.getUser).toHaveBeenCalledWith("token-u");
     expect(mocks.setQueryData).toHaveBeenCalledWith(["session"], {
-      user: { id: "u" }, access_token: "token-u",
+      user: { id: "u" },
+      access_token: "token-u",
     });
   });
   it("preserva cache de uma terceira sessão que chegou durante a validação", async () => {
@@ -117,7 +118,10 @@ describe("SEC-01 entrada em rota protegida", () => {
 });
 
 it("informa falha de rede na reconfirmação sem invalidar a sessão", async () => {
-  mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 403, code: "session_not_found" } });
+  mocks.getUser.mockResolvedValueOnce({
+    data: { user: null },
+    error: { status: 403, code: "session_not_found" },
+  });
   getRouter();
   const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
   const failure = mocks.install.mock.calls[0]?.[2] as (reason: "invalid") => void;
