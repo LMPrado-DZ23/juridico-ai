@@ -62,7 +62,9 @@ it("não libera sessão sem confirmação na rede e aceita nova confirmação", 
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.isAuthenticated).toBe(false);
   expect(client.getQueryData(["session"])).toBeNull();
-  await act(async () => { window.dispatchEvent(new Event("online")); });
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
   await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
   unmount();
   client.clear();
@@ -77,7 +79,13 @@ it("preserva formulário no refresh e bloqueia troca de identidade até confirma
     return { data: { subscription: { unsubscribe: vi.fn() } } };
   });
   let finish!: (value: boolean) => void;
-  mocks.verify.mockResolvedValueOnce(true).mockReturnValueOnce(new Promise((r) => { finish = r; }))
+  mocks.verify
+    .mockResolvedValueOnce(true)
+    .mockReturnValueOnce(
+      new Promise((r) => {
+        finish = r;
+      }),
+    )
     .mockResolvedValueOnce(false);
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (

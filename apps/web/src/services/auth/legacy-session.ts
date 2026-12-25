@@ -13,7 +13,9 @@ export function invalidateLegacySession(deferClear = false) {
 }
 
 export class LegacySessionUnavailableError extends Error {
-  constructor() { super("Não foi possível confirmar a sessão pela rede."); }
+  constructor() {
+    super("Não foi possível confirmar a sessão pela rede.");
+  }
 }
 
 // getSession lê a memória local. getUser confirma a identidade no servidor.
@@ -35,10 +37,13 @@ export async function verifyLegacySession(
     if (legacySessionSignal() !== signal || signal.aborted || !isCurrent()) return false;
     if (!result) throw new LegacySessionUnavailableError();
     if (result.error) {
-      if (result.error.status === 401 || result.error.status === 403 ||
-          (result.error.status === 400 &&
-            ["bad_jwt", "user_not_found"].includes(result.error.code ?? "")) ||
-          result.error.name === "AuthSessionMissingError") {
+      if (
+        result.error.status === 401 ||
+        result.error.status === 403 ||
+        (result.error.status === 400 &&
+          ["bad_jwt", "user_not_found"].includes(result.error.code ?? "")) ||
+        result.error.name === "AuthSessionMissingError"
+      ) {
         if (isCurrent()) invalidateLegacySession();
         return false;
       }

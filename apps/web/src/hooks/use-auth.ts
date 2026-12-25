@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  LEGACY_SESSION_INVALIDATED,
-  verifyLegacySession,
-} from "@/services/auth/legacy-session";
+import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 type AuthSession = Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"];
 const hasSupabaseConfig = Boolean(
@@ -125,7 +122,9 @@ export function useAuth() {
       retry = null;
       setVerificationUnavailable(false);
       // Durante refresh da mesma identidade, mantenha apenas a sessão já confirmada.
-      const keep = event === "TOKEN_REFRESHED" && !!nextSession &&
+      const keep =
+        event === "TOKEN_REFRESHED" &&
+        !!nextSession &&
         confirmed.current?.user.id === nextSession.user.id;
       if (!keep) {
         expose(null);

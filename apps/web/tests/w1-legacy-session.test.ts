@@ -40,7 +40,9 @@ describe("Verificação de sessão legada", () => {
 
   it("preserva a sessão local quando a rede falha", async () => {
     mocks.getUser.mockRejectedValueOnce(new Error("offline"));
-    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(
+      LegacySessionUnavailableError,
+    );
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 
@@ -55,8 +57,13 @@ describe("Verificação de sessão legada", () => {
     expect(mocks.clear).toHaveBeenCalledOnce();
   });
   it("não invalida por 400 desconhecido", async () => {
-    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 400, code: "other" } });
-    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    mocks.getUser.mockResolvedValueOnce({
+      data: { user: null },
+      error: { status: 400, code: "other" },
+    });
+    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(
+      LegacySessionUnavailableError,
+    );
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 });

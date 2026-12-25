@@ -69,18 +69,28 @@ it("não navega nem descarta B quando a atualização de A termina", async () =>
   const a = client();
   const b = client();
   let finish!: (value: { error: null }) => void;
-  a.auth.updateUser.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+  a.auth.updateUser.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
   mocks.create.mockReturnValueOnce(a).mockReturnValueOnce(b);
   link("a");
   render(<ResetPasswordPage />);
-  fireEvent.change(await screen.findByLabelText("Nova senha"), { target: { value: "synthetic-a" } });
-  fireEvent.change(screen.getByLabelText("Confirmar nova senha"), { target: { value: "synthetic-a" } });
+  fireEvent.change(await screen.findByLabelText("Nova senha"), {
+    target: { value: "synthetic-a" },
+  });
+  fireEvent.change(screen.getByLabelText("Confirmar nova senha"), {
+    target: { value: "synthetic-a" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Atualizar senha" }));
   await act(async () => {
     link("b");
     expect(await beginPasswordRecovery()).toBe(true);
   });
-  await act(async () => { finish({ error: null }); });
+  await act(async () => {
+    finish({ error: null });
+  });
   expect(mocks.navigate).not.toHaveBeenCalled();
   expect(mocks.success).not.toHaveBeenCalled();
   expect(b.auth.signOut).not.toHaveBeenCalled();

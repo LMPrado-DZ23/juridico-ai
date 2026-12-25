@@ -8,7 +8,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getUser: mocks.getUser } },
 }));
 
-import { verifyLegacySession, LegacySessionUnavailableError } from "../src/services/auth/legacy-session";
+import {
+  verifyLegacySession,
+  LegacySessionUnavailableError,
+} from "../src/services/auth/legacy-session";
 beforeEach(() => {
   controller = new AbortController();
 });
@@ -59,7 +62,9 @@ describe("identidade da sessão legada", () => {
     await rejected;
     expect(mocks.clear).not.toHaveBeenCalled();
     mocks.getUser.mockRejectedValue(new Error("offline"));
-    await expect(verifyLegacySession("a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    await expect(verifyLegacySession("a", () => true, "token-a")).rejects.toBeInstanceOf(
+      LegacySessionUnavailableError,
+    );
     expect(mocks.clear).not.toHaveBeenCalled();
   });
 });
