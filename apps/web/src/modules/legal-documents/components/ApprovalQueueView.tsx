@@ -3,6 +3,7 @@ import { approvalQueueForCompanySchema, type ApprovalQueueReadItem } from "@dz23
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, ApiClientError } from "@/services/api-client";
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
+import { DraftVersionListSchema } from "../contracts/draft";
 
 type Props = { userId: string; companyId: string };
 type State =
@@ -17,6 +18,82 @@ const messages = {
   invalid_response: "A resposta da fila não corresponde ao contrato esperado.",
   unavailable: "A fila de aprovação está indisponível no momento.",
 };
+
+/** Consulta somente a versão solicitada e descarta respostas de outra minuta. */
+function QueueVersion({ item, userId }: { item: ApprovalQueueReadItem; userId: string }) {
+  const online = useOnlineStatus();
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<
+    { kind: "loading" } | { kind: "ready"; content: string } | { kind: "error" }
+  >({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!open || !online || !navigator.onLine) return;
+    const controller = new AbortController();
+    setState({ kind: "loading" });
+    const schema = DraftVersionListSchema.refine((versions) => {
+      const matches = versions.filter(
+        (version) => version.draft_id === item.minuta_id && version.version === item.versao_exata,
+      );
+      return (
+        versions.every((version) => version.draft_id === item.minuta_id) && matches.length === 1
+      );
+    });
+    void apiRequest(`/api/v1/minutas/${encodeURIComponent(item.minuta_id)}/versoes`, {
+      method: "GET",
+      sensitive: true,
+      expectedUserId: userId,
+      schema,
+      signal: controller.signal,
+    }).then(
+      (versions) => {
+        const list = Array.isArray(versions) ? versions : versions.items;
+        const version = list.find((entry) => entry.version === item.versao_exata);
+        if (!controller.signal.aborted && version)
+          setState({ kind: "ready", content: version.content });
+      },
+      () => {
+        if (!controller.signal.aborted) setState({ kind: "error" });
+      },
+    );
+    return () => controller.abort();
+  }, [open, online, attempt, item.minuta_id, item.versao_exata, userId]);
+
+  return (
+    <div className="mt-3 space-y-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? "Fechar versão" : "Abrir versão exata"}
+      </button>
+      {open && (
+        <div>
+          {!online && <p role="status">Sem conexão para consultar a versão.</p>}
+          {online && state.kind === "loading" && <p role="status">Carregando versão…</p>}
+          {online && state.kind === "ready" && (
+            <pre className="whitespace-pre-wrap break-words font-sans">{state.content}</pre>
+          )}
+          {online && state.kind === "error" && (
+            <>
+              <p role="alert">Não foi possível validar e abrir a versão solicitada.</p>
+              <button
+                type="button"
+                className="underline"
+                onClick={() => setAttempt((value) => value + 1)}
+              >
+                Tentar abrir novamente
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function errorKind(error: unknown): Exclude<State["kind"], "loading" | "ready"> {
   if (error instanceof ApiClientError) {
@@ -143,6 +220,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
                   <dt>Hash canônico</dt>
                   <dd className="break-all font-mono">{item.hash_canonico}</dd>
                 </dl>
+                <QueueVersion item={item} userId={userId} />
                 {item.vinculos_citacao?.length ? (
                   <ul aria-label="Citações vinculadas">
                     {item.vinculos_citacao.map((citation, index) => (

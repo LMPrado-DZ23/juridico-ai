@@ -67,6 +67,47 @@ describe("contrato de leitura da fila", () => {
 });
 
 describe("fila de aprovação FE-10-08", () => {
+  it("abre sob demanda somente a versão exata da minuta autenticada", async () => {
+    request.mockImplementation(async (path, options) => {
+      const payload = path.endsWith("/versoes")
+        ? [
+            { id: "v4", draft_id: item.minuta_id, version: 4, content: "Versão posterior" },
+            { id: "v3", draft_id: item.minuta_id, version: 3, content: "Texto da versão três" },
+          ]
+        : queue;
+      return options.schema.parse(payload);
+    });
+    render(<ApprovalQueueView {...props} />);
+    const button = await screen.findByRole("button", { name: "Abrir versão exata" });
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(button);
+    expect(await screen.findByText("Texto da versão três")).toBeInTheDocument();
+    expect(screen.queryByText("Versão posterior")).not.toBeInTheDocument();
+    expect(request.mock.calls[1]?.[0]).toBe("/api/v1/minutas/minuta-teste/versoes");
+    expect(request.mock.calls[1]?.[1]).toMatchObject({
+      sensitive: true,
+      expectedUserId: props.userId,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Fechar versão" }));
+    expect(screen.queryByText("Texto da versão três")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [{ id: "v", draft_id: "outra-minuta", version: 3, content: "Conteúdo indevido" }],
+    [{ id: "v", draft_id: item.minuta_id, version: 4, content: "Conteúdo indevido" }],
+    [
+      { id: "v1", draft_id: item.minuta_id, version: 3, content: "Conteúdo indevido" },
+      { id: "v2", draft_id: item.minuta_id, version: 3, content: "Conteúdo indevido" },
+    ],
+  ])("recusa versões divergentes ou duplicadas %#", async (...versions) => {
+    request.mockImplementation(async (path, options) =>
+      options.schema.parse(path.endsWith("/versoes") ? versions : queue),
+    );
+    render(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível validar");
+    expect(screen.queryByText("Conteúdo indevido")).not.toBeInTheDocument();
+  });
   it("encerra a sessão local por ação explícita antes de oferecer novo login", async () => {
     vi.mocked(logoutLegacySession).mockReturnValue(new Promise(() => {}));
     request.mockRejectedValue(new ApiClientError("unauthorized", "sessão"));
