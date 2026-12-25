@@ -43,7 +43,8 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
     expect(profile).toContain("hasProfileError");
     expect(profile).toContain("Conta / identidade");
     expect(profile).toContain("font-serif text-3xl font-semibold");
-    expect(profile).toContain("Perfil indisponível");
+    expect(profile).toContain("if (!isAuthenticated || hasProfileError)");
+    expect(profile).toContain("Entre com uma sessão válida para consultar seu perfil.");
     expect(profile).not.toContain("text-3xl font-bold tracking-tight");
   });
 });
