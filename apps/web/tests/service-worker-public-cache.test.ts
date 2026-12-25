@@ -119,7 +119,11 @@ describe("cache público do service worker", () => {
       return response;
     });
     let work: Promise<unknown> = Promise.resolve();
-    handlers.install!({ waitUntil: (promise) => { work = promise; } });
+    handlers.install!({
+      waitUntil: (promise) => {
+        work = promise;
+      },
+    });
     await expect(work).rejects.toThrow("Recurso público inválido para cache.");
     expect(cache.put).not.toHaveBeenCalled();
   });
