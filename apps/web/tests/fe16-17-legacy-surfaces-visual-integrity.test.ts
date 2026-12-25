@@ -40,7 +40,8 @@ describe("FE-04-13 superfícies legadas sem estética SaaS genérica", () => {
     expect(marketplace).not.toContain("animate-bounce");
     expect(marketplace).not.toContain("Viral");
     expect(marketplace).not.toContain("IA Sofia");
-    expect(plans).toContain("rounded-md");
+    expect(plans).toContain('redirect({ to: "/precos", replace: true })');
+    expect(read("src/routes/precos.tsx")).toContain("Preços em definição");
     expect(plans).not.toContain("scale-105");
     expect(plans).not.toContain("bg-gradient-to-b");
   });

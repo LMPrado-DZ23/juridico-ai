@@ -2,19 +2,27 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(resolve(process.cwd(), "src/routes/planos.tsx"), "utf8");
+const read = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
+const source = read("src/routes/precos.tsx");
 
 describe("FE-20-39 planos: composição editorial e honestidade comercial", () => {
-  it("mantém hierarquia institucional sem tipografia superdimensionada", () => {
-    expect(source).toContain(
-      'className="mb-6 text-4xl font-semibold tracking-tight text-slate-900 lg:text-5xl"',
-    );
-    expect(source).not.toContain("text-5xl lg:text-7xl font-black");
-    expect(source).not.toContain("font-black text-muted-foreground uppercase tracking-widest");
+  it("mantém hierarquia institucional e encaminha a rota anterior", () => {
+    const legacy = read("src/routes/planos.tsx");
+    expect(legacy).toContain('redirect({ to: "/precos", replace: true })');
+    expect(source).toContain("<PublicPageShell>");
+    expect(source).toMatch(/<h1[^>]*font-serif[^>]*font-semibold[^>]*>/);
+    expect(source).not.toContain("font-black");
+    expect(source).not.toContain("text-7xl");
   });
 
-  it("não promete oferta específica sem contrato comprovado", () => {
-    expect(source).toContain("O escopo é definido antes da ativação");
-    expect(source).not.toContain("grandes departamentos jurídicos e tribunais");
+  it("não inventa preços ou promete oferta específica sem aprovação", () => {
+    expect(source).toContain("Preços em definição");
+    expect(source).toContain("As condições serão informadas após aprovação");
+    expect(source).toContain('to="/piloto"');
+    expect(source.replace(/\s+/g, " ")).toContain(
+      "A solicitação não garante acesso ou condições comerciais.",
+    );
+    expect(source).not.toMatch(/IA DZ23|DZ23 Jurídico\.IA/i);
+    expect(source).not.toMatch(/R\$|\bBRL\b|grandes departamentos jurídicos e tribunais/i);
   });
 });

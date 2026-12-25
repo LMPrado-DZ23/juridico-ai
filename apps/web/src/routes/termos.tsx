@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const SITE_URL = "https://www.dz23juridico.com.br";
+const SITE_URL = "https://dz23juridico.com.br";
 
 export const Route = createFileRoute("/termos")({
   head: () => ({

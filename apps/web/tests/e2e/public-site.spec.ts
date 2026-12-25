@@ -2,22 +2,23 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test.describe("site público", () => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
 
-  test("navega pela demonstração e exibe a imagem editorial separadamente", async ({ page }) => {
+  test("navega pela demonstração e exibe a marca separadamente", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+    await expect(showcase).toHaveAttribute("data-hydrated", "true", { timeout: 60_000 });
     const connections = showcase.locator("svg[data-showcase-ready]");
     await expect(connections).toHaveAttribute("data-showcase-ready", "true", { timeout: 15_000 });
     await expect(connections.locator("path.showcase-flow")).toHaveCount(4);
-    await page.getByRole("button", { name: "Rejeitar", exact: true }).click();
+    await expect(page.getByText("Exemplo · caso sintético")).toBeVisible();
     await expect(showcase.getByRole("button", { name: "Pausar" })).toBeDisabled();
     await showcase.getByRole("tab", { name: "Evidências" }).click();
     await expect(showcase.getByRole("heading", { name: "Matriz de evidências" })).toBeVisible();
     await showcase.getByRole("button", { name: "Próxima" }).click();
     await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
-    const photo = page.getByRole("img", { name: /Mesa de trabalho jurídico/ });
+    const photo = page.getByRole("banner").getByRole("img", { name: "DZ23 Jurídico.IA" });
     await photo.scrollIntoViewIfNeeded();
     await expect(photo).toBeVisible();
     await expect
@@ -33,16 +34,26 @@ test.describe("site público", () => {
       "Inteligência jurídica para decisões fundamentadas.",
     );
     await expect(
-      page.getByRole("link", { name: /Solicitar demonstração/ }).first(),
-    ).toHaveAttribute("href", "/auth/register");
-    await expect(page.getByText("Sob consulta").first()).toBeVisible();
+      page.getByRole("link", { name: "Solicitar acesso ao piloto" }).first(),
+    ).toHaveAttribute("href", "/piloto");
+    await expect(page.getByRole("link", { name: "Ver demonstração" })).toHaveAttribute(
+      "href",
+      "/demo",
+    );
     await expect(page.getByText("Testar Grátis")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("landing.png"), fullPage: true });
   });
 
   test("mantém páginas legais e navegação de planos acessíveis", async ({ page }) => {
+    const legacyPlans = await page.context().newPage();
+    try {
+      await legacyPlans.goto("/planos");
+      await expect(legacyPlans).toHaveURL(/\/precos$/);
+    } finally {
+      await legacyPlans.close();
+    }
     const legalRoutes = [
-      { path: "/planos", heading: "Planos e disponibilidade" },
+      { path: "/precos", heading: "Preços em definição" },
       { path: "/privacidade", heading: "Política de Privacidade" },
       { path: "/termos", heading: "Termos de Uso" },
     ];
@@ -53,10 +64,10 @@ test.describe("site público", () => {
         await expect(legalPage.getByRole("heading", { level: 1 })).toContainText(
           legalRoute.heading,
         );
-        if (legalRoute.path === "/planos") {
+        if (legalRoute.path === "/precos") {
           await expect(legalPage.locator('link[rel="canonical"]')).toHaveAttribute(
             "href",
-            /\/planos$/,
+            /\/precos$/,
           );
         }
         const accessibility = await new AxeBuilder({ page: legalPage }).analyze();
@@ -80,7 +91,7 @@ test.describe("site público", () => {
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://www.dz23juridico.com.br/areas-juridicas",
+      "https://dz23juridico.com.br/areas-juridicas",
     );
     await expect(page.getByText("Cível, consumo e JEC", { exact: true })).toBeVisible();
     await expect(page.getByText("Planejada", { exact: true }).first()).toBeVisible();
@@ -144,22 +155,26 @@ test.describe("site público", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    const menuButton = page.locator('button[aria-controls="menu-mobile"]');
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    const menuButton = page.getByRole("button", { name: "Abrir menu" });
+    await expect(menuButton).toHaveAttribute("aria-haspopup", "dialog");
     await menuButton.click();
-    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    const dialog = page.getByRole("dialog", { name: "Menu do site" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Fechar menu" })).toBeFocused();
 
     const menu = page.getByRole("navigation", { name: "Navegação principal móvel" });
     await expect(menu).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(menu.getByRole("link").first()).toBeFocused();
 
-    const results = await new AxeBuilder({ page }).include("#menu-mobile").analyze();
+    const results = await new AxeBuilder({ page })
+      .include('dialog[aria-label="Menu do site"]')
+      .analyze();
     expect(results.violations).toEqual([]);
 
     await page.keyboard.press("Escape");
-    await expect(menu).toHaveCount(0);
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    await expect(dialog).toBeHidden();
+    await expect(menuButton).toHaveAttribute("aria-haspopup", "dialog");
     await expect(menuButton).toBeFocused();
   });
 

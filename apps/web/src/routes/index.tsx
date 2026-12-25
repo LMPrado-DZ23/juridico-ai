@@ -11,7 +11,6 @@ import {
   LockKeyhole,
   Menu,
   MessagesSquare,
-  Network,
   Search,
   ShieldCheck,
   Sparkles,
@@ -20,11 +19,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LegalAreaCatalog } from "@/modules/legal-areas/components/LegalAreaCatalog";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
-import { InstallApp } from "@/components/landing/InstallApp";
+import { PublicFooter } from "@/components/public/PublicFooter";
+import "./public-site.css";
 
-const SITE_URL = "https://www.dz23juridico.com.br";
+const SITE_URL = "https://dz23juridico.com.br";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -66,99 +65,144 @@ export const Route = createFileRoute("/")({
 });
 
 function Header() {
-  const [open, setOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
+  const desktopStart = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        menuButtonRef.current?.focus();
-      }
+    setHydrated(true);
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnDesktop = () => {
+      if (!desktop.matches || !menu.current?.open) return;
+      menu.current.close();
+      desktopStart.current?.focus();
     };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
-
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   const links = [
     ["Plataforma", "#plataforma"],
-    ["Debate multi-IA", "#debate"],
-    ["Governança", "#governanca"],
-    ["Áreas jurídicas", "#areas-juridicas"],
-    ["Piloto", "#piloto"],
+    ["Como funciona", "#como-funciona"],
+    ["Segurança", "#governanca"],
+    ["Áreas", "#areas-juridicas"],
   ];
+  const pageLinks = [
+    ["/precos", "Preços"],
+    ["/ajuda", "Ajuda"],
+  ] as const;
   return (
-    <header className="sticky top-0 z-50 border-b border-[#d9dee5] bg-[#f7f5f1]">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
-        <a href="#conteudo-principal" className="flex items-center gap-3 text-[#10263a]">
+    <header className="sticky top-0 z-40 border-b border-[#d9dee5] bg-[#f7f5f1]">
+      <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
+        <a href="/" className="shrink-0">
           <img
             src="/dz23-juridico-logo.webp"
             alt="DZ23 Jurídico.IA"
-            className="h-12 w-auto max-w-[240px] object-contain object-left"
+            width={800}
+            height={253}
+            className="h-10 w-auto max-w-[150px] object-contain sm:max-w-[200px]"
           />
         </a>
-        <nav aria-label="Navegação principal" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Navegação principal" className="hidden items-center gap-3 xl:flex">
           {links.map(([label, href]) => (
             <a
               key={href}
+              ref={href === "#plataforma" ? desktopStart : undefined}
               href={href}
-              className="text-sm text-[#415166] transition hover:text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1]"
+              className="inline-flex min-h-11 items-center px-2 text-sm text-[#415166] hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
             >
               {label}
             </a>
           ))}
+          {pageLinks.map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              className="inline-flex min-h-11 items-center px-2 text-sm text-[#415166] hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           <Link
             to="/auth/login"
-            className="px-3 py-2 text-sm text-[#415166] hover:text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1]"
+            className="inline-flex min-h-11 items-center px-3 text-sm hover:underline"
           >
             Entrar
           </Link>
-          <Button asChild className="bg-[#10263a] text-white hover:bg-[#173b59]">
-            <Link to="/auth/register">
-              Solicitar demonstração <ArrowUpRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+          <Link
+            to="/piloto"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#10263a] px-4 text-sm font-semibold text-white hover:bg-[#173b59]"
+          >
+            Solicitar acesso ao piloto <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
         </div>
         <button
-          ref={menuButtonRef}
           type="button"
-          className="rounded-md p-2 text-[#10263a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f7f5f1] lg:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={open}
-          aria-controls="menu-mobile"
+          onClick={() => menu.current?.showModal()}
+          disabled={!hydrated}
+          aria-haspopup="dialog"
+          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-[#10263a] focus-visible:outline-2 focus-visible:outline-blue-700 xl:hidden"
+          aria-label="Abrir menu"
         >
-          {open ? <X /> : <Menu />}
+          <Menu aria-hidden="true" />
         </button>
       </div>
-      {open && (
-        <nav
-          id="menu-mobile"
-          aria-label="Navegação principal móvel"
-          className="border-t border-[#d9dee5] px-5 py-4 lg:hidden"
-        >
-          {links.map(([label, href]) => (
-            <a
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              className="block py-3 text-sm text-[#415166] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+      <dialog
+        ref={menu}
+        aria-label="Menu do site"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#f7f5f1] p-5 text-[#10263a] backdrop:bg-[#071827]/60"
+      >
+        <div className="mx-auto max-w-lg">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold">Navegação</span>
+            <button
+              type="button"
+              onClick={() => menu.current?.close()}
+              className="grid min-h-12 min-w-12 place-items-center focus-visible:outline-2 focus-visible:outline-blue-700"
+              aria-label="Fechar menu"
             >
-              {label}
-            </a>
-          ))}
-          <Link
-            to="/auth/register"
-            className="mt-2 block rounded-md bg-[#10263a] px-4 py-3 text-center text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f5f1]"
-          >
-            Solicitar demonstração
-          </Link>
-        </nav>
-      )}
+              <X aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Navegação principal móvel" className="mt-5 grid">
+            {links.map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => menu.current?.close()}
+                className="flex min-h-12 items-center border-b border-slate-300 px-2"
+              >
+                {label}
+              </a>
+            ))}
+            {pageLinks.map(([to, label]) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => menu.current?.close()}
+                className="flex min-h-12 items-center border-b border-slate-300 px-2"
+              >
+                {label}
+              </Link>
+            ))}
+            <Link
+              to="/auth/login"
+              onClick={() => menu.current?.close()}
+              className="flex min-h-12 items-center border-b border-slate-300 px-2"
+            >
+              Entrar
+            </Link>
+            <Link
+              to="/piloto"
+              onClick={() => menu.current?.close()}
+              className="mt-5 flex min-h-12 items-center justify-center rounded-md bg-[#10263a] px-4 font-semibold text-white"
+            >
+              Solicitar acesso ao piloto
+            </Link>
+          </nav>
+        </div>
+      </dialog>
     </header>
   );
 }
@@ -174,53 +218,50 @@ function CasePreview() {
       <div className="relative overflow-hidden border border-[#27445c] bg-[#102b43]">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center border border-violet-300/30 text-violet-300">
+            <span className="grid h-8 w-8 place-items-center border border-blue-300/30 text-blue-300">
               <FolderKanban className="h-4 w-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-white">Caso demonstrativo · 0000-00</p>
-              <p className="text-[10px] text-slate-400">Inventário de autos e estratégia</p>
+              <p className="text-xs font-semibold text-white">Exemplo · caso sintético</p>
+              <p className="text-xs text-slate-400">Inventário de autos e estratégia</p>
             </div>
           </div>
-          <span className="border border-amber-300/40 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-amber-300">
-            Sintético
+          <span className="border border-sky-300/40 px-2 py-1 text-xs font-bold uppercase tracking-widest text-sky-300">
+            Exemplo
           </span>
         </div>
         <div className="grid grid-cols-1 gap-0 sm:grid-cols-[128px_1fr] lg:grid-cols-[150px_1fr]">
           <aside className="flex flex-wrap gap-1 bg-[#091b2b] p-3 sm:block sm:border-r sm:border-white/10 sm:p-4">
-            <p className="mb-1 w-full text-[9px] font-bold uppercase tracking-widest text-slate-400 sm:mb-3">
+            <p className="mb-1 w-full text-xs font-bold uppercase tracking-widest text-slate-400 sm:mb-3">
               No caso
             </p>
             {(
               [
-                [FileText, "Documentos", "24"],
-                [Search, "Evidências", "18"],
-                [MessagesSquare, "Debate", "04"],
+                [FileText, "Documentos", ""],
+                [Search, "Evidências", ""],
+                [MessagesSquare, "Debate", ""],
                 [History, "Histórico", ""],
               ] as Array<[LucideIcon, string, string]>
             ).map(([Icon, label, count]) => (
               <div
                 key={label as string}
-                className={`flex items-center gap-2 px-2 py-2 text-[11px] sm:mb-2 ${label === "Evidências" ? "bg-violet-500/15 font-semibold text-violet-200" : "text-slate-400"}`}
+                className={`flex items-center gap-2 px-2 py-2 text-xs sm:mb-2 ${label === "Evidências" ? "bg-blue-500/15 font-semibold text-blue-200" : "text-slate-400"}`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {label}
-                <span className="text-[10px] text-slate-400 sm:ml-auto">{count}</span>
+                <span className="text-xs text-slate-400 sm:ml-auto">{count}</span>
               </div>
             ))}
           </aside>
           <div className="space-y-4 p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-widest text-slate-400">
+                <p className="text-xs uppercase tracking-widest text-slate-400">
                   Matriz de evidências
                 </p>
                 <p className="mt-1 text-sm font-semibold text-white">Pontos para revisão</p>
               </div>
-              <span className="text-[10px] text-violet-300">62% inventariado</span>
-            </div>
-            <div className="h-1.5 overflow-hidden bg-white/10">
-              <div className="h-full w-[62%] bg-violet-400" />
+              <span className="text-xs text-blue-300">Inventário em revisão</span>
             </div>
             <div className="space-y-2">
               {rows.map(([name, status, color]) => (
@@ -228,32 +269,32 @@ function CasePreview() {
                   key={name}
                   className="flex flex-col items-start gap-1 border border-white/10 bg-white/[.03] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <span className="flex items-center gap-2 text-[11px] text-slate-200">
+                  <span className="flex items-center gap-2 text-xs text-slate-200">
                     <FileCheck2 className="h-3.5 w-3.5 text-slate-400" />
                     {name}
                   </span>
-                  <span className={`text-[10px] ${color}`}>{status}</span>
+                  <span className={`text-xs ${color}`}>{status}</span>
                 </div>
               ))}
             </div>
-            <div className="border border-violet-300/40 bg-violet-400/10 p-3">
-              <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold text-violet-200">
+            <div className="border border-blue-300/40 bg-blue-400/10 p-3">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-200">
                 <Sparkles className="h-3.5 w-3.5" />
                 Sugestão da Sofia IA
               </div>
-              <p className="text-[11px] leading-relaxed text-slate-300">
+              <p className="text-xs leading-relaxed text-slate-300">
                 Priorizar a validação da fonte antes de comparar as teses.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-amber-200">
+            <div className="flex items-center gap-2 text-xs text-amber-200">
               <LockKeyhole className="h-3.5 w-3.5" />
               Inventário incompleto: ação sensível bloqueada
             </div>
           </div>
         </div>
       </div>
-      <p className="mt-3 text-right text-[10px] text-[#526174]">
-        Prévia visual · serviços ainda não homologados
+      <p className="mt-3 text-right text-sm text-[#526174]">
+        Exemplo visual · serviços em homologação
       </p>
     </div>
   );
@@ -262,30 +303,34 @@ function CasePreview() {
 function Hero() {
   return (
     <section className="overflow-hidden border-b border-[#d9dee5] bg-[#f7f5f1] text-[#10263a]">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 lg:grid-cols-[.88fr_1.12fr] lg:px-8 lg:pb-28 lg:pt-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-20 pt-16 lg:grid-cols-2 lg:px-8 lg:pb-28 lg:pt-24">
         <div>
-          <h1 className="max-w-xl text-4xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-5xl lg:text-[4.2rem]">
+          <h1 className="max-w-2xl font-serif text-[clamp(2.5rem,3.8vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
             Inteligência jurídica para decisões{" "}
-            <span className="text-[#5a43bd]">fundamentadas.</span>
+            <span className="text-[#10263a]">fundamentadas.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#415166] sm:text-lg">
-            Uma base comum para diferentes especialidades do setor jurídico, começando pelo piloto
-            cível, consumo e JEC, com inteligência multi-IA e revisão humana.
+            Organize autos, compare evidências e revise estratégias com apoio de IA para o
+            contencioso cível, de consumo e de juizados.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-[#10263a] text-white hover:bg-[#173b59]">
-              <Link to="/auth/register">
-                Solicitar demonstração <ArrowUpRight className="ml-2 h-4 w-4" />
+            <Button
+              asChild
+              size="lg"
+              className="min-h-12 rounded-md bg-[#10263a] text-white hover:bg-[#173b59]"
+            >
+              <Link to="/piloto">
+                Solicitar acesso ao piloto <ArrowUpRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
             <a
-              href="#plataforma"
-              className="inline-flex h-11 items-center justify-center rounded-md border border-[#9aa6b4] px-5 text-sm font-medium text-[#10263a] transition hover:bg-[#e9edf0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+              href="/demo"
+              className="inline-flex h-11 items-center justify-center rounded-md border border-[#9aa6b4] px-5 text-sm font-medium text-[#10263a] transition hover:bg-[#e9edf0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
             >
-              Conhecer a plataforma <ChevronRight className="ml-1 h-4 w-4" />
+              Ver demonstração <ChevronRight className="ml-1 h-4 w-4" />
             </a>
           </div>
-          <p className="mt-6 max-w-md text-xs leading-5 text-[#526174]">
+          <p className="mt-6 max-w-md text-sm leading-6 text-[#526174]">
             Em implantação. A disponibilidade de serviços e integrações depende de homologação e
             configuração do ambiente.
           </p>
@@ -295,17 +340,17 @@ function Hero() {
         </div>
       </div>
       <div className="border-t border-[#d9dee5]">
-        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-10 gap-y-3 px-5 py-5 text-xs text-[#526174] lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-10 gap-y-3 px-5 py-5 text-sm text-[#526174] lg:px-8">
           <span className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#5a43bd]" />
+            <ShieldCheck className="h-4 w-4 text-[#10263a]" />
             Revisão humana por padrão
           </span>
           <span className="flex items-center gap-2">
-            <LockKeyhole className="h-4 w-4 text-[#5a43bd]" />
-            Governança por tenant
+            <LockKeyhole className="h-4 w-4 text-[#10263a]" />
+            Acesso por escritório
           </span>
           <span className="flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 text-[#5a43bd]" />
+            <ClipboardCheck className="h-4 w-4 text-[#10263a]" />
             Evidências rastreáveis
           </span>
         </div>
@@ -316,7 +361,7 @@ function Hero() {
 
 function PlatformSection() {
   return (
-    <section id="plataforma" className="bg-[#f5f7fb] py-24 lg:py-32">
+    <section id="plataforma" className="bg-[#f5f7fb] py-12 lg:py-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
@@ -327,31 +372,9 @@ function PlatformSection() {
             nem substituir o julgamento profissional.
           </p>
         </div>
-        <div className="mt-14">
+        <div className="mt-8">
           <PlatformShowcase />
         </div>
-        <figure className="mt-16 grid overflow-hidden border border-slate-200 bg-white lg:grid-cols-2">
-          <img
-            src="/dz23-juridico-hero-office.webp"
-            alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"
-            width="1536"
-            height="1024"
-            loading="lazy"
-            className="h-full max-h-[420px] w-full object-cover"
-          />
-          <figcaption className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#5a43bd]">
-              Fluxo de trabalho jurídico
-            </p>
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-[#10263a]">
-              Dos autos à revisão do advogado
-            </h3>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              A proposta conecta documentos, fontes e versões para apoiar a análise de cada caso. A
-              disponibilidade de cada etapa depende da homologação dos serviços.
-            </p>
-          </figcaption>
-        </figure>
       </div>
     </section>
   );
@@ -365,7 +388,7 @@ function DebateSection() {
     ["Auditor", "Verifica rastreabilidade, fontes e limites."],
   ];
   return (
-    <section id="debate" className="bg-[#0c2236] py-24 text-white lg:py-32">
+    <section id="debate" className="bg-[#0c2236] py-12 text-white lg:py-20">
       <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
         <div>
           <h2 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -376,8 +399,8 @@ function DebateSection() {
             questione premissas e aprove a próxima ação.
           </p>
           <div className="mt-8 flex items-center gap-3 border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-slate-300">
-            <Bot className="h-5 w-5 shrink-0 text-violet-300" />A intervenção humana permanece
-            visível e necessária.
+            <Bot className="h-5 w-5 shrink-0 text-blue-300" />A intervenção humana permanece visível
+            e necessária.
           </div>
         </div>
         <div className="border border-white/10 bg-[#071827] p-5 sm:p-7">
@@ -392,12 +415,12 @@ function DebateSection() {
             {roles.slice(0, 3).map(([role, text], i) => (
               <div key={role} className="flex gap-4">
                 <span
-                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${i === 0 ? "bg-violet-400" : i === 1 ? "bg-amber-300" : "bg-sky-300"}`}
+                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${i === 0 ? "bg-blue-400" : i === 1 ? "bg-amber-300" : "bg-sky-300"}`}
                 />
                 <div>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-white">{role}</p>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-400">
+                    <span className="text-xs uppercase tracking-wider text-slate-400">
                       dado sintético
                     </span>
                   </div>
@@ -405,8 +428,8 @@ function DebateSection() {
                 </div>
               </div>
             ))}
-            <div className="border border-violet-300/40 bg-violet-400/10 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-violet-200">
+            <div className="border border-blue-300/40 bg-blue-400/10 p-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-200">
                 Intervenção do advogado
               </p>
               <p className="mt-2 text-sm text-slate-200">
@@ -422,62 +445,45 @@ function DebateSection() {
 
 function GovernanceSection() {
   return (
-    <section id="governanca" className="bg-white py-24 lg:py-32">
+    <section id="governanca" className="bg-white py-12 lg:py-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
-              Inteligência com limites claros.
-            </h2>
-            <p className="mt-5 max-w-lg leading-7 text-slate-600">
-              Identidade autenticada, permissões preservadas, contexto separado por tenant e ações
-              sensíveis condicionadas à revisão.
-            </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {(
-                [
-                  [LockKeyhole, "Acesso controlado", "Permissões por papel e tenant."],
-                  [Network, "MCP Universal", "Integração planejada com Claude e Codex."],
-                  [History, "Trilha de auditoria", "Decisões e evidências rastreáveis."],
-                  [ShieldCheck, "Privacidade", "Minimização e tratamento responsável."],
-                ] as Array<[LucideIcon, string, string]>
-              ).map(([Icon, title, text]) => (
-                <div key={title as string} className="border-t border-slate-200 pt-4">
-                  <Icon className="h-5 w-5 text-violet-600" aria-hidden="true" />
-                  <h3 className="mt-3 text-sm font-semibold text-[#10263a]">{title as string}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">{text as string}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="border border-slate-200 bg-[#f5f7fb] p-7 lg:p-10">
-            <div className="flex items-center gap-3">
-              <Network className="h-6 w-6 text-violet-600" />
-              <h3 className="text-xl font-semibold text-[#10263a]">MCP Universal</h3>
-            </div>
-            <p className="mt-5 text-sm leading-6 text-slate-600">
-              Uma camada planejada para conectar ferramentas autorizadas ao contexto jurídico, com
-              escopo por tenant e validação de cada ação.
-            </p>
-            <div className="mt-7 space-y-3">
-              {["Claude", "Codex"].map((name) => (
-                <div
-                  key={name}
-                  className="flex items-center justify-between border-b border-slate-200 py-3 text-sm"
-                >
-                  <span className="font-medium text-[#10263a]">{name}</span>
-                  <span className="border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                    Planejado
-                  </span>
-                </div>
-              ))}
-            </div>
-            <p className="mt-6 text-xs leading-5 text-slate-600">
-              Não declaramos conexão operacional enquanto o backend e os controles correspondentes
-              não estiverem validados.
-            </p>
-          </div>
+        <h2 className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl">
+          Segurança e revisão humana
+        </h2>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+          O projeto prevê acesso por escritório, registro de decisões e revisão profissional. A
+          disponibilidade desses controles depende da homologação do ambiente.
+        </p>
+        <div className="mt-6 grid gap-5 sm:grid-cols-3">
+          {[
+            [
+              LockKeyhole,
+              "Acesso por escritório",
+              "Permissões devem ser verificadas a cada acesso.",
+            ],
+            [History, "Registro de decisões", "A origem e a autoria devem acompanhar as revisões."],
+            [
+              ShieldCheck,
+              "Privacidade",
+              "Consulte a política para conhecer o tratamento de dados.",
+            ],
+          ].map(([Icon, title, text]) => {
+            const Symbol = Icon as LucideIcon;
+            return (
+              <div key={String(title)} className="border-t border-slate-300 pt-4">
+                <Symbol aria-hidden="true" className="h-5 w-5 text-[#173b59]" />
+                <h3 className="mt-2 font-semibold">{String(title)}</h3>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{String(text)}</p>
+              </div>
+            );
+          })}
         </div>
+        <Link
+          to="/privacidade"
+          className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#173b59] underline"
+        >
+          Política de Privacidade
+        </Link>
       </div>
     </section>
   );
@@ -485,28 +491,179 @@ function GovernanceSection() {
 
 function LegalAreasSection() {
   return (
-    <section id="areas-juridicas" className="bg-[#f5f7fb] py-24 lg:py-32">
+    <section id="areas-juridicas" className="bg-[#f7f5f1] py-12 lg:py-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight text-[#10263a] sm:text-4xl">
-              Uma arquitetura para todas as áreas jurídicas.
-            </h2>
-            <p className="mt-5 text-base leading-7 text-slate-600">
-              O mesmo núcleo de identidade, evidências, documentos e governança evolui por
-              especialidade. O piloto está identificado; as demais áreas entram por homologação, sem
-              promessas de disponibilidade antecipada.
-            </p>
-          </div>
-          <Link
-            to="/areas-juridicas"
-            className="inline-flex shrink-0 items-center text-sm font-semibold text-[#173b59] hover:text-violet-700"
-          >
-            Ver catálogo completo <ArrowUpRight className="ml-1 h-4 w-4" />
-          </Link>
+        <h2 className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl">
+          Para quem é
+        </h2>
+        <article className="mt-6 max-w-3xl rounded-lg border border-slate-300 bg-white p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#173b59]">
+            Escopo do piloto
+          </p>
+          <h3 className="mt-2 text-2xl font-semibold text-[#10263a]">Cível, consumo e JEC</h3>
+          <p className="mt-3 text-base leading-7 text-slate-600">
+            Para escritórios de contencioso que precisam organizar autos e revisar evidências. A
+            ativação depende da homologação.
+          </p>
+        </article>
+        <p className="mt-5 text-sm leading-6 text-slate-600">
+          <strong>Próximas áreas</strong> · Trabalhista, previdenciário, tributário e outras
+          especialidades estão em planejamento.
+        </p>
+        <Link
+          to="/areas-juridicas"
+          className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#173b59] underline"
+        >
+          Ver catálogo completo
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function ProblemSection() {
+  const problems = [
+    [
+      FolderKanban,
+      "Autos extensos",
+      "Encontrar documentos e trechos relevantes pode exigir várias leituras.",
+    ],
+    [
+      FileCheck2,
+      "Citações a conferir",
+      "Uma referência precisa ser verificada na fonte e no contexto.",
+    ],
+    [
+      History,
+      "Prazos apertados",
+      "A organização do material ajuda a concentrar a revisão no que importa.",
+    ],
+  ] as const;
+  return (
+    <section aria-labelledby="problema" className="bg-white py-12 lg:py-16">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <h2 id="problema" className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl">
+          O problema
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {problems.map(([Icon, title, description]) => (
+            <article key={title} className="border-t border-slate-300 pt-4">
+              <Icon aria-hidden="true" className="h-5 w-5 text-[#173b59]" />
+              <h3 className="mt-2 text-lg font-semibold text-[#10263a]">{title}</h3>
+              <p className="mt-2 text-base leading-7 text-slate-600">{description}</p>
+            </article>
+          ))}
         </div>
-        <div className="mt-12">
-          <LegalAreaCatalog compact limit={6} />
+      </div>
+    </section>
+  );
+}
+
+function WorkFlowSection() {
+  const steps = [
+    ["Enviar os autos", "Reunir documentos do caso para análise."],
+    ["Organizar evidências", "Conferir o inventário e a origem dos trechos."],
+    ["Comparar perspectivas", "Examinar argumentos e objeções com apoio de IA."],
+    ["Revisar e aprovar", "O advogado confere as fontes e decide a próxima ação."],
+  ];
+  return (
+    <section id="como-funciona" className="bg-white py-12 lg:py-20">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <h2 className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl">
+          Como funciona
+        </h2>
+        <p className="mt-3 text-base text-slate-600">
+          Fluxo previsto para o piloto, sujeito à homologação dos serviços.
+        </p>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map(([title, text], index) => (
+            <li key={title} className="rounded-lg border border-slate-300 p-5">
+              <span className="text-sm font-bold text-[#173b59]">0{index + 1}</span>
+              <h3 className="mt-3 text-lg font-semibold text-[#10263a]">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function StatusSection() {
+  return (
+    <section className="bg-white py-12 lg:py-20" aria-labelledby="estado-produto">
+      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+        <h2
+          id="estado-produto"
+          className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl"
+        >
+          O que está disponível e o que está planejado
+        </h2>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-300">
+                <th className="p-3">Recurso</th>
+                <th className="p-3">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["Demonstração pública", "Exemplo interativo com dados sintéticos"],
+                ["Fluxo do piloto", "Em implantação · disponibilidade a confirmar"],
+                ["Outras especialidades", "Planejadas · sem data definida"],
+              ].map(([name, status]) => (
+                <tr key={name} className="border-b border-slate-200">
+                  <th scope="row" className="p-3 font-semibold">
+                    {name}
+                  </th>
+                  <td className="p-3 text-slate-600">{status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function QuestionsSection() {
+  const questions = [
+    ["Quem aprova a peça?", "A revisão e a decisão final cabem ao profissional autorizado."],
+    [
+      "A IA pode errar citações?",
+      "Sim. Confira a fonte, a vigência e o contexto antes de usar uma referência.",
+    ],
+    [
+      "Como funciona a privacidade?",
+      "Consulte a Política de Privacidade e o canal do titular antes de compartilhar dados.",
+    ],
+    [
+      "Quais áreas fazem parte do piloto?",
+      "Cível, consumo e JEC compõem o escopo previsto. A disponibilidade será confirmada antes da ativação.",
+    ],
+    ["Quanto custa?", "Os preços e limites estão em definição e serão informados na contratação."],
+    [
+      "Onde ficam os dados?",
+      "A localização e os serviços aplicáveis devem ser confirmados na contratação e na homologação do ambiente.",
+    ],
+  ];
+  return (
+    <section id="perguntas" className="bg-[#f7f5f1] py-12 lg:py-20">
+      <div className="mx-auto max-w-3xl px-5">
+        <h2 className="font-serif text-3xl font-semibold text-[#10263a] sm:text-4xl">
+          Perguntas frequentes
+        </h2>
+        <div className="mt-6 divide-y divide-slate-300 border-y border-slate-300">
+          {questions.map(([question, answer]) => (
+            <details key={question} className="py-1">
+              <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-[#10263a] focus-visible:outline-2 focus-visible:outline-blue-700">
+                {question}
+              </summary>
+              <p className="pb-4 text-base leading-7 text-slate-600">{answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
@@ -525,12 +682,9 @@ function PilotSection() {
             O projeto está em implantação. Escopo, disponibilidade e serviços são definidos antes da
             ativação.
           </p>
-          <p className="mt-3 text-xs text-slate-400">
-            Sob consulta · sem preços ou resultados inventados
-          </p>
         </div>
-        <Button asChild size="lg" className="shrink-0 bg-violet-600 text-white hover:bg-violet-500">
-          <Link to="/auth/register">
+        <Button asChild size="lg" className="shrink-0 bg-[#10263a] text-white hover:bg-[#173b59]">
+          <Link to="/piloto">
             Solicitar acesso ao piloto <ArrowUpRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
@@ -539,49 +693,40 @@ function PilotSection() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-10 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-        <img
-          src="/dz23-juridico-logo.webp"
-          alt="DZ23 Jurídico.IA"
-          className="h-12 w-auto max-w-[240px] object-contain object-left"
-        />
-        <p>© 2026 DZ23 Jurídico.IA · Projeto em implantação</p>
-        <div className="flex gap-5">
-          <Link to="/privacidade" className="hover:text-[#10263a]">
-            Privacidade
-          </Link>
-          <Link to="/termos" className="hover:text-[#10263a]">
-            Termos
-          </Link>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white font-sans text-slate-900">
+    <div data-site-publico className="min-h-screen bg-white font-sans text-slate-900">
       <a
         href="#conteudo-principal"
-        className="absolute left-4 top-4 z-[60] -translate-y-[200%] rounded-md bg-violet-600 px-4 py-2 text-sm font-semibold text-white focus:translate-y-0"
+        className="absolute left-4 top-4 z-[60] -translate-y-[200%] rounded-md bg-[#10263a] px-4 py-2 text-sm font-semibold text-white focus:translate-y-0"
       >
         Pular para o conteúdo principal
       </a>
       <Header />
       <main id="conteudo-principal" tabIndex={-1} className="outline-none">
         <Hero />
+        <ProblemSection />
+        <WorkFlowSection />
         <PlatformSection />
         <DebateSection />
         <GovernanceSection />
         <LegalAreasSection />
-        <InstallApp />
+        <StatusSection />
+        <QuestionsSection />
         <PilotSection />
       </main>
-      <Footer />
+      <PublicFooter />
+      <nav
+        aria-label="Acesso ao piloto no celular"
+        className="public-mobile-cta fixed inset-x-0 bottom-0 z-30 bg-[#10263a] px-4 py-4 text-center lg:hidden"
+      >
+        <Link
+          to="/piloto"
+          className="font-semibold text-white focus-visible:outline-2 focus-visible:outline-white"
+        >
+          Solicitar acesso ao piloto
+        </Link>
+      </nav>
     </div>
   );
 }
