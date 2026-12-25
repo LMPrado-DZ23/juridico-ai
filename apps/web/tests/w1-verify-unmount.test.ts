@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
 const stableSignal = new AbortController().signal;
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: state.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getUser: state.getUser } },
   legacySessionSignal: () => stableSignal,

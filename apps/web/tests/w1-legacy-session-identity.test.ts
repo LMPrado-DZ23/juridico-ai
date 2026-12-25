@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
 let controller = new AbortController();
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   legacySessionSignal: () => controller.signal,
   clearLegacyAuthMemory: mocks.clear,

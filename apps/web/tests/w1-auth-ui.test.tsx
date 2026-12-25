@@ -22,6 +22,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/lib/auth-availability", () => ({ isAuthConfigured: true }));
 const stableSignal = new AbortController().signal;
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   legacySessionSignal: () => stableSignal,
   clearLegacyAuthMemory: mocks.clear,
@@ -159,7 +160,7 @@ describe("cadastro e sessão", () => {
     expect(screen.queryByText("As senhas não coincidem.")).toBeNull();
   });
 
-  it("limpa a sessão e não navega se getUser falhar no login", async () => {
+  it("preserva a sessão e não navega se a rede falhar no login", async () => {
     mocks.signIn.mockResolvedValue({
       data: { session: { access_token: "token-a", user: { id: "synthetic-user" } } },
       error: null,
@@ -171,16 +172,20 @@ describe("cadastro e sessão", () => {
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Acessar Sistema" }));
     expect(
-      await screen.findByText("Não foi possível validar sua sessão. Entre novamente."),
+      await screen.findByText(
+        "O serviço de autenticação está indisponível. Tente novamente em instantes.",
+      ),
     ).toBeTruthy();
-    expect(mocks.clear).toHaveBeenCalled();
+    expect(mocks.clear).not.toHaveBeenCalled();
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
-  it("invalida a sessão em exceção de revalidação", async () => {
+  it("preserva a sessão em exceção de rede", async () => {
     mocks.getUser.mockRejectedValue(new Error("offline"));
-    expect(await verifyLegacySession("synthetic-user", () => true, "token-a")).toBe(false);
-    expect(mocks.clear).toHaveBeenCalled();
+    await expect(verifyLegacySession("synthetic-user", () => true, "token-a")).rejects.toThrow(
+      "Não foi possível confirmar a sessão pela rede.",
+    );
+    expect(mocks.clear).not.toHaveBeenCalled();
   });
 });
 

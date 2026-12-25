@@ -7,6 +7,7 @@ import {
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), clear: vi.fn() }));
 const stableSignal = new AbortController().signal;
+vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getUser: mocks.getUser } },
   legacySessionSignal: () => stableSignal,

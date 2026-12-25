@@ -1,8 +1,5 @@
-import {
-  clearLegacyAuthMemory,
-  legacySessionSignal,
-  supabase,
-} from "@/integrations/supabase/client";
+import { getLegacyTokenUser } from "./legacy-token";
+import { clearLegacyAuthMemory, legacySessionSignal } from "@/integrations/supabase/client";
 
 export const LEGACY_SESSION_INVALIDATED = "dz23:legacy-session-invalidated";
 
@@ -29,7 +26,7 @@ export async function verifyLegacySession(
   try {
     if (!accessToken || signal.aborted || !isCurrent()) return false;
     const result = await Promise.race([
-      supabase.auth.getUser(accessToken),
+      getLegacyTokenUser(accessToken),
       new Promise<null>((resolve) => {
         timer = setTimeout(() => resolve(null), 8000);
       }),

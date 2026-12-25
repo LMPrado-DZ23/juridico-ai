@@ -7,6 +7,12 @@ function isIdentityQuery(key: QueryKey) {
   return identityKeys.has(String(key[0] ?? ""));
 }
 
+/** Descarta dados privados de negócio, inclusive consultas em andamento. */
+export function clearSensitiveQueries(client: QueryClient) {
+  client.removeQueries({ predicate: (query) => !isIdentityQuery(query.queryKey) });
+  client.getMutationCache().clear();
+}
+
 type SessionIdentity = { user?: { id?: string } } | null;
 type ProfileIdentity = { company_id?: string | null } | null;
 
@@ -53,8 +59,7 @@ export function createQueryClient() {
 
   // Permissões e flags também dependem da empresa, mesmo quando a chave não a inclui.
   const removeTenantQueries = () => {
-    client.removeQueries({ predicate: (query) => !isIdentityQuery(query.queryKey) });
-    client.getMutationCache().clear();
+    clearSensitiveQueries(client);
   };
 
   client.getQueryCache().subscribe((event) => {
