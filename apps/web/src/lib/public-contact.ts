@@ -17,3 +17,14 @@ export function whatsappContactUrl(pathname = "/"): string {
   const message = `Olá! Vim pelo site DZ23 Jurídico.IA (dz23juridico.com.br), página ${page}. Gostaria de atendimento.`;
   return `https://wa.me/5561981003000?text=${encodeURIComponent(message)}`;
 }
+
+export function whatsappPilotUrl(details: {
+  nome: string;
+  escritorio: string;
+  email: string;
+  area: string;
+  tamanho: string;
+}): string {
+  const message = `Olá! Vim pelo site DZ23 Jurídico.IA, página /piloto. Gostaria de solicitar acesso ao piloto.\nNome: ${details.nome}\nEscritório: ${details.escritorio}\nE-mail profissional: ${details.email}\nÁrea: ${details.area}\nTamanho: ${details.tamanho}`;
+  return `https://wa.me/5561981003000?text=${encodeURIComponent(message)}`;
+}

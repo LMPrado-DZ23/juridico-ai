@@ -184,6 +184,7 @@ export function PlatformShowcase() {
       aria-label="Funcionalidades da plataforma"
       aria-roledescription="carrossel"
       data-playing={playing}
+      data-flow-playing={rotating}
       data-hydrated={hydrated}
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
@@ -195,8 +196,13 @@ export function PlatformShowcase() {
     >
       <style>{`
         @keyframes showcase-flow { to { stroke-dashoffset: -48; } }
+        .showcase-canvas {
+          background-image: linear-gradient(to right, hsl(var(--border) / .55) 1px, transparent 1px),
+            linear-gradient(to bottom, hsl(var(--border) / .55) 1px, transparent 1px);
+          background-size: 28px 28px;
+        }
         .showcase-flow { stroke-dasharray: 5 11; animation: showcase-flow 1.5s linear infinite; }
-        [data-playing="false"] .showcase-flow { animation-play-state: paused; }
+        [data-flow-playing="false"] .showcase-flow { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .showcase-flow { animation: none; } }
       `}</style>
       <div className="space-y-2">

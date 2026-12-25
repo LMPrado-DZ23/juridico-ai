@@ -5,7 +5,6 @@ import "../../routes/public-site.css";
 
 const mobileLinks = [
   { to: "/precos", label: "Preços" },
-  { to: "/planos", label: "Planos" },
   { to: "/ajuda", label: "Ajuda" },
   { to: "/demo", label: "Demonstração" },
   { to: "/piloto", label: "Piloto" },
@@ -58,7 +57,6 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             {(
               [
                 ["/precos", "Preços"],
-                ["/planos", "Planos"],
                 ["/ajuda", "Ajuda"],
                 ["/demo", "Demonstração"],
               ] as const

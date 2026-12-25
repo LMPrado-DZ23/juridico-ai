@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PUBLIC_SITE_ORIGIN, SUPPORT_EMAIL, whatsappContactUrl } from "../src/lib/public-contact";
+import {
+  PUBLIC_SITE_ORIGIN,
+  SUPPORT_EMAIL,
+  whatsappContactUrl,
+  whatsappPilotUrl,
+} from "../src/lib/public-contact";
 
 describe("contato público", () => {
   it("identifica o projeto e a página no WhatsApp", () => {
@@ -18,5 +23,22 @@ describe("contato público", () => {
     );
     expect(message).toContain("página /.");
     expect(message).not.toContain("segredo");
+  });
+
+  it("prepara a solicitação de piloto com origem e campos codificados", () => {
+    const url = new URL(
+      whatsappPilotUrl({
+        nome: "Ana & Bia",
+        escritorio: "Exemplo",
+        email: "ana@example.test",
+        area: "Cível",
+        tamanho: "Individual",
+      }),
+    );
+    expect(url.origin).toBe("https://wa.me");
+    expect(url.pathname).toBe("/5561981003000");
+    expect(url.searchParams.get("text")).toContain("página /piloto");
+    expect(url.searchParams.get("text")).toContain("Ana & Bia");
+    expect(url.searchParams.get("text")).toContain("ana@example.test");
   });
 });

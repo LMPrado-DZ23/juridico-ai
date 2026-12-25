@@ -92,3 +92,51 @@ test("carrossel respeita movimento reduzido e mantém navegação manual", async
     );
   }
 });
+
+test("linhas do carrossel pausam durante a interação", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await waitForShowcase(page);
+  const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
+  const line = showcase.locator("path.showcase-flow").first();
+  if ((page.viewportSize()?.width ?? 0) < 1024) test.skip(true, "Conexões visíveis em desktop");
+  await expect(line).toBeVisible();
+  await showcase.hover();
+  await expect(line).toHaveCSS("animation-play-state", "paused");
+  await page.mouse.move(0, 0);
+  await expect(line).toHaveCSS("animation-play-state", "running");
+});
+
+test("prepara pedido de piloto sem enviar dados automaticamente", async ({ page }) => {
+  await page.goto("/piloto");
+  await page.getByRole("button", { name: "Preparar mensagem" }).click();
+  await expect(
+    page.getByRole("link", { name: "Abrir WhatsApp para revisar e enviar" }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/piloto$/);
+  await page.getByLabel("Nome", { exact: true }).fill("Ana Exemplo");
+  await page.getByLabel("Escritório", { exact: true }).fill("Escritório Exemplo");
+  await page.getByLabel("E-mail profissional").fill("ana@example.test");
+  await page.getByLabel("Área de atuação").selectOption({ label: "Cível" });
+  await page.getByLabel("Tamanho do escritório").selectOption({ label: "Individual" });
+  await page.getByRole("checkbox", { name: /concordo em compartilhar/i }).check();
+  await page.getByRole("button", { name: "Preparar mensagem" }).click();
+  const link = page.getByRole("link", { name: "Abrir WhatsApp para revisar e enviar" });
+  const href = await link.getAttribute("href");
+  expect(href).toContain("https://wa.me/5561981003000");
+  const message = new URL(href!).searchParams.get("text");
+  for (const value of [
+    "página /piloto",
+    "Ana Exemplo",
+    "Escritório Exemplo",
+    "ana@example.test",
+    "Cível",
+    "Individual",
+  ]) {
+    expect(message).toContain(value);
+  }
+  await expect(page.getByRole("status")).toContainText("Mensagem preparada");
+  await expect(page).toHaveURL(/\/piloto$/);
+  await page.getByLabel("Nome", { exact: true }).fill("Outra pessoa");
+  await expect(link).toHaveCount(0);
+});
