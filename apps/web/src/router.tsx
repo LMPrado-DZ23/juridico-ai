@@ -50,7 +50,9 @@ export const getRouter = () => {
         token = session?.access_token;
         if (local.error) throw new SessionValidationError("network");
         if (!session?.user?.id) throw new SessionValidationError("invalid");
-        const cached = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>(["session"]);
+        const cached = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>([
+          "session",
+        ]);
         if (!token) throw new SessionValidationError("invalid");
         const { data, error } = await withSessionValidationTimeout(getLegacyTokenUser(token));
         if (!isCurrent()) throw new SessionValidationError("network");
@@ -62,14 +64,17 @@ export const getRouter = () => {
           throw new SessionValidationError("invalid");
         await revalidateApiProfile(queryClient, data.user.id);
         const confirmed = await withSessionValidationTimeout(supabase.auth.getSession());
-        const latest = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>(["session"]);
+        const latest = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>([
+          "session",
+        ]);
         if (!isCurrent()) throw new SessionValidationError("network");
         if (
           confirmed.error ||
           confirmed.data.session?.user.id !== data.user.id ||
           confirmed.data.session?.access_token !== token ||
           ((latest?.user?.id !== data.user.id || latest?.access_token !== token) &&
-            (latest?.user?.id !== cached?.user?.id || latest?.access_token !== cached?.access_token))
+            (latest?.user?.id !== cached?.user?.id ||
+              latest?.access_token !== cached?.access_token))
         )
           throw new SessionValidationError("network");
         if (latest?.user?.id !== data.user.id || latest?.access_token !== token)
@@ -104,7 +109,11 @@ export const getRouter = () => {
             showSessionValidationNotice(reason, retry);
           })
           .catch(() => {
-            if (candidate.generation === validationGeneration && !candidate.signal.aborted && legacySessionSignal() === candidate.signal)
+            if (
+              candidate.generation === validationGeneration &&
+              !candidate.signal.aborted &&
+              legacySessionSignal() === candidate.signal
+            )
               showSessionValidationNotice("network", retry);
           });
         return;
