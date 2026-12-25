@@ -80,6 +80,60 @@ class MatrixGuardTests(unittest.TestCase):
         seed = guard.bootstrap_projection('frontend', altered, reference, plan)
         self.assertEqual(seed[next(iter(before))]['prioridade'], 'SHOULD')
 
+    def test_pr_branch_pair_and_repositories(self):
+        from unittest.mock import patch
+        repo = {'full_name': guard.REPOSITORY}
+        base = {'ref': 'fase/web', 'repo': repo, 'sha': 'b' * 40}
+        head = {'ref': 'fatia/w1-matriz', 'repo': repo, 'sha': self.sha}
+        event = {'repository': repo, 'pull_request': {'base': base, 'head': head}}
+        with patch.object(guard, 'git_ancestor', return_value=True):
+            self.assertEqual(guard.ci_base('pull_request', event, self.sha, None), base['sha'])
+            cases = [
+                ({**base, 'ref': 'main'}, head),
+                ({**base, 'ref': 'fase/mobile'}, head),
+                (head, base),
+                (base, {**head, 'ref': 'main'}),
+                (base, {**head, 'ref': 'bugfix/interna'}),
+                (base, {**head, 'ref': 'fase/web'}),
+                (base, {**head, 'ref': 'fatia/'}),
+                (base, {**head, 'repo': {'full_name': 'fork/projeto'}}),
+                ({**base, 'repo': {'full_name': 'fork/projeto'}}, head),
+                (base, {**head, 'repo': None}),
+                (base, {**head, 'sha': 'c' * 40}),
+            ]
+            for target, source in cases:
+                with self.subTest(target=target, source=source), self.assertRaises(ValueError):
+                    guard.ci_base('pull_request', {**event, 'pull_request':
+                                  {'base': target, 'head': source}}, self.sha, None)
+
+    def test_fetch_reviews_rejects_unauthorized_pairs_before_reviews(self):
+        import json
+        from unittest.mock import patch
+        repo = {'full_name': guard.REPOSITORY}
+        base = {'ref': 'fase/web', 'repo': repo}
+        head = {'ref': 'fatia/w1-matriz', 'repo': repo, 'sha': self.sha}
+        info = {'state': 'open', 'base': base, 'head': head}
+        checkpoint = 'APROVACAO_DONO_MATRIZ_V2: ' + json.dumps(
+            {'registro': 'r1', 'pr': 12, 'matriz': 'frontend', 'id': 'A',
+             'antes': {}, 'depois': {}})
+        with patch.object(guard, 'api_json', side_effect=[info, [[{'id': 1}]]]) as api:
+            self.assertEqual(guard.fetch_reviews(checkpoint, self.sha), {12: [{'id': 1}]})
+            self.assertEqual(api.call_count, 2)
+        cases = [
+            ({**base, 'ref': 'main'}, head),
+            (head, base),
+            (base, {**head, 'ref': 'feature/interna'}),
+            (base, {**head, 'ref': 'fase/web'}),
+            (base, {**head, 'repo': {'full_name': 'fork/projeto'}}),
+            ({**base, 'repo': None}, head),
+            (base, {**head, 'sha': 'c' * 40}),
+        ]
+        for target, source in cases:
+            with self.subTest(target=target, source=source), patch.object(
+                    guard, 'api_json', return_value={**info, 'base': target, 'head': source}) as api:
+                self.assertEqual(guard.fetch_reviews(checkpoint, self.sha), {12: []})
+                self.assertEqual(api.call_count, 1)
+
     def test_event_base_and_squash_maintenance(self):
         import subprocess
         from tempfile import TemporaryDirectory
