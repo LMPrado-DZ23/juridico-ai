@@ -655,6 +655,20 @@ export const BACKEND_OPERATIONS: BackendOperation[] = [
     test: "Fixture sintética: duas instruções iguais com a mesma chave de idempotência geram um único registro.",
   },
   {
+    id: "aprovacao.fila",
+    method: "GET",
+    path: "/api/v1/aprovacoes/fila",
+    sensitive: true,
+    verifiedAgainstApi: false,
+    expectedContract: "ApprovalQueueSchema",
+    policy:
+      "Proposta de leitura com permissão draft.view. O servidor deriva a empresa da sessão e retorna apenas itens autorizados. Leitura sem efeito e sem chave de idempotência.",
+    expectedError:
+      "401 sessão expirada; 403 sem permissão; 503 indisponibilidade. Resposta inválida é recusada pelo cliente.",
+    dependency: "Rota autorizada de fila no serviço de minutas e aprovação.",
+    test: "Transporte de teste cobre fila vazia, identidade alterada e falhas; validar contrato e isolamento contra FastAPI em W-2.",
+  },
+  {
     id: "minuta.aprovar",
     method: "POST",
     path: "/api/v1/minutas/{minutaId}/aprovacoes",
