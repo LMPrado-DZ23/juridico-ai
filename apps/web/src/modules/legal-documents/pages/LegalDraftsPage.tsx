@@ -4,6 +4,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { DraftVersionEditor } from "../components/DraftVersionEditor";
+import { ApprovalQueueView } from "../components/ApprovalQueueView";
+import { useAuth } from "@/hooks/use-auth";
 import type { ComponentProps } from "react";
 
 export default function LegalDraftsPage({
@@ -15,12 +17,29 @@ export default function LegalDraftsPage({
   editor?: ComponentProps<typeof DraftVersionEditor> & { draftId: string };
 }) {
   const online = useOnlineStatus();
+  const { user, profile, loading, hasProfileError } = useAuth();
   const isQueue = initialTab === "fila";
   const surface = isQueue ? "Fila de aprovação" : "Minutas jurídicas";
+
+  if (isQueue && user && (hasProfileError || (!loading && !profile?.company_id))) {
+    return (
+      <div role="alert">
+        <p>Não foi possível validar seu perfil e suas permissões para consultar a fila.</p>
+        <button
+          type="button"
+          className="underline focus-visible:outline-2"
+          onClick={() => window.location.reload()}
+        >
+          Recarregar perfil
+        </button>
+      </div>
+    );
+  }
 
   return (
     <PermissionGate
       permission="draft.view"
+      requireAuthenticated
       loadingFallback={
         <div className="py-8" role="status" aria-live="polite">
           Validando permissão para Minutas e Aprovações…
@@ -56,7 +75,9 @@ export default function LegalDraftsPage({
           </div>
         </header>
 
-        {editor && !isQueue ? (
+        {isQueue ? (
+          <ApprovalQueueView userId={user?.id ?? ""} companyId={profile?.company_id ?? ""} />
+        ) : editor ? (
           <>
             {!online && (
               <Alert role="status">
