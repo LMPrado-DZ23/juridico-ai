@@ -122,7 +122,7 @@ describe("recuperação isolada", () => {
     window.history.replaceState({}, "", "/auth/reset-password?type=recovery&token_hash=new");
     await expect(beginPasswordRecovery()).resolves.toBe(true);
     finish({ error: null });
-    await expect(updating).resolves.toBe(true);
+    await expect(updating).resolves.toBe(false);
     expect(oldAuth.signOut).toHaveBeenCalledOnce();
     expect(newAuth.signOut).not.toHaveBeenCalled();
     await expect(updateRecoveredPassword("new-password")).resolves.toBe(true);

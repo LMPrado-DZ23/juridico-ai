@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   beginPasswordRecovery,
+  getPasswordRecoveryGeneration,
+  subscribePasswordRecovery,
   discardPasswordRecovery,
   updateRecoveredPassword,
 } from "@/services/auth/password-recovery";
@@ -17,18 +19,27 @@ export function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [recovery, setRecovery] = useState<"checking" | "ready" | "invalid">("checking");
   const mountedRef = useRef(false);
+  const recoveryTicket = useRef<number | undefined>(undefined);
   const confirmRef = useRef<HTMLInputElement>(null);
   const [confirmationError, setConfirmationError] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     mountedRef.current = true;
-    void beginPasswordRecovery().then((valid) => {
-      if (mountedRef.current) setRecovery(valid ? "ready" : "invalid");
+    const pending = beginPasswordRecovery();
+    const ticket = getPasswordRecoveryGeneration();
+    recoveryTicket.current = ticket;
+    const unsubscribe = subscribePasswordRecovery(() => {
+      if (mountedRef.current && getPasswordRecoveryGeneration() !== ticket) setRecovery("invalid");
+    });
+    void pending.then((valid) => {
+      if (mountedRef.current)
+        setRecovery(valid && getPasswordRecoveryGeneration() === ticket ? "ready" : "invalid");
     });
     return () => {
       mountedRef.current = false;
+      unsubscribe();
       queueMicrotask(() => {
-        if (!mountedRef.current) discardPasswordRecovery();
+        if (!mountedRef.current) discardPasswordRecovery(ticket);
       });
     };
   }, []);
@@ -43,20 +54,25 @@ export function ResetPasswordPage() {
       return;
     }
 
+    const ticket = recoveryTicket.current;
+    if (ticket === undefined || getPasswordRecoveryGeneration() !== ticket) return;
     setLoading(true);
 
     try {
-      if (!(await updateRecoveredPassword(password))) {
+      const updated = await updateRecoveredPassword(password);
+      if (!mountedRef.current) return;
+      if (!updated || getPasswordRecoveryGeneration() !== ticket + 1) {
+        if (getPasswordRecoveryGeneration() !== ticket) return;
         toast.error("Não foi possível atualizar a senha. Solicite um novo link se necessário.");
         return;
       }
       toast.success("Senha atualizada!");
-      discardPasswordRecovery();
       void navigate({ to: "/auth/login", replace: true });
     } catch {
+      if (!mountedRef.current || getPasswordRecoveryGeneration() !== ticket) return;
       toast.error("Não foi possível atualizar a senha.");
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   };
 
