@@ -106,10 +106,20 @@ describe("PlatformShowcase", () => {
 
   it("pausa ao focar o controle e retoma apenas com a ação identificada", () => {
     render(<PlatformShowcase />);
+    const region = screen.getByRole("region", { name: "Funcionalidades da plataforma" });
+    expect(region.querySelector("button")).toBe(screen.getByRole("button", { name: "Pausar" }));
     fireEvent.focus(screen.getByRole("button", { name: "Pausar" }));
     const resume = screen.getByRole("button", { name: "Retomar" });
     fireEvent.click(resume, { detail: 0 });
     act(() => vi.advanceTimersByTime(6000));
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+  });
+
+  it("mantém a rotação desativada se a preferência de movimento não estiver disponível", () => {
+    vi.stubGlobal("matchMedia", undefined);
+    render(<PlatformShowcase />);
+    expect(screen.getByRole("button", { name: "Pausar" })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(12000));
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Autos");
   });
 });

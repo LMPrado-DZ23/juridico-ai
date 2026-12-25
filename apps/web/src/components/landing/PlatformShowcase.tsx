@@ -213,42 +213,65 @@ export function PlatformShowcase() {
           Demonstração com dados exclusivamente ilustrativos.
         </p>
       </div>
-      <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
-        {features.map((item, index) => (
-          <button
-            key={item.name}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${index}`}
-            aria-selected={active === index}
-            aria-controls={`${id}-panel`}
-            tabIndex={active === index ? 0 : -1}
-            ref={(el) => {
-              tabs.current[index] = el;
-            }}
-            onClick={() => setActive(index)}
-            onKeyDown={(e) => {
-              const next =
-                e.key === "ArrowRight"
-                  ? (index + 1) % features.length
-                  : e.key === "ArrowLeft"
-                    ? (index + features.length - 1) % features.length
-                    : e.key === "Home"
-                      ? 0
-                      : e.key === "End"
-                        ? features.length - 1
-                        : null;
-              if (next !== null) {
-                e.preventDefault();
-                setActive(next);
-                tabs.current[next]?.focus();
-              }
-            }}
-            className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
-          >
-            {item.name}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={reduced}
+          onPointerDown={() => {
+            pointerPlaying.current = playing;
+          }}
+          onPointerCancel={() => {
+            pointerPlaying.current = null;
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") pointerPlaying.current = null;
+          }}
+          onClick={(event) => {
+            const previous = event.detail > 0 ? pointerPlaying.current : null;
+            pointerPlaying.current = null;
+            setPlaying(previous === null ? (p) => !p : !previous);
+          }}
+          className="order-last rounded-md border px-3 py-2 text-sm disabled:opacity-60"
+        >
+          {playing ? "Pausar" : "Retomar"}
+        </button>
+        <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
+          {features.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${index}`}
+              aria-selected={active === index}
+              aria-controls={`${id}-panel`}
+              tabIndex={active === index ? 0 : -1}
+              ref={(el) => {
+                tabs.current[index] = el;
+              }}
+              onClick={() => setActive(index)}
+              onKeyDown={(e) => {
+                const next =
+                  e.key === "ArrowRight"
+                    ? (index + 1) % features.length
+                    : e.key === "ArrowLeft"
+                      ? (index + features.length - 1) % features.length
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? features.length - 1
+                          : null;
+                if (next !== null) {
+                  e.preventDefault();
+                  setActive(next);
+                  tabs.current[next]?.focus();
+                }
+              }}
+              className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div
         ref={canvas}
@@ -337,27 +360,6 @@ export function PlatformShowcase() {
           className="rounded-md border px-3 py-2 text-sm"
         >
           Próxima
-        </button>
-        <button
-          type="button"
-          disabled={reduced}
-          onPointerDown={() => {
-            pointerPlaying.current = playing;
-          }}
-          onPointerCancel={() => {
-            pointerPlaying.current = null;
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") pointerPlaying.current = null;
-          }}
-          onClick={(event) => {
-            const previous = event.detail > 0 ? pointerPlaying.current : null;
-            pointerPlaying.current = null;
-            setPlaying(previous === null ? (p) => !p : !previous);
-          }}
-          className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
-        >
-          {playing ? "Pausar" : "Retomar"}
         </button>
         {reduced && <span className="text-xs text-muted-foreground">Movimento reduzido ativo</span>}
         <span className="text-sm text-muted-foreground" aria-live="off">
