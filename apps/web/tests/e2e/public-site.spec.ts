@@ -98,12 +98,13 @@ test.describe("site público", () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.json");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
       "href",
-      "/dz23-juridico-mark.png",
+      "/dz23-pwa-180.png",
     );
     await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute(
       "content",
       "yes",
     );
+    expect((await page.request.get("/dz23-pwa-180.png")).ok()).toBeTruthy();
     const iconResponse = await page.request.get("/dz23-juridico-mark.png");
     expect(iconResponse.ok()).toBeTruthy();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
