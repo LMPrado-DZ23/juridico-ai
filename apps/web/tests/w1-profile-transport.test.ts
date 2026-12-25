@@ -36,6 +36,17 @@ afterEach(() => {
   getSession.mockReset();
 });
 describe("contrato HTTP de perfil W2", () => {
+  it.each([
+    [401, "invalid"],
+    [403, "unavailable"],
+  ] as const)("bloqueia o acesso com HTTP %s sem confundir a sessão", async (status, reason) => {
+    configure();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(status, {})));
+    const client = new QueryClient();
+    client.setQueryData(["profile", "user-a"], profile);
+    await expect(revalidateApiProfile(client, "user-a")).rejects.toMatchObject({ reason });
+    client.clear();
+  });
   it("valida perfil e vincula a requisição à identidade", async () => {
     configure();
     const fetcher = vi.fn().mockResolvedValue(response(200, profile));
