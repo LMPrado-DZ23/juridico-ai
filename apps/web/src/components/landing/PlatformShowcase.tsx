@@ -341,14 +341,14 @@ export function PlatformShowcase() {
         <button
           type="button"
           disabled={reduced}
-            onPointerDown={() => {
-              pointerPlaying.current = playing;
-            }}
-            onClick={(event) => {
-              const previous = event.detail > 0 ? pointerPlaying.current : null;
-              pointerPlaying.current = null;
-              setPlaying(previous === null ? (p) => !p : !previous);
-            }}
+          onPointerDown={() => {
+            pointerPlaying.current = playing;
+          }}
+          onClick={(event) => {
+            const previous = event.detail > 0 ? pointerPlaying.current : null;
+            pointerPlaying.current = null;
+            setPlaying(previous === null ? (p) => !p : !previous);
+          }}
           className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
         >
           {playing ? "Pausar" : "Retomar"}
