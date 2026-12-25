@@ -53,7 +53,7 @@ function worker() {
       registration: { showNotification },
       skipWaiting,
     },
-    caches: { open, keys, delete: del },
+    caches: { open, keys, delete: del, match },
     URL,
     Request,
     Response,
@@ -228,13 +228,14 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toBe("offline público");
     expect(sw.match).toHaveBeenCalledWith("/offline.html");
   });
 
   it("não transforma falha de armazenamento em falha de rede para recurso público", async () => {
     const sw = worker();
-    sw.open.mockRejectedValueOnce(new Error("storage"));
+    sw.match.mockRejectedValueOnce(new Error("storage"));
     const result = sw.request("/manifest.json");
     expect(await (await responseFrom(result)).text()).toBe("rede");
     expect(sw.fetch).toHaveBeenCalledOnce();

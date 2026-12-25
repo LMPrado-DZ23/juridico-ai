@@ -17,6 +17,7 @@ function createWorker() {
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),
+    match: cache.match,
     keys: vi.fn().mockResolvedValue(["dz23-juridico-v1.2", "other-app"]),
     delete: vi.fn().mockResolvedValue(true),
   };

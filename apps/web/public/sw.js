@@ -17,12 +17,14 @@ async function publicAssetResponse(path) {
   );
   const type = (response.headers.get("Content-Type") ?? "").split(";", 1)[0].trim().toLowerCase();
   const cacheControl = response.headers.get("Cache-Control") ?? "";
+  const vary = response.headers.get("Vary") ?? "";
   if (
     response.status !== 200 ||
     response.type !== "basic" ||
     response.redirected ||
     !ASSET_TYPES[path].includes(type) ||
-    /(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl)
+    /(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) ||
+    vary.split(",").some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
   ) {
     throw new Error("Recurso público inválido para cache.");
   }
@@ -33,13 +35,13 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     Promise.all(PUBLIC_ASSETS.map(publicAssetResponse)).then(async (responses) => {
       const cache = await caches.open(CACHE_NAME);
-      try {
-        await Promise.all(
-          responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
-        );
-      } catch (error) {
+      const writes = await Promise.allSettled(
+        responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
+      );
+      const failure = writes.find((result) => result.status === "rejected");
+      if (failure) {
         await caches.delete(CACHE_NAME);
-        throw error;
+        throw failure.reason;
       }
       await self.skipWaiting();
     }),
@@ -71,20 +73,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || /^\/api(?:\/|$)/i.test(url.pathname)) return;
 
-  // Navigation responses never enter the cache. Only a network failure uses the public page.
+  // Navegações não entram no cache. Somente a falha de rede usa a página pública.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
         try {
-          const cache = await caches.open(CACHE_NAME);
-          const offline = await cache.match("/offline.html");
+          const offline = await caches.match("/offline.html", { cacheName: CACHE_NAME });
           if (!offline) return Response.error();
-          const headers = new Headers(offline.headers);
+          const headers = new Headers();
           headers.set("Content-Type", "text/html; charset=utf-8");
           headers.set("Cache-Control", "no-store");
           headers.set("X-Content-Type-Options", "nosniff");
           headers.set("X-Frame-Options", "DENY");
           headers.set("Referrer-Policy", "no-referrer");
+          headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
           return new Response(offline.body, {
             status: 503,
             headers,
@@ -98,11 +100,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.search || !PUBLIC_ASSETS.includes(url.pathname)) return;
-  // Cache reads are restricted to the installation cache. A miss never writes a response.
+  // A leitura usa apenas o cache instalado. Uma ausência nunca grava a resposta.
   event.respondWith(
     caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.match(url.pathname))
+      .match(url.pathname, { cacheName: CACHE_NAME })
       .catch(() => undefined)
       .then((cached) => cached ?? publicAssetResponse(url.pathname)),
   );
@@ -126,8 +127,12 @@ self.addEventListener("notificationclick", (event) => {
       const target = new URL("/notificacoes", self.location.origin).href;
       const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const existing = clients.find((client) => {
-        const url = new URL(client.url);
-        return url.origin === self.location.origin && url.pathname === "/notificacoes";
+        try {
+          const url = new URL(client.url);
+          return url.origin === self.location.origin && url.pathname === "/notificacoes";
+        } catch {
+          return false;
+        }
       });
       if (existing) {
         try {
