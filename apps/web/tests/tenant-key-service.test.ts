@@ -18,12 +18,7 @@ vi.mock("@/services/api-client", () => ({
   apiRequest: client.request,
   ApiClientError: client.ClientError,
 }));
-import {
-  createTenantKeyService,
-  tenantKeyService as defaultService,
-} from "../src/modules/ai/tenant-key/service";
-
-const tenantKeyService = createTenantKeyService(true);
+import { tenantKeyService } from "../src/modules/ai/tenant-key/service";
 
 beforeEach(() => {
   client.supported = true;
@@ -100,4 +95,20 @@ describe("transporte de chaves próprias", () => {
     expect(() => tenantKeyService.challenge("usuario-sintetico", "trocar", "legado")).toThrow();
     expect(client.request).toHaveBeenCalledTimes(1);
   });
+});
+
+it("mantém o serviço bloqueado fora do ambiente de teste", async () => {
+  vi.resetModules();
+  vi.stubEnv("MODE", "production");
+  try {
+    const service = await import("../src/modules/ai/tenant-key/service");
+    expect(service).not.toHaveProperty("createTenantKeyService");
+    await expect(service.tenantKeyService.overview("usuario-sintetico")).rejects.toMatchObject({
+      kind: "bloqueado",
+    });
+    expect(client.request).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });

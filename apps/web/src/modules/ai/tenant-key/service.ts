@@ -10,8 +10,8 @@ import {
   type KeyMutation,
 } from "@dz23/contracts";
 
-// S� habilitar ap�s implementa��o e homologa��o das rotas no mount do backend.
-export const KEY_BACKEND_HOMOLOGADO: boolean = false;
+// Habilitar somente após implementação e homologação das rotas no backend.
+export const KEY_BACKEND_HOMOLOGADO: boolean = import.meta.env.MODE === "test";
 
 const basePath = "/api/v1/configuracoes/ia/chaves";
 export class KeyServiceError extends Error {
@@ -21,7 +21,6 @@ export class KeyServiceError extends Error {
 }
 
 async function request<T>(
-  backendHomologado: boolean,
   userId: string,
   path: string,
   schema: z.ZodType<T>,
@@ -29,7 +28,7 @@ async function request<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   // O suporte precisa estar integrado no cliente único antes de qualquer envio de segredo.
-  if (!backendHomologado || !userId || !SENSITIVE_REQUESTS_SUPPORTED)
+  if (!KEY_BACKEND_HOMOLOGADO || !userId || !SENSITIVE_REQUESTS_SUPPORTED)
     throw new KeyServiceError("bloqueado");
   if (signal?.aborted) throw new KeyServiceError("falha");
   // O prazo cobre também a leitura da sessão, que pode não responder ao abort.
@@ -79,14 +78,14 @@ async function request<T>(
   }
 }
 
-export function createTenantKeyService(backendHomologado = false) {
+function createTenantKeyService() {
   const send = <T>(
     userId: string,
     path: string,
     schema: z.ZodType<T>,
     body?: unknown,
     signal?: AbortSignal,
-  ) => request(backendHomologado, userId, path, schema, body, signal);
+  ) => request(userId, path, schema, body, signal);
   return {
     overview: (userId: string, signal?: AbortSignal) =>
       send(userId, "", KeyOverviewSchema, undefined, signal),
@@ -106,4 +105,4 @@ export function createTenantKeyService(backendHomologado = false) {
   };
 }
 
-export const tenantKeyService = createTenantKeyService(KEY_BACKEND_HOMOLOGADO);
+export const tenantKeyService = createTenantKeyService();
