@@ -12,6 +12,8 @@ const mobileLinks = [
 
 export function PublicPageShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuHadFocus = useRef(false);
@@ -92,6 +94,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             <button
               ref={triggerRef}
               type="button"
+              disabled={!hydrated}
               aria-expanded={menuOpen}
               aria-controls="public-mobile-navigation"
               onClick={() => setMenuOpen((open) => !open)}

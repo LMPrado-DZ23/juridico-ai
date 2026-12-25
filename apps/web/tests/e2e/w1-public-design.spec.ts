@@ -191,6 +191,9 @@ test("preserva foco visível no shell público ao ampliar", async ({ page }) => 
     .getByRole("navigation", { name: "Navegação pública móvel" })
     .getByRole("link", { name: "Ajuda" })
     .focus();
+  await expect(
+    page.getByRole("navigation", { name: "Navegação pública móvel" }).getByRole("link", { name: "Ajuda" }),
+  ).toBeFocused();
   await page.setViewportSize({ width: 1000, height: 900 });
   await expect(
     page
