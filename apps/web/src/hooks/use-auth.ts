@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,14 +23,24 @@ function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T
 export function useAuth() {
   const queryClient = useQueryClient();
   const [authReady, setAuthReady] = useState(false);
+  const [verificationUnavailable, setVerificationUnavailable] = useState(false);
   const [session, setSession] = useState<AuthSession>(null);
+  const confirmed = useRef<AuthSession>(null);
 
   useEffect(() => {
     let mounted = true;
     let generation = 0;
+    let retry: AuthSession = null;
+    const expose = (value: AuthSession) => {
+      confirmed.current = value;
+      setSession(value);
+      queryClient.setQueryData(["session"], value);
+    };
 
     if (!hasSupabaseConfig) {
-      setSession(null);
+      retry = null;
+      setVerificationUnavailable(false);
+      expose(null);
       queryClient.setQueryData(["session"], null);
       setAuthReady(true);
       return () => {
@@ -51,7 +61,7 @@ export function useAuth() {
     const applySession = async (candidate: AuthSession, ticket: number) => {
       if (!mounted || ticket !== generation) return;
       if (!candidate) {
-        setSession(null);
+        expose(null);
         setAuthReady(true);
         queryClient.setQueryData(["session"], null);
         return;
@@ -65,15 +75,21 @@ export function useAuth() {
         );
       } catch {
         // Falha de transporte não revoga a sessão mantida pelo SDK.
+        if (mounted && ticket === generation) {
+          retry = candidate;
+          setVerificationUnavailable(true);
+        }
       }
       if (!mounted || ticket !== generation) return;
       if (!verified) {
-        setSession(null);
+        expose(null);
         setAuthReady(true);
         queryClient.setQueryData(["session"], null);
         return;
       }
-      setSession(candidate);
+      retry = null;
+      setVerificationUnavailable(false);
+      expose(candidate);
       setAuthReady(true);
       queryClient.setQueryData(["session"], candidate);
     };
@@ -106,18 +122,31 @@ export function useAuth() {
       )
         return;
       const ticket = ++generation;
-      // Cada token recebido precisa de confirmação antes de liberar a sessão.
-      setSession(null);
-      setAuthReady(!nextSession);
-      queryClient.setQueryData(["session"], null);
+      retry = null;
+      setVerificationUnavailable(false);
+      // Durante refresh da mesma identidade, mantenha apenas a sessão já confirmada.
+      const keep = event === "TOKEN_REFRESHED" && !!nextSession &&
+        confirmed.current?.user.id === nextSession.user.id;
+      if (!keep) {
+        expose(null);
+        setAuthReady(!nextSession);
+      }
       // getUser fora do callback evita bloquear o lock interno do Supabase.
       window.setTimeout(() => {
         void applySession(nextSession, ticket);
       }, 0);
     });
 
+    const onOnline = () => {
+      if (!retry) return;
+      const candidate = retry;
+      retry = null;
+      void applySession(candidate, ++generation);
+    };
+    window.addEventListener("online", onOnline);
     return () => {
       mounted = false;
+      window.removeEventListener("online", onOnline);
       generation++;
       window.removeEventListener(LEGACY_SESSION_INVALIDATED, onInvalidated);
       subscription.unsubscribe();
@@ -166,5 +195,6 @@ export function useAuth() {
     permissions,
     // Sinaliza falha de carregamento: a interface deve tratar como acesso negado, não como liberado.
     hasProfileError: isProfileError,
+    verificationUnavailable,
   };
 }

@@ -49,4 +49,14 @@ describe("Verificação de sessão legada", () => {
     expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
     expect(mocks.clear).toHaveBeenCalledOnce();
   });
+  it.each(["bad_jwt", "user_not_found"])("invalida erro 400 %s", async (code) => {
+    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 400, code } });
+    expect(await verifyLegacySession("user-a", () => true, "token-a")).toBe(false);
+    expect(mocks.clear).toHaveBeenCalledOnce();
+  });
+  it("não invalida por 400 desconhecido", async () => {
+    mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 400, code: "other" } });
+    await expect(verifyLegacySession("user-a", () => true, "token-a")).rejects.toBeInstanceOf(LegacySessionUnavailableError);
+    expect(mocks.clear).not.toHaveBeenCalled();
+  });
 });

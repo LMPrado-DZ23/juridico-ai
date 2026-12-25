@@ -125,7 +125,12 @@ function bindListener(
 ) {
   const ticket = generation;
   listener.subscription = instance.auth.onAuthStateChange((event, session) => {
-    if (ticket === generation && client === instance) return listener.callback(event, session);
+    if (ticket !== generation || client !== instance) return;
+    try {
+      return Promise.resolve(listener.callback(event, session)).catch(() => {});
+    } catch {
+      // Um assinante não deve interromper a entrega aos demais.
+    }
   }).data.subscription;
 }
 
