@@ -1,4 +1,4 @@
-const CACHE_NAME = "dz23-juridico-public-v7-c49767402e4d";
+const CACHE_NAME = "dz23-juridico-public-v8-1486f4214637";
 // Somente versões conhecidas como antigas podem ser removidas por este worker.
 const RETIRED_CACHES = new Set([
   "dz23-juridico-v1.2",
@@ -7,12 +7,13 @@ const RETIRED_CACHES = new Set([
   "dz23-juridico-public-v4",
   "dz23-juridico-public-v5",
   "dz23-juridico-public-v6",
+  "dz23-juridico-public-v7-c49767402e4d",
 ]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_HASHES = {
   "/offline.html": "5363a5b2279c0d067d8ac88340573ec3800a4e06b2384227ce205f2576a00aee",
-  "/manifest.json": "8ec09c2c81cc2939b4b6f292dc5f228f4638663647bd358754373f4d4671e02c",
-  "/dz23-juridico-mark.png": "e640760962238587dad4542012011aa98d33811b9eb8e600ea2cba98fc534a15"
+  "/manifest.json": "73f745c73dcfa61e2e0590fe6e4952b35b5baae517cac1cb5660e1b7f212776d",
+  "/dz23-juridico-mark.png": "426c23d3402f8ce8d0c1c0362ddd00dffb5828f13c67516116198fdf941f1f34"
 };
 const ASSET_TYPES = {
   "/offline.html": ["text/html"],

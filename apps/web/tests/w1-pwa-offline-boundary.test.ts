@@ -284,7 +284,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(await response.text()).toContain("Sem conexão");
     expect(sw.match).toHaveBeenCalledWith("/offline.html", {
-      cacheName: "dz23-juridico-public-v7-c49767402e4d",
+      cacheName: "dz23-juridico-public-v8-1486f4214637",
     });
   });
 
