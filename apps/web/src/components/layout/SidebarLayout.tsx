@@ -417,7 +417,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
         <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center shadow-none">
           <img
-            src="/dz23-juridico-mark.png"
+            src="/dz23-brand-mark.svg"
             alt="DZ23 Jurídico.IA"
             className="mx-auto h-14 w-auto object-contain"
           />
@@ -440,16 +440,23 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         <div className="flex items-center gap-2">
           {collapsed && !isMobileView ? (
             <img
-              src="/dz23-juridico-mark.png"
+              src="/dz23-brand-mark.svg"
               alt="DZ23 Jurídico.IA"
-              className="h-9 w-8 object-contain"
+              className="h-9 w-8 object-contain dark:brightness-0 dark:invert"
             />
           ) : (
-            <img
-              src="/dz23-juridico-logo.webp"
-              alt="DZ23 Jurídico.IA"
-              className="h-12 w-auto max-w-[200px] object-contain object-left"
-            />
+            <>
+              <img
+                src="/dz23-brand.svg"
+                alt="DZ23 Jurídico.IA"
+                className="h-12 w-auto max-w-[200px] object-contain object-left dark:hidden"
+              />
+              <img
+                src="/dz23-brand-dark.svg"
+                alt="DZ23 Jurídico.IA"
+                className="hidden h-12 w-auto max-w-[200px] object-contain object-left dark:block"
+              />
+            </>
           )}
           {(!collapsed || isMobileView) && <span className="sr-only">Contencioso cível · JEC</span>}
         </div>

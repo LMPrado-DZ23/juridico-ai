@@ -55,7 +55,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
           <Link to="/" aria-label="DZ23 Jurídico.IA — início">
             <img
-              src="/dz23-juridico-logo.webp"
+              src="/dz23-brand.svg"
               alt="DZ23 Jurídico.IA"
               width={800}
               height={253}

@@ -9,11 +9,11 @@ export function PublicFooter() {
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-10 sm:grid-cols-2 lg:px-8">
         <div>
           <img
-            src="/dz23-juridico-logo.webp"
+            src="/dz23-brand-dark.svg"
             alt="DZ23 Jurídico.IA"
             width={800}
             height={253}
-            className="h-12 w-auto max-w-[200px] rounded-md bg-[#f7f5f1] px-2 object-contain"
+            className="h-12 w-auto max-w-[200px] object-contain"
           />
           <p className="mt-3 text-sm">Projeto em implantação · © 2026 DZ23 Jurídico.IA</p>
         </div>
