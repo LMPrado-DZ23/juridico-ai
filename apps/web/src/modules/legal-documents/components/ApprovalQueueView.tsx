@@ -33,8 +33,8 @@ function errorKind(error: unknown): Exclude<State["kind"], "loading" | "ready"> 
 
 /** A identidade deve vir da sessão autenticada. A autorização permanece no servidor. */
 export function ApprovalQueueView({ userId, companyId }: Props) {
-  if (!userId || !companyId) {
-    return <p role="alert">{messages.unauthorized}</p>;
+  if (!userId || !companyId || userId !== userId.trim() || companyId !== companyId.trim()) {
+    return <MissingIdentity />;
   }
   return (
     <ApprovalQueueContent
@@ -42,6 +42,34 @@ export function ApprovalQueueView({ userId, companyId }: Props) {
       userId={userId}
       companyId={companyId}
     />
+  );
+}
+
+function MissingIdentity() {
+  const signingOut = useRef(false);
+  const [pending, setPending] = useState(false);
+  return (
+    <section aria-label="Fila de aprovação">
+      <h2>Fila de aprovação</h2>
+      <p role="alert">
+        Não foi possível identificar a sessão e a empresa. Entre novamente para consultar a fila.
+      </p>
+      <button
+        type="button"
+        aria-disabled={pending}
+        className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        onClick={() => {
+          if (signingOut.current) return;
+          signingOut.current = true;
+          setPending(true);
+          void logoutLegacySession().finally(() =>
+            window.location.assign("/auth/login?saida=local"),
+          );
+        }}
+      >
+        {pending ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
+      </button>
+    </section>
   );
 }
 
@@ -61,6 +89,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
     setState({ kind: "loading" });
     void apiRequest("/api/v1/aprovacoes/fila", {
       method: "GET",
+      sensitive: true,
       expectedUserId: userId,
       schema: approvalQueueForCompanySchema(companyId),
       signal: controller.signal,
@@ -83,16 +112,31 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
       <h2 ref={heading} tabIndex={-1}>
         Fila de aprovação
       </h2>
-      {visible.kind === "loading" && <p role="status">Carregando fila de aprovação…</p>}
+      <p
+        role="status"
+        aria-live="polite"
+        className={
+          visible.kind === "loading" || (visible.kind === "ready" && !visible.items.length)
+            ? undefined
+            : "sr-only"
+        }
+      >
+        {visible.kind === "loading"
+          ? "Carregando fila de aprovação…"
+          : visible.kind === "ready" && !visible.items.length
+            ? "Nenhuma minuta aguardando aprovação."
+            : ""}
+      </p>
       {visible.kind === "ready" &&
-        (visible.items.length === 0 ? (
-          <p role="status">Nenhuma minuta aguardando aprovação.</p>
-        ) : (
+        (visible.items.length === 0 ? null : (
           <ul aria-label="Minutas aguardando aprovação" className="mt-4 grid gap-3">
             {visible.items.map((item) => (
-              <li key={item.minuta_id} className="min-w-0 rounded-lg border border-border bg-card p-4 text-card-foreground">
+              <li
+                key={item.minuta_id}
+                className="min-w-0 rounded-lg border border-border bg-card p-4 text-card-foreground"
+              >
                 <h3>{item.titulo?.trim() || item.minuta_id}</h3>
-                {item.titulo && <p>Identificador da minuta · {item.minuta_id}</p>}
+                {item.titulo?.trim() && <p>Identificador da minuta · {item.minuta_id}</p>}
                 <dl className="mt-3 grid gap-1 text-sm">
                   <dt>Versão exata</dt>
                   <dd>{item.versao_exata}</dd>
@@ -129,7 +173,9 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
               onClick={() => {
                 if (signingOut) return;
                 setSigningOut(true);
-                void logoutLegacySession().finally(() => window.location.assign("/auth/login?saida=local"));
+                void logoutLegacySession().finally(() =>
+                  window.location.assign("/auth/login?saida=local"),
+                );
               }}
             >
               {signingOut ? "Encerrando sessão local…" : "Encerrar sessão local e entrar novamente"}
@@ -138,6 +184,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
           {online && visible.kind !== "unauthorized" && visible.kind !== "forbidden" && (
             <button
               type="button"
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => {
                 heading.current?.focus();
                 setAttempt((value) => value + 1);

@@ -32,6 +32,7 @@ beforeEach(() => {
   online = true;
   vi.spyOn(window.navigator, "onLine", "get").mockImplementation(() => online);
   request.mockReset();
+  vi.mocked(logoutLegacySession).mockReset();
 });
 afterEach(() => {
   cleanup();
@@ -90,6 +91,7 @@ describe("fila de aprovação FE-10-08", () => {
     expect(path).toBe("/api/v1/aprovacoes/fila");
     expect(options).toEqual({
       method: "GET",
+      sensitive: true,
       expectedUserId: props.userId,
       schema: expect.any(Object),
       signal: expect.any(AbortSignal),
@@ -164,6 +166,51 @@ describe("fila de aprovação FE-10-08", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
     expect(screen.getByRole("heading", { name: "Fila de aprovação" })).toHaveFocus();
     expect(await screen.findByText("Nenhuma minuta aguardando aprovação.")).toBeInTheDocument();
+  });
+
+  it("mantém estrutura e impede consulta com identidade em branco", () => {
+    render(<ApprovalQueueView userId="   " companyId={props.companyId} />);
+    expect(request).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Fila de aprovação" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("identificar a sessão e a empresa");
+    expect(screen.getByRole("button", { name: /encerrar sessão local/i })).toBeInTheDocument();
+  });
+
+  it.each([
+    { userId: " usuario-teste", companyId: props.companyId },
+    { userId: props.userId, companyId: "empresa-teste " },
+    { userId: props.userId, companyId: "   " },
+  ])("recusa identificadores com espaços %#", (identity) => {
+    render(<ApprovalQueueView {...identity} />);
+    expect(request).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("identificar a sessão e a empresa");
+  });
+
+  it("impede logout repetido quando a identidade está ausente", () => {
+    vi.mocked(logoutLegacySession).mockReturnValue(new Promise(() => {}));
+    render(<ApprovalQueueView userId="" companyId={props.companyId} />);
+    const button = screen.getByRole("button", { name: /encerrar sessão local/i });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(logoutLegacySession).toHaveBeenCalledOnce();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveTextContent("Encerrando sessão local");
+  });
+
+  it("preserva a região de status durante o carregamento da fila vazia", async () => {
+    let finish!: (value: unknown) => void;
+    request.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<ApprovalQueueView {...props} />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Carregando");
+    finish({ ...queue, items: [] });
+    await waitFor(() => expect(status).toHaveTextContent("Nenhuma minuta"));
+    expect(screen.getByRole("status")).toBe(status);
   });
 });
 
