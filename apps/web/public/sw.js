@@ -19,16 +19,27 @@ function isPublicAsset(response, path) {
   const type = (response.headers.get("Content-Type") ?? "").split(";", 1)[0].trim().toLowerCase();
   const cacheControl = response.headers.get("Cache-Control") ?? "";
   const vary = response.headers.get("Vary") ?? "";
-  return response.status === 200 && response.type === "basic" && !response.redirected &&
-    response.url === new URL(path, self.location.origin).href && ASSET_TYPES[path].includes(type) &&
+  return (
+    response.status === 200 &&
+    response.type === "basic" &&
+    !response.redirected &&
+    response.url === new URL(path, self.location.origin).href &&
+    ASSET_TYPES[path].includes(type) &&
     !/(?:^|,)\s*(?:private|no-store)\b/i.test(cacheControl) &&
-    !vary.split(",").some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()));
+    !vary
+      .split(",")
+      .some((value) => ["*", "cookie", "authorization"].includes(value.trim().toLowerCase()))
+  );
 }
 
 async function publicAssetResponse(path) {
-  const response = await fetch(new Request(new URL(path, self.location.origin), {
-    credentials: "omit", cache: "reload", redirect: "error",
-  }));
+  const response = await fetch(
+    new Request(new URL(path, self.location.origin), {
+      credentials: "omit",
+      cache: "reload",
+      redirect: "error",
+    }),
+  );
   if (!isPublicAsset(response, path)) {
     throw new Error("Recurso público inválido para cache.");
   }

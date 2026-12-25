@@ -16,7 +16,13 @@ async function responseFrom(respondWith: ReturnType<typeof vi.fn>): Promise<Resp
 }
 
 function publicResponse(path: string, body = "rede", contentType?: string) {
-  const type = contentType ?? (path.endsWith(".png") ? "image/png" : path.endsWith(".html") ? "text/html" : "application/json");
+  const type =
+    contentType ??
+    (path.endsWith(".png")
+      ? "image/png"
+      : path.endsWith(".html")
+        ? "text/html"
+        : "application/json");
   const response = new Response(body, { headers: { "Content-Type": type } });
   Object.defineProperties(response, {
     type: { value: "basic" },
