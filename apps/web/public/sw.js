@@ -71,6 +71,8 @@ self.addEventListener("install", (event) => {
         // Uma instalação concorrente pode usar o mesmo cache. Nunca o exclua aqui.
         throw failure.reason;
       }
+      const verified = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
+      if (verified.some((entry) => !entry)) throw new Error("Cache p�blico incompleto.");
       await self.skipWaiting();
     })(),
   );

@@ -20,9 +20,10 @@ function createWorker() {
     return response;
   }
   const handlers: Record<string, Handler> = {};
+  const entries = new Map<string, Response>();
   const cache = {
-    put: vi.fn((_path: string, _response: Response) => Promise.resolve()),
-    match: vi.fn((_path: string): Promise<Response | undefined> => Promise.resolve(undefined)),
+    put: vi.fn(async (path: string, response: Response) => { entries.set(path, response); }),
+    match: vi.fn(async (path: string): Promise<Response | undefined> => entries.get(path)),
   };
   const caches = {
     open: vi.fn().mockResolvedValue(cache),

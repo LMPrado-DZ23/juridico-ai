@@ -33,8 +33,9 @@ function publicResponse(path: string, body = "rede", contentType?: string) {
 
 function worker() {
   const handlers: Record<string, (event: never) => void> = {};
-  const put = vi.fn(async (_path: string, _response: Response) => {});
-  const match = vi.fn(async (_path: string): Promise<Response | undefined> => undefined);
+  const entries = new Map<string, Response>();
+  const put = vi.fn(async (path: string, response: Response) => { entries.set(path, response); });
+  const match = vi.fn(async (path: string): Promise<Response | undefined> => entries.get(path));
   const open = vi.fn(async (_name: string) => ({ put, match }));
   const has = vi.fn(async (_name: string) => false);
   const keys = vi.fn(async () => [
@@ -284,4 +285,11 @@ describe("W1 â€” limites PWA e offline", () => {
     expect(await (await responseFrom(result)).text()).toBe("rede");
     expect(sw.fetch).toHaveBeenCalledOnce();
   });
+});
+
+it("não ativa se a leitura após a gravação não confirmar todos os recursos", async () => {
+  const sw = worker();
+  sw.put.mockImplementationOnce(async () => {});
+  await expect(sw.lifetime("install")).rejects.toThrow("Cache público incompleto");
+  expect(sw.skipWaiting).not.toHaveBeenCalled();
 });
