@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-const routePath = path.resolve(process.cwd(), "src/routes/auth/register.tsx");
+const routePath = path.resolve(process.cwd(), "src/pages/auth/RegisterPage.tsx");
 
 describe("FE-20-41 cadastro: hierarquia editorial e marca", () => {
   it("mantém um título sem o padrão visual pesado de template", () => {

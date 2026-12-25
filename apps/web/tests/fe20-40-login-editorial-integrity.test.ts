@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(resolve(process.cwd(), "src/routes/auth/login.tsx"), "utf8");
+const source = readFileSync(resolve(process.cwd(), "src/pages/auth/LoginPage.tsx"), "utf8");
 
 describe("FE-20-40 login: hierarquia editorial e marca", () => {
   it("mantém um h1 visível e evita a tipografia SaaS superpesada", () => {

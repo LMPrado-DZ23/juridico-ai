@@ -30,7 +30,7 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
   });
 
   it("não valida nem aceita convite diretamente no navegador", () => {
-    const register = read("src/routes/auth/register.tsx");
+    const register = read("src/pages/auth/RegisterPage.tsx");
 
     expect(register).toContain("Convite indisponível");
     expect(register).toContain(

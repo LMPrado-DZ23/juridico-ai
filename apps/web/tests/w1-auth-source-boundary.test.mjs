@@ -9,7 +9,7 @@ const read = (name) => readFile(path.join(root, name), "utf8");
 
 test("rotas de autenticação não consultam sessão em beforeLoad", async () => {
   for (const route of ["login", "register"]) {
-    const source = await read(`routes/auth/${route}.tsx`);
+    const source = await read(`pages/auth/${route === "login" ? "LoginPage" : "RegisterPage"}.tsx`);
     assert.doesNotMatch(source, /beforeLoad\s*:/);
     assert.match(source, /isAuthConfigured/);
     assert.match(source, /useEffect\(/);
@@ -17,7 +17,7 @@ test("rotas de autenticação não consultam sessão em beforeLoad", async () =>
     assert.match(source, /aria-pressed=/);
     assert.match(source, /h-11 w-11/);
   }
-  const register = await read("routes/auth/register.tsx");
+  const register = await read("pages/auth/RegisterPage.tsx");
   assert.match(register, /aria-describedby=\{passwordError/);
   assert.match(register, /id="password-error" role="alert"/);
 });
