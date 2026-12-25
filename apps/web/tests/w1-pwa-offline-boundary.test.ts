@@ -57,6 +57,7 @@ function worker() {
     URL,
     Request,
     Response,
+    Headers,
     fetch,
   });
   function lifetime(name: string) {
@@ -138,8 +139,17 @@ describe("W1 — limites PWA e offline", () => {
       ["dz23-juridico-v2"],
       ["dz23-juridico-public-v3"],
       ["dz23-juridico-public-v4"],
+      ["dz23-juridico-public-v5"],
     ]);
     expect(sw.claim).toHaveBeenCalledOnce();
+  });
+
+  it("remove cache parcialmente gravado se uma escrita falhar", async () => {
+    const sw = worker();
+    sw.put.mockRejectedValueOnce(new Error("quota"));
+    await expect(sw.lifetime("install")).rejects.toThrow("quota");
+    expect(sw.del).toHaveBeenCalledWith("dz23-juridico-public-v6");
+    expect(sw.skipWaiting).not.toHaveBeenCalled();
   });
 
   it("exibe push neutro e abre somente a central sem usar o payload", async () => {
@@ -148,6 +158,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(sw.showNotification).toHaveBeenCalledWith("DZ23 Jurídico.IA", {
       body: "Há uma atualização no DZ23.",
       icon: "/dz23-juridico-mark.png",
+      tag: "dz23-atualizacao",
     });
     const close = vi.fn();
     let pending: Promise<unknown> | undefined;
@@ -215,6 +226,8 @@ describe("W1 — limites PWA e offline", () => {
     const response = await responseFrom(offline);
     expect(response.status).toBe(503);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
     expect(await response.text()).toBe("offline público");
     expect(sw.match).toHaveBeenCalledWith("/offline.html");
   });

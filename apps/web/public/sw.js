@@ -1,4 +1,4 @@
-const CACHE_NAME = "dz23-juridico-public-v5";
+const CACHE_NAME = "dz23-juridico-public-v6";
 const CACHE_PREFIX = "dz23-juridico-";
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_TYPES = {
@@ -33,9 +33,14 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     Promise.all(PUBLIC_ASSETS.map(publicAssetResponse)).then(async (responses) => {
       const cache = await caches.open(CACHE_NAME);
-      await Promise.all(
-        responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
-      );
+      try {
+        await Promise.all(
+          responses.map((response, index) => cache.put(PUBLIC_ASSETS[index], response)),
+        );
+      } catch (error) {
+        await caches.delete(CACHE_NAME);
+        throw error;
+      }
       await self.skipWaiting();
     }),
   );
@@ -44,7 +49,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then(async (names) => {
-      await Promise.allSettled(
+      await Promise.all(
         names
           .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
           .map((name) => caches.delete(name)),
@@ -74,9 +79,15 @@ self.addEventListener("fetch", (event) => {
           const cache = await caches.open(CACHE_NAME);
           const offline = await cache.match("/offline.html");
           if (!offline) return Response.error();
+          const headers = new Headers(offline.headers);
+          headers.set("Content-Type", "text/html; charset=utf-8");
+          headers.set("Cache-Control", "no-store");
+          headers.set("X-Content-Type-Options", "nosniff");
+          headers.set("X-Frame-Options", "DENY");
+          headers.set("Referrer-Policy", "no-referrer");
           return new Response(offline.body, {
             status: 503,
-            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+            headers,
           });
         } catch {
           return Response.error();
@@ -93,7 +104,7 @@ self.addEventListener("fetch", (event) => {
       .open(CACHE_NAME)
       .then((cache) => cache.match(url.pathname))
       .catch(() => undefined)
-      .then((cached) => cached ?? fetch(request)),
+      .then((cached) => cached ?? publicAssetResponse(url.pathname)),
   );
 });
 
@@ -103,6 +114,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification("DZ23 Jurídico.IA", {
       body: "Há uma atualização no DZ23.",
       icon: "/dz23-juridico-mark.png",
+      tag: "dz23-atualizacao",
     }),
   );
 });
@@ -113,8 +125,17 @@ self.addEventListener("notificationclick", (event) => {
     (async () => {
       const target = new URL("/notificacoes", self.location.origin).href;
       const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const existing = clients.find((client) => client.url === target);
-      if (existing) return existing.focus();
+      const existing = clients.find((client) => {
+        const url = new URL(client.url);
+        return url.origin === self.location.origin && url.pathname === "/notificacoes";
+      });
+      if (existing) {
+        try {
+          return await existing.focus();
+        } catch {
+          // A aba pode ter sido fechada durante o clique.
+        }
+      }
       return self.clients.openWindow(target);
     })(),
   );

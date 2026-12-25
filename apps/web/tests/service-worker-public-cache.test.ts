@@ -46,6 +46,7 @@ function createWorker() {
     URL,
     Request,
     Response,
+    Headers,
   });
   return { handlers, cache, caches, fetch };
 }
