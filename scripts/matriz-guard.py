@@ -242,16 +242,25 @@ def valid_sha(value):
     return isinstance(value, str) and bool(re.fullmatch(r'[0-9a-f]{40}', value)) and value != '0' * 40
 
 
+def authorized_pr(base, head):
+    """Somente fatias internas podem propor mudanças à fase web."""
+    def internal(branch):
+        repo = branch.get('repo') or {}
+        return (repo.get('full_name') or '').casefold() == REPOSITORY.casefold()
+
+    return (internal(base) and internal(head)
+            and base.get('ref') == 'fase/web'
+            and bool(re.fullmatch(r'fatia/[^/]+(?:/[^/]+)*', head.get('ref') or '')))
+
+
 def ci_base(event_name, event, head, ref):
     """Recebe o evento fornecido pelo runner e o HEAD efetivamente em checkout."""
     if event.get('repository', {}).get('full_name', '').casefold() != REPOSITORY.casefold():
         raise ValueError('Repositório do evento inválido')
     if event_name == 'pull_request':
         pr = event['pull_request']
-        if (pr['base']['repo']['full_name'].casefold() != REPOSITORY.casefold()
-                or pr['head']['repo']['full_name'].casefold() != REPOSITORY.casefold()
-                or pr['head']['sha'] != head
-                or 'fase/web' not in (pr['base']['ref'], pr['head']['ref'])):
+        if (not authorized_pr(pr.get('base') or {}, pr.get('head') or {})
+                or pr['head']['sha'] != head):
             raise ValueError('PR fora da branch ou do repositório autorizado, ou checkout divergente')
         base = pr['base']['sha']
     elif event_name == 'push':
@@ -369,9 +378,7 @@ def fetch_reviews(checkpoint, head):
         info = api_json(f'repos/{REPOSITORY}/pulls/{pr}')
         if (not (info.get('state') == 'open' or info.get('merged') is True)
                 or info.get('head', {}).get('sha') != head
-                or info.get('head', {}).get('repo', {}).get('full_name', '').casefold() != REPOSITORY.casefold()
-                or info.get('base', {}).get('repo', {}).get('full_name', '').casefold() != REPOSITORY.casefold()
-                or 'fase/web' not in (info.get('head', {}).get('ref'), info.get('base', {}).get('ref'))):
+                or not authorized_pr(info.get('base') or {}, info.get('head') or {})):
             result[pr] = []
             continue
         pages = api_json(f'repos/{REPOSITORY}/pulls/{pr}/reviews?per_page=100', True)
