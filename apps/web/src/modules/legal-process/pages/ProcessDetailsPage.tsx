@@ -37,6 +37,7 @@ import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
 import { InventoryTab } from "../components/InventoryTab";
+import { useAuth } from "@/hooks/use-auth";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ function RelatedUnavailable({ resource }: { resource: string }) {
 }
 
 export function ProcessDetailsPage() {
+  const { user, profile, loading, hasProfileError } = useAuth();
   const { processId } = useParams({ from: "/processos/$processId" });
   const {
     data: process,
@@ -733,7 +735,11 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="inventario" className="mt-0">
-              <InventoryTab processId={processId} />
+              <InventoryTab
+                processId={processId}
+                userId={!loading && !hasProfileError ? (user?.id ?? null) : null}
+                companyId={!loading && !hasProfileError ? (profile?.company_id ?? null) : null}
+              />
             </TabsContent>
 
             <TabsContent value="history" className="mt-0">
