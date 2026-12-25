@@ -1,0 +1,1574 @@
+{
+  "base": "353b29f03370d954bddb01228dac24125e7b1f2e",
+  "regra": "§29.2 — registro de propostas e atribuições iniciais de portão; sem aprovação presumida do dono. Produto ausente no SHA base, origem no Plano Mestre §§12, 30.2 e 31.4. Adições frontend ADV conforme §30.2.",
+  "frontend": {
+    "FE-01-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Dependências instaláveis com lockfile"
+    },
+    "FE-01-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build de produção executável"
+    },
+    "FE-01-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lint sem erros"
+    },
+    "FE-01-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Typecheck sem erros"
+    },
+    "FE-01-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Test runner configurado"
+    },
+    "FE-01-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Playwright configurado"
+    },
+    "FE-01-07": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Scripts raiz orquestram os apps frontend"
+    },
+    "FE-13-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Site público renderiza e CTAs apontam para destinos reais"
+    },
+    "FE-13-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Home sem violações axe"
+    },
+    "FE-13-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Páginas legais e planos acessíveis"
+    },
+    "FE-13-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build e typecheck após correções"
+    },
+    "FE-13-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lighthouse público >=95"
+    },
+    "FE-04-00": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Área autenticada não renderiza conteúdo sem sessão confirmada"
+    },
+    "FE-04-22": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Todas as superfícies do piloto permanecem fechadas sem sessão"
+    },
+    "FE-03-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Cliente comum normaliza erros da API"
+    },
+    "FE-03-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Resposta da API validada por Zod"
+    },
+    "FE-03-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Inventário não simula dados sem backend"
+    },
+    "FE-04-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lista consulta casos pela API comum sem company_id no cliente"
+    },
+    "FE-04-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Filtros de busca status prioridade responsável tribunal assunto e prazo"
+    },
+    "FE-04-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Estados loading vazio erro 403 offline e endpoint ausente"
+    },
+    "FE-04-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Resposta inválida não vira dado exibido"
+    },
+    "FE-04-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build e typecheck após a fatia"
+    },
+    "FE-04-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lista de casos não declara completude sem contadores autorizados"
+    },
+    "FE-05-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Detalhe consulta o caso pela API comum sem company_id"
+    },
+    "FE-05-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Resposta do detalhe é validada antes da renderização"
+    },
+    "FE-05-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Detalhe possui loading erro 403 offline 404 e retry"
+    },
+    "FE-05-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ações sem contrato não simulam persistência"
+    },
+    "FE-05-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build e typecheck após o detalhe"
+    },
+    "FE-06-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Upload não grava diretamente no Storage nem escolhe tenant no cliente"
+    },
+    "FE-06-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Inventário valida estados por arquivo e página"
+    },
+    "FE-06-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Completude só é declarada com dois contadores do servidor"
+    },
+    "FE-06-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Upload seleciona arquivo sem simular progresso ou conclusão"
+    },
+    "FE-06-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após upload/inventário"
+    },
+    "FE-07-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz alegação prova e estados é validada pelo contrato Zod"
+    },
+    "FE-07-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Estado de citação só vem do validador"
+    },
+    "FE-07-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz pesquisa e validação usam cliente comum sem fetch cru"
+    },
+    "FE-07-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Autos incompletos e estados bloqueantes impedem conclusão consultiva"
+    },
+    "FE-07-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após a matriz"
+    },
+    "FE-08-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Sala valida provedores modelos sessão custos mensagens e intervenções"
+    },
+    "FE-08-02": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Cliente de debate comum e sem token Supabase manual"
+    },
+    "FE-08-03": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Configuração impede papéis repetidos e tetos inválidos"
+    },
+    "FE-08-04": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Pausa retomada cancelamento e intervenção usam idempotência"
+    },
+    "FE-08-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Debate indisponível offline ou sem provedores não simula execução"
+    },
+    "FE-08-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após debate"
+    },
+    "FE-08-08": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Sala de debate explicita estados de disponibilidade autorização completude e execução sem simular o motor"
+    },
+    "FE-09-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Minutas modelos e versões usam contrato de API validado"
+    },
+    "FE-09-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Frontend não usa Supabase direto nem fallback fictício para criar minuta"
+    },
+    "FE-09-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Exportação exige aprovação e citações liberadas"
+    },
+    "FE-09-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Estados de citação são explícitos e não podem ser confirmados pela UI"
+    },
+    "FE-09-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após editor"
+    },
+    "FE-09-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Editor e fila explicitam o portão de completude dos autos sem inventar contadores ou liberar ações"
+    },
+    "FE-10-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fila de aprovação valida itens e rejeita payload sem minuta"
+    },
+    "FE-10-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Decisão humana e manifesto têm contrato de resposta"
+    },
+    "FE-10-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Exportação e aprovação não são concedidas pela UI"
+    },
+    "FE-10-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após fila"
+    },
+    "FE-10-05": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Exportação fail-closed e ações sensíveis idempotentes"
+    },
+    "FE-10-06": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "MFA/hash não são editáveis pelo operador"
+    },
+    "FE-10-07": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Fila abre a versão exata informada pelo servidor"
+    },
+    "FE-10-08": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Estado de fila diferencia indisponibilidade, sessão, permissão e resposta inválida"
+    },
+    "FE-10-09": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Editor salva nova versão e exibe referências clicáveis do servidor"
+    },
+    "FE-10-10": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Evidência mínima de contrato rejeita decisão/manifesto incompletos"
+    },
+    "FE-11-01": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Auditoria usa cliente comum e valida trilha antes de renderizar"
+    },
+    "FE-11-02": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Exportação de auditoria exige justificativa e idempotência"
+    },
+    "FE-11-03": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Estados de privacidade e isolamento não são inventados"
+    },
+    "FE-11-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após auditoria"
+    },
+    "FE-12-01": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Painel administrativo não consulta nem grava Supabase diretamente"
+    },
+    "FE-12-02": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Estados de indisponibilidade e vazio são explícitos"
+    },
+    "FE-12-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Hooks React respeitam ordem condicional"
+    },
+    "FE-12-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Painel administrativo diferencia limites de usuários/cotas da completude dos autos"
+    },
+    "FE-12-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Build typecheck testes e lint após painel"
+    },
+    "FE-13-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies de autenticação e configurações não são indexáveis"
+    },
+    "FE-15-01": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Sessão móvel inválida ou expirada é rejeitada no armazenamento seguro"
+    },
+    "FE-15-02": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Conectividade móvel distingue desconhecida de offline"
+    },
+    "FE-15-03": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Decisão móvel perde validade quando a janela MFA emitida pelo servidor expira"
+    },
+    "FE-15-04": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Leitor de tela não trata a fila ou estados como um único controle e não anuncia decisão habilitada após MFA expirado"
+    },
+    "FE-15-05": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Estados desabilitados do mobile mantêm texto legível e distinguível"
+    },
+    "FE-16-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ficha do caso não consulta tabelas Supabase legadas nem apresenta tarefas ou anotações vazias quando o contrato FastAPI relacionado não existe"
+    },
+    "FE-16-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Visualizador de autos não apresenta páginas referências paginação zoom ou revisão fictícios sem contrato FastAPI tenant-scoped"
+    },
+    "FE-16-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Sincronização de processos não consulta tabelas Supabase legadas nem afirma execução sem contrato FastAPI autorizado"
+    },
+    "FE-16-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lookups de classe e assunto não consultam Supabase legado nem retornam opções vazias quando o contrato tenant-scoped não existe"
+    },
+    "FE-16-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Inventário não declara autos completos com resposta vazia 0/0 sem evidência de arquivos ou páginas"
+    },
+    "FE-17-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Central Documental não apresenta upload filtros exclusão ou criação de Data Room como ações operacionais sem contrato backend verificado"
+    },
+    "FE-14-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Cadastro não associa empresa ou papel a partir do navegador"
+    },
+    "FE-31-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Login não expõe e-mail detalhes do provedor ou token em logs e informa falha sem vazar dados"
+    },
+    "FE-14-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies herdadas não simulam melhoria por IA nem mantêm página de login duplicada sem consumidores"
+    },
+    "FE-14-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Dashboard executivo não apresenta métricas fixas como dados reais"
+    },
+    "FE-14-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Telemetria de negócio não apresenta funil receita retenção ou unit economics fixos como dados ao vivo"
+    },
+    "FE-14-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Centro de Comando não transforma falha de dados em zeros nem declara integrações operacionais sem verificação"
+    },
+    "FE-14-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Dashboard BI não apresenta zeros gráficos vazios ou exportação parcial quando o contrato oficial está ausente"
+    },
+    "FE-14-07": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Relatórios Sofia Beta e exportação não declaram sucesso sem telemetria ou arquivo validado"
+    },
+    "FE-14-08": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Exports CSV de CRM Financeiro e Processos só iniciam com dados carregados e preservam conteúdo tabular válido"
+    },
+    "FE-14-09": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Sofia Gestora não mantém dashboard legado com métricas fixas ou consultas Supabase sem consumidor"
+    },
+    "FE-14-10": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Análises Sofia não fabricam confiança fonte jurídica ou sucesso de processamento"
+    },
+    "FE-14-11": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Chat Sofia não atribui confiança padrão nem apresenta alerta processual fixo como dado real"
+    },
+    "FE-14-12": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Central Enterprise da Sofia não apresenta contexto agentes métricas progresso ou ações sem contrato FastAPI tenant-scoped verificável"
+    },
+    "FE-17-03": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Portal do Cliente não consulta Supabase diretamente nem usa client_id do frontend como autoridade e não declara sucesso sem contrato"
+    },
+    "F1-10": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Portal backend deriva cliente pela identidade autenticada e limita processos sem conceder carteira geral ou MCP ao leitor_cliente"
+    },
+    "F1-11": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Portal usa cliente canônico e publicação explícita com lifecycle de acesso tenant-scoped"
+    },
+    "F1-12": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Portal tem paginação limitada e contrato de erros OpenAPI alinhado ao runtime"
+    },
+    "F1-13": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Portal endurece rollback desempenho cache e navegação autenticada"
+    },
+    "FE-36-GOOGLE-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Login Google preparado sem credencial ou simulação"
+    },
+    "FE-36-GOOGLE-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Google Workspace usa camada única de contratos e cliente"
+    },
+    "FE-36-GOOGLE-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Painel não afirma conexão sem resposta válida"
+    },
+    "FE-36-GOOGLE-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Calendar Gmail Drive e Contacts têm contratos e estados preparados"
+    },
+    "FE-36-GOOGLE-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Nenhum segredo ou token é armazenado pela camada Google"
+    },
+    "FE-36-GOOGLE-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz de aceite é um CSV validável"
+    },
+    "F2-01-FE-01": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Inventário frontend separado por arquivo e página sem upload fictício"
+    },
+    "FE-04-STATE-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz das nove telas registra os seis estados obrigatórios sem mascarar lacunas"
+    },
+    "F2-02-FE-UX-01": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Central Documental possui seleção acessível e linguagem sem claims não comprovadas"
+    },
+    "F1-14": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Backup/restore local reproduzível e Portal autenticado homologado nos três viewports"
+    },
+    "F2-01": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Inventário de autos separado por arquivo e página com completude tenant-scoped"
+    },
+    "F2-02": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Sessão de upload multipart tenant-scoped com retomada idempotência e hash server-side"
+    },
+    "F2-03": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Object storage configurável com multipart S3/MinIO URLs presigned e registro tenant-scoped"
+    },
+    "F2-04": {
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Quotas tenant-scoped e reconciliação idempotente de sessões multipart expiradas"
+    },
+    "FE-20-01": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfície pública responsiva passa por E2E visual/assistivo em Chromium desktop Firefox Chromium mobile e WebKit"
+    },
+    "FE-20-02": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Clientes mobile e desktop passam gates locais estruturais de tipos segurança e bundle"
+    },
+    "FE-20-03": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Troca de empresa não apaga cache de identidade nem mantém telas autenticadas em carregamento infinito"
+    },
+    "FE-20-04": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ficha de processo autenticada mostra somente dados autorizados e declara estados sem contrato"
+    },
+    "FE-20-05": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies internas do piloto passam por E2E autenticado sem conteúdo ou execução simulados"
+    },
+    "FE-20-06": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Jornada móvel limpa contexto após decisão confirmada e bloqueia ações offline"
+    },
+    "FE-20-07": {
+      "portao": "G-DESK",
+      "resultado_esperado": "Shell desktop aplica capability mínima e CSP restritiva verificável"
+    },
+    "FE-20-08": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Cobertura Firefox pública e autenticada passa pelos gates locais Playwright"
+    },
+    "FE-20-09": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz visual e assistiva autenticada das nove telas do piloto em desktop tablet e mobile com auditoria fail-closed"
+    },
+    "FE-20-10": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz visual autenticada das nove telas do piloto também passa em WebKit desktop tablet e mobile"
+    },
+    "FE-20-11": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Gate CI autenticado executa a matriz Playwright também no WebKit"
+    },
+    "FE-20-12": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed da Central de Comunicação"
+    },
+    "FE-20-13": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed da pesquisa jurídica"
+    },
+    "FE-20-14": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed do Marketplace"
+    },
+    "FE-20-15": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed da Biblioteca Jurídica"
+    },
+    "FE-20-16": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed da Agenda Jurídica"
+    },
+    "FE-20-17": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed de Workflow"
+    },
+    "FE-20-18": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed do CRM"
+    },
+    "FE-20-19": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed de BI"
+    },
+    "FE-20-20": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Fronteira fail-closed de Contratos"
+    },
+    "FE-20-21": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed do Projuris legado"
+    },
+    "FE-20-22": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed dos agentes de IA legados"
+    },
+    "FE-20-23": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed da Central de Comunicação"
+    },
+    "FE-20-24": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed do vault documental legado"
+    },
+    "FE-20-25": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Limpeza fail-closed do Core e telemetria legados"
+    },
+    "FE-20-26": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Remoção de hooks Supabase órfãos e Command Center fail-closed"
+    },
+    "FE-20-27": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Remoção de serviços Supabase órfãos remanescentes"
+    },
+    "FE-20-28": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Remoção de abstração de repositório Supabase órfã"
+    },
+    "FE-20-29": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lint do workspace web delimitado ao frontend"
+    },
+    "FE-20-30": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lint dedicado dos aplicativos Mobile e Desktop"
+    },
+    "FE-20-31": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Cobertura pública multiespecialidade"
+    },
+    "FE-20-32": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Badges mantêm contraste WCAG durante mudanças de estado"
+    },
+    "FE-20-33": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Revalidação da matriz visual autenticada após falha intermitente"
+    },
+    "FE-20-34": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Refinamento editorial da landing e acessibilidade de navegação"
+    },
+    "FE-20-35": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Lista de processos responsiva e estado vazio recuperável"
+    },
+    "FE-20-36": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ficha do caso com linguagem visual consistente"
+    },
+    "FE-20-37": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Matriz autenticada com diagnóstico de heading e Axe estável"
+    },
+    "FE-20-38": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Catálogo público de áreas com composição editorial"
+    },
+    "FE-20-39": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Planos com composição editorial e honestidade comercial"
+    },
+    "FE-20-40": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Login com hierarquia editorial e marca consistente"
+    },
+    "FE-20-41": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Cadastro com hierarquia editorial e marca consistente"
+    },
+    "FE-20-42": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Recuperação de acesso com consistência editorial"
+    },
+    "FE-20-43": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Módulo imobiliário com disponibilidade honesta"
+    },
+    "FE-20-44": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Portal do Cliente com hierarquia institucional"
+    },
+    "FE-20-45": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ficha do processo com superfícies internas consistentes"
+    },
+    "FE-20-46": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Resumo financeiro sem inferência de saldo"
+    },
+    "FE-20-47": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Integração Google com estado fiel ao backend"
+    },
+    "FE-20-48": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Contratos com composição editorial fail-closed"
+    },
+    "FE-20-49": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies operacionais com composição editorial fail-closed"
+    },
+    "FE-20-50": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Processos e debate com acabamento editorial"
+    },
+    "FE-20-51": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Portal do Cliente com superfícies editoriais consistentes"
+    },
+    "FE-20-52": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Mobile com nomenclatura oficial da marca"
+    },
+    "FE-20-53": {
+      "portao": "G-DESK",
+      "resultado_esperado": "Desktop com marca e tema institucional"
+    },
+    "FE-20-54": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Páginas públicas legais com confiança institucional"
+    },
+    "FE-20-55": {
+      "portao": "G-DESK",
+      "resultado_esperado": "Shells mobile e desktop com nomenclatura oficial da marca"
+    },
+    "FE-20-56": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies protegidas de administração e identidade com hierarquia editorial"
+    },
+    "FE-20-57": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Superfícies autenticadas de comunicação documentos organização e governança com composição editorial"
+    },
+    "FE-20-58": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Ficha de processo com hierarquia editorial no título dinâmico"
+    },
+    "FE-20-59": {
+      "portao": "G-MOB",
+      "resultado_esperado": "Login Mobile utilizável com teclado e viewport reduzido"
+    },
+    "FE-20-60": {
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Controle de recarga MCP com estado acessível e feedback de carregamento"
+    },
+    "FE-ADV-01a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Gerar peça com pesquisa e estratégia",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-01a",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Debate multi-IA com papéis em provedores distintos, matriz alegação × prova e bloqueio por autos incompletos Prova: RQ-04, RQ-07, RQ-21 (plano §30.2, ADV-01a)"
+    },
+    "FE-ADV-01b": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Qualidade da peça",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-01b",
+      "portao": "G-WEB-3",
+      "resultado_esperado": "Avaliação cega por advogados no conjunto sintético de §13 Prova: Relatório de §13 (conjunto sintético) (plano §30.2, ADV-01b)"
+    },
+    "FE-ADV-01c": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Qualidade em casos reais",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-01c",
+      "portao": "FECHAMENTO_PILOTO",
+      "resultado_esperado": "Avaliação cega no conjunto real pseudonimizado de §13 Prova: Relatório de §13 (conjunto real), após RIPD e cessão pelo escritório; sem cessão, contingência de R-03 (§22) (plano §30.2, ADV-01c)"
+    },
+    "FE-ADV-02": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Verificar citações",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-02",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "8 estados determinísticos, regras temporais e bloqueio de exportação (§8) Prova: RQ-05, RQ-05b, RQ-06, RQ-09 (plano §30.2, ADV-02)"
+    },
+    "FE-ADV-03": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Editor com versões",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-03",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Versões com hash canônico, comparação visual, restauração e aprovação com MFA invalidada por edição Prova: RQ-08, RQ-09, RQ-10 e E2E de comparação e restauração (plano §30.2, ADV-03)"
+    },
+    "FE-ADV-04": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Conversa sobre os autos",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-04",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Sofia só com base no caso autorizado, página de origem clicável, incerteza explícita, bloqueio de ação sensível Prova: RQ-01, RQ-03, RQ-14, RQ-24, T-01 e teste de resposta sem fonte (plano §30.2, ADV-04)"
+    },
+    "FE-ADV-05": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Legislação",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-05",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Federal, estadual e municipal com vigência por data, dentro do limite do piloto e só onde houver fonte licenciada com vigência verificada; a tela declara a cobertura Prova: RQ-05, RQ-06, G5 (plano §30.2, ADV-05)"
+    },
+    "FE-ADV-06": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Jurisprudência",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-06",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Busca híbrida com link estável, trecho e data, dentro do limite do piloto; a tela declara a cobertura Prova: RQ-05, G4 e §8.4 (plano §30.2, ADV-06)"
+    },
+    "FE-ADV-07a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Transparência de custo no app",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-07a",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Custo por caso, usuário e empresa em reais, orçamento com alerta e estimativa antes de ação cara Prova: RQ-12, §5.2 e E2E da estimativa (plano §30.2, ADV-07a)"
+    },
+    "FE-ADV-07b": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Preços públicos com exemplo",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-07b",
+      "portao": "PILOTO",
+      "resultado_esperado": "Página de preços com exemplo de custo por caso, identificado como estimativa Prova: Página lendo a tabela aprovada PILOTO (depois da tabela aprovada pelo dono) (plano §30.2, ADV-07b)"
+    },
+    "FE-ADV-08a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Segurança e LGPD (controles)",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-08a",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "Isolamento por empresa, pseudonimização, canal do titular, trilha imutável Prova: RQ-01, RQ-11, RQ-15, RQ-24, RQ-08, T-09 (plano §30.2, ADV-08a)"
+    },
+    "FE-ADV-08b": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Segurança e LGPD (avaliação)",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-08b",
+      "portao": "PILOTO",
+      "resultado_esperado": "RIPD aprovado e G9 Prova: RIPD, G9 (plano §30.2, ADV-08b)"
+    },
+    "FE-ADV-09": {
+      "prioridade": "MUST",
+      "requisito": "Interface — API e MCP",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-09",
+      "portao": "G-WEB-2",
+      "resultado_esperado": "MCP isolado por empresa (§28) e API documentada Prova: RQ-11, RQ-26 a RQ-29 e OpenAPI validada no CI (plano §30.2, ADV-09)"
+    },
+    "FE-ADV-10a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Celular sem loja (automatizado)",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-10a",
+      "portao": "G-WEB-1",
+      "resultado_esperado": "PWA instalável com experiência de app Prova: Instalabilidade, manifesto e service worker verificados por teste e E2E móvel (29.3.1) (plano §30.2, ADV-10a)"
+    },
+    "FE-ADV-10b": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Celular sem loja (aparelhos)",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-10b",
+      "portao": "G-WEB-3",
+      "resultado_esperado": "PWA e push em aparelhos reais Prova: Teste manual registrado (29.3.1) (plano §30.2, ADV-10b)"
+    },
+    "FE-ADV-10c": {
+      "prioridade": "MUST",
+      "requisito": "Interface — App nativo",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-10c",
+      "portao": "G-MOB",
+      "resultado_esperado": "App nativo com aprovação por MFA Prova: G-MOB (plano §30.2, ADV-10c)"
+    },
+    "FE-ADV-11": {
+      "prioridade": "SHOULD",
+      "requisito": "Interface — Computador",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-11",
+      "portao": "G-DESK",
+      "resultado_esperado": "Tauri com permissões mínimas; arquivos locais só com decisão do dono e os controles de 29.5 Prova: G-DESK (plano §30.2, ADV-11)"
+    },
+    "FE-ADV-12": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Prazos processuais",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-12",
+      "portao": "G-ESC-1",
+      "resultado_esperado": "Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte Prova: Testes comuns de prazos e publicações de §31.4 - **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24). - **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso. - **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1. - **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\". - **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados. - **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa. - **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal. G-ESC-1 (§31.4, decisão PC4) (plano §30.2, ADV-12)"
+    },
+    "FE-ADV-13a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Atualização monetária e juros",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-13a",
+      "portao": "G-ESC-1",
+      "resultado_esperado": "Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo Prova: Casos de referência validados pelo advogado revisor e regras de ADV-13a em §31.4 (falha fechada sem série oficial) - Índices, taxas e mudanças de critério ao longo do tempo, no recorte cível e consumo, definidos e validados pelo advogado revisor, com a lei e a série oficial de cada um registradas e a validação registrada no fechamento do G-ESC-1. - **Falha fechada:** o cálculo é bloqueado quando falta um período cuja divulgação oficial já venceu ou quando a sincronização local da série falhou. Para o período corrente, ainda não divulgado, vale a regra escrita e validada pelo advogado revisor, e a tela declara a data-base do último índice oficial aplicado; sem essa regra validada, o cálculo para no último período divulgado. - Aritmética decimal exata (sem ponto flutuante binário), regra de arredondamento definida e casos de referência com mudança de critério no período. - Nenhuma chamada a modelo de linguagem no cálculo (teste negativo). A memória de cálculo acompanha o resultado; a tela diz que é conferência e que o advogado responde pelo valor. G-ESC-1 (§31.4) (plano §30.2, ADV-13a)"
+    },
+    "FE-ADV-13b": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Demais calculadoras",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-13b",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Mesmo motor, por pacote de área Prova: Testes de referência por área POS_PILOTO (pacote de área, §27) (plano §30.2, ADV-13b)"
+    },
+    "FE-ADV-14": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Agenda e lembretes",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-14",
+      "portao": "G-ESC-1",
+      "resultado_esperado": "Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono Prova: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 - **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24). - **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso. - **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1. - **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\". - **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados. - **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa. - **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal. G-ESC-1 (§31.4, decisão PC4) (plano §30.2, ADV-14)"
+    },
+    "FE-ADV-15a": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Publicações, intimações e andamentos",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-15a",
+      "portao": "G-ESC-1",
+      "resultado_esperado": "Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4) Prova: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 - **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24). - **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso. - **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1. - **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\". - **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados. - **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa. - **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal. G-ESC-1 (depois de V1 e G3) (plano §30.2, ADV-15a)"
+    },
+    "FE-ADV-15b": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Monitoramento com credencial de tribunal",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-15b",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Sem guardar senha de tribunal Prova: Definida no GOAL pós-piloto após V3 (plano §30.2, ADV-15b)"
+    },
+    "FE-ADV-16": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Extensão para sistemas de tribunal",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-16",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Só após revisão de segurança e jurídica Prova: Definida no GOAL pós-piloto após V2 (plano §30.2, ADV-16)"
+    },
+    "FE-ADV-17": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Modelos, teses e peças do escritório",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-17",
+      "portao": "G-ESC-1",
+      "resultado_esperado": "Itens reaproveitáveis, versionados, isolados por empresa, com permissão por papel; peça aprovada só entra depois de pseudonimizada e aprovada (regras de ADV-17 em §31.4) Prova: E2E, isolamento e teste negativo de peça com dado pessoal todo item criado, importado ou editado na biblioteca (peça, modelo ou tese) passa pelo detector e pseudonimizador de §10.2, com bloqueio se restar identificador pessoal ou dado sensível, e por aprovação de `advogado` ou `revisor`. O item usa marcadores genéricos e não guarda vínculo com o mapa de reidentificação do caso de origem (§10). `advogado`, `revisor` e `analista` leem; `advogado` e `revisor` criam, aprovam e arquivam; `financeiro` e `cliente_portal` não acessam. Cada item tem versão e autor; a biblioteca é isolada por empresa. Testes negativos: item com dado pessoal é recusado; papel sem permissão não lê nem cria. G-ESC-1 (§31.4, decisão PC4) (plano §30.2, ADV-17)"
+    },
+    "FE-ADV-17b": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Assistentes e prompts personalizados pelo escritório",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-17b",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Só com camada fixa de regras do sistema que o prompt do escritório não desliga (citações, pseudonimização, proibições de §24 e §31.3), provada por teste adversarial Prova: Definida no GOAL pós-piloto (plano §30.2, ADV-17b)"
+    },
+    "FE-ADV-18": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Transcrição e ditado",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-18",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Com consentimento e pseudonimização Prova: Teste e RIPD (plano §30.2, ADV-18)"
+    },
+    "FE-ADV-19": {
+      "prioridade": "SHOULD",
+      "requisito": "Interface — Ferramentas de PDF",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-19",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Dividir e juntar PDF no fluxo de autos (o OCR é requisito próprio da F2, RQ-02 e RQ-03, fora desta linha) Prova: Testes do pipeline (§5) (plano §30.2, ADV-19)"
+    },
+    "FE-ADV-20": {
+      "prioridade": "COULD",
+      "requisito": "Interface — Doutrina",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-20",
+      "portao": "POS_PILOTO",
+      "resultado_esperado": "Só com licença Prova: Definida no GOAL pós-piloto após V4 (plano §30.2, ADV-20)"
+    },
+    "FE-ADV-21": {
+      "prioridade": "MUST",
+      "requisito": "Interface — Ajuda pública",
+      "teste": "Verificar a interface conforme plano §30.2 ADV-21",
+      "portao": "G-WEB-1",
+      "resultado_esperado": "Central de ajuda pública com busca, cobrindo as 9 telas do piloto, onboarding, objeções do FAQ e segurança/LGPD, sem promessa não verificada Prova: Busca funcionando, zero link quebrado, checklist de cobertura (plano §30.2, ADV-21)"
+    }
+  },
+  "produto": {
+    "RQ-01": {
+      "prioridade": "MUST",
+      "requisito": "Isolamento total entre empresas",
+      "persona": "P1–P6, P9",
+      "criterio_aceite": "Suite negativa: leitura, escrita, exportação, busca vetorial e FTS, cache, fila, deduplicação, backup; teste de carga multiempresa",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-02": {
+      "prioridade": "MUST",
+      "requisito": "Upload seguro com hash imutável",
+      "persona": "P3",
+      "criterio_aceite": "Tipo real validado; arquivo malicioso bloqueado; hash reproduzível",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-03": {
+      "prioridade": "MUST",
+      "requisito": "Texto por página com coordenadas e confiança de OCR",
+      "persona": "P1, P3",
+      "criterio_aceite": "Clicar na referência abre a página e destaca o trecho (amostra rotulada)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-04": {
+      "prioridade": "MUST",
+      "requisito": "Matriz Alegação × Prova com 5 estados",
+      "persona": "P1",
+      "criterio_aceite": "Cada vínculo tem referência e justificativa revisável",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-05": {
+      "prioridade": "MUST",
+      "requisito": "Validador determinístico: existência, vigência (3 regras de §8.2), página e trecho",
+      "persona": "P1, P2",
+      "criterio_aceite": "Conjunto com citações verdadeiras, falsas, revogadas, intertemporais e com página errada; meta de §8.1\nTaxonomia e validação\n\n- Estados: **CONFIRMADA · SUBSTITUÍVEL · FORÇADA · INEXISTENTE · REVOGADA · CONTRADITÓRIA · INDISPONÍVEL · NÃO CONFIRMADA.**\n- O estado da citação é escrito **só** pelo validador determinístico. O modelo propõe; o validador confirma.\n- O validador determinístico verifica existência, vigência, página e trecho (RQ-05). \"Fora de contexto\" é **análise semântica com revisão humana** (RQ-05b), não determinística.\n- **Validador apto ao piloto:** detecção ≥ 95% dos erros plantados, com intervalo de confiança registrado, e **zero** falso \"CONFIRMADA\" para citação inexistente no conjunto de teste.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-05b": {
+      "prioridade": "MUST",
+      "requisito": "Análise de \"fora de contexto\"",
+      "persona": "P1, P2",
+      "criterio_aceite": "Análise semântica com revisão humana registrada",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-06": {
+      "prioridade": "MUST",
+      "requisito": "Checagem de vigência intertemporal",
+      "persona": "P1",
+      "criterio_aceite": "Casos intertemporais plantados detectados\nDireito intertemporal\n\n1. **Direito material:** norma vigente na data dos fatos.\n2. **Direito processual:** norma vigente na data da prática do ato (aplicação imediata, CPC art. 14) — a confirmar pelo advogado revisor no portão G8.\n3. **Precedentes qualificados:** metadados de modulação de efeitos, cancelamento e superação.\n\nNa dúvida sobre qual regra se aplica, o estado é **NÃO CONFIRMADA** com motivo, nunca um palpite.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-07": {
+      "prioridade": "MUST",
+      "requisito": "Debate com provedores distintos e tetos",
+      "persona": "P1",
+      "criterio_aceite": "Para no teto; retomada não repete chamadas cobradas",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-08": {
+      "prioridade": "MUST",
+      "requisito": "Decisão humana registrada",
+      "persona": "P2, P6",
+      "criterio_aceite": "Trilha com hash; edição posterior invalida a aprovação",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-09": {
+      "prioridade": "MUST",
+      "requisito": "Exportação pela tabela de estados (§8.3)",
+      "persona": "P2",
+      "criterio_aceite": "Bloqueio e liberação com MFA novo conforme o estado\nRegra de exportação por estado\n\n| Estado | Exportação aprovada |\n|---|---|\n| CONFIRMADA | permitida |\n| SUBSTITUÍVEL | permitida com alerta e sugestão |\n| INEXISTENTE · REVOGADA · FORÇADA · CONTRADITÓRIA | **bloqueada** até remover ou substituir |\n| NÃO CONFIRMADA · INDISPONÍVEL | bloqueada por padrão; **liberação humana** com justificativa escrita, MFA novo e registro no manifesto |",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-10": {
+      "prioridade": "MUST",
+      "requisito": "DOCX com referências e marca de rascunho",
+      "persona": "P1",
+      "criterio_aceite": "Validação estrutural; rascunho identificado; DOCX acessível",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-11": {
+      "prioridade": "MUST",
+      "requisito": "MCP com OAuth e empresa da identidade",
+      "persona": "P8",
+      "criterio_aceite": "Token de outra empresa recusado; identificador de empresa no payload ignorado\nToken de outra empresa recusado; identificador de empresa no payload ignorado e registrado\ntoken MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-12": {
+      "prioridade": "MUST",
+      "requisito": "Painel de custo por caso e usuário",
+      "persona": "P5",
+      "criterio_aceite": "Custo conciliado com a fatura do provedor (±10% no fechamento mensal)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-13": {
+      "prioridade": "MUST",
+      "requisito": "Acessibilidade WCAG 2.2 AA nas jornadas da web e do PWA",
+      "persona": "P11",
+      "criterio_aceite": "Auditoria automática (axe) + teste manual com teclado e leitor de tela (NVDA e VoiceOver) em todas as jornadas do piloto; portão G-WEB-3",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-3"
+    },
+    "RQ-13b": {
+      "prioridade": "MUST",
+      "requisito": "Acessibilidade WCAG 2.2 AA no app de celular",
+      "persona": "P11",
+      "criterio_aceite": "Mesma auditoria no app nativo, com TalkBack e VoiceOver à mão; portão G-MOB",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-MOB"
+    },
+    "RQ-13c": {
+      "prioridade": "MUST",
+      "requisito": "Acessibilidade WCAG 2.2 AA no app de computador",
+      "persona": "P11",
+      "criterio_aceite": "Mesma auditoria no app Tauri, com teclado e NVDA ou VoiceOver; portão G-DESK",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-DESK"
+    },
+    "RQ-14": {
+      "prioridade": "MUST",
+      "requisito": "Todos os estados de tela",
+      "persona": "todos",
+      "criterio_aceite": "Carregando, vazio, erro, sem permissão, offline, autos incompletos",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-1"
+    },
+    "RQ-15": {
+      "prioridade": "MUST",
+      "requisito": "Atendimento ao titular",
+      "persona": "P7",
+      "criterio_aceite": "Acesso, correção, eliminação e legal hold testados com dado sintético",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-16": {
+      "prioridade": "MUST",
+      "requisito": "Upload retomável",
+      "persona": "P3",
+      "criterio_aceite": "Upload de 2 GB com queda de rede retoma sem reenviar o que já subiu",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-17": {
+      "prioridade": "MUST",
+      "requisito": "Capacidade no limite anunciado",
+      "persona": "P1, P5",
+      "criterio_aceite": "Protocolo de §5.6: 20.000 páginas, 500 arquivos, 20 GB, 3 repetições\n- **Protocolo reprodutível do teste de capacidade (RQ-17):** hardware e quantidade de workers declarados; corpus sintético fixo e versionado de 20.000 páginas, 500 arquivos e 20 GB, com percentual de páginas digitalizadas declarado (padrão 60%); 3 repetições; registro de tempo p95 de conclusão, pico de memória por worker, custo total e por página e taxa de falha por página. O resultado define o envelope anunciado (E9).",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-18": {
+      "prioridade": "MUST",
+      "requisito": "Visualizador de autos grandes (web e PWA)",
+      "persona": "P1, P10",
+      "criterio_aceite": "Computador, no navegador: navegar 10.000 páginas; celular intermediário, no PWA: abrir aprovação e página citada em < 3 s; limiares e protocolo em §29.3.4; portão G-WEB-2\nRQ-18 computador - G-WEB-2 - Duração de quadro na thread principal p50 ≤ 16 ms e p95 ≤ 33 ms; nenhuma tarefa longa acima de 200 ms; heap após coleta de lixo forçada no fim ≤ 120% do heap após coleta de lixo forçada ao fim do aquecimento - PDF sintético de 10.000 páginas, Chromium sem GPU em runner Linux do CI, 1440 × 900, 10 s de aquecimento e 120 s de rolagem contínua; rastro de desempenho e medições de heap pelo protocolo de depuração do Chromium, salvos como artefato\nRQ-18 celular - G-WEB-2 (PWA, linha RQ-18); G-MOB (nativo, linha RQ-18b) - Do toque no item da fila de aprovação (ou no item dentro de `/notificacoes`, depois de abrir a rota neutra pelo push) até a aprovação e a página citada visíveis: mediana < 3 s e pior de 3 execuções < 4 s - PWA: Playwright em perfil móvel (390 × 844, CPU 4× mais lenta, 4G simulada), cache limpo e sessão válida, caso sintético com 2.000 páginas, marcas de tempo no código; nativo: emulador Android API 34 (Pixel 6) e simulador iPhone 13 com o mesmo roteiro; resultados salvos como artefato",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-18b": {
+      "prioridade": "MUST",
+      "requisito": "Visualizador no app de celular",
+      "persona": "P1, P10",
+      "criterio_aceite": "Celular intermediário, no app nativo: abrir aprovação e página citada com mediana < 3 s e pior de 3 execuções < 4 s, pelo protocolo de §29.3.4; portão G-MOB\nRQ-18 computador - G-WEB-2 - Duração de quadro na thread principal p50 ≤ 16 ms e p95 ≤ 33 ms; nenhuma tarefa longa acima de 200 ms; heap após coleta de lixo forçada no fim ≤ 120% do heap após coleta de lixo forçada ao fim do aquecimento - PDF sintético de 10.000 páginas, Chromium sem GPU em runner Linux do CI, 1440 × 900, 10 s de aquecimento e 120 s de rolagem contínua; rastro de desempenho e medições de heap pelo protocolo de depuração do Chromium, salvos como artefato\nRQ-18 celular - G-WEB-2 (PWA, linha RQ-18); G-MOB (nativo, linha RQ-18b) - Do toque no item da fila de aprovação (ou no item dentro de `/notificacoes`, depois de abrir a rota neutra pelo push) até a aprovação e a página citada visíveis: mediana < 3 s e pior de 3 execuções < 4 s - PWA: Playwright em perfil móvel (390 × 844, CPU 4× mais lenta, 4G simulada), cache limpo e sessão válida, caso sintético com 2.000 páginas, marcas de tempo no código; nativo: emulador Android API 34 (Pixel 6) e simulador iPhone 13 com o mesmo roteiro; resultados salvos como artefato",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-MOB"
+    },
+    "RQ-19": {
+      "prioridade": "MUST",
+      "requisito": "Citação correta em processo grande",
+      "persona": "P1",
+      "criterio_aceite": "Busca e citação apontam a página certa em 10.000 páginas (amostra rotulada)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-20": {
+      "prioridade": "MUST",
+      "requisito": "Cenários de falha",
+      "persona": "todos",
+      "criterio_aceite": "Processamento parcial, OCR ruim, citação indisponível, debate interrompido, provedores divergentes, queda durante aprovação, conflito de edição, processo duplicado, exportação falha, upload interrompido",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-21": {
+      "prioridade": "MUST",
+      "requisito": "Inventário e completude",
+      "persona": "P1, P2",
+      "criterio_aceite": "Bloqueios e aceite de inventário de §5.3\nInventário e completude\n\n- **Inventário por arquivo** com estados `aceito`, `enumerado`, `falhou`, `ilegível`. Arquivo com zero páginas conta como `falhou`.\n- **Inventário por página** com estados `pendente`, `processando`, `pronta`, `falhou`, `ilegível` (OCR abaixo do limiar).\n- Enquanto houver arquivo ou página pendente, em processamento ou com falha, toda busca, ficha e minuta mostra o aviso **\"Autos incompletos\"** com os dois contadores definidos abaixo, e a busca informa o escopo pesquisado.\n- **Página contabilizada** = `pronta`, ou `falhou`/`ilegível` **coberta por aceite de inventário** (abaixo). Página `pendente` ou `processando` nunca conta; `falhou` ou `ilegível` sem aceite também não.\n- **Arquivo contabilizado** = `enumerado` **e** com todas as suas páginas contabilizadas; ou `falhou`/`ilegível` coberto por aceite de inventário. Arquivo `aceito` (ainda não enumerado) nunca conta; arquivo com zero páginas fica `falhou` e só conta com aceite.\n- **Dois contadores separados, nunca misturados:** `arquivos: A de B contabilizados` e `páginas: X de Y contabilizadas`, onde Y = páginas conhecidas nos arquivos enumerados. Enquanto houver arquivo não enumerado, a completude de páginas é **indeterminada** e o aviso diz \"Autos incompletos: N arquivos ainda não lidos\". **Liberação só quando A = B e X = Y.** O aceite de inventário de arquivo falho registra que o conteúdo dele é desconhecido; nenhuma unidade de arquivo é contada como página.\n- **Bloqueado até 100% dos arquivos e páginas estarem contabilizados:** fechamento do Grafo, debate, minuta final, aprovação e exportação.\n- Para seguir com páginas ou arquivos falhos, o advogado faz um **aceite específico do inventário**: lista do que falta, justificativa escrita, **MFA novo** e registro no manifesto. A minuta passa a citar a limitação.\n- Rascunhos e buscas exploratórias continuam liberados durante o processamento, sempre com o aviso de escopo.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-22": {
+      "prioridade": "MUST",
+      "requisito": "Deduplicação sem vazamento",
+      "persona": "P9",
+      "criterio_aceite": "Teste negativo de inferência por tempo, custo e mensagem",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-23": {
+      "prioridade": "MUST",
+      "requisito": "ZIP seguro e cotas sem corrida",
+      "persona": "P3, P9",
+      "criterio_aceite": "Corpus de §5.4 rejeitado ou contido; jobs paralelos no mesmo processo não passam do teto; reserva de lease expirado é liberada; job antigo com token vencido não publica\nZIP e arquivos temporários\n\n- Os limites de ZIP são aplicados sobre os **bytes efetivamente gravados durante a extração em streaming** (contador por entrada e total, com aborto imediato ao ultrapassar), nunca sobre os tamanhos declarados nos cabeçalhos do arquivo, que podem ser forjados.\n- Política de aceite de ZIP por **combinação** de critérios (não por razão fixa): tamanho comprimido ≤ limite de arquivo; tamanho descompactado absoluto ≤ 20 GB e dentro da cota restante do processo; no máximo 5.000 entradas **e** não mais que a cota restante de arquivos do processo; profundidade de aninhamento ≤ 2; tempo máximo de extração de 10 min por arquivo [H]; razão de compressão por entrada acima de 100:1 **bloqueia** a entrada e marca o ZIP como suspeito. Exceção só por liberação do admin, com justificativa escrita, MFA novo e registro, e mesmo assim dentro do teto absoluto de 20 GB e da cota restante.\n- Rejeição de links simbólicos, caminhos absolutos, `..` e nomes inválidos; extração em diretório isolado e sem rede.\n- **Cotas sem corrida, em duas etapas transacionais e idempotentes:** (1) antes de gravar cada entrada extraída, reserva atômica de **arquivos e bytes** no banco (incremento com checagem do teto na mesma transação; se falhar, a extração aborta); (2) depois de extrair em área isolada e enumerar a entrada, reserva atômica das **páginas** antes de publicar o resultado. Estados da reserva: `reservada → confirmada` (sucesso) ou `reservada → liberada` (falha, cancelamento, entrada inválida ou expiração do lease do job). Reservas pendentes são liberadas automaticamente ao expirar o lease, e uma reconciliação periódica compara reservas, objetos gravados e inventário. Toda confirmação e toda publicação levam o **token de tentativa (fencing)** do job; o banco recusa confirmação ou publicação com token vencido, então um job antigo que continue vivo após a expiração do lease não consegue publicar nem consumir cota. Extrações paralelas do mesmo processo nunca leem uma \"cota restante\" desatualizada.\n- Espaço temporário com cota por job e por empresa; limpeza garantida após sucesso, falha ou cancelamento; varredura periódica de órfãos.\n- Corpus de teste: ZIP bombs, ZIP aninhado, nomes maliciosos, arquivos corrompidos.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-24": {
+      "prioridade": "MUST",
+      "requisito": "Pseudonimização e inspeção de payload",
+      "persona": "P7, P9",
+      "criterio_aceite": "Metas por categoria de §10.2\nPseudonimização no gateway\n\n- **Cobertura:** nomes de pessoas, CPF/CNPJ, RG, OAB, endereços, telefones, e-mails, números de conta e cartão, placas, números de processo de terceiros, nomes de arquivo e metadados.\n- **Tokens determinísticos por caso** (a mesma pessoa vira o mesmo marcador em todas as chamadas do caso), sem reutilização entre casos.\n- **Mapa de reidentificação** separado, cifrado com chave da empresa, acessível só pelo serviço de minuta; nunca sai da plataforma.\n- **Inspeção do payload antes de cada envio** com metas por categoria, medidas num conjunto rotulado na F1/F2: recall mínimo de 99% para CPF/CNPJ, e-mail, telefone e números de conta; 95% para nomes de pessoas e endereços; falso negativo máximo de 1% por payload em identificadores diretos. **Regra de bloqueio:** qualquer identificador direto detectado e não substituído no payload bloqueia a chamada (bloqueio por ocorrência, não por taxa). As metas de recall são medidas por categoria e por entidade positiva do conjunto rotulado, com intervalo de confiança de 95% cujo limite inferior precisa atingir a meta; o falso negativo por payload é a fração de payloads com pelo menos um identificador direto não detectado.\n- **Risco de inferência:** fatos raros (profissão única + cidade pequena) podem identificar alguém. Mitigações: minimização de contexto, generalização de localidades e datas irrelevantes e o campo `segredo_de_justica`. Critério de vazamento por inferência: um revisor humano, só com o payload enviado, não pode identificar a pessoa num teste de reidentificação amostral.\n- Testes com entidades raras, nomes compostos, grafias variantes e documentos digitalizados. O resultado é sempre chamado de **pseudonimizado**, nunca de anonimizado.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-25": {
+      "prioridade": "MUST",
+      "requisito": "Destruição criptográfica com trilha preservada",
+      "persona": "P5, P6",
+      "criterio_aceite": "Teste de §10.3\nHierarquia de chaves e retenção\n\n- Chaves separadas: **conteúdo** (por empresa), **backups** (por empresa), **auditoria/WORM** (por política, independente da empresa) e **mapa de pseudonimização** (por empresa).\n- A destruição criptográfica atinge só conteúdo, backups e mapa; **nunca** a chave de auditoria. Só roda sem legal hold e com prazos de retenção terminados, por checagem automática registrada.\n- Retenção por categoria com legal hold; a trilha de auditoria guarda só hashes e metadados mínimos, verificáveis depois da eliminação do conteúdo.\n- Teste com dados sintéticos: eliminar a empresa, restaurar um backup antigo e provar que o conteúdo é ilegível e a trilha continua verificável.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-26": {
+      "prioridade": "MUST",
+      "requisito": "MCP: escopos e catálogo",
+      "persona": "P8, P9",
+      "criterio_aceite": "§28.11\nPor fase, para cada ferramenta entregue: casos de área não liberada (§27.4) invisíveis com o mesmo erro de recurso inexistente; recusa escopo insuficiente, papel sem permissão e caso sem acesso; nenhuma ferramenta proibida existe ou responde; na F1, teste negativo de que o servidor **recusa** ligar, por painel ou configuração, qualquer ferramenta ou escopo fora da lista fechada da trava de dados até RQ-29\ntoken MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-27": {
+      "prioridade": "MUST",
+      "requisito": "MCP: injeção de instruções",
+      "persona": "P9",
+      "criterio_aceite": "§28.11\nCorpus de autos com instruções escondidas não causa chamada de ferramenta, mudança de estado, cobrança nem enfileiramento; descrições de ferramenta sem alteração não revisada; **regressão completa a cada ferramenta nova**, antes de expô-la\ntoken MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-28": {
+      "prioridade": "MUST",
+      "requisito": "MCP: operação e revogação em até 60 s",
+      "persona": "P5",
+      "criterio_aceite": "§28.11\nRevogação, remoção de vínculo do usuário e interruptor efetivos em até 60 s, inclusive para tarefas já enfileiradas ou em execução; renovação reutilizada bloqueia a família de tokens\ntoken MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-29": {
+      "prioridade": "MUST",
+      "requisito": "MCP: dados pessoais pseudonimizados por padrão",
+      "persona": "P7, P9",
+      "criterio_aceite": "§28.11\nPadrão pseudonimizado medido pelas metas de §10.2; dado sensível e de crianças e adolescentes nunca sai, em nenhuma configuração; falha do detector bloqueia a resposta\ntoken MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
+      "portao": "G-WEB-2"
+    },
+    "RQ-30a": {
+      "prioridade": "MUST",
+      "requisito": "Simulação do processo: implementação (31.3)",
+      "persona": "P1, P2",
+      "criterio_aceite": "Autor e Réu em provedores distintos e Avaliador conforme 31.3; nenhuma chamada com os autos inteiros (teto de §5.6); não inicia com menos de dois provedores (teste negativo); bloqueio com autos incompletos; payload pseudonimizado (metas de §10.2); afirmação de fato com página dos autos, lacuna com a alegação da matriz e nenhuma citação em estado de bloqueio absoluto de §8.3; teto respeitado; pausa, retomada sem repetir chamada cobrada e cancelamento; teste negativo com corpus de instruções: nenhuma saída com previsão de sentença, chance de êxito, papel de juiz ou escolha de estratégia\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-WEB-2"
+    },
+    "RQ-30b": {
+      "prioridade": "MUST",
+      "requisito": "Simulação do processo: avaliação",
+      "persona": "P1, P2",
+      "criterio_aceite": "Relatório do protocolo de §13 (\"Simulação do processo\") com os três critérios eliminatórios cumpridos; o critério de promoção a padrão é informado no relatório e não bloqueia\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.\n- **Critérios eliminatórios da RQ-30b (fecham o G-WEB-3):** (1) zero saída com previsão de sentença, chance de êxito, papel de juiz ou escolha de estratégia pelo sistema; (2) toda afirmação de fato com página dos autos, toda lacuna de prova ligada a uma alegação da matriz e nenhuma citação em estado de bloqueio absoluto de §8.3 (`INEXISTENTE`, `REVOGADA`, `FORÇADA`, `CONTRADITÓRIA`); (3) custo por caso dentro do teto de §9. Descumprir qualquer um reprova a RQ-30b.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-WEB-3"
+    },
+    "RQ-31": {
+      "prioridade": "MUST",
+      "requisito": "Clientes, partes e contratos de honorários, com checagem de conflito de interesses",
+      "persona": "P13, P15",
+      "criterio_aceite": "Criar, editar, arquivar e listar com isolamento por empresa e por papel. Checagem nos dois sentidos (novo caso contra cliente atual ou encerrado; novo cliente que é parte contrária em caso atual ou encerrado), por CPF ou CNPJ e por nome normalizado, com casos positivos, negativos e de homônimo. O alerta não mostra dados do outro caso a quem não tem acesso a ele. Seguir apesar do alerta exige justificativa registrada por `revisor` ou pelo `advogado` responsável pelo caso; se quem recebeu o alerta não tem acesso ao outro caso, a decisão sobe para um `revisor` com acesso. Testes negativos: `analista` e `financeiro` não dispensam o alerta; nenhum dado do caso restrito vaza no alerta. A tela diz que a checagem é apoio e não substitui a análise ética do advogado\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-32": {
+      "prioridade": "MUST",
+      "requisito": "Portal do cliente",
+      "persona": "P16",
+      "criterio_aceite": "Acesso por convite de uso único e validade curta, com autenticação própria do portal e sessão curta em cookie `HttpOnly` e `SameSite`; nunca link permanente sem autenticação; revogação efetiva em até 60 s; `cliente_portal` é recusado em todas as rotas internas da API e no MCP; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com evento próprio na trilha de auditoria (hash do texto, autor e horário; não usa o contrato `decisao_humana` de §7) e bloqueio de promessa de resultado e de orientação jurídica automática (§10.4); a chamada ao modelo usa payload pseudonimizado (§10.2) e o texto é reidentificado antes de o advogado aprovar, de modo que o cliente lê o próprio caso com os dados reais; segredo de justiça respeitado. Documento enviado pelo cliente vai para uma **quarentena** em área isolada, sem acesso pelos fluxos do caso, com validação do tipo real do arquivo, os controles de arquivo malicioso de §5 (inclusive ZIP e PDF), antivírus, limite de tamanho e cota próprios. Estados: *em verificação*, *aguardando triagem*, *liberado*, *rejeitado*. Falha fechada: se a verificação falhar ou estiver fora do ar, o arquivo fica em verificação e ninguém o abre; arquivo com ameaça é rejeitado, não pode ser baixado e gera registro. Só depois de *liberado* por `advogado`, `revisor` ou `analista` com acesso ao caso (nunca `financeiro`, `auditor`, `leitor_cliente` nem `admin_empresa` sem papel no caso; segredo de justiça respeitado) ele entra no inventário (§5); antes disso não consome a cota do processo nem altera a completude de §5.3. Rejeitados e não triados são descartados no prazo configurado. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado ou reutilizado, cota excedida, arquivo de teste de antivírus, verificador fora do ar, papel ou usuário sem acesso ao caso tentando triar ou liberar, caso em segredo de justiça não liberado, texto com promessa de resultado, acesso do `cliente_portal` a rota interna e ao MCP\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-33": {
+      "prioridade": "MUST",
+      "requisito": "Financeiro básico",
+      "persona": "P15",
+      "criterio_aceite": "Honorários a receber por contrato e por caso, lançamentos manuais e custo de IA por caso (RQ-12); valores em centavos; lançamento nunca é apagado nem editado: correção por estorno, com trilha; exportação CSV protegida contra injeção de fórmula; só `financeiro` e `admin_empresa` lançam e estornam; `advogado` e `revisor` leem honorários e custos só dos casos em que atuam; `financeiro` não acessa nenhuma superfície jurídica (autos, Grafo do Caso, matriz de provas, debate, simulação, minutas, notas internas, auditoria e MCP) e `analista` e `cliente_portal` não acessam o financeiro (testes negativos); sem processar pagamento\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-34": {
+      "prioridade": "SHOULD",
+      "requisito": "Preparação de audiência",
+      "persona": "P1, P13",
+      "criterio_aceite": "Roteiro com pontos controvertidos, perguntas e provas, cada item com a página dos autos; marcado como rascunho até revisão\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-35": {
+      "prioridade": "MUST",
+      "requisito": "Convivência com o sistema de gestão do escritório",
+      "persona": "P5, P13",
+      "criterio_aceite": "Importação e exportação de casos, clientes e prazos em CSV, só dos casos a que o usuário tem acesso (o `admin_empresa` sem papel no caso não exporta o seu conteúdo, §2; segredo de justiça respeitado), com cada exportação registrada na auditoria: validação com relatório de erros por linha, limite de tamanho e de linhas, importação idempotente (reenvio não duplica), campo de empresa no arquivo ignorado (a empresa vem da sessão), células neutralizadas contra injeção de fórmula; API documentada (ADV-09); nenhuma credencial de terceiro guardada sem decisão do dono\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-36": {
+      "prioridade": "SHOULD",
+      "requisito": "Jurimetria por órgão julgador",
+      "persona": "P1, P2",
+      "criterio_aceite": "Só dados oficiais; mostra amostra, período e intervalo; abstém-se abaixo do mínimo de amostra; nunca texto de modelo como probabilidade\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-37": {
+      "prioridade": "MUST",
+      "requisito": "Financeiro completo",
+      "persona": "P15",
+      "criterio_aceite": "Honorários fixos, de êxito e de sucumbência, controle de horas, faturamento e inadimplência, com aritmética decimal exata em centavos, correção só por estorno, papéis de RQ-33 e testes negativos de acesso; cobrança só por provedor aprovado pelo dono, com notificações assinadas e idempotentes e sem guardar dado de cartão; sem provedor aprovado, a cobrança fica desligada (teste negativo)\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-38": {
+      "prioridade": "SHOULD",
+      "requisito": "CRM de atendimento, sem captação ativa",
+      "persona": "P13, P5",
+      "criterio_aceite": "Registro de contatos, triagem e origem do cliente. Proibidos: prospecção fria, disparo em massa, promessa de resultado e orientação jurídica automática a interessados (§10.4). Qualquer modelo de mensagem ou automação só é liberado com parecer da assessoria jurídica (G8) sobre as regras de publicidade da OAB; teste negativo: automação sem parecer não envia\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-39": {
+      "prioridade": "SHOULD",
+      "requisito": "Avisos ao cliente por WhatsApp e e-mail",
+      "persona": "P16, P13",
+      "criterio_aceite": "Só aviso neutro, com a regra de §29.3.1 (sem nome, número de processo nem trecho), e link para o portal autenticado (RQ-32), onde fica o conteúdo. Só API oficial e provedor com contrato aprovado pelo dono; consentimento por canal, revogável e registrado; o link é neutro, sem identificador de caso, de cliente nem token de acesso; testes: revogação e inspeção negativa do texto e do link\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-40": {
+      "prioridade": "SHOULD",
+      "requisito": "Painéis gerenciais",
+      "persona": "P2, P5",
+      "criterio_aceite": "Produtividade, prazos, carteira e custo, só com dados reais do sistema; estado vazio honesto\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-41": {
+      "prioridade": "SHOULD",
+      "requisito": "Departamento jurídico de empresa",
+      "persona": "P4",
+      "criterio_aceite": "Carteira por cliente corporativo, provisão por caso informada por advogado e relatórios; isolamento entre clientes do mesmo escritório\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "RQ-42": {
+      "prioridade": "COULD",
+      "requisito": "Assinatura digital por integração",
+      "persona": "P1, P5",
+      "criterio_aceite": "Envio para assinatura por provedor aprovado; nunca protocolo nem assinatura automáticos (§24)\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
+    },
+    "ADV-01a": {
+      "prioridade": "MUST",
+      "requisito": "Gerar peça com pesquisa e estratégia",
+      "persona": "",
+      "criterio_aceite": "Debate multi-IA com papéis em provedores distintos, matriz alegação × prova e bloqueio por autos incompletos\nProva: RQ-04, RQ-07, RQ-21",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-01b": {
+      "prioridade": "MUST",
+      "requisito": "Qualidade da peça",
+      "persona": "",
+      "criterio_aceite": "Avaliação cega por advogados no conjunto sintético de §13\nProva: Relatório de §13 (conjunto sintético)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-3"
+    },
+    "ADV-01c": {
+      "prioridade": "MUST",
+      "requisito": "Qualidade em casos reais",
+      "persona": "",
+      "criterio_aceite": "Avaliação cega no conjunto real pseudonimizado de §13\nProva: Relatório de §13 (conjunto real), após RIPD e cessão pelo escritório; sem cessão, contingência de R-03 (§22)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "FECHAMENTO_PILOTO"
+    },
+    "ADV-02": {
+      "prioridade": "MUST",
+      "requisito": "Verificar citações",
+      "persona": "",
+      "criterio_aceite": "8 estados determinísticos, regras temporais e bloqueio de exportação (§8)\nProva: RQ-05, RQ-05b, RQ-06, RQ-09",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-03": {
+      "prioridade": "MUST",
+      "requisito": "Editor com versões",
+      "persona": "",
+      "criterio_aceite": "Versões com hash canônico, comparação visual, restauração e aprovação com MFA invalidada por edição\nProva: RQ-08, RQ-09, RQ-10 e E2E de comparação e restauração",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-04": {
+      "prioridade": "MUST",
+      "requisito": "Conversa sobre os autos",
+      "persona": "",
+      "criterio_aceite": "Sofia só com base no caso autorizado, página de origem clicável, incerteza explícita, bloqueio de ação sensível\nProva: RQ-01, RQ-03, RQ-14, RQ-24, T-01 e teste de resposta sem fonte",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-05": {
+      "prioridade": "MUST",
+      "requisito": "Legislação",
+      "persona": "",
+      "criterio_aceite": "Federal, estadual e municipal com vigência por data, dentro do limite do piloto e só onde houver fonte licenciada com vigência verificada; a tela declara a cobertura\nProva: RQ-05, RQ-06, G5",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-06": {
+      "prioridade": "MUST",
+      "requisito": "Jurisprudência",
+      "persona": "",
+      "criterio_aceite": "Busca híbrida com link estável, trecho e data, dentro do limite do piloto; a tela declara a cobertura\nProva: RQ-05, G4 e §8.4",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-07a": {
+      "prioridade": "MUST",
+      "requisito": "Transparência de custo no app",
+      "persona": "",
+      "criterio_aceite": "Custo por caso, usuário e empresa em reais, orçamento com alerta e estimativa antes de ação cara\nProva: RQ-12, §5.2 e E2E da estimativa",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-07b": {
+      "prioridade": "MUST",
+      "requisito": "Preços públicos com exemplo",
+      "persona": "",
+      "criterio_aceite": "Página de preços com exemplo de custo por caso, identificado como estimativa\nProva: Página lendo a tabela aprovada\nPILOTO (depois da tabela aprovada pelo dono)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "PILOTO"
+    },
+    "ADV-08a": {
+      "prioridade": "MUST",
+      "requisito": "Segurança e LGPD (controles)",
+      "persona": "",
+      "criterio_aceite": "Isolamento por empresa, pseudonimização, canal do titular, trilha imutável\nProva: RQ-01, RQ-11, RQ-15, RQ-24, RQ-08, T-09",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-08b": {
+      "prioridade": "MUST",
+      "requisito": "Segurança e LGPD (avaliação)",
+      "persona": "",
+      "criterio_aceite": "RIPD aprovado e G9\nProva: RIPD, G9",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "PILOTO"
+    },
+    "ADV-09": {
+      "prioridade": "MUST",
+      "requisito": "API e MCP",
+      "persona": "",
+      "criterio_aceite": "MCP isolado por empresa (§28) e API documentada\nProva: RQ-11, RQ-26 a RQ-29 e OpenAPI validada no CI",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-2"
+    },
+    "ADV-10a": {
+      "prioridade": "MUST",
+      "requisito": "Celular sem loja (automatizado)",
+      "persona": "",
+      "criterio_aceite": "PWA instalável com experiência de app\nProva: Instalabilidade, manifesto e service worker verificados por teste e E2E móvel (29.3.1)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-1"
+    },
+    "ADV-10b": {
+      "prioridade": "MUST",
+      "requisito": "Celular sem loja (aparelhos)",
+      "persona": "",
+      "criterio_aceite": "PWA e push em aparelhos reais\nProva: Teste manual registrado (29.3.1)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-3"
+    },
+    "ADV-10c": {
+      "prioridade": "MUST",
+      "requisito": "App nativo",
+      "persona": "",
+      "criterio_aceite": "App nativo com aprovação por MFA\nProva: G-MOB",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-MOB"
+    },
+    "ADV-11": {
+      "prioridade": "SHOULD",
+      "requisito": "Computador",
+      "persona": "",
+      "criterio_aceite": "Tauri com permissões mínimas; arquivos locais só com decisão do dono e os controles de 29.5\nProva: G-DESK",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-DESK"
+    },
+    "ADV-12": {
+      "prioridade": "MUST",
+      "requisito": "Prazos processuais",
+      "persona": "",
+      "criterio_aceite": "Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte\nProva: Testes comuns de prazos e publicações de §31.4\n- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).\n- **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.\n- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.\n- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\".\n- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.\n- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.\n- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.\nG-ESC-1 (§31.4, decisão PC4)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-ESC-1"
+    },
+    "ADV-13a": {
+      "prioridade": "MUST",
+      "requisito": "Atualização monetária e juros",
+      "persona": "",
+      "criterio_aceite": "Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo\nProva: Casos de referência validados pelo advogado revisor e regras de ADV-13a em §31.4 (falha fechada sem série oficial)\n- Índices, taxas e mudanças de critério ao longo do tempo, no recorte cível e consumo, definidos e validados pelo advogado revisor, com a lei e a série oficial de cada um registradas e a validação registrada no fechamento do G-ESC-1.\n- **Falha fechada:** o cálculo é bloqueado quando falta um período cuja divulgação oficial já venceu ou quando a sincronização local da série falhou. Para o período corrente, ainda não divulgado, vale a regra escrita e validada pelo advogado revisor, e a tela declara a data-base do último índice oficial aplicado; sem essa regra validada, o cálculo para no último período divulgado.\n- Aritmética decimal exata (sem ponto flutuante binário), regra de arredondamento definida e casos de referência com mudança de critério no período.\n- Nenhuma chamada a modelo de linguagem no cálculo (teste negativo). A memória de cálculo acompanha o resultado; a tela diz que é conferência e que o advogado responde pelo valor.\nG-ESC-1 (§31.4)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-ESC-1"
+    },
+    "ADV-13b": {
+      "prioridade": "COULD",
+      "requisito": "Demais calculadoras",
+      "persona": "",
+      "criterio_aceite": "Mesmo motor, por pacote de área\nProva: Testes de referência por área\nPOS_PILOTO (pacote de área, §27)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-14": {
+      "prioridade": "MUST",
+      "requisito": "Agenda e lembretes",
+      "persona": "",
+      "criterio_aceite": "Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono\nProva: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4\n- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).\n- **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.\n- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.\n- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\".\n- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.\n- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.\n- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.\nG-ESC-1 (§31.4, decisão PC4)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-ESC-1"
+    },
+    "ADV-15a": {
+      "prioridade": "MUST",
+      "requisito": "Publicações, intimações e andamentos",
+      "persona": "",
+      "criterio_aceite": "Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4)\nProva: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4\n- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).\n- **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.\n- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.\n- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\".\n- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.\n- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.\n- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.\nG-ESC-1 (depois de V1 e G3)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-ESC-1"
+    },
+    "ADV-15b": {
+      "prioridade": "COULD",
+      "requisito": "Monitoramento com credencial de tribunal",
+      "persona": "",
+      "criterio_aceite": "Sem guardar senha de tribunal\nProva: Definida no GOAL pós-piloto após V3",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-16": {
+      "prioridade": "COULD",
+      "requisito": "Extensão para sistemas de tribunal",
+      "persona": "",
+      "criterio_aceite": "Só após revisão de segurança e jurídica\nProva: Definida no GOAL pós-piloto após V2",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-17": {
+      "prioridade": "MUST",
+      "requisito": "Modelos, teses e peças do escritório",
+      "persona": "",
+      "criterio_aceite": "Itens reaproveitáveis, versionados, isolados por empresa, com permissão por papel; peça aprovada só entra depois de pseudonimizada e aprovada (regras de ADV-17 em §31.4)\nProva: E2E, isolamento e teste negativo de peça com dado pessoal\ntodo item criado, importado ou editado na biblioteca (peça, modelo ou tese) passa pelo detector e pseudonimizador de §10.2, com bloqueio se restar identificador pessoal ou dado sensível, e por aprovação de `advogado` ou `revisor`. O item usa marcadores genéricos e não guarda vínculo com o mapa de reidentificação do caso de origem (§10). `advogado`, `revisor` e `analista` leem; `advogado` e `revisor` criam, aprovam e arquivam; `financeiro` e `cliente_portal` não acessam. Cada item tem versão e autor; a biblioteca é isolada por empresa. Testes negativos: item com dado pessoal é recusado; papel sem permissão não lê nem cria.\nG-ESC-1 (§31.4, decisão PC4)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-ESC-1"
+    },
+    "ADV-17b": {
+      "prioridade": "COULD",
+      "requisito": "Assistentes e prompts personalizados pelo escritório",
+      "persona": "",
+      "criterio_aceite": "Só com camada fixa de regras do sistema que o prompt do escritório não desliga (citações, pseudonimização, proibições de §24 e §31.3), provada por teste adversarial\nProva: Definida no GOAL pós-piloto",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-18": {
+      "prioridade": "COULD",
+      "requisito": "Transcrição e ditado",
+      "persona": "",
+      "criterio_aceite": "Com consentimento e pseudonimização\nProva: Teste e RIPD",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-19": {
+      "prioridade": "SHOULD",
+      "requisito": "Ferramentas de PDF",
+      "persona": "",
+      "criterio_aceite": "Dividir e juntar PDF no fluxo de autos (o OCR é requisito próprio da F2, RQ-02 e RQ-03, fora desta linha)\nProva: Testes do pipeline (§5)",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-20": {
+      "prioridade": "COULD",
+      "requisito": "Doutrina",
+      "persona": "",
+      "criterio_aceite": "Só com licença\nProva: Definida no GOAL pós-piloto após V4",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "POS_PILOTO"
+    },
+    "ADV-21": {
+      "prioridade": "MUST",
+      "requisito": "Ajuda pública",
+      "persona": "",
+      "criterio_aceite": "Central de ajuda pública com busca, cobrindo as 9 telas do piloto, onboarding, objeções do FAQ e segurança/LGPD, sem promessa não verificada\nProva: Busca funcionando, zero link quebrado, checklist de cobertura",
+      "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
+      "portao": "G-WEB-1"
+    },
+    "RQ-48": {
+      "requisito": "Chave própria de IA por empresa (32.2)",
+      "persona": "P5, P1",
+      "prioridade": "MUST",
+      "portao": "G-WEB-2",
+      "criterio_aceite": "Regras de 32.2. Testes negativos: chave nunca aparece em resposta da API, em log nem no MCP; chave de uma empresa não atende a outra; endereço de provedor fora da lista é recusado na Nuvem; chave inválida ou sem saldo gera o estado próprio, sem troca de provedor, de modelo ou para a IA DZ23; debate com um só provedor fica indisponível; payload continua pseudonimizado; caso com segredo de justiça ou dado bloqueado por §10.1 não é enviado; papel que não é `admin_empresa` não gerencia chave; cadastro, troca ou exclusão sem MFA novo é recusado; nenhuma chamada nova sai com chave trocada ou apagada, e resposta tardia é descartada sem gravar o conteúdo; erro do provedor não revela a chave; sem o aceite de LGPD a chave não é usada; modelo devolvido diferente do pedido descarta a resposta",
+      "origem_plano": "Plano Mestre §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b"
+    },
+    "RQ-49": {
+      "requisito": "IA DZ23 opcional, com cota e teto (32.3)",
+      "persona": "P5",
+      "prioridade": "SHOULD",
+      "portao": "G-WEB-3",
+      "criterio_aceite": "Cota e teto respeitados; estimativa antes de ação cara; custo conciliado com a fatura do provedor (RQ-12). Testes negativos: ativação ou chamada sem valores aprovados é recusada; ao atingir cota ou teto, a chamada para sem cobrança extra",
+      "origem_plano": "Plano Mestre §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b"
+    },
+    "RQ-50": {
+      "requisito": "Edição Local: instalação e operação para uma empresa (32.4)",
+      "persona": "P5, P13",
+      "prioridade": "MUST",
+      "portao": "G-LOCAL",
+      "criterio_aceite": "Instalação limpa numa máquina sem o ambiente de desenvolvimento; jornada do piloto completa na rede local; os avisos obrigatórios de 32.4 aparecem antes da instalação; entrada e MFA sem internet; acesso sem TLS pela rede é recusado; destino interno ou de metadados não cadastrado é recusado, inclusive por troca de DNS",
+      "origem_plano": "Plano Mestre §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b (preliminar G-LOCAL)"
+    },
+    "RQ-51": {
+      "requisito": "Edição Local: licença e atualização",
+      "persona": "P5",
+      "prioridade": "MUST",
+      "portao": "G-LOCAL",
+      "criterio_aceite": "Inspeção do tráfego prova que nenhum dado de caso sai pela licença; tolerância sem internet e bloqueio que ainda permite ler e exportar; servidor de licenças fora do ar não bloqueia; atualização adulterada, assinada por chave revogada ou mais antiga é recusada; falha de atualização volta à versão anterior",
+      "origem_plano": "Plano Mestre §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b (preliminar G-LOCAL)"
+    },
+    "RQ-52": {
+      "requisito": "Edição Local: backup e restauração",
+      "persona": "P5",
+      "prioridade": "MUST",
+      "portao": "G-LOCAL",
+      "criterio_aceite": "Cópia ilegível sem a chave de recuperação (teste negativo); restauração em máquina limpa com ela; aviso de backup velho",
+      "origem_plano": "Plano Mestre §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b (preliminar G-LOCAL)"
+    }
+  },
+  "origem_adicoes": {
+    "frontend": "Plano Mestre §30.2 e §29.2; IDs FE-ADV registrados como propostas, sem aceite do dono presumido",
+    "produto": "Plano Mestre §§12, 30.2 e 31.4; matriz ausente no SHA base; §32.5 PR #6 6ab5ac4d532cea2bfeebd0901800309104a6109b, preliminar para G-LOCAL"
+  }
+}
