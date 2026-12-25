@@ -281,7 +281,7 @@ export function PlatformShowcase() {
             pointerPlaying.current = null;
             setPlaying(previous === null ? (p) => !p : !previous);
           }}
-          className="order-last rounded-md border px-3 py-2 text-sm disabled:opacity-60"
+          className="order-last min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm disabled:opacity-60"
         >
           {playing ? "Pausar" : "Retomar"}
         </button>
@@ -316,7 +316,7 @@ export function PlatformShowcase() {
                   tabs.current[next]?.focus();
                 }
               }}
-              className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
+              className={`min-h-11 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
             >
               {item.name}
             </button>
@@ -403,14 +403,14 @@ export function PlatformShowcase() {
         <button
           type="button"
           onClick={() => move(-1)}
-          className="rounded-md border px-3 py-2 text-sm"
+          className="min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm"
         >
           Anterior
         </button>
         <button
           type="button"
           onClick={() => move(1)}
-          className="rounded-md border px-3 py-2 text-sm"
+          className="min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm"
         >
           Próxima
         </button>

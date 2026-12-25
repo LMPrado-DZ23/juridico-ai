@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { estimateCostPerCase, publicPricing, type ApprovedPricing } from "./pricing-estimate";
 
 const profiles = [
   {
@@ -27,12 +28,14 @@ const profiles = [
   },
 ] as const;
 
-export function PricingPlanner() {
+export function PricingPlanner({ pricing = publicPricing }: { pricing?: ApprovedPricing }) {
   const [profileId, setProfileId] = useState<string>("escritorio");
   const [users, setUsers] = useState("1");
+  const [cases, setCases] = useState("1");
   const profile = profiles.find((item) => item.id === profileId) ?? profiles[1];
   const count = profile.singleUser ? 1 : Number(users);
   const valid = Number.isSafeInteger(count) && count > 0;
+  const estimate = valid ? estimateCostPerCase(pricing, profile.id, Number(cases)) : null;
 
   return (
     <section aria-labelledby="planejar-plano" className="mt-10 border-t border-slate-300 pt-6">
@@ -78,6 +81,19 @@ export function PricingPlanner() {
           Informe uma quantidade inteira maior que zero.
         </p>
       )}
+      {pricing.status === "aprovado" && (
+        <label className="mt-4 grid gap-2 text-sm font-semibold">
+          Casos por mês
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={cases}
+            onChange={(event) => setCases(event.target.value)}
+            className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"
+          />
+        </label>
+      )}
       <div className="mt-5 border-l-4 border-[#245cdb] bg-slate-50 p-4" aria-live="polite">
         <p className="font-semibold">{profile.label}</p>
         <p className="mt-1 text-sm text-slate-700">{profile.description}</p>
@@ -86,9 +102,20 @@ export function PricingPlanner() {
             {count} {count === 1 ? "usuário informado" : "usuários informados"}
           </p>
         )}
-        <p className="mt-2 text-sm font-medium text-[#10263a]">
-          Preços em definição. Nenhum valor foi aprovado para divulgação.
-        </p>
+        {pricing.status === "em_definicao" ? (
+          <p className="mt-2 text-sm font-medium text-[#10263a]">
+            Preços em definição. Nenhum valor foi aprovado para divulgação.
+          </p>
+        ) : estimate !== null ? (
+          <p className="mt-2 text-sm font-medium text-[#10263a]">
+            Estimativa de custo por caso{" "}
+            {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(estimate / 100)}
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-[#10263a]">
+            Informe uma quantidade válida de casos e consulte a disponibilidade do perfil.
+          </p>
+        )}
       </div>
     </section>
   );

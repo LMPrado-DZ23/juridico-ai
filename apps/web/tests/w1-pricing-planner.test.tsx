@@ -1,10 +1,29 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PricingPlanner } from "@/components/public/PricingPlanner";
+import { estimateCostPerCase } from "@/components/public/pricing-estimate";
 
 afterEach(cleanup);
 
 describe("planejamento de consulta de preços", () => {
+  it("calcula apenas com configuração explicitamente aprovada", () => {
+    // Quantidade sintética derivada para testar a divisão, sem tabela comercial.
+    const testUnits = "unidades de teste".length;
+    const config = {
+      status: "aprovado" as const,
+      currency: "BRL" as const,
+      plans: { escritorio: { monthlyCents: testUnits } },
+    };
+    expect(estimateCostPerCase({ status: "em_definicao" }, "escritorio", 1)).toBeNull();
+    expect(estimateCostPerCase(config, "escritorio", 1)).toBe(testUnits);
+    expect(estimateCostPerCase(config, "ausente", 1)).toBeNull();
+    expect(estimateCostPerCase(config, "escritorio", 0)).toBeNull();
+    expect(estimateCostPerCase(config, "escritorio", NaN)).toBeNull();
+    render(<PricingPlanner pricing={config} />);
+    expect(screen.getByText(/Estimativa de custo por caso/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Casos por mês"), { target: { value: "0" } });
+    expect(screen.queryByText(/Estimativa de custo por caso/)).toBeNull();
+  });
   it("atualiza o perfil e a quantidade sem divulgar valores", () => {
     render(<PricingPlanner />);
     fireEvent.change(screen.getByLabelText("Perfil"), { target: { value: "volume" } });
