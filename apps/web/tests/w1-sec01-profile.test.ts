@@ -30,12 +30,17 @@ describe("SEC-01 revalidação de perfil pela API", () => {
     { ...profile, id: "outro" },
     { ...profile, company_id: "" },
     { ...profile, role: null },
-  ])("mantém o perfil indisponível quando identidade, empresa ou papel não conferem", async (invalid) => {
-    const client = new QueryClient();
-    getProfile.mockResolvedValue(invalid);
-    await expect(revalidateApiProfile(client, "u")).rejects.toMatchObject({ reason: "unavailable" });
-    client.clear();
-  });
+  ])(
+    "mantém o perfil indisponível quando identidade, empresa ou papel não conferem",
+    async (invalid) => {
+      const client = new QueryClient();
+      getProfile.mockResolvedValue(invalid);
+      await expect(revalidateApiProfile(client, "u")).rejects.toMatchObject({
+        reason: "unavailable",
+      });
+      client.clear();
+    },
+  );
   it("invalida a sessão quando a API retorna 401", async () => {
     const client = new QueryClient();
     getProfile.mockRejectedValue({ kind: "unauthorized", status: 401 });
