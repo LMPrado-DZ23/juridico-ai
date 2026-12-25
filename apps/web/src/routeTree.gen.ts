@@ -34,6 +34,7 @@ import { Route as BibliotecaJuridicaIndexRouteImport } from './routes/biblioteca
 import { Route as ConfiguracoesIndexRouteImport } from './routes/configuracoes/index'
 import { Route as ConfiguracoesDiagnosticoRouteImport } from './routes/configuracoes/diagnostico'
 import { Route as ConfiguracoesMasterRouteImport } from './routes/configuracoes/master'
+import { Route as ConfiguracoesChavesIaRouteImport } from './routes/configuracoes/chaves-ia'
 import { Route as ConfiguracoesMcpRouteImport } from './routes/configuracoes/mcp'
 import { Route as ContratosIndexRouteImport } from './routes/contratos/index'
 import { Route as ContratosContractIdRouteImport } from './routes/contratos/$contractId'
@@ -189,6 +190,11 @@ const ConfiguracoesDiagnosticoRoute =
 const ConfiguracoesMasterRoute = ConfiguracoesMasterRouteImport.update({
   id: '/configuracoes/master',
   path: '/configuracoes/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesChavesIaRoute = ConfiguracoesChavesIaRouteImport.update({
+  id: '/configuracoes/chaves-ia',
+  path: '/configuracoes/chaves-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfiguracoesMcpRoute = ConfiguracoesMcpRouteImport.update({
@@ -367,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
@@ -424,6 +431,7 @@ export interface FileRoutesByTo {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
@@ -482,6 +490,7 @@ export interface FileRoutesById {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
   '/contratos/$contractId': typeof ContratosContractIdRoute
   '/contratos/novo': typeof ContratosNovoRoute
@@ -541,6 +550,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/mcp'
     | '/contratos/$contractId'
     | '/contratos/novo'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/mcp'
     | '/contratos/$contractId'
     | '/contratos/novo'
@@ -655,6 +666,7 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/mcp'
     | '/contratos/$contractId'
     | '/contratos/novo'
@@ -708,6 +720,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   ConfiguracoesDiagnosticoRoute: typeof ConfiguracoesDiagnosticoRoute
   ConfiguracoesMasterRoute: typeof ConfiguracoesMasterRoute
+  ConfiguracoesChavesIaRoute: typeof ConfiguracoesChavesIaRoute
   ConfiguracoesMcpRoute: typeof ConfiguracoesMcpRoute
   ContratosContractIdRoute: typeof ContratosContractIdRoute
   ContratosNovoRoute: typeof ContratosNovoRoute
@@ -921,6 +934,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes/master'
       fullPath: '/configuracoes/master'
       preLoaderRoute: typeof ConfiguracoesMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/chaves-ia': {
+      id: '/configuracoes/chaves-ia'
+      path: '/configuracoes/chaves-ia'
+      fullPath: '/configuracoes/chaves-ia'
+      preLoaderRoute: typeof ConfiguracoesChavesIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuracoes/mcp': {
@@ -1171,6 +1191,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   ConfiguracoesDiagnosticoRoute: ConfiguracoesDiagnosticoRoute,
   ConfiguracoesMasterRoute: ConfiguracoesMasterRoute,
+  ConfiguracoesChavesIaRoute: ConfiguracoesChavesIaRoute,
   ConfiguracoesMcpRoute: ConfiguracoesMcpRoute,
   ContratosContractIdRoute: ContratosContractIdRoute,
   ContratosNovoRoute: ContratosNovoRoute,
