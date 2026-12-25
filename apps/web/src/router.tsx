@@ -1,5 +1,7 @@
 import { isPublicRoute } from "./lib/public-route";
-import { supabase } from "./integrations/supabase/client";
+import { legacySessionSignal, supabase } from "./integrations/supabase/client";
+import { getLegacyTokenUser } from "./services/auth/legacy-token";
+import { isRejectedLegacySession } from "./services/auth/legacy-errors";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { createQueryClient } from "./services/query-client";
@@ -28,52 +30,84 @@ export const getRouter = () => {
 
   if (typeof window !== "undefined") {
     let validationGeneration = 0;
+    let invalidCandidate: { generation: number; signal: AbortSignal; token?: string } | undefined;
     window.addEventListener(LEGACY_SESSION_INVALIDATED, () => {
       validationGeneration++;
     });
     const validate = async (pathname: string) => {
       const generation = ++validationGeneration;
+      invalidCandidate = undefined;
+      const signal = legacySessionSignal();
+      const isCurrent = () =>
+        generation === validationGeneration && !signal.aborted && legacySessionSignal() === signal;
+      let token: string | undefined;
       if (isPublicRoute(pathname)) return;
       try {
         // O login pode navegar antes de o hook montar e hidratar o cache.
         const local = await withSessionValidationTimeout(supabase.auth.getSession());
+        if (!isCurrent()) throw new SessionValidationError("network");
         const session = local.data.session;
-        if (local.error || !session?.user?.id) throw new SessionValidationError("invalid");
-        const cached = queryClient.getQueryData<{ user?: { id?: string } }>(["session"]);
-        if (cached?.user?.id && cached.user.id !== session.user.id)
-          throw new SessionValidationError("invalid");
-        const { data, error } = await withSessionValidationTimeout(supabase.auth.getUser());
+        token = session?.access_token;
+        if (local.error) throw new SessionValidationError("network");
+        if (!session?.user?.id) throw new SessionValidationError("invalid");
+        const cached = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>(["session"]);
+        if (!token) throw new SessionValidationError("invalid");
+        const { data, error } = await withSessionValidationTimeout(getLegacyTokenUser(token));
+        if (!isCurrent()) throw new SessionValidationError("network");
         if (error) {
-          if (
-            error.status === 401 ||
-            error.status === 403 ||
-            error.name === "AuthSessionMissingError"
-          )
-            throw new SessionValidationError("invalid");
+          if (isRejectedLegacySession(error)) throw new SessionValidationError("invalid");
           throw new SessionValidationError("network");
         }
         if (!data.user || data.user.id !== session.user.id)
           throw new SessionValidationError("invalid");
         await revalidateApiProfile(queryClient, data.user.id);
         const confirmed = await withSessionValidationTimeout(supabase.auth.getSession());
-        const latest = queryClient.getQueryData<{ user?: { id?: string } }>(["session"]);
-        if (generation !== validationGeneration) throw new SessionValidationError("network");
+        const latest = queryClient.getQueryData<{ user?: { id?: string }; access_token?: string }>(["session"]);
+        if (!isCurrent()) throw new SessionValidationError("network");
         if (
           confirmed.error ||
           confirmed.data.session?.user.id !== data.user.id ||
-          (latest?.user?.id && latest.user.id !== data.user.id)
+          confirmed.data.session?.access_token !== token ||
+          ((latest?.user?.id !== data.user.id || latest?.access_token !== token) &&
+            (latest?.user?.id !== cached?.user?.id || latest?.access_token !== cached?.access_token))
         )
-          throw new SessionValidationError("invalid");
-        if (!latest?.user?.id) queryClient.setQueryData(["session"], confirmed.data.session);
+          throw new SessionValidationError("network");
+        if (latest?.user?.id !== data.user.id || latest?.access_token !== token)
+          queryClient.setQueryData(["session"], confirmed.data.session);
       } catch (error) {
-        if (error instanceof SessionValidationError) throw error;
+        if (!isCurrent()) throw new SessionValidationError("network");
+        if (error instanceof SessionValidationError) {
+          if (error.reason === "invalid") invalidCandidate = { generation, signal, token };
+          throw error;
+        }
         throw new SessionValidationError("network");
       }
     };
     const failure = (reason: "network" | "invalid" | "unavailable", retry?: () => void) => {
       if (reason === "invalid") {
-        invalidateLegacySession();
-        queryClient.setQueryData(["session"], null);
+        const candidate = invalidCandidate;
+        if (!candidate) return;
+        void withSessionValidationTimeout(supabase.auth.getSession())
+          .then(({ data, error }) => {
+            if (candidate.generation !== validationGeneration) return;
+            if (
+              error ||
+              candidate.signal.aborted ||
+              legacySessionSignal() !== candidate.signal ||
+              data.session?.access_token !== candidate.token
+            ) {
+              showSessionValidationNotice("network", retry);
+              return;
+            }
+            invalidateLegacySession();
+            queryClient.setQueryData(["session"], null);
+            showSessionValidationNotice(reason, retry);
+          })
+          .catch(() => {
+            if (candidate.generation === validationGeneration && !candidate.signal.aborted && legacySessionSignal() === candidate.signal)
+              showSessionValidationNotice("network", retry);
+          });
+        return;
       }
       showSessionValidationNotice(reason, retry);
     };

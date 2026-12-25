@@ -16,11 +16,7 @@ import {
 import { toast } from "sonner";
 import { AlertCircle, UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription } from "../../components/ui/alert";
-import {
-  invalidateLegacySession,
-  LEGACY_SESSION_INVALIDATED,
-  verifyLegacySession,
-} from "@/services/auth/legacy-session";
+import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 export const Route = createFileRoute("/auth/register")({
   head: () => ({
@@ -66,7 +62,6 @@ export function RegisterPage() {
       .getSession()
       .then(async ({ data, error }) => {
         if (error) {
-          if (isCurrent()) invalidateLegacySession();
           return;
         }
         if (
@@ -78,7 +73,7 @@ export function RegisterPage() {
         }
       })
       .catch(() => {
-        if (isCurrent()) invalidateLegacySession();
+        // Uma falha de leitura ou de rede não revoga a sessão.
       })
       .finally(() => {
         if (active) setCheckingSession(false);
@@ -146,7 +141,7 @@ export function RegisterPage() {
       toast.success("Conta criada!");
       void navigate({ to: "/dashboard" });
     } catch {
-      setSubmitError("O serviço de cadastro está indisponível. Tente novamente.");
+      if (isCurrent()) setSubmitError("O serviço de cadastro está indisponível. Tente novamente.");
     } finally {
       setLoading(false);
     }

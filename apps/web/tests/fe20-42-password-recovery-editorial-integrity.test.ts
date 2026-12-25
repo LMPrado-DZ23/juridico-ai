@@ -27,7 +27,14 @@ describe("FE-20-42 recuperação de acesso: consistência editorial", () => {
 
     expect(forgot).toContain("supabase.auth.resetPasswordForEmail");
     expect(forgot).toContain('navigate({ to: "/auth/login" })');
-    expect(reset).toContain("supabase.auth.updateUser");
-    expect(reset).toContain('navigate({ to: "/" })');
+    const recovery = read("src/services/auth/password-recovery.ts");
+    expect(reset).toContain("beginPasswordRecovery()");
+    expect(reset).toContain("updateRecoveredPassword(password)");
+    expect(reset).toContain('recovery !== "ready"');
+    expect(recovery).toContain("client.auth.updateUser({ password })");
+    expect(recovery).toContain("client.auth.verifyOtp");
+    expect(recovery).toContain("client.auth.getUser");
+    expect(recovery).toContain("persistSession: false");
+    expect(reset).toContain('navigate({ to: "/auth/login", replace: true })');
   });
 });

@@ -117,3 +117,29 @@ describe("transporte sensível RQ48", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
+
+describe("regressao do transporte W1", () => {
+  it.each([[401, "unauthorized"], [403, "forbidden"]])(
+    "preserva HTTP %s com JSON invalido", async (status, kind) => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{", {
+        status: Number(status), headers: { "content-type": "application/json" },
+      })));
+      await expect(apiRequest("/api/seguro", options)).rejects.toMatchObject({ kind, status });
+    },
+  );
+  it("cancela enquanto aguarda a sessao", async () => {
+    getSession.mockReturnValue(new Promise(() => {}));
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const controller = new AbortController();
+    const request = apiRequest("/api/seguro", { ...options, signal: controller.signal });
+    controller.abort();
+    await expect(request).rejects.toMatchObject({ kind: "aborted" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("limita espera pela sessao", async () => {
+    getSession.mockReturnValue(new Promise(() => {}));
+    await expect(apiRequest("/api/seguro", { ...options, timeoutMs: 10 }))
+      .rejects.toMatchObject({ kind: "timeout" });
+  });
+});

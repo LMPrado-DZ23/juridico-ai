@@ -1,4 +1,5 @@
 import { getLegacyTokenUser } from "./legacy-token";
+import { isRejectedLegacySession } from "./legacy-errors";
 import { clearLegacyAuthMemory, legacySessionSignal } from "@/integrations/supabase/client";
 
 export const LEGACY_SESSION_INVALIDATED = "dz23:legacy-session-invalidated";
@@ -34,16 +35,7 @@ export async function verifyLegacySession(
     if (legacySessionSignal() !== signal || signal.aborted || !isCurrent()) return false;
     if (!result) throw new LegacySessionUnavailableError();
     if (result.error) {
-      if (
-        result.error.status === 401 ||
-        result.error.status === 403 ||
-        (result.error.status === 400 &&
-          ["bad_jwt", "user_not_found"].includes(result.error.code ?? "")) ||
-        result.error.name === "AuthSessionMissingError"
-      ) {
-        if (isCurrent()) invalidateLegacySession();
-        return false;
-      }
+      if (isRejectedLegacySession(result.error)) return false;
       throw new LegacySessionUnavailableError();
     }
     if (result.data.user?.id === expectedUserId) return true;
@@ -53,6 +45,5 @@ export async function verifyLegacySession(
   } finally {
     if (timer) clearTimeout(timer);
   }
-  if (isCurrent()) invalidateLegacySession();
   return false;
 }
