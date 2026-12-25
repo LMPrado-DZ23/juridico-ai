@@ -26,6 +26,18 @@ beforeEach(() => {
 });
 
 describe("transporte de chaves próprias", () => {
+  it("não inicia transporte de mutação com sinal já abortado", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      tenantKeyService.mutate(
+        "usuario-sintetico",
+        { acao: "apagar", provedor: "openai", desafio_id: "desafio", codigo_mfa: "123456" },
+        controller.signal,
+      ),
+    ).rejects.toMatchObject({ kind: "falha" });
+    expect(client.request).not.toHaveBeenCalled();
+  });
   it("usa o cliente único com identidade esperada e marcação sensível", async () => {
     client.request.mockResolvedValue({ status: "CONCLUIDO" });
     await tenantKeyService.mutate("usuario-sintetico", {

@@ -26,6 +26,7 @@ async function request<T>(
 ): Promise<T> {
   // O suporte precisa estar integrado no cliente único antes de qualquer envio de segredo.
   if (!userId || !SENSITIVE_REQUESTS_SUPPORTED) throw new KeyServiceError("bloqueado");
+  if (signal?.aborted) throw new KeyServiceError("falha");
   // O prazo cobre também a leitura da sessão, que pode não responder ao abort.
   const controller = new AbortController();
   let rejectDeadline: (reason: Error) => void = () => {};
@@ -38,7 +39,6 @@ async function request<T>(
   };
   const timer = setTimeout(cancel, 15_000);
   signal?.addEventListener("abort", cancel, { once: true });
-  if (signal?.aborted) cancel();
   try {
     const options = {
       schema,

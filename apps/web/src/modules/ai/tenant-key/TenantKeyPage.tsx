@@ -32,6 +32,7 @@ function accountTypesFor(overview: KeyOverview | null, provider: string) {
 // O marcador não contém chave, código MFA ou conteúdo da operação.
 const pendingOperations = new Set<string>();
 function hasPending(scope: string) {
+  if (pendingOperations.has(scope)) return true;
   try {
     return sessionStorage.getItem("tenant-key-pending:" + scope) === "1";
   } catch {

@@ -43,11 +43,53 @@ beforeEach(() => {
   mocks.mutate.mockResolvedValue({ status: "CONCLUIDO" });
 });
 afterEach(() => {
+  const acknowledge = screen.queryByRole("button", {
+    name: "Confirmo que verifiquei a operação anterior",
+  });
+  if (acknowledge) fireEvent.click(acknowledge);
   cleanup();
   sessionStorage.clear();
 });
 
 describe("chave própria de IA", () => {
+  it("preserva pendência em memória ao remontar se a gravação no storage falhar", async () => {
+    const storageWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Gravação indisponível", "QuotaExceededError");
+    });
+    mocks.mutate.mockRejectedValue(new Error("conexão interrompida"));
+    try {
+      const view = render(<TenantKeyPage />);
+      fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
+      fireEvent.change(await screen.findByLabelText("Código MFA novo"), {
+        target: { value: "123456" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
+      await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
+      expect(storageWrite).toHaveBeenCalled();
+      expect(
+        sessionStorage.getItem("tenant-key-pending:usuario-sintetico:empresa-sintetica"),
+      ).toBeNull();
+      view.unmount();
+      render(<TenantKeyPage />);
+      const acknowledge = await screen.findByRole("button", {
+        name: "Confirmo que verifiquei a operação anterior",
+      });
+      expect(
+        (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
+          "disabled",
+        ),
+      ).toBe(true);
+      fireEvent.click(acknowledge);
+      expect(
+        (await screen.findByRole("button", { name: "Apagar chave de OpenAI" })).hasAttribute(
+          "disabled",
+        ),
+      ).toBe(false);
+      expect(mocks.mutate).toHaveBeenCalledTimes(1);
+    } finally {
+      storageWrite.mockRestore();
+    }
+  });
   it("exclui credencial histórica sem permitir cadastro ou troca", async () => {
     const historical = KeyOverviewSchema.parse({
       versao_contrato: 1,
