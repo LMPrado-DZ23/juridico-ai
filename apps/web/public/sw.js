@@ -9,6 +9,11 @@ const RETIRED_CACHES = new Set([
   "dz23-juridico-public-v6",
 ]);
 const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
+const ASSET_HASHES = {
+  "/offline.html": "5363a5b2279c0d067d8ac88340573ec3800a4e06b2384227ce205f2576a00aee",
+  "/manifest.json": "8ec09c2c81cc2939b4b6f292dc5f228f4638663647bd358754373f4d4671e02c",
+  "/dz23-juridico-mark.png": "e640760962238587dad4542012011aa98d33811b9eb8e600ea2cba98fc534a15"
+};
 const ASSET_TYPES = {
   "/offline.html": ["text/html"],
   "/manifest.json": ["application/manifest+json", "application/json"],
@@ -33,6 +38,18 @@ function isPublicAsset(response, path) {
   );
 }
 
+async function hasExpectedContent(response, path) {
+  if (!isPublicAsset(response, path)) return false;
+  let bytes = await response.clone().arrayBuffer();
+  if (path.endsWith(".html") || path.endsWith(".json")) {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n");
+    bytes = new TextEncoder().encode(text);
+  }
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex === ASSET_HASHES[path];
+}
+
 async function fetchPublicAsset(path) {
   return fetch(
     new Request(new URL(path, self.location.origin), {
@@ -45,7 +62,7 @@ async function fetchPublicAsset(path) {
 
 async function publicAssetResponse(path) {
   const response = await fetchPublicAsset(path);
-  if (!isPublicAsset(response, path)) {
+  if (!(await hasExpectedContent(response, path))) {
     throw new Error("Recurso público inválido para cache.");
   }
   return response;
@@ -53,7 +70,11 @@ async function publicAssetResponse(path) {
 
 async function cachedPublicAsset(path) {
   const response = await caches.match(path, { cacheName: CACHE_NAME });
-  return isPublicAsset(response, path) ? response : undefined;
+  try {
+    return (await hasExpectedContent(response, path)) ? response : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 self.addEventListener("install", (event) => {

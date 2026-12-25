@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
+import { webcrypto } from "node:crypto";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 
@@ -15,7 +16,7 @@ async function responseFrom(respondWith: ReturnType<typeof vi.fn>): Promise<Resp
   return (await promise) as Response;
 }
 
-function publicResponse(path: string, body = "rede", contentType?: string) {
+function publicResponse(path: string, body?: string, contentType?: string) {
   const type =
     contentType ??
     (path.endsWith(".png")
@@ -23,7 +24,8 @@ function publicResponse(path: string, body = "rede", contentType?: string) {
       : path.endsWith(".html")
         ? "text/html"
         : "application/json");
-  const response = new Response(body, { headers: { "Content-Type": type } });
+  const content = body ?? readFileSync("public" + path);
+  const response = new Response(content, { headers: { "Content-Type": type } });
   Object.defineProperties(response, {
     type: { value: "basic" },
     url: { value: new URL(path, "https://app.test").href },
@@ -68,6 +70,10 @@ function worker() {
     },
     caches: { open, has, keys, delete: del, match },
     URL,
+    crypto: webcrypto,
+    TextDecoder,
+    TextEncoder,
+    Uint8Array,
     Request,
     Response,
     Headers,
@@ -170,7 +176,7 @@ describe("W1 — limites PWA e offline", () => {
   it("preserva cache existente e versões desconhecidas durante atualização", async () => {
     const sw = worker();
     sw.has.mockResolvedValueOnce(true);
-    sw.match.mockImplementation(async (path) => publicResponse(path, "público"));
+    sw.match.mockImplementation(async (path) => publicResponse(path));
     await sw.lifetime("install");
     expect(sw.put).not.toHaveBeenCalled();
     expect(sw.del).not.toHaveBeenCalled();
@@ -190,7 +196,7 @@ describe("W1 — limites PWA e offline", () => {
     const sw = worker();
     sw.match.mockResolvedValueOnce(new Response("conteúdo adulterado"));
     const response = await responseFrom(sw.request("/manifest.json"));
-    expect(await response.text()).toBe("rede");
+    expect(await response.text()).toBe(readFileSync("public/manifest.json", "utf8"));
     expect(sw.fetch).toHaveBeenCalledOnce();
   });
 
@@ -233,9 +239,11 @@ describe("W1 — limites PWA e offline", () => {
 
   it("serve imagens públicas instaladas mesmo com credenciais do navegador", async () => {
     const sw = worker();
-    sw.match.mockResolvedValueOnce(publicResponse("/dz23-juridico-mark.png", "imagem pública"));
+    sw.match.mockResolvedValueOnce(publicResponse("/dz23-juridico-mark.png"));
     const result = sw.request("/dz23-juridico-mark.png", { credentials: "include" });
-    expect(await (await responseFrom(result)).text()).toBe("imagem pública");
+    expect((await (await responseFrom(result)).arrayBuffer()).byteLength).toBe(
+      readFileSync("public/dz23-juridico-mark.png").byteLength,
+    );
     expect(sw.fetch).not.toHaveBeenCalled();
   });
 
@@ -266,7 +274,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(await online.mock.calls[0]?.[0]).toBeInstanceOf(Response);
     expect(sw.open).not.toHaveBeenCalled();
     sw.fetch.mockRejectedValueOnce(new Error("offline"));
-    sw.match.mockResolvedValueOnce(publicResponse("/offline.html", "offline público"));
+    sw.match.mockResolvedValueOnce(publicResponse("/offline.html"));
     const offline = sw.request("/privado", { mode: "navigate" });
     const response = await responseFrom(offline);
     expect(response.status).toBe(503);
@@ -274,7 +282,7 @@ describe("W1 — limites PWA e offline", () => {
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(response.headers.get("X-Frame-Options")).toBe("DENY");
     expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
-    expect(await response.text()).toBe("offline público");
+    expect(await response.text()).toContain("Sem conexão");
     expect(sw.match).toHaveBeenCalledWith("/offline.html", {
       cacheName: "dz23-juridico-public-v7-c49767402e4d",
     });
@@ -284,7 +292,9 @@ describe("W1 — limites PWA e offline", () => {
     const sw = worker();
     sw.match.mockRejectedValueOnce(new Error("storage"));
     const result = sw.request("/manifest.json");
-    expect(await (await responseFrom(result)).text()).toBe("rede");
+    expect(await (await responseFrom(result)).text()).toBe(
+      readFileSync("public/manifest.json", "utf8"),
+    );
     expect(sw.fetch).toHaveBeenCalledOnce();
   });
 });
@@ -303,5 +313,12 @@ it("devolve a resposta da rede sem armazenar quando o cache público não a acei
   sw.fetch.mockResolvedValueOnce(response);
   const result = await responseFrom(sw.request("/manifest.json"));
   expect(await result.text()).toBe("resposta da rede");
+  expect(sw.put).not.toHaveBeenCalled();
+});
+
+it("recusa recurso com metadados validos e conteudo adulterado", async () => {
+  const sw = worker();
+  sw.fetch.mockResolvedValueOnce(publicResponse("/offline.html", "conteudo adulterado"));
+  await expect(sw.lifetime("install")).rejects.toThrow("Recurso público inválido");
   expect(sw.put).not.toHaveBeenCalled();
 });

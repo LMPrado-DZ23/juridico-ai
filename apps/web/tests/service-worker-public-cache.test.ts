@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, webcrypto } from "node:crypto";
 import { resolve } from "node:path";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
@@ -11,13 +11,15 @@ type Handler = (event: {
 }) => void;
 
 function createWorker() {
-  function publicResponse(path: string, body: string) {
+  function publicResponse(path: string) {
     const type = path.endsWith(".html")
       ? "text/html"
       : path.endsWith(".png")
         ? "image/png"
         : "application/json";
-    const response = new Response(body, { headers: { "Content-Type": type } });
+    const response = new Response(readFileSync(resolve(process.cwd(), "public" + path)), {
+      headers: { "Content-Type": type },
+    });
     Object.defineProperties(response, {
       type: { value: "basic" },
       url: { value: new URL(path, "https://dz23.example").href },
@@ -41,7 +43,7 @@ function createWorker() {
   };
   const fetch = vi.fn(async (request: Request) => {
     const path = new URL(request.url).pathname;
-    return publicResponse(path, "public");
+    return publicResponse(path);
   });
   const self = {
     location: { origin: "https://dz23.example" },
@@ -56,6 +58,10 @@ function createWorker() {
     caches,
     fetch,
     URL,
+    crypto: webcrypto,
+    TextDecoder,
+    TextEncoder,
+    Uint8Array,
     Request,
     Response,
     Headers,
@@ -96,7 +102,9 @@ describe("cache público do service worker", () => {
     fetch.mockRejectedValueOnce(new Error("offline"));
     cache.match.mockResolvedValueOnce(
       (() => {
-        const response = new Response("offline", { headers: { "Content-Type": "text/html" } });
+        const response = new Response(readFileSync(resolve(process.cwd(), "public/offline.html")), {
+          headers: { "Content-Type": "text/html" },
+        });
         Object.defineProperties(response, {
           type: { value: "basic" },
           url: { value: "https://dz23.example/offline.html" },
@@ -126,7 +134,7 @@ describe("cache público do service worker", () => {
     });
     const response = (await respondWith.mock.calls[0]?.[0]) as Response;
     expect(response.status).toBe(503);
-    expect(await response.text()).toBe("offline");
+    expect(await response.text()).toContain("Você está sem conexão");
     expect(fetch).toHaveBeenCalledOnce();
     expect(cache.match).toHaveBeenCalledWith("/offline.html", {
       cacheName: "dz23-juridico-public-v7-c49767402e4d",
@@ -153,4 +161,23 @@ it("vincula a versao do cache ao conteudo dos recursos publicos", () => {
   expect(source).toContain(
     'const CACHE_NAME = "dz23-juridico-public-v7-' + hash.digest("hex").slice(0, 12) + '"',
   );
+});
+
+it("confere os hashes individuais usados na validacao de integridade", () => {
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(
+    readFileSync(resolve(process.cwd(), "public/sw.js")),
+  );
+  const match = source.match(/const ASSET_HASHES = (\{[\s\S]*?\});/);
+  expect(match).not.toBeNull();
+  const hashes = JSON.parse(match![1]!) as Record<string, string>;
+  for (const name of ["offline.html", "manifest.json", "dz23-juridico-mark.png"]) {
+    const bytes = readFileSync(resolve(process.cwd(), "public", name));
+    const content =
+      name.endsWith(".html") || name.endsWith(".json")
+        ? Buffer.from(
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n"),
+          )
+        : bytes;
+    expect(hashes["/" + name]).toBe(createHash("sha256").update(content).digest("hex"));
+  }
 });
