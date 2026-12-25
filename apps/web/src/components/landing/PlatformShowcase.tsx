@@ -108,6 +108,7 @@ const features = [
 export function PlatformShowcase() {
   const id = useId();
   const [active, setActive] = useState(0);
+  const [announcement, setAnnouncement] = useState({ text: "", sequence: 0 });
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const pointerPlaying = useRef<boolean | null>(null);
@@ -177,7 +178,12 @@ export function PlatformShowcase() {
   }, [rotating, active]);
   const feature = features[active]!;
   function move(step: number) {
-    setActive((n) => (n + step + features.length) % features.length);
+    const next = (active + step + features.length) % features.length;
+    setActive(next);
+    setAnnouncement((previous) => ({
+      text: `${features[next]!.heading}, ${next + 1} de ${features.length}`,
+      sequence: previous.sequence + 1,
+    }));
   }
   return (
     <section
@@ -189,8 +195,8 @@ export function PlatformShowcase() {
       className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocusCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPlaying(false);
+      onFocusCapture={() => {
+        setPlaying(false);
       }}
     >
       <style>{`
@@ -213,42 +219,65 @@ export function PlatformShowcase() {
           Demonstração com dados exclusivamente ilustrativos.
         </p>
       </div>
-      <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
-        {features.map((item, index) => (
-          <button
-            key={item.name}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${index}`}
-            aria-selected={active === index}
-            aria-controls={`${id}-panel`}
-            tabIndex={active === index ? 0 : -1}
-            ref={(el) => {
-              tabs.current[index] = el;
-            }}
-            onClick={() => setActive(index)}
-            onKeyDown={(e) => {
-              const next =
-                e.key === "ArrowRight"
-                  ? (index + 1) % features.length
-                  : e.key === "ArrowLeft"
-                    ? (index + features.length - 1) % features.length
-                    : e.key === "Home"
-                      ? 0
-                      : e.key === "End"
-                        ? features.length - 1
-                        : null;
-              if (next !== null) {
-                e.preventDefault();
-                setActive(next);
-                tabs.current[next]?.focus();
-              }
-            }}
-            className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
-          >
-            {item.name}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={reduced}
+          onPointerDown={() => {
+            pointerPlaying.current = playing;
+          }}
+          onPointerCancel={() => {
+            pointerPlaying.current = null;
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") pointerPlaying.current = null;
+          }}
+          onClick={(event) => {
+            const previous = event.detail > 0 ? pointerPlaying.current : null;
+            pointerPlaying.current = null;
+            setPlaying(previous === null ? (p) => !p : !previous);
+          }}
+          className="order-last rounded-md border px-3 py-2 text-sm disabled:opacity-60"
+        >
+          {playing ? "Pausar" : "Retomar"}
+        </button>
+        <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
+          {features.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${index}`}
+              aria-selected={active === index}
+              aria-controls={`${id}-panel`}
+              tabIndex={active === index ? 0 : -1}
+              ref={(el) => {
+                tabs.current[index] = el;
+              }}
+              onClick={() => setActive(index)}
+              onKeyDown={(e) => {
+                const next =
+                  e.key === "ArrowRight"
+                    ? (index + 1) % features.length
+                    : e.key === "ArrowLeft"
+                      ? (index + features.length - 1) % features.length
+                      : e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? features.length - 1
+                          : null;
+                if (next !== null) {
+                  e.preventDefault();
+                  setActive(next);
+                  tabs.current[next]?.focus();
+                }
+              }}
+              className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
       </div>
       <div
         ref={canvas}
@@ -323,6 +352,9 @@ export function PlatformShowcase() {
           ))}
         </div>
       </div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement.text && <span key={announcement.sequence}>{announcement.text}</span>}
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -337,21 +369,6 @@ export function PlatformShowcase() {
           className="rounded-md border px-3 py-2 text-sm"
         >
           Próxima
-        </button>
-        <button
-          type="button"
-          disabled={reduced}
-          onPointerDown={() => {
-            pointerPlaying.current = playing;
-          }}
-          onClick={(event) => {
-            const previous = event.detail > 0 ? pointerPlaying.current : null;
-            pointerPlaying.current = null;
-            setPlaying(previous === null ? (p) => !p : !previous);
-          }}
-          className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
-        >
-          {playing ? "Pausar" : "Retomar"}
         </button>
         {reduced && <span className="text-xs text-muted-foreground">Movimento reduzido ativo</span>}
         <span className="text-sm text-muted-foreground" aria-live="off">
