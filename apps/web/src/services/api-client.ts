@@ -209,27 +209,37 @@ function errorForStatus(response: Response, body: unknown): ApiClientError {
   }
 }
 
+function waitForToken<T>(token: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new DOMException("Solicitacao cancelada.", "AbortError"));
+    if (signal.aborted) abort();
+    else signal.addEventListener("abort", abort, { once: true });
+    token.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
 async function readBody(response: Response): Promise<unknown> {
   if (response.status === 204) return undefined;
+  if (response.status === 401 || response.status === 403) return undefined;
   const contentType = response.headers.get("content-type") ?? "";
   try {
     return contentType.includes("json") ? await response.json() : await response.text();
   } catch (error) {
     if (error instanceof SyntaxError)
-      throw new ApiClientError("invalid_response", "A resposta da API n„o contÈm JSON v·lido.", response.status);
+      throw new ApiClientError("invalid_response", "A resposta da API n√£o cont√©m JSON v√°lido.", response.status);
     throw error;
   }
 }
 
 function interruption(signal: AbortSignal | undefined, session: AbortSignal, timedOut: boolean) {
   if (signal?.aborted || session.aborted)
-    return new ApiClientError("aborted", "A solicitaÁ„o foi cancelada.");
-  if (timedOut) return new ApiClientError("timeout", "O tempo limite da solicitaÁ„o foi excedido.");
+    return new ApiClientError("aborted", "A solicita√ß√£o foi cancelada.");
+  if (timedOut) return new ApiClientError("timeout", "O tempo limite da solicita√ß√£o foi excedido.");
   return undefined;
 }
 
 function transportError(error: unknown) {
-  return new ApiClientError("offline", "N„o foi possÌvel alcanÁar o serviÁo.", undefined, undefined, error);
+  return new ApiClientError("offline", "N√£o foi poss√≠vel alcan√ßar o servi√ßo.", undefined, undefined, error);
 }
 
 /**
@@ -267,7 +277,7 @@ async function sensitiveApiRequest<T>(path: string, options: JsonRequestOptions<
     signal?.addEventListener("abort", abort, { once: true });
     sessionSignal.addEventListener("abort", abort, { once: true });
     timer = setTimeout(() => { timedOut = true; abort(); }, timeoutMs);
-    const token = await getLegacyAccessToken(expectedUserId);
+    const token = await waitForToken(getLegacyAccessToken(expectedUserId), controller.signal);
     if (!token) throw sensitiveError("unauthorized", 401);
     if (controller.signal.aborted) throw sensitiveError("aborted");
     const requestHeaders = new Headers(headers);
@@ -360,7 +370,7 @@ async function standardApiRequest<T>(path: string, options: JsonRequestOptions<T
   try {
     let response: Response;
     try {
-      const token = await getLegacyAccessToken(expectedUserId);
+      const token = await waitForToken(getLegacyAccessToken(expectedUserId), controller.signal);
       if (controller.signal.aborted)
         throw new ApiClientError(
           signal?.aborted || sessionSignal.aborted ? "aborted" : "offline",
@@ -445,7 +455,7 @@ async function authenticatedFetch<T>(
   let timedOut = false;
   const timeout = globalThis.setTimeout(() => { timedOut = true; abort(); }, timeoutMs);
   try {
-    const token = await getLegacyAccessToken(expectedUserId);
+    const token = await waitForToken(getLegacyAccessToken(expectedUserId), controller.signal);
     const interrupted = interruption(signal, sessionSignal, timedOut);
     if (interrupted) throw interrupted;
     const response = await fetch(url, {

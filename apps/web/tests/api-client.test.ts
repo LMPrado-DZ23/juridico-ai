@@ -234,7 +234,7 @@ describe("apiRequest", () => {
   });
 
   it.each(["caller", "session", "timeout", "transport", "contract"] as const)(
-    "classifica leitura binária interrompida ou inválida por %s",
+    "classifica leitura binÃ¡ria interrompida ou invÃ¡lida por %s",
     async (mode) => {
       getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
       const caller = new AbortController();
@@ -245,13 +245,13 @@ describe("apiRequest", () => {
         status: 200, ok: true, headers: new Headers({ "content-type": "application/json" }),
         json: async () => {
           reading();
-          if (mode === "contract") return { ok: "inválido" };
+          if (mode === "contract") return { ok: "invÃ¡lido" };
           if (mode === "transport") throw new TypeError("stream failure");
           return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError"))));
         },
       }) as unknown as Response));
       const request = apiBinaryRequest("/api/v1/sintetico", {
-        method: "POST", body: "sintético", schema: ResponseSchema, signal: caller.signal, timeoutMs: 10,
+        method: "POST", body: "sintÃ©tico", schema: ResponseSchema, signal: caller.signal, timeoutMs: 10,
       });
       const assertion = expect(request).rejects.toMatchObject({
         kind: mode === "timeout" ? "timeout" : mode === "transport" ? "offline" : mode === "contract" ? "invalid_response" : "aborted",
@@ -269,7 +269,7 @@ describe("apiRequest", () => {
       status: 500, ok: false, headers: new Headers({ "content-type": "application/json" }),
       json: async () => { throw new TypeError("stream failure"); },
     }));
-    await expect(signedBinaryRequest("https://storage.example.test/object", { method: "PUT", body: "sintético" }))
+    await expect(signedBinaryRequest("https://storage.example.test/object", { method: "PUT", body: "sintÃ©tico" }))
       .rejects.toMatchObject({ kind: "offline" });
   });
 

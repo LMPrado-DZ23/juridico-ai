@@ -54,6 +54,34 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("SEC-01 entrada em rota protegida", () => {
+  it("reconcilia cache de outro usuário somente após confirmar a sessão na rede", async () => {
+    mocks.getQueryData.mockReturnValue({ user: { id: "anterior" }, access_token: "antigo" });
+    getRouter();
+    const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+    await validate("/dashboard");
+    expect(mocks.getUser).toHaveBeenCalledWith("token-u");
+    expect(mocks.setQueryData).toHaveBeenCalledWith(["session"], {
+      user: { id: "u" }, access_token: "token-u",
+    });
+  });
+  it("preserva cache de uma terceira sessão que chegou durante a validação", async () => {
+    mocks.getQueryData
+      .mockReturnValueOnce({ user: { id: "anterior" }, access_token: "antigo" })
+      .mockReturnValue({ user: { id: "novo" }, access_token: "novo" });
+    getRouter();
+    const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+    await expect(validate("/dashboard")).rejects.toMatchObject({ reason: "network" });
+    expect(mocks.setQueryData).not.toHaveBeenCalled();
+  });
+  it("preserva token novo do mesmo usuário recebido durante a validação", async () => {
+    mocks.getQueryData
+      .mockReturnValueOnce({ user: { id: "anterior" }, access_token: "antigo" })
+      .mockReturnValue({ user: { id: "u" }, access_token: "token-novo" });
+    getRouter();
+    const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+    await expect(validate("/dashboard")).rejects.toMatchObject({ reason: "network" });
+    expect(mocks.setQueryData).not.toHaveBeenCalled();
+  });
   it("hidrata a sessão após login antes da montagem do hook", async () => {
     getRouter();
     const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
@@ -86,6 +114,19 @@ describe("SEC-01 entrada em rota protegida", () => {
     await expect(validate("/processos")).rejects.toMatchObject({ reason: "network" });
     expect(mocks.setQueryData).not.toHaveBeenCalled();
   });
+});
+
+it("informa falha de rede na reconfirmação sem invalidar a sessão", async () => {
+  mocks.getUser.mockResolvedValueOnce({ data: { user: null }, error: { status: 403, code: "session_not_found" } });
+  getRouter();
+  const validate = mocks.install.mock.calls[0]?.[1] as (path: string) => Promise<void>;
+  const failure = mocks.install.mock.calls[0]?.[2] as (reason: "invalid") => void;
+  await expect(validate("/dashboard")).rejects.toMatchObject({ reason: "invalid" });
+  mocks.getSession.mockRejectedValueOnce(new Error("offline"));
+  failure("invalid");
+  await vi.waitFor(() => expect(mocks.notice).toHaveBeenCalledWith("network", undefined));
+  expect(mocks.invalidate).not.toHaveBeenCalled();
+  expect(mocks.setQueryData).not.toHaveBeenCalled();
 });
 
 describe("W1 - rotas publicas", () => {
