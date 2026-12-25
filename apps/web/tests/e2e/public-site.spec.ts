@@ -178,14 +178,16 @@ test.describe("site público", () => {
     await expect(menuButton).toBeFocused();
   });
 
-  test("bloqueia superfícies internas no robots.txt", async ({ request }) => {
+  test("permite rastrear rotas privadas para leitura do noindex", async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.ok()).toBeTruthy();
     const body = await response.text();
-    expect(body).toContain("Disallow: /aprovacoes");
-    expect(body).toContain("Disallow: /auditoria");
-    expect(body).toContain("Disallow: /auth");
-    expect(body).toContain("Disallow: /configuracoes");
+    expect(body).not.toMatch(/^Disallow:\s*\S/m);
+    expect(body).toContain("Sitemap: https://dz23juridico.com.br/sitemap.xml");
+    for (const route of ["/auth/login", "/processos", "/configuracoes", "/rota-inexistente"]) {
+      const privateResponse = await request.get(route);
+      expect(privateResponse.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+    }
   });
 
   test("marca rotas de acesso e configurações como não indexáveis", async ({ page }) => {

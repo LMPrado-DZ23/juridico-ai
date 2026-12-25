@@ -69,7 +69,7 @@ function TermsPage() {
           Os preços, limites, recursos e condições comerciais aplicáveis devem ser informados na
           contratação. A página de{" "}
           <Link
-            to="/planos"
+            to="/precos"
             className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
           >
             planos e disponibilidade

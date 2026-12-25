@@ -36,16 +36,21 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     ];
     for (const file of files) {
       const source = read(file);
-      const asset = file.includes("pages/auth/") || file.includes("routes/auth/")
-        ? "/dz23-juridico-logo.webp"
-        : file.includes("PublicFooter") ? "/dz23-brand-dark.svg" : "/dz23-brand.svg";
+      const asset =
+        file.includes("pages/auth/") || file.includes("routes/auth/")
+          ? "/dz23-juridico-logo.webp"
+          : file.includes("PublicFooter")
+            ? "/dz23-brand-dark.svg"
+            : "/dz23-brand.svg";
       expect(source, file).toContain(`src="${asset}"`);
       expect(source, file).toContain('alt="DZ23 Jurídico.IA"');
     }
   });
 
   it("encaminha planos à página com marca oficial no cabeçalho compartilhado", () => {
-    expect(read("src/routes/planos.tsx")).toContain('redirect({ to: "/precos", replace: true })');
+    expect(read("src/routes/planos.tsx")).toContain(
+      'redirect({ to: "/precos", replace: true, statusCode: 301 })',
+    );
     expect(read("src/routes/precos.tsx")).toContain("<PublicPageShell>");
     const shell = read("src/components/public/PublicPageShell.tsx");
     expect(shell).toContain('aria-label="DZ23 Jurídico.IA — início"');
@@ -57,7 +62,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     const manifest = JSON.parse(read("public/manifest.json"));
     expect(root).toContain('href: "/dz23-brand-mark.svg"');
     expect(root).toContain('href: "/dz23-pwa-180.png"');
-    expect(root).toContain('logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.webp"');
+    expect(root).toContain("logo: `${PUBLIC_SITE_ORIGIN}/dz23-juridico-logo.webp`");
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ src: "/dz23-pwa-192.png", sizes: "192x192", type: "image/png" }),

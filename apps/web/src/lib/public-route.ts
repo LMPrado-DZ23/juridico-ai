@@ -14,3 +14,19 @@ const publicPaths = new Set([
 export function isPublicRoute(pathname: string) {
   return publicPaths.has(pathname) || pathname === "/auth" || pathname.startsWith("/auth/");
 }
+
+// Somente páginas públicas finais e indexáveis entram no sitemap.
+export const indexablePublicPaths = [
+  "/",
+  "/areas-juridicas",
+  "/precos",
+  "/ajuda",
+  "/demo",
+  "/piloto",
+  "/privacidade",
+  "/termos",
+] as const;
+
+export function isIndexablePublicRoute(pathname: string) {
+  return (indexablePublicPaths as readonly string[]).includes(pathname);
+}
