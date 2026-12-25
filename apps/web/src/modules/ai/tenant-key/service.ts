@@ -10,8 +10,8 @@ import {
   type KeyMutation,
 } from "@dz23/contracts";
 
-// Habilitar somente após implementação e homologação das rotas no backend.
-export const KEY_BACKEND_HOMOLOGADO: boolean = import.meta.env.MODE === "test";
+import { KEY_BACKEND_HOMOLOGADO } from "./config";
+export { KEY_BACKEND_HOMOLOGADO } from "./config";
 
 const basePath = "/api/v1/configuracoes/ia/chaves";
 export class KeyServiceError extends Error {
