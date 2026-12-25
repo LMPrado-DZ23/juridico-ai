@@ -1,6 +1,6 @@
 # DZ23 Jurídico AI — Plano Mestre Completo (versão consolidada 2.0)
 
-**Data:** 17/12/2026 (atualizado em 18/12/2026: §27, §28 e decisões X1 a X6 e M1 a M4; em 20/12/2026: §20.1; em 21/12/2026: §29 ordem de entrega e 10/10 por plataforma, inclusive PWA e notificações, §30 superar a AdvogaIA e decisões OR1 a OR3 e V1 a V4; em 24/12/2026: §31 produto completo em duas fases, simulação do processo, Bloco Escritório e decisões PC1 a PC8; inclui SEO técnico, UX e conversão em §29.3.3 e limiares dos portões em §29.3.4) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
+**Data:** 17/12/2026 (atualizado em 18/12/2026: §27, §28 e decisões X1 a X6 e M1 a M4; em 20/12/2026: §20.1; em 21/12/2026: §29 ordem de entrega e 10/10 por plataforma, inclusive PWA e notificações, §30 superar a AdvogaIA e decisões OR1 a OR3 e V1 a V4; em 24/12/2026: §31 produto completo em duas fases, simulação do processo, Bloco Escritório e decisões PC1 a PC8; em 25/12/2026: §32 modelo comercial, chave própria de IA, Edição Local, proposta de preços e decisões MC1 a MC5; inclui SEO técnico, UX e conversão em §29.3.3 e limiares dos portões em §29.3.4) · **Status:** conteúdo das versões v1.2–v1.5 aprovado por consenso no debate multi-IA (Codex 9,2 · Gemini 9,8 · DeepSeek 9,2 · Claude); decisões da Semana 0 assinadas pelo dono. As regras novas desta consolidação (fechamento das 8 pendências e os reforços de segurança da revisão do documento único) passaram por nova rodada de revisão, registrada no §26.
 **Este é o documento único e completo do plano.** Ele junta, num só texto, a Proposta v1.2 e os Planos Mestres v1.3, v1.4 e v1.5, com a ordem de prevalência já aplicada (v1.5 > v1.4 > v1.3 > v1.2), as 8 pendências da ata do debate já resolvidas no texto e as decisões do dono (E1–E9, G-A1 a G-A5, X1 a X6 em §27.10 e M1 a M4 em §28.13). O §27 (expansão para as áreas do Direito) e o §28 (MCP operacional) entraram em 18/12/2026. Os arquivos de versão anteriores ficam só como histórico.
 
 **Convenções:** **[R]** regra fixa do projeto · **[H]** hipótese a medir, com dono e prazo (§23) · **[D]** decisão do dono.
@@ -43,6 +43,7 @@
 29. Ordem de entrega e definição de 10/10 por plataforma
 30. Superar a AdvogaIA: concorrente de referência
 31. Produto completo: híbrido no piloto, sistema completo depois
+32. Modelo comercial: mensalidade fixa, chave própria de IA, IA DZ23 opcional e Edição Local
 
 ---
 
@@ -237,7 +238,7 @@ Na dúvida sobre qual regra se aplica, o estado é **NÃO CONFIRMADA** com motiv
 
 ## 9. Debate multi-IA e estratégia de modelos
 
-- **Papéis:** Defesa (provedor A), Crítico (provedor B), Avaliador (provedor C), Auditor (validador determinístico + provedor diferente do autor). Nenhum agente representa juiz real ("Avaliador", nunca "Juiz").
+- **Papéis:** Defesa (provedor A), Crítico (provedor B), Avaliador (provedor C), Auditor (validador determinístico + provedor diferente do autor). **Mínimo de dois provedores:** Defesa e Crítico sempre em provedores distintos; com só dois habilitados, o Avaliador e a revisão do Auditor rodam no provedor que não escreveu o texto avaliado; com um só, o debate fica indisponível. Nenhum agente representa juiz real ("Avaliador", nunca "Juiz").
 - **Controle:** até 3 rodadas; teto em tokens e em reais (padrão R$ 25 por processo, configurável); intervenção humana; pausa e retomada idempotente sem repetir chamadas cobradas; cancelamento.
 - **Ativação [R]:** por complexidade ou clique, nunca padrão no início.
 - **Regra de promoção [R]:** o debate só vira padrão se superar o modelo único em estudo confirmatório (§13), com custo dentro do teto. Caso contrário, permanece como opção.
@@ -259,7 +260,7 @@ Escolha final na F0 por avaliação com casos sintéticos (qualidade × custo ×
 
 ### 10.1 LGPD operacional
 
-- **Matriz de tratamentos:** para cada tratamento (dados do processo, usuários, logs, telemetria, auditoria, cobrança, suporte) registrar finalidade, dados, quem decide os meios, papel (controlador ou operador), base legal, retenção, transferência internacional e suboperadores. Ponto de partida: escritório cliente = controlador; DZ23 = operador; provedores de IA = suboperadores com contrato de tratamento (DPA). Papéis confirmados por parecer jurídico antes do piloto.
+- **Matriz de tratamentos:** para cada tratamento (dados do processo, usuários, logs, telemetria, auditoria, cobrança, suporte) registrar finalidade, dados, quem decide os meios, papel (controlador ou operador), base legal, retenção, transferência internacional e suboperadores. Ponto de partida: escritório cliente = controlador; DZ23 = operador; provedores de IA contratados pela DZ23 (IA DZ23) = suboperadores com contrato de tratamento (DPA); provedor contratado pelo próprio escritório (chave própria, §32.2) = operador contratado diretamente pelo controlador, com a DZ23 agindo por instrução dele. Papéis a confirmar por parecer. Papéis confirmados por parecer jurídico antes do piloto.
 - **Bases legais [H]:** exercício regular de direitos em processo judicial (LGPD art. 7º, VI e art. 11, II, d) para dados do processo; execução de contrato para dados de usuários. Validar com assessoria.
 - **Transferência internacional:** provedor fora do Brasil exige mecanismo válido segundo a regulamentação vigente da ANPD (por exemplo, cláusulas-padrão), verificado na F0-B. "Preferência por Brasil" não é mecanismo jurídico.
 - **Dados pessoais sensíveis (LGPD art. 5º, II e art. 11):** saúde, vida sexual, origem racial ou étnica, convicção religiosa ou política, filiação sindical, dados genéticos e biométricos recebem **marcação automática** com revisão humana. **Dados de crianças e adolescentes (LGPD art. 14)** formam categoria própria de proteção especial, com a mesma marcação e o mesmo bloqueio operacional, e salvaguardas definidas pela assessoria. Trecho com dado sensível só vai a provedor externo autorizado pela empresa para dados sensíveis; senão é bloqueado ou processado por modelo local. A marcação entra no inventário do caso e no RQ-24.
@@ -335,7 +336,7 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-09 | Exportação pela tabela de estados (§8.3) | P2 | P0 | Bloqueio e liberação com MFA novo conforme o estado |
 | RQ-10 | DOCX com referências e marca de rascunho | P1 | P1 | Validação estrutural; rascunho identificado; DOCX acessível |
 | RQ-11 | MCP com OAuth e empresa da identidade | P8 | P1 | Token de outra empresa recusado; identificador de empresa no payload ignorado |
-| RQ-12 | Painel de custo por caso e usuário | P5 | P1 | Custo conciliado com a fatura do provedor (±10% no fechamento mensal) |
+| RQ-12 | Painel de custo por caso e usuário | P5 | P1 | Uso pago pela DZ23 (homologação e IA DZ23): custo conciliado com a fatura do provedor (±10% no fechamento mensal). Uso com chave própria (§32.2): tokens conciliados com o uso informado nas respostas do provedor (±1%) e valor em reais mostrado só como estimativa |
 | RQ-13 | Acessibilidade WCAG 2.2 AA nas jornadas da web e do PWA | P11 | P1 | Auditoria automática (axe) + teste manual com teclado e leitor de tela (NVDA e VoiceOver) em todas as jornadas do piloto; portão G-WEB-3 |
 | RQ-13b | Acessibilidade WCAG 2.2 AA no app de celular | P11 | P1 | Mesma auditoria no app nativo, com TalkBack e VoiceOver à mão; portão G-MOB |
 | RQ-13c | Acessibilidade WCAG 2.2 AA no app de computador | P11 | P1 | Mesma auditoria no app Tauri, com teclado e NVDA ou VoiceOver; portão G-DESK |
@@ -357,7 +358,7 @@ Arquivo vivo: `docs/MATRIZ_ACEITE.csv` (criado na F0), com a versão do plano qu
 | RQ-28 | MCP: operação e revogação em até 60 s | P5 | P1 | §28.11 |
 | RQ-29 | MCP: dados pessoais pseudonimizados por padrão | P7, P9 | P0 | §28.11 |
 
-RQ-30a, RQ-30b e RQ-31 a RQ-47 (simulação do processo, Bloco Escritório, entrada com conta externa e conexões): tabela de §31.4, com portão por linha.
+RQ-30a, RQ-30b e RQ-31 a RQ-47 (simulação do processo, Bloco Escritório, entrada com conta externa e conexões): tabela de §31.4, com portão por linha. RQ-48 a RQ-52 (chave própria de IA, IA DZ23 opcional e Edição Local): tabela de §32.5.
 
 ## 13. Protocolo de avaliação
 
@@ -395,7 +396,7 @@ RQ-30a, RQ-30b e RQ-31 a RQ-47 (simulação do processo, Bloco Escritório, entr
 
 - **Fórmula completa:** OCR + embeddings + extração + pesquisa + debate + armazenamento + egresso + observabilidade + retries + suporte + impostos + revisão humana interna + contingência de 20%.
 - **Cenários:** p50 e p95 de custo; câmbio ±20%; percentual de casos com debate de 10%, 30% e 60%.
-- **Preço por cenário:** assento + cota de processos + excedente por processo, com margem bruta alvo ≥ 60% [H] e limite de perda por conta. Faixa de partida a testar: R$ 400–900 por assento/mês com cota (não é dado de mercado). Validado nas entrevistas da F0-B; se a margem não fechar, escopo ou preço mudam antes do piloto.
+- **Preço por cenário:** assento + cota de processos + excedente por processo, com margem bruta alvo ≥ 60% [H] e limite de perda por conta. A faixa antiga de R$ 400–900 por assento/mês com cota foi substituída por §32.6. Validado nas entrevistas da F0-B; se a margem não fechar, escopo ou preço mudam antes do piloto. O modelo comercial vigente (mensalidade fixa, chave própria de IA, IA DZ23 opcional e Edição Local) e a proposta de tabela estão em §32.
 - Se o custo medido no piloto passar do dobro da faixa, a arquitetura é revista antes de ampliar.
 - **Orçamento de construção:** sem teto durante a construção (G-A5), com custo registrado por fatia e por fase e aviso quando um custo passar de 3× a estimativa.
 
@@ -439,7 +440,7 @@ RQ-30a, RQ-30b e RQ-31 a RQ-47 (simulação do processo, Bloco Escritório, entr
 | Sala de debate | P1 | Papéis, provedores, rodadas, custo em tempo real, objeções, intervenção, pausa | teto atingido, provedor fora, cancelado |
 | Editor de minuta | P1 | Texto com referências clicáveis, alertas de citação | citação bloqueada, liberação pendente |
 | Fila de aprovação | P2, P10 | Versão com hash, trilha de deliberação, aprovar ou devolver com MFA | aprovação invalidada por edição |
-| Painel do admin | P5 | Usuários, papéis, provedores, cotas, orçamento, custo | limite atingido |
+| Painel do admin | P5 | Usuários, papéis, provedores, chaves próprias de IA (§32.2), cotas, orçamento, custo | limite atingido, chave recusada ou sem saldo, debate indisponível com um só provedor |
 | Auditoria | P6 | Trilha filtrável e exportável | — |
 
 - **Móvel no piloto (web responsiva):** fila de aprovação, ficha e resumo, trilha de deliberação, páginas citadas sob demanda e aprovação com MFA. Navegação completa de autos grandes no celular e app nativo ficam para a fase 2.
@@ -637,7 +638,7 @@ Protocolo ou assinatura automáticos · estratégia autônoma · substituir o ad
 
 **MCP operacional (18/12/2026):** decisões M1 a M4 em §28.13.
 
-**Ordem de entrega (21/12/2026):** decisões OR1 a OR3 em §29.9. **Concorrente de referência (21/12/2026):** decisões pendentes V1 a V4 em §30.3. **Produto completo (24/12/2026):** decisões PC1 a PC8 em §31.11.
+**Ordem de entrega (21/12/2026):** decisões OR1 a OR3 em §29.9. **Concorrente de referência (21/12/2026):** decisões pendentes V1 a V4 em §30.3. **Produto completo (24/12/2026):** decisões PC1 a PC8 em §31.11. **Modelo comercial (25/12/2026):** decisões MC1 a MC5 em §32.8.
 
 **Frontend antecipado (18/12/2026, histórico; a ordem de execução foi substituída por OR1 a OR3 de §29.9):** o dono pediu que todos os frontends (site, web, celular e computador) sejam levados ao padrão profissional já agora, pela missão `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular (Expo) e computador (Tauri) previstos em E3; backend e portões seguem o cronograma.
 
@@ -1018,14 +1019,14 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 
 | Indicador | Fonte | Uso |
 |---|---|---|
-| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2 ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-47 e ADV-01 a ADV-21, com os sufixos de §12, §30.2 e §31.4, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
-| **Portões** | Estado de G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2 | Diz em que etapa a plataforma está |
+| **Aceite** (oficial) | Duas matrizes, ambas com a coluna obrigatória `portao` (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, PILOTO, FECHAMENTO_PILOTO, G-ESC-1, G-ESC-2, G-LOCAL ou POS_PILOTO; linhas SHOULD e COULD também recebem portão, mas nunca bloqueiam) e a coluna `sha` da evidência, relatadas **sempre separadas**, nunca somadas: `docs/frontend/ACEITE.csv` (frontend, por plataforma) e `docs/MATRIZ_ACEITE.csv` (produto: RQ-01 a RQ-52 e ADV-01 a ADV-21, com os sufixos de §12, §30.2 e §31.4, criada e mantida pelo orquestrador do GOAL master na F0A-07, nunca por fatia de frontend) | É o único que pode ser chamado de "% concluído" |
+| **Portões** | Estado de G-WEB-1/2/3, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e G-LOCAL | Diz em que etapa a plataforma está |
 | **Fatias** | Fatias concluídas ÷ planejadas, ponderadas | Só para estimar prazo; nunca chamado de "% concluído" |
 
 **Regras do indicador de aceite:**
 - **Dois níveis de CI, ambos contam como `CI_VERIFIED`:** (a) **CI de branch** (`fatia/*` e `fase/*`, sem nenhum segredo, regra de §6.1 para repositório público), com pilha efêmera no próprio runner: FastAPI, PostgreSQL, MinIO, provedor OIDC sintético em contêiner e dados sintéticos; (b) **workflow de portão** num *environment* protegido do GitHub (`homologacao`), com aprovação manual do dono a cada execução, sobre o SHA candidato, contra o ambiente hospedado de homologação (E2E com login real, Web Push real, provedores de IA, Lighthouse hospedado e, no G-MOB, iOS e push nativo). Cada linha da matriz diz qual nível exige.
 - **IDs:** produto usa `RQ-NN` e `ADV-NN`; quando um item tem portões ou provas distintos, recebe sufixo de letra (`ADV-01a`, `ADV-01b`) e cada sufixo é uma linha própria que conta uma vez; o item sem sufixo não é linha. Linhas duplicadas contam uma vez só.
-- **Precedência dos portões:** G-WEB-1 → G-WEB-2 → G-WEB-3 e, depois do G-WEB-3, duas trilhas independentes: **piloto** (PILOTO → FECHAMENTO_PILOTO, este avaliado durante ou no fim do piloto e fora do `PRONTO_PARA_PILOTO`) e **apps nativos** (G-MOB → G-DESK). Uma terceira trilha independente, a do **escritório** (G-WEB-2 → G-ESC-1 → G-ESC-2, §31.5), não bloqueia as outras nem é bloqueada por elas. `POS_PILOTO` fica fora das três. "Portão anterior" segue essa árvore.
+- **Precedência dos portões:** G-WEB-1 → G-WEB-2 → G-WEB-3 e, depois do G-WEB-3, duas trilhas independentes: **piloto** (PILOTO → FECHAMENTO_PILOTO, este avaliado durante ou no fim do piloto e fora do `PRONTO_PARA_PILOTO`) e **apps nativos** (G-MOB → G-DESK). Uma terceira trilha independente, a do **escritório** (G-WEB-2 → G-ESC-1 → G-ESC-2, §31.5), não bloqueia as outras nem é bloqueada por elas. O mesmo vale para a trilha da **Edição Local** (G-WEB-2 → G-LOCAL, §32.4). `POS_PILOTO` fica fora de todas. "Portão anterior" segue essa árvore.
 - O % conta **só linhas MUST**; SHOULD e COULD aparecem em contagem à parte. IDs são únicos nas duas matrizes; uma linha de frontend que espelha um requisito de produto cita o ID do produto e não entra no denominador do produto.
 - Conta como concluído **só** `CI_VERIFIED` (verificação automatizada, com link do run de CI no SHA entregue) ou `PASS` (só para verificação manual que não pode ser automatizada, como aparelho físico, leitor de tela, pentest ou assinatura humana, com evidência registrada e conferida por revisor que não executou). `LOCAL_VERIFIED`, `STATIC_VERIFIED`, `PARTIAL`, `NAO_VERIFICADO`, `BLOQUEADO_POR_BACKEND` e `BLOQUEADO_POR_DONO` **não contam**.
 - O relatório mostra numerador, denominador, SHA e data, por matriz e por plataforma (ex.: "Web piloto 37/59 MUST (62,7%) no SHA `002d53a`, 21/12/2026").
@@ -1037,12 +1038,12 @@ O bloco seguinte só começa quando o bloco anterior estiver concluído: Celular
 
 **Regra de fechamento:** cada portão fecha quando todas as linhas MUST cuja coluna `portao` é ele **ou um portão anterior na árvore de 29.2** estão em `CI_VERIFIED` ou `PASS`. Linhas SHOULD e COULD nunca bloqueiam. Uma linha de portão posterior nunca bloqueia um portão anterior.
 
-**Revisão em todo portão** (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, G-ESC-1 e G-ESC-2) e em todo PR para a `main`: a bateria do GOAL master §8, sem que o executor revise o próprio trabalho, incluindo Antigravity e uma revisão do Claude em sessão independente pedida ao dono; zero achado crítico ou alto aberto no escopo do portão. **Adiamento:** um achado alto só pode ficar para um portão posterior se estiver registrado por escrito no plano ou no relatório do portão, com o portão em que fecha, a condição de fechamento verificável e o controle compensatório que impede o dano até lá; achado adiado não bloqueia o portão anterior e bloqueia o portão para o qual foi adiado. Achado crítico nunca é adiado.
+**Revisão em todo portão** (G-WEB-1, G-WEB-2, G-WEB-3, G-MOB, G-DESK, G-ESC-1, G-ESC-2 e G-LOCAL) e em todo PR para a `main`: a bateria do GOAL master §8, sem que o executor revise o próprio trabalho, incluindo Antigravity e uma revisão do Claude em sessão independente pedida ao dono; zero achado crítico ou alto aberto no escopo do portão. **Adiamento:** um achado alto só pode ficar para um portão posterior se estiver registrado por escrito no plano ou no relatório do portão, com o portão em que fecha, a condição de fechamento verificável e o controle compensatório que impede o dano até lá; achado adiado não bloqueia o portão anterior e bloqueia o portão para o qual foi adiado. Achado crítico nunca é adiado.
 
 | Etapa | O que entrega | Portão | Evidência mínima |
 |---|---|---|---|
 | **W-1 Interface completa** | Telas do piloto (§18), site público, PWA (29.3.1), design (29.3.2), SEO técnico, UX e conversão (29.3.3) e, para as telas herdadas fora do piloto, a regra de §31.5 (ocultas atrás de *flag* do servidor, tela única "Em planejamento"); telas do piloto com os seis estados de RQ-14, sem simulação nem botão morto | **G-WEB-1** | Toda linha MUST com portão G-WEB-1 em `PASS`/`CI_VERIFIED` (linhas que dependem de backend novo recebem portão G-WEB-2, com a fatia de backend que as destrava indicada); nenhum `PARTIAL` com portão G-WEB-1 (decisão do dono só resolve se mudar o texto do requisito pelo processo de 29.2); E2E Chromium, Firefox e WebKit verdes no CI; axe sem violação em todas as rotas; limiares de 29.3.4 marcados G-WEB-1; itens ADV com portão G-WEB-1 |
-| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real, com a federação de contas externas pronta e testada com provedor sintético (RQ-43a, §31.12); inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5); simulação do processo (RQ-30a, §31.3, junto da F4) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
+| **W-2 Ponta a ponta** | Cada tela do piloto ligada ao backend real: login OIDC/PKCE com MFA real, com a federação de contas externas pronta e testada com provedor sintético (RQ-43a, §31.12); chave própria de IA por empresa no gateway (RQ-48, §32.2); inventário com S3/MinIO e worker de OCR; matriz de provas; validador de citações (F3, fontes do G5); debate com gateway e ao menos dois provedores distintos; editor com versões, hash e DOCX; fila de aprovação com MFA, janela e manifesto; auditoria; painel do admin com custo e orçamento; Sofia só com base no caso autorizado; Central MCP; Web Push no servidor; atendimento ao titular (RQ-15, na F5); simulação do processo (RQ-30a, §31.3, junto da F4) | **G-WEB-2** | Testes de contrato frontend × OpenAPI verdes; E2E autenticado contra API real no ambiente de homologação hospedado, com isolamento empresa A × empresa B; testes negativos de cada tela (outra empresa, papel sem permissão, sessão expirada); nenhuma linha com portão G-WEB-1 ou G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO`; itens ADV com portão G-WEB-2 (§30.2) verdes; limiares de 29.3.4 marcados G-WEB-2 |
 | **W-3 Homologação** | Web pronta para uso real controlado | **G-WEB-3** | Limiares de 29.3.4 marcados G-WEB-3, medidos no ambiente hospedado; WCAG 2.2 AA com teste manual de leitor de tela (NVDA no Windows, VoiceOver no iPhone, TalkBack no Android) registrado; pentest leve (29.3.4); PWA e push testados à mão em aparelhos Android e iPhone físicos; teste de usabilidade (29.3.3); avaliação cega de ADV-01b sobre o conjunto sintético de §13 (o conjunto real pseudonimizado depende do RIPD e fica em FECHAMENTO_PILOTO, ADV-01c); avaliação da simulação do processo (RQ-30b, §13); itens ADV com portão G-WEB-3; revisão do portão (acima); homologação por sessão ou agente que não construiu, agindo como cada persona (§2); assinatura do dono |
 
 Só com G-WEB-3 aprovado a web recebe `WEB_10_DE_10`. Sem backend real verificado, o máximo é `WEB_PILOTO_VERIFICADO`.
@@ -1171,7 +1172,11 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | Chaves de pelo menos dois provedores de IA para homologação | Debate, Sofia | G-WEB-2 | Debate e Sofia fail-closed |
 | Fontes de legislação e jurisprudência (G5; G4 para inteiro teor) | Validador de citações, ADV-05, ADV-06 | G-WEB-2 | Citações `INDISPONÍVEL` |
 | G7 (advogado revisor e assessoria LGPD) e G8 (sign-off jurídico) | Início da F3; guias jurídicos e textos comerciais do site | G-WEB-2 | F3 não começa; guias não publicados |
-| Tabela de preços aprovada | Números na página de preços (ADV-07b) | PILOTO | Página mostra "preços em definição" |
+| Tabela de preços aprovada (estrutura em §32.6) | Números na página de preços (ADV-07b) | PILOTO | Página mostra "preços em definição" |
+| Medição do G6 e valores da IA DZ23 aprovados | RQ-49 | G-WEB-3 | IA DZ23 não é oferecida; não bloqueia (linha SHOULD) |
+| Provedor de pagamento da assinatura do DZ23, teste grátis e desconto (§32.6) | Cobrança da mensalidade da plataforma; não é a RQ-37, que é o financeiro do escritório cliente | Nenhum | Cobrança manual fora do sistema; teste grátis e desconto não ativados |
+| Lista de provedores de IA aprovados, com termos conferidos (G3) | RQ-48 | G-WEB-2 | `BLOQUEADO_POR_DONO` |
+| Termos de licença da Edição Local e certificado de assinatura dos pacotes | RQ-50 a RQ-52 | G-LOCAL | `BLOQUEADO_POR_DONO` |
 | Provedores de e-mail e WhatsApp com contrato de tratamento de dados | Lembretes por esses canais | Fora do piloto até decisão | Só push e notificações dentro do app |
 | Ferramenta de análise do site e Search Console | Funil de CRO | Não bloqueia | Funil não instrumentado |
 | Participantes do teste de usabilidade e advogados da avaliação cega | 29.3.3, ADV-01b, §13 | G-WEB-3 | `BLOQUEADO_POR_DONO` |
@@ -1197,12 +1202,13 @@ Baseada no ritmo medido entre 18 e 21/12/2026 (a matriz do frontend passou de 25
 - **`fase/mobile`:** nasce do SHA de `fase/web` aprovado no G-WEB-3.
 - **`fase/desktop`:** nasce do SHA de `fase/mobile` aprovado no G-MOB.
 - **`fatia/site-composicao-visual`** (trabalho de frontend revisado em 24/12/2026): entra em `fase/web` por merge logo depois da criação de `fase/web`, com CI verde; as correções da revisão independente seguem como fatias de W-1 sobre `fase/web`.
+- **`fase/local`:** nasce do SHA de `fase/web` aprovado no G-WEB-2 (§32.4); trilha própria.
 - **`fase/escritorio`:** nasce do SHA de `fase/web` aprovado no G-WEB-2 (§31.5); trilha própria.
 - Correções da web feitas depois do G-WEB-3 entram em `fase/web` e são trazidas para os outros blocos por merge.
 
 ### 29.8 Fora do Bloco Web
 
-A expansão por áreas (§27) e os itens da §30 marcados como pós-piloto não entram em G-WEB-1, G-WEB-2 ou G-WEB-3. O Bloco Escritório (G-ESC-1 e G-ESC-2, §31) também fica fora deles, em trilha própria.
+A expansão por áreas (§27) e os itens da §30 marcados como pós-piloto não entram em G-WEB-1, G-WEB-2 ou G-WEB-3. O Bloco Escritório (G-ESC-1 e G-ESC-2, §31) e a Edição Local (G-LOCAL, §32) também ficam fora deles, em trilhas próprias.
 
 ### 29.9 Decisões
 
@@ -1274,7 +1280,7 @@ Até cada decisão, o item correspondente fica fora do piloto.
 
 ## 31. Produto completo: híbrido no piloto, sistema completo depois
 
-Seção de 24/12/2026. Ela muda o escopo de entrada do piloto (§29, `PRONTO_PARA_PILOTO`) só pelas linhas RQ-30a, RQ-30b e RQ-43a, e o do Bloco Celular pela RQ-43b. O resto acrescenta, em trilha separada, o que falta para o DZ23 ser o sistema que um escritório usa o dia inteiro.
+Seção de 24/12/2026. Ela muda o escopo de entrada do piloto (§29, `PRONTO_PARA_PILOTO`) só pelas linhas RQ-30a, RQ-30b e RQ-43a (a §32 acrescenta a RQ-48), e o do Bloco Celular pela RQ-43b. O resto acrescenta, em trilha separada, o que falta para o DZ23 ser o sistema que um escritório usa o dia inteiro.
 
 ### 31.1 Estratégia em duas fases
 
@@ -1416,7 +1422,7 @@ Cada checkpoint é registrado em `docs/checkpoints/CHECKPOINT.md`, com o relató
 |---|---|---|
 | CP-0 | Esta revisão incorporada à branch de trabalho | Merge de `fatia/f0a-06-produto-completo`; `fase/web` criada e `fatia/site-composicao-visual` incorporada (§29.7.1) |
 | CP-1 | G-WEB-1 | §29.3; achados de 31.7 marcados para o G-WEB-1 fechados; matriz com portão e SHA em todas as linhas |
-| CP-2 | G-WEB-2 | §29.3; achados de 31.7 marcados para o G-WEB-2 fechados; RQ-30a e RQ-43a |
+| CP-2 | G-WEB-2 | §29.3; achados de 31.7 marcados para o G-WEB-2 fechados; RQ-30a, RQ-43a e RQ-48 |
 | CP-3 | G-WEB-3 | §29.3 e RQ-30b |
 | CP-4 | Início do piloto | GOAL §14 |
 | CP-5 | G-ESC-1 | 31.5 |
@@ -1485,5 +1491,111 @@ Sem contar a espera por decisões do dono e pelos portões humanos, e sujeita à
 **LGPD, para a entrada e para as conexões:** termos de uso e regras de verificação de cada provedor conferidos no G3; ROPA e RIPD atualizados antes de dado real, com o papel de cada provedor (controlador ou operador, conforme §10.1), a finalidade, a base legal e a transferência internacional.
 
 **Matriz do frontend:** as linhas FE-36-GOOGLE são divididas por requisito e portão: a de entrada cita a RQ-43a (G-WEB-2) e as de agenda, contatos e arquivos citam RQ-44 a RQ-46 (G-ESC-1, SHOULD). Cada uma só fecha com o backend correspondente.
+
+Ratificação pelo merge do PR que introduz esta seção.
+
+## 32. Modelo comercial: mensalidade fixa, chave própria de IA, IA DZ23 opcional e Edição Local
+
+Seção de 25/12/2026, a pedido do dono. Define como o produto é vendido e duas capacidades novas que isso exige: a chave de IA do próprio cliente e a Edição Local. Não muda o escopo de entrada do piloto, a não ser pela linha RQ-48.
+
+### 32.1 Modelo [D]
+
+- **Mensalidade fixa por usuário.** O cliente paga a plataforma; a IA pode ser dele ou nossa.
+- **Chave própria:** o escritório cadastra as chaves de API dos provedores de IA que contratou e paga o uso direto a eles (RQ-48).
+- **IA DZ23, opcional:** para quem não quer contratar provedor, a IA vem incluída, com cota (RQ-49).
+- **Duas edições:** **Nuvem** (a que está em construção, §4) e **Local** (instalada no computador ou no servidor do escritório, 32.4). A mesma base de código serve às duas.
+
+### 32.2 Chave própria de IA (RQ-48)
+
+Entra no gateway de modelos da F4. Regras [R]:
+
+- **Cadastro:** por empresa, só pelo `admin_empresa`, com registro na auditoria e **MFA novo, sem janela** (§7), também para trocar, apagar ou autorizar o complemento pela IA DZ23. Os demais administradores e o próprio usuário são avisados de cada mudança. A chave é validada ao gravar, guardada cifrada no cofre de segredos (§6 e §10.3) e nunca mais exibida (só os quatro últimos caracteres); não vai para log, para o navegador depois de salva, nem para o MCP; mensagem de erro do provedor é filtrada antes de ser registrada ou exibida. Trocar e apagar valem na hora: tarefa na fila ou em execução confere a chave vigente antes de cada chamada e nunca usa a antiga; chamada ainda não enviada é cancelada. Para chamada que o provedor já recebeu, o sistema interrompe a espera e descarta a resposta sem gravar o conteúdo (fica só o registro técnico na auditoria), mas **não consegue desfazer** o processamento nem a cobrança do lado do provedor; a tela avisa isso e recomenda revogar a chave também no painel do provedor. A eliminação da empresa destrói também as chaves de IA (§10.3).
+- **Provedores:** na Nuvem, só os da lista aprovada no G3, que é a mesma lista de destinos permitidos dos workers (§6.1). Endereço de provedor informado pelo cliente não é aceito na Nuvem.
+- **Modelos:** cada função (§9) tem uma lista de modelos homologados na avaliação de §13. Modelo fora da lista funciona, mas o aviso "modelo não homologado: qualidade não avaliada" aparece no painel, na Sala de Debate, no editor e na fila de aprovação, e os resultados de §13 não valem para ele. O modelo informado na resposta do provedor é conferido com o pedido; se divergir, a resposta é descartada (§26). O manifesto da versão aprovada (§7) registra o modelo, a origem da IA (chave própria ou IA DZ23) e se era homologado.
+- **Embeddings:** rodam num modelo padrão da plataforma, na nossa infraestrutura na Nuvem e na máquina do escritório na Edição Local, nunca na chave do cliente. Assim, trocar de provedor não invalida o índice de busca.
+- **Debate e simulação** exigem pelo menos dois provedores distintos, com a distribuição de papéis de §9 e §31.3. Com chave de um só provedor, ficam indisponíveis, a não ser que a empresa tenha a IA DZ23 e autorize completá-los com ela.
+- **Sem troca silenciosa:** chave recusada, sem saldo ou provedor fora do ar geram estado claro ("o provedor recusou a chave ou o saldo"). O gateway nunca troca de provedor, de modelo, nem passa para a IA DZ23 sem autorização registrada da empresa (regra nascida do incidente de §26).
+- **Proteções que não mudam com a chave:** pseudonimização e inspeção de payload (§10.2), teto de contexto (§5.6), validador de citações (§8), regra de completude (§3) e os **bloqueios de §10.1**: dado sensível, dado de criança e adolescente e segredo de justiça seguem as mesmas travas, com chave própria ou não.
+- **Custo e teto:** a fatura é do provedor. O controle é por **teto em tokens**, por empresa e por processo; o painel mostra também a estimativa em reais, identificada como estimativa, só para modelo com preço registrado. O teto em reais de §9 e a conciliação com a fatura valem para o uso pago pela DZ23 (RQ-12).
+- **LGPD:** com chave própria, é o escritório quem contrata o provedor (§10.1). A regra de §10.1 continua obrigatória: só entra na lista aprovada o provedor cujos termos de **uso por API** foram conferidos no G3 quanto a não treinar com os dados, retenção, contrato de tratamento e transferência internacional, com registro do tipo de conta exigido. Como a conta é do cliente, o `admin_empresa` declara, antes de ativar, que a conta dele é desse tipo e está configurada assim; sem o aceite registrado, a chave não é usada. ROPA e RIPD registram o arranjo.
+- **Conexão por conta do provedor (OAuth), em vez de chave:** só para provedor que ofereça isso oficialmente para uso por aplicativos de terceiros, confirmado no G3. Assinatura de uso pessoal de aplicativos de conversa nunca é usada. O token dessa conexão tem o mesmo tratamento da chave: cofre, MFA novo, troca, revogação e nunca exibido.
+- **Isolamento:** a chave de uma empresa nunca atende a outra.
+
+### 32.3 IA DZ23 opcional (RQ-49)
+
+A empresa contrata a IA junto com a plataforma. Vale a economia de §15: cota por processo, por faixa de tamanho, e cota de debates e simulações; teto de gasto definido pela empresa; estimativa antes de ação cara (ADV-07a). Só é oferecida depois da medição de custo do G6 e da aprovação dos valores pelo dono; antes disso, a ativação é recusada pelo servidor.
+
+### 32.4 Edição Local
+
+Para o escritório que quer os dados só com ele.
+
+- **O que é:** a API, o banco e o armazenamento de arquivos rodam numa máquina do escritório (instalador ou contêiner), para uma só empresa. O uso é pelo **navegador**, dentro da rede do escritório; o aplicativo de computador passa a servir de acesso só depois do G-DESK (OR3), sem ser pré-requisito do G-LOCAL. É diferente dos "arquivos locais do caso" de §29.5, que continuam fora por padrão.
+- **IA:** chave própria (32.2). Aqui o administrador pode informar outro endereço de provedor, com regra de egresso própria: destino remoto só com TLS válido; HTTP só para modelo na própria máquina; redirecionamento recusado; endereço IP final conferido e fixado no momento da conexão (contra troca de DNS); faixas internas e de metadados de nuvem bloqueadas, exceto um endereço da rede local que o administrador cadastre de forma expressa, com MFA novo. A IA DZ23, se contratada, é chamada pela internet como qualquer provedor.
+- **Rede e entrada:** acesso pela rede do escritório só com TLS. Entrada e MFA funcionam na própria instalação, sem depender de provedor externo.
+- **Limite da prova [R]:** quem administra a máquina pode alterar o que está nela. Por isso a trilha local **não tem** a garantia de §7 contra o administrador (chave em serviço externo, armazenamento que não permite apagar e âncora externa). O produto diz isso com clareza e oferece, como opção, uma âncora externa só de hashes, sem conteúdo, que permite detectar alteração posterior do que já foi ancorado. O manifesto sempre declara a origem: "trilha local, sem âncora externa" ou "trilha local, com âncora externa de hashes".
+- **MCP e fontes jurídicas:** o MCP fica desligado na Edição Local até revisão própria; legislação e jurisprudência são atualizadas pela internet, e a tela mostra a data da última atualização.
+- **O que o cliente precisa saber antes de escolher [R]:** os trechos enviados à IA saem da máquina para o provedor que ele contratou, a não ser que o modelo rode localmente; não há aprovação pelo celular fora da rede do escritório, portal do cliente nem avisos por push; publicações e prazos só são capturados com a máquina ligada; a trilha local **não tem** a garantia de prova da Nuvem contra quem administra a máquina, e a âncora externa, quando ativa, só permite detectar alteração feita depois da ancoragem, sem impedir alteração anterior nem exclusão; **o backup é responsabilidade dele**. A tela de instalação e a página de preços dizem isso.
+- **Licença:** verificação periódica pela internet que envia só o identificador da instalação, a versão e o número de usuários. Nenhum dado de caso, nome de parte ou texto sai da máquina por esse canal (teste negativo com inspeção do tráfego). Sem internet, o sistema segue funcionando por um prazo de tolerância de 30 dias [H] e avisa antes de bloquear. Falha do nosso servidor de licenças nunca bloqueia ninguém. Bloqueado, o sistema continua permitindo ler e exportar os dados do próprio escritório.
+- **Atualização:** pacotes assinados, conferidos antes de instalar, com cópia de segurança cifrada antes e volta automática à versão anterior se falhar. Instalar versão mais antiga que a atual é recusado fora dessa volta automática, e a chave de assinatura pode ser revogada.
+- **Segurança:** os controles de §6 e a aprovação com MFA e hash de §7, com o limite da prova descrito acima; cifragem em repouso com chave no cofre do sistema operacional; nenhuma telemetria de conteúdo. Suporte remoto só com consentimento e por tempo limitado (§6.1).
+- **Backup:** cópia cifrada com uma **chave de recuperação própria**, diferente da que fica no cofre do sistema, gerada na instalação e guardada pelo escritório fora da máquina. A tela explica que, sem ela, a cópia não abre em outra máquina e que a DZ23 não a tem. Teste de restauração guiado e aviso visível quando o último backup estiver velho.
+- **Trilha própria:** G-WEB-2 → `G-LOCAL`, em `fase/local`, com GOAL próprio. Não bloqueia o piloto, os apps nativos nem o Bloco Escritório, e vale a regra de capacidade de §31.5: em conflito, vencem W-3 e as correções do piloto.
+- **G-LOCAL fecha** quando todas as linhas MUST do GOAL próprio (nunca da tabela preliminar de 32.5) estão `CI_VERIFIED` ou `PASS`, com pentest do instalador, da licença e da atualização, ROPA e RIPD da Edição Local, restauração testada em máquina limpa e revisão do portão (§29.3). Resultado: `EDICAO_LOCAL_10_DE_10`.
+
+### 32.5 Requisitos
+
+Extensão da matriz de §12, com as regras de §31.4 para prioridade e herança.
+
+| ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
+|---|---|---|---|---|---|
+| RQ-48 | Chave própria de IA por empresa (32.2) | P5, P1 | MUST | G-WEB-2 | Regras de 32.2. Testes negativos: chave nunca aparece em resposta da API, em log nem no MCP; chave de uma empresa não atende a outra; endereço de provedor fora da lista é recusado na Nuvem; chave inválida ou sem saldo gera o estado próprio, sem troca de provedor, de modelo ou para a IA DZ23; debate com um só provedor fica indisponível; payload continua pseudonimizado; caso com segredo de justiça ou dado bloqueado por §10.1 não é enviado; papel que não é `admin_empresa` não gerencia chave; cadastro, troca ou exclusão sem MFA novo é recusado; nenhuma chamada nova sai com chave trocada ou apagada, e resposta tardia é descartada sem gravar o conteúdo; erro do provedor não revela a chave; sem o aceite de LGPD a chave não é usada; modelo devolvido diferente do pedido descarta a resposta |
+| RQ-49 | IA DZ23 opcional, com cota e teto (32.3) | P5 | SHOULD | G-WEB-3 | Cota e teto respeitados; estimativa antes de ação cara; custo conciliado com a fatura do provedor (RQ-12). Testes negativos: ativação ou chamada sem valores aprovados é recusada; ao atingir cota ou teto, a chamada para sem cobrança extra |
+| RQ-50 | Edição Local: instalação e operação para uma empresa (32.4) | P5, P13 | MUST | G-LOCAL | Instalação limpa numa máquina sem o ambiente de desenvolvimento; jornada do piloto completa na rede local; os avisos obrigatórios de 32.4 aparecem antes da instalação; entrada e MFA sem internet; acesso sem TLS pela rede é recusado; destino interno ou de metadados não cadastrado é recusado, inclusive por troca de DNS |
+| RQ-51 | Edição Local: licença e atualização | P5 | MUST | G-LOCAL | Inspeção do tráfego prova que nenhum dado de caso sai pela licença; tolerância sem internet e bloqueio que ainda permite ler e exportar; servidor de licenças fora do ar não bloqueia; atualização adulterada, assinada por chave revogada ou mais antiga é recusada; falha de atualização volta à versão anterior |
+| RQ-52 | Edição Local: backup e restauração | P5 | MUST | G-LOCAL | Cópia ilegível sem a chave de recuperação (teste negativo); restauração em máquina limpa com ela; aviso de backup velho |
+
+As linhas com portão G-LOCAL são preliminares: prioridade e aceite definitivos são fechados no GOAL da Edição Local, com revisão, antes de o portão abrir.
+
+### 32.6 Planos e preços (proposta, ainda não aprovada)
+
+**Os valores propostos não ficam neste documento, porque o repositório é público:** estão com o dono, fora do repositório, e só são publicados depois da medição de custo do G6 e da aprovação dele (§29.6). Até lá, a página de preços mostra "preços em definição" (§29.3.3). O arquivo de configuração de produção só recebe números depois da aprovação: o repositório é público, e número não aprovado não pode ir para o site.
+
+| Plano | Para quem | Plataforma, com chave própria | Com IA DZ23 incluída | Quando pode ser vendido |
+|---|---|---|---|---|
+| Escritório | Escritório de consumo e juizado, pequeno e médio | Mensalidade por usuário, com mínimo de usuários | A definir pela fórmula abaixo | Depois do PILOTO |
+| Volume | Contencioso de massa | Mensalidade com pacote de usuários e preço por usuário extra | A definir | Depois do PILOTO |
+| Essencial | Advogado autônomo | Mensalidade para 1 usuário | A definir | Depois do G-ESC-1 |
+| Corporativo | Departamento jurídico | Sob consulta | Sob consulta | Depois do G-ESC-2 |
+| Edição Local | Quem quer os dados só com ele | Mesma mensalidade; instalação assistida à parte | A definir | Depois do G-LOCAL |
+
+- **Fórmula da IA DZ23:** preço mínimo = custo medido no p95 ÷ 0,40, para respeitar a margem bruta de 60% de §15, antes dos impostos. Exemplo com o teto atual de §9: um debate que custe R$ 25 não pode ser vendido por menos de R$ 62,50. Processos são cobrados por faixa de tamanho (§5.6). Nenhum valor com IA incluída é proposto antes do G6.
+- **Uso justo da Nuvem com chave própria:** armazenamento, OCR e embeddings rodam na nossa infraestrutura. Cada usuário tem um limite de armazenamento e de páginas processadas por mês, definido depois do G6, com aviso antes de qualquer excedente. Se esse custo passar de 40% da mensalidade no p95, a mensalidade ou o limite muda antes da venda.
+- **Regras:** teto de gasto mensal definido pela empresa; estimativa antes de ação cara; desconto no pagamento anual [H].
+- **Lançamento:** o piloto segue §17 (gratuito ou com desconto, por 4 a 8 semanas). Proposta para depois dele: desconto por tempo limitado ao escritório piloto que virar cliente. Teste grátis de 14 dias só com dados sintéticos ou depois de assinado o contrato de tratamento de dados, com limite de custo por conta. Os dois dependem de aprovação do dono.
+
+### 32.7 Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Cliente escolhe modelo fraco e culpa o produto | Lista de modelos homologados e aviso de modelo não homologado |
+| Vazamento de chave de IA do cliente | Cofre, nunca exibir, nunca registrar, testes negativos |
+| Escritório acreditar que a Edição Local tem a mesma força de prova da Nuvem | Limite da prova avisado antes da instalação e registrado no manifesto; âncora externa opcional |
+| Uso de assinatura pessoal de IA contra os termos do provedor | Proibido; conexão por conta só com confirmação no G3 |
+| Perda de dados na Edição Local | Backup guiado, aviso de backup velho, restauração testada, aviso antes da instalação |
+| Edição Local tirar capacidade do piloto | Trilha própria e regra de capacidade |
+| Mensalidade fixa com custo de armazenamento e OCR crescendo | Limites de uso justo definidos depois do G6 |
+| Preço divulgado antes de medir o custo | Tabela marcada como proposta; página em "preços em definição" até a aprovação |
+
+### 32.8 Decisões
+
+| ID | Decisão |
+|---|---|
+| MC1 | Mensalidade fixa por usuário; o cliente pode usar a própria chave de IA (dono, 24/12/2026) |
+| MC2 | IA DZ23 como opção, com cota, depois do G6 |
+| MC3 | Duas edições, Nuvem e Local; a Local em trilha própria, sem bloquear o piloto (dono, 25/12/2026: "os dois") |
+| MC4 | Chave própria (RQ-48) é MUST do G-WEB-2 |
+| MC5 | Tabela de 32.6 é proposta: só vale depois da medição do G6 e da aprovação do dono; IA DZ23 sem preço proposto até lá |
+
+**Pendentes do dono** (também em §29.6): aprovar a tabela de preços; escolher o provedor de pagamento; aprovar os termos de licença da Edição Local; decidir o teste grátis e o desconto do piloto.
 
 Ratificação pelo merge do PR que introduz esta seção.
