@@ -62,7 +62,9 @@ describe("transporte de chaves próprias", () => {
   it.each([
     { status: 401, kind: "sessao" },
     { status: 403, kind: "proibido" },
-    { status: 422, kind: "provedor" },
+    { status: 409, kind: "falha" },
+    { status: 410, kind: "falha" },
+    { status: 422, kind: "falha" },
   ])("filtra erros HTTP $status", async ({ status, kind }) => {
     client.request.mockRejectedValue(
       Object.assign(new client.ClientError("validation", status), {
@@ -74,5 +76,11 @@ describe("transporte de chaves próprias", () => {
     expect(error).toMatchObject({ kind });
     expect(String(error)).not.toContain("segredo-sintetico");
     expect(error).not.toHaveProperty("cause");
+  });
+  it("permite desafio de exclusão histórica sem permitir escrita histórica", async () => {
+    client.request.mockResolvedValue({ desafio_id: "desafio" });
+    await tenantKeyService.challenge("usuario-sintetico", "apagar", "legado");
+    expect(() => tenantKeyService.challenge("usuario-sintetico", "trocar", "legado")).toThrow();
+    expect(client.request).toHaveBeenCalledTimes(1);
   });
 });

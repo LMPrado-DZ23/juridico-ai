@@ -6,18 +6,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   KeyMutationSchema,
+  ProviderSchema,
   type KeyAction,
   type KeyOverview,
-  type Provider,
 } from "@dz23/contracts";
 import { KeyServiceError, tenantKeyService } from "./service";
 
-const names: Record<Provider, string> = {
+const names: Partial<Record<string, string>> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   google: "Google",
   deepseek: "DeepSeek",
 };
+
+function providerName(provider: string) {
+  const known = ProviderSchema.safeParse(provider);
+  return known.success ? (names[known.data] ?? known.data) : provider;
+}
+
+function accountTypesFor(overview: KeyOverview | null, provider: string) {
+  const known = ProviderSchema.safeParse(provider);
+  return known.success ? (overview?.tipos_conta_permitidos[known.data] ?? []) : [];
+}
+
 // O marcador não contém chave, código MFA ou conteúdo da operação.
 const pendingOperations = new Set<string>();
 function hasPending(scope: string) {
@@ -38,7 +49,7 @@ function markPending(scope: string, pending: boolean) {
   }
 }
 
-type Challenge = { action: KeyAction; provider: Provider; id: string };
+type Challenge = { action: KeyAction; provider: string; id: string };
 
 export function TenantKeyPage() {
   const { loading, isAuthenticated, hasProfileError, profile, user } = useAuth();
@@ -155,7 +166,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
     return false;
   }
 
-  async function start(action: KeyAction, provider: Provider, origin: HTMLButtonElement) {
+  async function start(action: KeyAction, provider: string, origin: HTMLButtonElement) {
     if (inFlight.current || hasPending(scope) || !online || state !== "ready") return;
     inFlight.current = true;
     const requestGeneration = ++generation.current;
@@ -200,7 +211,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
     const consent =
       ["sem_treinamento", "retencao", "contrato", "transferencia"].every(
         (field) => data.get(field) === "on",
-      ) && !!overview?.tipos_conta_permitidos[challenge.provider]?.includes(tipoConta);
+      ) && accountTypesFor(overview, challenge.provider).includes(tipoConta);
     if (
       !/^\d{6}$/.test(code) ||
       (challenge.action !== "apagar" && (key.trim().length < 8 || key.length > 4096 || !consent))
@@ -225,7 +236,8 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
             },
           };
     // Valida o contrato completo antes de apagar o formulário ou marcar o envio.
-    if (!KeyMutationSchema.safeParse(operation).success) {
+    const parsedOperation = KeyMutationSchema.safeParse(operation);
+    if (!parsedOperation.success) {
       setMessage("Confira o código MFA, a chave e o aceite solicitado.");
       return;
     }
@@ -240,25 +252,18 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
     setChallenge(null);
     headingRef.current?.focus();
     try {
-      await tenantKeyService.mutate(userId, operation, controller.signal);
+      await tenantKeyService.mutate(userId, parsedOperation.data, controller.signal);
       markPending(scope, false);
       if (!mounted.current) return;
       setUncertain(false);
       setMessage("Operação confirmada pelo servidor.");
     } catch (error) {
-      // Apenas rejeições explícitas permitem uma nova tentativa sem reconciliação.
-      const rejected =
-        error instanceof KeyServiceError && (error.kind === "mfa" || error.kind === "provedor");
-      if (rejected) markPending(scope, false);
+      // Sem código de negócio contratado, toda falha de mutação exige reconciliação.
       if (!mounted.current) return;
-      setUncertain(!rejected);
+      setUncertain(true);
       if (showAccessError(error)) return;
       setMessage(
-        error instanceof KeyServiceError && error.kind === "mfa"
-          ? "MFA inválido ou desafio expirado. Inicie uma nova verificação."
-          : error instanceof KeyServiceError && error.kind === "provedor"
-            ? "O provedor recusou a chave ou a validação. Inicie uma nova verificação."
-            : "Não foi possível confirmar a operação. Consulte o estado antes de tentar novamente.",
+        "Não foi possível confirmar a operação. Consulte o estado antes de tentar novamente.",
       );
     } finally {
       mutationRequest.current = null;
@@ -355,12 +360,12 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
                 ...overview.chaves.map((key) => key.provedor),
               ]),
             ).map((provider) => {
-              const allowed = overview.provedores_permitidos.includes(provider);
+              const allowed = overview.provedores_permitidos.some((item) => item === provider);
               const key = overview.chaves.find((item) => item.provedor === provider);
-              const accountTypes = overview.tipos_conta_permitidos[provider] ?? [];
+              const accountTypes = accountTypesFor(overview, provider);
               return (
                 <div key={provider} className="space-y-3 rounded-md border p-4">
-                  <h3 className="font-medium">{names[provider]}</h3>
+                  <h3 className="font-medium">{providerName(provider)}</h3>
                   <p>
                     {key
                       ? `Chave cadastrada · final ${key.ultimos_quatro}`
@@ -369,7 +374,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
                   <div className="flex flex-wrap gap-2">
                     {allowed && (
                       <Button
-                        aria-label={`${key ? "Trocar" : "Cadastrar"} chave de ${names[provider]}`}
+                        aria-label={`${key ? "Trocar" : "Cadastrar"} chave de ${providerName(provider)}`}
                         disabled={busy || uncertain || accountTypes.length === 0}
                         onClick={(event) =>
                           void start(key ? "trocar" : "cadastrar", provider, event.currentTarget)
@@ -388,7 +393,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
                     )}
                     {key && (
                       <Button
-                        aria-label={`Apagar chave de ${names[provider]}`}
+                        aria-label={`Apagar chave de ${providerName(provider)}`}
                         variant="outline"
                         disabled={busy || uncertain}
                         onClick={(event) => void start("apagar", provider, event.currentTarget)}
@@ -408,7 +413,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
                 className="space-y-4 rounded-md border p-4"
               >
                 <h2 className="font-semibold">
-                  Confirmar {challenge.action} · {names[challenge.provider]}
+                  Confirmar {challenge.action} · {providerName(challenge.provider)}
                 </h2>
                 <p>
                   Esta operação exige um novo código MFA. O servidor deve validar o desafio para
@@ -438,7 +443,7 @@ function TenantKeyControls({ userId, scope }: { userId: string; scope: string })
                         className="w-full rounded-md border bg-background p-2"
                       >
                         <option value="">Selecione o tipo de conta</option>
-                        {(overview.tipos_conta_permitidos[challenge.provider] ?? []).map((tipo) => (
+                        {accountTypesFor(overview, challenge.provider).map((tipo) => (
                           <option key={tipo} value={tipo}>
                             {tipo}
                           </option>

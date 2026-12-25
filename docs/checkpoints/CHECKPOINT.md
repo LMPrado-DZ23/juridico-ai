@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## W1 — Correções de chaves por empresa
+
+- W1-REV-01/02 tratados no cliente e nos schemas. Os limites de reconciliação e de identificadores históricos constam em [W1_CHAVES_RECONCILIACAO](../frontend/W1_CHAVES_RECONCILIACAO.md).
+- Homologação integrada depende do backend com autorização por empresa, MFA de uso único e reconciliação verificável.
+- Revisão independente da correção permanece pendente.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

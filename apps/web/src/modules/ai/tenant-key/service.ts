@@ -8,12 +8,11 @@ import {
   KeyOverviewSchema,
   type KeyAction,
   type KeyMutation,
-  type Provider,
 } from "@dz23/contracts";
 
 const basePath = "/api/v1/configuracoes/ia/chaves";
 export class KeyServiceError extends Error {
-  constructor(readonly kind: "bloqueado" | "sessao" | "proibido" | "mfa" | "provedor" | "falha") {
+  constructor(readonly kind: "bloqueado" | "sessao" | "proibido" | "falha") {
     super("Não foi possível concluir a operação de chave.");
   }
 }
@@ -55,8 +54,10 @@ async function request<T>(
       if (error.status === 401 || error.kind === "unauthorized")
         throw new KeyServiceError("sessao");
       if (error.status === 403 || error.kind === "forbidden") throw new KeyServiceError("proibido");
-      if (error.status === 409 || error.status === 410) throw new KeyServiceError("mfa");
-      if (error.status === 422) throw new KeyServiceError("provedor");
+      // O transporte não fornece códigos de negócio autenticados para estes status.
+      // Um conflito ou erro de validação genérico não comprova que a mutação foi rejeitada.
+      if (error.status === 409 || error.status === 410 || error.status === 422)
+        throw new KeyServiceError("falha");
       if (
         error.status === 404 ||
         error.status === 405 ||
@@ -76,7 +77,7 @@ async function request<T>(
 export const tenantKeyService = {
   overview: (userId: string, signal?: AbortSignal) =>
     request(userId, "", KeyOverviewSchema, undefined, signal),
-  challenge: (userId: string, acao: KeyAction, provedor: Provider, signal?: AbortSignal) =>
+  challenge: (userId: string, acao: KeyAction, provedor: string, signal?: AbortSignal) =>
     request(
       userId,
       "/desafio-mfa",

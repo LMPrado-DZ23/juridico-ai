@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { KeyOverviewSchema, KeyMutationSchema } from "@dz23/contracts";
+import { KeyOverviewSchema, KeyMutationSchema, KeyChallengeRequestSchema } from "@dz23/contracts";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
@@ -48,6 +48,57 @@ afterEach(() => {
 });
 
 describe("chave própria de IA", () => {
+  it("exclui credencial histórica sem permitir cadastro ou troca", async () => {
+    const historical = KeyOverviewSchema.parse({
+      versao_contrato: 1,
+      provedores_permitidos: [],
+      tipos_conta_permitidos: {},
+      chaves: [{ provedor: "legado", ultimos_quatro: "1234" }],
+    });
+    mocks.overview.mockResolvedValue(historical);
+    expect(
+      KeyChallengeRequestSchema.safeParse({ acao: "trocar", provedor: "legado" }).success,
+    ).toBe(false);
+    expect(
+      KeyMutationSchema.safeParse({
+        acao: "cadastrar",
+        provedor: "legado",
+        desafio_id: "d",
+        codigo_mfa: "123456",
+      }).success,
+    ).toBe(false);
+    render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de legado" }));
+    const code = await screen.findByLabelText("Código MFA novo");
+    fireEvent.change(code, { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        "usuario-sintetico",
+        {
+          acao: "apagar",
+          provedor: "legado",
+          desafio_id: "desafio-sintetico",
+          codigo_mfa: "123456",
+        },
+        expect.any(AbortSignal),
+      ),
+    );
+  });
+  it("mantém operações bloqueadas após rejeição sem código de negócio", async () => {
+    mocks.mutate.mockRejectedValue(new KeyServiceError("falha"));
+    render(<TenantKeyPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Apagar chave de OpenAI" }));
+    fireEvent.change(await screen.findByLabelText("Código MFA novo"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
+    await screen.findByRole("button", { name: "Confirmo que verifiquei a operação anterior" });
+    expect(
+      ((await screen.findByRole("button", { name: "Apagar chave de OpenAI" })) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+  });
   it("rejeita respostas com segredo e operações sem MFA ou aceite", () => {
     expect(KeyOverviewSchema.safeParse({ ...overview, chave: "segredo-sintetico" }).success).toBe(
       false,
