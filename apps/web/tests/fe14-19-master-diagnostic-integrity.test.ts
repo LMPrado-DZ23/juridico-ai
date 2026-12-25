@@ -39,7 +39,8 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
   it("mantém o perfil protegido com a mesma hierarquia editorial", () => {
     const profile = read("src/routes/perfil.tsx");
 
-    expect(profile).toContain('permission="settings.view"');
+    expect(profile).toContain("isAuthenticated");
+    expect(profile).toContain("hasProfileError");
     expect(profile).toContain("Conta / identidade");
     expect(profile).toContain("font-serif text-3xl font-semibold");
     expect(profile).toContain("Perfil indisponível");
