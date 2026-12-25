@@ -22,9 +22,7 @@ const names: Record<Provider, string> = {
 const pendingOperations = new Set<string>();
 function hasPending(scope: string) {
   try {
-    return (
-      pendingOperations.has(scope) || sessionStorage.getItem("tenant-key-pending:" + scope) === "1"
-    );
+    return sessionStorage.getItem("tenant-key-pending:" + scope) === "1";
   } catch {
     return pendingOperations.has(scope);
   }

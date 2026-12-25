@@ -117,20 +117,24 @@ describe("chave própria de IA", () => {
     screen.getAllByRole("checkbox").forEach((checkbox) => fireEvent.click(checkbox));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar operação" }));
     await waitFor(() =>
-      expect(mocks.mutate).toHaveBeenCalledWith("usuario-sintetico", {
-        acao: "trocar",
-        provedor: "openai",
-        desafio_id: "desafio-sintetico",
-        codigo_mfa: "123456",
-        chave: "segredo-sintetico",
-        aceite_lgpd: {
-          tipo_conta: "Conta aprovada G3",
-          sem_treinamento: true,
-          retencao: true,
-          contrato: true,
-          transferencia: true,
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        "usuario-sintetico",
+        {
+          acao: "trocar",
+          provedor: "openai",
+          desafio_id: "desafio-sintetico",
+          codigo_mfa: "123456",
+          chave: "segredo-sintetico",
+          aceite_lgpd: {
+            tipo_conta: "Conta aprovada G3",
+            sem_treinamento: true,
+            retencao: true,
+            contrato: true,
+            transferencia: true,
+          },
         },
-      }),
+        expect.any(AbortSignal),
+      ),
     );
     expect(key.getAttribute("value")).not.toBe("segredo-sintetico");
     expect(await screen.findByText("Operação confirmada pelo servidor.")).toBeTruthy();
@@ -144,12 +148,16 @@ describe("chave própria de IA", () => {
     fireEvent.change(screen.getByLabelText("Código MFA novo"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirmar exclusão" }));
     await waitFor(() =>
-      expect(mocks.mutate).toHaveBeenCalledWith("usuario-sintetico", {
-        acao: "apagar",
-        provedor: "openai",
-        desafio_id: "desafio-sintetico",
-        codigo_mfa: "123456",
-      }),
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        "usuario-sintetico",
+        {
+          acao: "apagar",
+          provedor: "openai",
+          desafio_id: "desafio-sintetico",
+          codigo_mfa: "123456",
+        },
+        expect.any(AbortSignal),
+      ),
     );
   });
   it("bloqueia operações offline", () => {
