@@ -151,7 +151,6 @@ describe("PlatformShowcase", () => {
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
   });
 
-
   it("anuncia navegação manual sem anunciar a rotação automática", () => {
     render(<PlatformShowcase />);
     const status = screen.getByRole("status");
@@ -165,5 +164,4 @@ describe("PlatformShowcase", () => {
     act(() => vi.advanceTimersByTime(6000));
     expect(status).toHaveTextContent("Matriz de evidências, 2 de 5");
   });
-
 });
