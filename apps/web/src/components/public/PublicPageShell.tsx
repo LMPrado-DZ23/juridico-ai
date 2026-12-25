@@ -14,11 +14,18 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuHadFocus = useRef(false);
+  const desktopStart = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     if (!menuOpen) return;
     const desktop = window.matchMedia?.("(min-width: 768px)");
     function handleBreakpoint() {
-      if (desktop?.matches) setMenuOpen(false);
+      if (!desktop?.matches) return;
+      const focusInMenu =
+        menuRef.current?.contains(document.activeElement) ||
+        (document.activeElement === document.body && menuHadFocus.current);
+      setMenuOpen(false);
+      if (focusInMenu) desktopStart.current?.focus();
     }
     handleBreakpoint();
     desktop?.addEventListener?.("change", handleBreakpoint);
@@ -63,6 +70,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             ).map(([to, label]) => (
               <Link
                 key={to}
+                ref={to === "/precos" ? desktopStart : undefined}
                 to={to}
                 className="inline-flex min-h-11 items-center text-sm hover:underline"
               >
@@ -70,7 +78,17 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <div ref={menuRef} className="relative md:hidden">
+          <div
+            ref={menuRef}
+            className="relative md:hidden"
+            onFocusCapture={() => {
+              menuHadFocus.current = true;
+            }}
+            onBlurCapture={(event) => {
+              if (event.relatedTarget || !window.matchMedia?.("(min-width: 768px)").matches)
+                menuHadFocus.current = false;
+            }}
+          >
             <button
               ref={triggerRef}
               type="button"

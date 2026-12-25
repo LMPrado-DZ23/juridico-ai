@@ -181,3 +181,21 @@ test("fecha o menu móvel ao ampliar e devolve foco à navegação desktop", asy
   const desktop = page.getByRole("navigation", { name: "Navegação principal", exact: true });
   await expect(desktop.getByRole("link", { name: "Plataforma" })).toBeFocused();
 });
+
+test("preserva foco visível no shell público ao ampliar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
+  await page.goto("/ajuda");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Navegação pública móvel" })
+    .getByRole("link", { name: "Ajuda" })
+    .focus();
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(
+    page
+      .getByRole("navigation", { name: "Navegação pública", exact: true })
+      .getByRole("link", { name: "Preços" }),
+  ).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Navegação pública móvel" })).toBeHidden();
+});
