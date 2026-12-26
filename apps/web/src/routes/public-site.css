@@ -17,6 +17,14 @@ html:has([data-site-publico]) {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) {
+  /* Durante a navegação por teclado, a barra acompanha o fluxo da página
+     para nunca encobrir o controle focado, inclusive antes da hidratação. */
+  html:has([data-site-publico] :focus-visible) .public-mobile-cta {
+    position: static;
+  }
+  [data-site-publico]:has(:focus-visible) {
+    padding-bottom: 0;
+  }
   html:has(.public-mobile-cta) {
     scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }

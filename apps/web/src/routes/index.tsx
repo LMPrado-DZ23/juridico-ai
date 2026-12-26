@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
 import {
   ArrowUpRight,
   Bot,
@@ -560,27 +559,6 @@ function PilotSection() {
 }
 
 function LandingPage() {
-  useEffect(() => {
-    let frame = 0;
-    const keepFocusAboveMobileBar = (event: FocusEvent) => {
-      const target = event.target;
-      const bar = document.querySelector<HTMLElement>(".public-mobile-cta");
-      if (!(target instanceof HTMLElement) || !bar || bar.contains(target)) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const barRect = bar.getBoundingClientRect();
-        const rect = target.getBoundingClientRect();
-        if (barRect.height && rect.top < barRect.bottom && rect.bottom > barRect.top) {
-          window.scrollBy(0, Math.ceil(rect.bottom - barRect.top + 12));
-        }
-      });
-    };
-    document.addEventListener("focusin", keepFocusAboveMobileBar);
-    return () => {
-      document.removeEventListener("focusin", keepFocusAboveMobileBar);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
   return (
     <div data-site-publico className="min-h-screen bg-white font-sans text-slate-900">
       <a
