@@ -583,11 +583,13 @@ describe("chave própria de IA", () => {
     await screen.findByText(/resultado da operação anterior é incerto/);
     const id = mocks.mutate.mock.calls[0]?.[2];
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(mocks.result).toHaveBeenCalledWith(
-      "usuario-sintetico",
-      expect.stringContaining("empresa-sintetica-"),
-      id,
-      expect.any(AbortSignal),
+    await waitFor(() =>
+      expect(mocks.result).toHaveBeenCalledWith(
+        "usuario-sintetico",
+        expect.stringContaining("empresa-sintetica-"),
+        id,
+        expect.any(AbortSignal),
+      ),
     );
     mocks.result.mockResolvedValue({ operacao_id: id, status: "REJEITADO" });
     fireEvent.click(screen.getByRole("button", { name: "Consultar resultado" }));

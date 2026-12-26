@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint 26/12/2026 — entrega fiscal e reconciliação CI
+
+- SHA `5e06a37` enviado a `fatia/passkeys-webauthn`. Backend [52010939069](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939069) e guard [52010939067](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939067) passaram. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939063) registrou 917 testes aprovados e um teste com asserção antes da conclusão assíncrona. A asserção foi ajustada para aguardar a chamada. O novo SHA ainda precisa de CI.
+- Ruff, testes Python locais (exit 0), contrato fiscal Node (4/4), typecheck e lint Web passaram localmente. Lint mantém um aviso anterior de hooks. O teste Vitest focal posterior não iniciou worker no Windows em 60 s e terminou com exit 1. Não há promoção de requisitos por essa execução.
+- Motor local, OpenNota e Contora permanecem sem emissão habilitada no produto. A revisão independente da fatia fiscal e homologação real continuam pendentes. Portões Web abertos e estimativas permanecem condicionais.
+
 ## Checkpoint 26/12/2026 — provedores fiscais e correção de testes
 
 - Branch `fatia/passkeys-webauthn`. Base entregue `71551d5`. O CI de backend e o guard passaram nesse SHA. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52008604538) apresentou 15 falhas em testes de autenticação com mocks do contrato anterior. Os três arquivos de teste foram corrigidos e 21 testes focados passaram localmente. A confirmação no novo SHA permanece pendente.
