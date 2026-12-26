@@ -26,7 +26,8 @@ for (const width of [360, 390, 768]) {
         const rect = active.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         const barRect = bar.getBoundingClientRect();
-        const visible = rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+        const visible =
+          rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
         const obscured =
           barRect.width > 0 &&
           barRect.height > 0 &&
@@ -38,7 +39,9 @@ for (const width of [360, 390, 768]) {
       });
       if (focusState) {
         expect(focusState.visible, `foco fora da tela, ${key} ${i + 1}`).toBe(true);
-        expect(focusState.obscured, `controle focado coberto pela barra, ${key} ${i + 1}`).toBe(false);
+        expect(focusState.obscured, `controle focado coberto pela barra, ${key} ${i + 1}`).toBe(
+          false,
+        );
       }
     }
   });
