@@ -22,6 +22,7 @@ import { apiRequest } from "@/services/api-client";
 import { ApiClientError } from "@/services/api-client";
 import { tenantPrecondition } from "@/services/tenant-precondition";
 import { legacySessionSignal } from "@/integrations/supabase/client";
+import { isLocalAuthenticatedE2E } from "@/lib/e2e-environment";
 
 export type ProcessRequestScope = {
   userId: string;
@@ -29,8 +30,9 @@ export type ProcessRequestScope = {
   signal?: AbortSignal;
 };
 
-// W-1 permanece fechado até homologação de CORS e validação da empresa no servidor.
-export const PROCESS_CONTRACT_HOMOLOGADO = false;
+// W-1 permanece fechado em produção. O E2E usa exclusivamente o FastAPI local
+// com dados sintéticos e exercita o mesmo contrato, incluindo autorização.
+export const PROCESS_CONTRACT_HOMOLOGADO = isLocalAuthenticatedE2E(import.meta.env);
 export const PROCESS_LOOKUP_CONTRACT_HOMOLOGADO = false;
 
 export class ProcessMutationUncertainError extends Error {

@@ -41,6 +41,10 @@ async function copyAssets(source, destination) {
 const temp = await mkdtemp(join(tmpdir(), "dz23-ssg-"));
 try {
   run(vite, ["build"], { ...process.env, DZ23_PRERENDER_STAGE: "1" });
+  run(join(root, "scripts", "public-hydration.mjs"), [
+    join(root, "dist", "client"),
+    join(root, "ssg-pages.json"),
+  ]);
   run(join(root, "scripts", "verificar-ssg.mjs"), [join(root, "dist", "client")]);
   await cp(join(root, "dist", "client"), join(temp, "client"), { recursive: true });
   const env = { ...process.env };

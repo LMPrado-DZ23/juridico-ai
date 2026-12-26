@@ -42,6 +42,8 @@ jobs:
         run: npm test -- --run
       - name: Contrato do catálogo fiscal
         run: node --experimental-strip-types --test packages/contracts/tests/fiscal.test.mjs
+      - name: Contrato de hidratação pública
+        run: node --test apps/web/scripts/public-hydration.check.mjs
       - name: Frontend lint — Web, Mobile e Desktop
         run: npm run lint
       - name: Production build

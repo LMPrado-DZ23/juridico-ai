@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Correções de integração Web e primeira pintura
+
+- Base `9ad5b2e`. Backend [52018628420](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628420) e guard [52018628431](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628431) passaram. O [frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628545) falhou em E2E autenticado e Lighthouse.
+- O relatório autenticado mostrou que o contrato de processos estava fechado antes de chamar a API. A execução de integração agora pode exercitar o FastAPI sintético exclusivamente em desenvolvimento com sinalizador explícito e endereço local fixo. Produção permanece fechada. A homologação do contrato completo continua pendente.
+- Relatórios Lighthouse desse SHA mostraram LCP mediano de aproximadamente 3,9 s na página inicial e 3,5 s em áreas jurídicas. A divisão do LCP atribuiu a maior parte ao atraso de renderização do texto. O build agora prepara a hidratação das oito páginas estáticas após a primeira oportunidade de pintura e remove pré-carregamentos de módulos dessas páginas. Os limites Lighthouse não mudaram.
+- Build local completo passou, incluindo validação das oito páginas. O menu móvel de uma página pré-renderizada abriu em Chromium sem erros de página. Teste de ambiente sintético 2/2 e teste de transformação HTML 2/2 passaram. Typecheck passou e lint focal passou. O lint geral mantém um aviso anterior de hooks.
+- Novo CI e medição de desempenho após a mudança permanecem pendentes. Indicador frontend Web 0/121, celular 0/5, computador sem MUST, total 0/134. Portões abertos. Estimativa condicional Web 8 a 14 semanas e W-1 3 a 6 dias úteis após correções e revisão. Risco principal é a homologação E2E integrada.
+
 ## CI do SHA 0a9393f
 
 - Backend e guard têm resultados no [CI backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012964765) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012964747). O guard passou. A consulta do resultado final de backend ainda precisa ser repetida após falha de conexão com GitHub.
