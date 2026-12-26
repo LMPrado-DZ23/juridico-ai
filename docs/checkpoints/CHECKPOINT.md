@@ -1,5 +1,22 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint 26/12/2026 — provedores fiscais e correção de testes
+
+- Branch `fatia/passkeys-webauthn`. Base entregue `71551d5`. O CI de backend e o guard passaram nesse SHA. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52008604538) apresentou 15 falhas em testes de autenticação com mocks do contrato anterior. Os três arquivos de teste foram corrigidos e 21 testes focados passaram localmente. A confirmação no novo SHA permanece pendente.
+- A prioridade fiscal consta do ADR-022 e da §33. O catálogo distingue o motor próprio `open_notas_br`, OpenNota e Fiscal Contora. Os adaptadores internos exigem política explícita de empresa e provedor. A emissão em produção permanece sem rota pública e sem homologação.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) na matriz frontend. Na matriz de produto, separadamente, Web 0/47, celular 0/4, computador 0/1 e total 0/68, todos 0%. A contagem exige PASS ou CI_VERIFIED no SHA entregue. Portões G-WEB-1, G-WEB-2 e G-WEB-3 abertos.
+- Estimativa condicional de 3 a 6 dias úteis para W-1 após CI e revisão independente, e 8 a 14 semanas para homologação Web com backend disponível. Riscos principais são a CI integrada, o provedor WebAuthn e a homologação fiscal. As datas precisam ser revistas após o próximo CI.
+
+## Checkpoint 26/12/2026 — passkeys e prioridade fiscal
+
+- Branch `fatia/passkeys-webauthn`, SHA entregue `71551d5`. O PR #11 recebeu o ajuste de sessão dos testes autenticados e formatação no SHA `79e27e5`. Nenhuma alteração foi publicada em produção.
+- Backend gates [run 52008604481](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52008604481) passou no SHA `71551d5`. Guard da matriz [run 52008604515](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52008604515) passou. Frontend gates [run 52008604538](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52008604538) estava em execução na consulta.
+- API local com 90 testes aprovados e três testes transacionais de recuperação aprovados em PostgreSQL descartável. Web passou typecheck, lint com um aviso anterior e build com pré-renderização de oito páginas. A primeira execução unitária Web teve 16 testes aprovados e três erros de inicialização de workers, portanto falhou. Nova execução está em andamento.
+- Passkeys e recuperação têm implementação local com limites documentados em `docs/seguranca/PASSKEYS.md`. Falta homologação WebAuthn real, política de remoção no provedor e integração de step-up às futuras rotas de chave de API e certificado.
+- Prioridade fiscal informada pelo dono em `ADR-022`: motor `open_notas_br`, API OpenNota e Fiscal Contora. O catálogo e os adaptadores internos não autorizam emissão. Integração e homologação por empresa continuam pendentes.
+- Matriz frontend, contagem oficial de MUST no SHA entregue, sem promoção de linhas por testes locais — Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). Matriz de produto, separada — Web 0/47 (0%), celular 0/4 (0%), computador 0/1 (0%), total 0/68 (0%). Os demais itens pertencem a portões de piloto, escritório e edição local. Nenhum portão fechado.
+- Estimativa condicional mantida do plano — 3 a 6 dias úteis para W-1 após correção de CI e revisão independente, 8 a 14 semanas para homologação Web com backend disponível. Celular e computador seguem os portões anteriores. Riscos principais são CI autenticado, provedor WebAuthn e homologação fiscal. Reestimar com evidências no próximo SHA.
+
 ## Checkpoint W-1 — site público e PWA
 
 - Branch de trabalho `fatia/w1-reconciliacao-verificacao`, base `48a15fbbdaa1059175c1173d89e28f9edee4007f`. Alterações ainda locais, sem SHA de entrega.

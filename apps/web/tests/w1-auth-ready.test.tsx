@@ -11,6 +11,12 @@ const mocks = vi.hoisted(() => {
     getSession: vi.fn(),
     onAuthStateChange: vi.fn(),
     verify: vi.fn(),
+    mfa: {
+      getAuthenticatorAssuranceLevel: async () => ({
+        data: { currentLevel: "aal1", nextLevel: "aal1" },
+        error: null,
+      }),
+    },
   };
 });
 vi.mock("@/integrations/supabase/client", () => ({

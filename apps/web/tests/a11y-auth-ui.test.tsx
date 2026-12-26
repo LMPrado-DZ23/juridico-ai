@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
   signIn: vi.fn(),
   getUser: vi.fn(),
+  signal: new AbortController().signal,
 }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -21,6 +22,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/lib/auth-availability", () => ({ isAuthConfigured: true }));
 vi.mock("@/services/auth/legacy-token", () => ({ getLegacyTokenUser: mocks.getUser }));
 vi.mock("@/integrations/supabase/client", () => ({
+  legacySessionSignal: () => mocks.signal,
   clearLegacyAuthMemory: vi.fn(),
   supabase: {
     auth: {
@@ -28,6 +30,12 @@ vi.mock("@/integrations/supabase/client", () => ({
       getUser: mocks.getUser,
       signUp: mocks.signUp,
       signInWithPassword: mocks.signIn,
+      mfa: {
+        getAuthenticatorAssuranceLevel: async () => ({
+          data: { currentLevel: "aal1", nextLevel: "aal1" },
+          error: null,
+        }),
+      },
     },
   },
 }));
@@ -51,7 +59,8 @@ describe("acessibilidade de autenticação", () => {
     const { container } = render(<LoginPage />);
     expect(screen.getByRole("status").textContent).toContain("Verificando");
     expect(
-      (screen.getByRole("button", { name: "Acessar Sistema" }) as HTMLButtonElement).disabled,
+      (screen.getByRole("button", { name: "Entrar com senha e 2FA" }) as HTMLButtonElement)
+        .disabled,
     ).toBe(true);
     finish({ data: { session: null }, error: null });
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
