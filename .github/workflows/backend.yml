@@ -79,5 +79,7 @@ jobs:
           apps/api/tests/test_passkey_step_up.py
           apps/api/tests/test_recovery_operations.py
           apps/api/tests/test_fiscal_contora.py
+          apps/api/tests/test_fiscal_opennota.py
+          apps/api/tests/test_open_notas_br.py
       - name: PostgreSQL RLS integration tests
         run: uv run --project apps/api pytest apps/api/tests/integration -m integration

@@ -1599,3 +1599,13 @@ As linhas com portão G-LOCAL são preliminares: prioridade e aceite definitivos
 **Pendentes do dono** (também em §29.6): aprovar a tabela de preços; escolher o provedor de pagamento; aprovar os termos de licença da Edição Local; decidir o teste grátis e o desconto do piloto.
 
 Ratificação pelo merge do PR que introduz esta seção.
+
+## 33. Prioridade dos provedores fiscais
+
+Decisão do proprietário em 26/12/2026, detalhada no [ADR-022](../adr/ADR-022-prioridade-provedores-fiscais.md).
+
+1. Priorizar o motor próprio `open_notas_br`.
+2. Disponibilizar a API comercial OpenNota como alternativa por empresa.
+3. Avaliar Fiscal Contora como alternativa por empresa, conforme cobertura e cota contratada.
+
+A seleção deve ser explícita no servidor. Não realizar troca automática após tentativa de emissão. Persistir idempotência, reconciliar resultados incertos e homologar por documento, ambiente e município antes da operação. A decisão não autoriza contratação, gasto ou emissão real. Os requisitos existentes da matriz mantêm seus critérios e portões.

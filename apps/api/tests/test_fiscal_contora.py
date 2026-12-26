@@ -14,6 +14,12 @@ from dz23_api.fiscal_contora import (
     NfseTaker,
     _http,
 )
+from dz23_api.fiscal_policy import FiscalTenantPolicy
+
+
+def contora_adapter(config, transport):
+    policy = FiscalTenantPolicy(tenant_id=config.tenant_id, provider="fiscal_contora")
+    return FiscalContoraAdapter(config, policy, transport)
 
 
 def test_transport_timeout_is_sanitized(monkeypatch):
@@ -83,7 +89,7 @@ def test_draft_and_status_use_bound_tenant_and_stable_idempotency(config, draft)
         result = response(document_id)
         return HttpResult(201 if method == "POST" else 200, result.headers, result.body)
 
-    adapter = FiscalContoraAdapter(config, transport)
+    adapter = contora_adapter(config, transport)
     assert adapter.create_draft(config.tenant_id, draft, key).id == document_id
     assert adapter.create_draft(config.tenant_id, draft, key).id == document_id
     assert adapter.get_status(config.tenant_id, document_id).status == "draft"
@@ -104,7 +110,7 @@ def test_other_tenant_never_calls_transport(config, draft):
     def forbidden(*args):
         pytest.fail("Transporte não deveria ser chamado")
 
-    adapter = FiscalContoraAdapter(config, forbidden)
+    adapter = contora_adapter(config, forbidden)
     with pytest.raises(ContoraError, match="tenant_nao_autorizado"):
         adapter.create_draft(uuid4(), draft, uuid4())
     with pytest.raises(ContoraError, match="tenant_nao_autorizado"):
@@ -123,7 +129,7 @@ def test_other_tenant_never_calls_transport(config, draft):
     ],
 )
 def test_errors_are_sanitized(config, draft, status, code, uncertain):
-    adapter = FiscalContoraAdapter(
+    adapter = contora_adapter(
         config,
         lambda *args: HttpResult(status, {"Retry-After": "30"}, b"sensitive upstream detail"),
     )
@@ -135,10 +141,10 @@ def test_errors_are_sanitized(config, draft, status, code, uncertain):
 
 
 def test_invalid_response_and_mismatched_status_are_rejected(config, draft):
-    adapter = FiscalContoraAdapter(config, lambda *args: HttpResult(201, {}, b"bad"))
+    adapter = contora_adapter(config, lambda *args: HttpResult(201, {}, b"bad"))
     with pytest.raises(ContoraError, match="resposta_invalida") as error:
         adapter.create_draft(config.tenant_id, draft, uuid4())
     assert error.value.uncertain
-    adapter = FiscalContoraAdapter(config, lambda *args: response(uuid4()))
+    adapter = contora_adapter(config, lambda *args: response(uuid4()))
     with pytest.raises(ContoraError, match="resposta_invalida"):
         adapter.get_status(config.tenant_id, uuid4())

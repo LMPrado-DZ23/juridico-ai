@@ -14,6 +14,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 
+from dz23_api.fiscal_policy import FiscalPolicyError, FiscalTenantPolicy
+
 _BASE = "https://fiscal.contora.com.br/api/v1"
 _MAX_RESPONSE = 1_048_576
 
@@ -161,8 +163,11 @@ class ContoraDocument(BaseModel):
 class FiscalContoraAdapter:
     """A configuração deve vir de um vínculo servidor entre tenant e emitente."""
 
-    def __init__(self, config: ContoraConfig, transport: Transport = _http):
+    def __init__(
+        self, config: ContoraConfig, policy: FiscalTenantPolicy, transport: Transport = _http
+    ):
         self._config = config
+        self._policy = policy
         self._transport = transport
 
     def _call(
@@ -175,6 +180,10 @@ class FiscalContoraAdapter:
     ) -> ContoraDocument:
         if tenant_id != self._config.tenant_id:
             raise ContoraError("tenant_nao_autorizado")
+        try:
+            self._policy.require(tenant_id, "fiscal_contora")
+        except FiscalPolicyError:
+            raise ContoraError("provedor_nao_autorizado") from None
         headers = {
             "Accept": "application/json",
             "Authorization": f"Bearer {self._config.token.get_secret_value()}",

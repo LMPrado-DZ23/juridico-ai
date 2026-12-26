@@ -29,6 +29,8 @@ empresas, o servidor deve resolver a configuração por associação autorizada 
 segredo próprio de cada emitente. Passe ao adaptador o tenant do contexto
 autorizado pelo servidor. Nunca use um tenant recebido do cliente como prova
 de autorização. O adaptador recusa um tenant diferente do vínculo configurado.
+O construtor também exige `FiscalTenantPolicy` com seleção explícita
+`fiscal_contora` para o mesmo tenant. Veja `FISCAL_OPENNOTA.md`.
 Não há integração automática com o contexto de autorização ou persistência.
 Antes de ligar uma rota futura, defina permissões, vínculo de documento e
 auditoria por empresa e valide o isolamento entre empresas.
