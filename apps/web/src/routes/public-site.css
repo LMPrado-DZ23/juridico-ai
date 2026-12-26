@@ -1,0 +1,57 @@
+/* Regras limitadas à experiência pública. */
+html:has([data-site-publico]) {
+  scroll-padding-top: 84px;
+}
+[data-site-publico] {
+  --public-action: #10263a;
+  --public-focus: #1d4ed8;
+}
+[data-site-publico] :focus-visible {
+  outline: 2px solid var(--public-focus);
+  outline-offset: 3px;
+}
+[data-site-publico] section[id] {
+  scroll-margin-top: 84px;
+}
+.public-mobile-cta {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 1023px) {
+  /* Durante a navegação por teclado, a barra acompanha o fluxo da página
+     para nunca encobrir o controle focado, inclusive antes da hidratação. */
+  html:has([data-site-publico] :focus-visible) .public-mobile-cta {
+    position: static;
+  }
+  [data-site-publico]:has(:focus-visible) {
+    padding-bottom: 0;
+  }
+  html:has(.public-mobile-cta) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  [data-site-publico] {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-site-publico] *,
+  [data-site-publico] *::before,
+  [data-site-publico] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.public-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border-radius: 6px;
+  background: #10263a;
+  color: white;
+  font-weight: 600;
+}
+.public-action:hover {
+  background: #173b59;
+}

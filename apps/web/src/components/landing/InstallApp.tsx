@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -8,6 +8,7 @@ interface InstallEvent extends Event {
 }
 
 export function InstallApp() {
+  const helpId = useId();
   const [prompt, setPrompt] = useState<InstallEvent | null>(null);
   const [help, setHelp] = useState(false);
   const [installed, setInstalled] = useState(false);
@@ -62,21 +63,25 @@ export function InstallApp() {
           type="button"
           onClick={() => void install()}
           aria-expanded={prompt ? undefined : help}
+          aria-controls={prompt ? undefined : helpId}
         >
           {prompt ? "Instalar aplicativo" : "Como instalar"}
         </Button>
-        {help && (
-          <div className="mt-4 max-w-xl space-y-2 text-sm text-slate-700" role="status">
-            <p>
-              No iPhone ou iPad, abra no Safari, toque em Compartilhar e em Adicionar à Tela de
-              Início.
-            </p>
-            <p>
-              No Android ou computador, procure Instalar aplicativo no menu do navegador. A opção
-              depende do navegador e da conexão segura.
-            </p>
-          </div>
-        )}
+        <div
+          id={helpId}
+          hidden={!help}
+          className="mt-4 max-w-xl space-y-2 text-sm text-slate-700"
+          role="status"
+        >
+          <p>
+            No iPhone ou iPad, abra no Safari, toque em Compartilhar e em Adicionar à Tela de
+            Início.
+          </p>
+          <p>
+            No Android ou computador, procure Instalar aplicativo no menu do navegador. A opção
+            depende do navegador e da conexão segura.
+          </p>
+        </div>
       </div>
     </section>
   );

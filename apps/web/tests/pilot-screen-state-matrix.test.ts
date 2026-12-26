@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 type StateKey = "loading" | "empty" | "error" | "forbidden" | "offline" | "incomplete";
@@ -23,8 +24,16 @@ const screens: ScreenAcceptance[] = [
       loading: { kind: "explicit", pattern: /isLoading|role="status"/ },
       empty: { kind: "explicit", pattern: /Nenhum|nenhum|vazio|sem processos/i },
       error: { kind: "explicit", pattern: /isError|role="alert"|erro/i },
-      forbidden: { kind: "explicit", pattern: /forbidden|sem permissão|permissão/i },
-      offline: { kind: "explicit", pattern: /offline|conexão/i },
+      forbidden: {
+        kind: "delegated",
+        source: "src/modules/legal-process/pages/process-presentation.ts",
+        pattern: /case "forbidden":[\s\S]*?permissão/i,
+      },
+      offline: {
+        kind: "delegated",
+        source: "src/modules/legal-process/pages/process-presentation.ts",
+        pattern: /case "offline":[\s\S]*?Sem conexão/i,
+      },
       incomplete: {
         kind: "explicit",
         pattern:
@@ -39,8 +48,16 @@ const screens: ScreenAcceptance[] = [
       loading: { kind: "explicit", pattern: /isLoading|role="status"/ },
       empty: { kind: "explicit", pattern: /Nenhum|nenhum|vazio|indisponível/i },
       error: { kind: "explicit", pattern: /isError|role="alert"|erro/i },
-      forbidden: { kind: "explicit", pattern: /forbidden|sem permissão|permissão/i },
-      offline: { kind: "explicit", pattern: /offline|conexão/i },
+      forbidden: {
+        kind: "delegated",
+        source: "src/modules/legal-process/pages/process-presentation.ts",
+        pattern: /case "forbidden":[\s\S]*?permissão/i,
+      },
+      offline: {
+        kind: "delegated",
+        source: "src/modules/legal-process/pages/process-presentation.ts",
+        pattern: /case "offline":[\s\S]*?Sem conexão/i,
+      },
       incomplete: { kind: "explicit", pattern: /incomplet|bloquead|autos/i },
     },
   },
@@ -186,7 +203,8 @@ const screens: ScreenAcceptance[] = [
 ];
 
 function source(relativePath: string): string {
-  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  return readFileSync(resolve(root, relativePath), "utf8");
 }
 
 describe("FE-36 matriz executável de estados do piloto web", () => {
@@ -207,6 +225,9 @@ describe("FE-36 matriz executável de estados do piloto web", () => {
         continue;
       }
       const evidenceSource = evidence.kind === "delegated" ? source(evidence.source) : content;
+      if (evidence.kind === "delegated" && evidence.source.endsWith("process-presentation.ts")) {
+        expect(content).toContain("processQueryMessage(");
+      }
       expect(evidenceSource, `${screen.id} não demonstra o estado ${state}`).toMatch(
         evidence.pattern,
       );

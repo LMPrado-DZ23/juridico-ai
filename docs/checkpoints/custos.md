@@ -4,6 +4,7 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 
 | Data | Fase | Fatia | Provedor | Estimado (R$) | Real (R$) | Observação |
 |---|---|---|---|---|---|---|
+| 26/12/2026 | Web W-1 | Reconciliação RQ-48 e PWA | Codex, agentes locais e Qwen | não informado pelo provedor | não mensurado | Qwen adversarial executado em três rodadas. Uma rodada adicional aguarda decisão do proprietário. Não houve nova chamada paga nesta etapa do PWA. |
 | 23/12/2026 | Frontend web | FE-14-08 teste de exportação CSV | Codex; MCP reviewer recusado antes de chamada ao provedor; GitHub Actions | não mensurado | não mensurado | Nenhum valor de provedor observado; runner CI em 2 attempts após score Lighthouse transitório; gravação da evidência process export |
 | 18/12/2026 | F1 | F1-01 fundação FastAPI/RLS | Codex + 3 subagentes locais | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão |
 | 18/12/2026 | F1 | F1-02 membership, casos e RLS HTTP | Codex + 3 subagentes locais | não mensurado | não mensurado | Ferramentas locais; sem valor financeiro observável nesta sessão; typecheck adicional não funcional e não usado como gate |
@@ -90,3 +91,9 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 20/12/2026 | Frontend web | FE-20-24 limpeza fail-closed do vault documental legado | Codex; auto-revisão de consumidores; Vitest, ESLint e diff check | não mensurado | não mensurado | Sem valor financeiro observável nesta sessão; API/Storage documental real, E2E, typecheck/build pós-edição, CI remoto e revisão independente permanecem pendentes |
 | 20/12/2026 | Frontend web | FE-20-25 limpeza fail-closed do Core e telemetria legados | Codex; auto-revisão de consumidores; Vitest, TypeScript, ESLint e diff check | não mensurado | não mensurado | Sem valor financeiro observável nesta sessão; telemetria/assinatura reais, contrato FastAPI/MCP, E2E, build pós-edição, CI remoto e revisão independente permanecem pendentes |
 | 20/12/2026 | Frontend web | FE-20-26 remoção de hooks Supabase órfãos e Command Center fail-closed | Codex; auto-revisão de consumidores; Vitest, TypeScript, ESLint e diff check | não mensurado | não mensurado | Sem valor financeiro observável nesta sessão; indicadores/gateway reais, contrato FastAPI/MCP, E2E, build pós-edição, CI remoto e revisão independente permanecem pendentes |
+
+| 25/12/2026 | W-1 reconciliação §32 | Codex e revisão independente local | não mensurado | não mensurado | Qwen e Antigravity sem revisão válida; custos de tentativas externas não informados |
+
+
+## Verificação local adicional W-1
+- Revisão local por agentes e testes locais de navegador, build e Lighthouse. Custo financeiro não mensurado. Não houve chamada adicional deliberada a Qwen nesta rodada.

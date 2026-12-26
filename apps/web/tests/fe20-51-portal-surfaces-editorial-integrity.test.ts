@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const files = [
   "src/routes/portal-cliente/processos.tsx",
@@ -11,7 +12,8 @@ const files = [
   "src/routes/portal-cliente/solicitacoes.tsx",
 ];
 
-const read = (file: string) => fs.readFileSync(path.resolve(process.cwd(), file), "utf8");
+const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (file: string) => fs.readFileSync(path.resolve(webRoot, file), "utf8");
 
 describe("FE-20-51 Portal do Cliente: superfícies editoriais", () => {
   it("padroniza títulos e contexto nas seis rotas", () => {

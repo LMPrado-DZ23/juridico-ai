@@ -11,7 +11,9 @@ describe("FE-04-14 casca autenticada e centro de trabalho", () => {
     const shell = read("src/components/layout/SidebarLayout.tsx");
 
     expect(shell).toContain("rounded-md border bg-card p-8 text-center shadow-none");
-    expect(shell).toContain("w-full rounded-md border bg-muted/50");
+    expect(shell).toContain("Buscar páginas");
+    expect(shell).toContain('type="search"');
+    expect(shell).toContain("rounded-md border bg-muted/50");
     expect(shell).not.toContain("w-full pl-10 pr-4 py-2 rounded-full");
   });
 

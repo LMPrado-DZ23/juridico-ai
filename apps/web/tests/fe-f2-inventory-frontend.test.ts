@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { InventarioSchema } from "@/modules/legal-process/components/InventoryTab";
+import { inventarioTemEvidencia } from "@/modules/legal-process/components/inventory-integrity";
 
 const componentPath = resolve(
   process.cwd(),
@@ -67,7 +68,9 @@ describe("F2-01 inventário frontend", () => {
   it("não trata 0/0 como prova de processamento completo", () => {
     expect(componentSource).toMatch(/Isso\s+não\s+prova que os autos foram processados\./);
     expect(componentSource).toContain("inventarioTemEvidencia(data)");
-    expect(componentSource).toContain("Nenhuma contagem fictícia foi exibida.");
+    expect(inventarioTemEvidencia(inventarioVazio)).toBe(false);
+    expect(componentSource).toContain("Nenhuma contagem foi exibida.");
+    expect(componentSource).toContain("Os dados anteriores foram ocultados.");
   });
 
   it("mantém autos incompletos enquanto arquivo ou página não estiver contabilizado", () => {

@@ -67,6 +67,7 @@ export function LegalAreaCatalog({ compact = false, limit }: LegalAreaCatalogPro
           {area.status === "piloto" && (
             <Link
               to="/auth/register"
+              aria-label={`Solicitar acesso à área ${area.name}`}
               className="mt-6 inline-flex items-center text-sm font-semibold text-[#173b59] hover:text-violet-700"
             >
               Solicitar acesso <ArrowUpRight className="ml-1 h-4 w-4" />

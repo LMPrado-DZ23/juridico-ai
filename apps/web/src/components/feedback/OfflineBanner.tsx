@@ -13,7 +13,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      aria-live="assertive"
+      aria-live="polite"
       className="border-b bg-destructive/10 px-4 py-2 text-sm text-destructive"
     >
       <p className="flex items-center gap-2 font-medium">

@@ -9,7 +9,12 @@ const source = readFileSync(
 
 describe("FE-20-38 catálogo de áreas: composição editorial", () => {
   it("mantém o título como primeiro ponto de hierarquia", () => {
-    expect(source).toContain('<h1 className="text-4xl font-semibold');
+    const heading = source.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/)?.[0];
+    expect(heading).toBeDefined();
+    expect(heading).toContain("font-serif");
+    expect(heading).toContain("font-semibold");
+    expect(heading).toContain("Uma plataforma para todo o setor jurídico.");
+    expect(source.indexOf("<h1")).toBeLessThan(source.indexOf("<h2"));
     expect(source).not.toContain("uppercase tracking-[0.2em]");
   });
 

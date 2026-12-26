@@ -20,8 +20,13 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
   it("não altera perfil nem publica avatar sem contrato de identidade", () => {
     const profile = read("src/routes/perfil.tsx");
 
-    expect(profile).toContain('permission="settings.view"');
-    expect(profile).toContain("Perfil indisponível");
+    expect(profile).toContain("isAuthenticated");
+    expect(profile).toContain("hasProfileError");
+    expect(profile).toContain("ConnectedProfileEditor");
+    expect(profile).toMatch(
+      /if\s*\(\s*!isAuthenticated\s*\|\|\s*hasProfileError\s*\|\|\s*!user\?\.id\s*\|\|\s*!profile\?\.company_id\s*\|\|\s*profile\.id\s*!==\s*user\.id\s*\)\s*\{\s*return\s*<p role="alert">Entre com uma sessão válida para consultar seu perfil\.<\/p>/,
+    );
+    expect(profile).toContain("Entre com uma sessão válida para consultar seu perfil.");
     expect(profile).toContain('role="status"');
     expect(profile).not.toContain("supabase");
     expect(profile).not.toContain("getPublicUrl");
@@ -30,10 +35,12 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
   });
 
   it("não valida nem aceita convite diretamente no navegador", () => {
-    const register = read("src/routes/auth/register.tsx");
+    const register = read("src/pages/auth/RegisterPage.tsx");
 
-    expect(register).toContain("Convites estão temporariamente indisponíveis");
-    expect(register).toContain("Não é possível concluir um convite");
+    expect(register).toContain("Convite indisponível");
+    expect(register).toContain(
+      "Este convite ainda não pode ser validado e consumido pelo serviço autorizado.",
+    );
     expect(register).not.toContain('from("user_invites"');
     expect(register).not.toContain('.eq("token", token)');
     expect(register).not.toContain("aguarda confirmação do serviço autorizado");

@@ -12,6 +12,7 @@ describe("ícones instaláveis do PWA", () => {
         (item: { sizes: string }) => item.sizes === `${size}x${size}`,
       );
       expect(icon).toBeDefined();
+      expect(icon.purpose.split(/\s+/)).toContain("maskable");
       const bytes = publicFile(icon.src.slice(1));
       expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
       expect(bytes.readUInt32BE(16)).toBe(size);

@@ -1,3 +1,8 @@
+import {
+  gotoAuthenticated,
+  installAuthenticatedSession,
+  reloadAuthenticated,
+} from "./authenticated-session-harness";
 import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
@@ -9,7 +14,6 @@ test.skip(
   "Executado somente com FastAPI, PostgreSQL e seed sintético do E2E autenticado.",
 );
 
-const SUPABASE_STORAGE_KEY = "sb-example-auth-token";
 const JWT_SECRET = process.env.DZ23_JWT_SECRET ?? "e2e-only-secret-that-is-long-enough-123456";
 const ISSUER = process.env.DZ23_JWT_ISSUER ?? "https://issuer.test";
 const AUDIENCE = process.env.DZ23_JWT_AUDIENCE ?? "juridico-ai-api";
@@ -89,30 +93,7 @@ async function prepareAuthenticatedPage(
     }
     await route.continue();
   });
-  await page.addInitScript(
-    ({ key, accessToken: sessionToken, subject: sessionSubject }) => {
-      const expiresAt = Math.floor(Date.now() / 1000) + 900;
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          access_token: sessionToken,
-          token_type: "bearer",
-          expires_in: 900,
-          expires_at: expiresAt,
-          refresh_token: `e2e-refresh-${sessionSubject}`,
-          user: {
-            id: sessionSubject,
-            aud: "authenticated",
-            role: "authenticated",
-            email: `${sessionSubject}@e2e.invalid`,
-            app_metadata: {},
-            user_metadata: {},
-          },
-        }),
-      );
-    },
-    { key: SUPABASE_STORAGE_KEY, accessToken, subject },
-  );
+  await installAuthenticatedSession(page, { subject, tenantId, accessToken, permissions });
 }
 
 async function dismissFirstRunOverlays(page: Page) {
@@ -332,7 +313,7 @@ test.describe("Central MCP autenticada", () => {
       (response) =>
         response.url().endsWith("/api/v1/mcp/executar") && response.request().method() === "POST",
     );
-    await page.goto("/e2e/mcp");
+    await gotoAuthenticated(page, "/e2e/mcp");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
       timeout: 15_000,
@@ -354,7 +335,7 @@ test.describe("Central MCP autenticada", () => {
       (response) =>
         response.url().endsWith("/api/v1/mcp/executar") && response.request().method() === "POST",
     );
-    await page.goto("/e2e/mcp");
+    await gotoAuthenticated(page, "/e2e/mcp");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Central MCP" })).toBeVisible({
       timeout: 15_000,
@@ -374,7 +355,7 @@ test.describe("Central MCP autenticada", () => {
         new URL(response.url()).pathname === "/api/v1/casos" &&
         response.request().method() === "GET",
     );
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({ timeout: 15_000 });
@@ -397,7 +378,7 @@ test.describe("Central MCP autenticada", () => {
       "process.view",
       "process.export",
     ]);
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
@@ -430,7 +411,7 @@ test.describe("Central MCP autenticada", () => {
       const payload = await response.json();
       await route.fulfill({ response, json: { ...payload, total: payload.items.length + 1 } });
     });
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByText("Lista possivelmente incompleta")).toBeVisible();
     await expect(page.getByRole("button", { name: "Exportar" })).toBeDisabled();
@@ -441,7 +422,7 @@ test.describe("Central MCP autenticada", () => {
   }) => {
     test.setTimeout(90_000);
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
     });
@@ -487,7 +468,7 @@ test.describe("Central MCP autenticada", () => {
       });
     });
 
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -511,7 +492,7 @@ test.describe("Central MCP autenticada", () => {
       await route.abort("failed");
     });
 
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -542,7 +523,7 @@ test.describe("Central MCP autenticada", () => {
       });
     });
 
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -565,7 +546,7 @@ test.describe("Central MCP autenticada", () => {
       });
     });
 
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -586,7 +567,7 @@ test.describe("Central MCP autenticada", () => {
       });
     });
 
-    await page.goto("/processos");
+    await gotoAuthenticated(page, "/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -617,7 +598,7 @@ test.describe("Central MCP autenticada", () => {
       await route.continue();
     });
 
-    await page.goto(`/processos/${CASE_A}`, { waitUntil: "domcontentloaded" });
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await expect.poll(() => requestStarted).toBe(true);
     await expect(page.getByText("Carregando processo...")).toBeVisible();
     releaseResponse();
@@ -684,7 +665,7 @@ test.describe("Central MCP autenticada", () => {
         });
       });
 
-      await page.goto("/processos");
+      await gotoAuthenticated(page, "/processos");
       await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
         timeout: 15_000,
       });
@@ -752,7 +733,7 @@ test.describe("Central MCP autenticada", () => {
         autosContractRequests.push(`${request.method()} ${url.pathname}`);
       }
     });
-    await page.goto(`/processos/${CASE_A}`);
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
@@ -826,7 +807,7 @@ test.describe("Central MCP autenticada", () => {
       });
     });
 
-    await page.goto(`/processos/${CASE_A}`);
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
@@ -848,7 +829,7 @@ test.describe("Central MCP autenticada", () => {
 
   test("expõe o upload multipart e informa os metadados ainda não suportados", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.goto("/documentos");
+    await gotoAuthenticated(page, "/documentos");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Central Documental" })).toBeVisible({
@@ -871,7 +852,7 @@ test.describe("Central MCP autenticada", () => {
     // Upload multipart + navegação real até o inventário excede 30 s no runner Windows local.
     test.setTimeout(90_000);
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.goto("/documentos");
+    await gotoAuthenticated(page, "/documentos");
 
     await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
       timeout: 30_000,
@@ -912,7 +893,7 @@ test.describe("Central MCP autenticada", () => {
         /Consulte o inventário do processo antes de afirmar que os autos estão completos/,
       ),
     ).toBeVisible();
-    await page.goto(`/processos/${CASE_A}`);
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
@@ -943,7 +924,7 @@ test.describe("Central MCP autenticada", () => {
     );
     await expect(page.getByRole("heading", { name: "Autos incompletos" })).toBeVisible();
 
-    await page.reload();
+    await reloadAuthenticated(page);
     await expect(page.getByRole("heading", { name: "Caso E2E A" })).toBeVisible({
       timeout: 15_000,
     });
@@ -978,7 +959,7 @@ test.describe("Central MCP autenticada", () => {
     expect(partResponse.status()).toBe(200);
 
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.goto("/documentos");
+    await gotoAuthenticated(page, "/documentos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Central Documental" })).toBeVisible();
     const storageKey = uploadResumeStorageKey("e2e-user-a", TENANT_A);
@@ -988,7 +969,7 @@ test.describe("Central MCP autenticada", () => {
       { key: storageKey, uploadId: session.id, processId: CASE_A },
     );
 
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await reloadAuthenticated(page);
     await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
       timeout: 15_000,
     });
@@ -1028,7 +1009,7 @@ test.describe("Central MCP autenticada", () => {
 
   test("mantém a Sala de debate sem execução simulada", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
-    await page.goto("/debate");
+    await gotoAuthenticated(page, "/debate");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Sala de debate" })).toBeVisible({
@@ -1040,7 +1021,7 @@ test.describe("Central MCP autenticada", () => {
 
   test("mantém minutas e fila bloqueadas sem contrato de decisão humana", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "draft.view"]);
-    await page.goto("/pecas-juridicas");
+    await gotoAuthenticated(page, "/pecas-juridicas");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Minutas jurídicas", exact: true })).toBeVisible(
@@ -1052,7 +1033,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
 
-    await page.goto("/aprovacoes");
+    await gotoAuthenticated(page, "/aprovacoes");
     await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
       {
         timeout: 15_000,
@@ -1064,7 +1045,7 @@ test.describe("Central MCP autenticada", () => {
 
   test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.goto("/auditoria");
+    await gotoAuthenticated(page, "/auditoria");
     await dismissFirstRunOverlays(page);
 
     await expect(page.getByRole("heading", { name: "Auditoria e privacidade" })).toBeVisible({
@@ -1073,7 +1054,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("Indisponível").first()).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Solicitar exportação" })).toBeDisabled();
 
-    await page.goto("/configuracoes");
+    await gotoAuthenticated(page, "/configuracoes");
     await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible({
       timeout: 15_000,
     });
@@ -1102,7 +1083,6 @@ test.describe("Central MCP autenticada", () => {
             );
             await visualPage.addInitScript(() => {
               localStorage.setItem("dz23_onboarding_done_v1", "1");
-              localStorage.setItem("dz23_cookie_consent_v1", "rejected");
             });
             // Firefox may keep network activity alive after the document is usable;
             // route readiness and stable authenticated content are asserted below.

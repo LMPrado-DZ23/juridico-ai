@@ -1,3 +1,4 @@
+import { ProcessReconciliationNotice } from "./ProcessReconciliationNotice";
 import { useParams } from "@tanstack/react-router";
 import {
   useProcess,
@@ -37,22 +38,23 @@ import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
 import { InventoryTab } from "../components/InventoryTab";
+import { useAuth } from "@/hooks/use-auth";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { ApiClientError } from "@/services/api-client";
+import { processQueryMessage } from "./process-presentation";
 
-function RelatedUnavailable({ resource }: { resource: string }) {
+function RelatedUnavailable({ resource, error }: { resource: string; error: unknown }) {
   return (
     <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
-      {resource} indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi
-      carregado.
+      {resource} — {processQueryMessage(error, "estes dados")} Nenhum dado foi exibido.
     </div>
   );
 }
 
 export function ProcessDetailsPage() {
+  const { user, profile, loading, hasProfileError, isAuthenticated } = useAuth();
   const { processId } = useParams({ from: "/processos/$processId" });
   const {
     data: process,
@@ -61,10 +63,22 @@ export function ProcessDetailsPage() {
     error,
     refetch: refetchProcess,
   } = useProcess(processId);
-  const { data: events, isError: eventsUnavailable } = useProcessEvents(processId);
-  const { data: reminders, isError: remindersUnavailable } = useProcessReminders(processId);
-  const { data: parties, isError: partiesUnavailable } = useProcessParties(processId);
-  const { data: fees, isError: feesUnavailable } = useProcessFees(processId);
+  const {
+    data: events,
+    isError: eventsUnavailable,
+    error: eventsError,
+  } = useProcessEvents(processId);
+  const {
+    data: reminders,
+    isError: remindersUnavailable,
+    error: remindersError,
+  } = useProcessReminders(processId);
+  const {
+    data: parties,
+    isError: partiesUnavailable,
+    error: partiesError,
+  } = useProcessParties(processId);
+  const { data: fees, isError: feesUnavailable, error: feesError } = useProcessFees(processId);
   const searchParams = useSearch({ strict: false }) as Record<string, string | undefined>;
   const [aba, setAba] = useState<string>(searchParams?.aba ?? "events");
 
@@ -104,6 +118,20 @@ export function ProcessDetailsPage() {
     toast.info("Tarefas aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
   };
 
+  if (loading) return <p role="status">Validando sessão...</p>;
+  if (
+    !isAuthenticated ||
+    hasProfileError ||
+    !user?.id ||
+    !profile?.company_id ||
+    profile.id !== user.id
+  ) {
+    return (
+      <p role="alert">
+        Sua sessão ou empresa está indisponível. Entre novamente para consultar o processo.
+      </p>
+    );
+  }
   if (isLoading) {
     return (
       <div
@@ -116,14 +144,7 @@ export function ProcessDetailsPage() {
     );
   }
   if (isError) {
-    const message =
-      error instanceof ApiClientError && error.kind === "forbidden"
-        ? "Você não tem permissão para consultar este caso."
-        : error instanceof ApiClientError && error.kind === "offline"
-          ? "Não foi possível conectar ao serviço. Verifique sua rede e tente novamente."
-          : error instanceof ApiClientError && error.kind === "not_found"
-            ? "Este caso não foi encontrado na empresa da sessão autenticada."
-            : "Não foi possível carregar os dados deste caso.";
+    const message = processQueryMessage(error, "os dados deste caso");
     return (
       <div className="mx-auto max-w-2xl space-y-4 p-8 text-center" role="alert">
         <AlertCircle className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />
@@ -148,6 +169,7 @@ export function ProcessDetailsPage() {
 
   return (
     <div className="space-y-6">
+      <ProcessReconciliationNotice />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild className="h-10 w-10 rounded-md">
@@ -294,7 +316,7 @@ export function ProcessDetailsPage() {
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {partiesUnavailable ? (
-                <RelatedUnavailable resource="Partes" />
+                <RelatedUnavailable resource="Partes" error={partiesError} />
               ) : parties?.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic text-center py-4">
                   Nenhuma parte cadastrada.
@@ -377,7 +399,7 @@ export function ProcessDetailsPage() {
             <TabsContent value="events" className="mt-0">
               <div className="bg-card rounded-xl border shadow-sm p-6">
                 {eventsUnavailable ? (
-                  <RelatedUnavailable resource="Movimentações" />
+                  <RelatedUnavailable resource="Movimentações" error={eventsError} />
                 ) : events?.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <History className="h-10 w-10 mx-auto mb-3 opacity-20" />
@@ -413,7 +435,7 @@ export function ProcessDetailsPage() {
             <TabsContent value="reminders" className="mt-0">
               <div className="grid gap-4">
                 {remindersUnavailable ? (
-                  <RelatedUnavailable resource="Prazos" />
+                  <RelatedUnavailable resource="Prazos" error={remindersError} />
                 ) : reminders?.length === 0 ? (
                   <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground">
                     <Calendar className="h-10 w-10 mx-auto mb-3 opacity-20" />
@@ -476,7 +498,7 @@ export function ProcessDetailsPage() {
                   {feesUnavailable ? (
                     <TableRow>
                       <TableCell colSpan={5}>
-                        <RelatedUnavailable resource="Honorários" />
+                        <RelatedUnavailable resource="Honorários" error={feesError} />
                       </TableCell>
                     </TableRow>
                   ) : fees?.length === 0 ? (
@@ -733,7 +755,11 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="inventario" className="mt-0">
-              <InventoryTab processId={processId} />
+              <InventoryTab
+                processId={processId}
+                userId={!loading && !hasProfileError ? (user?.id ?? null) : null}
+                companyId={!loading && !hasProfileError ? (profile?.company_id ?? null) : null}
+              />
             </TabsContent>
 
             <TabsContent value="history" className="mt-0">

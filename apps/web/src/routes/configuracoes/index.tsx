@@ -1,3 +1,4 @@
+import { AdminAiKeyPanel } from "@/modules/ai-keys/AdminAiKeyPanel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Skeleton } from "../../components/ui/skeleton";
@@ -58,6 +59,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { CookiePreferencesButton } from "../../components/legal/CookieBanner";
 
 export const Route = createFileRoute("/configuracoes/")({
   head: () => ({
@@ -141,6 +143,7 @@ export function SettingsPage() {
               Controles / Administração
             </p>
             <h1 className="font-serif text-3xl font-semibold tracking-tight">Configurações</h1>
+            <CookiePreferencesButton />
             <p className="text-sm leading-6 text-muted-foreground">
               Permissões, política de dados e integrações do ambiente. Alterações administrativas
               dependem de contrato autorizado no servidor.
@@ -507,6 +510,7 @@ export function SettingsPage() {
             </div>
           </TabsContent>
           <TabsContent value="provedores" className="mt-6 space-y-4">
+            <AdminAiKeyPanel />
             <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">

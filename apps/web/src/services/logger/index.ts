@@ -1,5 +1,10 @@
 import { Logger, LogLevel, LogContext } from "./logger";
-import { ConsoleLogger } from "./console-logger";
+import {
+  ConsoleLogger,
+  sanitizeLogContext,
+  sanitizeLogMessage,
+  sanitizeLogScope,
+} from "./console-logger";
 
 // Note: In local dev, we use console logger.
 // In a real worker env, we might pipe to a structured log drain.
@@ -11,9 +16,9 @@ export class ServerLogger implements Logger {
     const logEntry = {
       timestamp,
       level,
-      scope: this.scope,
-      message,
-      context,
+      scope: sanitizeLogScope(this.scope),
+      message: sanitizeLogMessage(message),
+      context: sanitizeLogContext(context),
     };
 
     // In workers, console.log is usually captured as a structured log
