@@ -3176,3 +3176,10 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ### Contrato de reserva — teste de transporte
 - Adicionado teste do serviço para comprovar o envio do vínculo de desafio e alvo sem chave ou código MFA, e rejeição de provedor legado no cadastro. Execução focal aprovada.
 - PR #6 permanece aberto na consulta mais recente. Integração e CI do SHA candidato continuam pendentes.
+
+### Integração do plano e candidato W-1
+- PR #6 integrado em `fatia/f1-01-api-foundation` no SHA 273c3a16a107e6cbacac444fed347c6c2ff80baa.
+- PR #10 integrado em `fase/web` no SHA 832c1121dd8d50223b930f78ba2193a64f8dd0b0 após checks aprovados.
+- Candidato W-1 reconciliado com a base. Critérios de RQ-12, RQ-32 e ADV-14 alinhados ao plano aprovado. Inclusões RQ-43a a RQ-47 copiadas da §31.4, sem alteração de prioridade ou portão das linhas existentes.
+- Guard local aprovado e 19 testes Python aprovados. Revalidação no CI e revisão independente do candidato pendentes. Nenhuma linha recebe PASS por este registro.
+- Próximo passo: concluir revisão, verificar CI no SHA entregue e atualizar indicadores oficiais.

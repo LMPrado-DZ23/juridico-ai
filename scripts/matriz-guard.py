@@ -84,7 +84,7 @@ def run_ids(evidence):
 
 
 REFERENCE = ROOT / 'scripts/matriz-guard-reference.json'
-REFERENCE_HASH = 'dbbe5fbe1cfb30c70da8eeeeb9a8c61664b789181f25f746b22ecb4ed2704523'
+REFERENCE_HASH = '2d48fdac3ba189cd4dd391a180e271e60584001b4ce4b037d2af5171cb5b1e9c'
 REPOSITORY = 'LMPrado-DZ23/juridico-ai'
 CHECKPOINT = ROOT / 'docs/checkpoints/CHECKPOINT.md'
 # Aprovações são verificadas exclusivamente por approved_records via API.

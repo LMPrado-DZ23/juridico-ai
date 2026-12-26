@@ -198,7 +198,7 @@ class MatrixGuardTests(unittest.TestCase):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes((guard.ROOT / path).read_bytes())
             fixture = (guard.ROOT / 'scripts/tests/fixtures/plan-325-candidato.md').read_text(encoding='utf8')
-            original = (root / plan_path).read_text(encoding='utf8')
+            original = (root / plan_path).read_text(encoding='utf8').split('\n## 32. ', 1)[0]
             front = root / guard.FILES['frontend']
             with front.open(encoding='utf8', newline='') as f:
                 reader = csv.DictReader(f)
@@ -416,7 +416,7 @@ class MatrixGuardTests(unittest.TestCase):
                 self.assertFalse(guard.official_addition(key, {**row, 'origem_plano': 'origem falsa'}, fixture))
         plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
         reference = guard.trusted_reference()
-        plan += '\n' + fixture
+        plan = plan.split('\n## 32. ', 1)[0] + '\n' + fixture
         self.assertEqual(guard.bootstrap_errors(reference['produto'], plan), [])
         reference['produto']['RQ-50']['criterio_aceite'] = 'alterado'
         self.assertTrue(guard.bootstrap_errors(reference['produto'], plan))

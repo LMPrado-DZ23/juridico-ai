@@ -843,7 +843,7 @@
       "requisito": "Interface — Agenda e lembretes",
       "teste": "Verificar a interface conforme plano §30.2 ADV-14",
       "portao": "G-ESC-1",
-      "resultado_esperado": "Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono Prova: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 - **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24). - **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso. - **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1. - **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\". - **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados. - **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa. - **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal. G-ESC-1 (§31.4, decisão PC4) (plano §30.2, ADV-14)"
+      "resultado_esperado": "E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4 Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); calendários externos pela RQ-44 (§31.12); e-mail e WhatsApp só na fase 2 (RQ-39), com provedor e contrato aprovados pelo dono Prova: G-ESC-1 (§31.4, decisão PC4) (plano §30.2, ADV-14)"
     },
     "FE-ADV-15a": {
       "prioridade": "MUST",
@@ -1010,7 +1010,7 @@
       "prioridade": "MUST",
       "requisito": "Painel de custo por caso e usuário",
       "persona": "P5",
-      "criterio_aceite": "Custo conciliado com a fatura do provedor (±10% no fechamento mensal)",
+      "criterio_aceite": "Custo conciliado com a fatura do provedor (±10% no fechamento mensal)\nUso pago pela DZ23 (homologação e IA DZ23): custo conciliado com a fatura do provedor (±10% no fechamento mensal). Uso com chave própria (§32.2): tokens conciliados com o uso informado nas respostas do provedor (±1%) e valor em reais mostrado só como estimativa",
       "origem_plano": "Plano Mestre consolidado 2.0 §12; §29.2; §29.3",
       "portao": "G-WEB-2"
     },
@@ -1202,7 +1202,7 @@
       "prioridade": "MUST",
       "requisito": "Portal do cliente",
       "persona": "P16",
-      "criterio_aceite": "Acesso por convite de uso único e validade curta, com autenticação própria do portal e sessão curta em cookie `HttpOnly` e `SameSite`; nunca link permanente sem autenticação; revogação efetiva em até 60 s; `cliente_portal` é recusado em todas as rotas internas da API e no MCP; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com evento próprio na trilha de auditoria (hash do texto, autor e horário; não usa o contrato `decisao_humana` de §7) e bloqueio de promessa de resultado e de orientação jurídica automática (§10.4); a chamada ao modelo usa payload pseudonimizado (§10.2) e o texto é reidentificado antes de o advogado aprovar, de modo que o cliente lê o próprio caso com os dados reais; segredo de justiça respeitado. Documento enviado pelo cliente vai para uma **quarentena** em área isolada, sem acesso pelos fluxos do caso, com validação do tipo real do arquivo, os controles de arquivo malicioso de §5 (inclusive ZIP e PDF), antivírus, limite de tamanho e cota próprios. Estados: *em verificação*, *aguardando triagem*, *liberado*, *rejeitado*. Falha fechada: se a verificação falhar ou estiver fora do ar, o arquivo fica em verificação e ninguém o abre; arquivo com ameaça é rejeitado, não pode ser baixado e gera registro. Só depois de *liberado* por `advogado`, `revisor` ou `analista` com acesso ao caso (nunca `financeiro`, `auditor`, `leitor_cliente` nem `admin_empresa` sem papel no caso; segredo de justiça respeitado) ele entra no inventário (§5); antes disso não consome a cota do processo nem altera a completude de §5.3. Rejeitados e não triados são descartados no prazo configurado. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado ou reutilizado, cota excedida, arquivo de teste de antivírus, verificador fora do ar, papel ou usuário sem acesso ao caso tentando triar ou liberar, caso em segredo de justiça não liberado, texto com promessa de resultado, acesso do `cliente_portal` a rota interna e ao MCP\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.",
+      "criterio_aceite": "Acesso por convite de uso único e validade curta, com autenticação própria do portal e sessão curta em cookie `HttpOnly` e `SameSite`; nunca link permanente sem autenticação; revogação efetiva em até 60 s; `cliente_portal` é recusado em todas as rotas internas da API e no MCP; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com evento próprio na trilha de auditoria (hash do texto, autor e horário; não usa o contrato `decisao_humana` de §7) e bloqueio de promessa de resultado e de orientação jurídica automática (§10.4); a chamada ao modelo usa payload pseudonimizado (§10.2) e o texto é reidentificado antes de o advogado aprovar, de modo que o cliente lê o próprio caso com os dados reais; segredo de justiça respeitado. Documento enviado pelo cliente vai para uma **quarentena** em área isolada, sem acesso pelos fluxos do caso, com validação do tipo real do arquivo, os controles de arquivo malicioso de §5 (inclusive ZIP e PDF), antivírus, limite de tamanho e cota próprios. Estados: *em verificação*, *aguardando triagem*, *liberado*, *rejeitado*. Falha fechada: se a verificação falhar ou estiver fora do ar, o arquivo fica em verificação e ninguém o abre; arquivo com ameaça é rejeitado, não pode ser baixado e gera registro. Só depois de *liberado* por `advogado`, `revisor` ou `analista` com acesso ao caso (nunca `financeiro`, `auditor`, `leitor_cliente` nem `admin_empresa` sem papel no caso; segredo de justiça respeitado) ele entra no inventário (§5); antes disso não consome a cota do processo nem altera a completude de §5.3. Rejeitados e não triados são descartados no prazo configurado. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado ou reutilizado, cota excedida, arquivo de teste de antivírus, verificador fora do ar, papel ou usuário sem acesso ao caso tentando triar ou liberar, caso em segredo de justiça não liberado, texto com promessa de resultado, acesso do `cliente_portal` a rota interna e ao MCP\n§31.4: herda RQ-01, RQ-13, RQ-14 e trilha de auditoria.\nAcesso por convite de uso único e validade curta, com autenticação própria do portal e sessão curta em cookie `HttpOnly` e `SameSite`; nunca link permanente sem autenticação; revogação efetiva em até 60 s; `cliente_portal` é recusado em todas as rotas internas da API e no MCP; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com evento próprio na trilha de auditoria (hash do texto, autor e horário; não usa o contrato `decisao_humana` de §7) e bloqueio de promessa de resultado e de orientação jurídica automática (§10.4); a chamada ao modelo usa payload pseudonimizado (§10.2) e o texto é reidentificado antes de o advogado aprovar, de modo que o cliente lê o próprio caso com os dados reais; segredo de justiça respeitado. Documento enviado pelo cliente vai para uma **quarentena** em área isolada, sem acesso pelos fluxos do caso, com validação do tipo real do arquivo, os controles de arquivo malicioso de §5 (inclusive ZIP e PDF), antivírus, limite de tamanho e cota próprios. Estados: *em verificação*, *aguardando triagem*, *liberado*, *rejeitado*. Falha fechada: se a verificação falhar ou estiver fora do ar, o arquivo fica em verificação e ninguém o abre; arquivo com ameaça é rejeitado, não pode ser baixado e gera registro. Só depois de *liberado* por `advogado`, `revisor` ou `analista` com acesso ao caso (nunca `financeiro`, `auditor`, `leitor_cliente` nem `admin_empresa` sem papel no caso; segredo de justiça respeitado) ele entra no inventário (§5); antes disso não consome a cota do processo nem altera a completude de §5.3. Rejeitados e não triados são descartados no prazo configurado. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado ou reutilizado, cota excedida, arquivo de teste de antivírus, verificador fora do ar, papel ou usuário sem acesso ao caso tentando triar ou liberar, caso em segredo de justiça não liberado, texto com promessa de resultado, acesso do `cliente_portal` (com entrada por e-mail ou por conta externa) a rota interna, ao MCP e a caso de outro cliente",
       "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
       "portao": "G-ESC-1"
     },
@@ -1450,7 +1450,7 @@
       "prioridade": "MUST",
       "requisito": "Agenda e lembretes",
       "persona": "",
-      "criterio_aceite": "Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono\nProva: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4\n- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).\n- **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.\n- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.\n- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra \"calendário local não verificado: calcule e confira manualmente\".\n- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue \"sugerido\" de \"confirmado\". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.\n- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.\n- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.\nG-ESC-1 (§31.4, decisão PC4)",
+      "criterio_aceite": "E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4\nAgenda vinculada a caso e prazos, com lembretes por push (29.3.1); calendários externos pela RQ-44 (§31.12); e-mail e WhatsApp só na fase 2 (RQ-39), com provedor e contrato aprovados pelo dono\nProva: G-ESC-1 (§31.4, decisão PC4)",
       "origem_plano": "Plano Mestre consolidado 2.0 §30.2; §31.4",
       "portao": "G-ESC-1"
     },
@@ -1565,6 +1565,62 @@
       "portao": "G-LOCAL",
       "criterio_aceite": "Cópia ilegível sem a chave de recuperação (teste negativo); restauração em máquina limpa com ela; aviso de backup velho",
       "origem_plano": "Plano Mestre consolidado 2.0 §32.5"
+    },
+    "RQ-43a": {
+      "prioridade": "MUST",
+      "requisito": "Entrada com conta externa dos usuários internos: federação pronta (31.12; a do `cliente_portal` é da RQ-32)",
+      "persona": "P1 a P6 e P13 a P15",
+      "criterio_aceite": "`CI_VERIFIED` no CI de branch, com provedor OIDC sintético em contêiner (§29.2), sem depender de conta do dono. Regras de 31.12 e testes negativos: conta externa sem convite não entra em empresa alguma; e-mail igual não vincula; vincular ou desvincular sem MFA novo é recusado (a janela de reforço de §7 não serve); MFA do provedor externo não substitui o MFA do sistema na aprovação (§7); resposta forjada ou repetida é recusada; nenhum token do provedor no navegador nem em log",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-WEB-2"
+    },
+    "RQ-43b": {
+      "prioridade": "MUST",
+      "requisito": "Entrar com a Apple no app de celular (31.12)",
+      "persona": "P2 e P10",
+      "criterio_aceite": "As regras e os testes de RQ-43a no app nativo, com o e-mail de retransmissão da Apple simulado no CI; `PASS` manual com conta real; nenhum token do provedor guardado no aparelho nem em log",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-MOB"
+    },
+    "RQ-43c": {
+      "prioridade": "SHOULD",
+      "requisito": "Ativação real de Google, Microsoft e, na web, Apple (31.12)",
+      "persona": "usuários internos",
+      "criterio_aceite": "`PASS` manual em homologação com contas reais de cada provedor, depois dos registros e termos de §29.6; sem eles, a entrada por e-mail com MFA continua e a linha fica `BLOQUEADO_POR_DONO`, sem bloquear o portão",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-WEB-3"
+    },
+    "RQ-44": {
+      "prioridade": "SHOULD",
+      "requisito": "Agenda externa (Google Agenda e Microsoft 365)",
+      "persona": "P1, P13, P14",
+      "criterio_aceite": "Regras comuns de 31.12. Só prazos confirmados e compromissos vão para a agenda externa; nada é lido da agenda do usuário. O evento é neutro por inteiro, pela regra de §29.3.1: título e descrição genéricos, sem local, sem convidados, e link sem identificador de caso, de prazo, de cliente, de empresa nem token. Caso em segredo de justiça não gera evento. Desconectar cancela envios pendentes e apaga os eventos criados ou os deixa sem vínculo, conforme a escolha do usuário. Testes: prazo só sugerido não é enviado; inspeção negativa de todo o conteúdo enviado e do link",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-45": {
+      "prioridade": "SHOULD",
+      "requisito": "Contatos (Google e Microsoft)",
+      "persona": "P1, P13",
+      "criterio_aceite": "Regras comuns de 31.12. Importação pontual: a lista é lida só para o usuário escolher, com o mínimo de campos; nada do que não foi escolhido é guardado em banco nem em log (teste); a credencial é só da importação: revogada no provedor e apagada ao fim dela, sem virar conexão guardada (fica o registro do consentimento e da importação na auditoria); sem sincronização contínua e sem escrita no provedor. Todo contato importado passa pela checagem de conflito de interesses de RQ-31; `financeiro` não importa contatos",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-46": {
+      "prioridade": "SHOULD",
+      "requisito": "Arquivos (Google Drive e OneDrive): só importação",
+      "persona": "P1, P3, P13",
+      "criterio_aceite": "Regras comuns de 31.12. Só importação dos arquivos que o usuário escolher, com permissão por arquivo, sem acesso amplo à unidade; cada provedor só é ativado se o G3 confirmar que oferece essa permissão restrita, e fica desligado se não oferecer. O download é feito pelos workers, dentro da lista de destinos permitidos e da proteção contra requisição forjada de §6, e o arquivo entra pelo pipeline e pelos controles de §5. Não há exportação do DZ23 para a unidade externa. A regra de 31.12 não tem exceção: se o seletor do provedor exigir token de acesso no navegador para a escolha por arquivo, o provedor fica desligado e o usuário usa o upload de §5. Testes: arquivo não escolhido é inacessível; arquivo malicioso é barrado como em §5",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-1"
+    },
+    "RQ-47": {
+      "prioridade": "COULD",
+      "requisito": "Leitura de e-mail (Gmail e Outlook)",
+      "persona": "P1, P13",
+      "criterio_aceite": "Só depois de parecer jurídico e de LGPD e da verificação exigida pelo provedor; nunca leitura automática de caixa inteira",
+      "origem_plano": "Plano Mestre consolidado 2.0 §31.4",
+      "portao": "G-ESC-2"
     }
   },
   "origem_adicoes": {
