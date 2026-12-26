@@ -1,0 +1,17 @@
+GRANT ALL ON public.users TO authenticated, service_role, anon;
+GRANT ALL ON public.roles TO authenticated, service_role, anon;
+GRANT ALL ON public.permissions TO authenticated, service_role, anon;
+GRANT ALL ON public.role_permissions TO authenticated, service_role, anon;
+GRANT ALL ON public.companies TO authenticated, service_role, anon;
+GRANT ALL ON public.clients TO authenticated, service_role, anon;
+GRANT ALL ON public.legal_entities TO authenticated, service_role, anon;
+GRANT ALL ON public.processes TO authenticated, service_role, anon;
+GRANT ALL ON public.process_classes TO authenticated, service_role, anon;
+GRANT ALL ON public.process_subjects TO authenticated, service_role, anon;
+GRANT ALL ON public.financial_transactions TO authenticated, service_role, anon;
+GRANT ALL ON public.financial_accounts TO authenticated, service_role, anon;
+GRANT ALL ON public.knowledge_documents TO authenticated, service_role, anon;
+GRANT ALL ON public.knowledge_chunks TO authenticated, service_role, anon;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated, service_role, anon;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role, anon;
+GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO authenticated, service_role, anon;

@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS f202_upload_parts CASCADE;
+DROP TABLE IF EXISTS f202_upload_sessions CASCADE;
+ALTER TABLE f201_documents
+    DROP COLUMN IF EXISTS storage_key,
+    DROP COLUMN IF EXISTS server_sha256,
+    DROP COLUMN IF EXISTS completed_at;

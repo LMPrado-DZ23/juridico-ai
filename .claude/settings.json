@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --no-verify:*)",
+      "Bash(git push --delete:*)",
+      "Bash(git push --tags:*)",
+      "Bash(git push --mirror:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin +:*)",
+      "Bash(git push origin --delete:*)",
+      "Bash(git push -u origin main:*)",
+      "Bash(git push origin HEAD:main:*)",
+      "Bash(git push origin HEAD:refs/heads/main:*)",
+      "Bash(git -c:*)",
+      "Bash(git config core.hooksPath:*)",
+      "Bash(git config --unset core.hooksPath:*)",
+      "Bash(git config --global:*)",
+      "Bash(git tag:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh api:*)",
+      "Bash(gh repo edit:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(gh release:*)",
+      "Bash(gh secret:*)",
+      "Bash(gh variable:*)",
+      "Bash(gh workflow:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./.githooks/**)",
+      "Write(./.githooks/**)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.*.local)",
+      "Read(./**/.env.production)",
+      "Read(./dados-reais/**)"
+    ]
+  }
+}

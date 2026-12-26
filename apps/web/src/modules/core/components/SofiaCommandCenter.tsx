@@ -1,0 +1,228 @@
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  FileSearch,
+  ChevronRight,
+  Bot,
+  Zap,
+  ShieldCheck,
+  TrendingUp,
+  AlertCircle,
+  Gavel,
+  MessageSquare,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { IntegrationUnavailableNotice } from "@/modules/integrations/components/IntegrationUnavailableNotice";
+
+import { useNavigate } from "@tanstack/react-router";
+
+export function SofiaCommandCenter() {
+  const navigate = useNavigate();
+  const { profile, loading, user } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-6 w-96" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-md" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <Skeleton className="lg:col-span-2 h-64 rounded-md" />
+          <Skeleton className="h-64 rounded-md" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !profile) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 text-center">
+        <AlertCircle className="h-12 w-12 text-amber-500 mb-4" />
+        <h2 className="text-xl font-bold">Acesso não identificado</h2>
+        <p className="text-muted-foreground mt-2">
+          Não foi possível carregar seu perfil. Tente recarregar a página.
+        </p>
+        <Button className="mt-6" onClick={() => window.location.reload()}>
+          Recarregar
+        </Button>
+      </div>
+    );
+  }
+
+  const quickActions = [
+    {
+      title: "Abrir processos",
+      icon: Gavel,
+      description: "Consulte os casos autorizados da empresa",
+      path: "/processos",
+    },
+    {
+      title: "Inventário de autos",
+      icon: FileSearch,
+      description: "Veja documentos e completude do caso",
+      path: "/documentos",
+    },
+    {
+      title: "Sala de debate",
+      icon: MessageSquare,
+      description: "Compare perspectivas multi-IA autorizadas",
+      path: "/debate",
+    },
+    {
+      title: "Fila de aprovações",
+      icon: ShieldCheck,
+      description: "Revise versões antes de decidir",
+      path: "/aprovacoes",
+    },
+    {
+      title: "Sofia IA",
+      icon: Bot,
+      description: "Acesse a assistência do ambiente autorizado",
+      path: "/ia",
+    },
+  ] as const;
+
+  const kpis = [
+    {
+      label: "Clientes",
+      value: "—",
+      icon: Zap,
+      color: "text-blue-500",
+    },
+    {
+      label: "Processos",
+      value: "—",
+      icon: TrendingUp,
+      color: "text-green-500",
+    },
+    {
+      label: "Prazos",
+      value: "—",
+      icon: AlertCircle,
+      color: "text-amber-500",
+    },
+    {
+      label: "Receita",
+      value: "—",
+      icon: TrendingUp,
+      color: "text-indigo-500",
+    },
+    {
+      label: "Pendências",
+      value: "—",
+      icon: ShieldCheck,
+      color: "text-primary",
+    },
+  ];
+
+  const firstName = profile?.full_name ? profile.full_name.split(" ")[0] : "Doutor(a)";
+
+  return (
+    <div className="space-y-7">
+      <header className="flex flex-col gap-2 border-b border-border pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+          Visão do piloto / {firstName}
+        </p>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+          Centro de trabalho
+        </h1>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Acesse processos, autos, debate e aprovações a partir do ambiente autorizado. Sofia IA é
+          um módulo de apoio; os dados exibidos dependem do serviço tenant-scoped.
+        </p>
+      </header>
+
+      {/* Ações Rápidas - Grid Enterprise */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {quickActions.map((action) => (
+          <Link key={action.title} to={action.path} className="group block">
+            <Card className="h-full cursor-pointer rounded-md shadow-none transition-colors hover:border-primary/40">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <div className="flex h-9 w-9 items-center justify-center border border-primary/20 bg-primary/5">
+                  <action.icon className="h-5 w-5 text-primary" />
+                </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1" />
+              </CardHeader>
+              <CardContent>
+                <CardTitle className="text-base font-bold">{action.title}</CardTitle>
+                <CardDescription className="text-xs mt-1 line-clamp-1">
+                  {action.description}
+                </CardDescription>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* KPIs Consolidados */}
+        <Card className="lg:col-span-2 rounded-md shadow-none">
+          <CardHeader>
+            <CardTitle className="text-xl font-bold flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-primary" />
+              Visão do piloto
+            </CardTitle>
+            <CardDescription>
+              Indicadores retornados pelo serviço autorizado; sem resposta, o valor permanece não
+              informado.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+              {kpis.map((kpi) => (
+                <div key={kpi.label} className="space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    {kpi.label}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <kpi.icon className={cn("h-4 w-4", kpi.color)} />
+                    <span className="text-xl font-semibold">{kpi.value}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8">
+              <IntegrationUnavailableNotice>
+                Os indicadores e insights só serão exibidos após análise autorizada do tenant. Os
+                valores permanecem não informados; nenhum alerta é gerado ou apresentado pela
+                interface de forma simulada.
+              </IntegrationUnavailableNotice>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Estado de disponibilidade */}
+        <Card className="rounded-md shadow-none">
+          <CardHeader>
+            <CardTitle className="text-lg font-bold flex items-center gap-2">
+              <Zap className="h-5 w-5 text-primary" />
+              Status de Operação
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <IntegrationUnavailableNotice>
+              O estado de Sofia, dos serviços de assinatura e do armazenamento não é verificado por
+              esta tela. Consulte os módulos correspondentes para obter o retorno autorizado.
+            </IntegrationUnavailableNotice>
+            <Button
+              variant="outline"
+              className="w-full border-primary/20 text-primary hover:bg-primary/5"
+              onClick={() => navigate({ to: "/configuracoes/planos" })}
+            >
+              Ver planos e disponibilidade
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

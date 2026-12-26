@@ -1,0 +1,1 @@
+ALTER TABLE public.core_subscriptions ADD CONSTRAINT core_subscriptions_company_id_key UNIQUE (company_id);
