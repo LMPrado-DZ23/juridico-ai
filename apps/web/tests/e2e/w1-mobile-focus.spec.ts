@@ -11,7 +11,7 @@ for (const width of [360, 390, 768]) {
     for (let i = 0; i < 240; i++) {
       const key = i < 120 ? "Tab" : "Shift+Tab";
       await page.keyboard.press(key);
-      const obscured = await page.evaluate(async () => {
+      const focusState = await page.evaluate(async () => {
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         const active = document.activeElement;
         const bar = document.querySelector(".public-mobile-cta");
@@ -22,21 +22,24 @@ for (const width of [360, 390, 768]) {
           !bar ||
           bar.contains(active)
         )
-          return false;
+          return null;
         const rect = active.getBoundingClientRect();
-        if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight)
-          return false;
+        if (!rect.width || !rect.height) return null;
         const barRect = bar.getBoundingClientRect();
-        return (
+        const visible = rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+        const obscured =
           barRect.width > 0 &&
           barRect.height > 0 &&
           rect.left < barRect.right &&
           rect.right > barRect.left &&
           rect.top < barRect.bottom &&
-          rect.bottom > barRect.top
-        );
+          rect.bottom > barRect.top;
+        return { visible, obscured };
       });
-      expect(obscured, `controle focado coberto pela barra, ${key} ${i + 1}`).toBe(false);
+      if (focusState) {
+        expect(focusState.visible, `foco fora da tela, ${key} ${i + 1}`).toBe(true);
+        expect(focusState.obscured, `controle focado coberto pela barra, ${key} ${i + 1}`).toBe(false);
+      }
     }
   });
 }
