@@ -233,12 +233,20 @@ class MatrixGuardTests(unittest.TestCase):
                 git('commit', '-qm', 'matriz')
                 git('update-ref', 'refs/remotes/origin/fase/web', 'HEAD')
                 text = product.read_text(encoding='utf8')
-                product.write_text(text.replace('Chave propria', 'Chave alterada'), encoding='utf8')
                 # Uma alteração em MUST existente deve continuar exigindo review.
                 with product.open(encoding='utf8', newline='') as f:
                     reader = csv.DictReader(f)
                     fields, rows = reader.fieldnames, list(reader)
-                next(r for r in rows if r['id'] == 'RQ-48')['prioridade'] = 'SHOULD'
+                target = next(r for r in rows if r['id'] == 'RQ-48')
+                original_requirement = target['requisito']
+                target['requisito'] = original_requirement + ' alterado'
+                with product.open('w', encoding='utf8', newline='') as f:
+                    writer = csv.DictWriter(f, fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                self.assertEqual(guard.secure_main(), 1)
+                target['requisito'] = original_requirement
+                target['prioridade'] = 'SHOULD'
                 with product.open('w', encoding='utf8', newline='') as f:
                     writer = csv.DictWriter(f, fields)
                     writer.writeheader()

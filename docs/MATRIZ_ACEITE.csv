@@ -187,9 +187,18 @@ G-ESC-1 (§31.4)","Plano Mestre consolidado 2.0 §30.2; §31.4","NOT_VERIFIED","
 "ADV-13b","Demais calculadoras","","COULD","Mesmo motor, por pacote de área
 Prova: Testes de referência por área
 POS_PILOTO (pacote de área, §27)","Plano Mestre consolidado 2.0 §30.2; §31.4","NOT_VERIFIED","","Fora do escopo atual; aceite no GOAL pos-piloto.","POS_PILOTO","",""
-"ADV-14","Agenda e lembretes","","MUST","E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4
-Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); calendários externos pela RQ-44 (§31.12); e-mail e WhatsApp só na fase 2 (RQ-39), com provedor e contrato aprovados pelo dono
-Prova: G-ESC-1 (§31.4, decisão PC4)","Plano Mestre consolidado 2.0 §30.2; §31.4","NOT_VERIFIED","","","G-ESC-1","",""
+"ADV-14","Agenda e lembretes","","MUST","Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); e-mail, WhatsApp e calendários externos só pós-piloto, com provedor e contrato aprovados pelo dono
+Prova: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4
+- **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).
+- **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.
+- **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.
+- **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra ""calendário local não verificado: calcule e confira manualmente"".
+- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue ""sugerido"" de ""confirmado"". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.
+- **Aviso:** o sistema **não substitui o controle oficial de prazos** (§17). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.
+- **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.
+G-ESC-1 (§31.4, decisão PC4)
+E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4
+Agenda vinculada a caso e prazos, com lembretes por push (29.3.1); calendários externos pela RQ-44 (§31.12); e-mail e WhatsApp só na fase 2 (RQ-39), com provedor e contrato aprovados pelo dono","Plano Mestre consolidado 2.0 §30.2; §31.4","NOT_VERIFIED","","","G-ESC-1","",""
 "ADV-15a","Publicações, intimações e andamentos","","MUST","Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§31.4)
 Prova: E2E com dados sintéticos e testes comuns de prazos e publicações de §31.4
 - **Fontes:** só interfaces oficiais e públicas (as do CNJ para publicações e para metadados de processos), nos termos de uso de cada uma (G3). Nada de raspagem não autorizada nem de contornar CAPTCHA (§24).
