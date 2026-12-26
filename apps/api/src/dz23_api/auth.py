@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import jwt
 from fastapi import Depends, Request, Security
@@ -21,6 +21,8 @@ class Principal:
     subject: str
     tenant_id: str | None
     scopes: frozenset[str] | None
+    totp_authenticated_at: int | None = None
+    supabase_aal: str | None = None
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -79,8 +81,66 @@ def _decode_principal(
     ):
         raise _AuthFailure("Token com escopos inválidos")
     return Principal(
-        subject=subject, tenant_id=tenant_id, scopes=None if scopes is None else frozenset(scopes)
+        subject=subject,
+        tenant_id=tenant_id,
+        scopes=None if scopes is None else frozenset(scopes),
+        totp_authenticated_at=(
+            _supabase_totp_timestamp(claims)
+            if settings.auth_mode == "oidc" and settings.supabase_passkeys_enabled
+            else None
+        ),
+        supabase_aal=(
+            _supabase_session_aal(claims)
+            if settings.auth_mode == "oidc" and settings.supabase_passkeys_enabled
+            else None
+        ),
     )
+
+
+def _supabase_session_aal(claims: dict[str, object]) -> str | None:
+    if claims.get("role") != "authenticated" or claims.get("is_anonymous") is not False:
+        return None
+    try:
+        if not UUID(str(claims["sub"])).int or not UUID(str(claims["session_id"])).int:
+            return None
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+    aal = claims.get("aal")
+    return aal if isinstance(aal, str) and aal in {"aal1", "aal2"} else None
+
+
+def _supabase_totp_timestamp(claims: dict[str, object]) -> int | None:
+    """Extrai apenas evidência de TOTP de uma sessão autenticada do emissor confiável."""
+    if (
+        claims.get("role") != "authenticated"
+        or claims.get("aal") != "aal2"
+        or claims.get("is_anonymous") is not False
+    ):
+        return None
+    try:
+        if not UUID(str(claims["sub"])).int or not UUID(str(claims["session_id"])).int:
+            return None
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+    amr = claims.get("amr")
+    if not isinstance(amr, list) or not amr or len(amr) > 32:
+        return None
+    events: list[tuple[int, str]] = []
+    for entry in amr:
+        if not isinstance(entry, dict):
+            return None
+        method, timestamp = entry.get("method"), entry.get("timestamp")
+        if not isinstance(method, str) or type(timestamp) is not int or timestamp <= 0:
+            return None
+        if method != "token_refresh":
+            events.append((timestamp, method))
+    if not events:
+        return None
+    latest = max(timestamp for timestamp, _ in events)
+    # Empates com recuperação ou outro método também são recusados.
+    if {method for timestamp, method in events if timestamp == latest} != {"totp"}:
+        return None
+    return latest
 
 
 @lru_cache(maxsize=8)

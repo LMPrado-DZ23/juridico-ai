@@ -1,9 +1,12 @@
+import ipaddress
+import re
 import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import AnyHttpUrl, Field, model_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +26,12 @@ class Settings(BaseSettings):
     oidc_algorithm: Literal["RS256", "RS384", "RS512", "ES256", "ES384", "ES512"] = "RS256"
     database_url: str | None = None
     cors_allowed_origins: str = ""
+    supabase_passkeys_enabled: bool = False
+    passkey_rp_id: str = ""
+    passkey_origins: str = ""
+    passkey_step_up_max_age_seconds: int = Field(default=300, ge=30, le=900)
+    recovery_codes_enabled: bool = False
+    recovery_codes_pepper: SecretStr | None = Field(default=None, min_length=32, repr=False)
     upload_storage_root: str = ""
     upload_storage_backend: Literal["local", "s3"] = "local"
     upload_s3_bucket: str = ""
@@ -72,6 +81,16 @@ class Settings(BaseSettings):
             raise ValueError("A URL JWKS não pode conter credenciais")
         if self.upload_storage_backend == "s3" and not self.upload_s3_bucket.strip():
             raise ValueError("DZ23_UPLOAD_S3_BUCKET é obrigatório quando o storage é s3")
+        if self.supabase_passkeys_enabled:
+            if self.auth_mode != "oidc" or self.oidc_algorithm not in {"RS256", "ES256"}:
+                raise ValueError("Passkeys exigem OIDC com assinatura RS256 ou ES256")
+            _validate_passkey_relying_party(self.passkey_rp_id, self.passkey_origins)
+        elif self.passkey_rp_id or self.passkey_origins:
+            raise ValueError("Configuração de passkeys exige habilitação explícita")
+        if self.recovery_codes_enabled and (
+            not self.supabase_passkeys_enabled or self.recovery_codes_pepper is None
+        ):
+            raise ValueError("Recuperação exige Supabase configurado e pepper servidor")
         return self
 
     @property
@@ -89,6 +108,47 @@ class Settings(BaseSettings):
             if self.upload_storage_root
             else Path(tempfile.gettempdir()) / "dz23-juridico-ai-uploads"
         )
+
+
+def _validate_passkey_relying_party(rp_id: str, origins: str) -> None:
+    """Valida a configuração local; o Supabase continua responsável pela cerimônia."""
+    label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    dns_name = bool(re.fullmatch(rf"{label}(?:\.{label})*", rp_id))
+    if rp_id != "::1" and (not dns_name or ("." not in rp_id and rp_id != "localhost")):
+        raise ValueError("RP ID deve ser um domínio DNS sem esquema, porta ou caminho")
+    try:
+        address = ipaddress.ip_address(rp_id)
+    except ValueError:
+        address = None
+    if address is not None and not address.is_loopback:
+        raise ValueError("RP ID por endereço IP só é permitido em loopback")
+    values = [value.strip() for value in origins.split(",")]
+    if not 1 <= len(values) <= 10 or any(not value for value in values):
+        raise ValueError("Informe de uma a dez origens de passkeys")
+    if len(set(values)) != len(values):
+        raise ValueError("Origens de passkeys duplicadas")
+    for value in values:
+        if any(character.isspace() for character in value) or "\\" in value:
+            raise ValueError("Origem de passkeys inválida")
+        try:
+            origin = urlsplit(value)
+            host = origin.hostname
+            _ = origin.port
+        except ValueError as exc:
+            raise ValueError("Origem de passkeys inválida") from exc
+        if (
+            not host
+            or origin.username is not None
+            or origin.password is not None
+            or origin.path not in {"", "/"}
+            or origin.query
+            or origin.fragment
+            or not (host == rp_id or host.endswith("." + rp_id))
+        ):
+            raise ValueError("Origem deve pertencer ao RP ID e não conter credenciais ou caminho")
+        loopback = host in {"localhost", "127.0.0.1", "::1"}
+        if origin.scheme != "https" and not (origin.scheme == "http" and loopback):
+            raise ValueError("Origem exige HTTPS, exceto em loopback")
 
 
 @lru_cache

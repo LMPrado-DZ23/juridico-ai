@@ -1,3 +1,7 @@
+import { shouldOfferPasskeyOnboarding } from "@/services/auth/passkey-onboarding";
+import { withSessionTimeout } from "@/services/auth/session-timeout";
+import { PasskeyOnboarding } from "@/components/auth/PasskeyOnboarding";
+import { requiredTotpFactor } from "@/services/auth/passkeys";
 import { isAuthConfigured } from "@/lib/auth-availability";
 import { AuthUnavailableNotice } from "@/components/auth/AuthUnavailableNotice";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -29,6 +33,7 @@ export function RegisterPage() {
   const [passwordError, setPasswordError] = useState(false);
   const [checkingSession, setCheckingSession] = useState(isAuthConfigured);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [onboarding, setOnboarding] = useState(false);
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
   const confirmRef = useRef<HTMLInputElement>(null);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -47,10 +52,13 @@ export function RegisterPage() {
     window.addEventListener(LEGACY_SESSION_INVALIDATED, invalidateTicket);
     const ticket = ++sessionGeneration.current;
     const isCurrent = () => active && ticket === sessionGeneration.current;
-    void supabase.auth
-      .getSession()
+    void withSessionTimeout(supabase.auth.getSession())
       .then(async ({ data, error }) => {
         if (error) {
+          return;
+        }
+        if (data.session && (await withSessionTimeout(requiredTotpFactor()))) {
+          if (isCurrent()) void navigate({ to: "/auth/login" });
           return;
         }
         if (
@@ -58,7 +66,9 @@ export function RegisterPage() {
           (await verifyLegacySession(data.session.user.id, isCurrent, data.session.access_token)) &&
           isCurrent()
         ) {
-          void navigate({ to: "/dashboard" });
+          if (await shouldOfferPasskeyOnboarding(data.session)) {
+            if (isCurrent()) setOnboarding(true);
+          } else if (isCurrent()) void navigate({ to: "/dashboard" });
         }
       })
       .catch(() => {
@@ -128,6 +138,16 @@ export function RegisterPage() {
         return;
       }
       toast.success("Conta criada!");
+      if (await withSessionTimeout(requiredTotpFactor())) {
+        if (isCurrent()) void navigate({ to: "/auth/login" });
+        return;
+      }
+      const offer = await shouldOfferPasskeyOnboarding(data.session);
+      if (!isCurrent()) return;
+      if (offer) {
+        setOnboarding(true);
+        return;
+      }
       void navigate({ to: "/dashboard" });
     } catch {
       if (isCurrent()) setSubmitError("O serviço de cadastro está indisponível. Tente novamente.");
@@ -135,6 +155,14 @@ export function RegisterPage() {
       setLoading(false);
     }
   };
+
+  if (onboarding)
+    return (
+      <main className="mx-auto max-w-md space-y-4 px-4 py-12">
+        <h1 className="text-2xl font-semibold">Configure sua passkey</h1>
+        <PasskeyOnboarding onComplete={() => void navigate({ to: "/dashboard" })} />
+      </main>
+    );
 
   if (token || awaitingConfirmation) {
     return (

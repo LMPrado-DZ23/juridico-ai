@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { requiredTotpFactor } from "@/services/auth/passkeys";
 import { authService } from "@/services/auth/auth-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clearSensitiveQueries } from "@/services/query-client";
@@ -67,6 +68,15 @@ export function useAuth() {
       }
       let verified = false;
       try {
+        // Sessões com TOTP pendente não liberam a interface protegida.
+        const factor = await requiredTotpFactor();
+        if (!mounted || ticket !== generation) return;
+        if (factor) {
+          expose(null);
+          setAuthReady(true);
+          queryClient.setQueryData(["session"], null);
+          return;
+        }
         verified = await verifyLegacySession(
           candidate.user.id,
           () => mounted && ticket === generation,
@@ -117,15 +127,16 @@ export function useAuth() {
         event !== "SIGNED_IN" &&
         event !== "SIGNED_OUT" &&
         event !== "USER_UPDATED" &&
-        event !== "TOKEN_REFRESHED"
+        event !== "TOKEN_REFRESHED" &&
+        event !== "MFA_CHALLENGE_VERIFIED"
       )
         return;
       const ticket = ++generation;
       retry = null;
       setVerificationUnavailable(false);
-      // Durante refresh da mesma identidade, mantenha apenas a sessão já confirmada.
+      // Durante atualização da mesma identidade, preserve a interface já confirmada enquanto revalida.
       const keep =
-        event === "TOKEN_REFRESHED" &&
+        (event === "TOKEN_REFRESHED" || event === "MFA_CHALLENGE_VERIFIED") &&
         !!nextSession &&
         confirmed.current?.user.id === nextSession.user.id;
       if (!keep) {

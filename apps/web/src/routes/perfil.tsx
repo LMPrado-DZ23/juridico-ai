@@ -3,6 +3,9 @@ import { Lock, User } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { RecoverySupportSettings } from "@/components/auth/RecoverySupportSettings";
+import { TotpSettings } from "@/components/auth/TotpSettings";
+import { PasskeySecurity } from "@/components/auth/PasskeySecurity";
 import { PushSettings } from "@/modules/notifications/PushSettings";
 import { ConnectedProfileEditor } from "@/modules/profile/ConnectedProfileEditor";
 
@@ -56,6 +59,9 @@ function ProfileUnavailable({
         fullName={name}
         email={email}
       />
+      <TotpSettings />
+      <RecoverySupportSettings userId={identity.userId} />
+      <PasskeySecurity />
       <PushSettings />
     </div>
   );

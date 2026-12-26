@@ -40,6 +40,8 @@ jobs:
         run: npm run typecheck
       - name: Unit and contract tests
         run: npm test -- --run
+      - name: Contrato do catálogo fiscal
+        run: node --experimental-strip-types --test packages/contracts/tests/fiscal.test.mjs
       - name: Frontend lint — Web, Mobile e Desktop
         run: npm run lint
       - name: Production build

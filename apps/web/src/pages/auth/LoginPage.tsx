@@ -1,3 +1,15 @@
+import type { Session } from "@supabase/supabase-js";
+import { shouldOfferPasskeyOnboarding } from "@/services/auth/passkey-onboarding";
+import { withSessionTimeout } from "@/services/auth/session-timeout";
+import { RecoverySupportRequest } from "@/components/auth/RecoverySupportRequest";
+import { PasskeyOnboarding } from "@/components/auth/PasskeyOnboarding";
+import { TotpChallenge } from "@/components/auth/TotpChallenge";
+import {
+  passkeysEnabled,
+  requiredTotpFactor,
+  signInWithPasskey,
+  supportsPasskeys,
+} from "@/services/auth/passkeys";
 import { isAuthConfigured } from "@/lib/auth-availability";
 import { AuthUnavailableNotice } from "@/components/auth/AuthUnavailableNotice";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
@@ -18,6 +30,14 @@ import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
 
 export function LoginPage() {
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  useEffect(() => {
+    setPasskeySupported(supportsPasskeys());
+  }, []);
+  const [supportRequest, setSupportRequest] = useState(false);
+  const [mfaVerified, setMfaVerified] = useState(false);
+  const [factorId, setFactorId] = useState<string | null>(null);
+  const [onboarding, setOnboarding] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,19 +56,31 @@ export function LoginPage() {
     window.addEventListener(LEGACY_SESSION_INVALIDATED, invalidateTicket);
     const ticket = ++sessionGeneration.current;
     const isCurrent = () => active && ticket === sessionGeneration.current;
-    void supabase.auth
-      .getSession()
+    void withSessionTimeout(supabase.auth.getSession())
       .then(async ({ data, error }) => {
         if (error) {
           return;
         }
-        if (
-          data.session &&
-          (await verifyLegacySession(data.session.user.id, isCurrent, data.session.access_token)) &&
-          isCurrent()
-        ) {
-          void navigate({ to: "/dashboard" });
+        if (!data.session) return;
+        const factor = await withSessionTimeout(requiredTotpFactor());
+        if (!isCurrent()) return;
+        if (factor) {
+          setFactorId(factor);
+          return;
         }
+        if (
+          !(await verifyLegacySession(
+            data.session.user.id,
+            isCurrent,
+            data.session.access_token,
+          )) ||
+          !isCurrent()
+        )
+          return;
+        const offer = await shouldOfferPasskeyOnboarding(data.session);
+        if (!isCurrent()) return;
+        if (offer) setOnboarding(true);
+        else void navigate({ to: "/dashboard" });
       })
       .catch(() => {
         // Uma falha de leitura ou de rede não revoga a sessão.
@@ -63,6 +95,67 @@ export function LoginPage() {
     };
   }, [navigate]);
   const { saida } = useSearch({ from: "/auth/login" });
+
+  async function finishSignIn(session: Session, isCurrent: () => boolean) {
+    const factor = await withSessionTimeout(requiredTotpFactor());
+    if (!isCurrent()) return;
+    if (factor) {
+      setMfaVerified(false);
+      setFactorId(factor);
+      return;
+    }
+    if (
+      !(await verifyLegacySession(session.user.id, isCurrent, session.access_token)) ||
+      !isCurrent()
+    ) {
+      setSubmitError("Não foi possível validar sua sessão. Entre novamente.");
+      return;
+    }
+    if (await shouldOfferPasskeyOnboarding(session)) {
+      if (isCurrent()) {
+        setFactorId(null);
+        setOnboarding(true);
+      }
+      return;
+    }
+    if (isCurrent()) {
+      toast.success("Bem-vindo de volta!");
+      void navigate({ to: "/dashboard" });
+    }
+  }
+
+  async function handlePasskey() {
+    if (loading || checkingSession || !passkeysEnabled || !supportsPasskeys()) return;
+    setLoading(true);
+    setSubmitError(null);
+    const ticket = ++sessionGeneration.current;
+    const isCurrent = () => ticket === sessionGeneration.current;
+    try {
+      await finishSignIn(await signInWithPasskey(), isCurrent);
+    } catch {
+      if (isCurrent())
+        setSubmitError("Não foi possível entrar com a passkey. Tente novamente ou use sua senha.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function finishMfa() {
+    setMfaVerified(true);
+    setLoading(true);
+    setSubmitError(null);
+    const ticket = ++sessionGeneration.current;
+    const isCurrent = () => ticket === sessionGeneration.current;
+    try {
+      const { data, error } = await withSessionTimeout(supabase.auth.getSession());
+      if (error || !data.session) throw new Error("Sessão indisponível");
+      await finishSignIn(data.session, isCurrent);
+    } catch {
+      if (isCurrent()) setSubmitError("Não foi possível concluir o acesso. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,16 +177,11 @@ export function LoginPage() {
         return;
       }
 
-      if (
-        !data.session ||
-        !(await verifyLegacySession(data.session.user.id, isCurrent, data.session.access_token)) ||
-        !isCurrent()
-      ) {
+      if (!data.session) {
         setSubmitError("Não foi possível validar sua sessão. Entre novamente.");
         return;
       }
-      toast.success("Bem-vindo de volta!");
-      navigate({ to: "/dashboard" });
+      await finishSignIn(data.session, isCurrent);
     } catch {
       const message = "O serviço de autenticação está indisponível. Tente novamente em instantes.";
       if (isCurrent()) setSubmitError(message);
@@ -101,6 +189,65 @@ export function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (factorId || onboarding)
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <h1 className="text-2xl font-semibold">
+              {factorId ? "Confirmar acesso" : "Configure sua passkey"}
+            </h1>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {factorId && supportRequest ? (
+              <RecoverySupportRequest onBack={() => setSupportRequest(false)} />
+            ) : factorId ? (
+              <>
+                {mfaVerified ? (
+                  <>
+                    <Button disabled={loading} onClick={() => void finishMfa()}>
+                      Tentar concluir acesso novamente
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={loading}
+                      onClick={() => {
+                        setFactorId(null);
+                        setMfaVerified(false);
+                        setSubmitError(null);
+                        void supabase.auth.signOut({ scope: "local" });
+                      }}
+                    >
+                      Encerrar sessão
+                    </Button>
+                  </>
+                ) : (
+                  <TotpChallenge
+                    allowFactorSelection
+                    factorId={factorId}
+                    onVerified={() => void finishMfa()}
+                    onCancel={() => {
+                      setFactorId(null);
+                      setMfaVerified(false);
+                      void supabase.auth.signOut({ scope: "local" });
+                    }}
+                  />
+                )}
+                {!mfaVerified && (
+                  <Button type="button" variant="outline" onClick={() => setSupportRequest(true)}>
+                    Solicitar recuperação ao suporte
+                  </Button>
+                )}
+              </>
+            ) : (
+              <PasskeyOnboarding onComplete={() => void navigate({ to: "/dashboard" })} />
+            )}
+            {submitError && <p role="alert">{submitError}</p>}
+          </CardContent>
+        </Card>
+      </main>
+    );
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
@@ -194,6 +341,17 @@ export function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
+            {passkeysEnabled && passkeySupported && (
+              <Button
+                className="w-full h-11"
+                type="button"
+                variant="outline"
+                disabled={checkingSession || loading}
+                onClick={() => void handlePasskey()}
+              >
+                Entrar com passkey
+              </Button>
+            )}
             <Button
               className="w-full h-11"
               type="button"
@@ -228,10 +386,14 @@ export function LoginPage() {
               ) : (
                 <>
                   <LogIn aria-hidden="true" className="mr-2 h-4 w-4" />
-                  Acessar Sistema
+                  Entrar com senha e 2FA
                 </>
               )}
             </Button>
+            <p className="text-sm text-muted-foreground">
+              Em computador compartilhado, prefira senha e verificação em duas etapas. O segundo
+              fator será solicitado se estiver configurado.
+            </p>
             <div className="text-center text-sm text-muted-foreground">
               Ainda não tem conta?{" "}
               <Link to="/auth/register" className="text-primary font-bold hover:underline">

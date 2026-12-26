@@ -38,6 +38,7 @@ jobs:
     env:
       DZ23_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
       DZ23_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      DZ23_TEST_RECOVERY_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -75,5 +76,8 @@ jobs:
           uv run --project apps/api pytest
           apps/api/tests/test_api.py
           apps/api/tests/test_mcp_registry_contract.py
+          apps/api/tests/test_passkey_step_up.py
+          apps/api/tests/test_recovery_operations.py
+          apps/api/tests/test_fiscal_contora.py
       - name: PostgreSQL RLS integration tests
         run: uv run --project apps/api pytest apps/api/tests/integration -m integration
