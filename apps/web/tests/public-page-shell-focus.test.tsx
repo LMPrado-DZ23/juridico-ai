@@ -12,12 +12,23 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("../src/components/public/PublicFooter", () => ({ PublicFooter: () => null }));
 
+const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  for (const [name, descriptor] of [
+    ["showModal", originalShowModal],
+    ["close", originalClose],
+  ] as const) {
+    if (descriptor) Object.defineProperty(HTMLDialogElement.prototype, name, descriptor);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, name);
+  }
 });
 
-it("fecha o menu e transfere o foco à navegação desktop ao cruzar md", () => {
+it("fecha o diálogo móvel e transfere o foco ao cruzar o breakpoint desktop", () => {
   let change = () => {};
   const media = {
     matches: false,
@@ -28,24 +39,35 @@ it("fecha o menu e transfere o foco à navegação desktop ao cruzar md", () => 
   };
   const matchMedia = vi.fn(() => media);
   vi.stubGlobal("matchMedia", matchMedia);
+  Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.open = true;
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, "close", {
+    configurable: true,
+    value: function (this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
   render(
     <PublicPageShell>
       <main>Ajuda</main>
     </PublicPageShell>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-  const link = within(
-    screen.getByRole("navigation", { name: "Navegação pública móvel" }),
-  ).getByRole("link", { name: "Ajuda" });
+  fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+  const dialog = screen.getByRole("dialog", { name: "Menu do site" });
+  const link = within(dialog).getByRole("link", { name: "Ajuda" });
   link.focus();
   expect(document.activeElement).toBe(link);
-  expect(matchMedia).toHaveBeenCalledWith("(min-width: 768px)");
+  expect(matchMedia).toHaveBeenCalledWith("(min-width: 80rem)");
   act(() => {
     media.matches = true;
     change();
   });
-  expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("false");
+  expect((dialog as HTMLDialogElement).open).toBe(false);
   expect(document.activeElement).toBe(
-    screen.getByRole("navigation", { name: "Navegação pública" }).querySelector("a"),
+    screen.getByRole("navigation", { name: "Navegação principal" }).querySelector("a"),
   );
 });

@@ -3,8 +3,8 @@ import { Lock, User } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { PushPreferences } from "@/modules/notifications/PushPreferences";
-import { ProfileEditor } from "@/modules/profile/ProfileEditor";
+import { PushSettings } from "@/modules/notifications/PushSettings";
+import { ConnectedProfileEditor } from "@/modules/profile/ConnectedProfileEditor";
 
 export const Route = createFileRoute("/perfil")({
   component: ProfilePage,
@@ -17,7 +17,7 @@ function ProfileUnavailable({
 }: {
   name?: string | null;
   email?: string | null;
-  identity?: string;
+  identity: { userId: string; companyId: string };
 }) {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 py-8">
@@ -50,19 +50,34 @@ function ProfileUnavailable({
           offline.
         </CardContent>
       </Card>
-      <ProfileEditor key={identity} fullName={name} email={email} />
-      <PushPreferences />
+      <ConnectedProfileEditor
+        key={JSON.stringify(identity)}
+        identity={identity}
+        fullName={name}
+        email={email}
+      />
+      <PushSettings />
     </div>
   );
 }
 
 function ProfilePage() {
-  const { loading, isAuthenticated, hasProfileError, profile } = useAuth();
+  const { loading, isAuthenticated, hasProfileError, profile, user } = useAuth();
   if (loading) return <p role="status">Validando sua sessão…</p>;
-  if (!isAuthenticated || hasProfileError) {
+  if (
+    !isAuthenticated ||
+    hasProfileError ||
+    !user?.id ||
+    !profile?.company_id ||
+    profile.id !== user.id
+  ) {
     return <p role="alert">Entre com uma sessão válida para consultar seu perfil.</p>;
   }
   return (
-    <ProfileUnavailable name={profile?.full_name} email={profile?.email} identity={profile?.id} />
+    <ProfileUnavailable
+      name={profile?.full_name}
+      email={profile?.email}
+      identity={{ userId: user.id, companyId: profile.company_id }}
+    />
   );
 }

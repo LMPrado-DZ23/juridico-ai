@@ -59,6 +59,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { CookiePreferencesButton } from "../../components/legal/CookieBanner";
 
 export const Route = createFileRoute("/configuracoes/")({
   head: () => ({
@@ -142,6 +143,7 @@ export function SettingsPage() {
               Controles / Administração
             </p>
             <h1 className="font-serif text-3xl font-semibold tracking-tight">Configurações</h1>
+            <CookiePreferencesButton />
             <p className="text-sm leading-6 text-muted-foreground">
               Permissões, política de dados e integrações do ambiente. Alterações administrativas
               dependem de contrato autorizado no servidor.

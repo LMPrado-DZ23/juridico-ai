@@ -122,7 +122,6 @@ async function prepareAuthenticatedPage(page: Page) {
       // opcionais do caminho para que eles não interceptem os controles da
       // paginação nem alterem a evidência visual do estado testado.
       localStorage.setItem("dz23_onboarding_done_v1", "1");
-      localStorage.setItem("dz23_cookie_consent_v1", "rejected");
       localStorage.setItem(
         key,
         JSON.stringify({

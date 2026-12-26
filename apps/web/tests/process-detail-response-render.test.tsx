@@ -8,6 +8,16 @@ const unsubscribeMock = vi.hoisted(() => vi.fn());
 const onAuthStateChangeMock = vi.hoisted(() => vi.fn());
 const signal = vi.hoisted(() => new AbortController().signal);
 
+vi.mock("../src/hooks/use-auth", () => ({
+  useAuth: () => ({
+    user: { id: "usuario-sintetico" },
+    profile: { id: "usuario-sintetico", company_id: "empresa-sintetica" },
+    loading: false,
+    hasProfileError: false,
+    isAuthenticated: true,
+  }),
+}));
+
 vi.mock("../src/integrations/supabase/client", () => ({
   legacySessionSignal: () => signal,
   supabase: {
@@ -20,6 +30,13 @@ vi.mock("@tanstack/react-router", () => ({
   useSearch: () => ({}),
   Link: ({ children }: { children: React.ReactNode }) => <a href="/processos">{children}</a>,
 }));
+
+// Exercita o contrato HTTP no teste sem liberar o contrato em produção.
+vi.mock("../src/modules/legal-process/services/process-service", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../src/modules/legal-process/services/process-service")>();
+  return { ...original, processService: original.createProcessService({ contractApproved: true }) };
+});
 
 import { ProcessDetailsPage } from "../src/modules/legal-process/pages/ProcessDetailsPage";
 
@@ -34,22 +51,28 @@ describe("validação da resposta antes de renderizar a ficha do processo", () =
   let queryClient: QueryClient;
 
   beforeEach(() => {
-    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.example.invalid");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "chave-sintetica");
+    getSessionMock.mockResolvedValue({
+      data: { session: { user: { id: "usuario-sintetico" }, access_token: "token-sintetico" } },
+      error: null,
+    });
     onAuthStateChangeMock.mockReturnValue({
       data: { subscription: { unsubscribe: unsubscribeMock } },
     });
     queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+      defaultOptions: { queries: { retry: false, retryDelay: 0, gcTime: 0 } },
     });
   });
 
   afterEach(() => {
     queryClient.clear();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("mostra erro e não renderiza campos de uma resposta HTTP 200 inválida", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
+    const fetchMock = vi.fn().mockImplementation(async () =>
       jsonResponse({
         title: "TÍTULO QUE NÃO PODE SER EXIBIDO",
         status: "active",
@@ -69,7 +92,12 @@ describe("validação da resposta antes de renderizar a ficha do processo", () =
       "Não foi possível carregar os dados deste caso.",
     );
     expect(screen.queryByText("TÍTULO QUE NÃO PODE SER EXIBIDO")).not.toBeInTheDocument();
-    const queryError = queryClient.getQueryState(["process", "caso-malformado-sintetico"])?.error;
+    const queryError = queryClient.getQueryState([
+      "process",
+      "usuario-sintetico",
+      "empresa-sintetica",
+      "caso-malformado-sintetico",
+    ])?.error;
     expect(queryError).toBeInstanceOf(ApiClientError);
     expect(queryError).toMatchObject({ kind: "invalid_response" });
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));

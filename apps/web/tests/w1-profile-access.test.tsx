@@ -5,17 +5,23 @@ const auth = vi.hoisted(() => ({
   loading: false,
   isAuthenticated: false,
   hasProfileError: false,
-  profile: { id: "synthetic-user", full_name: "Nome sintético", email: "teste@example.test" },
+  user: { id: "synthetic-user" },
+  profile: {
+    id: "synthetic-user",
+    company_id: "synthetic-company",
+    full_name: "Nome sintético",
+    email: "teste@example.test",
+  },
 }));
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => auth }));
-vi.mock("@/modules/profile/ProfileEditor", () => ({
-  ProfileEditor: ({ fullName }: { fullName?: string }) => <div>{fullName}</div>,
+vi.mock("@/modules/profile/ConnectedProfileEditor", () => ({
+  ConnectedProfileEditor: ({ fullName }: { fullName?: string }) => <div>{fullName}</div>,
 }));
-vi.mock("@/modules/notifications/PushPreferences", () => ({ PushPreferences: () => null }));
+vi.mock("@/modules/notifications/PushSettings", () => ({ PushSettings: () => null }));
 
 import { Route } from "@/routes/perfil";
 
@@ -52,5 +58,16 @@ describe("acesso ao próprio perfil", () => {
     auth.isAuthenticated = true;
     render(<ProfilePage />);
     expect(screen.getByText("Nome sintético")).toBeTruthy();
+  });
+  it("nega perfil de outra identidade", () => {
+    auth.isAuthenticated = true;
+    auth.profile.id = "outro-usuario";
+    try {
+      render(<ProfilePage />);
+      expect(screen.getByRole("alert").textContent).toContain("sessão válida");
+      expect(screen.queryByText("Nome sintético")).toBeNull();
+    } finally {
+      auth.profile.id = "synthetic-user";
+    }
   });
 });

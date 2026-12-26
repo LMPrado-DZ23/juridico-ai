@@ -35,10 +35,11 @@ async function waitForShowcase(page: import("@playwright/test").Page) {
 for (const width of [360, 390, 768, 1280, 1440]) {
   test(`home pública em ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
     await page.goto("/", { waitUntil: "domcontentloaded", timeout: 90000 });
     await waitForShowcase(page);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Inteligência jurídica");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Várias IAs argumentam. O advogado decide.",
+    );
     await expect(page.getByText("Exemplo · caso sintético")).toBeVisible();
     await expect(page.getByRole("heading", { name: "O problema" })).toBeVisible();
     const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
@@ -72,7 +73,6 @@ for (const width of [360, 390, 768, 1280, 1440]) {
 
 test("menu móvel e perguntas funcionam por teclado", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded", timeout: 90000 });
   await waitForShowcase(page);
   const trigger = page.getByRole("button", { name: "Abrir menu" });
@@ -96,8 +96,8 @@ for (const route of ["/precos", "/ajuda", "/demo", "/piloto"]) {
 }
 
 test("carrossel respeita movimento reduzido e mantém navegação manual", async ({ page }) => {
+  await page.clock.install();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await waitForShowcase(page);
   const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
@@ -107,7 +107,7 @@ test("carrossel respeita movimento reduzido e mantém navegação manual", async
   await showcase.getByRole("tab", { name: "Evidências" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
-  await page.waitForTimeout(6500);
+  await page.clock.fastForward(6500);
   await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
   if (await showcase.locator("path.showcase-flow").first().isVisible()) {
     await expect(showcase.locator("path.showcase-flow").first()).toHaveCSS(
@@ -143,7 +143,6 @@ test("controle de reprodução funciona com ponteiro após receber foco", async 
 });
 
 test("linhas do carrossel pausam durante a interação", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await waitForShowcase(page);
   const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
@@ -162,7 +161,7 @@ test("prepara pedido de piloto sem enviar dados automaticamente", async ({ page 
   await expect(
     page.getByRole("link", { name: "Abrir WhatsApp para revisar e enviar" }),
   ).toHaveCount(0);
-  await expect(page).toHaveURL(/\/piloto$/);
+  await expect(page).toHaveURL(/\/piloto\/?$/);
   await page.getByLabel("Nome", { exact: true }).fill("Ana Exemplo");
   await page.getByLabel("Escritório", { exact: true }).fill("Escritório Exemplo");
   await page.getByLabel("E-mail profissional").fill("ana@example.test");
@@ -185,14 +184,13 @@ test("prepara pedido de piloto sem enviar dados automaticamente", async ({ page 
     expect(message).toContain(value);
   }
   await expect(page.getByRole("status")).toContainText("Mensagem preparada");
-  await expect(page).toHaveURL(/\/piloto$/);
+  await expect(page).toHaveURL(/\/piloto\/?$/);
   await page.getByLabel("Nome", { exact: true }).fill("Outra pessoa");
   await expect(link).toHaveCount(0);
 });
 
 test("fecha o menu móvel ao ampliar e devolve foco à navegação desktop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/");
   await waitForShowcase(page);
   await page.getByRole("button", { name: "Abrir menu" }).click();
@@ -206,23 +204,23 @@ test("fecha o menu móvel ao ampliar e devolve foco à navegação desktop", asy
 
 test("preserva foco visível no shell público ao ampliar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
   await page.goto("/ajuda");
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("button", { name: "Abrir menu" }).click();
+  const dialog = page.getByRole("dialog", { name: "Menu do site" });
   await page
-    .getByRole("navigation", { name: "Navegação pública móvel" })
+    .getByRole("navigation", { name: "Navegação principal móvel" })
     .getByRole("link", { name: "Ajuda" })
     .focus();
   await expect(
     page
-      .getByRole("navigation", { name: "Navegação pública móvel" })
+      .getByRole("navigation", { name: "Navegação principal móvel" })
       .getByRole("link", { name: "Ajuda" }),
   ).toBeFocused();
-  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await expect(
     page
-      .getByRole("navigation", { name: "Navegação pública", exact: true })
-      .getByRole("link", { name: "Preços" }),
+      .getByRole("navigation", { name: "Navegação principal", exact: true })
+      .getByRole("link", { name: "Plataforma" }),
   ).toBeFocused();
-  await expect(page.getByRole("navigation", { name: "Navegação pública móvel" })).toBeHidden();
+  await expect(dialog).toBeHidden();
 });

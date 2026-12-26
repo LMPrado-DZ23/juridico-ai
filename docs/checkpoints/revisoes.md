@@ -1,5 +1,11 @@
 # Resumo das revisões por lote
 
+## W-1 — reconciliação e PWA, checkpoint de 26/12/2026
+
+- Revisão adversarial Qwen `qwen3.8-flash` da fatia de chaves reprovada na terceira rodada. O achado alto descreveu concorrência entre abas. A hipótese de compartilhamento de `sessionStorage` entre abas independentes foi confrontada com teste local de navegador e documentação. Exclusão mútua entre operações continua sendo responsabilidade do servidor. Permanecem achados médios de validação e reconciliação. Rodada adicional aguarda decisão do proprietário.
+- Revisão independente local do PWA confirmou hashes e apontou risco de resolução da URL limpa em produção. A consulta HTTP ao runtime local retornou 200 sem redirecionamento e o E2E Chromium passou em produção e desenvolvimento. A hospedagem final não foi homologada.
+- Revisão independente local de navegação e acessibilidade apontou falhas de foco, navegação pública e metadados. Correções foram aplicadas com testes locais. A revisão do Claude no portão e a CI do SHA de entrega continuam pendentes.
+
 Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vault (`60-auditorias/`). Regras em GOAL §8.
 
 | Data          | Lote                                                     | Codex                     | Qwen                                         | Gemini                                                                                  | DeepSeek                 | Resultado                       |
@@ -628,3 +634,16 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Na revisão dos testes, foram identificadas lacunas de retorno de foco e de metadados da matriz. Os testes passaram a verificar ambos. A revisão também detectou duas asserções de texto de perfil obsoletas, corrigidas em `5cfb3cd`. Teste comportamental de acesso ao próprio perfil incluído em `1aa9218`.
 - O aviso de privacidade foi confrontado com o código disponível. A ausência de analytics na implantação hospedada ainda precisa ser verificada em tráfego real.
 - Qwen `qwen3.8-flash` adversarial e Antigravity não produziram revisão válida nesta sessão. Não houve aprovação desses provedores. Revisão Claude de portão permanece a cargo do proprietário.
+
+
+## Revisão local do catálogo institucional e da apresentação pública
+- Revisores independentes locais examinaram Termos e Privacidade, preservação do texto, navegação e acessibilidade. O achado de âncora sob o cabeçalho fixo foi tratado com margem de rolagem. O retorno agora identifica a página inicial.
+- A revisão de acessibilidade da home verificou a semântica do H1 e o contraste declarado. A revisão de SEO identificou falta de validação de título e Open Graph no HTML estático. Foram acrescentadas verificações no script SSG e no E2E.
+- Build e verificador SSG passaram após atualizar a expectativa do título. E2E público em Chromium desktop e móvel: 75 aprovados e 1 ignorado.
+- Essas revisões locais não substituem Qwen adversarial e Antigravity exigidos na fatia sensível nem a revisão Claude de portão. Nenhum parecer externo adicional foi solicitado nesta rodada.
+
+## RQ48 — revisão funcional e correções locais
+- Revisão funcional independente identificou divergências em provedores da reserva, duplicação de tipos de conta, mensagem de reconciliação e validade do desafio após atualização.
+- Corrigidos os contratos e o cliente para vincular desafio e alvo à reserva, rejeitar duplicatas e preservar o resultado terminal. A recuperação não recria reservas sem desafio.
+- Testes de contrato: 4/4 PASS. Typecheck e lint Web PASS, com um aviso de hook preexistente.
+- Revisão Qwen executada com contexto parcial e ressalvas. As garantias transacionais exigem backend real. Nenhuma aprovação de portão foi concedida.

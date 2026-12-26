@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
-import { PushPreferences } from "@/modules/notifications/PushPreferences";
+import { PushSettings } from "@/modules/notifications/PushSettings";
 import { NotificationInbox } from "@/modules/notifications/NotificationInbox";
+import { createInboxPort, INBOX_BACKEND_HOMOLOGADO } from "@/modules/notifications/inbox-service";
+import { useMemo } from "react";
 
 export const Route = createFileRoute("/notificacoes")({
   head: () => ({
@@ -14,9 +16,18 @@ export const Route = createFileRoute("/notificacoes")({
 });
 
 function NotificationsPage() {
-  const { loading, isAuthenticated, hasProfileError } = useAuth();
+  const { loading, isAuthenticated, hasProfileError, user, profile } = useAuth();
+  const userId = user?.id;
+  const companyId = profile?.company_id;
+  const port = useMemo(
+    () =>
+      INBOX_BACKEND_HOMOLOGADO && userId && companyId && profile?.id === userId
+        ? createInboxPort(userId, companyId)
+        : undefined,
+    [userId, companyId, profile?.id],
+  );
   if (loading) return <p role="status">Validando sua sessão…</p>;
-  if (!isAuthenticated || hasProfileError) {
+  if (!isAuthenticated || hasProfileError || !userId || !companyId || profile?.id !== userId) {
     return (
       <section className="space-y-3 p-6">
         <h1 className="text-2xl font-semibold">Notificações</h1>
@@ -30,8 +41,8 @@ function NotificationsPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-5 py-8">
       <h1 className="text-3xl font-semibold">Notificações</h1>
-      <NotificationInbox />
-      <PushPreferences />
+      <NotificationInbox key={`${userId ?? ""}:${companyId ?? ""}`} port={port} />
+      <PushSettings />
     </main>
   );
 }

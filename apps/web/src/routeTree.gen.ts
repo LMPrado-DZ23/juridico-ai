@@ -60,6 +60,7 @@ import { Route as ContratosContractIdRouteImport } from './routes/contratos/$con
 import { Route as ConfiguracoesMcpRouteImport } from './routes/configuracoes/mcp'
 import { Route as ConfiguracoesMasterRouteImport } from './routes/configuracoes/master'
 import { Route as ConfiguracoesDiagnosticoRouteImport } from './routes/configuracoes/diagnostico'
+import { Route as ConfiguracoesChavesIaRouteImport } from './routes/configuracoes/chaves-ia'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
@@ -328,6 +329,11 @@ const ConfiguracoesDiagnosticoRoute =
     path: '/configuracoes/diagnostico',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ConfiguracoesChavesIaRoute = ConfiguracoesChavesIaRouteImport.update({
+  id: '/configuracoes/chaves-ia',
+  path: '/configuracoes/chaves-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -400,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
@@ -462,6 +469,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/configuracoes/chaves-ia': typeof ConfiguracoesChavesIaRoute
   '/configuracoes/diagnostico': typeof ConfiguracoesDiagnosticoRoute
   '/configuracoes/master': typeof ConfiguracoesMasterRoute
   '/configuracoes/mcp': typeof ConfiguracoesMcpRoute
@@ -589,6 +598,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
     | '/configuracoes/mcp'
@@ -651,6 +661,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
     | '/configuracoes/mcp'
@@ -713,6 +724,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/configuracoes/chaves-ia'
     | '/configuracoes/diagnostico'
     | '/configuracoes/master'
     | '/configuracoes/mcp'
@@ -771,6 +783,7 @@ export interface RootRouteChildren {
   PrecosRoute: typeof PrecosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
+  ConfiguracoesChavesIaRoute: typeof ConfiguracoesChavesIaRoute
   ConfiguracoesDiagnosticoRoute: typeof ConfiguracoesDiagnosticoRoute
   ConfiguracoesMasterRoute: typeof ConfiguracoesMasterRoute
   ConfiguracoesMcpRoute: typeof ConfiguracoesMcpRoute
@@ -1170,6 +1183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesDiagnosticoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/configuracoes/chaves-ia': {
+      id: '/configuracoes/chaves-ia'
+      path: '/configuracoes/chaves-ia'
+      fullPath: '/configuracoes/chaves-ia'
+      preLoaderRoute: typeof ConfiguracoesChavesIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/reset-password': {
       id: '/auth/reset-password'
       path: '/reset-password'
@@ -1274,6 +1294,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrecosRoute: PrecosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
+  ConfiguracoesChavesIaRoute: ConfiguracoesChavesIaRoute,
   ConfiguracoesDiagnosticoRoute: ConfiguracoesDiagnosticoRoute,
   ConfiguracoesMasterRoute: ConfiguracoesMasterRoute,
   ConfiguracoesMcpRoute: ConfiguracoesMcpRoute,

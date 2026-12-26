@@ -5,6 +5,7 @@ import {
   pushEvents,
   PushOwnershipConflict,
   PushRenewalError,
+  PushUncertainError,
   type PushPreferences,
   type PushPort,
 } from "@/modules/notifications/push";
@@ -35,6 +36,14 @@ function setup(previous = false) {
     matchMedia: () => ({ matches: false }),
   });
   vi.stubGlobal("navigator", {
+    onLine: true,
+    locks: {
+      request: async (
+        _name: string,
+        _options: unknown,
+        callback: (lock: object) => Promise<unknown>,
+      ) => callback({}),
+    },
     userAgent: "test",
     platform: "test",
     serviceWorker: { getRegistration: async () => registration },
@@ -51,12 +60,6 @@ function setup(previous = false) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("inscrição push", () => {
-  it("cancela inscrição nova se o servidor falhar", async () => {
-    const { port, unsubscribe } = setup();
-    vi.mocked(port.saveSubscription).mockRejectedValueOnce(new Error("indisponível"));
-    await expect(enablePush(port, preferences, new AbortController().signal)).rejects.toThrow();
-    expect(unsubscribe).toHaveBeenCalledOnce();
-  });
   it("substitui inscrição rejeitada por titularidade uma única vez", async () => {
     const { port, subscribe, unsubscribe } = setup(true);
     vi.mocked(port.saveSubscription).mockRejectedValueOnce(new PushOwnershipConflict());
@@ -65,9 +68,9 @@ describe("inscrição push", () => {
     expect(subscribe).toHaveBeenCalledOnce();
     expect(port.saveSubscription).toHaveBeenCalledTimes(2);
   });
-  it("remove no servidor antes de cancelar localmente", async () => {
+  it("não cancela localmente quando está offline", async () => {
     const { port, unsubscribe } = setup(true);
-    vi.mocked(port.removeSubscription).mockRejectedValueOnce(new Error("indisponível"));
+    vi.stubGlobal("navigator", { ...navigator, onLine: false });
     await expect(disablePush(port, new AbortController().signal)).rejects.toThrow();
     expect(unsubscribe).not.toHaveBeenCalled();
   });
@@ -92,5 +95,13 @@ describe("inscrição push", () => {
     await expect(
       enablePush(port, preferences, new AbortController().signal),
     ).rejects.toBeInstanceOf(PushRenewalError);
+  });
+  it("preserva inscrição nova se o resultado remoto for incerto", async () => {
+    const { port, unsubscribe } = setup();
+    vi.mocked(port.saveSubscription).mockRejectedValueOnce(new Error("indisponível"));
+    await expect(
+      enablePush(port, preferences, new AbortController().signal),
+    ).rejects.toBeInstanceOf(PushUncertainError);
+    expect(unsubscribe).not.toHaveBeenCalled();
   });
 });

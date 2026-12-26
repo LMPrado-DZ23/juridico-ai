@@ -22,8 +22,10 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
 
     expect(profile).toContain("isAuthenticated");
     expect(profile).toContain("hasProfileError");
-    expect(profile).toContain("ProfileEditor");
-    expect(profile).toContain("if (!isAuthenticated || hasProfileError)");
+    expect(profile).toContain("ConnectedProfileEditor");
+    expect(profile).toMatch(
+      /if\s*\(\s*!isAuthenticated\s*\|\|\s*hasProfileError\s*\|\|\s*!user\?\.id\s*\|\|\s*!profile\?\.company_id\s*\|\|\s*profile\.id\s*!==\s*user\.id\s*\)\s*\{\s*return\s*<p role="alert">Entre com uma sessão válida para consultar seu perfil\.<\/p>/,
+    );
     expect(profile).toContain("Entre com uma sessão válida para consultar seu perfil.");
     expect(profile).toContain('role="status"');
     expect(profile).not.toContain("supabase");

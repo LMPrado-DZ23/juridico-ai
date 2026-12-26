@@ -1,4 +1,4 @@
-const CACHE_NAME = "dz23-juridico-public-v8-1486f4214637";
+const CACHE_NAME = "dz23-juridico-public-v10-841320f14e31";
 // Somente versões conhecidas como antigas podem ser removidas por este worker.
 const RETIRED_CACHES = new Set([
   "dz23-juridico-v1.2",
@@ -8,15 +8,17 @@ const RETIRED_CACHES = new Set([
   "dz23-juridico-public-v5",
   "dz23-juridico-public-v6",
   "dz23-juridico-public-v7-c49767402e4d",
+  "dz23-juridico-public-v8-1486f4214637",
+  "dz23-juridico-public-v9-841320f14e31",
 ]);
-const PUBLIC_ASSETS = ["/offline.html", "/manifest.json", "/dz23-juridico-mark.png"];
+const PUBLIC_ASSETS = ["/offline", "/manifest.json", "/dz23-juridico-mark.png"];
 const ASSET_HASHES = {
-  "/offline.html": "5363a5b2279c0d067d8ac88340573ec3800a4e06b2384227ce205f2576a00aee",
-  "/manifest.json": "73f745c73dcfa61e2e0590fe6e4952b35b5baae517cac1cb5660e1b7f212776d",
+  "/offline": "5363a5b2279c0d067d8ac88340573ec3800a4e06b2384227ce205f2576a00aee",
+  "/manifest.json": "d2f6935f1b086b04e4d7f6fbef176f6865dcdb5a65637d980906f2e18b44ebea",
   "/dz23-juridico-mark.png": "426c23d3402f8ce8d0c1c0362ddd00dffb5828f13c67516116198fdf941f1f34"
 };
 const ASSET_TYPES = {
-  "/offline.html": ["text/html"],
+  "/offline": ["text/html"],
   "/manifest.json": ["application/manifest+json", "application/json"],
   "/dz23-juridico-mark.png": ["image/png"],
 };
@@ -65,12 +67,14 @@ async function hasExpectedContent(response, path) {
     offset += chunk.byteLength;
   }
   let bytes = combined;
-  if (path.endsWith(".html") || path.endsWith(".json")) {
+  if (path === "/offline" || path.endsWith(".json")) {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n/g, "\n");
     bytes = new TextEncoder().encode(text);
   }
   const digest = await crypto.subtle.digest("SHA-256", bytes);
-  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
   return hex === ASSET_HASHES[path];
 }
 
@@ -104,11 +108,11 @@ async function cachedPublicAsset(path) {
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
+      // A atualização aguarda o encerramento das abas controladas para preservar edições.
       // Entradas válidas permanecem intactas. Uma instalação interrompida pode ser retomada.
       const entries = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
       const missing = PUBLIC_ASSETS.filter((_path, index) => !entries[index]);
       if (missing.length === 0) {
-        await self.skipWaiting();
         return;
       }
       const responses = await Promise.all(missing.map(publicAssetResponse));
@@ -123,7 +127,6 @@ self.addEventListener("install", (event) => {
       }
       const verified = await Promise.all(PUBLIC_ASSETS.map(cachedPublicAsset));
       if (verified.some((entry) => !entry)) throw new Error("Cache público incompleto.");
-      await self.skipWaiting();
     })(),
   );
 });
@@ -155,9 +158,9 @@ self.addEventListener("fetch", (event) => {
   // Navegações não entram no cache. Somente a falha de rede usa a página pública.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
+      fetch(request, { cache: "no-store" }).catch(async () => {
         try {
-          const offline = await cachedPublicAsset("/offline.html");
+          const offline = await cachedPublicAsset("/offline");
           if (!offline) return Response.error();
           const headers = new Headers();
           headers.set("Content-Type", "text/html; charset=utf-8");

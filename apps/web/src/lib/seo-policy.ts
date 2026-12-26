@@ -1,7 +1,12 @@
 import { isIndexablePublicRoute } from "./public-route";
 
 export function applyRobotsHeader(request: Request, response: Response): Response {
-  if (isIndexablePublicRoute(new URL(request.url).pathname) && response.status < 400) {
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    isIndexablePublicRoute(new URL(request.url).pathname) &&
+    response.status >= 200 &&
+    response.status < 300
+  ) {
     return response;
   }
   const headers = new Headers(response.headers);

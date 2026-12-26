@@ -88,7 +88,7 @@ describe("apiRequest", () => {
     });
 
     await expect(apiRequest("/api/v1/sintetico", { schema: ResponseSchema })).rejects.toMatchObject(
-      { kind: "unauthorized", status: 401 },
+      { kind: "offline" },
     );
   });
 
@@ -325,16 +325,17 @@ describe("apiRequest", () => {
     },
   );
 
-  it("classifica falha de leitura no erro do storage assinado", async () => {
+  it("classifica erro HTTP do storage assinado sem ler o corpo", async () => {
+    const json = vi.fn(async () => {
+      throw new TypeError("stream failure");
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
         status: 500,
         ok: false,
         headers: new Headers({ "content-type": "application/json" }),
-        json: async () => {
-          throw new TypeError("stream failure");
-        },
+        json,
       }),
     );
     await expect(
@@ -342,6 +343,7 @@ describe("apiRequest", () => {
         method: "PUT",
         body: "sintético",
       }),
-    ).rejects.toMatchObject({ kind: "offline" });
+    ).rejects.toMatchObject({ kind: "server", status: 500 });
+    expect(json).not.toHaveBeenCalled();
   });
 });

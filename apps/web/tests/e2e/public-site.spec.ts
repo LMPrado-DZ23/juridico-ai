@@ -1,6 +1,60 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+for (const width of [390, 1440]) {
+  test(`documentos institucionais preservam navegação e âncoras em ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/privacidade#preferencias");
+    await expect(page.getByRole("heading", { name: "Política de Privacidade" })).toBeVisible();
+    const preferences = page.locator("#preferencias");
+    await expect(preferences).toBeAttached();
+    await expect
+      .poll(async () => {
+        const heading = await preferences.boundingBox();
+        const header = await page.getByRole("banner").boundingBox();
+        return heading && header ? heading.y >= header.y + header.height : false;
+      })
+      .toBe(true);
+    await page.goto("/termos");
+    await expect(page.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
+    const skip = page.getByRole("link", { name: "Pular para o conteúdo principal" });
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#conteudo-principal")).toBeFocused();
+  });
+
+  test(`páginas públicas acessíveis em ${width}px`, async ({ page }, info) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of [
+      "/",
+      "/areas-juridicas",
+      "/precos",
+      "/ajuda",
+      "/demo",
+      "/piloto",
+      "/privacidade",
+      "/termos",
+    ]) {
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response?.status(), path).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        path,
+      ).toBe(true);
+      const results = await new AxeBuilder({ page }).analyze();
+      await info.attach(`axe-${width}-${path.replaceAll("/", "-") || "home"}.json`, {
+        body: JSON.stringify(results.violations),
+        contentType: "application/json",
+      });
+      expect(results.violations, `violações Axe em ${path} a ${width}px`).toEqual([]);
+    }
+  });
+}
+
 test.describe("site público", () => {
   test.setTimeout(120_000);
 
@@ -29,9 +83,13 @@ test.describe("site público", () => {
   test("apresenta proposta de valor e CTAs coerentes", async ({ page }, testInfo) => {
     await page.goto("/");
 
-    await expect(page).toHaveTitle(/DZ23 Jurídico\.IA/);
+    await expect(page).toHaveTitle("DZ23 Jurídico.IA — Várias IAs argumentam. O advogado decide.");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      "DZ23 Jurídico.IA — Várias IAs argumentam. O advogado decide.",
+    );
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Inteligência jurídica para decisões fundamentadas.",
+      "Várias IAs argumentam. O advogado decide.",
     );
     await expect(
       page.getByRole("link", { name: "Solicitar acesso ao piloto" }).first(),
@@ -48,7 +106,7 @@ test.describe("site público", () => {
     const legacyPlans = await page.context().newPage();
     try {
       await legacyPlans.goto("/planos");
-      await expect(legacyPlans).toHaveURL(/\/precos$/);
+      await expect(legacyPlans).toHaveURL(/\/precos\/?$/);
     } finally {
       await legacyPlans.close();
     }
@@ -120,11 +178,11 @@ test.describe("site público", () => {
     expect(iconResponse.ok()).toBeTruthy();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /og-image\.svg$/,
+      /dz23-og\.png$/,
     );
     await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
       "content",
-      /og-image\.svg$/,
+      /dz23-og\.png$/,
     );
     const firstFocusableText = await page
       .locator("a,button,input,select,textarea")

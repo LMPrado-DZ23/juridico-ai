@@ -1,5 +1,35 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint W-1 — site público e PWA
+
+- Branch de trabalho `fatia/w1-reconciliacao-verificacao`, base `48a15fbbdaa1059175c1173d89e28f9edee4007f`. Alterações ainda locais, sem SHA de entrega.
+- O runtime de produção redirecionou `/offline.html` para `/offline`, impedindo a instalação do worker que rejeita redirecionamentos. O recurso passou a usar `/offline`, com hash, tipo MIME, política de credenciais e verificação de integridade preservados. O servidor de desenvolvimento passou a servir os mesmos bytes nessa URL.
+- PASS local do E2E Chromium de PWA contra o runtime de produção e contra o servidor de desenvolvimento. A execução de produção utilizou o arquivo estático atualizado no diretório gerado. A verificação HTTP explícita sem redirecionamento foi acrescentada ao teste e ainda requer nova execução.
+- Build e typecheck passaram antes dos últimos ajustes de PWA e piloto. Lint passou com um aviso de hooks na fatia de chaves. Regressão focal de piloto, identidade e PWA passou com 39 testes. A suíte integrada continua em verificação.
+- Revisão independente do PWA confirmou os hashes e apontou a necessidade de comprovar a URL limpa em runtime. O teste de produção e a consulta HTTP local confirmaram o comportamento no runtime usado, com homologação da hospedagem final ainda pendente.
+- A revisão adversarial adicional da fatia de chaves aguarda decisão do proprietário após três rodadas. PR #6 aguardava merge do proprietário na última consulta. Sem aprovação de portão ou push neste checkpoint.
+- Indicador formal Web 0/121, celular 0/5, computador sem MUST e total 0/126. Estimativa condicional de 3 a 6 dias úteis para W-1 após desbloqueio e 8 a 14 semanas para homologação Web. Os maiores riscos são a revisão pendente, a integração do plano e a CI no SHA entregue.
+- Próximo passo verificar a suíte final, registrar evidências e retomar a fatia de chaves após a decisão. Os valores de chaves bibliográficas permanecem fora do repositório.
+
+## Reconciliação W-1 e segurança RQ-48
+
+- Branch local `fatia/w1-reconciliacao-verificacao`, base `48a15fbbdaa1059175c1173d89e28f9edee4007f`. Alterações locais ainda sem SHA de entrega e sem CI correspondente.
+- Preparados contrato tipado e tela administrativa de chaves próprias. A habilitação continua desligada. O servidor deverá comprovar autorização por empresa, vínculo do desafio MFA, uso único e reconciliação de operações incertas entre abas e recargas.
+- Revisão independente local de segurança identificou duas limitações condicionadas à habilitação, registradas como RQ48-SEC-01 e RQ48-SEC-02. Revisão local de acessibilidade identificou problemas de foco e validação, com correções e teste de regressão adicionados. Homologação visual e revisões exigidas pelo GOAL continuam pendentes.
+- Evidência local de contrato e guardas executada com Node e Python. O ambiente de dependências não concluiu uma instalação limpa e a suíte Vitest apresentou falhas de inicialização de workers. Não há promoção para CI_VERIFIED.
+- Matriz frontend atual contém 121 MUST de Web, 5 de celular e nenhum de desktop. Contagem formal nesta referência sem PASS ou CI_VERIFIED válidos para a entrega atual. Portões G-WEB-1, G-WEB-2 e G-WEB-3 permanecem abertos. Revisar a classificação contra a referência protegida antes de qualquer promoção.
+- Próximo passo verificar a suíte no ambiente reproduzível e obter as revisões exigidas. Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para homologação Web, sujeita a backend, CI e revisões. PR #6 aguarda merge do proprietário.
+
+### Verificações posteriores e auditoria de segurança
+
+- PASS local, exit 0, para `npm --workspace apps/web run lint`, `typecheck` e `build`. Build incluiu prerender das oito páginas públicas e emitiu avisos de empacotamento sobre importações estáticas e dinâmicas.
+- PASS local, exit 0, para oito testes Node de contrato e sanitização e 19 testes Python de proteção das matrizes. Vitest focalizado teve 32 testes aprovados em quatro arquivos na execução isolada e três falhas de inicialização de worker. A execução individual da tela de chaves aprovou 25 testes. A suíte completa permanece sem comprovação.
+- A instalação limpa não foi concluída. As verificações locais usaram dependências compartilhadas já disponíveis, com versões que podem divergir do lockfile. Nenhuma dessas evidências promove requisitos para CI_VERIFIED.
+- A auditoria dos 13 itens está em `docs/frontend/AUDITORIA_SEGURANCA_13_ITENS.md`. Há riscos potenciais em funções comerciais legadas, com implantação não verificada. A correção local de logs restringe campos e mensagens. O encaminhamento de erros brutos dos handlers foi removido e a telemetria sanitizada precisa de revisão.
+- Um agente excluiu por engano `apps/web/src/services/logger/console-logger.ts` no checkout `dz23-juridico-ai` e o restaurou pelo índice Git. Não havia cópia anterior desse arquivo, portanto a preservação de eventuais alterações locais anteriores não pôde ser comprovada.
+- Permanecem pendentes as revisões Qwen e Antigravity exigidas, CI no SHA entregue e homologação do backend. Não houve push, merge ou publicação.
+- Uma segunda tentativa Vitest com Node 22 aprovou 20 testes em seis arquivos. Dois arquivos não iniciaram o worker no prazo e a execução terminou com exit 1. A validação integrada continua pendente.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
@@ -3069,3 +3099,80 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Revisão independente local encontrou e ajudou a corrigir lacunas de foco, metadados e textos de perfil. Revisões Qwen adversarial e Antigravity permanecem pendentes. Não há aprovação Claude de portão.
 - Sem push neste checkpoint. A guarda de CI exige a base com o §32 ratificado e evidência no SHA entregue. Não houve merge na main, publicação ou envio forçado.
 - Próximo passo após merge do PR #6 pelo proprietário é integrar a base por merge normal na candidata e na fase autorizada, revalidar a guarda, obter as revisões e acompanhar a CI. Não promover linhas pela execução local.
+
+## Checkpoint — segurança e reconciliação W-1
+
+- Branch `fatia/w1-reconciliacao-verificacao`, HEAD de referência `48a15fbbdaa1059175c1173d89e28f9edee4007f`. Alterações locais ainda sem commit ou CI. Nenhuma linha promovida na matriz.
+- Foram corrigidos os caminhos de logging do limite de componentes e da rota raiz, incluindo remoção de mensagem, pilha e URL brutas da interface e da telemetria. Perfil, caixa de avisos e push possuem contratos propostos e precondição de empresa. As conexões continuam desabilitadas até W-2.
+- RQ-48 recebeu proposta de reserva e consulta de resultado por ID, validação de escopo nas respostas e recuperação autenticada. As garantias de exclusão, expiração, vínculo MFA e idempotência precisam ser implementadas e verificadas no servidor.
+- Revisões locais independentes identificaram problemas de exposição, concorrência e recuperação. As correções locais foram testadas. Na revisão final de push permaneceram três achados médios condicionados à integração, descritos em `docs/frontend/CONTRATOS_W1_AVISOS_PERFIL.md`. A revisão de backend e o E2E real continuam pendentes.
+- Evidências locais incluem 55 testes de perfil e avisos, 49 testes de segurança e chaves antes do último ajuste de escopo, 40 testes focados de chaves após o ajuste, 12 testes Node de contratos e logs e 19 testes da guarda da matriz. API local 42 testes aprovados com uma advertência de dependência, sem PostgreSQL de integração. Esses testes não comprovam o SHA entregue.
+- O catálogo inclui `qwen3.8-flash`, mas a tentativa de revisão foi recusada com `target_not_allowed / not_in_rotation`. Não houve substituição de modelo. Antigravity e revisão independente do Claude permanecem pendentes.
+- Indicador formal da referência atual Web 0/121, celular 0/5, computador sem denominador e total 0/134 MUST. A contagem histórica de 69/85 pertence a outra matriz. Nenhum portão foi homologado nesta referência.
+- Estimativa condicional de W-1 de 3 a 6 dias úteis e de homologação Web de 8 a 14 semanas. Risco principal de integração real, revisão e CI ainda pendentes. Sem push, merge ou publicação.
+- Typecheck Web passou após corrigir erros nos testes novos. Lint Web passou após formatar os arquivos alterados. Build Web passou com oito páginas públicas estáticas verificadas. `git diff --check` passou. A revisão local final de RQ-48 não identificou achado alto no cliente inspecionado. A segurança do servidor continua sem comprovação.
+- A consulta atual `npm audit` foi interrompida após não retornar no prazo operacional. A situação atual das dependências permanece não verificada. O ambiente local usa dependências compartilhadas da outra worktree, sem instalação limpa desta candidata.
+
+## Checkpoint — PWA, site público e proposta Visual Law
+
+- Na candidata `fatia/w1-reconciliacao-verificacao`, foram corrigidos os avisos de atualização do PWA, com observação do worker, recuperação de falha e respeito à dispensa. O formulário de piloto revalida os dados atuais antes de abrir o WhatsApp.
+- E2E Chromium de cache e fallback offline passou no build e no servidor de desenvolvimento. O teste usa credencial sintética e verifica a ausência de requisições privadas no Cache Storage. Não comprova isolamento de uma API real.
+- E2E público passou em Firefox e WebKit, 10 testes. Axe passou em oito rotas públicas em 390 e 1440 px. A validação automática não substitui auditoria manual de acessibilidade.
+- Typecheck e lint Web passaram após correções de tipos e formatação. O build final local verificou oito páginas estáticas. A suíte integral Vitest foi interrompida após execução prolongada no ambiente compartilhado, sem resultado final. A execução focada final passou em 6 arquivos e 42 testes. Não promover linhas com a execução parcial.
+- O filtro de prazo de processos continua parcial até definição de semântica e contrato de consulta. A proposta de Visual Law consta em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md`, aguardando revisão para incorporação ao plano aprovado.
+- Indicador formal inalterado, Web 0/121, celular 0/5, computador sem denominador, total 0/134. Nenhum portão aprovado. Estimativa condicional de W-1 de 3 a 6 dias úteis e de homologação Web de 8 a 14 semanas. Risco principal de integração, revisão externa e CI no SHA entregue.
+## Checkpoint — reconciliação explícita e desempenho público
+
+- Branch `fatia/w1-reconciliacao-verificacao`, SHA de referência `48a15fbbdaa1059175c1173d89e28f9edee4007f`. Alterações locais sem novo SHA entregue.
+- Filtro de prazo confirmado e recuperação de mutações têm contratos propostos. A consulta é manual, preserva recibos até reconhecimento explícito e bloqueia novas mutações enquanto houver pendências. As flags continuam desligadas até homologação da API.
+- Revisão independente local confirmou as correções de reconhecimento. Uma repetição deliberada após reconhecimento ainda exige regras de negócio e idempotência no servidor.
+- Typecheck e lint Web passaram. Build Web passou e verificou oito páginas estáticas. Oito arquivos de processos passaram com 58 testes antes do ajuste final de reconhecimento. Após o ajuste, três arquivos passaram com 27 testes. Quatro testes do contrato de datas passaram.
+- Quatro testes Playwright de privacidade e acessibilidade pública passaram no build local. Lighthouse móvel local atingiu 98–100 em desempenho, 100 em acessibilidade, boas práticas e SEO nas cinco rotas medidas. O ambiente não reproduz produção.
+- A proposta Visual Law está em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md`. O Plano Mestre permanece protegido. A revisão Qwen adversarial, Antigravity, Claude e a CI no SHA entregue seguem pendentes.
+- Indicador formal Web 0/121, celular 0/5, computador sem denominador, total 0/134 MUST. Nenhum portão aprovado. Estimativa condicional de W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. O principal risco é a integração real e a disponibilidade de revisão e CI.
+- Sem push, merge, tag ou publicação. Próximo passo integrar a base ratificada pelo proprietário, validar a matriz e obter as revisões e a CI exigidas antes de promover o portão.
+- Consulta somente leitura ao [PR #6](https://github.com/LMPrado-DZ23/juridico-ai/pull/6) confirmou estado aberto, sem merge. A branch remota de base aponta para `3609366d96f723622c946dc021a8bf6e6dbab9c8`.
+
+
+### Verificação local complementar — W-1
+- Vitest Web: 208 arquivos, 893 testes aprovados, exit 0, antes do último ajuste visual do catálogo.
+- Build, lint e typecheck passaram após o ajuste do catálogo, exit 0. Lint mantém um aviso de dependência de hook em TenantKeyPage.
+- E2E do catálogo em Chromium desktop e móvel: 2/2, exit 0.
+- Lighthouse local do catálogo: performance mediana 100, LCP mediano 1535 ms, CLS 0. Uma das três execuções teve performance 84 e LCP 2801 ms. A bateria completa no SHA entregue permanece pendente.
+- Fontes bibliográficas registradas no exemplo de ambiente sem credenciais. Integração real depende de fatia de backend e testes próprios.
+- Indicador formal inalterado, pois não há novo SHA com CI válido. Não houve push.
+
+
+### Regressão do checkpoint seguinte
+- E2E público Chromium desktop e móvel: 71 aprovados, 1 ignorado, exit 0.
+- A execução Vitest com forks encontrou uma asserção de classe antiga do catálogo e três timeouts de workers. A asserção foi atualizada para verificar a hierarquia do título. Os três arquivos afetados por timeout e o teste do catálogo passaram na execução focal, 10/10, exit 0.
+- Nova execução com threads: 207 arquivos e 891 testes passaram, mas um worker não iniciou para offline-banner; exit 1. O arquivo offline-banner passou isoladamente, exit 0. Não houve execução integral sem erros nesta tentativa.
+
+
+### Apresentação pública e documentos institucionais
+- Integrados o título autorizado da home, metadados correspondentes e verificações de título e Open Graph no SSG e E2E.
+- Termos e Privacidade usam o shell público e tipografia legível. Revisão local independente identificou ajuste na âncora de preferências e no nome do link de retorno. Correções aplicadas e verificadas em navegador.
+- Build, typecheck e lint locais passaram. Lint mantém um aviso preexistente na fatia de chaves. E2E público: 75 aprovados, 1 ignorado, exit 0.
+- Lighthouse da bateria anterior: sete páginas atendiam às medianas, Termos falhou. Após a mudança visual, Termos e Privacidade passaram na medição focal. A nova home passou na medição específica, com performance mediana 95 e LCP mediano 2,23 s.
+- A suíte unitária integral continua sujeita a falhas de inicialização de workers nesta máquina. Uma execução com threads aprovou 207 arquivos e 891 testes, com um worker expirado. Os dois testes desse arquivo passaram isoladamente. A nova tentativa focal encontrou timeouts de workers, sem erro de asserção observado.
+- PR #6 permanece aberto na última consulta. A revisão adicional da fatia de chaves segue aguardando decisão. Nenhum push ou merge foi efetuado.
+
+
+### Resultado final da medição focal
+- Lighthouse da home atualizada, três execuções, exit 0. Performance 95, 81 e 98, mediana 95. LCP 2230, 3363 e 2019 ms, mediana 2230 ms. Acessibilidade, boas práticas e SEO 100 nas três execuções, CLS zero.
+- Lighthouse de Termos e Privacidade após o ajuste visual, três execuções por página, exit 0. Medianas de performance 99 e 98, LCP 1691 e 1870 ms.
+- Testes focais de integridade editorial e SEO com ambiente Node, 9/9 aprovados, exit 0. As tentativas com jsdom falharam por timeout de inicialização de workers.
+- As demais páginas passaram na bateria anterior ao ajuste da home. A bateria completa no SHA de entrega ainda não foi executada em CI.
+
+### Verificação de regressão RQ48
+- A primeira execução focal revelou duas expectativas antigas sobre reserva e posição do sinal de cancelamento. Os testes foram ajustados ao contrato de reserva vinculado e à recuperação sem recriação.
+- Segunda execução Vitest: 4 arquivos, 49 testes aprovados, exit 0. Build Web com pré-renderização: PASS, exit 0.
+
+### Regressão Web integral — verificação local
+- Execução isolada com threads: 164 arquivos e 749 testes aprovados, 44 erros de inicialização de workers; exit 1.
+- Reteste isolado dos 44 arquivos: 41 arquivos e 139 testes aprovados, 3 timeouts; exit 1. Os três arquivos restantes passaram em execução focal.
+- A execução sem isolamento apresentou interferência entre testes e foi descartada como evidência de aprovação. A suíte integral ainda exige execução limpa no CI.
+
+### Contrato de reserva — teste de transporte
+- Adicionado teste do serviço para comprovar o envio do vínculo de desafio e alvo sem chave ou código MFA, e rejeição de provedor legado no cadastro. Execução focal aprovada.
+- PR #6 permanece aberto na consulta mais recente. Integração e CI do SHA candidato continuam pendentes.

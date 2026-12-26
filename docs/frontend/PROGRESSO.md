@@ -1,5 +1,14 @@
 # Progresso do frontend
 
+## Checkpoint W-1 — validação em andamento
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST nesta matriz e total dos três 0/126 (0%). Os oito MUST de piloto e Escritório são separados. A matriz completa de frontend soma 0/134. A matriz de produto tem contagem independente de 0/66. O código local avançou, mas ainda não há SHA entregue com evidência CI válida para promover linhas.
+- Build, typecheck e pré-renderização das oito páginas passaram localmente. A última bateria E2E pública em Chromium desktop e móvel teve 75 aprovados e 1 ignorado. A suíte unitária integral ainda apresenta timeouts de workers neste ambiente.
+- A terceira revisão adversarial Qwen reprovou a fatia de chaves por um achado alto. O cenário de compartilhamento de `sessionStorage` entre abas independentes foi confrontado com teste local e documentação do navegador. A exclusão mútua entre operações concorrentes continua sendo obrigação do servidor. Há também achados médios pendentes. A rodada adicional aguarda decisão do proprietário conforme o limite do GOAL.
+- G-WEB-1, G-WEB-2 e G-WEB-3 permanecem abertos. O PR #6 ainda aguardava merge do proprietário na última consulta. Nenhum push foi feito neste checkpoint.
+- Estimativa condicional de 3 a 6 dias úteis para W-1 após desbloqueio e 8 a 14 semanas para homologação Web, sujeita ao backend, revisões e CI. Celular e computador seguem depois do G-WEB-3, sem data comprometida. O principal risco é a validação independente e integrada ainda pendente.
+- As variáveis bibliográficas foram incluídas no exemplo de ambiente sem valores secretos. Os conectores reais não foram homologados nesta fatia de frontend.
+
 ## Reconciliação com o §32 — candidato W-1, 25/12/2026
 
 - O candidato local usa a classificação dos portões do plano atualizado. Na matriz frontend, Web tem 0/121 MUST com PASS ou CI_VERIFIED válido no SHA entregue, celular 0/5 e computador sem MUST classificado nesta matriz. Total frontend 0/134. Os oito MUST restantes pertencem ao piloto e ao Escritório.
@@ -2501,3 +2510,25 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Frontend gates [51377758780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758780), SHA `cacc7dc96e43b4078bdb40da3f960715832e6306`, `completed/success`; Backend gates [51377758649](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758649), mesmo SHA, `completed/success`.
 - `frontend.yml` executou na raiz `npm run typecheck`, `npm test -- --run`, `npm run lint` e `npm run build`. Jobs nativos Android Maestro e iOS Simulator concluíram com sucesso, além dos testes estruturais Mobile, Desktop, Web e E2E autenticado nos três browsers.
 - FE-01-07 promovido de `LOCAL_VERIFIED` a `CI_VERIFIED`. Atualização formal: global `62/112 MUST = 55,4%`; cobertura da matriz `80/174 = 46,0%`; Web completo `61/85 = 71,8%`; Web piloto `48/66 = 72,7%`.
+## Reconciliação local W-1 — referência atual
+
+- Matriz atual com 121 requisitos MUST de Web, 5 de celular e nenhum de desktop. A contagem formal para esta referência é Web 0/121, celular 0/5 e desktop sem denominador. Há ainda 3 MUST de piloto/fechamento e 5 de escritório, registrados separadamente.
+- O percentual histórico de 69/85 refere-se a uma matriz anterior. Não deve ser transferido para a nova referência sem vincular cada evidência ao SHA entregue e ao portão correspondente.
+- A preparação de RQ-48 está implementada localmente com o acesso às operações desligado. A habilitação depende de validação do backend e revisão sensível conforme o GOAL.
+- Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para homologação Web. Risco principal é a disponibilidade das revisões e da integração real do backend.
+
+### Verificações locais adicionais
+
+- Typecheck, lint e build Web passaram. O build verificou oito páginas estáticas. A suíte integral de testes foi interrompida sem resultado final.
+- Seis arquivos focados de piloto, PWA e filtro de processos passaram com 42 testes. E2E de PWA passou em desenvolvimento e no build local. Acessibilidade automática das oito páginas públicas passou em 390 e 1440 px.
+- O filtro de prazo continua parcial. A proposta de evolução Visual Law está em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md` e aguarda revisão para inclusão no plano aprovado.
+- Sem novo SHA entregue ou CI verificada. Os indicadores e portões formais permanecem inalterados.
+### Reconciliação de processos e site público
+
+- O filtro de prazo confirmado possui contrato proposto com datas civis válidas e limites inclusivos. A interface e o cliente respeitam o estado de homologação da API.
+- A recuperação de mutações preserva recibos terminais até reconhecimento explícito no contexto atual. A consulta é manual. O protocolo de idempotência, isolamento e reconciliação segue desligado até implementação e homologação no servidor.
+- A terceira medição local de Lighthouse atingiu a meta nas cinco rotas públicas. Ver `docs/frontend/LIGHTHOUSE_W1_LOCAL.md` para resultados e limites.
+- A revisão independente local confirmou as correções de reconhecimento e registrou que uma repetição deliberada após reconhecimento ainda exige proteção de negócio no servidor.
+- A proposta Visual Law permanece em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md`. O Plano Mestre protegido permanece intacto.
+- Indicador formal inalterado, Web 0/121, celular 0/5, computador sem denominador e total 0/134 MUST. A referência histórica 69/85 usa outra matriz. Nenhum portão foi aprovado.
+- Estimativa condicional de W-1 de 3 a 6 dias úteis e de homologação Web de 8 a 14 semanas. O risco principal é a integração real e a disponibilidade de revisão independente e CI no SHA entregue.

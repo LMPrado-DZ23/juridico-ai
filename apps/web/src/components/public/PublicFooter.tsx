@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { SUPPORT_EMAIL, whatsappContactUrl } from "@/lib/public-contact";
+import { CookiePreferencesButton } from "@/components/legal/CookieBanner";
 
 export function PublicFooter() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -18,6 +19,7 @@ export function PublicFooter() {
           <p className="mt-3 text-sm">Projeto em implantação · © 2026 DZ23 Jurídico.IA</p>
         </div>
         <nav aria-label="Informações públicas" className="flex flex-wrap items-start gap-x-5">
+          <CookiePreferencesButton />
           {(
             [
               ["/privacidade", "Privacidade"],

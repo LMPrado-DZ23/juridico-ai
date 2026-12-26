@@ -60,69 +60,201 @@ function vapidBytes(key: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+export class PushRemovalPending extends Error {
+  constructor(readonly endpoint: string) {
+    super("A remoção no servidor foi confirmada. Falta remover a inscrição local.");
+  }
+}
+export class PushUncertainError extends Error {}
+export class PushBusyError extends Error {}
+
+// O bloqueio em memória sobrevive à remontagem da tela. A divulgação entre abas
+// é uma otimização local e pode ser perdida ao fechar ou abrir uma aba.
+let uncertainMutation = false;
+let channel: BroadcastChannel | undefined;
+export function observePushUncertainty(listener?: () => void) {
+  if (typeof window === "undefined") return () => {};
+  if (!channel && typeof window.BroadcastChannel === "function") {
+    try {
+      channel = new window.BroadcastChannel("dz23-push-state");
+      channel.onmessage = (event: MessageEvent<unknown>) => {
+        if (event.data === "uncertain") {
+          uncertainMutation = true;
+          window.dispatchEvent?.(new Event("dz23-push-uncertain"));
+        }
+      };
+    } catch {
+      // A coordenação por Web Locks continua disponível.
+    }
+  }
+  if (listener) window.addEventListener("dz23-push-uncertain", listener);
+  return () => {
+    if (listener) window.removeEventListener("dz23-push-uncertain", listener);
+  };
+}
+export function isPushUncertain() {
+  return uncertainMutation;
+}
+function markPushUncertain() {
+  uncertainMutation = true;
+  if (typeof window !== "undefined") window.dispatchEvent?.(new Event("dz23-push-uncertain"));
+  try {
+    channel?.postMessage("uncertain");
+  } catch {
+    /* A sinalização é local e opcional. */
+  }
+}
+
+function requireOnline(signal: AbortSignal) {
+  if (signal.aborted || (typeof navigator !== "undefined" && navigator.onLine === false))
+    throw new Error("Conexão indisponível.");
+}
+
+// Web Locks coordena abas da mesma origem que usam este código. O servidor ainda
+// precisa serializar operações entre dispositivos e rejeitar sessões revogadas.
+async function withPushLock<T>(signal: AbortSignal, operation: () => Promise<T>): Promise<T> {
+  requireOnline(signal);
+  observePushUncertainty();
+  if (uncertainMutation) throw new PushUncertainError("Reconciliação necessária.");
+  if (!navigator.locks) throw new PushBusyError("Coordenação entre abas indisponível.");
+  return navigator.locks.request("dz23-push-subscription", { ifAvailable: true }, async (lock) => {
+    if (!lock) throw new PushBusyError("Outra aba está alterando as notificações.");
+    requireOnline(signal);
+    if (uncertainMutation) throw new PushUncertainError("Reconciliação necessária.");
+    return operation();
+  });
+}
+
+// Abortar a espera não comprova cancelamento da operação no servidor.
+async function mutatePush(operation: (signal: AbortSignal) => Promise<void>, signal: AbortSignal) {
+  requireOnline(signal);
+  const controller = new AbortController();
+  let rejectWait: (error: Error) => void = () => {};
+  const interrupted = new Promise<never>((_, reject) => {
+    rejectWait = reject;
+  });
+  const interrupt = () => {
+    controller.abort();
+    rejectWait(new PushUncertainError("O resultado no servidor é desconhecido."));
+  };
+  const timer = setTimeout(interrupt, 15_000);
+  signal.addEventListener("abort", interrupt, { once: true });
+  try {
+    await Promise.race([operation(controller.signal), interrupted]);
+  } catch (error) {
+    if (error instanceof PushOwnershipConflict) throw error;
+    markPushUncertain();
+    throw new PushUncertainError("O resultado no servidor é desconhecido.");
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", interrupt);
+  }
+}
+
 export async function enablePush(
   port: PushPort,
   preferences: PushPreferences,
   signal: AbortSignal,
 ) {
-  if (pushCapability() !== "supported" || signal.aborted)
-    throw new Error("Notificações indisponíveis.");
+  if (pushCapability() !== "supported") throw new Error("Notificações indisponíveis.");
+  requireOnline(signal);
+  if (isPushUncertain()) throw new PushUncertainError("Reconciliação necessária.");
   const key = vapidBytes(port.publicVapidKey);
-  // A chamada deve acontecer diretamente no gesto do usuário.
+  // A permissão precisa ser solicitada diretamente no gesto do usuário.
   const permission = await Notification.requestPermission();
-  if (permission !== "granted" || signal.aborted) throw new Error("Permissão não concedida.");
-  const registration = await navigator.serviceWorker.getRegistration();
-  if (!registration || signal.aborted) throw new Error("Aplicativo ainda não está pronto.");
-  const existing = await registration.pushManager.getSubscription();
-  const existingKey = existing?.options.applicationServerKey;
-  const sameKey =
-    existingKey != null &&
-    new Uint8Array(existingKey).length === key.length &&
-    new Uint8Array(existingKey).every((byte, index) => byte === key[index]);
-  const previous = sameKey ? existing : null;
-  let subscription = previous;
-  let retired = false;
-  try {
-    if (existing && !sameKey) {
-      if (!(await existing.unsubscribe())) throw new Error("Não foi possível renovar a inscrição.");
-      retired = true;
-    }
-    if (!subscription) {
-      if (signal.aborted) throw new Error("Sessão encerrada.");
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: key,
-      });
-    }
+  if (permission !== "granted") throw new Error("Permissão não concedida.");
+  return withPushLock(signal, async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error("Aplicativo ainda não está pronto.");
+    const existing = await registration.pushManager.getSubscription();
+    requireOnline(signal);
+    const existingKey = existing?.options.applicationServerKey;
+    const sameKey =
+      existingKey != null &&
+      new Uint8Array(existingKey).length === key.length &&
+      new Uint8Array(existingKey).every((byte, index) => byte === key[index]);
+    let subscription = sameKey ? existing : null;
+    let retired = false;
     try {
-      await port.saveSubscription(subscription.toJSON(), preferences, signal);
+      if (existing && !sameKey) {
+        if (!(await existing.unsubscribe()))
+          throw new Error("Não foi possível renovar a inscrição.");
+        retired = true;
+      }
+      if (!subscription) {
+        requireOnline(signal);
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        });
+      }
+      try {
+        await mutatePush(
+          (s) => port.saveSubscription(subscription!.toJSON(), preferences, s),
+          signal,
+        );
+      } catch (error) {
+        if (
+          !(error instanceof PushOwnershipConflict) ||
+          !sameKey ||
+          !subscription ||
+          signal.aborted
+        )
+          throw error;
+        if (!(await subscription.unsubscribe())) throw error;
+        retired = true;
+        subscription = null;
+        requireOnline(signal);
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: key,
+        });
+        await mutatePush(
+          (s) => port.saveSubscription(subscription!.toJSON(), preferences, s),
+          signal,
+        );
+      }
     } catch (error) {
-      if (!(error instanceof PushOwnershipConflict) || !previous || signal.aborted) throw error;
-      if (!(await previous.unsubscribe())) throw error;
-      retired = true;
-      subscription = null;
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: key,
-      });
-      await port.saveSubscription(subscription.toJSON(), preferences, signal);
+      // Uma gravação incerta pode ter sido aceita. Preserve a inscrição para reconciliação.
+      if (error instanceof PushUncertainError) throw error;
+      if (subscription && subscription !== existing)
+        await subscription.unsubscribe().catch(() => false);
+      if (retired)
+        throw new PushRenewalError("A inscrição anterior foi removida. Ative os avisos novamente.");
+      throw error;
     }
-    if (signal.aborted) throw new Error("Sessão encerrada.");
-  } catch (error) {
-    // Uma inscrição criada nesta tentativa não deve sobreviver à falha.
-    if (subscription && subscription !== previous)
-      await subscription.unsubscribe().catch(() => false);
-    if (retired)
-      throw new PushRenewalError("A inscrição anterior foi removida. Ative os avisos novamente.");
-    throw error;
-  }
+  });
 }
 
 export async function disablePush(port: PushPort, signal: AbortSignal) {
-  const registration = await navigator.serviceWorker.getRegistration();
-  const subscription = await registration?.pushManager.getSubscription();
-  if (!subscription) return;
-  await port.removeSubscription(subscription.endpoint, signal);
-  if (!(await subscription.unsubscribe()))
-    throw new Error("Não foi possível remover a inscrição local.");
+  return withPushLock(signal, async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    const subscription = await registration?.pushManager.getSubscription();
+    if (!subscription)
+      throw new PushUncertainError("Inscrição local ausente. Verifique o estado no servidor.");
+    await mutatePush((s) => port.removeSubscription(subscription.endpoint, s), signal);
+    try {
+      if (!(await subscription.unsubscribe())) throw new Error("Falha local.");
+    } catch {
+      throw new PushRemovalPending(subscription.endpoint);
+    }
+  });
+}
+
+// Só usar após confirmação remota nesta sessão. A comparação impede remover
+// uma inscrição diferente criada enquanto isso em outra aba.
+export async function finishPushRemoval(endpoint: string, signal: AbortSignal) {
+  if (signal.aborted) throw new Error("Sessão encerrada.");
+  if (!navigator.locks) throw new PushBusyError("Coordenação entre abas indisponível.");
+  await navigator.locks.request("dz23-push-subscription", { ifAvailable: true }, async (lock) => {
+    if (!lock) throw new PushBusyError("Outra aba está alterando as notificações.");
+    if (signal.aborted) throw new Error("Sessão encerrada.");
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error("Não foi possível verificar a inscrição local.");
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription) return;
+    if (subscription.endpoint !== endpoint) throw new Error("A inscrição local mudou.");
+    if (!(await subscription.unsubscribe()))
+      throw new Error("Não foi possível remover a inscrição local.");
+  });
 }

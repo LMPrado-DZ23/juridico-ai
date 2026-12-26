@@ -47,6 +47,14 @@ describe("FE-20-54 páginas públicas: confiança institucional", () => {
 it("exige consentimento antes de preparar o contato do piloto", () => {
   const pilot = read("src/routes/piloto.tsx");
   expect(pilot).toContain('to="/privacidade"');
-  expect(pilot).toMatch(/type="checkbox"\s+name="consentimento"\s+required/);
-  expect(pilot).toContain('value("consentimento") !== "on"');
+  const checkbox = pilot.match(
+    /<input\b(?=[^>]*\btype="checkbox")(?=[^>]*\bname="consentimento")[^>]*>/,
+  );
+  expect(checkbox).not.toBeNull();
+  expect(checkbox?.[0]).toMatch(/\srequired(?:\s|\/?>)/);
+  expect(pilot).toContain("consentimento: z.literal(true)");
+  expect(pilot).toContain('consentimento: data.get("consentimento") === "on"');
+  expect(pilot).toContain("PilotFormSchema.safeParse(");
+  expect(pilot).toContain("const current = validateCurrent()");
+  expect(pilot).toMatch(/if \(!current\) \{\s*event\.preventDefault\(\);/);
 });

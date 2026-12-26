@@ -77,4 +77,14 @@ describe("SEO público W-1", () => {
       '<meta name="robots" content="noindex, nofollow">',
     );
   });
+  it("bloqueia indexação e cache de operações de escrita em páginas públicas", () => {
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const response = applyRobotsHeader(
+        new Request(PUBLIC_SITE_ORIGIN + "/precos", { method }),
+        new Response("resposta", { status: 200 }),
+      );
+      expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      expect(response.headers.get("Cache-Control")).toBe("no-store, private");
+    }
+  });
 });

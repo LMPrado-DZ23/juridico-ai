@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { z } from "zod";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { whatsappPilotUrl } from "@/lib/public-contact";
 
@@ -23,25 +24,97 @@ export const Route = createFileRoute("/piloto")({
   component: Page,
 });
 
+const areas = ["Cível", "Consumo", "JEC", "Outra"] as const;
+const tamanhos = ["Individual", "2 a 10 pessoas", "Mais de 10 pessoas"] as const;
+const texto = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(2, `Informe ${label} com pelo menos 2 caracteres.`)
+    .max(160, `Use até 160 caracteres em ${label}.`)
+    .refine((value) => !/\p{Cc}/u.test(value), "Remova caracteres de controle.");
+const PilotFormSchema = z.object({
+  nome: texto("o nome"),
+  escritorio: texto("o escritório"),
+  email: z.string().trim().max(160, "Use até 160 caracteres.").email("Informe um e-mail válido."),
+  area: z.enum(areas),
+  tamanho: z.enum(tamanhos),
+  consentimento: z.literal(true),
+});
+type Field = keyof z.infer<typeof PilotFormSchema>;
+type Errors = Partial<Record<Field, string>>;
+const fields: Field[] = ["nome", "escritorio", "email", "area", "tamanho", "consentimento"];
+
 function Page() {
-  const [messageUrl, setMessageUrl] = useState<string | null>(null);
+  const [prepared, setPrepared] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [attempt, setAttempt] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => setHydrated(true), []);
+  useEffect(() => {
+    if (attempt) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [attempt]);
+  function validateCurrent() {
+    const form = formRef.current;
+    if (!form) return null;
+    const data = new FormData(form);
+    const parsed = PilotFormSchema.safeParse({
+      nome: data.get("nome"),
+      escritorio: data.get("escritorio"),
+      email: data.get("email"),
+      area: data.get("area"),
+      tamanho: data.get("tamanho"),
+      consentimento: data.get("consentimento") === "on",
+    });
+    if (!parsed.success) {
+      const next: Errors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0] as Field;
+        const messages: Errors = {
+          area: "Selecione uma área.",
+          tamanho: "Selecione o tamanho.",
+          consentimento: "Confirme o compartilhamento para continuar.",
+        };
+        if (fields.includes(field) && !next[field]) next[field] = messages[field] ?? issue.message;
+      }
+      setErrors(next);
+      setAttempt((n) => n + 1);
+      setPrepared(null);
+      return null;
+    }
+    setErrors({});
+    return parsed.data;
+  }
   function prepareMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const value = (name: string) => String(data.get(name) ?? "").trim();
-    if (!["nome", "escritorio", "email", "area", "tamanho"].every((name) => value(name))) return;
-    if (value("consentimento") !== "on") return;
-    setMessageUrl(
-      whatsappPilotUrl({
-        nome: value("nome"),
-        escritorio: value("escritorio"),
-        email: value("email"),
-        area: value("area"),
-        tamanho: value("tamanho"),
-      }),
-    );
+    const current = validateCurrent();
+    setPrepared(current ? whatsappPilotUrl(current) : null);
+  }
+  function handleChange(event: ChangeEvent<HTMLFormElement>) {
+    setPrepared(null);
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+    const name = fields.find((field) => field === target.name);
+    if (!name) return;
+    setErrors((previous) => {
+      const next = { ...previous };
+      delete next[name];
+      return next;
+    });
+  }
+  function fieldA11y(field: Field) {
+    return {
+      "aria-invalid": !!errors[field],
+      "aria-describedby": errors[field] ? `pilot-${field}-error` : undefined,
+    };
+  }
+  function fieldError(field: Field) {
+    return errors[field] ? (
+      <span id={`pilot-${field}-error`} className="text-sm text-red-700">
+        {errors[field]}
+      </span>
+    ) : null;
   }
   return (
     <PublicPageShell>
@@ -58,7 +131,16 @@ function Page() {
             Prepare uma mensagem para atendimento pelo WhatsApp. O site não armazena os campos. Você
             poderá revisar a mensagem antes de enviá-la.
           </p>
-          <form onSubmit={prepareMessage} onChange={() => setMessageUrl(null)} className="mt-5">
+          <form
+            ref={formRef}
+            noValidate
+            onSubmit={prepareMessage}
+            onChange={handleChange}
+            className="mt-5"
+          >
+            <div role="alert">
+              {Object.keys(errors).length ? "Confira os campos indicados antes de continuar." : ""}
+            </div>
             <fieldset disabled={!hydrated} className="grid gap-4 sm:grid-cols-2">
               <legend className="sr-only">Dados para atendimento pelo WhatsApp</legend>
               {(
@@ -68,22 +150,27 @@ function Page() {
                   ["E-mail profissional", "email", "email"],
                 ] as const
               ).map(([label, type, name]) => (
-                <label key={label} className="grid gap-2 text-sm font-semibold">
-                  {label}
+                <div key={label} className="grid gap-2 text-sm font-semibold">
+                  <label htmlFor={`pilot-${name}`}>{label}</label>
                   <input
+                    id={`pilot-${name}`}
                     type={type}
                     name={name}
+                    {...fieldA11y(name)}
                     required
                     maxLength={160}
                     pattern={type === "text" ? ".*\\S.*" : undefined}
                     className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"
                   />
-                </label>
+                  {fieldError(name)}
+                </div>
               ))}
-              <label className="grid gap-2 text-sm font-semibold">
-                Área de atuação
+              <div className="grid gap-2 text-sm font-semibold">
+                <label htmlFor="pilot-area">Área de atuação</label>
                 <select
+                  id="pilot-area"
                   name="area"
+                  {...fieldA11y("area")}
                   required
                   defaultValue=""
                   className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"
@@ -94,11 +181,14 @@ function Page() {
                   <option>JEC</option>
                   <option>Outra</option>
                 </select>
-              </label>
-              <label className="grid gap-2 text-sm font-semibold">
-                Tamanho do escritório
+                {fieldError("area")}
+              </div>
+              <div className="grid gap-2 text-sm font-semibold">
+                <label htmlFor="pilot-tamanho">Tamanho do escritório</label>
                 <select
+                  id="pilot-tamanho"
                   name="tamanho"
+                  {...fieldA11y("tamanho")}
                   required
                   defaultValue=""
                   className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"
@@ -108,7 +198,8 @@ function Page() {
                   <option>2 a 10 pessoas</option>
                   <option>Mais de 10 pessoas</option>
                 </select>
-              </label>
+                {fieldError("tamanho")}
+              </div>
               <p className="text-sm text-slate-600 sm:col-span-2">
                 Consulte a{" "}
                 <Link to="/privacidade" className="underline">
@@ -117,18 +208,22 @@ function Page() {
                 antes de compartilhar dados. Ao abrir o WhatsApp, os campos serão incluídos na
                 mensagem de atendimento.
               </p>
-              <label className="flex items-start gap-3 text-sm text-slate-700 sm:col-span-2">
-                <input
-                  type="checkbox"
-                  name="consentimento"
-                  required
-                  className="mt-1 h-5 w-5 shrink-0"
-                />
-                <span>
-                  Li a Política de Privacidade e concordo em compartilhar estes dados com o
-                  atendimento pelo WhatsApp.
-                </span>
-              </label>
+              <div className="sm:col-span-2">
+                <label className="flex items-start gap-3 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    name="consentimento"
+                    {...fieldA11y("consentimento")}
+                    required
+                    className="mt-1 h-5 w-5 shrink-0"
+                  />
+                  <span>
+                    Li a Política de Privacidade e concordo em compartilhar estes dados com o
+                    atendimento pelo WhatsApp.
+                  </span>
+                </label>
+                {fieldError("consentimento")}
+              </div>
               <button
                 type="submit"
                 className="min-h-11 rounded-md bg-[#10263a] px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -136,15 +231,21 @@ function Page() {
                 Preparar mensagem
               </button>
               <p role="status" aria-live="polite" className="text-sm text-slate-600">
-                {messageUrl
-                  ? "Mensagem preparada. Revise os dados no WhatsApp antes de enviar."
-                  : ""}
+                {prepared ? "Mensagem preparada. Revise os dados no WhatsApp antes de enviar." : ""}
               </p>
-              {messageUrl && (
+              {prepared && (
                 <a
-                  href={messageUrl}
+                  href={prepared}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(event) => {
+                    const current = validateCurrent();
+                    if (!current) {
+                      event.preventDefault();
+                      return;
+                    }
+                    event.currentTarget.href = whatsappPilotUrl(current);
+                  }}
                   className="inline-flex min-h-11 items-center font-semibold text-[#10263a] underline"
                 >
                   Abrir WhatsApp para revisar e enviar

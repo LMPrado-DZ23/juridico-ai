@@ -25,9 +25,8 @@ describe("FE-04-16 identidade oficial DZ23", () => {
   });
   it("usa o asset oficial em autenticação e nas superfícies públicas compartilhadas", () => {
     const files = [
-      "src/components/public/PublicPageShell.tsx",
+      "src/components/public/PublicHeader.tsx",
       "src/components/public/PublicFooter.tsx",
-      "src/routes/index.tsx",
       "src/pages/auth/LoginPage.tsx",
       "src/pages/auth/RegisterPage.tsx",
       "src/pages/auth/ForgotPasswordPage.tsx",
@@ -53,14 +52,16 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     );
     expect(read("src/routes/precos.tsx")).toContain("<PublicPageShell>");
     const shell = read("src/components/public/PublicPageShell.tsx");
-    expect(shell).toContain('aria-label="DZ23 Jurídico.IA — início"');
-    expect(shell).not.toContain("ShieldCheck");
+    const header = read("src/components/public/PublicHeader.tsx");
+    expect(shell).toContain("<PublicHeader />");
+    expect(header).toContain('alt="DZ23 Jurídico.IA"');
+    expect(header).not.toContain("ShieldCheck");
   });
 
   it("mantém PWA e structured data apontando para a identidade oficial", () => {
     const root = read("src/routes/__root.tsx");
     const manifest = JSON.parse(read("public/manifest.json"));
-    expect(root).toContain('href: "/dz23-brand-mark.svg"');
+    expect(root).toContain('href: "/dz23-juridico-mark.png"');
     expect(root).toContain('href: "/dz23-pwa-180.png"');
     expect(root).toContain("logo: `${PUBLIC_SITE_ORIGIN}/dz23-juridico-logo.webp`");
     expect(manifest.icons).toEqual(
@@ -97,7 +98,8 @@ describe("FE-04-16 identidade oficial DZ23", () => {
 
   it("mantém a apresentação editorial e identifica o exemplo da landing", () => {
     const landing = read("src/routes/index.tsx");
-    expect(landing).toContain('src="/dz23-brand.svg"');
+    expect(landing).toContain("<PublicHeader />");
+    expect(read("src/components/public/PublicHeader.tsx")).toContain('src="/dz23-brand.svg"');
     expect(landing).toContain("font-serif");
     expect(landing).toContain("<CasePreview />");
     expect(landing).toContain("Exemplo · caso sintético");

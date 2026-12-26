@@ -9,17 +9,15 @@ import {
   FolderKanban,
   History,
   LockKeyhole,
-  Menu,
   MessagesSquare,
   Search,
   ShieldCheck,
   Sparkles,
-  X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlatformGrid, PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import "./public-site.css";
 
@@ -28,7 +26,7 @@ const SITE_URL = "https://dz23juridico.com.br";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "DZ23 Jurídico.IA — Inteligência jurídica para decisões fundamentadas" },
+      { title: "DZ23 Jurídico.IA — Várias IAs argumentam. O advogado decide." },
       {
         name: "description",
         content:
@@ -36,7 +34,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "DZ23 Jurídico.IA — Inteligência jurídica para decisões fundamentadas",
+        content: "DZ23 Jurídico.IA — Várias IAs argumentam. O advogado decide.",
       },
       {
         property: "og:description",
@@ -63,149 +61,6 @@ export const Route = createFileRoute("/")({
   }),
   component: LandingPage,
 });
-
-function Header() {
-  const [hydrated, setHydrated] = useState(false);
-  const menu = useRef<HTMLDialogElement>(null);
-  const desktopStart = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    setHydrated(true);
-    const desktop = window.matchMedia("(min-width: 80rem)");
-    const closeOnDesktop = () => {
-      if (!desktop.matches || !menu.current?.open) return;
-      menu.current.close();
-      desktopStart.current?.focus();
-    };
-    closeOnDesktop();
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
-  const links = [
-    ["Plataforma", "#plataforma"],
-    ["Como funciona", "#como-funciona"],
-    ["Segurança", "#governanca"],
-    ["Áreas", "#areas-juridicas"],
-  ];
-  const pageLinks = [
-    ["/precos", "Preços"],
-    ["/ajuda", "Ajuda"],
-  ] as const;
-  return (
-    <header className="sticky top-0 z-40 border-b border-[#d9dee5] bg-[#f7f5f1]">
-      <div className="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 lg:px-8">
-        <a href="/" className="shrink-0">
-          <img
-            src="/dz23-brand.svg"
-            alt="DZ23 Jurídico.IA"
-            width={800}
-            height={253}
-            className="h-10 w-auto max-w-[150px] object-contain sm:max-w-[200px]"
-          />
-        </a>
-        <nav aria-label="Navegação principal" className="hidden items-center gap-3 xl:flex">
-          {links.map(([label, href]) => (
-            <a
-              key={href}
-              ref={href === "#plataforma" ? desktopStart : undefined}
-              href={href}
-              className="inline-flex min-h-11 items-center px-2 text-sm text-[#415166] hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
-            >
-              {label}
-            </a>
-          ))}
-          {pageLinks.map(([to, label]) => (
-            <Link
-              key={to}
-              to={to}
-              className="inline-flex min-h-11 items-center px-2 text-sm text-[#415166] hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-3 xl:flex">
-          <Link
-            to="/auth/login"
-            className="inline-flex min-h-11 items-center px-3 text-sm hover:underline"
-          >
-            Entrar
-          </Link>
-          <Link
-            to="/piloto"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#10263a] px-4 text-sm font-semibold text-white hover:bg-[#173b59]"
-          >
-            Solicitar acesso ao piloto <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-        </div>
-        <button
-          type="button"
-          onClick={() => menu.current?.showModal()}
-          disabled={!hydrated}
-          aria-haspopup="dialog"
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-[#10263a] focus-visible:outline-2 focus-visible:outline-blue-700 xl:hidden"
-          aria-label="Abrir menu"
-        >
-          <Menu aria-hidden="true" />
-        </button>
-      </div>
-      <dialog
-        ref={menu}
-        aria-label="Menu do site"
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#f7f5f1] p-5 text-[#10263a] backdrop:bg-[#071827]/60"
-      >
-        <div className="mx-auto max-w-lg">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold">Navegação</span>
-            <button
-              type="button"
-              onClick={() => menu.current?.close()}
-              className="grid min-h-12 min-w-12 place-items-center focus-visible:outline-2 focus-visible:outline-blue-700"
-              aria-label="Fechar menu"
-            >
-              <X aria-hidden="true" />
-            </button>
-          </div>
-          <nav aria-label="Navegação principal móvel" className="mt-5 grid">
-            {links.map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                onClick={() => menu.current?.close()}
-                className="flex min-h-12 items-center border-b border-slate-300 px-2"
-              >
-                {label}
-              </a>
-            ))}
-            {pageLinks.map(([to, label]) => (
-              <Link
-                key={to}
-                to={to}
-                onClick={() => menu.current?.close()}
-                className="flex min-h-12 items-center border-b border-slate-300 px-2"
-              >
-                {label}
-              </Link>
-            ))}
-            <Link
-              to="/auth/login"
-              onClick={() => menu.current?.close()}
-              className="flex min-h-12 items-center border-b border-slate-300 px-2"
-            >
-              Entrar
-            </Link>
-            <Link
-              to="/piloto"
-              onClick={() => menu.current?.close()}
-              className="mt-5 flex min-h-12 items-center justify-center rounded-md bg-[#10263a] px-4 font-semibold text-white"
-            >
-              Solicitar acesso ao piloto
-            </Link>
-          </nav>
-        </div>
-      </dialog>
-    </header>
-  );
-}
 
 function CasePreview() {
   const rows = [
@@ -306,12 +161,12 @@ function Hero() {
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-20 pt-16 lg:grid-cols-2 lg:px-8 lg:pb-28 lg:pt-24">
         <div>
           <h1 className="max-w-2xl font-serif text-[clamp(2.5rem,3.8vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
-            Inteligência jurídica para decisões{" "}
-            <span className="text-[#10263a]">fundamentadas.</span>
+            Várias <span className="text-[#4b28f0]">IAs</span> argumentam.{" "}
+            <span className="text-[#10263a]">O advogado decide.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#415166] sm:text-lg">
-            Organize autos, compare evidências e revise estratégias com apoio de IA para o
-            contencioso cível, de consumo e de juizados.
+            Organize autos, compare evidências e teses em um debate multi-IA auditável, com revisão
+            humana em cada decisão.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Button
@@ -712,7 +567,7 @@ function LandingPage() {
       >
         Pular para o conteúdo principal
       </a>
-      <Header />
+      <PublicHeader />
       <main id="conteudo-principal" tabIndex={-1} className="outline-none">
         <Hero />
         <ProblemSection />

@@ -1,3 +1,6 @@
+const publicPages = require("./ssg-pages.json");
+const origin = `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}`;
+
 module.exports = {
   ci: {
     collect: {
@@ -5,25 +8,21 @@ module.exports = {
       startServerReadyPattern: "LHCI_READY",
       startServerReadyTimeout: 120000,
       port: Number(process.env.LHCI_PORT ?? 43173),
-      url: [
-        `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}/`,
-        `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}/planos`,
-        `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}/privacidade`,
-        `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}/termos`,
-        `http://127.0.0.1:${process.env.LHCI_PORT ?? 43173}/areas-juridicas`,
-      ],
-      numberOfRuns: 1,
+      url: publicPages.map((path) => origin + path),
+      numberOfRuns: 3,
       settings: {
         chromeFlags: "--no-sandbox",
-        preset: "desktop",
       },
     },
     assert: {
       assertions: {
-        "categories:performance": ["error", { minScore: 0.95 }],
-        "categories:accessibility": ["error", { minScore: 0.95 }],
-        "categories:best-practices": ["error", { minScore: 0.95 }],
-        "categories:seo": ["error", { minScore: 1.0 }],
+        "categories:performance": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:accessibility": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:best-practices": ["error", { minScore: 0.95, aggregationMethod: "median" }],
+        "categories:seo": ["error", { minScore: 1.0, aggregationMethod: "median" }],
+        "largest-contentful-paint": ["error", { maxNumericValue: 2500, aggregationMethod: "median" }],
+        "cumulative-layout-shift": ["error", { maxNumericValue: 0.1, aggregationMethod: "median" }],
+        "total-blocking-time": ["error", { maxNumericValue: 200, aggregationMethod: "median" }],
       },
     },
     upload: {

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const raiz = fileURLToPath(new URL("..", import.meta.url));
 const paginas = JSON.parse(await readFile(join(raiz, "ssg-pages.json"), "utf8"));
 const titulos = {
-  "/": "Inteligência jurídica para decisões fundamentadas.",
+  "/": "Várias IAs argumentam. O advogado decide.",
   "/areas-juridicas": "Uma plataforma para todo o setor jurídico.",
   "/precos": ["Preços em definição", "Planos e preços"],
   "/ajuda": "Central de ajuda",
@@ -45,6 +45,13 @@ for (const pagina of paginas) {
     .match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]
     .replace(/<[^>]*>/g, "")
     .trim();
+  if (pagina === "/") {
+    const titulo = "DZ23 Jurídico.IA — Várias IAs argumentam. O advogado decide.";
+    const ogTitle = corpo.match(/<meta\b[^>]*property=["']og:title["'][^>]*>/i)?.[0];
+    if (!corpo.includes(`<title>${titulo}</title>`) || !ogTitle?.includes(`content="${titulo}"`)) {
+      throw new Error("Título ou Open Graph da página inicial inconsistente.");
+    }
+  }
   if (
     !h1 ||
     !(Array.isArray(titulos[pagina]) ? titulos[pagina].includes(h1) : h1 === titulos[pagina]) ||

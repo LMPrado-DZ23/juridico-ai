@@ -3,6 +3,27 @@ import { ApprovalHashSchema, ApprovalOpaqueIdSchema } from "./approval-canonical
 import { CitationStateSchema } from "./citation-state";
 export { CitationStateSchema } from "./citation-state";
 export * from "./approval-canonical";
+export {
+  PUSH_PREFERENCES_PATH,
+  PushEventSchema,
+  PushPreferencesSchema,
+  PushEndpointSchema,
+  PushPublicKeySchema,
+  PushSubscriptionSchema,
+  PushStatusRequestSchema,
+  PushStatusSchema,
+  PushSaveSchema,
+  PushRemoveSchema,
+  PushMutationResultSchema,
+  type PushPreferences,
+} from "./push-preferences";
+export {
+  PROFILE_EDIT_PATH,
+  ProfileEditInputSchema,
+  ProfileEditResponseSchema,
+  type ProfileEditInput,
+  type ProfileEditResponse,
+} from "./profile-edit";
 
 /** Contratos compartilhados entre web e mobile; regras de autorização continuam server-side. */
 export const StoredSessionSchema = z
@@ -107,7 +128,18 @@ export type ApprovalQueueItem = z.infer<typeof ApprovalQueueItemSchema>;
 export type ApprovalQueue = z.infer<typeof ApprovalQueueSchema>;
 export type HumanDecisionResponse = z.infer<typeof HumanDecisionResponseSchema>;
 export {
+  NotificationIdSchema,
+  NotificationItemSchema,
+  NotificationPageSchema,
+  NotificationReadSchema,
+  NOTIFICATION_INBOX_PATH,
+  type NotificationItem,
+} from "./notification-inbox";
+
+export {
   PilotProfileSchema,
   PILOT_PROFILE_PATH,
   type PilotProfile,
 } from "./auth-profile";
+export * from "./tenant-key";
+export * from "./process-deadline-filter";

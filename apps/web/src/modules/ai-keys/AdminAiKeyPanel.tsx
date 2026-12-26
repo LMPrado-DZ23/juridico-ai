@@ -1,17 +1,19 @@
 import { Lock } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { AI_KEY_BACKEND_HOMOLOGADO, extrairPapelEmpresa, podeExibirAdminChaveIa } from "./contract";
+import { extrairPapelEmpresa, podeExibirAdminChaveIa } from "./contract";
+import { KEY_BACKEND_HOMOLOGADO } from "../ai/tenant-key/config";
 
 export function AdminAiKeyPanel() {
-  const { isAuthenticated, loading, hasProfileError, profile } = useAuth();
+  const { isAuthenticated, loading, hasProfileError, profile, user } = useAuth();
   if (
     !podeExibirAdminChaveIa({
       isAuthenticated,
       loading,
       hasProfileError,
       roleName: extrairPapelEmpresa(profile),
+      userId: user?.id,
+      companyId: profile?.company_id,
     })
   ) {
     return null;
@@ -28,7 +30,7 @@ export function AdminAiKeyPanel() {
         <Lock className="h-4 w-4" aria-hidden="true" />
         <AlertTitle>Operações bloqueadas</AlertTitle>
         <AlertDescription>
-          {AI_KEY_BACKEND_HOMOLOGADO
+          {KEY_BACKEND_HOMOLOGADO
             ? "A integração de operações ainda precisa ser habilitada."
             : "Aguardando homologação do backend. Nenhuma chave é solicitada ou armazenada neste navegador."}
         </AlertDescription>
@@ -37,13 +39,12 @@ export function AdminAiKeyPanel() {
         Cada operação exige nova autenticação multifator e consentimento para a conta de API. Após
         homologação, a resposta poderá exibir somente os últimos quatro caracteres.
       </p>
-      <div className="flex flex-wrap gap-2">
-        {["Cadastrar", "Substituir", "Testar", "Revogar"].map((acao) => (
-          <Button key={acao} type="button" variant="outline" disabled>
-            {acao}
-          </Button>
-        ))}
-      </div>
+      <a
+        href="/configuracoes/chaves-ia"
+        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
+      >
+        Consultar gerenciamento de chaves
+      </a>
     </section>
   );
 }

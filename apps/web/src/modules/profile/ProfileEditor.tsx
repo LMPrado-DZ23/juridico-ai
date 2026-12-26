@@ -1,3 +1,4 @@
+import { ProfileEditError } from "./service";
 import { useEffect, useRef, useState } from "react";
 
 export type ProfileUpdate = { fullName: string };
@@ -22,6 +23,14 @@ export function ProfileEditor({
   const controller = useRef<AbortController | null>(null);
   const pending = useRef(false);
   useEffect(() => () => controller.current?.abort(), []);
+  const enabled = Boolean(port);
+  useEffect(() => {
+    if (!enabled) {
+      controller.current?.abort();
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [enabled]);
   const valid = name.trim().length >= 2 && name.trim().length <= 120;
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -38,11 +47,25 @@ export function ProfileEditor({
       setName(result.fullName);
       setSaved(result.fullName);
       setMessage("Perfil atualizado.");
-    } catch {
-      if (!request.signal.aborted) setMessage("Não foi possível salvar. Tente novamente.");
+    } catch (error) {
+      if (!request.signal.aborted) {
+        const kind = error instanceof ProfileEditError ? error.kind : "failure";
+        const messages = {
+          blocked: "A edição ainda não está disponível.",
+          session: "Sua sessão ou empresa mudou. Entre novamente para continuar.",
+          permission: "Você não tem permissão para alterar o perfil.",
+          validation: "Confira o nome informado.",
+          offline: "Sem conexão. Confira sua conexão antes de tentar novamente.",
+          failure:
+            "Não foi possível confirmar a alteração. Confira seu perfil antes de tentar novamente.",
+        };
+        setMessage(messages[kind]);
+      }
     } finally {
-      pending.current = false;
-      if (!request.signal.aborted) setBusy(false);
+      if (controller.current === request) {
+        pending.current = false;
+        if (!request.signal.aborted) setBusy(false);
+      }
     }
   }
 

@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   disablePush,
+  observePushUncertainty,
+  isPushUncertain,
+  finishPushRemoval,
+  PushRemovalPending,
+  PushUncertainError,
+  PushBusyError,
   enablePush,
   pushCapability,
   pushEvents,
@@ -39,6 +45,31 @@ export function PushPreferences({ port, initial }: Props) {
   const [capability, setCapability] = useState<ReturnType<typeof pushCapability>>("unsupported");
   const controller = useRef<AbortController | null>(null);
   const pending = useRef(false);
+  const [online, setOnline] = useState(
+    () => typeof navigator === "undefined" || navigator.onLine !== false,
+  );
+  const [uncertain, setUncertain] = useState(isPushUncertain);
+  useEffect(() => {
+    const stop = observePushUncertainty(() => {
+      setUncertain(true);
+      setMessage("O resultado no servidor é desconhecido. Aguarde a reconciliação no servidor.");
+    });
+    if (isPushUncertain()) {
+      setUncertain(true);
+      setMessage("O resultado no servidor é desconhecido. Aguarde a reconciliação no servidor.");
+    }
+    return stop;
+  }, []);
+  const [removalEndpoint, setRemovalEndpoint] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine !== false);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
   useEffect(() => {
     controller.current = new AbortController();
     setCapability(pushCapability());
@@ -47,7 +78,8 @@ export function PushPreferences({ port, initial }: Props) {
 
   async function changeSubscription(enable: boolean) {
     const signal = controller.current?.signal;
-    if (!port || !initial || !signal || signal.aborted || pending.current) return;
+    if (!port || !initial || !signal || signal.aborted || pending.current || uncertain || !online)
+      return;
     pending.current = true;
     setBusy(true);
     setMessage("");
@@ -62,22 +94,56 @@ export function PushPreferences({ port, initial }: Props) {
           : "Notificações desativadas neste dispositivo.",
       );
     } catch (error) {
-      if (!signal.aborted && error instanceof PushRenewalError) {
+      if (signal.aborted) return;
+      if (error instanceof PushRemovalPending) {
+        setEnabled(false);
+        setRemovalEndpoint(error.endpoint);
+        setMessage("Remoção confirmada no servidor. Falta concluir a remoção neste dispositivo.");
+      } else if (error instanceof PushUncertainError) {
+        setUncertain(true);
+        setMessage(
+          "O resultado no servidor é desconhecido. Não repita a operação até que o estado seja reconciliado pelo servidor.",
+        );
+      } else if (error instanceof PushBusyError) {
+        setMessage(
+          "Outra aba está alterando as notificações ou a coordenação entre abas está indisponível.",
+        );
+      } else if (error instanceof PushRenewalError) {
         setEnabled(false);
         setMessage(
           "A inscrição anterior foi removida e a renovação falhou. Ative os avisos novamente.",
         );
-      } else if (!signal.aborted)
-        setMessage(
-          "Não foi possível concluir. Confira a permissão do navegador e tente novamente.",
-        );
+      } else setMessage("Não foi possível concluir. Confira a permissão e a conexão do navegador.");
     } finally {
       pending.current = false;
       if (!signal.aborted) setBusy(false);
     }
   }
 
-  const available = Boolean(port && initial && capability === "supported");
+  async function completeRemoval() {
+    const signal = controller.current?.signal;
+    if (!signal || signal.aborted || !removalEndpoint || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      await finishPushRemoval(removalEndpoint, signal);
+      if (!signal.aborted) {
+        setRemovalEndpoint(null);
+        setMessage("Notificações desativadas neste dispositivo.");
+      }
+    } catch {
+      if (!signal.aborted)
+        setMessage(
+          "Não foi possível concluir a remoção local. Verifique a inscrição neste dispositivo.",
+        );
+    } finally {
+      pending.current = false;
+      if (!signal.aborted) setBusy(false);
+    }
+  }
+  const available = Boolean(
+    port && initial && capability === "supported" && online && !uncertain && !removalEndpoint,
+  );
   return (
     <section
       aria-labelledby="push-title"
@@ -111,6 +177,12 @@ export function PushPreferences({ port, initial }: Props) {
           Este navegador ou ambiente não oferece suporte a avisos push.
         </p>
       ) : null}
+      {!online && <p role="status">Sem conexão. Alterações no servidor estão bloqueadas.</p>}
+      {removalEndpoint && (
+        <button type="button" disabled={busy} onClick={() => void completeRemoval()}>
+          Concluir remoção local
+        </button>
+      )}{" "}
       <fieldset disabled={!available || busy} className="space-y-2">
         <legend className="text-sm font-medium">Tipos de aviso</legend>
         {pushEvents.map((event) => (

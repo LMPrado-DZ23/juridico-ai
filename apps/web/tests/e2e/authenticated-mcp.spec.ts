@@ -1102,7 +1102,6 @@ test.describe("Central MCP autenticada", () => {
             );
             await visualPage.addInitScript(() => {
               localStorage.setItem("dz23_onboarding_done_v1", "1");
-              localStorage.setItem("dz23_cookie_consent_v1", "rejected");
             });
             // Firefox may keep network activity alive after the document is usable;
             // route readiness and stable authenticated content are asserted below.
