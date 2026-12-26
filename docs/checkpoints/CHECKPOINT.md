@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## CI do SHA 0a9393f
+
+- Backend e guard têm resultados no [CI backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012964765) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012964747). O guard passou. A consulta do resultado final de backend ainda precisa ser repetida após falha de conexão com GitHub.
+- O [CI frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012964770) falhou. Typecheck, testes unitários, build, E2E público e Android/iOS passaram no run. Lighthouse reprovou desempenho e LCP. E2E autenticado nos três navegadores acumulou falhas e terminou cancelado no limite de tempo.
+- A instrumentação local acrescenta relatórios Lighthouse e de E2E autenticado ao artefato do CI. A execução autenticada para na primeira falha para preservar diagnóstico, mantendo todos os testes na execução sem falhas. A tentativa de separar imports de autenticação foi revertida após teste de concorrência falhar.
+- Ainda não há CI verde integral nem novo portão fechado. Os indicadores formais permanecem Web 0/121, celular 0/5, computador sem MUST, total 0/134 na matriz frontend. Estimativa condicional Web 8 a 14 semanas, W-1 3 a 6 dias úteis após correções e revisão. Riscos principais são E2E autenticado e desempenho público.
+
 ## Revisão fiscal 26/12/2026
 
 - SHA `67353ad` enviado à branch `fatia/passkeys-webauthn`. Backend [52012006658](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006658) e guard [52012006522](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006522) passaram. O [CI frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006504) ainda estava em execução na consulta.

@@ -71,6 +71,15 @@ jobs:
             apps/web/playwright-report
             apps/web/.lighthouseci
 
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-reports
+          path: apps/web/.lighthouseci
+          include-hidden-files: true
+          if-no-files-found: warn
+
   authenticated-mcp-e2e:
     name: E2E autenticado MCP — ${{ matrix.browser }}
     runs-on: ubuntu-latest
@@ -174,8 +183,17 @@ jobs:
         env:
           DZ23_UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/dz23-upload-storage
         run: >-
-          npm --workspace apps/web run test:e2e -- --project=${{ matrix.browser }}
+          npm --workspace apps/web run test:e2e -- --project=${{ matrix.browser }} --max-failures=1
           authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts
+      - name: Upload authenticated E2E evidence
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b9549e92b4886f43607fa02 # v4
+        with:
+          name: authenticated-e2e-${{ matrix.browser }}
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: warn
       - name: Remove synthetic tenant A/B database
         if: always()
         run: uv run --project apps/api python apps/api/scripts/seed_mcp_e2e.py cleanup
