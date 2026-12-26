@@ -71,7 +71,13 @@ class ContoraConfig(BaseModel):
 
 
 class _StrictModel(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+    model_config = ConfigDict(
+        extra="forbid",
+        hide_input_in_errors=True,
+        frozen=True,
+        revalidate_instances="always",
+        strict=True,
+    )
 
 
 class NfseService(_StrictModel):
@@ -160,15 +166,46 @@ class ContoraDocument(BaseModel):
     processing_status: str | None
 
 
+class ContoraDocumentBinding(BaseModel):
+    """Vínculo obtido de registro persistido e autorizado pelo servidor."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, revalidate_instances="always")
+
+    tenant_id: UUID
+    company_document: str = Field(pattern=r"^[A-Z0-9]{12}[0-9]{2}$", repr=False)
+    environment: Literal["homologacao", "producao"]
+    document_id: UUID
+
+
+class AuthorizedDocumentBindings(Protocol):
+    def find_authorized(self, tenant_id: UUID, document_id: UUID) -> ContoraDocumentBinding | None:
+        """Consulta armazenamento confiável após autorização do chamador."""
+        ...
+
+
 class FiscalContoraAdapter:
     """A configuração deve vir de um vínculo servidor entre tenant e emitente."""
 
     def __init__(
-        self, config: ContoraConfig, policy: FiscalTenantPolicy, transport: Transport = _http
+        self,
+        config: ContoraConfig,
+        policy: FiscalTenantPolicy,
+        transport: Transport = _http,
+        *,
+        bindings: AuthorizedDocumentBindings | None = None,
     ):
         self._config = config
         self._policy = policy
         self._transport = transport
+        self._bindings = bindings
+
+    def _authorize(self, tenant_id: UUID) -> None:
+        if tenant_id != self._config.tenant_id:
+            raise ContoraError("tenant_nao_autorizado")
+        try:
+            self._policy.require(tenant_id, "fiscal_contora")
+        except FiscalPolicyError:
+            raise ContoraError("provedor_nao_autorizado") from None
 
     def _call(
         self,
@@ -178,12 +215,7 @@ class FiscalContoraAdapter:
         body: dict | None = None,
         idempotency_key: UUID | None = None,
     ) -> ContoraDocument:
-        if tenant_id != self._config.tenant_id:
-            raise ContoraError("tenant_nao_autorizado")
-        try:
-            self._policy.require(tenant_id, "fiscal_contora")
-        except FiscalPolicyError:
-            raise ContoraError("provedor_nao_autorizado") from None
+        self._authorize(tenant_id)
         headers = {
             "Accept": "application/json",
             "Authorization": f"Bearer {self._config.token.get_secret_value()}",
@@ -194,9 +226,14 @@ class FiscalContoraAdapter:
         if idempotency_key is not None:
             headers["Idempotency-Key"] = str(idempotency_key)
         encoded = json.dumps(body, allow_nan=False).encode() if body is not None else None
-        result = self._transport(
-            method, _BASE + path, headers, encoded, self._config.timeout_seconds
-        )
+        try:
+            result = self._transport(
+                method, _BASE + path, headers, encoded, self._config.timeout_seconds
+            )
+        except ContoraError as exc:
+            if method == "POST" and not exc.uncertain:
+                raise ContoraError(exc.code, uncertain=True, retry_after=exc.retry_after) from None
+            raise
         if result.status != (201 if method == "POST" else 200):
             code = {
                 401: "credencial_recusada",
@@ -209,9 +246,7 @@ class FiscalContoraAdapter:
             }.get(result.status, "indisponivel")
             retry = next((v for k, v in result.headers.items() if k.lower() == "retry-after"), "")
             delay = int(retry) if retry.isascii() and retry.isdigit() and len(retry) <= 6 else None
-            raise ContoraError(
-                code, uncertain=method == "POST" and result.status >= 500, retry_after=delay
-            )
+            raise ContoraError(code, uncertain=method == "POST", retry_after=delay)
         try:
             if len(result.body) > _MAX_RESPONSE:
                 raise ValueError
@@ -225,15 +260,39 @@ class FiscalContoraAdapter:
         )
 
     def create_draft(self, tenant_id: UUID, draft: NfseDraft, key: UUID) -> ContoraDocument:
+        self._authorize(tenant_id)
         if not isinstance(key, UUID) or not key.int:
             raise ContoraError("chave_idempotencia_invalida")
+        try:
+            validated = NfseDraft.model_validate(draft)
+        except ValidationError:
+            raise ContoraError("rascunho_invalido") from None
         return self._call(
-            tenant_id, "POST", "/nfse/drafts", draft.provider_payload(self._config.environment), key
+            tenant_id,
+            "POST",
+            "/nfse/drafts",
+            validated.provider_payload(self._config.environment),
+            key,
         )
 
     def get_status(self, tenant_id: UUID, document_id: UUID) -> ContoraDocument:
+        self._authorize(tenant_id)
         if not isinstance(document_id, UUID) or not document_id.int:
             raise ContoraError("documento_invalido")
+        if self._bindings is None:
+            raise ContoraError("vinculo_nao_autorizado")
+        binding = self._bindings.find_authorized(tenant_id, document_id)
+        try:
+            binding = ContoraDocumentBinding.model_validate(binding)
+        except ValidationError:
+            raise ContoraError("vinculo_nao_autorizado") from None
+        if (
+            binding.tenant_id != tenant_id
+            or binding.document_id != document_id
+            or binding.company_document != self._config.company_document
+            or binding.environment != self._config.environment
+        ):
+            raise ContoraError("vinculo_nao_autorizado")
         result = self._call(tenant_id, "GET", f"/nfse/drafts/{document_id}/status")
         if result.id != document_id:
             raise ContoraError("resposta_invalida")

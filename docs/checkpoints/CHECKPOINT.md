@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Revisão fiscal 26/12/2026
+
+- SHA `67353ad` enviado à branch `fatia/passkeys-webauthn`. Backend [52012006658](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006658) e guard [52012006522](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006522) passaram. O [CI frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52012006504) ainda estava em execução na consulta.
+- Revisão independente confirmou FISC-01, FISC-03 e FISC-04 corrigidos localmente. FISC-02 permanece parcial. A consulta exige vínculo autorizado local, mas a origem persistida e a associação remota ainda precisam de homologação. Os 64 testes focais passaram na revisão. A suíte Python local aprovou 153 testes com um aviso de depreciação. CI do novo SHA pendente.
+- Não há emissão habilitada no produto. Persistência dos vínculos e da reconciliação, homologação com os fornecedores e autorização de produção permanecem pendentes. Não houve chamadas fiscais reais.
+- Indicador formal frontend Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). Matriz de produto separada Web 0/47, celular 0/4, computador 0/1 e total 0/68, todos 0%. Estimativa condicional Web 8 a 14 semanas, W-1 3 a 6 dias úteis após CI e revisão. Principal risco é homologação integrada e dependências de backend.
+
 ## Checkpoint 26/12/2026 — entrega fiscal e reconciliação CI
 
 - SHA `5e06a37` enviado a `fatia/passkeys-webauthn`. Backend [52010939069](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939069) e guard [52010939067](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939067) passaram. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52010939063) registrou 917 testes aprovados e um teste com asserção antes da conclusão assíncrona. A asserção foi ajustada para aguardar a chamada. O novo SHA ainda precisa de CI.

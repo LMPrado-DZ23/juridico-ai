@@ -43,7 +43,7 @@ def sucesso(ja_existia=False):
         "parceiro": "dz23",
         "evento_id": "evento-teste",
         "idempotency_key": "dz23:evento-teste",
-        "status": "autorizada",
+        "status": "authorized",
         "ja_existia": ja_existia,
         "invoice_id": "id-teste",
         "chave": None,
@@ -185,6 +185,45 @@ def test_rejeita_resposta_de_outro_evento():
     with pytest.raises(ErroMotor) as erro:
         emitir(motor, venda())
     assert erro.value.resultado_incerto
+
+
+@pytest.mark.parametrize(
+    "http,existia,status",
+    [
+        (201, True, "authorized"),
+        (200, False, "authorized"),
+        (201, False, "cancelled"),
+        (201, False, "processing"),
+        (200, True, "processing"),
+        (200, True, "rejected"),
+        (201, False, "error"),
+        (200, True, "desconhecido"),
+    ],
+)
+def test_estado_incompativel_exige_reconciliacao(http, existia, status):
+    dados = sucesso(existia)
+    dados["status"] = status
+    motor = OpenNotasBr(
+        "http://127.0.0.1:8081",
+        lambda _: "sintetica",
+        transporte=lambda *args: resposta(http, dados),
+    )
+    with pytest.raises(ErroMotor) as erro:
+        emitir(motor, venda())
+    assert erro.value.resultado_incerto
+
+
+def test_repeticao_de_nota_cancelada_preserva_estado():
+    dados = sucesso(True)
+    dados["status"] = "cancelled"
+    motor = OpenNotasBr(
+        "http://127.0.0.1:8081",
+        lambda _: "sintetica",
+        transporte=lambda *args: resposta(200, dados),
+    )
+    resultado = emitir(motor, venda())
+    assert resultado.ja_existia is True
+    assert resultado.status == "cancelled"
 
 
 def test_chave_invalida_nao_vai_ao_transporte():

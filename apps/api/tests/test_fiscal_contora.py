@@ -3,9 +3,11 @@ from urllib.error import URLError
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
 
 from dz23_api.fiscal_contora import (
     ContoraConfig,
+    ContoraDocumentBinding,
     ContoraError,
     FiscalContoraAdapter,
     HttpResult,
@@ -17,9 +19,26 @@ from dz23_api.fiscal_contora import (
 from dz23_api.fiscal_policy import FiscalTenantPolicy
 
 
-def contora_adapter(config, transport):
+def contora_adapter(config, transport, bindings=None):
     policy = FiscalTenantPolicy(tenant_id=config.tenant_id, provider="fiscal_contora")
-    return FiscalContoraAdapter(config, policy, transport)
+    return FiscalContoraAdapter(config, policy, transport, bindings=bindings)
+
+
+class StoredBindings:
+    def __init__(self, binding):
+        self.binding = binding
+
+    def find_authorized(self, tenant_id, document_id):
+        return self.binding
+
+
+def stored_binding(config, document_id):
+    return ContoraDocumentBinding(
+        tenant_id=config.tenant_id,
+        company_document=config.company_document,
+        environment=config.environment,
+        document_id=document_id,
+    )
 
 
 def test_transport_timeout_is_sanitized(monkeypatch):
@@ -89,7 +108,9 @@ def test_draft_and_status_use_bound_tenant_and_stable_idempotency(config, draft)
         result = response(document_id)
         return HttpResult(201 if method == "POST" else 200, result.headers, result.body)
 
-    adapter = contora_adapter(config, transport)
+    adapter = contora_adapter(
+        config, transport, StoredBindings(stored_binding(config, document_id))
+    )
     assert adapter.create_draft(config.tenant_id, draft, key).id == document_id
     assert adapter.create_draft(config.tenant_id, draft, key).id == document_id
     assert adapter.get_status(config.tenant_id, document_id).status == "draft"
@@ -120,11 +141,15 @@ def test_other_tenant_never_calls_transport(config, draft):
 @pytest.mark.parametrize(
     ("status", "code", "uncertain"),
     [
-        (401, "credencial_recusada", False),
-        (402, "cota_ou_plano", False),
-        (409, "conflito", False),
-        (422, "validacao_recusada", False),
-        (429, "limite_requisicoes", False),
+        (200, "indisponivel", True),
+        (202, "indisponivel", True),
+        (302, "indisponivel", True),
+        (400, "indisponivel", True),
+        (401, "credencial_recusada", True),
+        (402, "cota_ou_plano", True),
+        (409, "conflito", True),
+        (422, "validacao_recusada", True),
+        (429, "limite_requisicoes", True),
         (503, "indisponivel", True),
     ],
 )
@@ -145,6 +170,78 @@ def test_invalid_response_and_mismatched_status_are_rejected(config, draft):
     with pytest.raises(ContoraError, match="resposta_invalida") as error:
         adapter.create_draft(config.tenant_id, draft, uuid4())
     assert error.value.uncertain
-    adapter = contora_adapter(config, lambda *args: response(uuid4()))
+    document_id = uuid4()
+    adapter = contora_adapter(
+        config,
+        lambda *args: response(uuid4()),
+        StoredBindings(stored_binding(config, document_id)),
+    )
     with pytest.raises(ContoraError, match="resposta_invalida"):
-        adapter.get_status(config.tenant_id, uuid4())
+        adapter.get_status(config.tenant_id, document_id)
+
+
+def test_nested_models_are_frozen_and_forged_input_is_revalidated(config, draft):
+    def forbidden(*args):
+        pytest.fail("Rascunho inválido não pode chegar ao transporte")
+
+    adapter = contora_adapter(config, forbidden)
+    with pytest.raises(ValidationError):
+        draft.service.description = "alterado"
+    with pytest.raises(ValidationError):
+        draft.taker.document = "inválido"
+    with pytest.raises(ValidationError):
+        draft.service = NfseService(description="outro")
+    forged_service = draft.service.model_copy(update={"national_tax_code": "invalido"})
+    forged_taker = NfseTaker.model_construct(name="teste", document="invalido")
+    for forged in [
+        draft.model_copy(update={"service": forged_service}),
+        draft.model_copy(update={"taker": forged_taker}),
+        draft.model_copy(update={"service_amount_cents": -1}),
+        draft.model_copy(update={"service_amount_cents": True}),
+    ]:
+        with pytest.raises(ContoraError, match="rascunho_invalido") as error:
+            adapter.create_draft(config.tenant_id, forged, uuid4())
+        assert not error.value.uncertain
+
+
+@pytest.mark.parametrize("mismatch", ["missing", "tenant", "company", "environment", "id"])
+def test_status_requires_authorized_persisted_binding(config, mismatch):
+    document_id = uuid4()
+    binding = stored_binding(config, document_id)
+    changes = {
+        "tenant": {"tenant_id": uuid4()},
+        "company": {"company_document": "99999999000199"},
+        "environment": {"environment": "producao"},
+        "id": {"document_id": uuid4()},
+    }
+    resolver = (
+        None
+        if mismatch == "missing"
+        else StoredBindings(binding.model_copy(update=changes[mismatch]))
+    )
+
+    def forbidden(*args):
+        pytest.fail("Consulta sem vínculo não pode chamar o provedor")
+
+    adapter = contora_adapter(config, forbidden, resolver)
+    with pytest.raises(ContoraError, match="vinculo_nao_autorizado"):
+        adapter.get_status(config.tenant_id, document_id)
+
+
+def test_binding_returned_by_store_is_revalidated(config):
+    document_id = uuid4()
+    forged = stored_binding(config, document_id).model_copy(update={"environment": "outro"})
+    adapter = contora_adapter(
+        config, lambda *args: pytest.fail("Transporte não autorizado"), StoredBindings(forged)
+    )
+    with pytest.raises(ContoraError, match="vinculo_nao_autorizado"):
+        adapter.get_status(config.tenant_id, document_id)
+
+
+def test_write_transport_error_cannot_be_misclassified(config, draft):
+    def transport(*args):
+        raise ContoraError("indisponivel")
+
+    with pytest.raises(ContoraError) as error:
+        contora_adapter(config, transport).create_draft(config.tenant_id, draft, uuid4())
+    assert error.value.uncertain

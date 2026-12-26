@@ -244,6 +244,15 @@ class OpenNotasBr:
             or dados["idempotency_key"] != f"dz23:{venda.evento_id}"
         ):
             raise ErroMotor("Resposta incompatível; reconcilie o evento.", resultado_incerto=True)
+        # O conector devolve 201 para evento novo e 200 para repetição/retomada.
+        # A fatura encerrada pode estar autorizada ou cancelada na repetição.
+        if (
+            resposta.status == 201 and (dados["ja_existia"] or dados["status"] != "authorized")
+        ) or (
+            resposta.status == 200
+            and (not dados["ja_existia"] or dados["status"] not in {"authorized", "cancelled"})
+        ):
+            raise ErroMotor("Estado incompatível; reconcilie o evento.", resultado_incerto=True)
         return ResultadoVenda(
             parceiro=dados["parceiro"],
             evento_id=dados["evento_id"],

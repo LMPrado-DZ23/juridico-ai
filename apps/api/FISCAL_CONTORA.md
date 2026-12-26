@@ -41,12 +41,32 @@ auditoria por empresa e valide o isolamento entre empresas.
 `X-Company-Document`, Bearer e `Idempotency-Key`. O chamador deve persistir uma
 chave UUID por operação e o mesmo conteúdo antes de enviar. Reenvios devem usar
 exatamente a mesma chave e o mesmo corpo. A Contora documenta janela de 24 horas.
-O adaptador não repete automaticamente uma escrita. Após timeout ou erro 5xx,
-`ContoraError.uncertain` indica resultado incerto. Reconcilie antes de repetir,
+O adaptador não repete automaticamente uma escrita. Timeout, resposta inválida
+ou qualquer status diferente de 201 em uma escrita são tratados como incertos.
+Esta política conservadora permanece até comprovar uma rejeição contratual
+que assegure ausência de efeito. `ContoraError.uncertain` indica resultado
+incerto. Reconcilie antes de repetir,
 especialmente após a janela de idempotência. O adaptador não mantém um diário
 local de operações.
 
-`get_status` consulta `GET /nfse/drafts/{document}/status`. Erros de acesso,
+`get_status` consulta `GET /nfse/drafts/{document}/status` somente após
+resolver um vínculo persistido e autorizado pela interface
+`AuthorizedDocumentBindings.find_authorized`. O registro deve associar ID do
+documento, tenant, emitente e ambiente. O adaptador compara todos esses campos
+com a identidade e a configuração antes de chamar o provedor. Sem resolvedor,
+sem registro ou com divergência, a consulta é recusada. A resposta de status
+também precisa corresponder ao ID solicitado.
+
+O resolvedor deve consultar armazenamento confiável e aplicar autorização no
+servidor. Um identificador ou vínculo enviado pelo cliente não é prova de
+autorização. A resposta documentada de status não é usada como prova de
+emitente ou ambiente. A persistência do vínculo após criação do rascunho e a
+reconciliação de escritas incertas cabem ao chamador. Ainda não há implementação
+de armazenamento neste módulo.
+
+Os modelos de entrada e seus modelos aninhados são imutáveis. O adaptador
+revalida a entrada antes do envio, inclusive instâncias construídas ou copiadas
+sem validação. Erros de acesso,
 validação, conflito, cota e indisponibilidade são sanitizados. `retry_after`
 preserva apenas um número de segundos válido quando informado. O corpo remoto
 não é repassado. O catálogo de cotas é informativo e as condições da conta

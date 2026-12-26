@@ -42,8 +42,16 @@ com ponto. O conversor do motor aceita números ou strings decimais. O adaptador
 exige coerência entre competência e data quando ambas são informadas. O motor
 valida regras fiscais e a necessidade da data para competência fora do mês corrente.
 
-O resultado preserva `status` do motor, sem inferir autorização fiscal a partir
-de HTTP 200/201. O contrato documenta 201 para evento novo e 200 para repetição.
+O resultado preserva `status` do motor. O adaptador aceita 201 com
+`ja_existia=false` e `status=authorized`, ou 200 com `ja_existia=true` e
+`status=authorized` ou `cancelled`. Uma nota cancelada permanece cancelada.
+O código HTTP isolado não comprova autorização fiscal. Estados desconhecidos,
+provisórios ou incompatíveis com a combinação esperada geram resultado incerto
+e exigem reconciliação. Esta é uma aceitação conservadora do contrato observado.
+O [processamento da rota](https://github.com/LMPrado-DZ23/open_notas_br/blob/main/app/api/v1/integracoes.py)
+e os [estados da fatura](https://github.com/LMPrado-DZ23/open_notas_br/blob/main/app/db/models/enums.py)
+mostram também o caminho de retomada de processamento. Se ele não retornar
+um estado final aceito, o adaptador exige reconciliação.
 A chave é `dz23:<evento_id>`. O chamador deve persistir um identificador estável
 por evento e manter o mesmo conteúdo em uma repetição. O adaptador não repete
 automaticamente. Timeout, resposta incompatível, redirecionamento, 409 ou erro
