@@ -1,6 +1,50 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("ajuda indexa a URL limpa e exclui buscas do índice no HTML", async ({ request }) => {
+  for (const [path, robots] of [
+    ["/ajuda", "index, follow"],
+    ["/ajuda?q=passkey", "noindex, follow"],
+    ["/ajuda?q=123", "noindex, follow"],
+    ["/ajuda?q=a&q=b", "noindex, follow"],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(`<meta name="robots" content="${robots}"`);
+    expect(html).toContain('rel="canonical" href="https://dz23juridico.com.br/ajuda"');
+  }
+});
+
+test("endereço inexistente oferece ajuda pública sem expor a área interna", async ({ page }) => {
+  test.setTimeout(120_000);
+  const response = await page.goto("/pagina-inexistente-dz23");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Área interna" })).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  await page.getByRole("searchbox", { name: "Buscar na ajuda" }).fill("passkey");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page).toHaveURL(/\/ajuda\/?$/, { timeout: 90_000 });
+  await expect(page.getByRole("status")).toContainText("resultado");
+});
+
+test("busca da página inexistente funciona sem JavaScript", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    expect((await page.goto("/pagina-inexistente-dz23"))?.status()).toBe(404);
+    await page.getByRole("searchbox", { name: "Buscar na ajuda" }).fill("passkey");
+    await page.getByRole("button", { name: "Buscar" }).click();
+    await expect(page).toHaveURL(/\/ajuda\?q=passkey/);
+    await expect(page.getByRole("status")).toContainText("resultado");
+  } finally {
+    await context.close();
+  }
+});
+
 for (const width of [390, 1440]) {
   test(`documentos institucionais preservam navegação e âncoras em ${width}px`, async ({
     page,

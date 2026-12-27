@@ -13,6 +13,13 @@ const allowedPaths = new Set([
   "/debate",
   "/jurisprudencia",
   "/agenda",
+  "/portal-cliente",
+  "/portal-cliente/processos",
+  "/portal-cliente/documentos",
+  "/portal-cliente/contratos",
+  "/portal-cliente/financeiro",
+  "/portal-cliente/notificacoes",
+  "/portal-cliente/solicitacoes",
 ]);
 
 export function isSafeLoginDestination(path: unknown): path is string {

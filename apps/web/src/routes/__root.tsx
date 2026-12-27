@@ -1,9 +1,9 @@
 import { isIndexablePublicRoute, isPublicRoute } from "@/lib/public-route";
+import { PublicNotFoundPage } from "@/components/public/PublicNotFoundPage";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/public-contact";
 import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -39,28 +39,6 @@ const SidebarLayout = lazy(() =>
 
 // CSS centralizado DZ23
 import "../styles.css";
-
-function NotFoundComponent() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          A página que você está procurando não existe.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Voltar para o início
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
-}
 
 export function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -153,7 +131,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: PublicNotFoundPage,
   errorComponent: ErrorComponent,
 });
 
@@ -169,7 +147,11 @@ function RootComponent() {
       ),
   });
 
+  const globalNotFound = useRouterState({
+    select: (state) => state.matches.some((match) => match.globalNotFound),
+  });
   const isPublic =
+    globalNotFound ||
     isPublicRoute(pathname) ||
     (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
 
@@ -231,7 +213,7 @@ function RootComponent() {
               <PwaUpdateNotice />
               {isPublic ? (
                 <div className="flex-1 w-full">
-                  <Outlet />
+                  {globalNotFound ? <PublicNotFoundPage /> : <Outlet />}
                 </div>
               ) : (
                 <Suspense

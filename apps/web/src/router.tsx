@@ -1,4 +1,5 @@
 import { isPublicRoute } from "./lib/public-route";
+import { parseAppSearch, stringifyAppSearch } from "./lib/parse-search";
 import { legacySessionSignal, supabase } from "./integrations/supabase/client";
 import { getLegacyTokenUser } from "./services/auth/legacy-token";
 import { isRejectedLegacySession } from "./services/auth/legacy-errors";
@@ -23,6 +24,8 @@ export const getRouter = () => {
   const queryClient = createQueryClient();
   const router = createRouter({
     routeTree,
+    parseSearch: parseAppSearch,
+    stringifySearch: stringifyAppSearch,
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: false,

@@ -1,29 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { searchHelpTopics } from "@/lib/help-topics";
+import { helpSearchHead, validateHelpSearch } from "@/lib/help-search-route";
 
 export const Route = createFileRoute("/ajuda")({
-  head: () => ({
-    meta: [
-      { title: "Central de ajuda — DZ23 Jurídico.IA" },
-      {
-        name: "description",
-        content: "Encontre informações sobre o piloto, a demonstração e a privacidade.",
-      },
-      { property: "og:title", content: "Central de ajuda — DZ23 Jurídico.IA" },
-      {
-        property: "og:description",
-        content: "Encontre informações sobre o piloto, a demonstração e a privacidade.",
-      },
-      { property: "og:url", content: "https://dz23juridico.com.br/ajuda" },
-    ],
-    links: [{ rel: "canonical", href: "https://dz23juridico.com.br/ajuda" }],
-  }),
-  component: Page,
+  validateSearch: validateHelpSearch,
+  head: ({ match }) => helpSearchHead(match.search.q !== undefined),
+  component: HelpPage,
 });
 
-function Page() {
+export function HelpPage() {
+  const search = Route.useSearch();
+  const q = search.q ?? "";
+  const hasQuery = search.q !== undefined;
+  const invalidQuery = search.q === null;
+  const [initial, setInitial] = useState({ q, invalidQuery });
+  useEffect(() => {
+    if (!hasQuery) return;
+    setInitial({ q, invalidQuery });
+    // Após a hidratação, remove apenas o termo da URL sem serializar a busca validada.
+    const url = new URL(window.location.href);
+    if (url.pathname.replace(/\/+$/, "") !== "/ajuda" || !url.searchParams.has("q")) return;
+    url.searchParams.delete("q");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [q, hasQuery, invalidQuery]);
   return (
     <PublicPageShell>
       <main className="mx-auto max-w-3xl px-5 py-12 lg:py-20">
@@ -34,15 +39,20 @@ function Page() {
           Consulte os fluxos previstos para o piloto e as orientações de segurança e privacidade. A
           disponibilidade dos recursos depende de homologação.
         </p>
-        <HelpTopics />
+        {initial.invalidQuery && (
+          <p role="alert" className="mt-4 text-sm text-red-800">
+            Busca inválida. Informe um único termo de texto com até 200 caracteres.
+          </p>
+        )}
+        <HelpTopics key={`${initial.invalidQuery}:${initial.q}`} initialQuery={initial.q} />
       </main>
     </PublicPageShell>
   );
 }
 
-export function HelpTopics() {
-  const [input, setInput] = useState("");
-  const [query, setQuery] = useState("");
+export function HelpTopics({ initialQuery = "" }: { initialQuery?: string }) {
+  const [input, setInput] = useState(initialQuery);
+  const [query, setQuery] = useState(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
   const headingsRef = useRef(new Map<string, HTMLHeadingElement>());
   const topics = searchHelpTopics(query);

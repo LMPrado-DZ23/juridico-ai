@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { LockKeyhole } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
+import { rememberLoginDestination } from "@/services/auth/login-destination";
 
 export function PortalRouteGuard({ children }: { children: ReactNode }) {
   const { loading, isAuthenticated, verificationUnavailable } = useAuth();
@@ -50,7 +51,11 @@ export function PortalRouteGuard({ children }: { children: ReactNode }) {
           </AlertTitle>
           <AlertDescription>
             Entre novamente para consultar os dados vinculados à sua identidade.
-            <Link className="ml-1 font-medium underline underline-offset-4" to="/auth/login">
+            <Link
+              className="ml-1 font-medium underline underline-offset-4"
+              to="/auth/login"
+              onClick={() => rememberLoginDestination(window.location.pathname)}
+            >
               Ir para o login
             </Link>
           </AlertDescription>

@@ -202,9 +202,9 @@ function ProcessesListContent({ scope }: { scope: string }) {
     search.trim() ||
     deadline ||
     assunto ||
-    filters.status ||
-    filters.priority ||
-    filters.responsible_id ||
+    (filters.status && filters.status !== "all") ||
+    (filters.priority && filters.priority !== "all") ||
+    (filters.responsible_id && filters.responsible_id !== "all") ||
     filters.court.trim(),
   );
 

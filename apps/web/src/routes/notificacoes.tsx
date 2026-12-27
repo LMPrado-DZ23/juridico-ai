@@ -4,6 +4,7 @@ import { PushSettings } from "@/modules/notifications/PushSettings";
 import { NotificationInbox } from "@/modules/notifications/NotificationInbox";
 import { createInboxPort, INBOX_BACKEND_HOMOLOGADO } from "@/modules/notifications/inbox-service";
 import { useMemo } from "react";
+import { rememberLoginDestination } from "@/services/auth/login-destination";
 
 export const Route = createFileRoute("/notificacoes")({
   head: () => ({
@@ -32,7 +33,11 @@ function NotificationsPage() {
       <section className="space-y-3 p-6">
         <h1 className="text-2xl font-semibold">Notificações</h1>
         <p>Entre com uma sessão válida para consultar seus avisos.</p>
-        <Link to="/auth/login" className="inline-flex min-h-11 items-center underline">
+        <Link
+          to="/auth/login"
+          className="inline-flex min-h-11 items-center underline"
+          onClick={() => rememberLoginDestination("/notificacoes")}
+        >
           Entrar
         </Link>
       </section>

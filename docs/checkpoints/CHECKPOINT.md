@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — navegação pública, portal e filtros
+
+- Base `988fa1b`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436032) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436101) passaram. No [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436029), Web, Chromium, Android, iOS e desktop passaram. Firefox e WebKit autenticados falharam no preflight do cabeçalho de empresa. O fluxo requer ajuste backend autorizado e testado.
+- A página 404 pública oferece busca nativa na ajuda e links úteis. A ajuda renderiza buscas no servidor, marca URLs de busca como noindex e remove o termo da URL após hidratação. O aviso orienta a evitar dados pessoais. A infraestrutura ainda pode registrar a query inicial.
+- O parser e o serializador preservam termos textuais numéricos e booleanos. Parâmetros q repetidos são rejeitados. O retorno ao portal após login aceita apenas caminhos internos permitidos. A lista de processos deixa de tratar Todos como filtro ativo.
+- Lint focal e typecheck passaram. A suíte focal de cinco arquivos passou com 30 testes antes do ajuste final do serializador; o parser final passou 13 testes. E2E 404 em Chromium, Firefox e WebKit passou, incluindo navegação sem JavaScript em execução anterior. HTML HTTP confirmou index na ajuda e noindex nas buscas. Revisão independente local aprovou o fluxo revisado. Homologação do portal autenticado real e do filtro de prazo permanece pendente.
+- Indicador oficial Web 0/121 (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são a integração autenticada e as revisões exigidas.
+
+
 ## Checkpoint — sessão, retorno ao login e prioridade fiscal
 
 - Base `ed6ed35`. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52054617173) passou em typecheck, testes, build, Chromium, Android, iOS e desktop. Firefox e WebKit falharam no E2E autenticado por preflight do cabeçalho de empresa. Backend e guard passaram nesse SHA.
