@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — CI verde do seletor nativo e das correções anteriores
+
+- [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806714), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806750) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806709) passaram no SHA bcc138b2cf98245ea36c0ae1bc2cc415b9988bbe.
+- FE-01-02, FE-01-03 e FE-01-04 registram build, lint e typecheck nesse SHA. A guarda valida a promoção no commit de metadados.
+- Web 3/121 (2,5%), celular 0/5 (0%), computador sem MUST, total 3/134 (2,2%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é homologação integrada e revisão independente.
+
 ## Checkpoint — regressão estrutural do seletor de arquivo
 
 - O [CI Web de 3d3cde3](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52149247289) falhou em um teste estrutural que ainda exigia `role="button"` após a troca por botão nativo. Os E2E públicos e autenticados nos três navegadores passaram.
