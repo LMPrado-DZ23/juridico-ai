@@ -61,7 +61,7 @@ Verificado em 18/12/2026:
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (32 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem Web → Celular → Computador, PWA, notificações e 10/10 por plataforma; §30 = superar a AdvogaIA; §31 = produto completo em duas fases, simulação do processo e Bloco Escritório; §32 = modelo comercial, chave própria de IA, Edição Local e proposta de preços) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (32 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem Web → Celular → Computador, PWA, notificações e 10/10 por plataforma; §30 = superar a AdvogaIA; §31 = produto completo em duas fases, simulação do processo, Bloco Escritório e cobertura da rotina do advogado por área (§31.13); §32 = modelo comercial, chave própria de IA, Edição Local e proposta de preços) | Só com nova rodada de revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
@@ -276,7 +276,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a e RQ-48; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42 e RQ-44 a RQ-47 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; plano §12, §29, §31 e §32).
+- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a, RQ-48 e, no rito do piloto, RQ-71; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42, RQ-44 a RQ-47 e RQ-54 a RQ-67 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; RQ-53, RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70 fecha com a RQ-30a no piloto e com o G-AREA nas demais áreas; plano §12, §29, §31 e §32).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2, G-LOCAL e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
@@ -305,7 +305,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Modelo comercial (25/12/2026, plano §32):** MC1 mensalidade fixa com chave própria de IA do cliente · MC2 IA DZ23 opcional depois do G6 · MC3 edições Nuvem e Local, a Local em trilha própria · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 tabela de preços é proposta até o G6 e a aprovação do dono. Ratificação pelo merge do PR que introduz a §32.
+**Modelo comercial (25/12/2026, plano §32):** MC1 mensalidade fixa com chave própria de IA do cliente · MC2 IA DZ23 opcional depois do G6 · MC3 edições Nuvem e Local, a Local em trilha própria · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 tabela de preços é proposta até o G6 e a aprovação do dono · MC6 o cliente escolhe entre a IA dele (chave, conta autorizada pelo provedor ou modelo local) e a IA DZ23 (27/12/2026). Ratificação pelo merge do PR que introduz a §32.
 
 **Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen Flash (`qwen3.8-flash`), Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
 
