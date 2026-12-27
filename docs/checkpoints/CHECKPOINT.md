@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — CI Web e acesso direto ao 404
+
+- SHA avaliado `4db197a`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628195) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628209) passaram. No [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628214), typecheck, testes, build, E2E público nos quatro navegadores e Chromium autenticado passaram. Firefox e WebKit autenticados falharam no preflight do cabeçalho de empresa.
+- O acesso direto ao 404 agora renderiza a página pública no servidor. A verificação HTTP local confirmou 404 com título correto e dashboard separado. A mensagem de sessão invalidada foi restaurada sem aceitar respostas tardias. Os 36 testes focais e lint passaram.
+- A alteração de backend para preflight depende da autorização específica já solicitada. Revisões externas das mudanças sensíveis seguem pendentes. Não há promoção de linhas.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente.
+
+
 ## Checkpoint — navegação, retorno ao portal e CI público
 
 - Base `7f2a531`. A execução pública anterior atingiu o limite de 25 minutos. O workflow agora distribui a mesma cobertura por navegador, mantendo a verificação agregada. A autenticação em Firefox e WebKit ainda depende da correção do preflight no backend para o cabeçalho de empresa.
