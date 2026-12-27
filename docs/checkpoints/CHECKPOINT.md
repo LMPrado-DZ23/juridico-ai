@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — contrato compartilhado de busca
+
+- A operação de busca e os schemas de entrada e saída agora são exportados por packages/contracts. O serviço web usa o contrato compartilhado e valida o limite de oito resultados da interface.
+- Typecheck e sete testes focais de serviço e transporte passaram. O lint focal passou. O CI da integração anterior permanece em andamento nos navegadores.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
 ## Checkpoint — busca autenticada por POST
 
 - Com autorização do proprietário, a busca consulta todos os casos da empresa por POST /api/v1/casos/busca. O termo fica no corpo, com limite de 3 a 120 caracteres. A resposta traz até oito resultados e o total da mesma consulta.

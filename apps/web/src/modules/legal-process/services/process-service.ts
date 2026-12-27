@@ -1,4 +1,7 @@
 import {
+  PROCESS_SEARCH_CONTRACT,
+  ProcessSearchRequestSchema,
+  ProcessSearchResponseSchema,
   ProcessConfirmedDeadlineFilterSchema,
   serializeProcessConfirmedDeadlineFilter,
 } from "@dz23/contracts";
@@ -44,14 +47,10 @@ export class ProcessMutationUncertainError extends Error {
 }
 
 const EmptyResponseSchema = z.undefined();
-const ProcessSearchResponseSchema = z
-  .object({
-    items: z.array(
-      z.object({ id: z.string().uuid(), title: z.string(), process_number: z.string().nullable() }),
-    ),
-    total: z.number().int().nonnegative(),
-  })
-  .refine((value) => value.items.length <= 8 && value.total >= value.items.length);
+const ClientProcessSearchResponseSchema = ProcessSearchResponseSchema.refine(
+  (value) => value.items.length <= PROCESS_SEARCH_CONTRACT.clientLimit,
+  "Quantidade de resultados incompatível com o limite solicitado.",
+);
 
 function unavailableRelatedData(resource: string): never {
   throw new ApiClientError(
@@ -514,14 +513,17 @@ export function createProcessService({
       return (await this.listProcessPage(filters, scope)).items;
     },
     async searchProcesses(term: string, scope: ProcessRequestScope) {
-      const normalized = term.trim();
-      if (normalized.length < 3 || normalized.length > 120)
+      const parsed = ProcessSearchRequestSchema.safeParse({
+        term,
+        limit: PROCESS_SEARCH_CONTRACT.clientLimit,
+      });
+      if (!parsed.success)
         throw new ApiClientError("validation", "A busca deve ter entre 3 e 120 caracteres.");
-      return scopedRequest("/api/v1/casos/busca", scope, {
-        method: "POST",
-        body: { term: normalized, limit: 8 },
-        schema: ProcessSearchResponseSchema,
-        readOnly: true,
+      return scopedRequest(PROCESS_SEARCH_CONTRACT.path, scope, {
+        method: PROCESS_SEARCH_CONTRACT.method,
+        body: parsed.data,
+        schema: ClientProcessSearchResponseSchema,
+        readOnly: PROCESS_SEARCH_CONTRACT.readOnly,
       });
     },
 
