@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+## Checkpoint — busca global de processos
+
+- Busca global por páginas e processos autorizados integrada ao menu. A troca de identidade encerra a busca e a interface informa estados de rede, erro e resultados.
+- Typecheck, lint focal e 13 testes locais passaram. E2E autenticado aguarda CI desta fatia. O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52113592365) aprovou a Web, incluindo navegadores autenticados.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
 ## Checkpoint — integração de empresa no navegador
 
 - Correção específica de CORS e precondição autorizada pelo proprietário. 136 testes locais e Ruff passaram. Revisão independente estática concluída. PostgreSQL e E2E autenticado aguardam CI.

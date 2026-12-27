@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — busca global de processos
+
+- A busca global reúne páginas e processos autorizados, usando o contrato existente de processos. A consulta aguarda identidade e empresa válidas e é desativada sem rede. A troca de identidade fecha e limpa a busca.
+- Foram incluídos estados de carregamento, erro, ausência de resultados e contagem acessível. A listagem limita a prévia a oito resultados.
+- Typecheck, lint focal e 13 testes locais passaram. O novo E2E autenticado aguarda CI no SHA desta fatia.
+- O SHA anterior 59eae28 teve [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52113592365), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52113592189) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52113592334) aprovados.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. A aprovação formal da matriz e a revisão externa permanecem pendentes.
+
+
 ## Checkpoint — CORS e precondição de empresa autorizados
 
 - O proprietário autorizou a fatia específica de backend. CORS aceita `X-Expected-Company-Id` somente nas origens configuradas. O servidor compara o UUID com a empresa resolvida pela identidade e associação ativa antes de executar a operação. O cabeçalho não seleciona empresa.

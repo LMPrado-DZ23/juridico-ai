@@ -2,6 +2,7 @@ import { cn } from "../../lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
+import { GlobalProcessSearchResults } from "./GlobalProcessSearchResults";
 import {
   LayoutDashboard,
   FileText,
@@ -340,8 +341,21 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [commandOpen, setCommandOpen] = useState(false);
+  const [commandOwner, setCommandOwner] = useState<string | null>(null);
   const commandOrigin = useRef<HTMLElement | null>(null);
-  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
+  const { user, profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } =
+    useAuth();
+  const identityKey = JSON.stringify([
+    isAuthenticated,
+    loading,
+    hasProfileError,
+    user?.id,
+    profile?.id,
+    profile?.company_id,
+  ]);
+  const currentCommand =
+    isAuthenticated && !loading && !hasProfileError && commandOwner === identityKey;
+  const currentSearch = currentCommand ? searchQuery : "";
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -359,18 +373,25 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   }, [location.pathname, isMobile]);
 
   useEffect(() => {
+    setCommandOpen(false);
+    setCommandOwner(null);
+    setSearchQuery("");
+  }, [identityKey]);
+
+  useEffect(() => {
     if (!isAuthenticated) return;
     const openCommands = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (document.activeElement instanceof HTMLElement && !commandOpen)
           commandOrigin.current = document.activeElement;
+        setCommandOwner(identityKey);
         setCommandOpen(true);
       }
     };
     window.addEventListener("keydown", openCommands);
     return () => window.removeEventListener("keydown", openCommands);
-  }, [isAuthenticated, commandOpen]);
+  }, [isAuthenticated, commandOpen, identityKey]);
 
   const commandTargets = menuGroups
     .flatMap((group) => group.items)
@@ -385,7 +406,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .includes(
-              searchQuery
+              currentSearch
                 .trim()
                 .toLocaleLowerCase("pt-BR")
                 .normalize("NFD")
@@ -710,6 +731,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             type="button"
             onClick={(event) => {
               commandOrigin.current = event.currentTarget;
+              setCommandOwner(identityKey);
               setCommandOpen(true);
             }}
             className="relative col-span-3 row-start-2 w-full text-left md:col-span-1 md:row-start-1 md:max-w-md"
@@ -719,11 +741,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               aria-hidden="true"
             />
             <span className="flex min-h-11 items-center justify-between rounded-md border bg-muted/50 pl-10 pr-3 text-sm text-muted-foreground">
-              Buscar páginas <kbd className="hidden text-xs md:inline">Ctrl / Cmd + K</kbd>
+              Buscar páginas e processos{" "}
+              <kbd className="hidden text-xs md:inline">Ctrl / Cmd + K</kbd>
             </span>
           </button>
           <Dialog
-            open={commandOpen}
+            open={commandOpen && currentCommand}
             onOpenChange={(open) => {
               setCommandOpen(open);
               if (!open) setSearchQuery("");
@@ -738,18 +761,22 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               }}
             >
               <DialogHeader>
-                <DialogTitle>Buscar páginas</DialogTitle>
-                <DialogDescription>Acesse uma área disponível para sua conta.</DialogDescription>
+                <DialogTitle>Busca global</DialogTitle>
+                <DialogDescription>
+                  Acesse páginas e procure processos disponíveis para sua conta.
+                </DialogDescription>
               </DialogHeader>
               <input
                 autoFocus
                 type="search"
-                aria-label="Buscar páginas"
-                value={searchQuery}
+                aria-label="Buscar páginas e processos"
+                maxLength={120}
+                value={currentSearch}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 className="min-h-11 rounded-md border bg-background px-3"
               />
               <div className="space-y-1">
+                <h3 className="px-3 text-sm font-semibold">Páginas</h3>
                 {commandTargets.length === 0 && <p role="status">Nenhuma página encontrada.</p>}
                 {commandTargets.map((item) => (
                   <button
@@ -763,6 +790,21 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   </button>
                 ))}
               </div>
+              {commandOpen &&
+                currentCommand &&
+                isAuthenticated &&
+                !isPortal &&
+                (isAdmin || permissions.includes("process.view")) && (
+                  <GlobalProcessSearchResults
+                    key={identityKey}
+                    query={currentSearch}
+                    onSelect={(id) => {
+                      setCommandOpen(false);
+                      setSearchQuery("");
+                      void navigate({ to: "/processos/$processId", params: { processId: id } });
+                    }}
+                  />
+                )}
             </DialogContent>
           </Dialog>
 

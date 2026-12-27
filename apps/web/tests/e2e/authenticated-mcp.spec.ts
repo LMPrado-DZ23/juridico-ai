@@ -470,6 +470,27 @@ test.describe("Central MCP autenticada", () => {
     });
   });
 
+  test("busca global abre um processo autorizado pela API da sessão", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["process.view"]);
+    await gotoAuthenticated(page, "/processos");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("searchbox", { name: "Buscar páginas e processos" });
+    await expect(search).toBeVisible();
+    const response = page.waitForResponse((item) => {
+      const url = new URL(item.url());
+      return url.pathname === "/api/v1/casos" && url.searchParams.get("q") === "Caso E2E";
+    });
+    await search.fill("Caso E2E");
+    expect((await response).status()).toBe(200);
+    const results = page.getByRole("region", { name: "Processos encontrados" });
+    await expect(results.getByRole("button", { name: /Caso E2E A/ })).toBeVisible();
+    await expect(results.getByRole("button", { name: /Caso E2E B/ })).toHaveCount(0);
+    await results.getByRole("button", { name: /Caso E2E A/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/processos/${CASE_A}$`));
+  });
+
   test("exporta somente os processos carregados e autorizados em CSV", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
       "settings.view",

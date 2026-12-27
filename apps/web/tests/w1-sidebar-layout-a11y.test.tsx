@@ -10,12 +10,19 @@ const state = vi.hoisted(() => ({
   permissions: [] as string[],
   navigate: vi.fn(),
   pathname: "/dashboard",
+  company: "empresa-a",
 }));
 
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => state.mobile }));
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({
-    profile: { id: "synthetic", full_name: "Pessoa Teste", role: { name: "ADMIN" } },
+    user: { id: "synthetic" },
+    profile: {
+      id: "synthetic",
+      company_id: state.company,
+      full_name: "Pessoa Teste",
+      role: { name: "ADMIN" },
+    },
     isAuthenticated: true,
     permissions: state.permissions,
     loading: false,
@@ -38,6 +45,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("@/components/feedback/OfflineBanner", () => ({ OfflineBanner: () => null }));
+vi.mock("@/components/layout/GlobalProcessSearchResults", () => ({
+  GlobalProcessSearchResults: ({ query }: { query: string }) => (
+    <p data-testid="busca-processos">{query}</p>
+  ),
+}));
 vi.mock("@/services/auth/legacy-logout", () => ({ logoutLegacySession: vi.fn() }));
 
 beforeEach(() => {
@@ -45,6 +57,7 @@ beforeEach(() => {
   state.admin = true;
   state.permissions = [];
   state.pathname = "/dashboard";
+  state.company = "empresa-a";
   state.navigate.mockClear();
 });
 afterEach(cleanup);
@@ -82,7 +95,7 @@ describe("acessibilidade responsiva do layout interno", () => {
     fireEvent.click(screen.getByRole("link", { name: "Processos" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
-    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas e processos" });
     fireEvent.change(search, { target: { value: "processos" } });
     fireEvent.click(screen.getByRole("button", { name: "Processos" }));
     expect(state.navigate).toHaveBeenCalledWith({ to: "/processos" });
@@ -102,12 +115,38 @@ describe("acessibilidade responsiva do layout interno", () => {
   });
 });
 describe("regressões de navegação acessível W1", () => {
+  it("limpa a busca ao trocar de empresa e exige permissão para consultar processos", () => {
+    state.admin = false;
+    const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
+    expect(screen.queryByTestId("busca-processos")).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar páginas e processos" }), {
+      target: { value: "processo anterior" },
+    });
+    state.permissions = ["process.view"];
+    view.rerender(<SidebarLayout>Conteúdo atualizado</SidebarLayout>);
+    expect(screen.getByTestId("busca-processos").textContent).toBe("processo anterior");
+    state.permissions = [];
+    view.rerender(<SidebarLayout>Permissão removida</SidebarLayout>);
+    expect(screen.queryByTestId("busca-processos")).toBeNull();
+    state.permissions = ["process.view"];
+    view.rerender(<SidebarLayout>Permissão restaurada</SidebarLayout>);
+    state.company = "empresa-b";
+    view.rerender(<SidebarLayout>Nova empresa</SidebarLayout>);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
+    expect(
+      (screen.getByRole("searchbox", { name: "Buscar páginas e processos" }) as HTMLInputElement)
+        .value,
+    ).toBe("");
+  });
+
   it("restaura o foco ao fechar a busca pelo teclado", async () => {
     render(<SidebarLayout>Conteúdo</SidebarLayout>);
     const trigger = screen.getByRole("button", { name: /Buscar páginas/ });
     trigger.focus();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    expect(screen.getByRole("searchbox", { name: "Buscar páginas" })).toBeTruthy();
+    expect(screen.getByRole("searchbox", { name: "Buscar páginas e processos" })).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
@@ -120,7 +159,7 @@ describe("regressões de navegação acessível W1", () => {
     expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
     expect(document.activeElement).toBe(link);
     fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
-    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas e processos" });
     search.focus();
     fireEvent.change(search, { target: { value: "processos" } });
     expect(link.isConnected).toBe(true);
@@ -145,7 +184,7 @@ describe("regressões de navegação acessível W1", () => {
     render(<SidebarLayout>Conteúdo</SidebarLayout>);
     expect(screen.queryByRole("link", { name: "Processos" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Buscar páginas/ }));
-    const search = screen.getByRole("searchbox", { name: "Buscar páginas" });
+    const search = screen.getByRole("searchbox", { name: "Buscar páginas e processos" });
     fireEvent.change(search, { target: { value: "processos" } });
     expect(screen.queryByRole("button", { name: "Processos" })).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("Nenhuma página");
