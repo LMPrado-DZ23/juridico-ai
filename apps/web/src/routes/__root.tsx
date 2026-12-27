@@ -149,7 +149,10 @@ function RootComponent() {
 
   const globalNotFound = useRouterState({
     select: (state) =>
-      state.matches.some((match) => "globalNotFound" in match && match.globalNotFound === true),
+      state.matches.some((match) => "globalNotFound" in match && match.globalNotFound === true) ||
+      (state.matches.length === 1 &&
+        state.matches[0]?.routeId === "__root__" &&
+        state.location.pathname !== "/"),
   });
   const isPublic =
     globalNotFound ||
