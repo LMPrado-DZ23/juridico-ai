@@ -14,7 +14,7 @@ describe("FE-20-40 login: hierarquia editorial e marca", () => {
   });
 
   it("preserva o asset oficial em um contêiner de autenticação discreto", () => {
-    expect(source).toContain('src="/dz23-juridico-logo.webp"');
+    expect(source).toContain('src="/dz23-brand.svg"');
     expect(source).toContain("border-slate-200 shadow-sm");
     expect(source).not.toContain("shadow-xl border-none");
   });

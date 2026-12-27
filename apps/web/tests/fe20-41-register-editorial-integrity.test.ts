@@ -19,7 +19,7 @@ describe("FE-20-41 cadastro: hierarquia editorial e marca", () => {
   it("preserva a marca oficial e os contratos de cadastro e convite", () => {
     const source = fs.readFileSync(routePath, "utf8");
 
-    expect(source).toContain('src="/dz23-juridico-logo.webp"');
+    expect(source).toContain('src="/dz23-brand.svg"');
     expect(source).toContain("supabase.auth.signUp");
     expect(source).toContain("Convite indisponível");
     expect(source).toContain(

@@ -220,6 +220,11 @@ export function LoginPage() {
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
         <Card className="w-full max-w-md">
           <CardHeader>
+            <img
+              src="/dz23-brand.svg"
+              alt="DZ23 Jurídico.IA"
+              className="mb-3 h-auto w-[210px] max-w-full object-contain"
+            />
             <h1 className="text-2xl font-semibold">
               {factorId ? "Confirmar acesso" : "Configure sua passkey"}
             </h1>
@@ -279,9 +284,9 @@ export function LoginPage() {
       <Card className="w-full max-w-md border-slate-200 shadow-sm">
         <CardHeader className="space-y-2 text-left">
           <img
-            src="/dz23-juridico-logo.webp"
+            src="/dz23-brand.svg"
             alt="DZ23 Jurídico.IA"
-            className="mb-3 h-12 w-auto max-w-[210px] object-contain object-left"
+            className="mb-3 h-auto w-[210px] max-w-full object-contain object-left"
           />
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Entrar</h1>
           <CardDescription>Acesse sua conta DZ23 Jurídico.IA</CardDescription>

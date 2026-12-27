@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — identidade visual na autenticação
+
+- Login, cadastro, recuperação, retorno Google e estados de onboarding/MFA usam o SVG oficial com proporção preservada. O metadado institucional também aponta para a marca oficial.
+- E2E local em Chromium e Firefox passou em 20 casos, cobrindo cinco rotas em 390 e 1440 px. Typecheck, lint focal e 11 testes unitários passaram na validação anterior ao ajuste final dos testes de navegador. A revisão independente local examinou o diff e apontou a necessidade da verificação no navegador, agora executada.
+- O CI do SHA anterior `d1a4665` aprovou backend e matriz. O CI desta fatia será conferido após o envio. A autenticação Firefox/WebKit permanece dependente da correção de preflight no backend e as revisões externas seguem pendentes.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a integração autenticada e a revisão externa.
+
 ## Checkpoint — homologação local da prévia PWA
 
 - A prévia foi conferida em navegador real nas larguras de 320, 390, 768 e 1440 px. Não houve transbordamento horizontal na seção nem violações axe no escopo examinado.

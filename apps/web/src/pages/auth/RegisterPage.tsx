@@ -159,6 +159,11 @@ export function RegisterPage() {
   if (onboarding)
     return (
       <main className="mx-auto max-w-md space-y-4 px-4 py-12">
+        <img
+          src="/dz23-brand.svg"
+          alt="DZ23 Jurídico.IA"
+          className="h-auto w-[210px] max-w-full object-contain"
+        />
         <h1 className="text-2xl font-semibold">Configure sua passkey</h1>
         <PasskeyOnboarding onComplete={() => void navigate({ to: "/dashboard" })} />
       </main>
@@ -167,6 +172,11 @@ export function RegisterPage() {
   if (token || awaitingConfirmation) {
     return (
       <main className="mx-auto max-w-md space-y-4 px-4 py-12">
+        <img
+          src="/dz23-brand.svg"
+          alt="DZ23 Jurídico.IA"
+          className="h-auto w-[210px] max-w-full object-contain"
+        />
         <h1 ref={resultHeadingRef} tabIndex={-1} className="text-2xl font-semibold">
           {token ? "Convite indisponível" : "Confirme seu e-mail"}
         </h1>
@@ -187,9 +197,9 @@ export function RegisterPage() {
       <Card className="w-full max-w-md border-slate-200 shadow-sm">
         <CardHeader className="space-y-1 text-center">
           <img
-            src="/dz23-juridico-logo.webp"
+            src="/dz23-brand.svg"
             alt="DZ23 Jurídico.IA"
-            className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-left object-contain"
+            className="mx-auto mb-3 h-auto w-[210px] max-w-full object-contain object-left"
           />
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Criar conta</h1>
           <CardDescription>Comece sua jornada jurídica agora.</CardDescription>

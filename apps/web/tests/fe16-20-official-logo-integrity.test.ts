@@ -35,12 +35,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     ];
     for (const file of files) {
       const source = read(file);
-      const asset =
-        file.includes("pages/auth/") || file.includes("routes/auth/")
-          ? "/dz23-juridico-logo.webp"
-          : file.includes("PublicFooter")
-            ? "/dz23-brand-dark.svg"
-            : "/dz23-brand.svg";
+      const asset = file.includes("PublicFooter") ? "/dz23-brand-dark.svg" : "/dz23-brand.svg";
       expect(source, file).toContain(`src="${asset}"`);
       expect(source, file).toContain('alt="DZ23 Jurídico.IA"');
     }
@@ -63,7 +58,7 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     const manifest = JSON.parse(read("public/manifest.json"));
     expect(root).toContain('href: "/dz23-juridico-mark.png"');
     expect(root).toContain('href: "/dz23-pwa-180.png"');
-    expect(root).toContain("logo: `${PUBLIC_SITE_ORIGIN}/dz23-juridico-logo.webp`");
+    expect(root).toContain("logo: `${PUBLIC_SITE_ORIGIN}/dz23-brand.svg`");
     expect(manifest.icons).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ src: "/dz23-pwa-192.png", sizes: "192x192", type: "image/png" }),

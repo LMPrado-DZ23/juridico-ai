@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — identidade visual na autenticação
+
+- Marca oficial aplicada às telas de autenticação e ao metadado institucional. E2E local passou em 20 casos Chromium/Firefox, em 390 e 1440 px.
+- CI desta fatia pendente após envio. O preflight autenticado em Firefox/WebKit e as revisões externas seguem pendentes.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — homologação local da prévia PWA
 
 - A prévia foi conferida em navegador real nas larguras de 320, 390, 768 e 1440 px. Não houve transbordamento horizontal na seção nem violações axe no escopo examinado.
