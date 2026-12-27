@@ -76,7 +76,7 @@ export function LoginPage() {
       ++sessionGeneration.current;
       loginNavigation.current = null;
       setLoading(false);
-      setSubmitError(null);
+      setSubmitError("Não foi possível validar sua sessão. Entre novamente.");
     };
     window.addEventListener(LEGACY_SESSION_INVALIDATED, invalidateTicket);
     const ticket = ++sessionGeneration.current;

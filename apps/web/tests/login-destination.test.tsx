@@ -96,7 +96,9 @@ describe("destino seguro do login", () => {
         );
         await pending;
       });
-      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Não foi possível validar sua sessão. Entre novamente.",
+      );
       expect(mocks.navigate).not.toHaveBeenCalled();
     },
   );
