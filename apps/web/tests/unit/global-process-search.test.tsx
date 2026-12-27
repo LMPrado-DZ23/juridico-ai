@@ -29,9 +29,9 @@ it("aguarda o termo e abre somente um resultado retornado", () => {
     refetch: state.refetch,
   });
   const view = render(<GlobalProcessSearchResults query="cas" onSelect={select} />);
-  expect(state.query).toHaveBeenLastCalledWith({ search: "" }, "");
+  expect(state.query).toHaveBeenLastCalledWith({}, "");
   act(() => vi.advanceTimersByTime(250));
-  expect(state.query).toHaveBeenLastCalledWith({ search: "cas" }, "usuario:empresa");
+  expect(state.query).toHaveBeenLastCalledWith({}, "usuario:empresa");
   fireEvent.click(screen.getByRole("button", { name: "Caso sintético" }));
   expect(select).toHaveBeenCalledWith("caso-1");
   view.rerender(<GlobalProcessSearchResults query="outra busca" onSelect={select} />);
@@ -42,7 +42,7 @@ it("informa ausência de conexão e permite tentar novamente após erro", () => 
   state.online = false;
   const view = render(<GlobalProcessSearchResults query="processo" onSelect={vi.fn()} />);
   expect(screen.getByRole("status").textContent).toContain("Conecte-se");
-  expect(state.query).toHaveBeenLastCalledWith({ search: "" }, "");
+  expect(state.query).toHaveBeenLastCalledWith({}, "");
   state.online = true;
   state.query.mockReturnValue({ isError: true, refetch: state.refetch });
   view.rerender(<GlobalProcessSearchResults query="processo" onSelect={vi.fn()} />);
@@ -60,11 +60,11 @@ it("não consulta sem identidade e informa resultados limitados pelo total da AP
   });
   const view = render(<GlobalProcessSearchResults query="caso" onSelect={vi.fn()} />);
   act(() => vi.advanceTimersByTime(250));
-  expect(state.query).toHaveBeenLastCalledWith({ search: "caso" }, "");
+  expect(state.query).toHaveBeenLastCalledWith({}, "");
   expect(screen.getByRole("status").textContent).toContain("Valide a sessão");
   state.ready = true;
   view.rerender(<GlobalProcessSearchResults query="caso" onSelect={vi.fn()} />);
-  expect(state.query).toHaveBeenLastCalledWith({ search: "caso" }, "usuario:empresa");
-  expect(screen.getByRole("status").textContent).toContain("12 processos");
-  expect(screen.getByText(/primeiros 8 resultados/)).toBeTruthy();
+  expect(state.query).toHaveBeenLastCalledWith({}, "usuario:empresa");
+  expect(screen.getByRole("status").textContent).toContain("1 processo encontrado");
+  expect(screen.getByText(/100 processos mais recentes/)).toBeTruthy();
 });

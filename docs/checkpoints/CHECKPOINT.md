@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — privacidade da busca global
+
+- A busca filtra os registros já autorizados no navegador. O texto digitado não segue na URL. O contrato existente retorna até 100 casos recentes e a interface informa a limitação quando há mais registros.
+- Busca completa em todas as páginas requer contrato de backend que receba o termo fora da URL. Não foi implementado nesta fatia.
+- Três testes focais, typecheck e lint passaram. O E2E atualizado aguarda CI deste SHA.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
 ## Checkpoint — busca global de processos
 
 - A busca global reúne páginas e processos autorizados, usando o contrato existente de processos. A consulta aguarda identidade e empresa válidas e é desativada sem rede. A troca de identidade fecha e limpa a busca.

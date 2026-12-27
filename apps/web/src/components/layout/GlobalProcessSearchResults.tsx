@@ -22,7 +22,16 @@ export function GlobalProcessSearchResults({
   const settled = online && normalized.length >= 3 && term === normalized;
   const ready = settled && identity.ready && !!identity.userId && !!identity.companyId;
   const scope = ready ? `${identity.userId}:${identity.companyId}` : "";
-  const result = useProcessListPage({ search: term }, scope);
+  // O texto digitado permanece no navegador, fora de URLs e registros de acesso.
+  const result = useProcessListPage({}, scope);
+  const fold = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR");
+  const matches = (result.data?.items ?? []).filter((item) =>
+    fold(`${item.title} ${item.process_number ?? ""}`).includes(fold(term)),
+  );
   if (normalized.length < 3) return null;
   return (
     <section aria-label="Processos encontrados" className="space-y-1 border-t pt-3">
@@ -50,16 +59,18 @@ export function GlobalProcessSearchResults({
             Tentar novamente
           </button>
         </div>
-      ) : !result.data?.items.length ? (
+      ) : !matches.length ? (
         <p role="status" className="px-3 text-sm">
           Nenhum processo encontrado.
         </p>
       ) : (
         <>
           <p role="status" className="sr-only">
-            {result.data.total ?? result.data.items.length} processos encontrados.
+            {matches.length}{" "}
+            {matches.length === 1 ? "processo encontrado" : "processos encontrados"} nos registros
+            carregados.
           </p>
-          {result.data.items.slice(0, 8).map((item) => (
+          {matches.slice(0, 8).map((item) => (
             <button
               key={item.id}
               type="button"
@@ -75,12 +86,17 @@ export function GlobalProcessSearchResults({
               </span>
             </button>
           ))}
-          {(result.data.total === null ? result.data.items.length > 8 : result.data.total > 8) && (
+          {matches.length > 8 && (
             <p className="px-3 text-xs text-muted-foreground">
               Exibindo os primeiros 8 resultados. Refine a busca para encontrar outros processos.
             </p>
           )}
         </>
+      )}
+      {ready && result.data?.total != null && result.data.total > result.data.items.length && (
+        <p className="px-3 text-xs text-muted-foreground">
+          A busca abrange os 100 processos mais recentes disponíveis.
+        </p>
       )}
     </section>
   );
