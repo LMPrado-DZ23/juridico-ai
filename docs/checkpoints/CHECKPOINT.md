@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — CI verde da ajuda, instalação e menu
+
+- [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228006), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228091) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228016) passaram no SHA 35bef4f15f80d1800866642749b28c3fdaa852a1.
+- Build, lint e typecheck foram registrados em FE-01-02/03/04. A guarda do novo SHA validará as referências.
+- Web 3/121 (2,5%), celular 0/5 (0%), computador sem MUST, total 3/134 (2,2%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão exigida.
+
 ## Checkpoint — acessibilidade da ajuda, instalação e menu
 
 - Corrigidos o alerta de busca inválida após busca válida, a comunicação e o foco após instalação PWA e a semântica do menu móvel.
