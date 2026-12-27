@@ -1,0 +1,163 @@
+# Mapa do produto DZ23 Jurídico AI
+
+**Data:** 27/12/2026. Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**, não o que já está pronto; o estado real fica nas matrizes de aceite.
+
+## Etapas
+
+| Etapa | Quando |
+|---|---|
+| Lançamento | No programa vendido primeiro |
+| Programas conectados | Logo depois, junto do piloto (G-LOCAL-2) |
+| Escritório básico | Chega por atualização (G-ESC-1) |
+| Escritório completo | Chega por atualização (G-ESC-2) |
+| Por área do Direito | Quando a área é validada (G-AREA) |
+| Site | Depois do programa aprovado, antes da primeira venda |
+| Nuvem | Depois do piloto (G-NUVEM) |
+| Celular | Depois da Nuvem (G-MOB) |
+
+## PROGRAMA NO PC DO ADVOGADO
+
+```text
+PROGRAMA NO PC DO ADVOGADO  [Lançamento]
+├─ Instalar e começar  [Lançamento]
+│  ├─ Instalador assinado para Windows  [Lançamento]  · LOC-3
+│  ├─ Conferência da máquina: memória, disco e modelo local  [Lançamento]  · RQ-50
+│  ├─ Conta do administrador com segundo fator de acesso  [Lançamento]  · LOC-1
+│  ├─ Duas chaves de recuperação: acesso e cópia de segurança  [Lançamento]  · RQ-52
+│  └─ Guia para ligar e testar a IA  [Lançamento]  · §32.4
+├─ Casos e autos  [Lançamento]
+│  ├─ Lista de casos com filtros, prazo, situação e responsável  [Lançamento]  · §18
+│  ├─ Envio de autos com pausa e retomada, até 20 mil páginas  [Lançamento]  · RQ-16, RQ-17
+│  ├─ Inventário: o que chegou, o que falta e o que está repetido  [Lançamento]  · RQ-21, RQ-22
+│  ├─ Leitura de documento escaneado, com aviso de página duvidosa  [Lançamento]  · RQ-03
+│  ├─ Leitor de autos grandes, com a página ao lado da análise  [Lançamento]  · RQ-18a
+│  ├─ Conversa sobre o processo (Sofia), sempre com a página de origem  [Lançamento]  · ADV-04
+│  ├─ Busca em todos os casos  [Lançamento]  · RQ-69, desejável
+│  └─ Áudio, vídeo e conversas como prova  [Escritório completo]  · RQ-77
+├─ Análise do processo por todos os ângulos  [Lançamento]
+│  ├─ Advogado do cliente  [Lançamento]  · RQ-70
+│  ├─ Advogado da parte contrária  [Lançamento]  · RQ-70
+│  ├─ Acusação ou Ministério Público (simulado), quando atua no rito  [Por área do Direito]  · RQ-70
+│  ├─ Visão do juiz (simulada)  [Lançamento]  · RQ-70
+│  ├─ Auditor técnico: citações, completude e contradições  [Lançamento]  · RQ-70
+│  ├─ Cliente ou vítima  [Lançamento]  · RQ-70
+│  ├─ Matriz de provas: alegação, prova e situação  [Lançamento]  · RQ-04
+│  ├─ Mapa do que foi e do que não foi contestado  [Escritório básico]  · RQ-75
+│  └─ Radar de nulidades a cada movimentação  [Escritório completo]  · RQ-78
+├─ Sala de debate  [Lançamento]
+│  ├─ IAs de origens diferentes defendendo e atacando a tese  [Lançamento]  · RQ-07
+│  ├─ O advogado entra, pausa, corrige e retoma  [Lançamento]  · RQ-07
+│  ├─ Simulação do processo, etapa por etapa  [Lançamento]  · RQ-30a
+│  └─ Limite de gasto e custo na tela  [Lançamento]  · RQ-12
+├─ Pedidos e peças  [Lançamento]
+│  ├─ Construtor de pedidos: fato, prova, fundamento e requisito  [Lançamento]  · RQ-71
+│  ├─ Força do pedido: forte, média, fraca ou não avaliável, com o que falta  [Lançamento]  · RQ-72a, RQ-72b
+│  ├─ Editor com versões e comparação  [Lançamento]  · ADV-03
+│  ├─ Conferência de lei e jurisprudência, com bloqueio de citação falsa  [Lançamento]  · RQ-05, RQ-06
+│  ├─ Aprovação do advogado com segundo fator de acesso  [Lançamento]  · RQ-08
+│  ├─ Peça com timbre em Word e PDF/A, dividida para protocolo  [Lançamento]  · RQ-88a
+│  ├─ Modelos e teses do escritório  [Escritório básico]  · ADV-17
+│  ├─ Documento visual  [Escritório básico]  · RQ-66
+│  ├─ Recursos: cabimento, prazo, preparo e admissibilidade  [Escritório completo]  · RQ-61
+│  ├─ Histórico de sucesso por pedido, com dados reais  [Escritório completo]  · RQ-73
+│  └─ Suplemento para o Word  [Escritório completo]  · RQ-81
+├─ IA do próprio cliente  [Lançamento]
+│  ├─ Conta ChatGPT  [Lançamento]  · RQ-53, com a autorização registrada
+│  ├─ Conta Claude  [Lançamento]  · RQ-53, com a autorização registrada
+│  ├─ Chave de API  [Lançamento]  · RQ-48
+│  ├─ OpenRouter  [Lançamento]  · RQ-53, desejável
+│  ├─ Modelo no próprio computador  [Lançamento]  · §32.4
+│  └─ Escolha automática do modelo mais barato que dá conta  [Lançamento]  · RQ-89a, RQ-89b
+├─ Rotina do escritório  [Escritório básico]
+│  ├─ Prazos com memória de cálculo  [Escritório básico]  · ADV-12
+│  ├─ Publicações, intimações e andamentos  [Escritório básico]  · ADV-15a
+│  ├─ Agenda, audiências e perícias  [Escritório básico]  · ADV-14, RQ-58
+│  ├─ Clientes, contratos e conflito de interesses  [Escritório básico]  · RQ-31
+│  ├─ Consulta inicial, entrevista e kit de abertura do caso  [Escritório básico]  · RQ-54, RQ-74
+│  ├─ Prescrição e decadência  [Escritório básico]  · RQ-55
+│  ├─ Precedentes, temas e súmulas  [Escritório básico]  · RQ-60
+│  ├─ Cálculos de correção e juros  [Escritório básico]  · ADV-13a
+│  ├─ Financeiro básico  [Escritório básico]  · RQ-33
+│  ├─ Dossiê pronto para protocolo  [Escritório básico]  · RQ-57
+│  ├─ Agenda, contatos e arquivos do Google e da Microsoft  [Escritório básico]  · RQ-44 a RQ-46
+│  ├─ Execução, custas, acordos e encerramento do caso  [Escritório completo]  · RQ-62 a RQ-65
+│  ├─ Financeiro completo, atendimento e painéis de gestão  [Escritório completo]  · RQ-37, RQ-38, RQ-40
+│  └─ Modo audiência e sustentação oral  [Escritório completo]  · RQ-79, RQ-80
+├─ Programas conectados por código  [Programas conectados]
+│  ├─ PC central e outros computadores na rede do escritório  [Programas conectados]  · RQ-85
+│  ├─ Liberar casos escolhidos ou o escritório inteiro  [Programas conectados]  · RQ-85
+│  ├─ Ver quem tem acesso e retirar na hora  [Programas conectados]  · RQ-85
+│  └─ Conexão entre escritórios diferentes, só com checagem de conflito  [Escritório básico]  · RQ-31, §32.4
+├─ Administração e segurança  [Lançamento]
+│  ├─ Pessoas, papéis e permissões  [Lançamento]  · §18
+│  ├─ Licença por cadastro, em mais de um computador da pessoa  [Lançamento]  · RQ-51, RQ-86
+│  ├─ Regra pagou, usou  [Lançamento]  · RQ-84
+│  ├─ Cópia de segurança a cada 4 horas e restauração guiada  [Lançamento]  · RQ-52
+│  ├─ Atualização do programa e da base jurídica  [Lançamento]  · LOC-5
+│  ├─ Troca de nomes e documentos por marcadores antes da IA  [Lançamento]  · RQ-24
+│  ├─ Travas para criança, vítima protegida e segredo de justiça  [Lançamento]  · §10.1
+│  ├─ Proteção contra roubo do computador  [Lançamento]  · RQ-86
+│  ├─ Registro de tudo o que foi feito  [Lançamento]  · §18
+│  └─ Exportar ou eliminar os dados  [Lançamento]  · RQ-88b, RQ-25b
+└─ Áreas do Direito  [Lançamento]
+   ├─ Piloto: consumidor e juizado  [Lançamento]  · Decisão E4
+   ├─ 1ª onda: trabalhista, civil, bancário e securitário  [Por área do Direito]  · §27.6
+   ├─ 2ª onda: previdenciário, saúde suplementar, imobiliário e trânsito  [Por área do Direito]  · §27.6
+   ├─ 3ª onda: tributário, administrativo, recuperação judicial e médico  [Por área do Direito]  · §27.6
+   ├─ 4ª onda: família e sucessões, digital, ambiental, educacional e outras  [Por área do Direito]  · §27.6
+   ├─ 5ª onda: penal, eleitoral, militar, direitos humanos e outras  [Por área do Direito]  · §27.6
+   └─ 6ª onda: áreas consultivas, como contratos e compliance  [Por área do Direito]  · §27.7
+```
+
+## SITE
+
+```text
+SITE  [Site]
+├─ Página inicial  [Site]
+│  ├─ O problema e como o programa resolve  [Site]  · §14.3
+│  ├─ Como funciona, em quatro passos  [Site]  · §14.3
+│  ├─ Demonstração com caso inventado, sem cadastro  [Site]  · §29.3.3
+│  ├─ O que já funciona e o que está planejado  [Site]  · §14.3
+│  └─ Perguntas frequentes  [Site]  · §14.3
+├─ Páginas de apoio  [Site]
+│  ├─ Segurança e LGPD em linguagem simples  [Site]  · §29.3.3
+│  ├─ Áreas do Direito liberadas  [Site]  · §29.3.3
+│  ├─ Preços mensal e anual por cadastro  [Site]  · ADV-07b
+│  ├─ Central de ajuda com busca  [Site]  · ADV-21
+│  └─ Privacidade, termos e canal do titular dos dados  [Site]  · §29.3.3
+├─ Conta do cliente  [Site]
+│  ├─ Comprar, renovar e cancelar  [Site]  · RQ-87
+│  ├─ Acrescentar, retirar ou passar cadastro  [Site]  · RQ-87
+│  ├─ Baixar o programa e a licença  [Site]  · RQ-87
+│  ├─ Pedir reembolso  [Site]  · RQ-87
+│  └─ Avisos antes da compra: IA paga à parte e cópia por conta do cliente  [Site]  · RQ-87
+└─ Qualidade  [Site]
+   └─ Rápido, acessível e encontrado no Google  [Site]  · §29.3.4
+```
+
+## DEPOIS
+
+```text
+DEPOIS  [Nuvem]
+├─ Nuvem  [Nuvem]
+│  ├─ Usar de qualquer lugar, sem instalar  [Nuvem]  · G-NUVEM
+│  ├─ Portal do cliente do escritório  [Nuvem]  · RQ-32
+│  ├─ Entrada com Google, Microsoft e Apple  [Nuvem]  · RQ-43a, RQ-43c
+│  ├─ Conexão com outros assistentes de IA (MCP)  [Nuvem]  · RQ-11, §28
+│  └─ IA contratada junto com o programa  [Nuvem]  · RQ-49, desejável
+└─ Aplicativo de celular  [Celular]
+   ├─ Aprovar peças com segundo fator de acesso  [Celular]  · ADV-10c
+   ├─ Ver ficha do caso e páginas citadas  [Celular]  · RQ-18b
+   └─ Avisos no celular  [Celular]  · §29.4
+```
+
+## O que fecha o 10/10
+
+| Entrega | Estado emitido | Portão |
+|---|---|---|
+| Janela do programa | `DESKTOP_10_DE_10` | G-DESK |
+| Programa para PC | `PROGRAMA_PC_10_DE_10` | G-WEB-3 |
+| Site e primeira venda | `FECHAMENTO_PILOTO` | FECHAMENTO_PILOTO |
+| Programas conectados | `EDICAO_LOCAL_10_DE_10` | G-LOCAL-2 |
+| Nuvem | `WEB_10_DE_10` | G-NUVEM |
+| Celular | `MOBILE_10_DE_10` | G-MOB |
