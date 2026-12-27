@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — foco e rolagem do site público
+
+- A falha de foco móvel em Firefox foi reproduzida. O painel da demonstração agora limita a altura em telas estreitas e permite rolagem por teclado. O foco considera o cabeçalho, a ação fixa e contêineres roláveis.
+- A revisão independente apontou riscos em telas baixas e no alvo do CTA. Em alturas muito baixas, cabeçalho e CTA acompanham o fluxo. O CTA tem alvo de 44 px e o destino do link de salto mostra foco.
+- Chromium e Firefox passaram nos seis percursos focais antes dos ajustes finais da revisão. Os dois testes adicionais de rolagem em tela baixa passaram após os ajustes. Typecheck e lint focal passaram antes do ajuste final, com lint focal repetido após ele. CI do novo SHA pendente.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão externa.
+
+
 ## Checkpoint — CI Web e acesso direto ao 404
 
 - SHA avaliado `4db197a`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628195) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628209) passaram. No [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628214), typecheck, testes, build, E2E público nos quatro navegadores e Chromium autenticado passaram. Firefox e WebKit autenticados falharam no preflight do cabeçalho de empresa.

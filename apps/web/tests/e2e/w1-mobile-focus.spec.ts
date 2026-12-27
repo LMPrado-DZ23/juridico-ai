@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 
 test.setTimeout(120_000);
 
+test("painel ilustrativo permite rolagem por teclado em tela baixa", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 390 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const panel = page.getByRole("tabpanel", { name: "Autos" });
+  await panel.focus();
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("Tab");
+  await expect(panel).not.toBeFocused();
+});
+
 for (const width of [360, 390, 768]) {
   test(`foco público não fica sob a barra fixa em ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

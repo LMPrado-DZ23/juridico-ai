@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { PlatformGrid, PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
+import { keepPublicFocusVisible } from "@/lib/public-focus";
 import "./public-site.css";
 
 const SITE_URL = "https://dz23juridico.com.br";
@@ -560,7 +561,11 @@ function PilotSection() {
 
 function LandingPage() {
   return (
-    <div data-site-publico className="min-h-screen bg-white font-sans text-slate-900">
+    <div
+      data-site-publico
+      className="min-h-screen bg-white font-sans text-slate-900"
+      onFocusCapture={keepPublicFocusVisible}
+    >
       <a
         href="#conteudo-principal"
         className="absolute left-4 top-4 z-[60] -translate-y-[200%] rounded-md bg-[#10263a] px-4 py-2 text-sm font-semibold text-white focus:translate-y-0"
@@ -568,7 +573,7 @@ function LandingPage() {
         Pular para o conteúdo principal
       </a>
       <PublicHeader />
-      <main id="conteudo-principal" tabIndex={-1} className="outline-none">
+      <main id="conteudo-principal" tabIndex={-1}>
         <Hero />
         <ProblemSection />
         <WorkFlowSection />
@@ -587,7 +592,7 @@ function LandingPage() {
       >
         <Link
           to="/piloto"
-          className="font-semibold text-white focus-visible:outline-2 focus-visible:outline-white"
+          className="inline-flex min-h-11 items-center justify-center font-semibold text-white focus-visible:outline-2 focus-visible:outline-white"
         >
           Solicitar acesso ao piloto
         </Link>

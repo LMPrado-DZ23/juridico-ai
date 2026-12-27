@@ -17,20 +17,28 @@ html:has([data-site-publico]) {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 @media (max-width: 1023px) {
-  /* Durante a navegação por teclado, a barra acompanha o fluxo da página
-     para nunca encobrir o controle focado, inclusive antes da hidratação. */
-  html:has([data-site-publico] :focus-visible) .public-mobile-cta {
-    position: static;
-  }
-  [data-site-publico]:has(:focus-visible) {
-    padding-bottom: 0;
+  /* O painel recebe foco por teclado e precisa caber entre o cabeçalho e a ação fixa. */
+  [data-site-publico] .showcase-canvas {
+    max-height: min(65dvh, max(8rem, calc(100dvh - 12rem)));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
   html:has(.public-mobile-cta) {
     scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
   [data-site-publico] {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
+}
+@media (max-width: 1023px) and (max-height: 400px) {
+  [data-site-publico] > header,
+  .public-mobile-cta {
+    position: static;
+  }
+}
+[data-site-publico] #conteudo-principal:focus-visible {
+  outline: 2px solid var(--public-focus);
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-site-publico] *,
