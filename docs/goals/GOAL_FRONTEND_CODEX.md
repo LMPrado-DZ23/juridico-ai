@@ -5,7 +5,9 @@
 **Fonte do produto:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (só leitura; §18 telas do piloto, §27 expansão por áreas, §28 MCP, **§29 ordem de entrega, PWA, notificações e 10/10 por plataforma**, §30 superar a AdvogaIA, §31 produto completo, simulação do processo e Bloco Escritório, §32 modelo comercial: programa para PC, licença por cadastro e IA do cliente).
 **Não alterar:** `GOAL.md` (GOAL master), o Plano Mestre, `docs/plano/**`, `.claude/**`, `.githooks/**`, `scripts/revisao/**`.
 
-> Este documento basta para executar a missão. Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
+> **Desde 27/12/2026, a sequência das fatias do programa para PC está em [`GOAL_PROGRAMA_PC.md`](GOAL_PROGRAMA_PC.md), que inclui o backend.** Até o G-WEB-3, ela substitui a ordem das fatias da §10 deste documento, que continua valendo como padrão de interface, qualidade e aceite.
+>
+> Em conflito com o `GOAL.md` master, vale o master para regras de segurança, Git e revisão; este documento vale para o escopo e o padrão do frontend.
 
 ---
 
@@ -79,6 +81,8 @@ codex --enable multi_agent_v2
 ```
 
 (ou `codex features enable multi_agent_v2` para deixar ligado no `config.toml`). Se o recurso não estiver disponível, usar uma sessão `codex exec` por fatia, cada uma no seu `git worktree`.
+
+Até o G-WEB-3, o texto para iniciar é o da §9 do [`GOAL_PROGRAMA_PC.md`](GOAL_PROGRAMA_PC.md). O texto abaixo fica como registro da missão só de frontend.
 
 Prompt inicial para o Codex:
 

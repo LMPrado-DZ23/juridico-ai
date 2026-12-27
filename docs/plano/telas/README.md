@@ -13,11 +13,12 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 - Toda afirmação de fato mostra a etiqueta da folha dos autos, que abre a página. É a marca visual do produto e vale em todas as telas.
 - A cor azul viva marca o que é IA. Botão principal é sempre azul-marinho. Estado tem sempre ícone e texto.
 - Os estados que não aparecem no desenho de cada tela seguem [Estados.html](Estados.html) e a RQ-14.
+- Em [Pedidos.html](Pedidos.html), o nível (forte, média, fraca ou não avaliável) só aparece ao usuário depois da RQ-72b. Até lá, a tela mostra os fatores e o que falta.
 - Tela fora da vez continua fora da vez: a ordem é a dos portões do plano.
 
 ## O que se aproveita
 
-Levantamento por leitura de código em `fatia/passkeys-webauthn` (`3cace46`), sem executar testes. De 61 telas: 5 se aproveitam quase prontas, 27 precisam de ajuste, 5 têm de ser refeitas e 24 são novas.
+Levantamento por leitura de código em `fatia/passkeys-webauthn` (`3cace46`), sem executar testes. De 61 telas, sem contar a versão de celular da página inicial: 5 se aproveitam quase prontas, 27 precisam de ajuste, 5 têm de ser refeitas e 24 são novas.
 
 ### Primeiro uso
 
@@ -41,7 +42,7 @@ Levantamento por leitura de código em `fatia/passkeys-webauthn` (`3cace46`), se
 | [Casos](Main.html) | Aproveita | Lista com filtros, criação e edição | Ligar no programa; hoje só abre em teste |
 | [Novo caso e envio dos autos](NovoCaso.html) | Aproveita | Envio em partes, com pausa e retomada | Aceitar Word e mostrar a leitura das páginas |
 | [Inventário dos autos](Inventario.html) | Aproveita | Contadores por arquivo e por página | Apontar documentos citados que não vieram |
-| [Caso: autos, ficha e Sofia](Autos.html) | Refaz | Só uma tela vazia | Abrir e folhear as páginas. É a peça mais urgente |
+| [Caso: autos, ficha e Sofia](Autos.html) | Refaz | Abas do caso montadas; o visualizador não abre páginas | Abrir e folhear as páginas. É a peça mais urgente |
 | [Busca em todos os casos](Busca.html) | Nova | Nada | Busca em todos os casos |
 
 ### Análise
@@ -163,17 +164,12 @@ A página inicial no celular está em [InicioCelular.html](InicioCelular.html).
 3. **Os testes do desktop proíbem instalador, plugin e mudança de CSP** (`apps/desktop/tests/`). A fatia que mudar isso atualiza a lista permitida de propósito, sem enfraquecer o resto.
 4. **Casos só abre em teste** (`process-service.ts`, `PROCESS_CONTRACT_HOMOLOGADO`). Trocar pela homologação real da operação, não por uma constante verdadeira.
 5. **Nada executa as filas de ZIP, página e leitura.** As funções existem e são testadas, mas falta o executor.
-6. **Não há visualizador nem rota que sirva a página.** Provas, citações e peça dependem dela: vem antes do debate.
+6. **O visualizador existe só como estrutura, e não há rota que sirva a página.** Provas, citações e peça dependem dela: vem antes do debate.
 7. **A entrada depende da nuvem** (Supabase) e não funciona sem internet.
 8. **A consulta ao DataJud e a outras fontes não está em commit** na cópia de trabalho `dz23-datajud-consulta`. Guardar numa branch de fatia antes de qualquer limpeza.
 9. **Textos de programador na tela** ("tenant-scoped", "BLOQUEADO_POR_BACKEND"). Trocar pelo tom de [Estados.html](Estados.html).
 10. **"Sem internet" não é "programa parado".** No PC, a tela só avisa falta de internet nas funções que precisam dela.
 
-## Ordem sugerida, dentro dos portões do plano
+## Ordem de construção
 
-1. O programa abre sozinho no Windows: banco, API, executor, entrada local e lista de casos (LOC-0 e LOC-1).
-2. Ler os autos: executor de leitura, inventário e visualizador.
-3. Ligar a IA do cliente, com escolha automática e limite.
-4. Provas, pedidos e peça, com citação conferida, aprovação, Word e PDF.
-5. Ângulos, debate e simulação.
-6. Instalador, licença, cópia e atualização.
+A sequência das fatias está em [GOAL do programa para PC](../../goals/GOAL_PROGRAMA_PC.md).

@@ -68,6 +68,8 @@ Verificado em 18/12/2026:
 | `docs/checkpoints/CHECKPOINT.md` | Estado vivo de fases e fatias | Orquestrador, a cada fatia |
 | `docs/checkpoints/revisoes.md` | Resumo das revisões de cada lote | Orquestrador, a cada lote |
 | `docs/checkpoints/custos.md` | Custo de IA por fatia e por fase (G-A5) | Orquestrador, a cada fatia |
+| `docs/goals/GOAL_PROGRAMA_PC.md` | **Missão vigente:** sequência das fatias do programa para PC, até o G-WEB-3 | Orquestrador, com revisão |
+| `docs/plano/telas/` | Desenho de cada tela do programa e do site, e o que se aproveita do código | Quem mantém o plano, com revisão |
 | `docs/goals/GOAL_FRONTEND_CODEX.md` | Missão só de frontend executada pelo Codex (site, web, celular, computador). Documento único próprio; não substitui este GOAL | Orquestrador, com revisão |
 | `docs/f0/` | Entregáveis da F0 (licenças, fontes, custos, wireframes, ROPA, ameaças) | Executores da F0 |
 | `scripts/revisao/` | Revisor externo legado (Gemini e DeepSeek por API, fora da bateria obrigatória desde 24/12/2026) e testes | Orquestrador, com revisão |
@@ -100,7 +102,7 @@ Antes da F1 (obrigatório):
 3. Iniciar o loop da fase:
 
 ```
-/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30, §31 e §32 e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da etapa W-1 do Bloco Web (inclui a F0A-07, matriz docs/MATRIZ_ACEITE.csv) em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
+/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_PROGRAMA_PC.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30, §31 e §32 e docs/checkpoints/CHECKPOINT.md e execute as próximas fatias pendentes do GOAL_PROGRAMA_PC, da PC-00 até fechar o G-WEB-1 (PC-18), em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
 4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois do G-WEB-3, o site público (SITE-1) e os PCs conectados, em paralelo com o piloto; depois do FECHAMENTO_PILOTO, Nuvem e Celular (plano §29.1 e §29.7.1). Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
@@ -233,6 +235,8 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
 **Expansão para outras áreas do Direito (plano §27):** fora do escopo deste GOAL. O piloto continua só em consumo/JEC (X1). Até o piloto, a única atividade permitida é a preparação limitada do pacote trabalhista (X4): contratar o especialista, levantar fontes e licenças e desenhar o conjunto de avaliação sintético, sem construir produto, sem dados de cliente e sem tirar capacidade do caminho crítico. A construção de qualquer área nova só começa depois do piloto e de um novo GOAL (ou decisão formal do dono registrada), como diz o plano §27.9, com o pacote de área e o portão G-AREA do plano §27.4.
+
+**Missão vigente:** `docs/goals/GOAL_PROGRAMA_PC.md` traz a sequência de fatias do programa para PC (PC-00 a PC-84), do estado atual até o G-WEB-3, com o texto para iniciar o executor. É a sequência destas fases, não cria requisito nem muda portão: em divergência, valem o plano e este GOAL.
 
 **Mapa do produto:** `docs/plano/MAPA_DO_PRODUTO.md` mostra a árvore do programa e do site, com o portão de cada item. É vista derivada do plano: em divergência, vale o plano, e quem muda o plano atualiza o mapa no mesmo PR.
 
