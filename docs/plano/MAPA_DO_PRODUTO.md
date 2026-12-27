@@ -2,6 +2,8 @@
 
 **Data:** 27/12/2026. Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**, não o que já está pronto; o estado real fica nas matrizes de aceite.
 
+> Conta pessoal de IA vale nos casos do programa da própria pessoa. No PC central, em casos compartilhados, usa-se a chave da empresa ou o modelo local (plano §32.2.1).
+
 ## Etapas
 
 | Etapa | Quando |
@@ -11,6 +13,7 @@
 | Escritório básico | Chega por atualização (G-ESC-1) |
 | Escritório completo | Chega por atualização (G-ESC-2) |
 | Por área do Direito | Quando a área é validada (G-AREA) |
+| Primeira venda | Fecha durante o piloto, antes de vender (FECHAMENTO_PILOTO) |
 | Site | Depois do programa aprovado, antes da primeira venda |
 | Nuvem | Depois do piloto (G-NUVEM) |
 | Celular | Depois da Nuvem (G-MOB) |
@@ -62,9 +65,9 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Histórico de sucesso por pedido, com dados reais  [Escritório completo]  · RQ-73
 │  └─ Suplemento para o Word  [Escritório completo]  · RQ-81
 ├─ IA do próprio cliente  [Lançamento]
-│  ├─ Conta ChatGPT  [Lançamento]  · RQ-53, com a autorização registrada
-│  ├─ Conta Claude  [Lançamento]  · RQ-53, com a autorização registrada
-│  ├─ Chave de API  [Lançamento]  · RQ-48
+│  ├─ Conta ChatGPT de cada advogado, com a autorização registrada  [Lançamento]  · RQ-53
+│  ├─ Conta Claude de cada advogado, com a autorização registrada  [Lançamento]  · RQ-53
+│  ├─ Chave de API, inclusive a da empresa nos casos compartilhados  [Lançamento]  · RQ-48
 │  ├─ OpenRouter  [Lançamento]  · RQ-53, desejável
 │  ├─ Modelo no próprio computador  [Lançamento]  · §32.4
 │  └─ Escolha automática do modelo mais barato que dá conta  [Lançamento]  · RQ-89a, RQ-89b
@@ -91,14 +94,16 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 ├─ Administração e segurança  [Lançamento]
 │  ├─ Pessoas, papéis e permissões  [Lançamento]  · §18
 │  ├─ Licença por cadastro, em mais de um computador da pessoa  [Lançamento]  · RQ-51, RQ-86
-│  ├─ Regra pagou, usou  [Lançamento]  · RQ-84
+│  ├─ Regra pagou, usou  [Primeira venda]  · RQ-84
+│  ├─ Renovação pela internet, por arquivo ou pelo código do recibo  [Lançamento]  · RQ-51
 │  ├─ Cópia de segurança a cada 4 horas e restauração guiada  [Lançamento]  · RQ-52
 │  ├─ Atualização do programa e da base jurídica  [Lançamento]  · LOC-5
 │  ├─ Troca de nomes e documentos por marcadores antes da IA  [Lançamento]  · RQ-24
 │  ├─ Travas para criança, vítima protegida e segredo de justiça  [Lançamento]  · §10.1
 │  ├─ Proteção contra roubo do computador  [Lançamento]  · RQ-86
 │  ├─ Registro de tudo o que foi feito  [Lançamento]  · §18
-│  └─ Exportar ou eliminar os dados  [Lançamento]  · RQ-88b, RQ-25b
+│  ├─ Eliminar um caso ou tudo, com segurança  [Lançamento]  · RQ-25b
+│  └─ Exportar todos os casos de uma vez  [Primeira venda]  · RQ-88b
 └─ Áreas do Direito  [Lançamento]
    ├─ Piloto: consumidor e juizado  [Lançamento]  · Decisão E4
    ├─ 1ª onda: trabalhista, civil, bancário e securitário  [Por área do Direito]  · §27.6
