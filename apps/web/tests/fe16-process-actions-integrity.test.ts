@@ -16,11 +16,15 @@ describe("FE-16-06 integridade das ações da ficha do caso", () => {
     expect(source).toContain(
       'disabled\n                title="Gerenciamento de partes aguarda contrato do backend"',
     );
-    expect(source).toContain(
-      'disabled\n                  title="Criação de prazos aguarda contrato do backend"',
-    );
+    expect(source).toContain("<ConfirmedDeadlinesPanel caseId={processId} />");
     expect(source).toContain(">\n                Gerenciar Partes\n              </Button>");
-    expect(source).toContain(">\n                  Adicionar Prazo\n                </Button>");
+    const deadlines = await readFile(
+      resolve(root, "src/modules/legal-process/components/ConfirmedDeadlinesPanel.tsx"),
+      "utf8",
+    );
+    expect(deadlines).toContain("canConfirm &&");
+    expect(deadlines).toContain("onSubmit=");
+    expect(deadlines).toContain("Confirmar prazo");
     expect(source).toContain('title="Ações das partes aguardam contrato do backend"');
     expect(source).toContain('title="Ações de honorários aguardam contrato do backend"');
   });
