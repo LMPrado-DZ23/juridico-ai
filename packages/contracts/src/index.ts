@@ -146,4 +146,5 @@ export {
 export * from "./tenant-key";
 export * from "./process-deadline-filter";
 export * from "./process-search";
+export * from "./confirmed-deadlines";
 export * from "./fiscal";

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .tenant_context import CasesReadContext, CasesWriteContext, TenantContext
 
@@ -69,6 +69,47 @@ class CaseSearchItem(BaseModel):
 class CaseSearchResponse(BaseModel):
     items: list[CaseSearchItem]
     total: int
+
+
+class ConfirmedDeadlineCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    due_date: date
+    confirmed: Literal[True]
+
+    @field_validator("confirmed", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value):
+        if value is not True:
+            raise ValueError("A confirmação explícita é obrigatória.")
+        return value
+
+    @field_validator("due_date", mode="before")
+    @classmethod
+    def civil_date(cls, value):
+        if not isinstance(value, str) or len(value) != 10:
+            raise ValueError("Informe uma data civil YYYY-MM-DD.")
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError:
+            raise ValueError("Informe uma data civil válida.") from None
+        if parsed.isoformat() != value:
+            raise ValueError("Informe uma data civil YYYY-MM-DD.")
+        return parsed
+
+
+class ConfirmedDeadlineItem(BaseModel):
+    id: UUID
+    due_date: date
+    confirmed_at: datetime
+    revoked_at: datetime | None
+
+
+class ConfirmedDeadlinePage(BaseModel):
+    items: list[ConfirmedDeadlineItem]
+    total: int
+    can_confirm: bool
 
 
 class PortalPublicationRequest(BaseModel):
@@ -336,6 +377,8 @@ def list_cases(
     responsible_id: Annotated[str | None, Query(max_length=120)] = None,
     court: Annotated[str | None, Query(max_length=120)] = None,
     subject: Annotated[str | None, Query(max_length=120)] = None,
+    prazo_confirmado_de: Annotated[str | None, Query(max_length=10)] = None,
+    prazo_confirmado_ate: Annotated[str | None, Query(max_length=10)] = None,
 ) -> CaseList:
     suffix, params = _filters(
         q=q,
@@ -345,6 +388,31 @@ def list_cases(
         court=court,
         subject=subject,
     )
+    bounds = (prazo_confirmado_de, prazo_confirmado_ate)
+    for bound in bounds:
+        if bound is not None:
+            try:
+                if date.fromisoformat(bound).isoformat() != bound:
+                    raise ValueError
+            except ValueError:
+                raise HTTPException(400, "Data civil inválida.") from None
+    if all(bounds) and prazo_confirmado_de > prazo_confirmado_ate:
+        raise HTTPException(400, "Intervalo de prazo inválido.")
+    if any(bounds):
+        conditions = [
+            "d.tenant_id = c.tenant_id",
+            "d.case_id = c.id",
+            "d.revoked_at IS NULL",
+        ]
+        for bound, operator in zip(bounds, (">=", "<="), strict=True):
+            if bound is not None:
+                conditions.append(f"d.due_date {operator} %s::date")
+                params.append(bound)
+        suffix += (
+            " AND EXISTS (SELECT 1 FROM f017_case_confirmed_deadlines d WHERE "
+            + " AND ".join(conditions)
+            + ")"
+        )
     total = context.connection.execute(
         "SELECT count(*) FROM f102_cases AS c "
         "WHERE c.tenant_id = current_setting('app.tenant_id', true)::uuid "
@@ -379,6 +447,112 @@ def search_cases(body: CaseSearchRequest, context: CasesReadContext) -> CaseSear
         items=[CaseSearchItem(id=row[1], title=row[2], process_number=row[3]) for row in rows],
         total=int(rows[0][0]) if rows else 0,
     )
+
+
+def _require_deadline_author(context: TenantContext) -> None:
+    if context.role != "advogado":
+        raise HTTPException(403, "A confirmação exige o papel de advogado.")
+
+
+def _deadline_item(row) -> ConfirmedDeadlineItem:
+    return ConfirmedDeadlineItem(id=row[0], due_date=row[1], confirmed_at=row[2], revoked_at=row[4])
+
+
+def _deadline_row(context: TenantContext, case_id: UUID, deadline_id: UUID):
+    return context.connection.execute(
+        "SELECT d.id, d.due_date, d.confirmed_at, d.confirmed_by, d.revoked_at "
+        "FROM f017_case_confirmed_deadlines d JOIN f102_cases c "
+        "ON c.tenant_id = d.tenant_id AND c.id = d.case_id "
+        "WHERE d.tenant_id = %s AND d.case_id = %s AND d.id = %s AND c.deleted_at IS NULL",
+        (context.tenant_id, case_id, deadline_id),
+    ).fetchone()
+
+
+@router.get("/casos/{case_id}/prazos-confirmados", response_model=ConfirmedDeadlinePage)
+def list_confirmed_deadlines(
+    case_id: UUID, context: CasesReadContext, offset: Annotated[int, Query(ge=0, le=100000)] = 0
+):
+    predicate = (
+        " FROM f017_case_confirmed_deadlines d JOIN f102_cases c "
+        "ON c.tenant_id = d.tenant_id AND c.id = d.case_id "
+        "WHERE d.tenant_id = %s AND d.case_id = %s AND c.deleted_at IS NULL "
+        "AND d.revoked_at IS NULL"
+    )
+    rows = context.connection.execute(
+        "WITH matching AS MATERIALIZED (SELECT d.id, d.due_date, d.confirmed_at, "
+        "d.confirmed_by, d.revoked_at " + predicate + "), "
+        "page AS (SELECT * FROM matching ORDER BY due_date, id LIMIT 100 OFFSET %s) "
+        "SELECT page.*, totals.total FROM (SELECT count(*) AS total FROM matching) totals "
+        "LEFT JOIN page ON true ORDER BY page.due_date, page.id",
+        (context.tenant_id, case_id, offset),
+    ).fetchall()
+    return ConfirmedDeadlinePage(
+        items=[_deadline_item(row) for row in rows if row[0] is not None],
+        total=int(rows[0][5]),
+        can_confirm=context.role == "advogado" and "casos:write" in context.scopes,
+    )
+
+
+@router.post("/casos/{case_id}/prazos-confirmados", response_model=ConfirmedDeadlineItem)
+def confirm_deadline(case_id: UUID, body: ConfirmedDeadlineCreate, context: CasesWriteContext):
+    _require_deadline_author(context)
+    case = context.connection.execute(
+        "SELECT id FROM f102_cases WHERE tenant_id = %s AND id = %s "
+        "AND deleted_at IS NULL FOR SHARE",
+        (context.tenant_id, case_id),
+    ).fetchone()
+    if case is None:
+        raise HTTPException(404, "Caso não encontrado.")
+    inserted = context.connection.execute(
+        "INSERT INTO f017_case_confirmed_deadlines "
+        "(id, tenant_id, case_id, due_date, confirmed_by) VALUES (%s, %s, %s, %s, %s) "
+        "ON CONFLICT (id) DO NOTHING RETURNING id",
+        (body.id, context.tenant_id, case_id, body.due_date, context.subject),
+    ).fetchone()
+    row = _deadline_row(context, case_id, body.id)
+    if row is None or row[1] != body.due_date or row[3] != context.subject or row[4] is not None:
+        raise HTTPException(409, "Identificador de confirmação indisponível.")
+    if inserted:
+        _record_audit(
+            context,
+            case_id=case_id,
+            action="deadline.confirmed",
+            before_state=None,
+            after_state={"id": str(body.id), "due_date": body.due_date.isoformat()},
+        )
+    return _deadline_item(row)
+
+
+@router.delete(
+    "/casos/{case_id}/prazos-confirmados/{deadline_id}", response_model=ConfirmedDeadlineItem
+)
+def revoke_deadline(case_id: UUID, deadline_id: UUID, context: CasesWriteContext):
+    _require_deadline_author(context)
+    case = context.connection.execute(
+        "SELECT id FROM f102_cases WHERE tenant_id = %s AND id = %s "
+        "AND deleted_at IS NULL FOR SHARE",
+        (context.tenant_id, case_id),
+    ).fetchone()
+    if case is None:
+        raise HTTPException(404, "Caso não encontrado.")
+    row = _deadline_row(context, case_id, deadline_id)
+    if row is None:
+        raise HTTPException(404, "Prazo não encontrado.")
+    updated = context.connection.execute(
+        "UPDATE f017_case_confirmed_deadlines SET revoked_at = now(), revoked_by = %s "
+        "WHERE tenant_id = %s AND case_id = %s AND id = %s AND revoked_at IS NULL "
+        "RETURNING id, due_date, confirmed_at, confirmed_by, revoked_at",
+        (context.subject, context.tenant_id, case_id, deadline_id),
+    ).fetchone()
+    if updated:
+        _record_audit(
+            context,
+            case_id=case_id,
+            action="deadline.revoked",
+            before_state={"id": str(deadline_id), "due_date": row[1].isoformat()},
+            after_state={"revoked": True},
+        )
+    return _deadline_item(updated or _deadline_row(context, case_id, deadline_id))
 
 
 @router.get("/casos/{case_id}", response_model=CaseDetail)

@@ -1,10 +1,10 @@
 import { ApiClientError } from "@/services/api-client";
 import { ProcessReconciliationNotice } from "./ProcessReconciliationNotice";
+import { ConfirmedDeadlinesPanel } from "../components/ConfirmedDeadlinesPanel";
 import { useParams } from "@tanstack/react-router";
 import {
   useProcess,
   useProcessEvents,
-  useProcessReminders,
   useProcessParties,
   useProcessFees,
 } from "../hooks/use-process";
@@ -15,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Gavel,
   History,
-  Calendar,
   Users,
   ChevronLeft,
   Scale,
@@ -71,11 +70,6 @@ export function ProcessDetailsPage() {
     isError: eventsUnavailable,
     error: eventsError,
   } = useProcessEvents(processId);
-  const {
-    data: reminders,
-    isError: remindersUnavailable,
-    error: remindersError,
-  } = useProcessReminders(processId);
   const {
     data: parties,
     isError: partiesUnavailable,
@@ -365,7 +359,6 @@ export function ProcessDetailsPage() {
                   id: "reminders",
                   label: "Prazos",
                   icon: AlertCircle,
-                  count: remindersUnavailable ? undefined : reminders?.length,
                 },
                 { id: "fees", label: "Honorários", icon: Wallet },
                 { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
@@ -436,54 +429,7 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="reminders" className="mt-0">
-              <div className="grid gap-4">
-                {remindersUnavailable ? (
-                  <RelatedUnavailable resource="Prazos" error={remindersError} />
-                ) : reminders?.length === 0 ? (
-                  <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground">
-                    <Calendar className="h-10 w-10 mx-auto mb-3 opacity-20" />
-                    <p>Nenhum prazo cadastrado.</p>
-                  </div>
-                ) : (
-                  reminders?.map((reminder) => (
-                    <Card
-                      key={reminder.id}
-                      className="overflow-hidden border border-primary/15 shadow-sm"
-                    >
-                      <CardContent className="p-5">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/5">
-                              <Calendar className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-foreground">{reminder.title}</p>
-                              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                                <Clock className="h-3 w-3" /> Vence em:{" "}
-                                {format(new Date(reminder.due_date), "dd/MM/yyyy")}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            variant={reminder.status === "completed" ? "secondary" : "default"}
-                            className="rounded-md"
-                          >
-                            {reminder.status}
-                          </Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-                <Button
-                  className="w-full rounded-md border-dashed"
-                  variant="outline"
-                  disabled
-                  title="Criação de prazos aguarda contrato do backend"
-                >
-                  Adicionar Prazo
-                </Button>
-              </div>
+              <ConfirmedDeadlinesPanel caseId={processId} />
             </TabsContent>
 
             <TabsContent value="fees" className="mt-0">

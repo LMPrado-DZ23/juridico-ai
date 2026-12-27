@@ -1,4 +1,7 @@
 import {
+  ConfirmedDeadlineCreateSchema,
+  ConfirmedDeadlinePageSchema,
+  ConfirmedDeadlineSchema,
   PROCESS_SEARCH_CONTRACT,
   ProcessSearchRequestSchema,
   ProcessSearchResponseSchema,
@@ -379,6 +382,27 @@ export function createProcessService({
     return withSession(scope, (bound) => executeScopedRequest(path, bound, options));
   }
 
+  async function deadlineRequest<T>(
+    path: string,
+    scope: ProcessRequestScope,
+    method: "GET" | "POST" | "DELETE",
+    schema: z.ZodType<T>,
+    body?: unknown,
+  ): Promise<T> {
+    return withSession(scope, async (bound) => {
+      const headers = validate(bound);
+      return request(path, {
+        method,
+        schema,
+        body,
+        headers,
+        sensitive: true,
+        expectedUserId: bound.userId,
+        signal: bound.signal,
+      });
+    });
+  }
+
   async function executeScopedRequest<T>(
     path: string,
     scope: ProcessRequestScope,
@@ -503,6 +527,35 @@ export function createProcessService({
     }
   }
   return {
+    async confirmedDeadlines(caseId: string, offset: number, scope: ProcessRequestScope) {
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000)
+        throw new ApiClientError("validation", "Página de prazos inválida.");
+      return deadlineRequest(
+        `/api/v1/casos/${encodeURIComponent(caseId)}/prazos-confirmados?offset=${offset}`,
+        scope,
+        "GET",
+        ConfirmedDeadlinePageSchema,
+      );
+    },
+    async confirmDeadline(caseId: string, input: unknown, scope: ProcessRequestScope) {
+      const parsed = ConfirmedDeadlineCreateSchema.safeParse(input);
+      if (!parsed.success) throw new ApiClientError("validation", "Confirmação de prazo inválida.");
+      return deadlineRequest(
+        `/api/v1/casos/${encodeURIComponent(caseId)}/prazos-confirmados`,
+        scope,
+        "POST",
+        ConfirmedDeadlineSchema,
+        parsed.data,
+      );
+    },
+    async revokeDeadline(caseId: string, deadlineId: string, scope: ProcessRequestScope) {
+      return deadlineRequest(
+        `/api/v1/casos/${encodeURIComponent(caseId)}/prazos-confirmados/${encodeURIComponent(deadlineId)}`,
+        scope,
+        "DELETE",
+        ConfirmedDeadlineSchema,
+      );
+    },
     async acknowledge(scope: ProcessRequestScope, operationId: string): Promise<void> {
       return withSession(scope, (bound) => acknowledge(bound, operationId));
     },

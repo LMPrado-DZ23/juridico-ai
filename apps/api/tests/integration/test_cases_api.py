@@ -46,12 +46,18 @@ def f102_database() -> None:
                 Identifier(APP_ROLE), Literal(APP_PASSWORD)
             )
         )
+        conn.execute("DROP TABLE IF EXISTS f017_case_confirmed_deadlines CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_cases CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_memberships CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_tenants CASCADE")
         conn.execute(migration.read_text(encoding="utf-8"))
         conn.execute(audit_migration.read_text(encoding="utf-8"))
         conn.execute(mcp_migration.read_text(encoding="utf-8"))
+        conn.execute(
+            (
+                Path(__file__).parents[2] / "migrations/017_case_confirmed_deadlines.up.sql"
+            ).read_text(encoding="utf-8")
+        )
         conn.execute("GRANT USAGE ON SCHEMA public TO dz23_f102_app")
         conn.execute(
             "GRANT SELECT, INSERT, UPDATE ON "
@@ -59,6 +65,9 @@ def f102_database() -> None:
         )
         conn.execute("GRANT SELECT, INSERT ON f102_case_audit_events TO dz23_f102_app")
         conn.execute("GRANT SELECT, INSERT ON f102_mcp_operation_results TO dz23_f102_app")
+        conn.execute(
+            "GRANT SELECT, INSERT, UPDATE ON f017_case_confirmed_deadlines TO dz23_f102_app"
+        )
         conn.execute(
             "INSERT INTO f102_tenants (id, name) VALUES (%s, %s), (%s, %s)",
             (TENANT_A, "Tenant A", TENANT_B, "Tenant B"),
@@ -89,6 +98,7 @@ def f102_database() -> None:
     get_settings.cache_clear()
     yield
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
+        conn.execute("DROP TABLE IF EXISTS f017_case_confirmed_deadlines CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_cases CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_case_audit_events CASCADE")
         conn.execute("DROP TABLE IF EXISTS f102_mcp_operation_results CASCADE")
@@ -132,6 +142,127 @@ def _token(
 
 def _headers(*, subject: str, tenant_id: UUID | None, scope: str = "casos:read casos:write"):
     return {"Authorization": f"Bearer {_token(subject=subject, tenant_id=tenant_id, scope=scope)}"}
+
+
+def test_confirmed_deadline_filter_is_inclusive_scoped_and_revocable():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+        case_b = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_B,)
+        ).fetchone()[0]
+    client = _client()
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    deadline_id = str(uuid4())
+    body = {"id": deadline_id, "due_date": "2027-03-15", "confirmed": True}
+    path = f"/api/v1/casos/{case_a}/prazos-confirmados"
+    assert client.post(path, headers=headers, json=body).status_code == 200
+    assert client.post(path, headers=headers, json=body).status_code == 200
+    repeated = client.post(path, headers=headers, json={**body, "id": str(uuid4())})
+    assert repeated.status_code == 200
+    assert repeated.json()["id"] != deadline_id  # Atos distintos podem vencer no mesmo dia.
+    other = _headers(subject="user-multi", tenant_id=TENANT_A)
+    assert client.post(path, headers=other, json=body).status_code == 409
+    assert client.delete(f"{path}/{repeated.json()['id']}", headers=headers).status_code == 200
+    later = client.post(
+        path, headers=headers, json={**body, "id": str(uuid4()), "due_date": "2027-04-15"}
+    )
+    assert later.status_code == 200
+    between = client.get(
+        "/api/v1/casos",
+        headers=headers,
+        params={"prazo_confirmado_de": "2027-03-20", "prazo_confirmado_ate": "2027-04-10"},
+    )
+    assert between.status_code == 200
+    assert between.json()["total"] == 0
+    result = client.get(
+        "/api/v1/casos",
+        headers=headers,
+        params={"prazo_confirmado_de": "2027-03-15", "prazo_confirmado_ate": "2027-03-15"},
+    )
+    assert result.status_code == 200
+    assert [item["id"] for item in result.json()["items"]] == [str(case_a)]
+    assert (
+        client.post(
+            f"/api/v1/casos/{case_b}/prazos-confirmados",
+            headers=headers,
+            json={**body, "id": str(uuid4())},
+        ).status_code
+        == 404
+    )
+    assert client.delete(f"{path}/{deadline_id}", headers=headers).status_code == 200
+    assert client.delete(f"{path}/{deadline_id}", headers=headers).status_code == 200
+    assert (
+        client.get(
+            "/api/v1/casos", headers=headers, params={"prazo_confirmado_de": "2027-03-15"}
+        ).json()["total"]
+        == 0
+    )
+    assert client.delete(f"{path}/{later.json()['id']}", headers=headers).status_code == 200
+
+
+def test_deadline_requires_explicit_confirmation_and_valid_dates():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    client = _client()
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    path = f"/api/v1/casos/{case_a}/prazos-confirmados"
+    body = {"id": str(uuid4()), "due_date": "2027-02-30", "confirmed": True}
+    assert client.post(path, headers=headers, json=body).status_code == 400
+    assert (
+        client.post(
+            path, headers=headers, json={**body, "due_date": "2027-02-28", "confirmed": False}
+        ).status_code
+        == 400
+    )
+    admin = _headers(subject="reconcile-admin-a", tenant_id=TENANT_A)
+    assert (
+        client.post(path, headers=admin, json={**body, "due_date": "2027-02-28"}).status_code == 403
+    )
+    for params in (
+        {"prazo_confirmado_de": "2027-02-30"},
+        {"prazo_confirmado_de": "2027-03-16", "prazo_confirmado_ate": "2027-03-15"},
+    ):
+        assert client.get("/api/v1/casos", headers=headers, params=params).status_code == 400
+
+
+def test_confirmed_deadlines_pagination_and_concurrent_retry():
+    ids = [uuid4() for _ in range(101)]
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO f017_case_confirmed_deadlines "
+                "(id, tenant_id, case_id, due_date, confirmed_by) VALUES (%s, %s, %s, %s, %s)",
+                [(i, TENANT_A, case_a, "2035-01-01", "user-a") for i in ids],
+            )
+    client = _client()
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    path = f"/api/v1/casos/{case_a}/prazos-confirmados"
+    try:
+        first = client.get(path, headers=headers).json()
+        last = client.get(path, headers=headers, params={"offset": 100}).json()
+        assert first["total"] == 101 and len(first["items"]) == 100
+        assert last["total"] == 101 and len(last["items"]) == 1
+        assert client.delete(f"{path}/{last['items'][0]['id']}", headers=headers).status_code == 200
+        empty = client.get(path, headers=headers, params={"offset": 100}).json()
+        assert empty["total"] == 100 and empty["items"] == []
+        body = {"id": str(uuid4()), "due_date": "2036-01-01", "confirmed": True}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(
+                pool.map(lambda _: client.post(path, headers=headers, json=body), range(2))
+            )
+        assert [response.status_code for response in responses] == [200, 200]
+        assert responses[0].json()["id"] == responses[1].json()["id"]
+        assert client.delete(f"{path}/{body['id']}", headers=headers).status_code == 200
+    finally:
+        with psycopg.connect(_admin_url()) as conn:
+            conn.execute("DELETE FROM f017_case_confirmed_deadlines WHERE id = ANY(%s)", (ids,))
 
 
 def test_case_search_returns_only_authorized_tenant_and_minimal_fields():

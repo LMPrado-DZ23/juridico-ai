@@ -1,5 +1,13 @@
 # Progresso do frontend
 
+## Checkpoint — filtro de prazos confirmados FE-04-02
+
+- Com autorização do proprietário, o advogado pode confirmar e revogar prazos por processo. O filtro usa limites inclusivos por data civil e somente registros ativos da empresa. Atos distintos podem vencer na mesma data.
+- A API identifica a intenção por UUID, registra autoria e auditoria e aplica RLS. A paginação usa uma única consulta para itens e total. A interface reconcilia a página após revogação e oculta ações quando a consulta falha.
+- A migração 017 e os testes PostgreSQL e E2E precisam de CI no SHA entregue. A revisão estática independente identificou ajustes de autoria e paginação incorporados. A homologação permanece pendente.
+- O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524212), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524256) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524209) do SHA a9df3d0 passaram. A promoção formal das três linhas elegíveis aguarda SHA equivalente à nova entrega.
+- Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). A proposta de três linhas representa Web 3/121 (2,5%) e total 3/134 (2,2%). Portões G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão independente exigida pelo plano.
+
 ## Checkpoint — evidência de build, lint e tipos
 
 - O [CI Web do SHA 994fddf](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758281), o [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758306) e a [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758319) passaram.

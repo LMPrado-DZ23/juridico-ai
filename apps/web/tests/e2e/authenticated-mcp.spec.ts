@@ -470,6 +470,38 @@ test.describe("Central MCP autenticada", () => {
     });
   });
 
+  test("confirma prazo e filtra o caso por data inclusiva", async ({ page }) => {
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["process.view", "process.edit"]);
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
+    await page.getByRole("tab", { name: "Prazos" }).click();
+    const panel = page.getByRole("region", { name: "Prazos confirmados" });
+    await expect(panel).toBeVisible();
+    await panel.getByLabel("Data do prazo").fill("2027-03-15");
+    await panel.getByRole("checkbox", { name: "Conferi a data e confirmo este prazo." }).check();
+    await panel.getByRole("button", { name: "Confirmar prazo" }).click();
+    await expect(panel.getByText("15/03/2027")).toBeVisible();
+    await gotoAuthenticated(page, "/processos");
+    await page.getByLabel("Data inicial").fill("2027-03-15");
+    await page.getByLabel("Data final").fill("2027-03-15");
+    const response = page.waitForResponse((item) => {
+      const url = new URL(item.url());
+      return (
+        url.pathname === "/api/v1/casos" &&
+        url.searchParams.get("prazo_confirmado_de") === "2027-03-15"
+      );
+    });
+    await page.getByRole("button", { name: "Aplicar prazo" }).click();
+    expect((await response).status()).toBe(200);
+    await expect(page.getByRole("link", { name: "Caso E2E A", exact: true })).toBeVisible();
+    await expect(page.getByText("Caso E2E B")).toHaveCount(0);
+    await gotoAuthenticated(page, `/processos/${CASE_A}`);
+    await page.getByRole("tab", { name: "Prazos" }).click();
+    await panel.getByRole("button", { name: "Revogar" }).click();
+    await panel.getByRole("button", { name: "Confirmar revogação" }).click();
+    await expect(panel.getByText("Confirmação revogada.")).toBeVisible();
+  });
+
   test("busca global abre um processo autorizado pela API da sessão", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["process.view"]);
     await gotoAuthenticated(page, "/processos");

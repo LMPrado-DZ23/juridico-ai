@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — filtro de prazos confirmados FE-04-02
+
+- Backend autorizado pelo proprietário implementa confirmação e revogação por advogado, auditoria, RLS e filtro por intervalo inclusivo. A identidade da operação é o UUID, permitindo atos distintos na mesma data.
+- Interface integrada com estados de acesso, paginação e confirmação humana. Migração 017 ainda requer teste PostgreSQL e E2E no CI do SHA entregue. Sem deploy ou aplicação em produção.
+- O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524212), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524256) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524209) do SHA a9df3d0 passaram. A promoção das três linhas elegíveis requer SHA equivalente à entrega atual.
+- Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). Proposta de promoção Web 3/121 (2,5%) e total 3/134 (2,2%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é homologação integrada e revisão exigida pelo plano.
+
 ## Checkpoint — evidência de build, lint e tipos
 
 - O [CI Web do SHA 994fddf](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758281), o [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758306) e a [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758319) passaram.

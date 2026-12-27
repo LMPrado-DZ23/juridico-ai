@@ -114,7 +114,11 @@ it("aplica e limpa tribunal junto aos demais filtros disponíveis", () => {
     subject: "assunto-a",
     deadline: undefined,
   });
-  expect(screen.getByText(/Filtro indisponível até a confirmação do contrato/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Data inicial"), { target: { value: "2027-03-15" } });
+  fireEvent.click(screen.getByRole("button", { name: "Aplicar prazo" }));
+  expect(state.filters.mock.calls.at(-1)?.[0]).toMatchObject({
+    deadline: { prazo_confirmado_de: "2027-03-15" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Limpar" }));
   expect(state.filters.mock.calls.at(-1)?.[0]).toMatchObject({
     search: undefined,

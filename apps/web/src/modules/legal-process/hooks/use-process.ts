@@ -127,6 +127,48 @@ export function useProcessSearch(term: string, scope: string) {
   });
 }
 
+export function useConfirmedDeadlines(caseId: string, offset: number) {
+  const { userId, companyId, ready, run } = useProcessBoundary();
+  const client = useQueryClient();
+  const scope = [userId, companyId].join(":");
+  const query = useQuery({
+    queryKey: ["confirmed-deadlines", scope, caseId, offset],
+    queryFn: ({ signal }) =>
+      run(signal, (identity) => processService.confirmedDeadlines(caseId, offset, identity)),
+    enabled: ready && Boolean(caseId),
+    retry: false,
+  });
+  const action = useMutation({
+    mutationFn: (input: { id: string; date: string } | { revoke: string }) =>
+      run(undefined, (identity) =>
+        "revoke" in input
+          ? processService.revokeDeadline(caseId, input.revoke, identity)
+          : processService.confirmDeadline(
+              caseId,
+              {
+                id: input.id,
+                due_date: input.date,
+                confirmed: true,
+              },
+              identity,
+            ),
+      ),
+    retry: false,
+    onError: () => {
+      // A resposta pode ter se perdido após a gravação. Reconsultar antes de repetir.
+      void client.invalidateQueries({ queryKey: ["confirmed-deadlines", scope, caseId] });
+      void client.invalidateQueries({ queryKey: ["processes", "list-page", scope] });
+      void client.invalidateQueries({ queryKey: ["processes", userId, companyId] });
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["confirmed-deadlines", scope, caseId] });
+      void client.invalidateQueries({ queryKey: ["processes", "list-page", scope] });
+      void client.invalidateQueries({ queryKey: ["processes", userId, companyId] });
+    },
+  });
+  return { query, action };
+}
+
 export function useProcess(id: string) {
   const { userId, companyId, ready, run } = useProcessBoundary();
   return useQuery({
