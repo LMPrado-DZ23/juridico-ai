@@ -100,6 +100,83 @@ describe("DebateWorkspace", () => {
     expect(execute.mock.calls[0]?.[0]?.type).toBe("start");
   });
 
+  it("limpa a instrução somente após confirmar a intervenção", async () => {
+    const execute = vi.fn().mockResolvedValue(undefined);
+    const data = { ...snapshot(), canIntervene: true, session: { id: "sessao", status: "ativo" } };
+    const { rerender } = render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    const input = screen.getByLabelText("Instrução de intervenção");
+    fireEvent.change(input, { target: { value: "Revisar a fonte" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar intervenção" }));
+    await screen.findByText("Aguardando confirmação do comando pelo servidor.");
+    expect(input).toHaveValue("Revisar a fonte");
+    rerender(
+      <DebateWorkspace
+        connection={{
+          snapshot: {
+            ...data,
+            acknowledgedOperationKeys: [execute.mock.calls[0]![1]!],
+          },
+          execute,
+        }}
+      />,
+    );
+    await waitFor(() => expect(input).toHaveValue(""));
+    expect(screen.getByRole("button", { name: "Enviar intervenção" })).toBeDisabled();
+  });
+
+  it("preserva a instrução e a chave quando a intervenção falha", async () => {
+    const execute = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValueOnce(undefined);
+    const data = { ...snapshot(), canIntervene: true, session: { id: "sessao", status: "ativo" } };
+    const { rerender } = render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    const input = screen.getByLabelText("Instrução de intervenção");
+    fireEvent.change(input, { target: { value: "Revisar a fonte" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar intervenção" }));
+    await screen.findByText("Falha ao enviar comando");
+    expect(input).toHaveValue("Revisar a fonte");
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    await screen.findByText("Aguardando confirmação do comando pelo servidor.");
+    expect(execute.mock.calls[1]).toEqual(execute.mock.calls[0]);
+    rerender(
+      <DebateWorkspace
+        connection={{
+          snapshot: { ...data, acknowledgedOperationKeys: [execute.mock.calls[0]![1]!] },
+          execute,
+        }}
+      />,
+    );
+    await waitFor(() => expect(input).toHaveValue(""));
+  });
+
+  it("preserva a instrução até o reconhecimento tardio da mesma operação", async () => {
+    const execute = vi.fn().mockRejectedValueOnce(new Error("timeout"));
+    const data = { ...snapshot(), canIntervene: true, session: { id: "sessao", status: "ativo" } };
+    const { rerender } = render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    const input = screen.getByLabelText("Instrução de intervenção");
+    fireEvent.change(input, { target: { value: "Revisar a fonte" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar intervenção" }));
+    await screen.findByText("Falha ao enviar comando");
+    rerender(
+      <DebateWorkspace
+        connection={{ snapshot: { ...data, acknowledgedOperationKeys: ["outra-chave"] }, execute }}
+      />,
+    );
+    expect(input).toHaveValue("Revisar a fonte");
+    rerender(
+      <DebateWorkspace
+        connection={{
+          snapshot: { ...data, acknowledgedOperationKeys: [execute.mock.calls[0]![1]!] },
+          execute,
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Revisar resultado confirmado" }));
+    expect(input).toHaveValue("");
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+
   it("exibe sessão e respeita controles do servidor", async () => {
     const execute = vi.fn().mockResolvedValue(undefined);
     const data = snapshot();
@@ -107,7 +184,7 @@ describe("DebateWorkspace", () => {
       id: "sessao",
       status: "pausado",
       custoReais: 2,
-      intervencoes: [{ id: "int", instrucao: "Interven��o sint�tica" }],
+      intervencoes: [{ id: "int", instrucao: "Intervenção sintética" }],
       controles: { retomar: true },
       mensagens: [
         {

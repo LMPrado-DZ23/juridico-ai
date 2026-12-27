@@ -3235,3 +3235,9 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - ESLint focal e typecheck passaram. Vitest focal aprovou 68 testes em 3 arquivos, exit 0. A bateria completa e a CI deste candidato ainda precisam ser executadas no SHA entregue. Revisões de modelos e homologação com serviço real continuam pendentes.
 - Indicador formal permanece Web 0/121, celular 0/5, computador sem denominador e total 0/134 MUST. Os portões G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos. A contagem depende de PASS e CI_VERIFIED no SHA exigido.
 - Estimativa condicional de W-1 de 3 a 6 dias úteis e do bloco Web de 8 a 14 semanas. Principal risco é a confirmação dos contratos reais e das revisões exigidas. Sem publicação em produção.
+
+### Debate e sessão da matriz visual — correção de CI
+- No SHA 1621c8c, os gates de backend e matriz passaram. O build e os testes Web passaram. Os três navegadores falharam na matriz visual autenticada porque a página recém-aberta não tinha a sessão em memória do SDK.
+- A matriz agora usa o mesmo fluxo de autenticação sintética dos demais E2E. A sala de debate preserva a instrução de intervenção até o reconhecimento da operação e limpa o campo após a confirmação correspondente.
+- Revisão funcional independente por leitura concluída. Lint e typecheck focais passaram. O teste isolado de debate passou com 8 testes. A execução conjunta anterior teve timeouts de inicialização de workers, exit 1.
+- A nova CI precisa confirmar os E2E no SHA entregue. Indicador formal Web 0/121, celular 0/5, computador sem denominador, total 0/134 MUST. Nenhum portão foi aprovado por este ajuste. Estimativas condicionais mantidas em 3 a 6 dias úteis para W-1 e 8 a 14 semanas para Web.

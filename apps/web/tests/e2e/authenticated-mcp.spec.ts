@@ -1084,9 +1084,9 @@ test.describe("Central MCP autenticada", () => {
             await visualPage.addInitScript(() => {
               localStorage.setItem("dz23_onboarding_done_v1", "1");
             });
-            // Firefox may keep network activity alive after the document is usable;
-            // route readiness and stable authenticated content are asserted below.
-            await visualPage.goto(route.path, { waitUntil: "domcontentloaded" });
+            // A sessão do SDK fica em memória em cada página. Autentique a página
+            // visual antes de navegar à rota protegida.
+            await gotoAuthenticated(visualPage, route.path);
             await expect(visualPage.getByText(/Carregando permissões(?:…|\.\.\.)/)).toHaveCount(0, {
               timeout: 30_000,
             });
