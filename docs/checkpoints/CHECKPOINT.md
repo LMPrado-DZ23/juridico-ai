@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — CI concluído do inventário e PWA
+
+- [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807889), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807969) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807870) passaram no SHA 02c735afcace123fb9e1e618c934fbaa91c86136.
+- Os jobs nativos Android e iOS falharam inicialmente por indisponibilidade dos dispositivos. A repetição dos jobs falhos passou. FE-01-02/03/04 usam o SHA verificado.
+- Web 3/121 (2,5%), celular 0/5 (0%), computador sem MUST, total 3/134 (2,2%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — inventário, PWA e foco do menu
 
 - O inventário rejeita contagens incompatíveis e informa arquivos com falha ou ilegíveis. A consulta utiliza a identidade e a precondição de empresa esperadas.
