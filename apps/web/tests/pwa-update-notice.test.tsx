@@ -122,7 +122,13 @@ describe("aviso de atualização PWA", () => {
       window.dispatchEvent(new Event("offline"));
     });
     expect(screen.getByText(/Sem conexão/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Tentar verificar novamente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Tentar verificar novamente" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    const updatesBeforeClick = s.registration.update.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: /Tentar verificar/ }));
+    expect(s.registration.update).toHaveBeenCalledTimes(updatesBeforeClick);
     s.network.onLine = true;
     await act(async () => {
       window.dispatchEvent(new Event("online"));

@@ -338,6 +338,8 @@ const getMenuGroups = (
 
 export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const sidebarToggleRef = useRef<HTMLButtonElement>(null);
+  const restoreSidebarFocus = useRef(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [commandOpen, setCommandOpen] = useState(false);
@@ -371,6 +373,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname, isMobile]);
+
+  useEffect(() => {
+    if (!restoreSidebarFocus.current) return;
+    restoreSidebarFocus.current = false;
+    if (!isMobile) sidebarToggleRef.current?.focus();
+  }, [collapsed, isMobile]);
+
+  const toggleSidebar = (next: boolean) => {
+    restoreSidebarFocus.current = true;
+    setCollapsed(next);
+  };
 
   useEffect(() => {
     setCommandOpen(false);
@@ -505,9 +518,10 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         </div>
         {!isMobileView && !collapsed && (
           <Button
+            ref={sidebarToggleRef}
             variant="ghost"
             size="icon"
-            onClick={() => setCollapsed(true)}
+            onClick={() => toggleSidebar(true)}
             className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Recolher menu lateral"
           >
@@ -673,9 +687,10 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       {collapsed && !isMobileView && (
         <div className="p-4 border-t flex justify-center">
           <Button
+            ref={sidebarToggleRef}
             variant="ghost"
             size="icon"
-            onClick={() => setCollapsed(false)}
+            onClick={() => toggleSidebar(false)}
             className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Expandir menu lateral"
           >

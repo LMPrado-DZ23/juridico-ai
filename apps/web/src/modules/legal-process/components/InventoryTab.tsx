@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiClientError, apiRequest } from "@/services/api-client";
+import { tenantPrecondition } from "@/services/tenant-precondition";
 import { FileText, Lock, RefreshCw } from "lucide-react";
 import { inventarioTemEvidencia } from "./inventory-integrity";
 
@@ -39,23 +40,65 @@ const PaginasInventarioSchema = z.object({
   ilegivel: Contagem,
 });
 
-export const InventarioSchema = z.object({
-  arquivos: z.array(ArquivoInventarioSchema),
-  paginas: PaginasInventarioSchema,
-  completude: z.object({
-    arquivos_contabilizados: Contagem,
-    arquivos_total: Contagem,
-    paginas_contabilizadas: Contagem,
-    paginas_total: Contagem,
-  }),
-});
+export const InventarioSchema = z
+  .object({
+    arquivos: z.array(ArquivoInventarioSchema),
+    paginas: PaginasInventarioSchema,
+    completude: z.object({
+      arquivos_contabilizados: Contagem,
+      arquivos_total: Contagem,
+      paginas_contabilizadas: Contagem,
+      paginas_total: Contagem,
+    }),
+  })
+  .superRefine((inventario, ctx) => {
+    const { arquivos, paginas, completude } = inventario;
+    const estadosArquivoValidos = arquivos.every(
+      (arquivo) => arquivo.aceito + arquivo.enumerado + arquivo.falhou + arquivo.ilegivel === 1,
+    );
+    const totalPaginas = Object.values(paginas).reduce(
+      (total, quantidade) => total + quantidade,
+      0,
+    );
+    const paginasContabilizadas = paginas.pronta + paginas.falhou + paginas.ilegivel;
+    const arquivosTerminais = arquivos.reduce(
+      (total, arquivo) => total + arquivo.falhou + arquivo.ilegivel,
+      0,
+    );
+    const arquivosEnumerados = arquivos.reduce((total, arquivo) => total + arquivo.enumerado, 0);
+    const enumeradosContabilizados = completude.arquivos_contabilizados - arquivosTerminais;
+
+    // O servidor conta arquivos falhos/ilegíveis e enumerados com páginas todas terminais.
+    // A resposta não associa páginas a arquivos, portanto só é possível validar limites.
+    if (
+      !estadosArquivoValidos ||
+      completude.arquivos_total !== arquivos.length ||
+      completude.paginas_total !== totalPaginas ||
+      completude.paginas_contabilizadas !== paginasContabilizadas ||
+      (arquivos.length === 0 && totalPaginas > 0) ||
+      enumeradosContabilizados < 0 ||
+      enumeradosContabilizados > arquivosEnumerados ||
+      enumeradosContabilizados > paginasContabilizadas
+    ) {
+      ctx.addIssue({ code: "custom", message: "Contagens de inventário incompatíveis." });
+    }
+  });
 
 type Inventario = z.infer<typeof InventarioSchema>;
 
-async function buscarInventario(processId: string, signal: AbortSignal): Promise<Inventario> {
+async function buscarInventario(
+  processId: string,
+  userId: string | null,
+  companyId: string | null,
+  signal: AbortSignal,
+): Promise<Inventario> {
+  if (!userId || !companyId) throw new ApiClientError("unauthorized", "Sessão indisponível.");
   return apiRequest(`/api/v1/casos/${processId}/inventario`, {
     schema: InventarioSchema,
     signal,
+    sensitive: true,
+    expectedUserId: userId,
+    headers: tenantPrecondition(companyId),
   });
 }
 
@@ -179,7 +222,7 @@ export function InventoryTab({
   } = useQuery({
     queryKey: ["inventario", userId, companyId, processId],
     enabled: Boolean(userId && companyId && conectado),
-    queryFn: ({ signal }) => buscarInventario(processId, signal),
+    queryFn: ({ signal }) => buscarInventario(processId, userId, companyId, signal),
     retry: false,
     staleTime: 0,
     refetchOnMount: "always",
@@ -197,6 +240,12 @@ export function InventoryTab({
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
     ? data.paginas.pendente + data.paginas.processando + data.paginas.falhou + data.paginas.ilegivel
+    : 0;
+  const arquivosComFalha = data
+    ? data.arquivos.reduce((total, arquivo) => total + arquivo.falhou, 0)
+    : 0;
+  const arquivosIlegiveis = data
+    ? data.arquivos.reduce((total, arquivo) => total + arquivo.ilegivel, 0)
     : 0;
   const arquivosSemContabilizar = data
     ? Math.max(0, data.completude.arquivos_total - data.completude.arquivos_contabilizados)
@@ -287,10 +336,16 @@ export function InventoryTab({
 
       {data &&
         !inventarioVazio &&
-        (paginasIncompletas > 0 || arquivosSemContabilizar > 0 || paginasSemContabilizar > 0) && (
+        (paginasIncompletas > 0 ||
+          arquivosSemContabilizar > 0 ||
+          paginasSemContabilizar > 0 ||
+          arquivosComFalha > 0 ||
+          arquivosIlegiveis > 0) && (
           <Alert variant="destructive">
             <AlertTitle>Autos incompletos</AlertTitle>
             <AlertDescription>
+              {arquivosComFalha > 0 && <span>{arquivosComFalha} arquivo(s) com falha. </span>}
+              {arquivosIlegiveis > 0 && <span>{arquivosIlegiveis} arquivo(s) ilegível(is). </span>}
               {arquivosSemContabilizar > 0 && (
                 <span>
                   {arquivosSemContabilizar} de {data.completude.arquivos_total} arquivo(s) ainda não
@@ -316,6 +371,8 @@ export function InventoryTab({
       {data &&
         !inventarioVazio &&
         temEvidencia &&
+        arquivosComFalha === 0 &&
+        arquivosIlegiveis === 0 &&
         arquivosSemContabilizar === 0 &&
         paginasSemContabilizar === 0 &&
         data.completude.arquivos_contabilizados === data.completude.arquivos_total &&

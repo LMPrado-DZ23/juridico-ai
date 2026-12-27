@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — inventário, PWA e foco do menu
+
+- Inventário com validação de contagens, falhas e contexto de identidade. Registro PWA com recuperação após falha e foco preservado no menu desktop.
+- Testes focais passaram. A suíte completa local foi interrompida após demora e será comprovada no CI.
+- Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) para o novo código antes do CI. G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — upload, abas, aprovações e instalação
 
 - Corrigidos o ciclo de instalação PWA, o nome e o encerramento de upload, a navegação das abas e a leitura paginada de versões aprovadas.

@@ -10,7 +10,7 @@ vi.mock("@/services/api-client", async (importOriginal) => ({
 }));
 
 const inventario = {
-  arquivos: [{ nome: "arquivo-sintetico.pdf", aceito: 1, enumerado: 1, falhou: 0, ilegivel: 0 }],
+  arquivos: [{ nome: "arquivo-sintetico.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
   paginas: { pendente: 0, processando: 0, pronta: 1, falhou: 0, ilegivel: 0 },
   completude: {
     arquivos_contabilizados: 1,
@@ -37,6 +37,47 @@ afterEach(() => {
 });
 
 describe("lista de arquivos do inventário", () => {
+  it.each([
+    ["falhou", "1 arquivo(s) com falha."],
+    ["ilegivel", "1 arquivo(s) ilegível(is)."],
+  ] as const)(
+    "não declara ausência de pendências para arquivo %s sem páginas",
+    async (status, mensagem) => {
+      vi.mocked(apiRequest).mockResolvedValue({
+        arquivos: [
+          {
+            nome: "autos.pdf",
+            aceito: 0,
+            enumerado: 0,
+            falhou: status === "falhou" ? 1 : 0,
+            ilegivel: status === "ilegivel" ? 1 : 0,
+          },
+        ],
+        paginas: { pendente: 0, processando: 0, pronta: 0, falhou: 0, ilegivel: 0 },
+        completude: {
+          arquivos_contabilizados: 1,
+          arquivos_total: 1,
+          paginas_contabilizadas: 0,
+          paginas_total: 0,
+        },
+      });
+      montar();
+      expect(await screen.findByText("Autos incompletos")).toBeInTheDocument();
+      expect(screen.getByText(mensagem)).toBeInTheDocument();
+      expect(screen.queryByText("Sem pendências no inventário")).not.toBeInTheDocument();
+    },
+  );
+
+  it("informa ausência de pendências com arquivo enumerado e páginas prontas", async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      ...inventario,
+      arquivos: [{ nome: "autos.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
+    });
+    montar();
+    expect(await screen.findByText("Sem pendências no inventário")).toBeInTheDocument();
+    expect(screen.queryByText("Autos incompletos")).not.toBeInTheDocument();
+  });
+
   it("exige nova autorização ao remontar com a mesma identidade e cache existente", async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
@@ -119,7 +160,8 @@ describe("lista de arquivos do inventário", () => {
   it("preserva nomes repetidos em tabelas roláveis acessíveis", async () => {
     vi.mocked(apiRequest).mockResolvedValue({
       ...inventario,
-      arquivos: [inventario.arquivos[0], { ...inventario.arquivos[0], falhou: 1 }],
+      arquivos: [inventario.arquivos[0], { ...inventario.arquivos[0], enumerado: 0, falhou: 1 }],
+      completude: { ...inventario.completude, arquivos_total: 2, arquivos_contabilizados: 2 },
     });
     montar();
     expect(await screen.findAllByText("arquivo-sintetico.pdf")).toHaveLength(2);
@@ -136,6 +178,9 @@ describe("lista de arquivos do inventário", () => {
     expect(apiRequest).toHaveBeenCalledWith("/api/v1/casos/caso-sintetico/inventario", {
       schema: expect.anything(),
       signal: expect.any(AbortSignal),
+      sensitive: true,
+      expectedUserId: "usuario-a",
+      headers: { "X-Expected-Company-Id": "empresa-a" },
     });
   });
 

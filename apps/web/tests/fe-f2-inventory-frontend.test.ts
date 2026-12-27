@@ -24,17 +24,17 @@ const inventarioVazio = {
 describe("F2-01 inventário frontend", () => {
   it("valida exatamente o contrato FastAPI atual com os contadores separados", () => {
     const resposta = InventarioSchema.parse({
-      arquivos: [{ nome: "peticao.pdf", aceito: 1, enumerado: 1, falhou: 0, ilegivel: 0 }],
+      arquivos: [{ nome: "peticao.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
       paginas: { pendente: 0, processando: 1, pronta: 2, falhou: 0, ilegivel: 0 },
       completude: {
-        arquivos_contabilizados: 1,
+        arquivos_contabilizados: 0,
         arquivos_total: 1,
         paginas_contabilizadas: 2,
         paginas_total: 3,
       },
     });
 
-    expect(resposta.completude.arquivos_contabilizados).toBe(1);
+    expect(resposta.completude.arquivos_contabilizados).toBe(0);
     expect(resposta.completude.paginas_contabilizadas).toBe(2);
     expect(() => InventarioSchema.parse({ ...inventarioVazio, completude: undefined })).toThrow();
     expect(() =>

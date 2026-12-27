@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ensurePwaRegistration } from "./registration";
 
 const CHECK_INTERVAL_MS = 60_000;
 
@@ -76,7 +77,9 @@ export function PwaUpdateNotice() {
       if (loading?.generation === current) return loading.promise;
       const promise = (async () => {
         try {
-          const value = await workers.getRegistration();
+          const value = import.meta.env.PROD
+            ? await ensurePwaRegistration(workers)
+            : await workers.getRegistration();
           if (disposed || current !== generation) return false;
           if (value) attach(value);
           else
@@ -198,8 +201,10 @@ export function PwaUpdateNotice() {
           <button
             type="button"
             className="mt-2 min-h-11 underline"
-            disabled={checking || !online}
-            onClick={() => retryCheck.current?.()}
+            aria-disabled={checking || !online}
+            onClick={() => {
+              if (!checking && online) retryCheck.current?.();
+            }}
           >
             {checking ? "Verificando…" : "Tentar verificar novamente"}
           </button>

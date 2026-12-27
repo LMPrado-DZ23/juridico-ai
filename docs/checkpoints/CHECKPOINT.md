@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — inventário, PWA e foco do menu
+
+- O inventário rejeita contagens incompatíveis e informa arquivos com falha ou ilegíveis. A consulta utiliza a identidade e a precondição de empresa esperadas.
+- A PWA repete o registro após falha, respeita o carregamento da página e preserva o foco durante nova tentativa. O menu desktop transfere o foco ao controle substituto.
+- Testes focais e revisão independente local concluídos. A tentativa de teste completo local foi interrompida após demora; a suíte completa será verificada no CI. Registro PWA em navegador de produção ainda requer homologação específica.
+- O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806714) passou no SHA bcc138b. O código novo requer nova comprovação de build, lint e tipos.
+- Indicador formal desta fatia Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é homologação integrada.
+
 ## Checkpoint — CI verde do seletor nativo e das correções anteriores
 
 - [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806714), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806750) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52152806709) passaram no SHA bcc138b2cf98245ea36c0ae1bc2cc415b9988bbe.

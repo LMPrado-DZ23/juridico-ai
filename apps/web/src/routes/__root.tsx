@@ -16,6 +16,7 @@ import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { PwaUpdateNotice } from "../components/pwa/PwaUpdateNotice";
 import { captureInstallOffers } from "../components/pwa/install-offer";
+import { ensurePwaRegistration } from "../components/pwa/registration";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 const Toaster = lazy(() =>
@@ -185,23 +186,19 @@ function RootComponent() {
   }, [isPublic, router, queryClient]);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator && import.meta.env.PROD) {
-      const registerWorker = () => {
-        navigator.serviceWorker
-          .register("/sw.js")
-          .then((registration) => {
-            logger.info("SW registered", { scope: registration.scope });
-          })
-          .catch((registrationError) => {
-            logger.error("SW registration failed: ", registrationError);
-          });
-      };
-      if (document.readyState === "complete") registerWorker();
-      else {
-        window.addEventListener("load", registerWorker, { once: true });
-        return () => window.removeEventListener("load", registerWorker);
-      }
-    }
+    if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return;
+    let active = true;
+    void ensurePwaRegistration(navigator.serviceWorker).then(
+      (registration) => {
+        if (active) logger.info("SW registered", { scope: registration.scope });
+      },
+      (error: unknown) => {
+        if (active) logger.error("SW registration failed: ", error);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (

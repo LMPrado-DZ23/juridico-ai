@@ -63,6 +63,22 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("acessibilidade responsiva do layout interno", () => {
+  it("transfere o foco entre os controles do menu desktop sem roubá-lo em outras renderizações", async () => {
+    const view = render(<SidebarLayout>Conteúdo</SidebarLayout>);
+    const collapse = screen.getByRole("button", { name: "Recolher menu lateral" });
+    collapse.focus();
+    fireEvent.click(collapse);
+    const expand = screen.getByRole("button", { name: "Expandir menu lateral" });
+    await waitFor(() => expect(document.activeElement).toBe(expand));
+    fireEvent.click(expand);
+    const newCollapse = screen.getByRole("button", { name: "Recolher menu lateral" });
+    await waitFor(() => expect(document.activeElement).toBe(newCollapse));
+    const link = screen.getByRole("link", { name: "Processos" });
+    link.focus();
+    view.rerender(<SidebarLayout>Conteúdo atualizado</SidebarLayout>);
+    expect(document.activeElement).toBe(link);
+  });
+
   it("oferece salto ao conteúdo e nomes aos links recolhidos", () => {
     render(
       <SidebarLayout>
