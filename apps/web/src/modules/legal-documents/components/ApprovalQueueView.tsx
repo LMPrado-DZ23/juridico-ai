@@ -324,6 +324,9 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
       {visible.kind !== "loading" && visible.kind !== "ready" && (
         <>
           <p role="alert">{messages[visible.kind]}</p>
+          <p className="text-sm text-muted-foreground">
+            Nenhuma minuta final, aprovação ou exportação pode ser liberada pela interface.
+          </p>
           {visible.kind === "unauthorized" && <SessionExitButton />}
           {online && visible.kind !== "unauthorized" && visible.kind !== "forbidden" && (
             <button

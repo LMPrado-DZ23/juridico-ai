@@ -22,7 +22,11 @@ type Props = {
   onSave: (content: string, baseVersion: number) => Promise<void>;
   /** Libera a operação pendente no consumidor após confirmação explícita do usuário. */
   onAbandonPending?: () => boolean;
+  onDirtyChange?: (dirty: boolean) => void;
+  managedOperation?: boolean;
 };
+
+export class DraftValidationError extends Error {}
 
 // O consumidor deve remontar o editor ao trocar a minuta ou a versão confirmada.
 export function DraftVersionEditor({
@@ -32,6 +36,8 @@ export function DraftVersionEditor({
   canEdit,
   onSave,
   onAbandonPending,
+  onDirtyChange,
+  managedOperation = false,
 }: Props) {
   const [value, setValue] = useState(content);
   const [saving, setSaving] = useState(false);
@@ -51,8 +57,17 @@ export function DraftVersionEditor({
     try {
       await onSave(value, version);
       setConfirmed(true);
+      onDirtyChange?.(false);
       setMessage("Solicitação de nova versão confirmada pelo serviço.");
-    } catch {
+    } catch (error) {
+      if (error instanceof DraftValidationError) {
+        setMessage(error.message);
+        return;
+      }
+      if (managedOperation) {
+        setMessage("Confira a pendência na área de minutas.");
+        return;
+      }
       setUncertain(true);
       setMessage(
         "Não foi possível confirmar a nova versão. Repita a mesma operação para consultar o resultado.",
@@ -73,6 +88,7 @@ export function DraftVersionEditor({
         readOnly={!canEdit || saving || confirmed || uncertain}
         onChange={(event) => {
           setValue(event.target.value);
+          onDirtyChange?.(event.target.value !== content);
           setMessage("");
         }}
         rows={12}
@@ -92,6 +108,7 @@ export function DraftVersionEditor({
             disabled={!dirty || saving || confirmed || uncertain}
             onClick={() => {
               setValue(content);
+              onDirtyChange?.(false);
               setMessage("");
             }}
           >
@@ -147,7 +164,18 @@ export function DraftVersionEditor({
             <li key={reference.id}>
               {reference.pagina_url &&
               DraftReferencePathSchema.safeParse(reference.pagina_url).success ? (
-                <a className="text-primary underline" href={reference.pagina_url}>
+                <a
+                  className="text-primary underline"
+                  href={reference.pagina_url}
+                  aria-label={
+                    reference.label +
+                    " · " +
+                    reference.source +
+                    " · página " +
+                    reference.page +
+                    (reference.version ? " · versão " + reference.version : "")
+                  }
+                >
                   {reference.label}
                 </a>
               ) : (

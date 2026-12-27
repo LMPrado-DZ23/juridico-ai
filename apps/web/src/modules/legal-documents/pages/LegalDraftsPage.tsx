@@ -4,6 +4,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { DraftVersionEditor } from "../components/DraftVersionEditor";
+import { DraftWorkspaceRoute } from "../components/DraftWorkspaceRoute";
+import { DRAFT_WORKSPACE_CONTRACT_VERIFIED } from "../services/draftWorkspaceService";
 import { ApprovalQueueView } from "../components/ApprovalQueueView";
 import { useAuth } from "@/hooks/use-auth";
 import type { ComponentProps } from "react";
@@ -17,7 +19,7 @@ export default function LegalDraftsPage({
   editor?: ComponentProps<typeof DraftVersionEditor> & { draftId: string };
 }) {
   const online = useOnlineStatus();
-  const { user, profile, loading, hasProfileError } = useAuth();
+  const { user, profile, loading, hasProfileError, permissions, isAdmin } = useAuth();
   const isQueue = initialTab === "fila";
   const surface = isQueue ? "Fila de aprovação" : "Minutas jurídicas";
 
@@ -77,6 +79,17 @@ export default function LegalDraftsPage({
 
         {isQueue ? (
           <ApprovalQueueView userId={user?.id ?? ""} companyId={profile?.company_id ?? ""} />
+        ) : DRAFT_WORKSPACE_CONTRACT_VERIFIED &&
+          user &&
+          profile?.company_id &&
+          profile.id === user.id ? (
+          <DraftWorkspaceRoute
+            key={user.id + ":" + profile.company_id}
+            userId={user.id}
+            companyId={profile.company_id}
+            canCreate={isAdmin || permissions.includes("draft.create")}
+            canEdit={isAdmin || permissions.includes("draft.edit")}
+          />
         ) : editor ? (
           <>
             {!online && (

@@ -3,6 +3,8 @@ import { ApprovalHashSchema, ApprovalOpaqueIdSchema } from "./approval-canonical
 import { CitationStateSchema } from "./citation-state";
 export { CitationStateSchema } from "./citation-state";
 export * from "./approval-canonical";
+export * from "./draft-workspace";
+export * from "./draft-reference-path";
 export {
   PUSH_PREFERENCES_PATH,
   PushEventSchema,

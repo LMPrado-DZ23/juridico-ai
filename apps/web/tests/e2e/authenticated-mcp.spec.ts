@@ -1034,11 +1034,11 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
 
     await gotoAuthenticated(page, "/aprovacoes");
-    await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
-      {
-        timeout: 15_000,
-      },
-    );
+    await expect(
+      page.getByRole("heading", { name: "Fila de aprovação", level: 1, exact: true }),
+    ).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
   });

@@ -3228,3 +3228,10 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Candidato W-1 reconciliado com a base. Critérios de RQ-12, RQ-32 e ADV-14 alinhados ao plano aprovado. Inclusões RQ-43a a RQ-47 copiadas da §31.4, sem alteração de prioridade ou portão das linhas existentes.
 - Guard local aprovado e 19 testes Python aprovados. Revalidação no CI e revisão independente do candidato pendentes. Nenhuma linha recebe PASS por este registro.
 - Próximo passo: concluir revisão, verificar CI no SHA entregue e atualizar indicadores oficiais.
+
+### Minutas e recuperação de operações — candidato W-1
+- A área de minutas recebeu listagem paginada, criação, histórico e edição com versão-base, vínculo de empresa e chave idempotente. O contrato é uma proposta W-2 e permanece desabilitado até homologação do backend.
+- Revisão independente por leitura encontrou e confirmou correções de preservação de texto, troca de minuta, versão confirmada e respostas atrasadas. A recuperação de operação incerta após recarga ainda depende de reconciliação no servidor.
+- ESLint focal e typecheck passaram. Vitest focal aprovou 68 testes em 3 arquivos, exit 0. A bateria completa e a CI deste candidato ainda precisam ser executadas no SHA entregue. Revisões de modelos e homologação com serviço real continuam pendentes.
+- Indicador formal permanece Web 0/121, celular 0/5, computador sem denominador e total 0/134 MUST. Os portões G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos. A contagem depende de PASS e CI_VERIFIED no SHA exigido.
+- Estimativa condicional de W-1 de 3 a 6 dias úteis e do bloco Web de 8 a 14 semanas. Principal risco é a confirmação dos contratos reais e das revisões exigidas. Sem publicação em produção.
