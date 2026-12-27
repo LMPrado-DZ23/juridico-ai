@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — orientação e foco das chaves de acesso
+
+- Login usa “Entrar com chave de acesso” e “Entrar com senha”. O cadastro oferece “Criar chave de acesso” e “Agora não”. O guia explica as opções oferecidas pelo navegador para aparelho local e celular.
+- A segurança da conta encaminha o foco na confirmação, no desafio e nos cancelamentos. Falhas de consulta e atualização da lista têm estados distintos e permitem nova consulta. A interface conserva a última chave conforme o contrato existente.
+- Revisões independentes apontaram perdas de foco e mensagens ambíguas. As correções foram cobertas por testes de componente, incluindo rejeição do autenticador, falha de remoção e falha ao atualizar a lista. Typecheck, lint focal e 53 testes passaram localmente. WebAuthn real e homologação do provedor permanecem sem verificação nesta fatia.
+- [CI de ba00350](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52105445236) aprovou Web, E2E público, Chromium autenticado, Android, iOS e desktop. Firefox e WebKit autenticados falharam no preflight já registrado. CI do novo SHA pendente após envio.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a integração autenticada e a revisão externa.
+
 ## Checkpoint — identidade visual na autenticação
 
 - Login, cadastro, recuperação, retorno Google e estados de onboarding/MFA usam o SVG oficial com proporção preservada. O metadado institucional também aponta para a marca oficial.

@@ -109,7 +109,7 @@ describe("cadastro e sessão", () => {
         fireEvent.change(screen.getByLabelText("Senha"), {
           target: { value: "synthetic-password" },
         });
-        fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+        fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
       }
       await waitFor(() => expect(mocks.getUser).toHaveBeenCalled());
       window.dispatchEvent(new Event(LEGACY_SESSION_INVALIDATED));
@@ -176,7 +176,7 @@ describe("cadastro e sessão", () => {
     await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "teste@example.test" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
-    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
     expect(
       await screen.findByText(
         "O serviço de autenticação está indisponível. Tente novamente em instantes.",
@@ -216,7 +216,7 @@ describe("W1 — desmontagem durante autenticação", () => {
         target: { value: "teste@example.test" },
       });
       fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
-      fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+      fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
     }
     await waitFor(() => expect(mocks.getUser).toHaveBeenCalled());
     view.unmount();

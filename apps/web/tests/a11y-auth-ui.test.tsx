@@ -59,8 +59,7 @@ describe("acessibilidade de autenticação", () => {
     const { container } = render(<LoginPage />);
     expect(screen.getByRole("status").textContent).toContain("Verificando");
     expect(
-      (screen.getByRole("button", { name: "Entrar com senha e 2FA" }) as HTMLButtonElement)
-        .disabled,
+      (screen.getByRole("button", { name: "Entrar com senha" }) as HTMLButtonElement).disabled,
     ).toBe(true);
     finish({ data: { session: null }, error: null });
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());

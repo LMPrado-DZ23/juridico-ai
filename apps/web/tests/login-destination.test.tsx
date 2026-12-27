@@ -82,7 +82,7 @@ describe("destino seguro do login", () => {
         target: { value: "teste@example.test" },
       });
       fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
-      fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+      fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
       if (result === "verificação recusada")
         await waitFor(() => expect(mocks.verify).toHaveBeenCalled());
       act(() => window.dispatchEvent(new Event("session-invalidated")));
@@ -113,7 +113,7 @@ describe("destino seguro do login", () => {
     await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "teste@example.test" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
-    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
     const complete = await screen.findByRole("button", { name: "Concluir cadastro de passkey" });
     fireEvent.click(complete);
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível abrir o destino");
@@ -133,7 +133,7 @@ describe("destino seguro do login", () => {
     await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
     fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "teste@example.test" } });
     fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
-    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
     const complete = await screen.findByRole("button", { name: "Concluir cadastro de passkey" });
     fireEvent.click(complete);
     fireEvent.click(complete);
@@ -198,13 +198,13 @@ describe("destino seguro do login", () => {
       render(<LoginPage />);
       await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
       if (method === "passkey") {
-        fireEvent.click(screen.getByRole("button", { name: "Entrar com passkey" }));
+        fireEvent.click(screen.getByRole("button", { name: "Entrar com chave de acesso" }));
       } else {
         fireEvent.change(screen.getByLabelText("E-mail"), {
           target: { value: "teste@example.test" },
         });
         fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
-        fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+        fireEvent.click(screen.getByRole("button", { name: "Entrar com senha" }));
       }
       if (method === "MFA")
         fireEvent.click(await screen.findByRole("button", { name: "Confirmar MFA" }));

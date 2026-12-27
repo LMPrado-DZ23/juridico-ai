@@ -393,7 +393,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible({ timeout: 45_000 });
     await page.getByLabel("E-mail").fill("synthetic@e2e.invalid");
     await page.getByLabel("Senha", { exact: true }).fill("synthetic-e2e-password");
-    await page.getByRole("button", { name: "Entrar com senha e 2FA" }).click();
+    await page.getByRole("button", { name: "Entrar com senha" }).click();
     await expect(page).toHaveURL(/\/portal-cliente\/processos\/?$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
       timeout: 45_000,

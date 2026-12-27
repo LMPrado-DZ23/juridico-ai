@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — orientação e foco das chaves de acesso
+
+- Login, onboarding e segurança da conta usam comandos em português e guia para cadastro local ou por celular. Foco e recuperação de erros foram ajustados após revisão independente.
+- Typecheck, lint focal e 53 testes locais passaram. A integração WebAuthn real continua sem homologação nesta fatia. CI do novo SHA pendente.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — identidade visual na autenticação
 
 - Marca oficial aplicada às telas de autenticação e ao metadado institucional. E2E local passou em 20 casos Chromium/Firefox, em 390 e 1440 px.

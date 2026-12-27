@@ -379,7 +379,7 @@ export function LoginPage() {
                 disabled={checkingSession || loading}
                 onClick={() => void handlePasskey()}
               >
-                Entrar com passkey
+                Entrar com chave de acesso
               </Button>
             )}
             <Button
@@ -416,7 +416,7 @@ export function LoginPage() {
               ) : (
                 <>
                   <LogIn aria-hidden="true" className="mr-2 h-4 w-4" />
-                  Entrar com senha e 2FA
+                  Entrar com senha
                 </>
               )}
             </Button>
