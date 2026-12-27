@@ -195,7 +195,9 @@ def test_confirmed_deadline_filter_is_inclusive_scoped_and_revocable():
     assert client.delete(f"{path}/{deadline_id}", headers=headers).status_code == 200
     assert (
         client.get(
-            "/api/v1/casos", headers=headers, params={"prazo_confirmado_de": "2027-03-15"}
+            "/api/v1/casos",
+            headers=headers,
+            params={"prazo_confirmado_de": "2027-03-15", "prazo_confirmado_ate": "2027-03-15"},
         ).json()["total"]
         == 0
     )
