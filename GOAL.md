@@ -30,7 +30,7 @@
 
 ## 1. Objetivo e promessa de conclusão
 
-Levar o Plano Mestre do estado atual (§2) até **"pronto para piloto"**: **programa para PC em um computador** (F0 → F5, LOC-0 a LOC-6 e pré-piloto; plano §29.1 e §32.4), com testes, auditorias e evidências, em fatias pequenas e verificáveis.
+Levar o Plano Mestre do estado atual (§2) até **"pronto para piloto"**: **programa para PC em um computador** (F0 → F5, LOC-0 a LOC-6, LOC-10 e pré-piloto; plano §29.1 e §32.4), com testes, auditorias e evidências, em fatias pequenas e verificáveis.
 
 **Não depende só de agentes** e, por isso, para o loop e espera o dono:
 - ações externas da F0-B (e-mails, cotações, contratos, entrevistas);
@@ -103,7 +103,7 @@ Antes da F1 (obrigatório):
 /ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30, §31 e §32 e docs/checkpoints/CHECKPOINT.md e execute a próxima fatia pendente da etapa W-1 do Bloco Web (inclui a F0A-07, matriz docs/MATRIZ_ACEITE.csv) em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
-4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6); depois PCs conectados, Nuvem e Celular (plano §29.1 e §29.7.1). Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
+4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois PCs conectados, Nuvem e Celular (plano §29.1 e §29.7.1). Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
 
 ## 6. Papéis e subagentes
 
@@ -226,9 +226,9 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-27b (instruções escondidas nos autos); autos e texto extraído cifrados no disco; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado na máquina Windows recomendada da LOC-0 | `F2_CONCLUIDA` |
 | Folga (12) | — | — | — |
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais | RQ-04, RQ-05, RQ-05b, RQ-06; detecção ≥ 95% | `F3_CONCLUIDA` |
-| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §31.3) · chave própria de IA por empresa (RQ-48, plano §32.2) | RQ-07, RQ-24 no gateway, regressão da RQ-27b, RQ-30a, RQ-48, RQ-89a (escolha automática e econômica do modelo, plano §9.1), RQ-70, RQ-71 e **RQ-72a** no rito do piloto (plano §31.3.1; a RQ-72b, avaliação e liberação do nível, é do G-WEB-3), relatório debate × modelo único | `F4_CONCLUIDA` |
+| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §31.3) · chave própria de IA por empresa (RQ-48, plano §32.2) | RQ-07, RQ-24 no gateway, regressão da RQ-27b, RQ-30a, RQ-48, RQ-89a (escolha automática e econômica do modelo, plano §9.1; a RQ-89b, economia e qualidade, é do G-WEB-3), RQ-70, RQ-71 e **RQ-72a** no rito do piloto (plano §31.3.1; a RQ-72b, avaliação e liberação do nível, é do G-WEB-3), relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) | RQ-08, RQ-09, RQ-10, RQ-15 (a RQ-25 foi para o G-NUVEM; a RQ-25b fecha no G-LOCAL-1); testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | G-DESK e G-LOCAL-1 fechados (LOC-2 a LOC-6, plano §32.4.4); pentest leve do programa instalado, restauração testada em outra máquina, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | G-DESK e G-LOCAL-1 fechados (LOC-2 a LOC-6, plano §32.4.4); peça pronta para protocolo (LOC-10, RQ-88a); pentest leve do programa instalado, restauração testada em outra máquina, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
 O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
 
