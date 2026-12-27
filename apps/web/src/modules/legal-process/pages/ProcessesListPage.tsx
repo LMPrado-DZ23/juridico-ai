@@ -48,28 +48,36 @@ import {
 } from "./process-presentation";
 import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  discardProcessListContextUnless,
+  readProcessListContext,
+  saveProcessListContext,
+  updateProcessListContext,
+} from "./process-list-context";
 
 export function ProcessesListPage() {
   const { userId, companyId, ready } = useProcessIdentity();
+  const scope = ready && userId && companyId ? `${userId}:${companyId}` : null;
+  useEffect(() => discardProcessListContextUnless(scope), [scope]);
   if (!ready || !userId || !companyId) {
     return <p role="alert">Acesso aos processos indisponível. Valide sua sessão e empresa.</p>;
   }
-  const scope = `${userId}:${companyId}`;
-  return <ProcessesListContent key={scope} scope={scope} />;
+  return <ProcessesListContent key={scope!} scope={scope!} />;
 }
 
 function ProcessesListContent({ scope }: { scope: string }) {
-  const [search, setSearch] = useState("");
+  const [initial] = useState(() => readProcessListContext(scope));
+  const [search, setSearch] = useState(initial?.search ?? "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [reconciliationVersion, setReconciliationVersion] = useState(0);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
-  const [deadline, setDeadline] = useState<ProcessConfirmedDeadlineFilter>();
+  const [deadline, setDeadline] = useState<ProcessConfirmedDeadlineFilter | undefined>(initial?.deadline);
   const [deadlineReset, setDeadlineReset] = useState(0);
-  const [assuntoSelecionado, setAssuntoSelecionado] = useState<{ id: string; name: string }>();
+  const [assuntoSelecionado, setAssuntoSelecionado] = useState<{ id: string; name: string } | undefined>(initial?.assunto);
   const [responsavelSelecionado, setResponsavelSelecionado] = useState<{
     id: string;
     full_name: string;
-  }>();
+  } | undefined>(initial?.responsavel);
   const responsiblesQuery = useProcessResponsibles();
   const responsiblesAvailable =
     responsiblesQuery.isSuccess &&
@@ -102,11 +110,24 @@ function ProcessesListContent({ scope }: { scope: string }) {
   useEffect(() => {
     if (selecaoRemovida) setAssuntoSelecionado(undefined);
   }, [selecaoRemovida]);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState(initial?.filters ?? {
     status: "",
     priority: "",
     court: "",
   });
+
+  useEffect(() => {
+    updateProcessListContext(scope, {
+      search, filters, deadline, assunto: assuntoSelecionado, responsavel: responsavelSelecionado,
+    });
+  }, [scope, search, filters, deadline, assuntoSelecionado, responsavelSelecionado]);
+
+  const rememberList = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    saveProcessListContext(scope, {
+      search, filters, deadline, assunto: assuntoSelecionado, responsavel: responsavelSelecionado,
+    });
+  };
 
   const {
     data: rawPage,
@@ -423,18 +444,37 @@ function ProcessesListContent({ scope }: { scope: string }) {
         {subjects.isLoading ? (
           <p role="status">Carregando assuntos.</p>
         ) : subjects.isError ? (
-          <p role="alert">
-            {subjects.error instanceof ApiClientError && subjects.error.kind === "unavailable"
-              ? "Catálogo de assuntos indisponível."
-              : processQueryMessage(subjects.error, "Catálogo de assuntos")}
-          </p>
+          <div>
+            <p role="alert">
+              {subjects.error instanceof ApiClientError && subjects.error.kind === "unavailable"
+                ? "Catálogo de assuntos indisponível."
+                : processQueryMessage(subjects.error, "Catálogo de assuntos")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={subjects.isFetching}
+              onClick={() => void subjects.refetch()}
+            >
+              {subjects.isFetching ? "Tentando novamente…" : "Tentar novamente assuntos"}
+            </Button>
+          </div>
         ) : !catalogoDisponivel ? (
           <p role="status">Catálogo de assuntos indisponível.</p>
         ) : assuntos.length === 0 ? (
           <p role="status">Nenhum assunto disponível no catálogo.</p>
         ) : null}
         {!catalogoDisponivel && assuntoSelecionado && (
-          <p role="status">Filtro aplicado — {assuntoSelecionado.name}.</p>
+          <div>
+            <p role="status">Filtro de assunto ainda aplicado — {assuntoSelecionado.name}.</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAssuntoSelecionado(undefined)}
+            >
+              Remover filtro de assunto
+            </Button>
+          </div>
         )}
 
         <Input
@@ -558,6 +598,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                       <Link
                         to="/processos/$processId"
                         params={{ processId: process.id }}
+                        onClick={rememberList}
                         className="block max-w-[250px] truncate font-semibold text-primary hover:underline"
                       >
                         {process.title}
@@ -601,7 +642,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem asChild>
-                            <Link to="/processos/$processId" params={{ processId: process.id }}>
+                            <Link to="/processos/$processId" params={{ processId: process.id }} onClick={rememberList}>
                               Acessar Detalhes
                             </Link>
                           </DropdownMenuItem>

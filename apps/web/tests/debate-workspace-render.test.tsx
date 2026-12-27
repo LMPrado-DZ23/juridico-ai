@@ -28,6 +28,53 @@ const snapshot = (): DebateWorkspaceSnapshot => ({
 });
 
 describe("DebateWorkspace", () => {
+  it("apresenta metadados de referência e navega apenas por caminhos internos válidos", () => {
+    const execute = vi.fn();
+    const data = snapshot();
+    data.session = {
+      id: "sessao",
+      status: "ativo",
+      mensagens: [
+        {
+          id: "msg",
+          rodada: 1,
+          papel: "defesa",
+          referencias: [
+            {
+              id: "1",
+              descricao: "Prova interna",
+              fonte: "Autos",
+              pagina: 4,
+              versao: "v2",
+              estadoValidador: "CONFIRMADA",
+              pagina_url: "/autos/4#trecho",
+            },
+            { id: "2", descricao: "Sem metadados" },
+            {
+              id: "3",
+              descricao: "Caminho externo",
+              pagina_url: "https://example.invalid/arquivo",
+            },
+            { id: "4", descricao: "Caminho inválido", pagina_url: "//example.invalid/arquivo" },
+          ],
+        },
+      ],
+    };
+    render(<DebateWorkspace connection={{ snapshot: data, execute }} />);
+    expect(screen.getByRole("link", { name: "Prova interna" })).toHaveAttribute(
+      "href",
+      "/autos/4#trecho",
+    );
+    expect(screen.getByText("Página · 4")).toBeInTheDocument();
+    expect(screen.getByText("Versão · v2")).toBeInTheDocument();
+    expect(screen.getByText("Estado do validador · CONFIRMADA")).toBeInTheDocument();
+    expect(screen.getAllByText("Estado do validador · Não informado").length).toBe(3);
+    expect(screen.getAllByText("Página · Não informada")).toHaveLength(3);
+    expect(screen.queryByRole("link", { name: "Caminho externo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Caminho inválido" })).not.toBeInTheDocument();
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it("permite revisar o estado atualizado após uma resposta incerta", async () => {
     const execute = vi.fn().mockRejectedValueOnce(new Error("timeout sintético"));
     const data = snapshot();

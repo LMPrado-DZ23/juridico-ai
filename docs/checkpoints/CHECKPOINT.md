@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — prazo confirmado, navegação e tour
+
+- Com autorização do dono, o filtro considera o mesmo prazo confirmado por advogado, vigente e da empresa autenticada. Os limites são datas civis inclusivas. Foram acrescentados testes de datas inválidas, limites e isolamento entre empresas.
+- A lista preserva filtros em memória ao voltar da ficha, com limpeza por identidade. A ficha abre o inventário pela aba correta. O tour abre o formulário de criação quando há permissão e orienta os passos seguintes.
+- Referências do debate exibem página e versão quando disponíveis. A guarda de matriz passa a exigir passos específicos de CI para instalação, testes e scripts raiz.
+- Typecheck passou. Testes focais de navegação e prazo passaram (28/28), assim como tour e referências (14/14), guarda (21/21) e testes focais de backend com PostgreSQL isolado. A revisão independente local foi estática. O E2E de navegador não concluiu localmente por timeout na inicialização do Vite e aguarda CI autenticado.
+- A comprovação de CI anterior vale para o SHA 02c735a. Para o novo código, o indicador formal permanece Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) até CI no SHA entregue. G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão exigida pelo plano.
+
 ## Checkpoint — CI concluído do inventário e PWA
 
 - [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807889), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807969) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52158807870) passaram no SHA 02c735afcace123fb9e1e618c934fbaa91c86136.

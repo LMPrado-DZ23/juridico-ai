@@ -204,6 +204,80 @@ def test_confirmed_deadline_filter_is_inclusive_scoped_and_revocable():
     assert client.delete(f"{path}/{later.json()['id']}", headers=headers).status_code == 200
 
 
+def test_deadline_filter_lists_only_own_case_when_both_tenants_have_matching_deadlines():
+    with psycopg.connect(_admin_url()) as conn:
+        cases = [
+            conn.execute("SELECT id FROM f102_cases WHERE tenant_id = %s", (tenant,)).fetchone()[0]
+            for tenant in (TENANT_A, TENANT_B)
+        ]
+    client = _client()
+    contexts = [
+        (cases[0], _headers(subject="user-a", tenant_id=TENANT_A)),
+        (cases[1], _headers(subject="user-b", tenant_id=TENANT_B)),
+    ]
+    created = []
+    try:
+        for case_id, headers in contexts:
+            path = f"/api/v1/casos/{case_id}/prazos-confirmados"
+            deadline_id = str(uuid4())
+            response = client.post(
+                path, headers=headers,
+                json={"id": deadline_id, "due_date": "2097-06-15", "confirmed": True},
+            )
+            assert response.status_code == 200
+            created.append((path, deadline_id, headers))
+
+        for index, (case_id, headers) in enumerate(contexts):
+            response = client.get(
+                "/api/v1/casos", headers=headers,
+                params={"prazo_confirmado_de": "2097-06-15", "prazo_confirmado_ate": "2097-06-15"},
+            )
+            assert response.status_code == 200
+            assert response.json()["total"] == 1
+            assert [item["id"] for item in response.json()["items"]] == [str(case_id)]
+            assert str(cases[1 - index]) not in {item["id"] for item in response.json()["items"]}
+    finally:
+        for path, deadline_id, headers in created:
+            assert client.delete(f"{path}/{deadline_id}", headers=headers).status_code == 200
+
+
+def test_deadline_filter_open_bounds_and_same_confirmation():
+    with psycopg.connect(_admin_url()) as conn:
+        case_a = conn.execute(
+            "SELECT id FROM f102_cases WHERE tenant_id = %s", (TENANT_A,)
+        ).fetchone()[0]
+    client = _client()
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    path = f"/api/v1/casos/{case_a}/prazos-confirmados"
+    ids = []
+    try:
+        for due in ("2098-01-01", "2098-01-31"):
+            deadline_id = str(uuid4())
+            response = client.post(
+                path, headers=headers, json={"id": deadline_id, "due_date": due, "confirmed": True}
+            )
+            assert response.status_code == 200
+            ids.append(deadline_id)
+
+        def matches(**bounds):
+            response = client.get("/api/v1/casos", headers=headers, params=bounds)
+            assert response.status_code == 200
+            return {item["id"] for item in response.json()["items"]}
+
+        assert str(case_a) in matches(prazo_confirmado_de="2098-01-31")
+        assert str(case_a) in matches(prazo_confirmado_ate="2098-01-01")
+        # Dois prazos fora do intervalo não podem satisfazer um limite cada.
+        assert str(case_a) not in matches(
+            prazo_confirmado_de="2098-01-02", prazo_confirmado_ate="2098-01-30"
+        )
+        assert str(case_a) in matches(
+            prazo_confirmado_de="2098-01-01", prazo_confirmado_ate="2098-01-31"
+        )
+    finally:
+        for deadline_id in ids:
+            assert client.delete(f"{path}/{deadline_id}", headers=headers).status_code == 200
+
+
 def test_deadline_requires_explicit_confirmation_and_valid_dates():
     with psycopg.connect(_admin_url()) as conn:
         case_a = conn.execute(

@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .deadline_filter import confirmed_deadline_bounds
 from .tenant_context import CasesReadContext, CasesWriteContext, TenantContext
 
 
@@ -377,8 +378,8 @@ def list_cases(
     responsible_id: Annotated[str | None, Query(max_length=120)] = None,
     court: Annotated[str | None, Query(max_length=120)] = None,
     subject: Annotated[str | None, Query(max_length=120)] = None,
-    prazo_confirmado_de: Annotated[str | None, Query(max_length=10)] = None,
-    prazo_confirmado_ate: Annotated[str | None, Query(max_length=10)] = None,
+    prazo_confirmado_de: str | None = None,
+    prazo_confirmado_ate: str | None = None,
 ) -> CaseList:
     suffix, params = _filters(
         q=q,
@@ -388,17 +389,11 @@ def list_cases(
         court=court,
         subject=subject,
     )
-    bounds = (prazo_confirmado_de, prazo_confirmado_ate)
-    for bound in bounds:
-        if bound is not None:
-            try:
-                if date.fromisoformat(bound).isoformat() != bound:
-                    raise ValueError
-            except ValueError:
-                raise HTTPException(400, "Data civil inválida.") from None
-    if all(bounds) and prazo_confirmado_de > prazo_confirmado_ate:
-        raise HTTPException(400, "Intervalo de prazo inválido.")
-    if any(bounds):
+    try:
+        bounds = confirmed_deadline_bounds(prazo_confirmado_de, prazo_confirmado_ate)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    if any(bound is not None for bound in bounds):
         conditions = [
             "d.tenant_id = c.tenant_id",
             "d.case_id = c.id",
@@ -407,7 +402,7 @@ def list_cases(
         for bound, operator in zip(bounds, (">=", "<="), strict=True):
             if bound is not None:
                 conditions.append(f"d.due_date {operator} %s::date")
-                params.append(bound)
+                params.append(bound.isoformat())
         suffix += (
             " AND EXISTS (SELECT 1 FROM f017_case_confirmed_deadlines d WHERE "
             + " AND ".join(conditions)

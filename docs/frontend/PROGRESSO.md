@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — prazo confirmado e navegação
+
+- Filtro de prazo confirmado com limites civis inclusivos, navegação com restauração de filtros, abertura de inventário e tour com criação autorizada. Referências do debate exibem dados disponíveis de fonte.
+- Typecheck e testes focais passaram. O navegador local não concluiu a inicialização do Vite. A suíte autenticada foi incluída no CI e ainda requer execução bem-sucedida.
+- Novo código aguarda CI no SHA entregue. Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada.
+
 ## Checkpoint — inventário, PWA e foco do menu
 
 - Inventário com validação de contagens, falhas e contexto de identidade. Registro PWA com recuperação após falha e foco preservado no menu desktop.

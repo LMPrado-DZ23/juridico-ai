@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DraftReferencePathSchema } from "@dz23/contracts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -244,11 +245,30 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
                     ? "Não informado"
                     : `R$ ${message.custoReais.toFixed(2)}`}
                 </p>
-                {message.referencias?.map((reference) => (
-                  <p key={reference.id}>
-                    {reference.descricao} {reference.fonte} {reference.versao}
-                  </p>
-                ))}
+                {!!message.referencias?.length && (
+                  <ul aria-label="Referências da mensagem" className="space-y-2 text-sm">
+                    {message.referencias.map((reference) => {
+                      // O contrato aceita campos adicionais. Só navegue quando o caminho
+                      // interno fornecido for válido.
+                      const path = DraftReferencePathSchema.safeParse(reference.pagina_url);
+                      return (
+                        <li key={reference.id}>
+                          {path.success ? (
+                            <a className="text-primary underline" href={path.data}>
+                              {reference.descricao}
+                            </a>
+                          ) : (
+                            <span>{reference.descricao}</span>
+                          )}
+                          <p>Fonte · {reference.fonte || "Não informada"}</p>
+                          <p>Página · {reference.pagina ?? "Não informada"}</p>
+                          <p>Versão · {reference.versao || "Não informada"}</p>
+                          <p>Estado do validador · {reference.estadoValidador || "Não informado"}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             ))}
             {!!session.intervencoes?.length && (

@@ -40,6 +40,39 @@ class MatrixGuardTests(unittest.TestCase):
         self.assertFalse(self.verify(jobs=[{**self.job, 'head_sha': 'b'*40}]))
         self.assertFalse(self.verify(jobs=[{**self.job, 'conclusion': 'skipped'}]))
 
+    def test_web_required_ci_steps(self):
+        cases = {
+            'FE-01-01': ['Install dependencies'],
+            'FE-01-05': ['Unit and contract tests'],
+            'FE-01-07': ['Typecheck', 'Unit and contract tests',
+                         'Frontend lint — Web, Mobile e Desktop', 'Production build'],
+        }
+        for requirement, names in cases.items():
+            steps = [{'name': name, 'conclusion': 'success'} for name in names]
+            job = {**self.job, 'steps': steps}
+            with self.subTest(requirement=requirement):
+                self.assertTrue(self.verify(requirement=requirement, jobs=[job]))
+                self.assertFalse(self.verify(requirement=requirement,
+                                             jobs=[{**job, 'head_sha': 'b' * 40}]))
+                for index in range(len(steps)):
+                    missing = steps[:index] + steps[index + 1:]
+                    with self.subTest(missing=names[index]):
+                        self.assertFalse(self.verify(requirement=requirement,
+                                                     jobs=[{**job, 'steps': missing}]))
+                        failed = [dict(step) for step in steps]
+                        failed[index]['conclusion'] = 'skipped'
+                        self.assertFalse(self.verify(requirement=requirement,
+                                                     jobs=[{**job, 'steps': failed}]))
+                self.assertFalse(self.verify(requirement=requirement,
+                                             jobs=[{**job, 'name': 'Outro job'}]))
+
+    def test_web_required_steps_must_share_one_job(self):
+        names = ['Typecheck', 'Unit and contract tests',
+                 'Frontend lint — Web, Mobile e Desktop', 'Production build']
+        jobs = [{**self.job, 'steps': [{'name': name, 'conclusion': 'success'}]}
+                for name in names]
+        self.assertFalse(self.verify(requirement='FE-01-07', jobs=jobs))
+
     def test_reference_and_approval(self):
         reference = guard.trusted_reference()
         self.assertTrue(reference['produto'])

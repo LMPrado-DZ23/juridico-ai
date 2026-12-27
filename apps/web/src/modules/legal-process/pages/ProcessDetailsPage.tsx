@@ -32,7 +32,8 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProcessAgentWidget } from "@/modules/ai/agents/process/components/ProcessAgentWidget";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { discardProcessListContextUnless } from "./process-list-context";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
@@ -75,6 +76,12 @@ function RelatedUnavailable({ resource, error }: { resource: string; error: unkn
 
 export function ProcessDetailsPage() {
   const { user, profile, loading, hasProfileError, isAuthenticated } = useAuth();
+  const listScope =
+    !loading && isAuthenticated && !hasProfileError && user?.id && profile?.company_id &&
+    profile.id === user.id
+      ? `${user.id}:${profile.company_id}`
+      : null;
+  useEffect(() => discardProcessListContextUnless(listScope), [listScope]);
   const { processId } = useParams({ from: "/processos/$processId" });
   const {
     data: process,
@@ -216,8 +223,7 @@ export function ProcessDetailsPage() {
           <Button
             variant="outline"
             className="rounded-md"
-            disabled
-            title="Ação aguardando contrato do backend"
+            onClick={() => trocarAba("inventario")}
           >
             Documentos
           </Button>

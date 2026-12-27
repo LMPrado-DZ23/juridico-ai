@@ -65,7 +65,8 @@ export function ProcessDeadlineFilterNotice({
     <fieldset className="space-y-2" aria-describedby="process-deadline-help">
       <legend className="text-sm font-medium">Prazo confirmado</legend>
       <p id="process-deadline-help" className="text-xs text-muted-foreground">
-        Informe um ou ambos os limites. As datas informadas são inclusivas.
+        Informe um ou ambos os limites. As datas são inclusivas e consideram somente prazos
+        confirmados por pessoa e ainda vigentes. Sugestões e prazos revogados ficam de fora.
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-sm">

@@ -7,12 +7,15 @@ import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { registerW1PilotSurfaces } from "./w1-pilot-surfaces";
 import { uploadResumeStorageKey } from "@/modules/documents/services/upload-resume-store";
 
 test.skip(
   process.env.E2E_AUTHENTICATED !== "1",
   "Executado somente com FastAPI, PostgreSQL e seed sintético do E2E autenticado.",
 );
+
+registerW1PilotSurfaces();
 
 const JWT_SECRET = process.env.DZ23_JWT_SECRET ?? "e2e-only-secret-that-is-long-enough-123456";
 const ISSUER = process.env.DZ23_JWT_ISSUER ?? "https://issuer.test";

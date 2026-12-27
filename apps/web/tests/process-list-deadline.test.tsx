@@ -15,6 +15,16 @@ beforeEach(() => {
   state.enabled = false;
 });
 describe("filtro de prazo confirmado", () => {
+  it("explica o escopo humano e inclusivo do filtro aos usuários dos campos", () => {
+    state.enabled = true;
+    render(<ProcessDeadlineFilterNotice onChange={vi.fn()} />);
+    const group = screen.getByRole("group", { name: "Prazo confirmado" });
+    expect(group).toHaveAccessibleDescription(
+      /datas são inclusivas.*confirmados por pessoa.*Sugestões e prazos revogados ficam de fora/i,
+    );
+    expect(screen.getByLabelText("Data inicial")).toHaveAttribute("type", "date");
+    expect(screen.getByLabelText("Data final")).toHaveAttribute("type", "date");
+  });
   it("informa indisponibilidade com contrato desligado", () => {
     const change = vi.fn();
     render(<ProcessDeadlineFilterNotice onChange={change} />);

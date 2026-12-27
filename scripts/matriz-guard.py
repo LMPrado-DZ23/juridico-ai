@@ -163,16 +163,22 @@ def verify_run(data, run, sha, level, branch=None, delivered=None, ancestor=git_
     rule = CI_RULES.get(requirement)
     if not rule or data.get('path', '').split('@')[0] != rule[0]:
         return False
+    required_steps = (rule[2],) if isinstance(rule[2], str) else rule[2]
     return any(job.get('name') == rule[1] and job.get('conclusion') == 'success'
                and job.get('head_sha') == sha
-               and any(step.get('name') == rule[2] and step.get('conclusion') == 'success'
-                       for step in job.get('steps', [])) for job in jobs)
+               and all(any(step.get('name') == name and step.get('conclusion') == 'success'
+                           for step in job.get('steps', [])) for name in required_steps)
+               for job in jobs)
 
 # Somente verificações automatizadas com passo identificável são elegíveis.
 CI_RULES = {
+    'FE-01-01': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build', 'Install dependencies'),
     'FE-01-02': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build', 'Production build'),
     'FE-01-03': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build', 'Frontend lint — Web, Mobile e Desktop'),
     'FE-01-04': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build', 'Typecheck'),
+    'FE-01-05': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build', 'Unit and contract tests'),
+    'FE-01-07': ('.github/workflows/frontend.yml', 'Web — typecheck, testes e build',
+                 ('Typecheck', 'Unit and contract tests', 'Frontend lint — Web, Mobile e Desktop', 'Production build')),
 }
 
 def plan_table(plan, start, end):
