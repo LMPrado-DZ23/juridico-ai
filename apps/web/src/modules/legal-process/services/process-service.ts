@@ -44,6 +44,14 @@ export class ProcessMutationUncertainError extends Error {
 }
 
 const EmptyResponseSchema = z.undefined();
+const ProcessSearchResponseSchema = z
+  .object({
+    items: z.array(
+      z.object({ id: z.string().uuid(), title: z.string(), process_number: z.string().nullable() }),
+    ),
+    total: z.number().int().nonnegative(),
+  })
+  .refine((value) => value.items.length <= 8 && value.total >= value.items.length);
 
 function unavailableRelatedData(resource: string): never {
   throw new ApiClientError(
@@ -367,7 +375,7 @@ export function createProcessService({
   async function scopedRequest<T>(
     path: string,
     scope: ProcessRequestScope,
-    options: { method: string; schema: z.ZodType<T>; body?: unknown },
+    options: { method: string; schema: z.ZodType<T>; body?: unknown; readOnly?: boolean },
   ): Promise<T> {
     return withSession(scope, (bound) => executeScopedRequest(path, bound, options));
   }
@@ -375,10 +383,10 @@ export function createProcessService({
   async function executeScopedRequest<T>(
     path: string,
     scope: ProcessRequestScope,
-    options: { method: string; schema: z.ZodType<T>; body?: unknown },
+    options: { method: string; schema: z.ZodType<T>; body?: unknown; readOnly?: boolean },
   ): Promise<T> {
     const headers = validate(scope);
-    if (options.method === "GET") {
+    if (options.method === "GET" || options.readOnly) {
       const result = await request(path, {
         ...options,
         sensitive: true,
@@ -504,6 +512,17 @@ export function createProcessService({
     },
     async listProcesses(filters: ProcessFilters, scope: ProcessRequestScope): Promise<Process[]> {
       return (await this.listProcessPage(filters, scope)).items;
+    },
+    async searchProcesses(term: string, scope: ProcessRequestScope) {
+      const normalized = term.trim();
+      if (normalized.length < 3 || normalized.length > 120)
+        throw new ApiClientError("validation", "A busca deve ter entre 3 e 120 caracteres.");
+      return scopedRequest("/api/v1/casos/busca", scope, {
+        method: "POST",
+        body: { term: normalized, limit: 8 },
+        schema: ProcessSearchResponseSchema,
+        readOnly: true,
+      });
     },
 
     async listProcessPage(

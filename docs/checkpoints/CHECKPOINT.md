@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — busca autenticada por POST
+
+- Com autorização do proprietário, a busca consulta todos os casos da empresa por POST /api/v1/casos/busca. O termo fica no corpo, com limite de 3 a 120 caracteres. A resposta traz até oito resultados e o total da mesma consulta.
+- A API usa a empresa autenticada, exclui registros removidos e retorna somente identificador, título e número. Os testes de integração cobrem acesso, precondição, limites e pesquisa literal.
+- A interface diferencia sessão expirada, falta de permissão e mudança de empresa. O cliente HTTP classifica 400 como validação. A revisão independente apontou correções incorporadas.
+- Ruff, typecheck, lint focal e testes locais passaram. A suíte de API local passou com 154 testes e um aviso de limpeza de diretório temporário do Windows. Os testes PostgreSQL e E2E autenticados aguardam CI deste SHA.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. O custo da busca em grandes volumes ainda precisa de medição.
+
+
 ## Checkpoint — privacidade da busca global
 
 - A busca filtra os registros já autorizados no navegador. O texto digitado não segue na URL. O contrato existente retorna até 100 casos recentes e a interface informa a limitação quando há mais registros.

@@ -53,6 +53,24 @@ class CaseList(BaseModel):
     total: int
 
 
+class CaseSearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    term: str = Field(min_length=3, max_length=120, pattern=r"^[^\x00-\x1f\x7f]+$")
+    limit: int = Field(default=8, ge=1, le=100, strict=True)
+
+
+class CaseSearchItem(BaseModel):
+    id: UUID
+    title: str
+    process_number: str | None
+
+
+class CaseSearchResponse(BaseModel):
+    items: list[CaseSearchItem]
+    total: int
+
+
 class PortalPublicationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -338,6 +356,29 @@ def list_cases(
         params,
     ).fetchall()
     return CaseList(items=[_case_from_row(row) for row in rows], total=int(total))
+
+
+@router.post("/casos/busca", response_model=CaseSearchResponse)
+def search_cases(body: CaseSearchRequest, context: CasesReadContext) -> CaseSearchResponse:
+    # Busca literal, limitada à empresa resolvida no servidor. O termo fica no corpo.
+    predicate = (
+        " FROM f102_cases AS c "
+        "WHERE c.tenant_id = current_setting('app.tenant_id', true)::uuid "
+        "AND c.deleted_at IS NULL "
+        "AND (strpos(lower(c.title), lower(%s)) > 0 "
+        "OR strpos(lower(coalesce(c.process_number, '')), lower(%s)) > 0)"
+    )
+    params = (body.term, body.term)
+    rows = context.connection.execute(
+        "SELECT count(*) OVER (), c.id, c.title, c.process_number"
+        + predicate
+        + " ORDER BY c.created_at DESC, c.id DESC LIMIT %s",
+        (*params, body.limit),
+    ).fetchall()
+    return CaseSearchResponse(
+        items=[CaseSearchItem(id=row[1], title=row[2], process_number=row[3]) for row in rows],
+        total=int(rows[0][0]) if rows else 0,
+    )
 
 
 @router.get("/casos/{case_id}", response_model=CaseDetail)

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Gavel } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
-import { useProcessIdentity, useProcessListPage } from "@/modules/legal-process/hooks/use-process";
+import { ApiClientError } from "@/services/api-client";
+import { useProcessIdentity, useProcessSearch } from "@/modules/legal-process/hooks/use-process";
 
-/** Busca somente na API de processos já autorizada para a sessão atual. */
+/** Consulta somente processos autorizados, sem colocar o termo na URL. */
 export function GlobalProcessSearchResults({
   query,
   onSelect,
@@ -21,17 +22,12 @@ export function GlobalProcessSearchResults({
   }, [normalized]);
   const settled = online && normalized.length >= 3 && term === normalized;
   const ready = settled && identity.ready && !!identity.userId && !!identity.companyId;
-  const scope = ready ? `${identity.userId}:${identity.companyId}` : "";
-  // O texto digitado permanece no navegador, fora de URLs e registros de acesso.
-  const result = useProcessListPage({}, scope);
-  const fold = (value: string) =>
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLocaleLowerCase("pt-BR");
-  const matches = (result.data?.items ?? []).filter((item) =>
-    fold(`${item.title} ${item.process_number ?? ""}`).includes(fold(term)),
-  );
+  const scope = ready ? [identity.userId, identity.companyId].join(":") : "";
+  const result = useProcessSearch(term, scope);
+  const matches = result.data?.items ?? [];
+  const errorKind = result.error instanceof ApiClientError ? result.error.kind : undefined;
+  const accessError =
+    errorKind === "unauthorized" || errorKind === "forbidden" || errorKind === "conflict";
   if (normalized.length < 3) return null;
   return (
     <section aria-label="Processos encontrados" className="space-y-1 border-t pt-3">
@@ -44,20 +40,34 @@ export function GlobalProcessSearchResults({
         <p role="status" className="px-3 text-sm">
           Valide a sessão e a empresa para buscar processos.
         </p>
-      ) : !ready || result.isLoading || result.isFetching ? (
+      ) : !ready ? (
+        <p role="status" className="px-3 text-sm">
+          Preparando a busca…
+        </p>
+      ) : result.isLoading || result.isFetching ? (
         <p role="status" className="px-3 text-sm">
           Buscando processos…
         </p>
       ) : result.isError ? (
         <div className="space-y-1 px-3 text-sm">
-          <p role="alert">Não foi possível consultar processos autorizados.</p>
-          <button
-            type="button"
-            className="min-h-11 underline"
-            onClick={() => void result.refetch()}
-          >
-            Tentar novamente
-          </button>
+          <p role="alert">
+            {errorKind === "unauthorized"
+              ? "Sua sessão expirou. Entre novamente para buscar processos."
+              : errorKind === "forbidden"
+                ? "Sua conta não tem permissão para consultar processos."
+                : errorKind === "conflict"
+                  ? "O contexto da empresa mudou. Atualize a sessão antes de buscar."
+                  : "Não foi possível consultar processos autorizados."}
+          </p>
+          {!accessError && (
+            <button
+              type="button"
+              className="min-h-11 underline"
+              onClick={() => void result.refetch()}
+            >
+              Tentar novamente
+            </button>
+          )}
         </div>
       ) : !matches.length ? (
         <p role="status" className="px-3 text-sm">
@@ -66,11 +76,10 @@ export function GlobalProcessSearchResults({
       ) : (
         <>
           <p role="status" className="sr-only">
-            {matches.length}{" "}
-            {matches.length === 1 ? "processo encontrado" : "processos encontrados"} nos registros
-            carregados.
+            {result.data?.total ?? 0}{" "}
+            {result.data?.total === 1 ? "processo encontrado" : "processos encontrados"}.
           </p>
-          {matches.slice(0, 8).map((item) => (
+          {matches.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -86,17 +95,12 @@ export function GlobalProcessSearchResults({
               </span>
             </button>
           ))}
-          {matches.length > 8 && (
+          {(result.data?.total ?? 0) > matches.length && (
             <p className="px-3 text-xs text-muted-foreground">
               Exibindo os primeiros 8 resultados. Refine a busca para encontrar outros processos.
             </p>
           )}
         </>
-      )}
-      {ready && result.data?.total != null && result.data.total > result.data.items.length && (
-        <p className="px-3 text-xs text-muted-foreground">
-          A busca abrange os 100 processos mais recentes disponíveis.
-        </p>
       )}
     </section>
   );

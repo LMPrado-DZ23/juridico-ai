@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+## Checkpoint — busca autenticada por POST
+
+- Busca em todos os casos autorizados via POST, sem termo na URL. Resposta limitada a oito itens, com total consistente. Estados de sessão, permissão e empresa tratados.
+- Typecheck, lint focal e testes locais passaram. PostgreSQL e E2E autenticado aguardam CI do novo SHA. Desempenho em grandes volumes ainda não medido.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
 ## Checkpoint — privacidade da busca global
 
 - A busca filtra os registros já autorizados no navegador. O texto digitado não segue na URL. O contrato existente retorna até 100 casos recentes e a interface informa a limitação quando há mais registros.

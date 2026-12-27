@@ -114,6 +114,19 @@ export function useProcessListPage(filters: ProcessFilters, scope: string) {
   });
 }
 
+export function useProcessSearch(term: string, scope: string) {
+  const { userId, companyId, ready, run } = useProcessBoundary();
+  const validScope = ready && scope === `${userId}:${companyId}` && term.length >= 3;
+  return useQuery({
+    queryKey: ["process-search", validScope ? scope : null, term],
+    queryFn: ({ signal }) =>
+      run(signal, (identity) => processService.searchProcesses(term, identity)),
+    enabled: validScope,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
 export function useProcess(id: string) {
   const { userId, companyId, ready, run } = useProcessBoundary();
   return useQuery({

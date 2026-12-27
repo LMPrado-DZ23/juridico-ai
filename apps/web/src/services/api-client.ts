@@ -150,6 +150,8 @@ function errorForStatus(response: Response): ApiClientError {
   const message = `A API respondeu com status ${response.status}.`;
 
   switch (response.status) {
+    case 400:
+      return new ApiClientError("validation", message, 400);
     case 401:
       return new ApiClientError("unauthorized", "Sua sessão precisa ser renovada.", 401, undefined);
     case 403:
@@ -290,25 +292,27 @@ async function sensitiveApiRequest<T>(path: string, options: JsonRequestOptions<
     if (!response.ok) {
       const status = response.status;
       const kind: ApiErrorKind =
-        status === 401
-          ? "unauthorized"
-          : status === 403
-            ? "forbidden"
-            : status === 404
-              ? "not_found"
-              : status === 409
-                ? "conflict"
-                : status === 410
-                  ? "expired"
-                  : status === 422
-                    ? "validation"
-                    : status === 429
-                      ? "rate_limited"
-                      : status === 413
-                        ? "payload_too_large"
-                        : status >= 500
-                          ? "server"
-                          : "unavailable";
+        status === 400
+          ? "validation"
+          : status === 401
+            ? "unauthorized"
+            : status === 403
+              ? "forbidden"
+              : status === 404
+                ? "not_found"
+                : status === 409
+                  ? "conflict"
+                  : status === 410
+                    ? "expired"
+                    : status === 422
+                      ? "validation"
+                      : status === 429
+                        ? "rate_limited"
+                        : status === 413
+                          ? "payload_too_large"
+                          : status >= 500
+                            ? "server"
+                            : "unavailable";
       throw sensitiveError(kind, status);
     }
     // O transporte ou a leitura podem concluir mesmo após o cancelamento.

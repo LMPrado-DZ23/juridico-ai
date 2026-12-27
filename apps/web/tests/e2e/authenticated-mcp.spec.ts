@@ -480,7 +480,7 @@ test.describe("Central MCP autenticada", () => {
     await expect(search).toBeVisible();
     const response = page.waitForResponse((item) => {
       const url = new URL(item.url());
-      return url.pathname === "/api/v1/casos" && !url.searchParams.has("q");
+      return url.pathname === "/api/v1/casos/busca" && item.request().method() === "POST";
     });
     await search.fill("Caso E2E");
     expect((await response).status()).toBe(200);

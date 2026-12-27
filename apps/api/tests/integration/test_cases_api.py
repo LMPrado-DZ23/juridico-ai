@@ -134,6 +134,49 @@ def _headers(*, subject: str, tenant_id: UUID | None, scope: str = "casos:read c
     return {"Authorization": f"Bearer {_token(subject=subject, tenant_id=tenant_id, scope=scope)}"}
 
 
+def test_case_search_returns_only_authorized_tenant_and_minimal_fields():
+    response = _client().post(
+        "/api/v1/casos/busca",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A),
+        json={"term": "caso", "limit": 8},
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert [item["title"] for item in response.json()["items"]] == ["Caso A"]
+    assert set(response.json()["items"][0]) == {"id", "title", "process_number"}
+
+
+def test_case_search_requires_permission_and_matching_company():
+    client = _client()
+    body = {"term": "Caso"}
+    assert client.post("/api/v1/casos/busca", json=body).status_code == 401
+    reader = _headers(subject="reader-a", tenant_id=TENANT_A, scope="casos:read")
+    assert client.post("/api/v1/casos/busca", headers=reader, json=body).status_code == 403
+    wrong_company = {
+        **_headers(subject="user-a", tenant_id=TENANT_A),
+        "X-Expected-Company-Id": str(TENANT_B),
+    }
+    assert client.post("/api/v1/casos/busca", headers=wrong_company, json=body).status_code == 409
+
+
+def test_case_search_validates_limits_and_treats_wildcards_as_text():
+    client = _client()
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    for body in (
+        {"term": "  "},
+        {"term": "ab"},
+        {"term": "abc\x00def"},
+        {"term": "x" * 121},
+        {"term": "Caso", "limit": 101},
+        {"term": "Caso", "limit": 0},
+        {"term": "Caso", "tenant_id": str(TENANT_B)},
+    ):
+        assert client.post("/api/v1/casos/busca", headers=headers, json=body).status_code == 400
+    response = client.post("/api/v1/casos/busca", headers=headers, json={"term": "%%%"})
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 0}
+
+
 def test_api_lists_only_the_membership_tenant_and_hides_tenant_id():
     response = _client().get(
         "/api/v1/casos", headers=_headers(subject="user-a", tenant_id=TENANT_A)
