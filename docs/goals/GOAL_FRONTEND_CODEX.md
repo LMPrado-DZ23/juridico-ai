@@ -109,6 +109,8 @@ O Codex pode usar o que for preciso para chegar ao padrão profissional: bibliot
 
 ### 3.3 Design e layout com skills e MCPs (plano §29.3.2)
 
+**Desenhos de referência (dono, 27/12/2026):** `docs/plano/telas/README.md` traz todas as telas do programa e do site, o que se aproveita do código atual e os achados que mudam a ordem do trabalho. Leia antes de cada fatia de interface e siga a estrutura, os textos e os estados; os estilos embutidos nos desenhos não são copiados. Diferença em relação ao desenho vai justificada no PR. Os desenhos não antecipam nenhum portão.
+
 O padrão visual é parte do aceite. Processo por tela: direção de design em `docs/frontend/DESIGN.md` → tokens e componentes em `packages/ui` → implementação → **crítica de design** (hierarquia, espaçamento, tipografia, estados vazios, erros, microtextos) → **auditoria de acessibilidade** → **revisão de acabamento** → regressão visual em desktop e perfil móvel. Só então a linha pode virar `CI_VERIFIED`.
 
 Ferramentas (lista completa no plano §29.3.2). A disponibilidade de cada uma é `NAO_TESTADA` até o executor confirmar na sessão e registrar no PR. Em cada fatia de interface, verificar e usar ao menos uma skill e um MCP de design disponíveis e autorizados, registrando no PR quais foram usados ou por que estavam indisponíveis. Caminho mínimo, sem serviço externo: Playwright local + axe + checklist de crítica do `DESIGN.md` (a skill `impeccable` existe na pasta local do executor, fora do versionamento; usar se presente).

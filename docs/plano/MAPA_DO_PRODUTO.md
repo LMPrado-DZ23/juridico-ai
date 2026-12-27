@@ -4,6 +4,8 @@
 
 > Conta pessoal de IA vale nos casos do programa da própria pessoa. No PC central, em casos compartilhados, usa-se a chave da empresa ou o modelo local (plano §32.2.1).
 
+> Os desenhos de cada tela e o que se aproveita do código atual estão em [telas/README.md](telas/README.md).
+
 ## Etapas
 
 | Etapa | Quando |
