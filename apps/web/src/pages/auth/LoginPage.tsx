@@ -13,7 +13,7 @@ import {
 import { isAuthConfigured } from "@/lib/auth-availability";
 import { AuthUnavailableNotice } from "@/components/auth/AuthUnavailableNotice";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { LEGACY_SESSION_INVALIDATED, verifyLegacySession } from "@/services/auth/legacy-session";
+import { takeLoginDestination } from "@/services/auth/login-destination";
 
 export function LoginPage() {
   const [passkeySupported, setPasskeySupported] = useState(false);
@@ -46,6 +47,9 @@ export function LoginPage() {
   const [checkingSession, setCheckingSession] = useState(isAuthConfigured);
   const sessionGeneration = useRef(0);
   const navigate = useNavigate();
+  const navigateAfterLogin = useCallback(() => {
+    void navigate({ to: takeLoginDestination() as never, replace: true });
+  }, [navigate]);
   useEffect(() => {
     if (!isAuthConfigured) return;
     let active = true;
@@ -80,7 +84,7 @@ export function LoginPage() {
         const offer = await shouldOfferPasskeyOnboarding(data.session);
         if (!isCurrent()) return;
         if (offer) setOnboarding(true);
-        else void navigate({ to: "/dashboard" });
+        else navigateAfterLogin();
       })
       .catch(() => {
         // Uma falha de leitura ou de rede não revoga a sessão.
@@ -93,7 +97,7 @@ export function LoginPage() {
       window.removeEventListener(LEGACY_SESSION_INVALIDATED, invalidateTicket);
       ++generation.current;
     };
-  }, [navigate]);
+  }, [navigateAfterLogin]);
   const { saida } = useSearch({ from: "/auth/login" });
 
   async function finishSignIn(session: Session, isCurrent: () => boolean) {
@@ -120,7 +124,7 @@ export function LoginPage() {
     }
     if (isCurrent()) {
       toast.success("Bem-vindo de volta!");
-      void navigate({ to: "/dashboard" });
+      navigateAfterLogin();
     }
   }
 
@@ -241,7 +245,7 @@ export function LoginPage() {
                 )}
               </>
             ) : (
-              <PasskeyOnboarding onComplete={() => void navigate({ to: "/dashboard" })} />
+              <PasskeyOnboarding onComplete={navigateAfterLogin} />
             )}
             {submitError && <p role="alert">{submitError}</p>}
           </CardContent>

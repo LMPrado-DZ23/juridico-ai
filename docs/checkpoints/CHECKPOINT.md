@@ -1,5 +1,15 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — sessão, retorno ao login e prioridade fiscal
+
+- Base `ed6ed35`. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52054617173) passou em typecheck, testes, build, Chromium, Android, iOS e desktop. Firefox e WebKit falharam no E2E autenticado por preflight do cabeçalho de empresa. Backend e guard passaram nesse SHA.
+- A sessão inicial e os eventos posteriores agora limitam a espera visual da confirmação MFA. Respostas tardias exigem a geração vigente e a verificação normal. A troca de identidade limpa perfis e dados de negócio. O login conserva apenas caminhos internos permitidos em memória, com expiração e consumo único.
+- Testes focais do hook (16/16) e do destino (17/17) passaram com provedores simulados. Lint focal e typecheck passaram após AUTH-04B. A revisão independente aprovou a espera visual e a invalidação por geração nos cenários testados. Uma operação que nunca resolve permanece pendente internamente e não é repetida automaticamente pelo evento online. Homologação com provedor real segue pendente.
+- A correção do preflight exige ajuste no backend e teste da precondição de empresa. A autorização específica para ampliar W-1 permanece pendente. Qwen flash adversarial e Antigravity permanecem sem revisão concluída por indisponibilidade de roteamento e execução.
+- A prioridade fiscal segue ADR-022 e §33, com `open_notas_br` como motor próprio e OpenNota e Fiscal Contora como alternativas. Cotas usam unidades diferentes. Não há emissão real habilitada.
+- Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para Web. Principal risco é a integração autenticada e a revisão independente exigida.
+
+
 ## Checkpoint — validação de diligências e estados offline
 
 - Base `9009bc4`. Backend [52050419997](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419997) e guard [52050419986](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419986) passaram. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419971) falhou nos E2E autenticados. A matriz visual encontrou HTTP 404 na fila de aprovação, agora mantida indisponível até confirmação do contrato.

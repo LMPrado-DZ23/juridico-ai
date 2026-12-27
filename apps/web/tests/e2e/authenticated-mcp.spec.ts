@@ -1020,6 +1020,11 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("mantém minutas e fila bloqueadas sem contrato de decisão humana", async ({ page }) => {
+    const queueRequests: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/api/v1/aprovacoes/fila")
+        queueRequests.push(request.url());
+    });
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "draft.view"]);
     await gotoAuthenticated(page, "/pecas-juridicas");
     await dismissFirstRunOverlays(page);
@@ -1041,6 +1046,7 @@ test.describe("Central MCP autenticada", () => {
     });
     await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
+    expect(queueRequests).toEqual([]);
   });
 
   test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {

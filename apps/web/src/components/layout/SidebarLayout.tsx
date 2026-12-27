@@ -46,6 +46,7 @@ import {
 } from "../../components/ui/sheet";
 
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
+import { rememberLoginDestination } from "@/services/auth/login-destination";
 
 import {
   DropdownMenu,
@@ -445,7 +446,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             Entre com uma identidade autorizada para acessar a aplicação jurídica.
           </p>
           <Button asChild className="w-full">
-            <Link to="/auth/login">Ir para o login</Link>
+            <Link to="/auth/login" onClick={() => rememberLoginDestination(location.pathname)}>
+              Ir para o login
+            </Link>
           </Button>
         </div>
       </main>

@@ -12,13 +12,6 @@ const hasSupabaseConfig = Boolean(
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
 );
 
-function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((resolve) => window.setTimeout(() => resolve(fallback), ms)),
-  ]);
-}
-
 export function useAuth() {
   const queryClient = useQueryClient();
   const [authReady, setAuthReady] = useState(false);
@@ -49,6 +42,7 @@ export function useAuth() {
 
     const onInvalidated = () => {
       generation++;
+      retry = null;
       if (!mounted) return;
       confirmed.current = null;
       setSession(null);
@@ -58,7 +52,7 @@ export function useAuth() {
     };
     window.addEventListener(LEGACY_SESSION_INVALIDATED, onInvalidated);
 
-    const applySession = async (candidate: AuthSession, ticket: number) => {
+    const verifySession = async (candidate: AuthSession, ticket: number) => {
       if (!mounted || ticket !== generation) return;
       if (!candidate) {
         expose(null);
@@ -102,18 +96,40 @@ export function useAuth() {
       setAuthReady(true);
       queryClient.setQueryData(["session"], candidate);
     };
+    const applySession = async (candidate: AuthSession, ticket: number) => {
+      if (!mounted || ticket !== generation) return;
+      if (!candidate) return verifySession(null, ticket);
+      // Cada evento pode iniciar uma verificação pendente. O prazo encerra
+      // apenas a espera visual; a sessão continua sujeita à confirmação.
+      const timeout = window.setTimeout(() => {
+        if (!mounted || ticket !== generation) return;
+        expose(null);
+        setAuthReady(true);
+        setVerificationUnavailable(true);
+      }, 2500);
+      try {
+        await verifySession(candidate, ticket);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    };
     const initialTicket = ++generation;
-    void withTimeout(
-      supabase.auth.getSession().then(({ data, error }) => {
+    // O timeout encerra apenas a espera visual. Uma resposta tardia ainda pode
+    // ser verificada se nenhuma transição de sessão invalidou a geração inicial.
+    let initialTimeout = window.setTimeout(() => {
+      if (mounted && initialTicket === generation) void applySession(null, initialTicket);
+    }, 2500);
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
         if (error) throw error;
-        return data.session;
-      }),
-      2500,
-      null,
-    )
-      .then((candidate) => applySession(candidate, initialTicket))
+        return applySession(data.session, initialTicket).finally(() => {
+          if (initialTicket === generation) window.clearTimeout(initialTimeout);
+        });
+      })
       .catch(() => {
         if (mounted && initialTicket === generation) {
+          window.clearTimeout(initialTimeout);
           setSession(null);
           setAuthReady(true);
           queryClient.setQueryData(["session"], null);
@@ -123,6 +139,23 @@ export function useAuth() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "INITIAL_SESSION") {
+        // Só a geração inicial pode aceitar este evento. Logout e troca de
+        // identidade invalidam também uma inicialização ainda pendente.
+        if (generation !== initialTicket || confirmed.current) return;
+        const ticket = ++generation;
+        window.clearTimeout(initialTimeout);
+        if (nextSession) setAuthReady(false);
+        initialTimeout = window.setTimeout(() => {
+          if (mounted && ticket === generation) void applySession(null, ticket);
+        }, 2500);
+        window.setTimeout(() => {
+          void applySession(nextSession, ticket).finally(() => {
+            if (ticket === generation) window.clearTimeout(initialTimeout);
+          });
+        }, 0);
+        return;
+      }
       if (
         event !== "SIGNED_IN" &&
         event !== "SIGNED_OUT" &&
@@ -147,6 +180,9 @@ export function useAuth() {
           confirmed.current?.user.id !== nextSession?.user.id
         ) {
           clearSensitiveQueries(queryClient);
+          // Perfis também pertencem à identidade. A empresa igual não torna
+          // permissões de outro usuário reutilizáveis durante a nova verificação.
+          queryClient.removeQueries({ queryKey: ["profile"] });
         }
         expose(null);
         setAuthReady(!nextSession);
@@ -166,6 +202,7 @@ export function useAuth() {
     window.addEventListener("online", onOnline);
     return () => {
       mounted = false;
+      window.clearTimeout(initialTimeout);
       window.removeEventListener("online", onOnline);
       generation++;
       window.removeEventListener(LEGACY_SESSION_INVALIDATED, onInvalidated);

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => {
     getSession: vi.fn(),
     onAuthStateChange: vi.fn(),
     verify: vi.fn(),
+    factor: vi.fn().mockResolvedValue(null),
     mfa: {
       getAuthenticatorAssuranceLevel: async () => ({
         data: { currentLevel: "aal1", nextLevel: "aal1" },
@@ -27,8 +28,326 @@ vi.mock("@/services/auth/legacy-session", () => ({
   verifyLegacySession: mocks.verify,
   invalidateLegacySession: vi.fn(),
 }));
+vi.mock("@/services/auth/passkeys", async (original) => ({
+  ...(await original<typeof import("@/services/auth/passkeys")>()),
+  requiredTotpFactor: mocks.factor,
+}));
 vi.mock("@/lib/auth-availability", () => ({ isAuthConfigured: true }));
 import { useAuth } from "@/hooks/use-auth";
+
+function deferredInitialSession() {
+  const candidate = { user: { id: "late" }, access_token: "synthetic" };
+  let resolve!: (value: { data: { session: typeof candidate }; error: null }) => void;
+  let change!: (event: string, session: typeof candidate | null) => void;
+  mocks.getSession.mockReset().mockReturnValue(
+    new Promise((done) => {
+      resolve = done;
+    }),
+  );
+  mocks.verify.mockReset().mockResolvedValue(true);
+  mocks.onAuthStateChange.mockReset().mockImplementation((callback) => {
+    change = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } };
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+  const hook = renderHook(() => useAuth(), { wrapper });
+  return {
+    ...hook,
+    candidate,
+    client,
+    resolve: () => resolve({ data: { session: candidate }, error: null }),
+    change: (event: string, session: typeof candidate | null) => change(event, session),
+  };
+}
+
+it("limita SIGNED_IN com fator pendente e só libera após confirmação", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  let finishFactor!: (value: string | null) => void;
+  mocks.factor.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finishFactor = resolve;
+    }),
+  );
+  try {
+    await act(async () => {
+      hook.change("SIGNED_IN", { user: { id: "b" }, access_token: "b" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(finishFactor).toBeDefined();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(hook.result.current.loading).toBe(false);
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    expect(mocks.verify).not.toHaveBeenCalled();
+    await act(async () => {
+      finishFactor(null);
+    });
+    expect(hook.result.current.user?.id).toBe("b");
+    expect(mocks.verify).toHaveBeenCalledWith("b", expect.any(Function), "b");
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it("limita a troca A para B e ignora fator tardio após logout", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  let finishFactor!: (value: string | null) => void;
+  try {
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(hook.result.current.user?.id).toBe("late");
+    mocks.factor.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishFactor = resolve;
+      }),
+    );
+    await act(async () => {
+      hook.change("TOKEN_REFRESHED", { user: { id: "b" }, access_token: "b" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(finishFactor).toBeDefined();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(hook.result.current.loading).toBe(false);
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    await act(async () => {
+      hook.change("SIGNED_OUT", null);
+      finishFactor(null);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    expect(mocks.verify.mock.calls.some(([id]) => id === "b")).toBe(false);
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it.each(["getSession", "INITIAL_SESSION"])(
+  "limita a espera do fator pendente via %s sem liberar a sessão",
+  async (source) => {
+    vi.useFakeTimers();
+    const hook = deferredInitialSession();
+    let finishFactor!: (value: string | null) => void;
+    mocks.factor.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishFactor = resolve;
+      }),
+    );
+    try {
+      await act(async () => {
+        if (source === "getSession") hook.resolve();
+        else {
+          hook.change("INITIAL_SESSION", hook.candidate);
+          await vi.advanceTimersByTimeAsync(0);
+        }
+      });
+      expect(finishFactor).toBeDefined();
+      expect(hook.result.current.loading).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500);
+      });
+      expect(hook.result.current.loading).toBe(false);
+      expect(hook.result.current.isAuthenticated).toBe(false);
+      expect(hook.client.getQueryData(["session"])).toBeNull();
+      expect(mocks.verify).not.toHaveBeenCalled();
+      await act(async () => {
+        finishFactor(null);
+      });
+      expect(hook.result.current.user?.id).toBe("late");
+      expect(mocks.verify).toHaveBeenCalledTimes(1);
+    } finally {
+      hook.unmount();
+      hook.client.clear();
+      vi.useRealTimers();
+    }
+  },
+);
+
+it("ignora getSession antigo depois de um evento de entrada de outra identidade", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    const b = { user: { id: "b" }, access_token: "b" };
+    await act(async () => {
+      hook.change("SIGNED_IN", b);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.user?.id).toBe("b");
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(hook.result.current.user?.id).toBe("b");
+    expect(mocks.verify.mock.calls.some(([id]) => id === "late")).toBe(false);
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it("ignora o timer de logout que executa depois da entrada de B", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(hook.result.current.user?.id).toBe("late");
+    await act(async () => {
+      hook.change("SIGNED_OUT", null);
+      hook.change("SIGNED_IN", { user: { id: "b" }, access_token: "b" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.user?.id).toBe("b");
+    expect(hook.client.getQueryData<{ user: { id: string } }>(["session"])?.user.id).toBe("b");
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it("descarta perfis em cache ao trocar A por B na mesma empresa", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    await act(async () => {
+      hook.resolve();
+    });
+    const company = "empresa-a";
+    hook.client.setQueryData(["profile", "late"], { id: "late", company_id: company });
+    hook.client.setQueryData(["profile", "b"], {
+      id: "b",
+      company_id: company,
+      permissions: ["antiga"],
+    });
+    hook.client.setQueryData(["processos", company], ["dados de A"]);
+    let confirmB!: (value: boolean) => void;
+    mocks.verify.mockReturnValueOnce(
+      new Promise((resolve) => {
+        confirmB = resolve;
+      }),
+    );
+    await act(async () => {
+      hook.change("SIGNED_IN", { user: { id: "b" }, access_token: "b" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    expect(hook.client.getQueryData(["profile", "late"])).toBeUndefined();
+    expect(hook.client.getQueryData(["profile", "b"])).toBeUndefined();
+    expect(hook.client.getQueryData(["processos", company])).toBeUndefined();
+    await act(async () => {
+      confirmB(true);
+    });
+    expect(hook.result.current.user?.id).toBe("b");
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it("descarta a tentativa de reconexão após invalidação local", async () => {
+  const hook = deferredInitialSession();
+  try {
+    mocks.verify.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(hook.result.current.verificationUnavailable).toBe(true);
+    await act(async () => {
+      window.dispatchEvent(new Event("dz23:legacy-session-invalidated"));
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    expect(mocks.verify).toHaveBeenCalledTimes(1);
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+  }
+});
+
+it("verifica a resposta inicial tardia após o timeout visual", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(hook.result.current.loading).toBe(false);
+    expect(hook.result.current.isAuthenticated).toBe(false);
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(hook.result.current.user?.id).toBe("late");
+    expect(mocks.verify).toHaveBeenCalledWith("late", expect.any(Function), "synthetic");
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it("aceita INITIAL_SESSION após timeout pela verificação normal", async () => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    await act(async () => {
+      hook.change("INITIAL_SESSION", hook.candidate);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.user?.id).toBe("late");
+    await act(async () => {
+      hook.resolve();
+    });
+    expect(mocks.verify).toHaveBeenCalledTimes(1);
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
+
+it.each(["SIGNED_OUT", "SIGNED_IN"])("ignora inicialização tardia após %s", async (event) => {
+  vi.useFakeTimers();
+  const hook = deferredInitialSession();
+  try {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    const other = { user: { id: "other" }, access_token: "other" };
+    await act(async () => {
+      hook.change(event, event === "SIGNED_OUT" ? null : other);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      hook.change("INITIAL_SESSION", hook.candidate);
+      hook.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(hook.result.current.user?.id ?? null).toBe(event === "SIGNED_OUT" ? null : "other");
+    expect(mocks.verify.mock.calls.some(([id]) => id === "late")).toBe(false);
+  } finally {
+    hook.unmount();
+    hook.client.clear();
+    vi.useRealTimers();
+  }
+});
 
 it("termina o carregamento quando a verificação atual recusa a sessão", async () => {
   vi.stubEnv("VITE_SUPABASE_URL", "https://synthetic.example.test");
