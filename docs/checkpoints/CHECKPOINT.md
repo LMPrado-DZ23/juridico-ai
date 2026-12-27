@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — homologação local da prévia PWA
+
+- A prévia foi conferida em navegador real nas larguras de 320, 390, 768 e 1440 px. Não houve transbordamento horizontal na seção nem violações axe no escopo examinado.
+- O teste de reflow e axe em 320 px passou em Chromium e Firefox. O CI repetirá o teste nos navegadores públicos.
+- No SHA `92c1018`, [Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52098854917) aprovou typecheck, testes e build. E2E público e Chromium autenticado passaram. Firefox e WebKit autenticados falharam no preflight já registrado.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão externa.
+
+
 ## Checkpoint — instalação PWA na página inicial
 
 - A seção de instalação agora aparece na home, com prévia ilustrativa e instruções para Safari, Android e computador. O diálogo nativo tem prevenção de duplicidade, mensagem de andamento, cancelamento e recuperação de falha.

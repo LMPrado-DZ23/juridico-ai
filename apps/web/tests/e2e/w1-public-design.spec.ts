@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 test("site apresenta instalação do aplicativo web e instruções", async ({ page }) => {
   await page.goto("/");
@@ -12,6 +13,22 @@ test("site apresenta instalação do aplicativo web e instruções", async ({ pa
   );
   await help.click();
   await expect(section.getByRole("region", { name: "Instruções de instalação" })).toBeHidden();
+});
+
+test("instalação PWA preserva reflow e acessibilidade em telas estreitas", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "DZ23 no seu celular" });
+  await section.getByRole("button", { name: "Como instalar" }).click();
+  const size = await section.evaluate((element) => ({
+    client: element.clientWidth,
+    scroll: element.scrollWidth,
+  }));
+  expect(size.scroll).toBeLessThanOrEqual(size.client);
+  const results = await new AxeBuilder({ page })
+    .include('[aria-labelledby="install-title"]')
+    .analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test.setTimeout(120_000);
