@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — regressões de foco e diagnóstico de CI
+
+- SHA `25cad40`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985704) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985667) passaram. [Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985779) apresentou falhas nos E2E autenticados.
+- Firefox e WebKit não receberam a lista de casos. O trace registrou a requisição com X-Expected-Company-Id e falha de rede. Uma verificação local do preflight no FastAPI retornou HTTP 400, Disallowed CORS headers, com a origem de CI e os cabeçalhos authorization e x-expected-company-id. A correção requer incluir esse cabeçalho na lista CORS do backend e testar a precondição no servidor em W-2. O escopo W-1 não altera o backend.
+- Chromium chegou à matriz visual e encontrou dois títulos iguais. O teste agora procura o título de nível 1. A revisão independente local de PWA e filtro de prazo apontou perda potencial de foco. Foram adicionados retorno de foco e testes de regressão. A recuperação assíncrona do PWA e a restauração do planejador de preços também foram ajustadas.
+- Lint focal passou após formatação. Os 32 testes focais anteriores à última correção de foco passaram. A nova rodada verifica essa correção. Navegador real e leitor de tela continuam pendentes.
+- Indicador formal Web 0/121, celular 0/5, computador sem MUST, total 0/134, todos 0%. Portões G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a integração autenticada com o backend e a revisão exigida.
 ## Checkpoint — diligências, ajuda e atualização PWA
 
 - Base `708b796`. O CI Web anterior [52043409070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52043409070) apresentou falhas no E2E autenticado. O harness agora aguarda a hidratação do cabeçalho antes de instalar a sessão. A eficácia da correção depende do novo CI.

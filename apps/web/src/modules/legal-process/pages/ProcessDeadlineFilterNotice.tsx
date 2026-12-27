@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ProcessConfirmedDeadlineFilterSchema,
   type ProcessConfirmedDeadlineFilter,
@@ -12,6 +12,7 @@ export function ProcessDeadlineFilterNotice({
   value?: ProcessConfirmedDeadlineFilter;
   onChange: (range?: ProcessConfirmedDeadlineFilter) => void;
 }) {
+  const firstDate = useRef<HTMLInputElement>(null);
   const [from, setFrom] = useState(value?.prazo_confirmado_de ?? "");
   const [to, setTo] = useState(value?.prazo_confirmado_ate ?? "");
   const [error, setError] = useState("");
@@ -54,6 +55,12 @@ export function ProcessDeadlineFilterNotice({
     setError("");
     onChange(undefined);
   }
+  function discardChanges() {
+    firstDate.current?.focus();
+    setFrom(appliedFrom);
+    setTo(appliedTo);
+    setError("");
+  }
   return (
     <fieldset className="space-y-2" aria-describedby="process-deadline-help">
       <legend className="text-sm font-medium">Prazo confirmado</legend>
@@ -64,6 +71,7 @@ export function ProcessDeadlineFilterNotice({
         <label className="grid gap-1 text-sm">
           Data inicial
           <input
+            ref={firstDate}
             type="date"
             value={from}
             onChange={(e) => {
@@ -92,6 +100,11 @@ export function ProcessDeadlineFilterNotice({
         <button type="button" onClick={apply} className="min-h-10 rounded-md border px-3">
           Aplicar prazo
         </button>
+        {edited && (
+          <button type="button" onClick={discardChanges} className="min-h-10 underline">
+            Descartar alterações de data
+          </button>
+        )}
         <button type="button" onClick={clear} className="min-h-10 underline">
           Limpar prazo
         </button>

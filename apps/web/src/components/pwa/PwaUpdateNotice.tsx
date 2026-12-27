@@ -33,6 +33,7 @@ export function PwaUpdateNotice() {
     let lastCheck = -Infinity;
     let checking = false;
     let generation = 0;
+    let loading: { generation: number; promise: Promise<boolean> } | undefined;
 
     const inspect = () => {
       if (disposed) return;
@@ -42,6 +43,7 @@ export function PwaUpdateNotice() {
         setDismissed(false);
       }
       const available = Boolean(candidate);
+      if (!available) restoreFocus();
       setWaiting(available);
       if (available) setFailed(false);
     };
@@ -61,24 +63,39 @@ export function PwaUpdateNotice() {
     };
     const controllerChanged = () => {
       generation++;
+      restoreFocus();
       observedWorker.current = null;
       if (disposed) return;
       setWaiting(false);
       setDismissed(false);
       setFailed(false);
+      void loadRegistration();
     };
-    const loadRegistration = async () => {
+    const loadRegistration = (): Promise<boolean> => {
       const current = generation;
-      try {
-        const value = await workers.getRegistration();
-        if (disposed || current !== generation) return;
-        if (value) attach(value);
-        else void workers.ready?.then(attach).catch(() => {});
-        return true;
-      } catch {
-        if (!disposed && current === generation && isOnline()) setFailed(true);
-        return false;
-      }
+      if (loading?.generation === current) return loading.promise;
+      const promise = (async () => {
+        try {
+          const value = await workers.getRegistration();
+          if (disposed || current !== generation) return false;
+          if (value) attach(value);
+          else
+            void workers.ready
+              ?.then((ready) => {
+                if (!disposed && current === generation) attach(ready);
+              })
+              .catch(() => {});
+          return true;
+        } catch {
+          if (!disposed && current === generation && isOnline()) setFailed(true);
+          return false;
+        }
+      })();
+      loading = { generation: current, promise };
+      void promise.finally(() => {
+        if (loading?.promise === promise) loading = undefined;
+      });
+      return promise;
     };
     const check = async (manual = false) => {
       if (

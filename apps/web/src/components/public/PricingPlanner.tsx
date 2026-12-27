@@ -43,6 +43,13 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
   const validCases = Number.isSafeInteger(Number(cases)) && Number(cases) > 0;
   const estimate =
     valid && validCases ? quotePricing(pricing, profile.id, count, Number(cases)) : null;
+  const changed = profileId !== "escritorio" || users !== "1" || cases !== "1";
+
+  function resetPlan() {
+    setProfileId("escritorio");
+    setUsers("1");
+    setCases("1");
+  }
 
   return (
     <section aria-labelledby="planejar-plano" className="mt-10 border-t border-slate-300 pt-6">
@@ -108,6 +115,14 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
           Informe uma quantidade inteira de casos maior que zero.
         </p>
       )}
+      <button
+        type="button"
+        onClick={resetPlan}
+        disabled={!changed}
+        className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[#10263a] underline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+      >
+        Restaurar valores iniciais
+      </button>
       <div className="mt-5 border-l-4 border-[#245cdb] bg-slate-50 p-4" aria-live="polite">
         <p className="font-semibold">{profile.label}</p>
         <p className="mt-1 text-sm text-slate-700">{profile.description}</p>

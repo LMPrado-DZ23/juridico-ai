@@ -1094,7 +1094,7 @@ test.describe("Central MCP autenticada", () => {
               timeout: 30_000,
             });
             await expect(
-              visualPage.getByRole("heading", { name: route.heading, exact: true }),
+              visualPage.getByRole("heading", { name: route.heading, level: 1, exact: true }),
             ).toBeVisible({ timeout: 30_000 });
             await expect(visualPage.getByText(route.readyText, { exact: false })).toBeVisible({
               timeout: 30_000,

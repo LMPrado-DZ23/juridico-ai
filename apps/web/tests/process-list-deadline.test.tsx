@@ -85,3 +85,20 @@ describe("filtro de prazo confirmado", () => {
     });
   });
 });
+
+it("descarta datas editadas sem alterar o filtro aplicado", () => {
+  state.enabled = true;
+  const change = vi.fn();
+  render(
+    <ProcessDeadlineFilterNotice value={{ prazo_confirmado_de: "2026-12-01" }} onChange={change} />,
+  );
+  fireEvent.change(screen.getByLabelText("Data final"), { target: { value: "2026-11-30" } });
+  fireEvent.click(screen.getByRole("button", { name: "Aplicar prazo" }));
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Descartar alterações de data" }));
+  expect(screen.getByLabelText("Data inicial")).toHaveFocus();
+  expect(screen.getByLabelText("Data inicial")).toHaveValue("2026-12-01");
+  expect(screen.getByLabelText("Data final")).toHaveValue("");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(change).not.toHaveBeenCalled();
+});

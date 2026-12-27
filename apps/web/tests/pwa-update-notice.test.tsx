@@ -29,6 +29,54 @@ afterEach(() => {
 });
 
 describe("aviso de atualização PWA", () => {
+  it("compartilha a consulta pendente entre montagem e foco", async () => {
+    const s = setup();
+    let reject!: (error: Error) => void;
+    s.workers.getRegistration.mockReturnValueOnce(
+      new Promise((_, fail) => {
+        reject = fail;
+      }),
+    );
+    render(<PwaUpdateNotice />);
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(s.workers.getRegistration).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      reject(new Error("registro"));
+    });
+    const retry = screen.getByRole("button", { name: "Tentar verificar novamente" });
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(s.workers.getRegistration).toHaveBeenCalledTimes(2);
+    expect(s.registration.update).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("associa o registro da nova geração após troca de controlador", async () => {
+    const s = setup();
+    let resolve!: (value: typeof s.registration) => void;
+    s.workers.getRegistration.mockReturnValueOnce(
+      new Promise((done) => {
+        resolve = done;
+      }),
+    );
+    render(<PwaUpdateNotice />);
+    await act(async () => {
+      s.workers.dispatchEvent(new Event("controllerchange"));
+    });
+    expect(s.workers.getRegistration).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      resolve(s.registration);
+    });
+    act(() => {
+      s.registration.waiting = {};
+      s.registration.dispatchEvent(new Event("updatefound"));
+    });
+    expect(screen.getByText(/Uma atualização está disponível/)).toBeTruthy();
+  });
+
   it("limpa a falha de registro recuperado mesmo sem controlador", async () => {
     const s = setup();
     s.workers.controller = null;
@@ -249,4 +297,27 @@ describe("aviso de atualização PWA", () => {
     expect(s.registration.update).toHaveBeenCalledOnce();
     expect(screen.queryByRole("status")).toBeNull();
   });
+});
+
+it("restaura foco quando a troca de controlador remove o aviso", async () => {
+  const s = setup(true);
+  render(
+    <>
+      <button type="button">Área anterior</button>
+      <PwaUpdateNotice />
+    </>,
+  );
+  await flush();
+  const previous = screen.getByRole("button", { name: "Área anterior" });
+  const dismiss = screen.getByRole("button", { name: "Avisar depois" });
+  previous.focus();
+  dismiss.focus();
+  expect(dismiss).toHaveFocus();
+  s.registration.waiting = null;
+  act(() => {
+    s.workers.dispatchEvent(new Event("controllerchange"));
+  });
+  await flush();
+  expect(previous).toHaveFocus();
+  expect(screen.queryByRole("status")).toBeNull();
 });

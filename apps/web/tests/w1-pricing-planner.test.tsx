@@ -51,4 +51,22 @@ describe("planejamento de consulta de preços", () => {
     expect(screen.getByRole("alert").textContent).toContain("maior que zero");
     expect(screen.queryByText(/usuários informados/)).toBeNull();
   });
+  it("restaura perfil e quantidade após alterações", () => {
+    render(<PricingPlanner />);
+    const reset = screen.getByRole("button", {
+      name: "Restaurar valores iniciais",
+    }) as HTMLButtonElement;
+    expect(reset.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Perfil"), { target: { value: "essencial" } });
+    expect(reset.disabled).toBe(false);
+    fireEvent.change(screen.getByLabelText("Perfil"), { target: { value: "volume" } });
+    fireEvent.change(screen.getByLabelText("Usuários"), { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    fireEvent.click(reset);
+    expect((screen.getByLabelText("Perfil") as HTMLSelectElement).value).toBe("escritorio");
+    expect((screen.getByLabelText("Usuários") as HTMLInputElement).value).toBe("1");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(reset.disabled).toBe(true);
+    expect(screen.getByText(/Preços em definição/)).toBeTruthy();
+  });
 });
