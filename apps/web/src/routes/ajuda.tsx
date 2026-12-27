@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 import { searchHelpTopics } from "@/lib/help-topics";
 
@@ -40,10 +40,41 @@ function Page() {
   );
 }
 
-function HelpTopics() {
+export function HelpTopics() {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const headingsRef = useRef(new Map<string, HTMLHeadingElement>());
   const topics = searchHelpTopics(query);
+
+  function clearSearch() {
+    setInput("");
+    setQuery("");
+    inputRef.current?.focus();
+  }
+
+  function navigateTopics(event: KeyboardEvent<HTMLHeadingElement>, index: number) {
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+        next = Math.min(index + 1, topics.length - 1);
+        break;
+      case "ArrowUp":
+        next = Math.max(index - 1, 0);
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = topics.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const topic = topics[next];
+    if (topic) headingsRef.current.get(topic.id)?.focus();
+  }
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,6 +87,7 @@ function HelpTopics() {
         <label className="grid flex-1 gap-2 text-sm font-semibold">
           Buscar na ajuda
           <input
+            ref={inputRef}
             type="search"
             maxLength={200}
             value={input}
@@ -70,16 +102,15 @@ function HelpTopics() {
       <p className="text-sm text-slate-600">Evite incluir nomes ou dados de processos na busca.</p>
       <p role="status" aria-live="polite" className="text-sm text-slate-600">
         {query
-          ? `${topics.length} resultado(s) para a busca.`
+          ? topics.length === 1
+            ? "1 resultado para a busca."
+            : `${topics.length} resultados para a busca.`
           : "Explore todos os tópicos de ajuda."}
       </p>
       {query && (
         <button
           type="button"
-          onClick={() => {
-            setInput("");
-            setQuery("");
-          }}
+          onClick={clearSearch}
           className="inline-flex min-h-11 items-center underline"
         >
           Limpar busca
@@ -90,10 +121,23 @@ function HelpTopics() {
           Nenhuma resposta encontrada. Tente termos como “provas”, “sigilo” ou “custo”.
         </p>
       )}
-      {topics.map((topic) => (
+      <p className="text-sm text-slate-600">
+        Use Tab para percorrer os tópicos. Nos títulos, use as setas para navegar entre eles.
+      </p>
+      {topics.map((topic, index) => (
         <article key={topic.id} className="border-b border-slate-300 py-4">
           <p className="text-sm font-medium text-slate-600">{topic.category}</p>
-          <h2 className="mt-1 font-semibold">{topic.title}</h2>
+          <h2
+            ref={(element) => {
+              if (element) headingsRef.current.set(topic.id, element);
+              else headingsRef.current.delete(topic.id);
+            }}
+            tabIndex={0}
+            onKeyDown={(event) => navigateTopics(event, index)}
+            className="mt-1 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {topic.title}
+          </h2>
           <p className="mt-2 leading-7 text-slate-700">{topic.answer}</p>
           {topic.link && (
             <Link to={topic.link} className="inline-flex min-h-11 items-center underline">

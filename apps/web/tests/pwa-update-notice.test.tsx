@@ -29,6 +29,84 @@ afterEach(() => {
 });
 
 describe("aviso de atualização PWA", () => {
+  it("limpa a falha de registro recuperado mesmo sem controlador", async () => {
+    const s = setup();
+    s.workers.controller = null;
+    s.workers.getRegistration.mockRejectedValueOnce(new Error("registro"));
+    render(<PwaUpdateNotice />);
+    await flush();
+    const retry = screen.getByRole("button", { name: "Tentar verificar novamente" });
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(s.registration.update).not.toHaveBeenCalled();
+  });
+
+  it("ignora rejeição de registro anterior à troca de controlador", async () => {
+    const s = setup();
+    let reject!: (error: Error) => void;
+    s.workers.getRegistration.mockReturnValueOnce(
+      new Promise((_, fail) => {
+        reject = fail;
+      }),
+    );
+    render(<PwaUpdateNotice />);
+    act(() => {
+      s.workers.dispatchEvent(new Event("controllerchange"));
+    });
+    await act(async () => {
+      reject(new Error("registro antigo"));
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("desabilita a tentativa offline e volta a verificar ao reconectar", async () => {
+    const s = setup();
+    s.registration.update.mockRejectedValueOnce(new Error("rede"));
+    render(<PwaUpdateNotice />);
+    await flush();
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    s.network.onLine = false;
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
+    expect(screen.getByText(/Sem conexão/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tentar verificar novamente" })).toBeDisabled();
+    s.network.onLine = true;
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    const retry = screen.getByRole("button", { name: "Tentar verificar novamente" });
+    expect(retry).toBeEnabled();
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(s.registration.update).toHaveBeenCalledTimes(2);
+  });
+
+  it("devolve o foco anterior ao dispensar o aviso pelo usuário", async () => {
+    setup(true);
+    render(
+      <>
+        <button>Conteúdo anterior</button>
+        <PwaUpdateNotice />
+      </>,
+    );
+    await flush();
+    const previous = screen.getByRole("button", { name: "Conteúdo anterior" });
+    const dismiss = screen.getByRole("button", { name: "Avisar depois" });
+    act(() => {
+      previous.focus();
+      dismiss.focus();
+    });
+    fireEvent.click(dismiss);
+    expect(previous).toHaveFocus();
+  });
+
   it("avisa para um novo worker após dispensa sem reabrir o mesmo aviso no foco", async () => {
     const s = setup(true);
     render(<PwaUpdateNotice />);
@@ -118,6 +196,21 @@ describe("aviso de atualização PWA", () => {
     await act(async () => {
       window.dispatchEvent(new Event("online"));
     });
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+  it("permite tentar novamente pelo teclado ou toque sem aguardar o intervalo", async () => {
+    const s = setup();
+    s.registration.update.mockRejectedValueOnce(new Error("rede"));
+    render(<PwaUpdateNotice />);
+    await flush();
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    const retry = screen.getByRole("button", { name: "Tentar verificar novamente" });
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(s.registration.update).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("status")).toBeNull();
   });
   it("descarta falha antiga após controllerchange e remove listeners ao desmontar", async () => {

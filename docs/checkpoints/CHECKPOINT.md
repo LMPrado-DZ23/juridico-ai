@@ -1,5 +1,15 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — diligências, ajuda e atualização PWA
+
+- Base `708b796`. O CI Web anterior [52043409070](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52043409070) apresentou falhas no E2E autenticado. O harness agora aguarda a hidratação do cabeçalho antes de instalar a sessão. A eficácia da correção depende do novo CI.
+- Preparada a interface de diligências com validação de entrada e resposta vinculada à empresa e ao modo. A rota proposta é `POST /api/diligencia`. O contrato permanece desabilitado até confirmação do backend. A interface limpa resultados ao mudar o termo ou perder conexão.
+- A ajuda ganhou anúncio de resultados e navegação por teclado. O aviso PWA permite nova tentativa, trata ausência de conexão e evita respostas antigas após troca de controlador.
+- Lint focal, typecheck e 28 testes focais passaram, todos com código 0. Os testes PWA e de diligência usam simulações. Homologação em navegador e backend real seguem pendentes. Revisões locais de PWA e diligências apontaram correções incorporadas.
+- A prioridade fiscal permanece no ADR-022, com motor próprio primeiro, OpenNota e Fiscal Contora como alternativas. A comparação comercial deve considerar unidades distintas e cotas vigentes. Nenhuma emissão foi habilitada.
+- Indicador formal frontend Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). Portões G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão independente exigida.
+- Próximo passo verificar a CI do SHA entregue e corrigir as falhas reais antes de promover evidências.
+
 ## Correções de integração Web e primeira pintura
 
 - Base `9ad5b2e`. Backend [52018628420](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628420) e guard [52018628431](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628431) passaram. O [frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52018628545) falhou em E2E autenticado e Lighthouse.

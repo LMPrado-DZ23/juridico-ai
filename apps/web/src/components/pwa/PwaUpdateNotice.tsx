@@ -12,7 +12,17 @@ export function PwaUpdateNotice() {
   const [waiting, setWaiting] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || isOnline());
+  const noticeRef = useRef<HTMLElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = () => {
+    if (noticeRef.current?.contains(document.activeElement) && previousFocus.current?.isConnected) {
+      previousFocus.current.focus();
+    }
+  };
   const observedWorker = useRef<ServiceWorker | null>(null);
+  const retryCheck = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -58,24 +68,43 @@ export function PwaUpdateNotice() {
       setFailed(false);
     };
     const loadRegistration = async () => {
-      try {
-        const value = await workers.getRegistration();
-        if (value) attach(value);
-        else void workers.ready?.then(attach).catch(() => {});
-      } catch {
-        if (!disposed && isOnline()) setFailed(true);
-      }
-    };
-    const check = async () => {
-      if (disposed || !isOnline() || checking || Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
-      lastCheck = Date.now();
-      checking = true;
       const current = generation;
       try {
-        if (!registration) await loadRegistration();
-        if (disposed || current !== generation || !registration || !workers.controller) return;
+        const value = await workers.getRegistration();
+        if (disposed || current !== generation) return;
+        if (value) attach(value);
+        else void workers.ready?.then(attach).catch(() => {});
+        return true;
+      } catch {
+        if (!disposed && current === generation && isOnline()) setFailed(true);
+        return false;
+      }
+    };
+    const check = async (manual = false) => {
+      if (
+        disposed ||
+        !isOnline() ||
+        checking ||
+        (!manual && Date.now() - lastCheck < CHECK_INTERVAL_MS)
+      )
+        return;
+      lastCheck = Date.now();
+      checking = true;
+      setChecking(true);
+      const current = generation;
+      try {
+        const loaded = registration ? true : await loadRegistration();
+        if (disposed || current !== generation) return;
+        if (!registration || !workers.controller) {
+          if (loaded) {
+            restoreFocus();
+            setFailed(false);
+          }
+          return;
+        }
         await registration.update();
         if (!disposed && current === generation) {
+          restoreFocus();
           setFailed(false);
           inspect();
         }
@@ -83,21 +112,28 @@ export function PwaUpdateNotice() {
         if (!disposed && current === generation && isOnline()) setFailed(true);
       } finally {
         checking = false;
+        if (!disposed) setChecking(false);
       }
     };
+    retryCheck.current = () => void check(true);
     const resume = () => {
+      setOnline(isOnline());
       void check();
     };
+    const offline = () => setOnline(false);
     workers.addEventListener("controllerchange", controllerChanged);
     window.addEventListener("focus", resume);
     window.addEventListener("online", resume);
+    window.addEventListener("offline", offline);
     void loadRegistration();
     return () => {
       disposed = true;
+      retryCheck.current = null;
       generation++;
       workers.removeEventListener("controllerchange", controllerChanged);
       window.removeEventListener("focus", resume);
       window.removeEventListener("online", resume);
+      window.removeEventListener("offline", offline);
       registration?.removeEventListener("updatefound", watchInstalling);
       installing?.removeEventListener("statechange", inspect);
     };
@@ -105,7 +141,19 @@ export function PwaUpdateNotice() {
 
   if ((!waiting || dismissed) && !failed) return null;
   return (
-    <aside role="status" className="border-b bg-muted px-4 py-3 text-sm">
+    <aside
+      ref={noticeRef}
+      role="status"
+      className="border-b bg-muted px-4 py-3 text-sm"
+      onFocus={(event) => {
+        if (
+          event.relatedTarget instanceof HTMLElement &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          previousFocus.current = event.relatedTarget;
+        }
+      }}
+    >
       {waiting && !dismissed ? (
         <>
           <p>
@@ -115,16 +163,30 @@ export function PwaUpdateNotice() {
           <button
             type="button"
             className="mt-2 min-h-11 underline"
-            onClick={() => setDismissed(true)}
+            onClick={() => {
+              restoreFocus();
+              setDismissed(true);
+            }}
           >
             Avisar depois
           </button>
         </>
       ) : (
-        <p>
-          Não foi possível verificar atualizações. A verificação será tentada novamente ao retornar
-          ao aplicativo.
-        </p>
+        <>
+          <p>
+            {online
+              ? "Não foi possível verificar atualizações. Você pode tentar novamente ao retornar ao aplicativo."
+              : "Sem conexão. Conecte-se para verificar atualizações."}
+          </p>
+          <button
+            type="button"
+            className="mt-2 min-h-11 underline"
+            disabled={checking || !online}
+            onClick={() => retryCheck.current?.()}
+          >
+            {checking ? "Verificando…" : "Tentar verificar novamente"}
+          </button>
+        </>
       )}
     </aside>
   );

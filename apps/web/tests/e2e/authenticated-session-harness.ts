@@ -75,6 +75,12 @@ export async function reloadAuthenticated(page: Page) {
 
 export async function gotoAuthenticated(page: Page, path: string) {
   await page.goto("/");
+  // Aguarde a hidratação do cabeçalho antes de alterar a rota no histórico.
+  // O botão só é habilitado pelo efeito do componente no cliente.
+  await page.waitForFunction(() => {
+    const menu = document.querySelector('button[aria-label="Abrir menu"]');
+    return menu instanceof HTMLButtonElement && !menu.disabled;
+  });
   await page.evaluate(async () => {
     const modulePath = "/src/integrations/supabase/client.ts";
     const { supabase } = await import(/* @vite-ignore */ modulePath);
