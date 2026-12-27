@@ -1,3 +1,4 @@
+import { ApiClientError } from "@/services/api-client";
 import { ProcessReconciliationNotice } from "./ProcessReconciliationNotice";
 import { useParams } from "@tanstack/react-router";
 import {
@@ -48,7 +49,9 @@ import { processDetailMessage, processQueryMessage } from "./process-presentatio
 function RelatedUnavailable({ resource, error }: { resource: string; error: unknown }) {
   return (
     <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
-      {resource} — {processQueryMessage(error, "estes dados")} Nenhum dado foi exibido.
+      {error instanceof ApiClientError && error.kind === "unavailable"
+        ? `${resource} indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi exibido.`
+        : `${resource} — ${processQueryMessage(error, "estes dados")} Nenhum dado foi exibido.`}
     </div>
   );
 }
