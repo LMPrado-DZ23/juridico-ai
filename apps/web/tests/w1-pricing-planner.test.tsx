@@ -34,6 +34,10 @@ describe("planejamento de consulta de preços", () => {
     expect(screen.getByText(/Estimativa de custo por caso/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Casos por mês"), { target: { value: "0" } });
     expect(screen.queryByText(/Estimativa de custo por caso/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar valores iniciais" }));
+    expect(screen.getByLabelText("Casos por mês")).toHaveValue(1);
+    expect(screen.getByLabelText("Perfil")).toHaveFocus();
+    expect(screen.getByText(/Estimativa de custo por caso/)).toBeTruthy();
   });
   it("atualiza o perfil e a quantidade sem divulgar valores", () => {
     render(<PricingPlanner />);

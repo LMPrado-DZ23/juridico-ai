@@ -21,7 +21,10 @@ export function queryDiligence(
     signal: scope.signal,
     headers: tenantPrecondition(scope.companyId),
     schema: DiligenceResponseSchema.refine(
-      (data) => data.company_id === scope.companyId && data.modo === mode,
+      (data) =>
+        data.company_id === scope.companyId &&
+        data.modo === mode &&
+        data.valor_consultado === value,
     ),
   });
 }

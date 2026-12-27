@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — validação de diligências e estados offline
+
+- Base `9009bc4`. Backend [52050419997](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419997) e guard [52050419986](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419986) passaram. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52050419971) falhou nos E2E autenticados. A matriz visual encontrou HTTP 404 na fila de aprovação, agora mantida indisponível até confirmação do contrato.
+- Revisão independente da diligência identificou validação insuficiente de identificadores, ausência de correlação da resposta e fontes não verificáveis. O contrato proposto passou a validar DVs de CNJ e CNPJ, incluindo CNPJ alfanumérico, correlacionar o valor consultado e exigir fonte HTTPS, conector conhecido e IDs únicos. A rota continua desabilitada.
+- Na perda de conexão a diligência limpa a entrada e os resultados e oculta atalhos externos. A lista de processos diferencia consulta pausada de lista vazia. O planejador de preços devolve foco ao perfil após restaurar.
+- Lint focal e typecheck passaram. Testes de diligência, identificadores, lista offline e preços passaram em execuções focais após corrigir fixtures inválidas. A primeira rodada falhou por erro de sintaxe e fixtures, corrigidos no código atual. Contratos e isolamento no backend real continuam sem homologação.
+- O preflight de processos permanece bloqueado pela configuração CORS do backend. A correção deve incluir validação da empresa no servidor. Foi solicitada decisão do dono para ampliar o escopo de W-1.
+- Indicador formal Web 0/121, celular 0/5, computador sem MUST e total 0/134, todos 0%. G-WEB-1 a G-WEB-3 abertos. Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para Web. Risco principal é integração autenticada e revisão independente exigida.
 ## Checkpoint — regressões de foco e diagnóstico de CI
 
 - SHA `25cad40`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985704) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985667) passaram. [Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52047985779) apresentou falhas nos E2E autenticados.

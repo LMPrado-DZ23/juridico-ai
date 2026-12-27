@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   formatCostPerCase,
   quotePricing,
@@ -34,6 +34,7 @@ const profiles = [
 ] as const;
 
 export function PricingPlanner({ pricing = publicPricing }: { pricing?: ApprovedPricing }) {
+  const profileSelect = useRef<HTMLSelectElement>(null);
   const [profileId, setProfileId] = useState<string>("escritorio");
   const [users, setUsers] = useState("1");
   const [cases, setCases] = useState("1");
@@ -46,6 +47,7 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
   const changed = profileId !== "escritorio" || users !== "1" || cases !== "1";
 
   function resetPlan() {
+    profileSelect.current?.focus();
     setProfileId("escritorio");
     setUsers("1");
     setCases("1");
@@ -64,6 +66,7 @@ export function PricingPlanner({ pricing = publicPricing }: { pricing?: Approved
         <label className="grid gap-2 text-sm font-semibold">
           Perfil
           <select
+            ref={profileSelect}
             value={profile.id}
             onChange={(event) => setProfileId(event.target.value)}
             className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-normal"

@@ -18,7 +18,7 @@ const modes: { id: DiligenceMode; label: string; hint: string }[] = [
     label: "Tema jurídico",
     hint: "O tema será enviado aos conectores públicos habilitados. Não inclua nomes, CPF ou dados sigilosos.",
   },
-  { id: "cnpj", label: "CNPJ", hint: "Informe os 14 dígitos do CNPJ." },
+  { id: "cnpj", label: "CNPJ", hint: "Informe os 14 caracteres do CNPJ." },
   { id: "cep", label: "CEP", hint: "Informe os 8 dígitos do CEP." },
 ];
 const portals = [
@@ -50,6 +50,7 @@ export function DiligenceWorkspace({ userId, companyId, search = queryDiligence 
     wasOffline.current = !online;
     if (!online) {
       active.current?.abort();
+      setValue("");
       setResult(null);
       setMessage("Sem conexão. Nenhuma consulta será enviada.");
     }
@@ -140,7 +141,7 @@ export function DiligenceWorkspace({ userId, companyId, search = queryDiligence 
       <p role="status" aria-live="polite">
         {busy ? "Consultando fontes…" : message}
       </p>
-      {mode === "termo" && (
+      {online && mode === "termo" && (
         <aside className="space-y-2" aria-label="Portais externos">
           <p className="text-sm">
             Para nome ou CPF, consulte o portal externo. O termo não será enviado automaticamente.

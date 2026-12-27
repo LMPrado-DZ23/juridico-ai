@@ -10,6 +10,9 @@ import { ApprovalQueueView } from "../components/ApprovalQueueView";
 import { useAuth } from "@/hooks/use-auth";
 import type { ComponentProps } from "react";
 
+// A rota de fila ainda nao existe no FastAPI desta versao.
+const APPROVAL_QUEUE_CONTRACT_VERIFIED = false;
+
 export default function LegalDraftsPage({
   initialTab = "pecas",
   editor,
@@ -77,9 +80,14 @@ export default function LegalDraftsPage({
           </div>
         </header>
 
-        {isQueue ? (
+        {isQueue &&
+        APPROVAL_QUEUE_CONTRACT_VERIFIED &&
+        user &&
+        profile?.company_id &&
+        profile.id === user.id ? (
           <ApprovalQueueView userId={user?.id ?? ""} companyId={profile?.company_id ?? ""} />
-        ) : DRAFT_WORKSPACE_CONTRACT_VERIFIED &&
+        ) : !isQueue &&
+          DRAFT_WORKSPACE_CONTRACT_VERIFIED &&
           user &&
           profile?.company_id &&
           profile.id === user.id ? (
@@ -90,7 +98,7 @@ export default function LegalDraftsPage({
             canCreate={isAdmin || permissions.includes("draft.create")}
             canEdit={isAdmin || permissions.includes("draft.edit")}
           />
-        ) : editor ? (
+        ) : !isQueue && editor ? (
           <>
             {!online && (
               <Alert role="status">

@@ -88,6 +88,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
     isLoading,
     isError,
     isFetching,
+    fetchStatus,
     error,
     refetch,
   } = useProcessListPage(
@@ -451,7 +452,18 @@ function ProcessesListContent({ scope }: { scope: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
+              {fetchStatus === "paused" && !rawPage ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-muted-foreground"
+                    role="status"
+                  >
+                    Sem conexão com o serviço. Conecte-se à rede para carregar os processos. A
+                    consulta será retomada ao reconectar.
+                  </TableCell>
+                </TableRow>
+              ) : isLoading ? (
                 <TableRow>
                   <TableCell
                     colSpan={6}
