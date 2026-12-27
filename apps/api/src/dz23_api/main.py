@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
                 "Authorization",
                 "Content-Type",
                 "Idempotency-Key",
+                "X-Expected-Company-Id",
                 "X-Request-ID",
             ],
         )

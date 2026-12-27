@@ -145,6 +145,53 @@ def test_api_lists_only_the_membership_tenant_and_hides_tenant_id():
     assert all("tenant_id" not in item for item in body["items"])
 
 
+def test_expected_company_is_a_precondition_not_a_tenant_selector():
+    headers = _headers(subject="user-a", tenant_id=TENANT_A)
+    client = _client()
+    matching = client.get(
+        "/api/v1/casos", headers={**headers, "X-Expected-Company-Id": str(TENANT_A)}
+    )
+    assert matching.status_code == 200
+    assert [item["title"] for item in matching.json()["items"]] == ["Caso A"]
+
+    changed = client.get(
+        "/api/v1/casos", headers={**headers, "X-Expected-Company-Id": str(TENANT_B)}
+    )
+    assert changed.status_code == 409
+    assert changed.json()["code"] == "tenant_context_changed"
+
+    malformed = client.get("/api/v1/casos", headers={**headers, "X-Expected-Company-Id": "invalid"})
+    assert malformed.status_code == 400
+    assert malformed.json()["code"] == "invalid_company_precondition"
+
+
+def test_expected_company_does_not_resolve_ambiguous_membership():
+    headers = _headers(subject="user-multi", tenant_id=None)
+    response = _client().get(
+        "/api/v1/casos", headers={**headers, "X-Expected-Company-Id": str(TENANT_A)}
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "tenant_selection_required"
+
+
+def test_changed_company_precondition_does_not_write_a_case():
+    response = _client().post(
+        "/api/v1/casos",
+        headers={
+            **_headers(subject="user-a", tenant_id=TENANT_A),
+            "X-Expected-Company-Id": str(TENANT_B),
+        },
+        json={"title": "Caso não gravado por contexto alterado"},
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "tenant_context_changed"
+    with psycopg.connect(_admin_url()) as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM f102_cases WHERE title = %s",
+            ("Caso não gravado por contexto alterado",),
+        ).fetchone() == (0,)
+
+
 def test_api_returns_404_for_a_case_owned_by_another_tenant():
     with psycopg.connect(_admin_url()) as conn:
         case_b = conn.execute(

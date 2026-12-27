@@ -1,5 +1,10 @@
 # Progresso do frontend
 
+## Checkpoint — integração de empresa no navegador
+
+- Correção específica de CORS e precondição autorizada pelo proprietário. 136 testes locais e Ruff passaram. Revisão independente estática concluída. PostgreSQL e E2E autenticado aguardam CI.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — orientação e foco das chaves de acesso
 
 - Login, onboarding e segurança da conta usam comandos em português e guia para cadastro local ou por celular. Foco e recuperação de erros foram ajustados após revisão independente.

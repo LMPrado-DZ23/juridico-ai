@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — CORS e precondição de empresa autorizados
+
+- O proprietário autorizou a fatia específica de backend. CORS aceita `X-Expected-Company-Id` somente nas origens configuradas. O servidor compara o UUID com a empresa resolvida pela identidade e associação ativa antes de executar a operação. O cabeçalho não seleciona empresa.
+- Entrada inválida ou duplicada recebe 400; contexto divergente recebe 409. Clientes antigos sem o cabeçalho mantêm o comportamento anterior.
+- Ruff e formatação passaram. 136 testes unitários e de contrato passaram localmente. A revisão independente examinou o diff e não identificou bloqueador. Os testes novos com PostgreSQL e E2E autenticado aguardam CI do SHA enviado. O banco local de teste não está configurado.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. A homologação e a aprovação formal da matriz continuam necessárias.
+
 ## Checkpoint — orientação e foco das chaves de acesso
 
 - Login usa “Entrar com chave de acesso” e “Entrar com senha”. O cadastro oferece “Criar chave de acesso” e “Agora não”. O guia explica as opções oferecidas pelo navegador para aparelho local e celular.
