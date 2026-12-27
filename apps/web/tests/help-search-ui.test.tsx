@@ -2,12 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-router", () => ({
-  createFileRoute: () => () => ({}),
   Link: ({ children }: { children: React.ReactNode }) => <a href="#ajuda">{children}</a>,
 }));
 vi.mock("@/components/public/PublicPageShell", () => ({ PublicPageShell: () => null }));
 
-import { HelpTopics } from "../src/routes/ajuda";
+import { HelpTopics } from "../src/components/public/HelpPage";
 
 afterEach(cleanup);
 

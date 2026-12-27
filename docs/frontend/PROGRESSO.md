@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+## Checkpoint — navegação, retorno ao portal e CI público
+
+- Base `7f2a531`. A execução pública anterior atingiu o limite de 25 minutos. O workflow agora distribui a mesma cobertura por navegador, mantendo a verificação agregada. A autenticação em Firefox e WebKit ainda depende da correção do preflight no backend para o cabeçalho de empresa.
+- O login consome o destino interno uma vez por tentativa e permite repetir navegação rejeitada. Os testes locais focais passaram com provedores simulados. O teste do portal usa origem explícita e credenciais no mock. Revisões locais focais passaram. Qwen adversarial e Antigravity continuam pendentes para alterações sensíveis, que aguardam revisão do Claude.
+- Ajuda e configurações tiveram componentes separados dos módulos de rota. Typecheck e lint focal passaram. O E2E FE-PORTAL-02 passou em Chromium com API e provedor sintéticos em origens distintas (1/1). Build e testes completos devem ser confirmados no CI do novo SHA.
+- Indicador oficial Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Produto 0/66 em matriz separada. G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente.
+
 ## Checkpoint — sessão do portal e metadados de ajuda
 
 - Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Denominadores inalterados.

@@ -23,10 +23,16 @@ jobs:
     name: Web — typecheck, testes e build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    needs: public-e2e
+    if: ${{ !cancelled() }}
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
     steps:
+      - name: Confirmar E2E público em todos os navegadores
+        env:
+          PUBLIC_E2E_RESULT: ${{ needs.public-e2e.result }}
+        run: test "$PUBLIC_E2E_RESULT" = success
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Setup Node.js
@@ -48,17 +54,9 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
-      - name: Install browsers for public E2E
-        run: npm --workspace apps/web exec -- playwright install --with-deps chromium firefox webkit
       - name: Restore Linux native parser binding
         working-directory: apps/web
         run: npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
-      - name: Public E2E, axe and keyboard
-        env:
-          E2E_START_SERVER: "1"
-        run: >-
-          npm --workspace apps/web run test:e2e --
-          --project=chromium --project=firefox --project=webkit --project=mobile-chromium
       - name: Lighthouse performance, accessibility and SEO
         run: npx --yes @lhci/cli@0.15.1 autorun --config=./lighthouserc.cjs
         working-directory: apps/web
@@ -81,6 +79,53 @@ jobs:
           path: apps/web/.lighthouseci
           include-hidden-files: true
           if-no-files-found: warn
+
+  public-e2e:
+    name: E2E público — ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: webkit
+            browser: webkit
+          - project: mobile-chromium
+            browser: chromium
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-synthetic-public-key
+      E2E_START_SERVER: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c245446ce99c712801be5aa0f16c1c1a454 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install browser and native parser binding
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps ${{ matrix.browser }}
+          npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
+      - name: Public E2E, axe and keyboard
+        run: npm --workspace apps/web run test:e2e -- --project=${{ matrix.project }}
+      - name: Upload public E2E evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: public-e2e-${{ matrix.project }}
+          if-no-files-found: warn
+          path: |
+            apps/web/test-results
+            apps/web/playwright-report
 
   authenticated-mcp-e2e:
     name: E2E autenticado MCP — ${{ matrix.browser }}

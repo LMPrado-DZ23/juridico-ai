@@ -1,4 +1,5 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { parseAppSearch } from "../src/lib/parse-search";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,13 +9,12 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
-  createFileRoute: () => () => ({ useSearch: () => state.search }),
   Link: ({ children }: { children: React.ReactNode }) => <a href="#ajuda">{children}</a>,
 }));
 vi.mock("@/components/public/PublicPageShell", () => ({
   PublicPageShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-import { HelpPage } from "../src/routes/ajuda";
+import { HelpPage } from "../src/components/public/HelpPage";
 import { helpSearchHead, validateHelpSearch } from "../src/lib/help-search-route";
 
 afterEach(() => {
@@ -51,18 +51,18 @@ describe("parâmetros públicos da ajuda", () => {
     state.search = validateHelpSearch({ q: "Matriz de provas" });
     window.history.replaceState({ key: "historico" }, "", "/ajuda?q=Matriz%20de%20provas");
     const replace = vi.spyOn(window.history, "replaceState");
-    const html = renderToString(<HelpPage />);
+    const html = renderToString(<HelpPage search={state.search} />);
     expect(html).toContain("Matriz de provas");
     expect(replace).not.toHaveBeenCalled();
-    const view = render(<HelpPage />);
+    const view = render(<HelpPage search={state.search} />);
     await waitFor(() => expect(window.location.search).toBe(""));
     expect(window.location.pathname).toBe("/ajuda");
     expect(window.history.state).toEqual({ key: "historico" });
     expect(replace).toHaveBeenCalledTimes(1);
-    view.rerender(<HelpPage />);
+    view.rerender(<HelpPage search={state.search} />);
     expect(replace).toHaveBeenCalledTimes(1);
     state.search = validateHelpSearch({});
-    view.rerender(<HelpPage />);
+    view.rerender(<HelpPage search={state.search} />);
     expect(screen.getByRole("searchbox")).toHaveValue("Matriz de provas");
     expect(screen.getByRole("heading", { name: "Matriz de provas" })).toBeTruthy();
     expect(replace).toHaveBeenCalledTimes(1);
@@ -70,7 +70,30 @@ describe("parâmetros públicos da ajuda", () => {
 
   it("informa a rejeição ao usuário", () => {
     state.search = validateHelpSearch({ q: ["um", "dois"] });
-    render(<HelpPage />);
+    render(<HelpPage search={state.search} />);
     expect(screen.getByRole("alert").textContent).toContain("único termo de texto");
+  });
+
+  it("hidrata o HTML da busca sem divergências e preserva os resultados após limpar a URL", async () => {
+    const search = validateHelpSearch({ q: "Matriz de provas" });
+    window.history.replaceState({ key: "historico" }, "", "/ajuda?q=Matriz%20de%20provas");
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(<HelpPage search={search} />);
+    document.body.append(container);
+    const onRecoverableError = vi.fn();
+    let root: Root | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <HelpPage search={search} />, { onRecoverableError });
+      });
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(window.location.search).toBe("");
+      expect(window.history.state).toEqual({ key: "historico" });
+      expect(screen.getByRole("searchbox")).toHaveValue("Matriz de provas");
+      expect(screen.getByRole("heading", { name: "Matriz de provas" })).toBeTruthy();
+    } finally {
+      await act(async () => root?.unmount());
+      container.remove();
+    }
   });
 });

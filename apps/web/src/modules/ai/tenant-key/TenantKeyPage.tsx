@@ -165,10 +165,11 @@ function TenantKeyControls({
   }, [validationAttempt]);
 
   useEffect(() => {
+    const mutationVersion = mutationGeneration;
     mounted.current = true;
     return () => {
       mounted.current = false;
-      mutationGeneration.current++;
+      mutationVersion.current++;
       challengeRequest.current?.abort();
       mutationRequest.current?.abort();
     };

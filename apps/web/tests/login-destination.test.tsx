@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   isSafeLoginDestination,
@@ -67,6 +67,79 @@ afterEach(() => {
 });
 
 describe("destino seguro do login", () => {
+  it.each(["erro", "sem sessão", "verificação recusada"] as const)(
+    "ignora resposta tardia após invalidação — %s",
+    async (result) => {
+      let resolve!: (value: unknown) => void;
+      const pending = new Promise((done) => {
+        resolve = done;
+      });
+      if (result === "verificação recusada") mocks.verify.mockReturnValueOnce(pending);
+      else mocks.signIn.mockReturnValueOnce(pending);
+      render(<LoginPage />);
+      await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
+      fireEvent.change(screen.getByLabelText("E-mail"), {
+        target: { value: "teste@example.test" },
+      });
+      fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
+      fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+      if (result === "verificação recusada")
+        await waitFor(() => expect(mocks.verify).toHaveBeenCalled());
+      act(() => window.dispatchEvent(new Event("session-invalidated")));
+      await act(async () => {
+        resolve(
+          result === "erro"
+            ? { error: new Error("falha") }
+            : result === "sem sessão"
+              ? { data: { session: null }, error: null }
+              : false,
+        );
+        await pending;
+      });
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(mocks.navigate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("permite repetir navegação rejeitada com o destino original", async () => {
+    rememberLoginDestination("/portal-cliente/processos");
+    mocks.offer.mockResolvedValueOnce(true);
+    mocks.navigate
+      .mockRejectedValueOnce(new Error("falha temporária"))
+      .mockResolvedValueOnce(undefined);
+    render(<LoginPage />);
+    await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "teste@example.test" } });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+    const complete = await screen.findByRole("button", { name: "Concluir cadastro de passkey" });
+    fireEvent.click(complete);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível abrir o destino");
+    fireEvent.click(complete);
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledTimes(2));
+    expect(mocks.navigate.mock.calls).toEqual([
+      [{ to: "/portal-cliente/processos", replace: true }],
+      [{ to: "/portal-cliente/processos", replace: true }],
+    ]);
+  });
+
+  it("não consome o destino novamente enquanto a navegação aguarda validação", async () => {
+    rememberLoginDestination("/portal-cliente/processos");
+    mocks.offer.mockResolvedValueOnce(true);
+    mocks.navigate.mockReturnValueOnce(new Promise(() => {}));
+    render(<LoginPage />);
+    await waitFor(() => expect(screen.queryByText("Verificando sua sessão…")).toBeNull());
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "teste@example.test" } });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-sintetica" } });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar com senha e 2FA" }));
+    const complete = await screen.findByRole("button", { name: "Concluir cadastro de passkey" });
+    fireEvent.click(complete);
+    fireEvent.click(complete);
+    expect(mocks.navigate).toHaveBeenCalledTimes(1);
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: "/portal-cliente/processos", replace: true });
+    expect(takeLoginDestination()).toBe("/dashboard");
+  });
+
   it.each([
     "https://externo.test",
     "//externo.test",

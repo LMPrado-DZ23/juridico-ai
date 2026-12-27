@@ -47,15 +47,36 @@ export function LoginPage() {
   const [checkingSession, setCheckingSession] = useState(isAuthConfigured);
   const sessionGeneration = useRef(0);
   const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const loginNavigation = useRef<{ destination: string; started: boolean } | null>(null);
   const navigateAfterLogin = useCallback(() => {
-    void navigate({ to: takeLoginDestination() as never, replace: true });
-  }, [navigate]);
+    const attempt = loginNavigation.current ?? {
+      destination: takeLoginDestination(),
+      started: false,
+    };
+    loginNavigation.current = attempt;
+    if (attempt.started) return;
+    attempt.started = true;
+    void (async () => {
+      try {
+        await navigateRef.current({ to: attempt.destination as never, replace: true });
+      } catch {
+        if (loginNavigation.current !== attempt) return;
+        attempt.started = false;
+        setSubmitError("Não foi possível abrir o destino. Tente entrar novamente.");
+      }
+    })();
+  }, []);
   useEffect(() => {
     if (!isAuthConfigured) return;
     let active = true;
     const generation = sessionGeneration;
     const invalidateTicket = () => {
       ++sessionGeneration.current;
+      loginNavigation.current = null;
+      setLoading(false);
+      setSubmitError(null);
     };
     window.addEventListener(LEGACY_SESSION_INVALIDATED, invalidateTicket);
     const ticket = ++sessionGeneration.current;
@@ -108,10 +129,9 @@ export function LoginPage() {
       setFactorId(factor);
       return;
     }
-    if (
-      !(await verifyLegacySession(session.user.id, isCurrent, session.access_token)) ||
-      !isCurrent()
-    ) {
+    const verified = await verifyLegacySession(session.user.id, isCurrent, session.access_token);
+    if (!isCurrent()) return;
+    if (!verified) {
       setSubmitError("Não foi possível validar sua sessão. Entre novamente.");
       return;
     }
@@ -140,7 +160,7 @@ export function LoginPage() {
       if (isCurrent())
         setSubmitError("Não foi possível entrar com a passkey. Tente novamente ou use sua senha.");
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
@@ -157,7 +177,7 @@ export function LoginPage() {
     } catch {
       if (isCurrent()) setSubmitError("Não foi possível concluir o acesso. Tente novamente.");
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
@@ -174,6 +194,7 @@ export function LoginPage() {
         email,
         password,
       });
+      if (!isCurrent()) return;
 
       if (error) {
         const message = "Não foi possível entrar. Confira seus dados e tente novamente.";
@@ -190,7 +211,7 @@ export function LoginPage() {
       const message = "O serviço de autenticação está indisponível. Tente novamente em instantes.";
       if (isCurrent()) setSubmitError(message);
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   };
 

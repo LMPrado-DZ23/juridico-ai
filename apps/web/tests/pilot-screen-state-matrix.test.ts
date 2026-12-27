@@ -165,7 +165,7 @@ const screens: ScreenAcceptance[] = [
   },
   {
     id: "painel-administrativo",
-    source: "src/routes/configuracoes/index.tsx",
+    source: "src/modules/settings/pages/SettingsPage.tsx",
     states: {
       loading: { kind: "explicit", pattern: /loading|role="status"/ },
       empty: { kind: "explicit", pattern: /Nenhum|nenhum|indisponível|sem dados/i },

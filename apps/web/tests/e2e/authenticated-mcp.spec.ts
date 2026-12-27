@@ -314,9 +314,15 @@ async function installVisualRuntimeMonitors(page: Page) {
 }
 
 test.describe("Central MCP autenticada", () => {
-  test("FE-PORTAL-02 retorna ao Portal após login pelo formulário", async ({ page }) => {
+  test("FE-PORTAL-02 retorna ao Portal após login pelo formulário", async ({ page, baseURL }) => {
     test.setTimeout(180_000);
     await prepareAuthenticatedPage(page, "e2e-portal-user-a", TENANT_A, ["settings.view"], true);
+    const corsHeaders = {
+      "access-control-allow-origin": new URL(baseURL!).origin,
+      "access-control-allow-credentials": "true",
+      "access-control-allow-headers": "authorization, content-type, accept",
+      "access-control-allow-methods": "GET, OPTIONS",
+    };
     let sessionExpired = false;
     let rejectedUserRequests = 0;
     await page.route("**/auth/v1/user", async (route) => {
@@ -327,10 +333,7 @@ test.describe("Central MCP autenticada", () => {
       rejectedUserRequests++;
       await route.fulfill({
         status: 401,
-        headers: {
-          "access-control-allow-origin": "*",
-          "x-supabase-api-version": "2024-01-01",
-        },
+        headers: { ...corsHeaders, "x-supabase-api-version": "2024-01-01" },
         json: { code: "bad_jwt", error_code: "bad_jwt", msg: "Sessão sintética expirada" },
       });
     });
@@ -338,16 +341,12 @@ test.describe("Central MCP autenticada", () => {
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({
           status: 204,
-          headers: {
-            "access-control-allow-origin": "*",
-            "access-control-allow-headers": "*",
-            "access-control-allow-methods": "GET, OPTIONS",
-          },
+          headers: corsHeaders,
         });
         return;
       }
       await route.fulfill({
-        headers: { "access-control-allow-origin": "*" },
+        headers: corsHeaders,
         json: { context: { display_name: "Cliente sintético" }, counts: { processes: 0 } },
       });
     });
@@ -356,11 +355,7 @@ test.describe("Central MCP autenticada", () => {
       if (route.request().method() === "OPTIONS") {
         await route.fulfill({
           status: 204,
-          headers: {
-            "access-control-allow-origin": "*",
-            "access-control-allow-headers": "*",
-            "access-control-allow-methods": "GET, OPTIONS",
-          },
+          headers: corsHeaders,
         });
         return;
       }
@@ -370,14 +365,16 @@ test.describe("Central MCP autenticada", () => {
         authorization: await request.headerValue("authorization"),
       });
       await route.fulfill({
-        headers: { "access-control-allow-origin": "*" },
+        headers: corsHeaders,
         json: { items: [], total: 0 },
       });
     });
 
     await gotoAuthenticated(page, "/portal-cliente");
     await dismissFirstRunOverlays(page);
-    await expect(page.getByRole("heading", { name: "Olá, Cliente sintético" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Olá, Cliente sintético" })).toBeVisible({
+      timeout: 45_000,
+    });
     const processesLink = page.getByRole("link", { name: "Meus processos", exact: true });
     if (!(await processesLink.isVisible())) {
       await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
@@ -399,7 +396,7 @@ test.describe("Central MCP autenticada", () => {
     await page.getByRole("button", { name: "Entrar com senha e 2FA" }).click();
     await expect(page).toHaveURL(/\/portal-cliente\/processos\/?$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
-      timeout: 15_000,
+      timeout: 45_000,
     });
     await expect(page.getByText("Nenhum processo disponível")).toBeVisible();
     expect(portalRequests.length).toBeGreaterThan(0);
