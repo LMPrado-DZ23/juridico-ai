@@ -25,14 +25,14 @@ function base64Url(value: string | Buffer) {
   return Buffer.from(value).toString("base64url");
 }
 
-function token(subject: string, tenantId: string) {
+function token(subject: string, tenantId: string, scope = "mcp:read casos:read casos:write") {
   const now = Math.floor(Date.now() / 1000);
   const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = base64Url(
     JSON.stringify({
       sub: subject,
       tenant_id: tenantId,
-      scope: "mcp:read casos:read casos:write",
+      scope,
       iss: ISSUER,
       aud: AUDIENCE,
       iat: now,
@@ -50,8 +50,9 @@ async function prepareAuthenticatedPage(
   subject: string,
   tenantId: string,
   permissions = ["settings.view"],
+  portal = false,
 ) {
-  const accessToken = token(subject, tenantId);
+  const accessToken = token(subject, tenantId, portal ? "portal:read" : undefined);
   await page.route("**/api/v1/usuarios/responsaveis", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
   });
@@ -66,7 +67,7 @@ async function prepareAuthenticatedPage(
           id: subject,
           company_id: tenantId,
           role_id: "e2e-role-advogado",
-          role: { id: "e2e-role-advogado", name: "ADVOGADO" },
+          role: { id: "e2e-role-advogado", name: portal ? "CLIENTE_PORTAL" : "ADVOGADO" },
         }),
       });
       return;
@@ -93,7 +94,13 @@ async function prepareAuthenticatedPage(
     }
     await route.continue();
   });
-  await installAuthenticatedSession(page, { subject, tenantId, accessToken, permissions });
+  await installAuthenticatedSession(page, {
+    subject,
+    tenantId,
+    accessToken,
+    permissions,
+    role: portal ? "CLIENTE_PORTAL" : undefined,
+  });
 }
 
 async function dismissFirstRunOverlays(page: Page) {
@@ -307,6 +314,100 @@ async function installVisualRuntimeMonitors(page: Page) {
 }
 
 test.describe("Central MCP autenticada", () => {
+  test("FE-PORTAL-02 retorna ao Portal após login pelo formulário", async ({ page }) => {
+    test.setTimeout(180_000);
+    await prepareAuthenticatedPage(page, "e2e-portal-user-a", TENANT_A, ["settings.view"], true);
+    let sessionExpired = false;
+    let rejectedUserRequests = 0;
+    await page.route("**/auth/v1/user", async (route) => {
+      if (!sessionExpired || route.request().method() !== "GET") {
+        await route.fallback();
+        return;
+      }
+      rejectedUserRequests++;
+      await route.fulfill({
+        status: 401,
+        headers: {
+          "access-control-allow-origin": "*",
+          "x-supabase-api-version": "2024-01-01",
+        },
+        json: { code: "bad_jwt", error_code: "bad_jwt", msg: "Sessão sintética expirada" },
+      });
+    });
+    await page.route("**/api/v1/portal/resumo", async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-headers": "*",
+            "access-control-allow-methods": "GET, OPTIONS",
+          },
+        });
+        return;
+      }
+      await route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: { context: { display_name: "Cliente sintético" }, counts: { processes: 0 } },
+      });
+    });
+    const portalRequests: { method: string; authorization: string | null }[] = [];
+    await page.route("**/api/v1/portal/processos*", async (route) => {
+      if (route.request().method() === "OPTIONS") {
+        await route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-headers": "*",
+            "access-control-allow-methods": "GET, OPTIONS",
+          },
+        });
+        return;
+      }
+      const request = route.request();
+      portalRequests.push({
+        method: request.method(),
+        authorization: await request.headerValue("authorization"),
+      });
+      await route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json: { items: [], total: 0 },
+      });
+    });
+
+    await gotoAuthenticated(page, "/portal-cliente");
+    await dismissFirstRunOverlays(page);
+    await expect(page.getByRole("heading", { name: "Olá, Cliente sintético" })).toBeVisible();
+    const processesLink = page.getByRole("link", { name: "Meus processos", exact: true });
+    if (!(await processesLink.isVisible())) {
+      await page.getByRole("button", { name: "Abrir menu de navegação" }).click();
+    }
+    await expect(processesLink).toBeVisible();
+    portalRequests.length = 0;
+    sessionExpired = true;
+    await processesLink.click();
+    const reauthenticate = page.getByRole("link", { name: "Entrar novamente", exact: true });
+    await expect(reauthenticate).toBeVisible({ timeout: 45_000 });
+    expect(rejectedUserRequests).toBeGreaterThan(0);
+    expect(portalRequests).toHaveLength(0);
+    sessionExpired = false;
+    await reauthenticate.click();
+    await expect(page).toHaveURL(/\/auth\/login(?:\?|$)/);
+    await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible({ timeout: 45_000 });
+    await page.getByLabel("E-mail").fill("synthetic@e2e.invalid");
+    await page.getByLabel("Senha", { exact: true }).fill("synthetic-e2e-password");
+    await page.getByRole("button", { name: "Entrar com senha e 2FA" }).click();
+    await expect(page).toHaveURL(/\/portal-cliente\/processos\/?$/, { timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText("Nenhum processo disponível")).toBeVisible();
+    expect(portalRequests.length).toBeGreaterThan(0);
+    for (const request of portalRequests) {
+      expect(request.method).toBe("GET");
+      expect(request.authorization).toMatch(/^Bearer\s+.+/);
+    }
+  });
   test("executa leitura real no FastAPI/PostgreSQL para o tenant A", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
     const operation = page.waitForResponse(

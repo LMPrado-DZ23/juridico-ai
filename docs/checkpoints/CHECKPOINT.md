@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — retorno ao portal após expiração e SEO
+
+- Base `e3cb10d`. [Guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52075173002) e [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52075172997) passaram. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52075172964) passou em Chromium autenticado, Android e desktop. A suíte unitária falhou em uma asserção textual de SEO desatualizada; agora confere os metadados do helper de ajuda. Firefox e WebKit continuam com a falha de preflight já registrada.
+- O aviso de sessão inválida preserva o destino interno permitido em memória e abre o login pelo roteador. O E2E cobre expiração durante navegação real no portal, login e retorno ao processo. Chromium passou com provedor e API sintéticos em mesma origem. Integração real permanece pendente.
+- Typecheck local passou. Quatro arquivos focais passaram com 34 testes, e o lint focal passou. A revisão interna funcional ficou parcial pela cobertura da nova tentativa. Qwen adversarial e Antigravity seguem pendentes para esta alteração sensível. Estado **aguarda revisão do Claude**, sem integração ao portão.
+- Indicador oficial Web 0/121 (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente.
+
 ## Checkpoint — filtros de processos e tipagem da página 404
 
 - Base entregue `7fd6c8b`. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52068241719) falhou no typecheck por acesso direto a `globalNotFound`; a correção verifica a presença da propriedade. Backend e guard passaram nesse SHA. Firefox e WebKit mantêm a falha de integração autenticada já registrada.

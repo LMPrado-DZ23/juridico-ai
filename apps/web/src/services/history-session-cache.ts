@@ -81,7 +81,7 @@ export async function withSessionValidationTimeout<T>(
 export function installHistorySessionValidation(
   history: ReturnType<typeof createRouter>["history"],
   validate: (pathname: string) => Promise<void>,
-  onFailure: (reason: SessionValidationFailure, retry?: () => void) => void,
+  onFailure: (reason: SessionValidationFailure, retry?: () => void, pathname?: string) => void,
   target: Window = window,
 ) {
   let generation = 0;
@@ -122,6 +122,7 @@ export function installHistorySessionValidation(
         onFailure(
           error instanceof SessionValidationError ? error.reason : "network",
           () => void check(pathname, retrySuccess, true),
+          pathname,
         );
       return false;
     }
@@ -207,7 +208,11 @@ export function installPageSessionValidation(
 }
 
 /** Aviso acessível independente da árvore congelada pelo navegador. */
-export function showSessionValidationNotice(reason: SessionValidationFailure, retry?: () => void) {
+export function showSessionValidationNotice(
+  reason: SessionValidationFailure,
+  retry?: () => void,
+  onLogin?: () => void,
+) {
   document.getElementById("session-validation-notice")?.remove();
   const notice = document.createElement("div");
   notice.id = "session-validation-notice";
@@ -226,6 +231,22 @@ export function showSessionValidationNotice(reason: SessionValidationFailure, re
     const link = document.createElement("a");
     link.href = "/auth/login";
     link.textContent = "Entrar novamente";
+    if (onLogin) {
+      link.addEventListener("click", (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+        event.preventDefault();
+        onLogin();
+      });
+    }
     notice.append(link);
   } else if (retry) {
     const button = document.createElement("button");

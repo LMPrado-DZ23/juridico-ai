@@ -6,6 +6,7 @@ import { isRejectedLegacySession } from "./services/auth/legacy-errors";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 import { createQueryClient } from "./services/query-client";
+import { rememberLoginDestination } from "./services/auth/login-destination";
 import {
   installHistorySessionValidation,
   revalidateApiProfile,
@@ -91,7 +92,11 @@ export const getRouter = () => {
         throw new SessionValidationError("network");
       }
     };
-    const failure = (reason: "network" | "invalid" | "unavailable", retry?: () => void) => {
+    const failure = (
+      reason: "network" | "invalid" | "unavailable",
+      retry?: () => void,
+      pathname?: string,
+    ) => {
       if (reason === "invalid") {
         const candidate = invalidCandidate;
         if (!candidate) return;
@@ -109,7 +114,10 @@ export const getRouter = () => {
             }
             invalidateLegacySession();
             queryClient.setQueryData(["session"], null);
-            showSessionValidationNotice(reason, retry);
+            showSessionValidationNotice(reason, retry, () => {
+              rememberLoginDestination(pathname);
+              void router.navigate({ to: "/auth/login", replace: true });
+            });
           })
           .catch(() => {
             if (

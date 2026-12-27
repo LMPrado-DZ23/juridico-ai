@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — sessão do portal e metadados de ajuda
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Denominadores inalterados.
+- O retorno ao portal após expiração passou em Chromium com serviços sintéticos. Testes locais de sessão e SEO passaram. A revisão externa da mudança de sessão e a integração real permanecem pendentes.
+- G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisões exigidas.
+
 ## Checkpoint — filtros e correção de typecheck
 
 - Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Produto mantém matriz separada de 0/66. Denominadores inalterados.

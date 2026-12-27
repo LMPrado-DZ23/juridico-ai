@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PUBLIC_SITE_ORIGIN } from "../src/lib/public-contact";
 import { indexablePublicPaths, isIndexablePublicRoute } from "../src/lib/public-route";
 import { applyRobotsHeader } from "../src/lib/seo-policy";
+import { helpSearchHead } from "../src/lib/help-search-route";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
@@ -36,6 +37,21 @@ describe("SEO público W-1", () => {
     for (const path of indexablePublicPaths) {
       const file = path === "/" ? "index" : path.slice(1);
       const route = read(`src/routes/${file}.tsx`);
+      if (path === "/ajuda") {
+        expect(route).toContain("helpSearchHead(match.search.q !== undefined)");
+        for (const hasQuery of [false, true]) {
+          const head = helpSearchHead(hasQuery);
+          expect(head.links).toContainEqual({
+            rel: "canonical",
+            href: `${PUBLIC_SITE_ORIGIN}/ajuda`,
+          });
+          expect(head.meta).toContainEqual({
+            property: "og:url",
+            content: `${PUBLIC_SITE_ORIGIN}/ajuda`,
+          });
+        }
+        continue;
+      }
       expect(route).toContain('rel: "canonical"');
       expect(route).toContain("og:url");
     }
