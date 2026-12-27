@@ -276,7 +276,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a, RQ-48 e, no rito do piloto, RQ-70, RQ-71, RQ-72a e RQ-72b; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42, RQ-44 a RQ-47, RQ-54 a RQ-67 e RQ-74 a RQ-83 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; RQ-53, RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70 a RQ-72 nas demais áreas fecham no G-AREA, e a RQ-73 no G-ESC-2; plano §12, §29, §31 e §32).
+- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a, RQ-48 e, no rito do piloto, RQ-70, RQ-71, RQ-72a e RQ-72b; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42, RQ-44 a RQ-47, RQ-54 a RQ-67 e RQ-74 a RQ-83 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; RQ-84 é do FECHAMENTO_PILOTO, antes da primeira venda; RQ-53, RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70, RQ-71 e RQ-72a nas demais áreas fecham no G-AREA, e a RQ-73 no G-ESC-2; plano §12, §29, §31 e §32).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2, G-LOCAL e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
@@ -305,7 +305,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 **Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Modelo comercial (25/12/2026, plano §32):** MC1 mensalidade fixa com chave própria de IA do cliente · MC2 IA DZ23 opcional depois do G6 · MC3 edições Nuvem e Local, a Local em trilha própria · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 tabela de preços é proposta até o G6 e a aprovação do dono · MC6 o cliente escolhe entre a IA dele (chave, conta autorizada pelo provedor ou modelo local) e a IA DZ23 (27/12/2026). Ratificação pelo merge do PR que introduz a §32.
+**Modelo comercial (25/12/2026, plano §32):** MC1 mensalidade fixa com chave própria de IA do cliente · MC2 IA DZ23 opcional depois do G6 · MC3 edições Nuvem e Local, a Local em trilha própria · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 tabela de preços é proposta até o G6 e a aprovação do dono · MC7 "pagou, usou": cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (§32.1.1) · MC6 o cliente escolhe entre a IA dele (chave, conta autorizada pelo provedor ou modelo local) e a IA DZ23 (27/12/2026). Ratificação pelo merge do PR que introduz a §32.
 
 **Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen Flash (`qwen3.8-flash`), Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
 
