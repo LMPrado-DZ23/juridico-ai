@@ -9,7 +9,7 @@ export function ConfirmedDeadlinesPanel({ caseId }: { caseId: string }) {
     <DeadlinePanel
       key={[identity.userId, identity.companyId, caseId].join(":")}
       caseId={caseId}
-      storageKey={["deadline-intent", identity.userId, identity.companyId, caseId].join(":")}
+      storageKey="dz23-deadline-intent"
     />
   );
 }
@@ -235,8 +235,8 @@ function DeadlinePanel({ caseId, storageKey }: { caseId: string; storageKey: str
             </p>
           )}
           <p>
-            Há uma tentativa de confirmação pendente. Confira os registros antes de repetir ou
-            encerrar.
+            Há uma tentativa de confirmação pendente nesta aba. Confira o processo e os registros
+            antes de repetir ou encerrar a tentativa.
           </p>
           <button
             type="button"
