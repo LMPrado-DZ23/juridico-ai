@@ -1,5 +1,12 @@
 # Progresso do frontend
 
+## Checkpoint — upload, abas, aprovações e instalação
+
+- Corrigidos o ciclo de instalação PWA, o nome e o encerramento de upload, a navegação das abas e a leitura paginada de versões aprovadas.
+- Typecheck, lint, build, testes focais e dois E2E públicos passaram localmente. A primeira execução E2E na porta padrão retornou 404; a execução em porta dedicada passou.
+- A API real de versões canônicas permanece sem homologação. O novo SHA precisa do CI para promover as linhas elegíveis.
+- Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) nesta fatia. Portões G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
 ## Checkpoint — acessibilidade da ajuda, instalação e menu
 
 - Corrigidos o alerta de busca inválida após busca válida, a comunicação e o foco após instalação PWA e a semântica do menu móvel.

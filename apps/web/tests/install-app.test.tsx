@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InstallApp } from "@/components/landing/InstallApp";
+import { captureInstallOffers, getInstallOffer } from "@/components/pwa/install-offer";
 
 afterEach(() => {
   cleanup();
@@ -8,6 +9,27 @@ afterEach(() => {
 });
 
 describe("instalação do aplicativo web", () => {
+  it("preserva a oferta recebida antes de montar a página inicial", async () => {
+    const stop = captureInstallOffers();
+    try {
+      const prompt = vi.fn().mockResolvedValue(undefined);
+      const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), {
+        prompt,
+        userChoice: Promise.resolve({ outcome: "dismissed" }),
+      });
+      window.dispatchEvent(offer);
+      expect(getInstallOffer()).toBe(offer);
+      render(<InstallApp />);
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Instalar aplicativo" }));
+      });
+      expect(prompt).toHaveBeenCalledOnce();
+      expect(getInstallOffer()).toBeNull();
+    } finally {
+      stop();
+    }
+  });
+
   it("preserva uma nova oferta enquanto o diálogo anterior termina", async () => {
     render(<InstallApp />);
     let finish!: () => void;

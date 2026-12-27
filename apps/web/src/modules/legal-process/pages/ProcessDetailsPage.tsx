@@ -33,7 +33,7 @@ import { ptBR } from "date-fns/locale";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProcessAgentWidget } from "@/modules/ai/agents/process/components/ProcessAgentWidget";
 import { useState } from "react";
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
@@ -44,6 +44,24 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { processDetailMessage, processQueryMessage } from "./process-presentation";
+
+const processTabs = [
+  { id: "events", label: "Movimentações", icon: History },
+  { id: "reminders", label: "Prazos", icon: AlertCircle },
+  { id: "fees", label: "Honorários", icon: Wallet },
+  { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
+  { id: "provas", label: "Provas", icon: Scale },
+  { id: "debate", label: "Debate", icon: MessageSquare },
+  { id: "inventario", label: "Inventário", icon: FolderOpen },
+  { id: "annotations", label: "Anotações", icon: MessageSquare },
+  { id: "history", label: "Histórico", icon: History },
+];
+
+function initialProcessTab(value: unknown): string {
+  return typeof value === "string" && processTabs.some((tab) => tab.id === value)
+    ? value
+    : "events";
+}
 
 function RelatedUnavailable({ resource, error }: { resource: string; error: unknown }) {
   return (
@@ -76,15 +94,20 @@ export function ProcessDetailsPage() {
     error: partiesError,
   } = useProcessParties(processId);
   const { data: fees, isError: feesUnavailable, error: feesError } = useProcessFees(processId);
-  const searchParams = useSearch({ strict: false }) as Record<string, string | undefined>;
-  const [aba, setAba] = useState<string>(searchParams?.aba ?? "events");
+  const searchParams = useSearch({ strict: false }) as Record<string, unknown>;
+  const navigate = useNavigate({ from: "/processos/$processId" });
+  const aba = initialProcessTab(searchParams?.aba);
 
   // A aba ativa vai para a URL apenas como identificador; nenhum conteúdo sigiloso é escrito nela.
   const trocarAba = (nova: string) => {
-    setAba(nova);
-    const params = new URLSearchParams(window.location.search);
-    params.set("aba", nova);
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, aba: nova }),
+      hash: true,
+      state: true,
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   type ProcessTask = {
@@ -353,26 +376,7 @@ export function ProcessDetailsPage() {
               aria-label="Seções do processo"
               className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent gap-8 mb-6 overflow-x-auto"
             >
-              {[
-                { id: "events", label: "Movimentações", icon: History },
-                {
-                  id: "reminders",
-                  label: "Prazos",
-                  icon: AlertCircle,
-                },
-                { id: "fees", label: "Honorários", icon: Wallet },
-                { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
-                { id: "provas", label: "Provas", icon: Scale },
-                { id: "debate", label: "Debate", icon: MessageSquare },
-                { id: "inventario", label: "Inventário", icon: FolderOpen },
-                {
-                  id: "annotations",
-                  label: "Anotações",
-                  icon: MessageSquare,
-                  count: annotations?.length,
-                },
-                { id: "history", label: "Histórico", icon: History },
-              ].map((tab) => (
+              {processTabs.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
@@ -380,12 +384,12 @@ export function ProcessDetailsPage() {
                 >
                   <tab.icon className="h-4 w-4 mr-2" />
                   {tab.label}
-                  {tab.count !== undefined && (
+                  {tab.id === "annotations" && (
                     <Badge
                       variant="secondary"
                       className="ml-2 h-5 w-5 p-0 flex items-center justify-center rounded-full text-[10px]"
                     >
-                      {tab.count}
+                      {annotations.length}
                     </Badge>
                   )}
                 </TabsTrigger>

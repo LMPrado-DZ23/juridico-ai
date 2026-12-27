@@ -203,7 +203,7 @@ describe("fila de aprovação FE-10-08", () => {
               },
         );
       const view = render(<ApprovalQueueView {...props} />);
-      fireEvent.click(await screen.findByRole("button", { name: "Abrir vers\u00e3o exata" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
       await waitFor(() => expect(digest).toHaveBeenCalledOnce());
       if (action === "reabrir") {
         fireEvent.click(screen.getByRole("button", { name: "Fechar vers\u00e3o" }));
@@ -225,6 +225,164 @@ describe("fila de aprovação FE-10-08", () => {
       }
     },
   );
+  it("abre na segunda pagina somente a versão exata da minuta autenticada", async () => {
+    request.mockImplementation(async (path, options) => {
+      if (path.includes("/versoes?cursor=")) {
+        return options.schema.parse({
+          items: [{ canonical_payload: canonicalPayload }],
+          company_id: props.companyId,
+          draft_id: item.minuta_id,
+          current_version: 4,
+          next_cursor: null,
+        });
+      }
+      if (path.endsWith("/versoes")) {
+        return options.schema.parse({
+          items: [{ canonical_payload: { ...canonicalPayload, versao: 4 } }],
+          company_id: props.companyId,
+          draft_id: item.minuta_id,
+          current_version: 4,
+          next_cursor: "pagina-2",
+        });
+      }
+
+      const payload = path.endsWith("/versoes")
+        ? [
+            { canonical_payload: { ...canonicalPayload, versao: 4, texto: "Versão posterior" } },
+            { canonical_payload: canonicalPayload },
+          ]
+        : queue;
+      return options.schema.parse(payload);
+    });
+    render(<ApprovalQueueView {...props} />);
+    const button = await screen.findByRole("button", { name: "Abrir versão exata" });
+    expect(request).toHaveBeenCalledTimes(1);
+    fireEvent.click(button);
+    expect(await screen.findByText("Texto da versão três")).toBeInTheDocument();
+    expect(screen.queryByText("Versão posterior")).not.toBeInTheDocument();
+    expect(request.mock.calls[1]?.[0]).toBe("/api/v1/minutas/minuta-teste/versoes");
+    expect(request.mock.calls[1]?.[1]).toMatchObject({
+      sensitive: true,
+      expectedUserId: props.userId,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Fechar versão" }));
+    expect(screen.queryByText("Texto da versão três")).not.toBeInTheDocument();
+  });
+
+  it("informa versao ausente apos paginar somente a versão exata da minuta autenticada", async () => {
+    request.mockImplementation(async (path, options) => {
+      if (path.includes("/versoes?cursor=")) {
+        return options.schema.parse({
+          items: [],
+          company_id: props.companyId,
+          draft_id: item.minuta_id,
+          current_version: 4,
+          next_cursor: null,
+        });
+      }
+      if (path.endsWith("/versoes")) {
+        return options.schema.parse({
+          items: [{ canonical_payload: { ...canonicalPayload, versao: 4 } }],
+          company_id: props.companyId,
+          draft_id: item.minuta_id,
+          current_version: 4,
+          next_cursor: "pagina-2",
+        });
+      }
+
+      const payload = path.endsWith("/versoes")
+        ? [
+            { canonical_payload: { ...canonicalPayload, versao: 4, texto: "Versão posterior" } },
+            { canonical_payload: canonicalPayload },
+          ]
+        : queue;
+      return options.schema.parse(payload);
+    });
+
+    render(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+    await waitFor(() =>
+      expect(request.mock.calls.some(([path]) => String(path).includes("/versoes?cursor="))).toBe(
+        true,
+      ),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/validar e abrir/);
+    expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument();
+  });
+
+  it.each(["empresa", "minuta", "campo extra", "cursor repetido"])(
+    "recusa pagina invalida: %s",
+    async (failure) => {
+      request.mockImplementation(async (path, options) => {
+        if (!path.includes("/versoes")) return options.schema.parse(queue);
+        const page = {
+          company_id: failure === "empresa" ? "outra-empresa" : props.companyId,
+          draft_id: failure === "minuta" ? "outra-minuta" : item.minuta_id,
+          current_version: 4,
+          items: [{ canonical_payload: { ...canonicalPayload, versao: 4 } }],
+          next_cursor: "pagina-2",
+          ...(failure === "campo extra" ? { extra: true } : {}),
+        };
+        return options.schema.parse(page);
+      });
+      render(<ApprovalQueueView {...props} />);
+      fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        /validar e abrir a versão solicitada/,
+      );
+      expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument();
+    },
+  );
+
+  it("envia a precondicao da empresa ao consultar a fila", async () => {
+    request.mockResolvedValueOnce(queue);
+    render(<ApprovalQueueView {...props} />);
+    await screen.findByRole("button", { name: "Abrir versão exata" });
+    expect(request.mock.calls[0]?.[1]).toMatchObject({
+      headers: { "X-Expected-Company-Id": props.companyId },
+      expectedUserId: props.userId,
+    });
+  });
+
+  it("recusa versao duplicada em paginas distintas mesmo apos encontrar a versao", async () => {
+    request.mockImplementation(async (path, options) => {
+      if (!path.includes("/versoes")) return options.schema.parse(queue);
+      return options.schema.parse({
+        company_id: props.companyId,
+        draft_id: item.minuta_id,
+        current_version: 4,
+        items: [{ canonical_payload: canonicalPayload }],
+        next_cursor: path.includes("?cursor=") ? null : "pagina-2",
+      });
+    });
+    render(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/validar e abrir/);
+    expect(request.mock.calls.some(([path]) => String(path).includes("?cursor="))).toBe(true);
+    expect(screen.queryByText(canonicalPayload.texto)).not.toBeInTheDocument();
+  });
+
+  it.each(["lista", "envelope"] as const)(
+    "recusa mais de 100 itens no formato legado %s",
+    async (format) => {
+      const versions = Array.from({ length: 101 }, (_, i) => ({
+        canonical_payload: { ...canonicalPayload, versao: 100 + i },
+      }));
+      request.mockImplementation(async (path, options) => {
+        if (!path.includes("/versoes")) return options.schema.parse(queue);
+        const response = format === "lista" ? versions : { items: versions };
+        return options.schema.parse(response);
+      });
+      render(<ApprovalQueueView {...props} />);
+      fireEvent.click(await screen.findByRole("button", { name: "Abrir versão exata" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent(/validar e abrir/);
+      const schema = request.mock.calls[1]?.[1]?.schema;
+      expect(schema?.safeParse(format === "lista" ? versions : { items: versions }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it("abre sob demanda somente a versão exata da minuta autenticada", async () => {
     request.mockImplementation(async (path, options) => {
       const payload = path.endsWith("/versoes")
@@ -296,7 +454,7 @@ describe("fila de aprovação FE-10-08", () => {
     fireEvent.click(button);
     expect(logoutLegacySession).toHaveBeenCalledOnce();
   });
-  it("consulta sem enviar empresa e distingue títulos iguais pelo identificador", async () => {
+  it("consulta com precondicao da empresa e distingue títulos iguais pelo identificador", async () => {
     request.mockResolvedValue({ ...queue, items: [item, { ...item, minuta_id: "outra-minuta" }] });
     render(<ApprovalQueueView {...props} />);
     expect(await screen.findAllByRole("heading", { name: item.titulo })).toHaveLength(2);
@@ -308,6 +466,7 @@ describe("fila de aprovação FE-10-08", () => {
       method: "GET",
       sensitive: true,
       expectedUserId: props.userId,
+      headers: { "X-Expected-Company-Id": props.companyId },
       schema: expect.any(Object),
       signal: expect.any(AbortSignal),
     });

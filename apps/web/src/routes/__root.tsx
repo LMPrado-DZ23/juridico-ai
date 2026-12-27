@@ -15,6 +15,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { PwaUpdateNotice } from "../components/pwa/PwaUpdateNotice";
+import { captureInstallOffers } from "../components/pwa/install-offer";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 const Toaster = lazy(() =>
@@ -136,6 +137,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootComponent() {
+  useEffect(() => captureInstallOffers(), []);
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });

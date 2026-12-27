@@ -10,14 +10,24 @@ import {
 import { z } from "zod";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, ApiClientError } from "@/services/api-client";
+import { tenantPrecondition } from "@/services/tenant-precondition";
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
 
 // A versão legada com apenas content não comprova o hash aprovado.
+const canonicalVersionSchema = z
+  .object({ canonical_payload: ApprovalCanonicalPayloadV1Schema })
+  .strict();
 const versionListSchema = z.union([
-  z.array(z.object({ canonical_payload: ApprovalCanonicalPayloadV1Schema }).strict()),
+  z.array(canonicalVersionSchema).max(100),
+  z.object({ items: z.array(canonicalVersionSchema).max(100) }).strict(),
+  // O envelope paginado exige identidade e cursor. Cada item ainda exige o payload canônico.
   z
     .object({
-      items: z.array(z.object({ canonical_payload: ApprovalCanonicalPayloadV1Schema }).strict()),
+      company_id: ApprovalOpaqueIdSchema,
+      draft_id: ApprovalOpaqueIdSchema,
+      current_version: z.number().int().nonnegative(),
+      items: z.array(canonicalVersionSchema).max(100),
+      next_cursor: z.string().min(1).max(256).nullable(),
     })
     .strict(),
 ]);
@@ -66,38 +76,77 @@ function QueueVersion({
     const schema = versionListSchema.refine((response) => {
       const versions = Array.isArray(response) ? response : response.items;
       return (
+        (!("company_id" in response) ||
+          (response.company_id === companyId && response.draft_id === item.minuta_id)) &&
         versions.every(
           ({ canonical_payload: p }) =>
             p.company_id === companyId && p.minuta_id === item.minuta_id,
         ) &&
-        versions.filter(({ canonical_payload: p }) => p.versao === item.versao_exata).length === 1
+        versions.filter(({ canonical_payload: p }) => p.versao === item.versao_exata).length <= 1
       );
     });
-    void apiRequest(`/api/v1/minutas/${encodeURIComponent(item.minuta_id)}/versoes`, {
-      method: "GET",
-      sensitive: true,
-      expectedUserId: userId,
-      schema,
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const versions = Array.isArray(response) ? response : response.items;
-        const version = versions.find(({ canonical_payload: p }) => p.versao === item.versao_exata);
-        if (!version) throw new Error("Versão ausente.");
-        const payload = await verifyApprovalV1(version.canonical_payload, {
-          companyId,
-          minutaId: item.minuta_id,
-          versao: item.versao_exata,
-          hash: item.hash_canonico,
-        });
-        if (!controller.signal.aborted) setState({ kind: "ready", payload });
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          const kind = errorKind(error);
-          setState({ kind: kind === "unauthorized" || kind === "forbidden" ? kind : "error" });
+    async function loadVersion() {
+      let cursor: string | undefined;
+      const seen = new Set<string>();
+      const versionsSeen = new Set<number>();
+      let selected: ApprovalCanonicalPayloadV1 | undefined;
+      let currentVersion: number | undefined;
+      for (let page = 0; page < 100 && !controller.signal.aborted; page++) {
+        const suffix = cursor ? "?" + new URLSearchParams({ cursor }).toString() : "";
+        const response = await apiRequest(
+          `/api/v1/minutas/${encodeURIComponent(item.minuta_id)}/versoes${suffix}`,
+          {
+            method: "GET",
+            sensitive: true,
+            expectedUserId: userId,
+            headers: tenantPrecondition(companyId),
+            schema,
+            signal: controller.signal,
+          },
+        );
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(response) && "current_version" in response) {
+          if (currentVersion !== undefined && currentVersion !== response.current_version)
+            throw new Error("O historico mudou durante a consulta.");
+          currentVersion = response.current_version;
+        } else if (cursor) {
+          throw new Error("Formato de paginacao inconsistente.");
         }
-      });
+        const versions = Array.isArray(response) ? response : response.items;
+        for (const { canonical_payload: payload } of versions) {
+          if (
+            versionsSeen.has(payload.versao) ||
+            (currentVersion !== undefined && payload.versao > currentVersion)
+          )
+            throw new Error("Versao duplicada ou invalida.");
+          versionsSeen.add(payload.versao);
+          if (payload.versao === item.versao_exata) selected = payload;
+        }
+        const next =
+          !Array.isArray(response) && "next_cursor" in response ? response.next_cursor : null;
+        if (!next) {
+          if (!selected) throw new Error("Versao ausente.");
+          const payload = await verifyApprovalV1(selected, {
+            companyId,
+            minutaId: item.minuta_id,
+            versao: item.versao_exata,
+            hash: item.hash_canonico,
+          });
+          if (!controller.signal.aborted) setState({ kind: "ready", payload });
+          return;
+        }
+        if (seen.has(next)) throw new Error("Cursor repetido.");
+        seen.add(next);
+        cursor = next;
+      }
+      throw new Error("Limite de paginacao atingido ou consulta cancelada.");
+    }
+    void loadVersion().catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        const kind = errorKind(error);
+        setState({ kind: kind === "unauthorized" || kind === "forbidden" ? kind : "error" });
+      }
+    });
     return () => controller.abort();
   }, [
     open,
@@ -259,6 +308,7 @@ function ApprovalQueueContent({ userId, companyId }: Props) {
       method: "GET",
       sensitive: true,
       expectedUserId: userId,
+      headers: tenantPrecondition(companyId),
       schema: approvalQueueForCompanySchema(companyId),
       signal: controller.signal,
     }).then(

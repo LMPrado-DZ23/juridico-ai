@@ -1,15 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ClipboardCheck, FolderOpen, Smartphone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-interface InstallEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
+import {
+  consumeInstallOffer,
+  getInstallOffer,
+  type InstallOffer,
+} from "@/components/pwa/install-offer";
 
 export function InstallApp() {
   const helpId = useId();
-  const [prompt, setPrompt] = useState<InstallEvent | null>(null);
+  const [prompt, setPrompt] = useState<InstallOffer | null>(null);
   const [help, setHelp] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -39,7 +39,7 @@ export function InstallApp() {
       setHelp(false);
       setInstalled(false);
       setMessage("");
-      setPrompt(event as InstallEvent);
+      setPrompt(event as InstallOffer);
     };
     const complete = () => {
       offerVersion.current += 1;
@@ -65,6 +65,8 @@ export function InstallApp() {
       setInstalled(active);
     };
     syncMode();
+    const saved = getInstallOffer();
+    if (saved) capture(saved);
     mode?.addEventListener?.("change", syncMode);
     window.addEventListener("beforeinstallprompt", capture);
     window.addEventListener("appinstalled", complete);
@@ -81,6 +83,7 @@ export function InstallApp() {
       return;
     }
     pending.current = true;
+    consumeInstallOffer(prompt);
     const version = offerVersion.current;
     promptHadFocus.current = document.activeElement === buttonRef.current;
     setInstalling(true);

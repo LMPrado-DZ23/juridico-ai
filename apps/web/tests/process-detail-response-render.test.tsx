@@ -28,6 +28,7 @@ vi.mock("../src/integrations/supabase/client", () => ({
 vi.mock("@tanstack/react-router", () => ({
   useParams: () => ({ processId: "caso-malformado-sintetico" }),
   useSearch: () => ({}),
+  useNavigate: () => vi.fn(),
   Link: ({ children }: { children: React.ReactNode }) => <a href="/processos">{children}</a>,
 }));
 

@@ -1,5 +1,14 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — upload, abas, aprovações e instalação
+
+- Captura da oferta PWA em memória no componente raiz, validação do nome de upload, controles nativos de arquivo e proteção contra conclusão tardia de envio. A aba do processo acompanha o roteador e preserva busca e fragmento.
+- A leitura da versão aprovada valida empresa, minuta e hash, limita paginação e rejeita duplicatas. O contrato de resposta com payload canônico ainda exige confirmação da API real.
+- Typecheck, lint e build locais passaram. Testes focais de upload, abas, instalação e aprovações passaram; E2E público passou em porta dedicada. A primeira tentativa na porta padrão teve respostas 404 e foi interrompida.
+- Revisão independente local identificou problemas de teclado, concorrência e identidade; as correções receberam testes focais. Homologação visual e integração real das aprovações continuam pendentes.
+- O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52143331216) e os respectivos gates de backend e guarda passaram no SHA afff41f. Os insumos executáveis mudaram nesta fatia, portanto a evidência anterior não comprova o novo SHA.
+- Indicador formal desta fatia antes do CI Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é homologação integrada e revisão exigida.
+
 ## Checkpoint — CI verde da ajuda, instalação e menu
 
 - [Frontend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228006), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228091) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52141228016) passaram no SHA 35bef4f15f80d1800866642749b28c3fdaa852a1.

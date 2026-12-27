@@ -55,6 +55,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
   useParams: () => ({ processId: "id" }),
   useSearch: () => ({}),
+  useNavigate: () => vi.fn(),
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
 import { ProcessDetailsPage } from "../src/modules/legal-process/pages/ProcessDetailsPage";
