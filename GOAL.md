@@ -52,7 +52,7 @@ Verificado em 18/12/2026:
 | Demais portões da F0-A (G5, G6) e documentos da F0-A | ⬜ |
 | Código de produto | ⬜ nenhum (começa na F1) |
 | Revisor externo (`scripts/revisao/`) | ✅ 29 testes passando (`npm test`) |
-| Fase atual | **F0-A**, linha de base de 26 semanas até o piloto |
+| Fase atual | **F0-A**, linha de base histórica de 26 semanas até o piloto; previsão vigente de 29 a 31 [H] (plano §31.9) |
 
 **Atualização de 21/12/2026 (fonte: `docs/frontend/ACEITE.csv`, plano §29.2):** a F1 e parte da F2 foram executadas na branch `fatia/f1-01-api-foundation` (PR #3, sem merge): API FastAPI, migrações, CI, portal, inventário e upload em partes. Matriz do frontend: **50/112 MUST (44,6%)** no total e **37/59 MUST (62,7%)** na web do piloto, **provisórios** até a reclassificação da primeira fatia de W-1 (plano §29.2). O retrato antigo de 33/112 é histórico. A execução está pausada até o dono aprovar esta revisão; a ordem vigente é a do plano §29.
 
@@ -276,7 +276,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a, RQ-48 e, no rito do piloto, RQ-70, RQ-71 e RQ-72; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42, RQ-44 a RQ-47 e RQ-54 a RQ-67 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; RQ-53, RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70 a RQ-72 nas demais áreas fecham no G-AREA, e a RQ-73 no G-ESC-2; plano §12, §29, §31 e §32).
+- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-43a, RQ-48 e, no rito do piloto, RQ-70, RQ-71 e RQ-72; RQ-13b, RQ-13c e RQ-18b são dos portões G-MOB e G-DESK, RQ-43b é do G-MOB, e RQ-31 a RQ-42, RQ-44 a RQ-47, RQ-54 a RQ-67 e RQ-74 a RQ-83 são da trilha do escritório, e RQ-50 a RQ-52 da trilha da Edição Local; RQ-53, RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70 a RQ-72 nas demais áreas fecham no G-AREA, e a RQ-73 no G-ESC-2; plano §12, §29, §31 e §32).
 - [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-MOB, G-DESK, G-ESC-1, G-ESC-2, G-LOCAL e POS_PILOTO não bloqueiam.
 - [ ] Portão **G-WEB-3** do plano §29.3 aprovado (inclui o PWA testado em Android e iPhone, que atende a jornada móvel do piloto). G-MOB e G-DESK não são pré-requisitos do piloto (decisão OR1).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
