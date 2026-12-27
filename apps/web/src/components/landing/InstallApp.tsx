@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Smartphone } from "lucide-react";
+import { ClipboardCheck, FolderOpen, Smartphone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface InstallEvent extends Event {
@@ -87,7 +87,7 @@ export function InstallApp() {
           </p>
           <Button
             type="button"
-          disabled={!ready}
+            disabled={!ready}
             aria-disabled={installing}
             className="min-h-11 bg-[#10263a] text-white hover:bg-[#173b59]"
             onClick={() => void install()}
@@ -120,21 +120,45 @@ export function InstallApp() {
             </p>
           </div>
         </div>
-        <figure className="mx-auto w-full max-w-sm rounded-xl border border-[#cbd5df] bg-white p-5 shadow-sm">
-          <figcaption className="mb-4 text-xs font-semibold text-slate-600">
+        <figure className="mx-auto w-full max-w-sm text-center">
+          <figcaption className="mb-3 text-sm font-semibold text-slate-600">
             Prévia ilustrativa · celular
           </figcaption>
-          <div className="rounded-lg border border-[#d9dee5] bg-[#f5f7fa] p-4">
-            <p className="text-sm font-semibold">DZ23 Jurídico.IA</p>
-            <p className="mt-3 font-serif text-xl font-semibold">Casos</p>
-            <p className="mt-1 text-sm text-slate-600">Acesso à área de trabalho</p>
-            <div
-              aria-hidden="true"
-              className="mt-4 grid grid-cols-3 gap-2 border-t border-[#cbd5df] pt-3 text-center text-xs font-medium"
-            >
-              <span>Casos</span>
-              <span>Aprovações</span>
-              <span>Perfil</span>
+          <div
+            aria-hidden="true"
+            className="mx-auto w-full max-w-[250px] rounded-[2.4rem] border-[6px] border-[#10263a] bg-[#10263a] p-1 text-left shadow-lg"
+          >
+            <div className="overflow-hidden rounded-[1.9rem] bg-[#f5f7fa]">
+              <div className="bg-[#10263a] px-4 pb-4 pt-3 text-white">
+                <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-slate-500" />
+                <p className="text-xs font-semibold">DZ23 Jurídico.IA</p>
+                <p className="mt-3 font-serif text-xl font-semibold">Casos</p>
+              </div>
+              <div className="space-y-2 px-3 py-4">
+                {[
+                  ["Caso demonstrativo 001", "Em revisão"],
+                  ["Caso demonstrativo 002", "Documentos"],
+                ].map(([title, state]) => (
+                  <div key={title} className="rounded-lg border border-[#d9dee5] bg-white p-3">
+                    <p className="text-xs font-semibold">{title}</p>
+                    <p className="mt-1 text-xs text-slate-600">{state}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-1 border-t border-[#d9dee5] bg-white px-2 py-3 text-center text-[10px] font-medium">
+                {(
+                  [
+                    [FolderOpen, "Casos"],
+                    [ClipboardCheck, "Aprovações"],
+                    [UserRound, "Perfil"],
+                  ] as const
+                ).map(([Icon, label]) => (
+                  <span key={label} className="grid justify-items-center gap-1">
+                    <Icon className="h-4 w-4" />
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </figure>
