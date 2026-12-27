@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlatformGrid, PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { InstallApp } from "@/components/landing/InstallApp";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { PublicFooter } from "@/components/public/PublicFooter";
 import { keepPublicFocusVisible } from "@/lib/public-focus";
@@ -582,6 +583,7 @@ function LandingPage() {
         <GovernanceSection />
         <LegalAreasSection />
         <StatusSection />
+        <InstallApp />
         <QuestionsSection />
         <PilotSection />
       </main>

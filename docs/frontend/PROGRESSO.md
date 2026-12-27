@@ -1,5 +1,14 @@
 # Progresso do frontend
 
+## Checkpoint — instalação PWA na página inicial
+
+- A seção de instalação agora aparece na home, com prévia ilustrativa e instruções para Safari, Android e computador. O diálogo nativo tem prevenção de duplicidade, mensagem de andamento, cancelamento e recuperação de falha.
+- O botão aguarda hidratação. A mudança de modo de exibição é acompanhada e o evento de instalação encerra a seção. A instalação real em aparelhos permanece sem homologação.
+- Typecheck, lint focal e quatro testes unitários passaram antes do ajuste final de hidratação. E2E focal passou em Chromium e Firefox após o ajuste. A revisão independente apontou melhorias de comunicação e modo de exibição, incorporadas.
+- No SHA anterior `92c46aa`, [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52093912160) aprovou Web, E2E público e Chromium autenticado. Firefox e WebKit autenticados continuam falhando no preflight. O novo SHA ainda requer CI.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente externa.
+
+
 ## Checkpoint — foco e rolagem do site público
 
 - A falha de foco móvel em Firefox foi reproduzida. O painel da demonstração agora limita a altura em telas estreitas e permite rolagem por teclado. O foco considera o cabeçalho, a ação fixa e contêineres roláveis.

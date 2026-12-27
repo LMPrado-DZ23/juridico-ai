@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("site apresenta instalação do aplicativo web e instruções", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "DZ23 no seu celular" });
+  await expect(section).toBeVisible();
+  await expect(section.getByText("Prévia ilustrativa · celular")).toBeVisible();
+  const help = section.getByRole("button", { name: "Como instalar" });
+  await help.click();
+  await expect(section.getByRole("region", { name: "Instruções de instalação" })).toContainText(
+    "Safari",
+  );
+  await help.click();
+  await expect(section.getByRole("region", { name: "Instruções de instalação" })).toBeHidden();
+});
+
 test.setTimeout(120_000);
 
 test("grade estática oferece cinco âncoras e preserva a demonstração", async ({ page }) => {
