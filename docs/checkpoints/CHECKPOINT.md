@@ -1,5 +1,13 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — evidência de build, lint e tipos
+
+- O [CI Web do SHA 994fddf](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758281), o [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758306) e a [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758319) passaram.
+- FE-01-02, FE-01-03 e FE-01-04 têm passos de CI elegíveis para a proposta de promoção pelo guard. A promoção ainda requer evidência no SHA equivalente e CI da matriz.
+- Indicador formal antes da promoção Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). A proposta elevaria Web a 3/121 (2,5%) e total a 3/134 (2,2%).
+- G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
 ## Checkpoint — contrato compartilhado de busca
 
 - A operação de busca e os schemas de entrada e saída agora são exportados por packages/contracts. O serviço web usa o contrato compartilhado e valida o limite de oito resultados da interface.
