@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PILOT_EXTENSIONS } from "@/modules/documents/services/multipart-upload";
 
 function source(relativePath: string): string {
   return readFileSync(resolve(process.cwd(), relativePath), "utf8");
@@ -11,11 +12,27 @@ describe("F2-02 UX e acessibilidade fail-closed", () => {
     const dialog = source("src/modules/documents/components/DocumentUploadDialog.tsx");
 
     expect(dialog).toContain('id="document-file"');
-    expect(dialog).toContain('role="button"');
-    expect(dialog).toContain('event.key === "Enter"');
-    expect(dialog).toContain('event.key === " "');
-    expect(dialog).toContain('accept=".pdf,.pdfa,.tif,.tiff,.jpg,.jpeg,.png,.zip"');
-    expect(dialog).toContain('aria-label="Remover arquivo selecionado"');
+    const input = dialog.match(/<input\s+id="document-file"[\s\S]*?\/>/)?.[0];
+    expect(input).toBeDefined();
+    expect(input).toContain('type="file"');
+    const accept = input?.match(/accept="([^"]+)"/)?.[1]?.split(",");
+    expect(accept).toEqual(PILOT_EXTENSIONS.map((extension) => `.${extension}`));
+
+    const picker = dialog.match(/<button\s+ref=\{filePickerRef\}[\s\S]*?<\/button>/)?.[0];
+    expect(picker).toBeDefined();
+    expect(picker).toContain('type="button"');
+    expect(picker).toContain(
+      'aria-label={selectedFile ? "Alterar arquivo selecionado" : "Selecionar arquivo"}',
+    );
+    expect(picker).toContain('aria-describedby="document-file-help"');
+    expect(picker).toContain("onClick={() => fileInputRef.current?.click()}");
+    expect(picker?.split(">")[0]).not.toContain('role="button"');
+    expect(picker?.slice((picker?.indexOf(">") ?? -1) + 1)).not.toMatch(/<(?:button|Button)\b/);
+    const remove = dialog.match(
+      /<Button\s+type="button"[^>]*aria-label="Remover arquivo selecionado"[^>]*>[\s\S]*?<\/Button>/,
+    )?.[0];
+    expect(remove).toBeDefined();
+    expect(remove).toContain("filePickerRef.current?.focus()");
     expect(dialog).toContain('id="document-file-help"');
   });
 

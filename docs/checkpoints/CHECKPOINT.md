@@ -1,5 +1,11 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — regressão estrutural do seletor de arquivo
+
+- O [CI Web de 3d3cde3](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52149247289) falhou em um teste estrutural que ainda exigia `role="button"` após a troca por botão nativo. Os E2E públicos e autenticados nos três navegadores passaram.
+- O teste agora verifica o botão nativo, nome acessível, ausência de botões aninhados e a allowlist. A suíte focal passou 3/3. O novo SHA aguarda CI.
+- Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é homologação integrada.
+
 ## Checkpoint — upload, abas, aprovações e instalação
 
 - Captura da oferta PWA em memória no componente raiz, validação do nome de upload, controles nativos de arquivo e proteção contra conclusão tardia de envio. A aba do processo acompanha o roteador e preserva busca e fragmento.
