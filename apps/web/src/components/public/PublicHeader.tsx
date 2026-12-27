@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export function PublicHeader() {
   const [hydrated, setHydrated] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuId = useId();
   const menu = useRef<HTMLDialogElement>(null);
   const desktopStart = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -78,9 +80,14 @@ export function PublicHeader() {
         </div>
         <button
           type="button"
-          onClick={() => menu.current?.showModal()}
+          onClick={() => {
+            menu.current?.showModal();
+            setMenuOpen(menu.current?.open ?? false);
+          }}
           disabled={!hydrated}
           aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          aria-controls={menuId}
           className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md text-[#10263a] focus-visible:outline-2 focus-visible:outline-blue-700 xl:hidden"
           aria-label="Abrir menu"
         >
@@ -89,6 +96,8 @@ export function PublicHeader() {
       </div>
       <dialog
         ref={menu}
+        id={menuId}
+        onClose={() => setMenuOpen(false)}
         aria-label="Menu do site"
         className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#f7f5f1] p-5 text-[#10263a] backdrop:bg-[#071827]/60"
       >

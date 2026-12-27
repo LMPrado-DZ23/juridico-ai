@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — acessibilidade da ajuda, instalação e menu
+
+- Corrigidos o alerta de busca inválida após busca válida, a comunicação e o foco após instalação PWA e a semântica do menu móvel.
+- O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52133779603) passou no SHA 2fb9c09. As três linhas de build, lint e tipos precisam ser revalidadas no SHA desta fatia. A guarda exige equivalência dos insumos executáveis.
+- Indicador formal da nova fatia Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão exigida pelo plano.
+
 ## Checkpoint — filtro de prazos confirmados FE-04-02
 
 - Com autorização do proprietário, o advogado pode confirmar e revogar prazos por processo. O filtro usa limites inclusivos por data civil e somente registros ativos da empresa. Atos distintos podem vencer na mesma data.

@@ -9,9 +9,11 @@ export function HelpPage({ search }: { search: ReturnType<typeof validateHelpSea
   const hasQuery = search.q !== undefined;
   const invalidQuery = search.q === null;
   const [initial, setInitial] = useState({ q, invalidQuery });
+  const [invalidDismissed, setInvalidDismissed] = useState(false);
   useEffect(() => {
     if (!hasQuery) return;
     setInitial({ q, invalidQuery });
+    setInvalidDismissed(false);
     // Após a hidratação, remove apenas o termo da URL sem serializar a busca validada.
     const url = new URL(window.location.href);
     if (url.pathname.replace(/\/+$/, "") !== "/ajuda" || !url.searchParams.has("q")) return;
@@ -32,18 +34,28 @@ export function HelpPage({ search }: { search: ReturnType<typeof validateHelpSea
           Consulte os fluxos previstos para o piloto e as orientações de segurança e privacidade. A
           disponibilidade dos recursos depende de homologação.
         </p>
-        {initial.invalidQuery && (
+        {initial.invalidQuery && !invalidDismissed && (
           <p role="alert" className="mt-4 text-sm text-red-800">
             Busca inválida. Informe um único termo de texto com até 200 caracteres.
           </p>
         )}
-        <HelpTopics key={`${initial.invalidQuery}:${initial.q}`} initialQuery={initial.q} />
+        <HelpTopics
+          key={`${initial.invalidQuery}:${initial.q}`}
+          initialQuery={initial.q}
+          onSearch={() => setInvalidDismissed(true)}
+        />
       </main>
     </PublicPageShell>
   );
 }
 
-export function HelpTopics({ initialQuery = "" }: { initialQuery?: string }) {
+export function HelpTopics({
+  initialQuery = "",
+  onSearch,
+}: {
+  initialQuery?: string;
+  onSearch?: () => void;
+}) {
   const [input, setInput] = useState(initialQuery);
   const [query, setQuery] = useState(initialQuery);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,7 +93,9 @@ export function HelpTopics({ initialQuery = "" }: { initialQuery?: string }) {
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setQuery(input.trim());
+    const nextQuery = input.trim();
+    setQuery(nextQuery);
+    if (nextQuery) onSearch?.();
   }
 
   return (

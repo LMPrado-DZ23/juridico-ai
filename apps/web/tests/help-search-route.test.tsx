@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { parseAppSearch } from "../src/lib/parse-search";
@@ -72,6 +72,25 @@ describe("parâmetros públicos da ajuda", () => {
     state.search = validateHelpSearch({ q: ["um", "dois"] });
     render(<HelpPage search={state.search} />);
     expect(screen.getByRole("alert").textContent).toContain("único termo de texto");
+  });
+
+  it("remove o alerta da rota após uma nova busca válida sem perder o foco", () => {
+    window.history.replaceState({ key: "historico" }, "", "/ajuda?q=um&q=dois#topo");
+    const view = render(<HelpPage search={{ q: null }} />);
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe("#topo");
+    expect(window.history.state).toEqual({ key: "historico" });
+    const input = screen.getByRole("searchbox", { name: "Buscar na ajuda" });
+    input.focus();
+    fireEvent.change(input, { target: { value: "Matriz de provas" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Matriz de provas" })).toBeTruthy();
+    expect(document.activeElement).toBe(input);
+    view.rerender(<HelpPage search={{ q: "provas" }} />);
+    view.rerender(<HelpPage search={{ q: null }} />);
+    expect(screen.getByRole("alert")).toBeTruthy();
   });
 
   it("hidrata o HTML da busca sem divergências e preserva os resultados após limpar a URL", async () => {

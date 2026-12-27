@@ -107,10 +107,17 @@ test("menu móvel e perguntas funcionam por teclado", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded", timeout: 90000 });
   await waitForShowcase(page);
   const trigger = page.getByRole("button", { name: "Abrir menu" });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  const menuId = await trigger.getAttribute("aria-controls");
+  expect(menuId).toBeTruthy();
   await trigger.focus();
   await trigger.press("Enter");
-  await expect(page.getByRole("dialog", { name: "Menu do site" })).toBeVisible();
+  const menu = page.getByRole("dialog", { name: "Menu do site" });
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute("id", menuId!);
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
   const question = page.locator("#perguntas summary").first();
   await question.focus();

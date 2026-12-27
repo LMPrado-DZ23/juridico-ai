@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ClipboardCheck, FolderOpen, Smartphone, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -16,14 +16,41 @@ export function InstallApp() {
   const [message, setMessage] = useState("");
   const [ready, setReady] = useState(false);
   const pending = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const restoreFocus = useRef(false);
+  const completed = useRef(false);
+  const offerVersion = useRef(0);
+  const promptHadFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (installed && restoreFocus.current) {
+      restoreFocus.current = false;
+      if (document.activeElement === document.body) headingRef.current?.focus();
+    }
+  }, [installed]);
   useEffect(() => {
     setReady(true);
     const capture = (event: Event) => {
       event.preventDefault();
+      offerVersion.current += 1;
+      pending.current = false;
+      setInstalling(false);
+      completed.current = false;
+      setHelp(false);
+      setInstalled(false);
+      setMessage("");
       setPrompt(event as InstallEvent);
     };
     const complete = () => {
+      offerVersion.current += 1;
+      completed.current = true;
+      restoreFocus.current =
+        document.activeElement === buttonRef.current ||
+        (pending.current && promptHadFocus.current && document.activeElement === document.body);
+      pending.current = false;
+      setInstalling(false);
       setInstalled(true);
+      setMessage("O DZ23 foi instalado.");
       setPrompt(null);
       setHelp(false);
     };
@@ -31,7 +58,11 @@ export function InstallApp() {
     const syncMode = () => {
       const standalone =
         (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-      setInstalled(standalone || (mode?.matches ?? false));
+      const active = standalone || (mode?.matches ?? false);
+      if (active && buttonRef.current && document.activeElement === buttonRef.current) {
+        restoreFocus.current = true;
+      }
+      setInstalled(active);
     };
     syncMode();
     mode?.addEventListener?.("change", syncMode);
@@ -50,26 +81,31 @@ export function InstallApp() {
       return;
     }
     pending.current = true;
+    const version = offerVersion.current;
+    promptHadFocus.current = document.activeElement === buttonRef.current;
     setInstalling(true);
     setMessage("Aguardando a confirmação do navegador.");
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice;
+      if (completed.current || version !== offerVersion.current) return;
       setMessage(
         choice.outcome === "accepted"
           ? "Pedido de instalação enviado ao navegador."
           : "Instalação cancelada. Você pode tentar novamente quando o navegador oferecer a opção.",
       );
     } catch {
+      if (completed.current || version !== offerVersion.current) return;
       setHelp(true);
       setMessage("Não foi possível abrir a instalação. Consulte as instruções abaixo.");
     } finally {
-      setPrompt(null);
-      setInstalling(false);
-      pending.current = false;
+      if (version === offerVersion.current) {
+        setPrompt(null);
+        setInstalling(false);
+        pending.current = false;
+      }
     }
   };
-  if (installed) return null;
   return (
     <section
       className="border-y border-[#d9dee5] bg-[#f7f5f1] py-12 text-[#10263a] sm:py-16"
@@ -78,34 +114,42 @@ export function InstallApp() {
       <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 md:grid-cols-[1fr_0.8fr] lg:px-8">
         <div>
           <Smartphone className="mb-3 h-6 w-6 text-[#205784]" aria-hidden="true" />
-          <h2 id="install-title" className="font-serif text-3xl font-semibold tracking-tight">
+          <h2
+            id="install-title"
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-serif text-3xl font-semibold tracking-tight focus-visible:outline-2"
+          >
             DZ23 no seu celular
           </h2>
           <p className="my-3 max-w-xl text-base leading-7 text-slate-700">
             Instale a versão web na tela inicial para acessar a plataforma em uma janela própria. O
             acesso aos dados exige conexão.
           </p>
-          <Button
-            type="button"
-            disabled={!ready}
-            aria-disabled={installing}
-            className="min-h-11 bg-[#10263a] text-white hover:bg-[#173b59]"
-            onClick={() => void install()}
-            aria-expanded={prompt ? undefined : help}
-            aria-controls={prompt ? undefined : helpId}
-          >
-            {installing
-              ? "Aguardando instalação…"
-              : prompt
-                ? "Instalar aplicativo"
-                : "Como instalar"}
-          </Button>
+          {!installed && (
+            <Button
+              ref={buttonRef}
+              type="button"
+              disabled={!ready}
+              aria-disabled={installing}
+              className="min-h-11 bg-[#10263a] text-white hover:bg-[#173b59]"
+              onClick={() => void install()}
+              aria-expanded={prompt ? undefined : help}
+              aria-controls={prompt ? undefined : helpId}
+            >
+              {installing
+                ? "Aguardando instalação…"
+                : prompt
+                  ? "Instalar aplicativo"
+                  : "Como instalar"}
+            </Button>
+          )}
           <p role="status" className="mt-2 text-sm text-slate-700">
-            {message}
+            {installed ? "O DZ23 está instalado." : message}
           </p>
           <div
             id={helpId}
-            hidden={!help}
+            hidden={!help || installed}
             className="mt-4 max-w-xl space-y-2 text-sm text-slate-700"
             role="region"
             aria-label="Instruções de instalação"
