@@ -43,7 +43,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { processQueryMessage } from "./process-presentation";
+import { processDetailMessage, processQueryMessage } from "./process-presentation";
 
 function RelatedUnavailable({ resource, error }: { resource: string; error: unknown }) {
   return (
@@ -144,7 +144,7 @@ export function ProcessDetailsPage() {
     );
   }
   if (isError) {
-    const message = processQueryMessage(error, "os dados deste caso");
+    const message = processDetailMessage(error);
     return (
       <div className="mx-auto max-w-2xl space-y-4 p-8 text-center" role="alert">
         <AlertCircle className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />

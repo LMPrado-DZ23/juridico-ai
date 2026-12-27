@@ -67,10 +67,10 @@ import {
 afterEach(cleanup);
 describe("estados de consulta de processos", () => {
   it.each([
-    ["unavailable", /Contrato da API indisponível/],
+    ["unavailable", /API de processos ainda n/],
     ["unauthorized", /sessão expirou ou mudou/],
     ["forbidden", /não tem permissão/],
-    ["offline", /Sem conexão/],
+    ["offline", /conectar ao servi/],
     ["server", /Não foi possível carregar/],
     ["invalid_response", /Não foi possível carregar/],
   ])("apresenta %s sem exibir dados antigos", (kind, message) => {

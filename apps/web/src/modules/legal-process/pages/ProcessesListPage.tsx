@@ -41,7 +41,11 @@ import { toast } from "sonner";
 import { ProcessFormDialog } from "../components/ProcessFormDialog";
 import { cn } from "@/lib/utils";
 import { Process } from "../types";
-import { isUncertainProcessMutation, processQueryMessage } from "./process-presentation";
+import {
+  isUncertainProcessMutation,
+  processListMessage,
+  processQueryMessage,
+} from "./process-presentation";
 import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -462,7 +466,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 <TableRow>
                   <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
                     <div className="flex flex-col items-center gap-3">
-                      <p>{processQueryMessage(error, "Consulta de processos")}</p>
+                      <p>{processListMessage(error)}</p>
                       <Button
                         type="button"
                         variant="outline"
