@@ -28,7 +28,7 @@ Um programa que o advogado instala no Windows dele e usa com a IA dele. Ele envi
 - Falta outra fatia? Marque a dependência e pegue a próxima que estiver livre.
 - **Só pare** nas condições do `GOAL.md` §10: portão humano sem mais nada livre, risco de perda de dados, segredo exposto, dado real encontrado, plano e código em conflito, anomalia de custo, teste instável sem solução ou três ciclos de revisão sem fechar achado crítico ou alto.
 - Merge na `main`, tag, release, conta nova, pagamento e contrato são sempre do dono.
-- Até 4 agentes de implementação ao mesmo tempo, só em fatias sem arquivo em comum.
+- Até 4 agentes de implementação ao mesmo tempo, só em fatias sem arquivo em comum e com as dependências prontas. CHECKPOINT, matrizes, `package-lock.json`, contratos e numeração de migrações são alterados só pelo orquestrador, um de cada vez.
 
 ## 4. Fatias
 
@@ -38,7 +38,7 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-00** | Guardar o trabalho que só existe no computador do executor: em 27/12/2026 eram 17 branches com commits fora do GitHub (as maiores: `seguranca/auditoria-13`, `fatia/w1-chave-ia` e `fatia/w1-fila-aprovacao`) e 12 pastas de trabalho com mudanças sem commit, inclusive a pasta principal, `dz23-orquestracao` e a consulta ao DataJud em `dz23-datajud-consulta`. A `fase/web` local está atrás da remota: atualizar sem perder o que há na pasta: primeiro `git fetch` e `git status`, depois commit do que está pendente numa branch `fatia/*`, e só então atualizar. Até o CHECKPOINT listar tudo como guardado, são proibidos `reset --hard`, `clean`, `checkout` ou `restore` por cima de mudança, `stash drop` e remoção de worktree. Antes de cada commit e push, procurar segredo e dado pessoal | Todo commit útil está no GitHub em branch `fatia/*`; branch local com outro nome ganha uma cópia `fatia/*` da mesma ponta, porque o hook só aceita `fatia/*` e `fase/*`. O CHECKPOINT lista cada branch e diz: integrar, já integrada ou guardar. Nada foi apagado |
+| **PC-00** | Guardar o trabalho que só existe no computador do executor: em 27/12/2026 eram 17 branches com commits fora do GitHub (as maiores: `seguranca/auditoria-13`, `fatia/w1-chave-ia` e `fatia/w1-fila-aprovacao`) e 12 pastas de trabalho com mudanças sem commit, inclusive a pasta principal, `dz23-orquestracao` e a consulta ao DataJud em `dz23-datajud-consulta`. A `fase/web` local está atrás da remota: atualizar sem perder o que há na pasta: primeiro `git fetch` e `git status`, depois commit do que está pendente numa branch `fatia/*`, e só então atualizar. Até o CHECKPOINT listar tudo como guardado, são proibidos `reset --hard`, `clean`, `checkout` ou `restore` por cima de mudança, `stash drop` e remoção de worktree. Antes de cada push, varredura automática de segredo e de dado pessoal no histórico que será enviado; achado bloqueia o envio. **Branch que descreve ou corrige falha de segurança ainda aberta, como `seguranca/auditoria-13`, não vai para o repositório público:** guardar cópia com `git bundle` numa pasta privada fora do repositório, conferir com `git bundle verify` e marcar `BLOQUEADO_POR_DONO` | Todo commit útil está no GitHub em branch `fatia/*` ou, no caso de segurança, na cópia privada conferida; branch local com outro nome ganha uma cópia `fatia/*` da mesma ponta, porque o hook só aceita `fatia/*` e `fase/*`. O CHECKPOINT lista cada branch e diz: integrar, já integrada ou guardar. Nada foi apagado |
 | **PC-01 S** | Integrar em `fase/web` o que serve, a partir de `fatia/passkeys-webauthn`. Dividir a revisão por assunto. Branches antigas só entram se trouxerem algo que falta | CI verde em `fase/web`; nenhum teste removido ou enfraquecido; o CHECKPOINT diz de onde veio cada parte |
 | **PC-02 S** | Tirar os autos da pasta temporária: pasta de dados do programa, obrigatória fora dos testes | Sem pasta definida, ou com pasta temporária, a API não inicia e explica o motivo; teste negativo. Arquivo já existente não é apagado nem movido em silêncio |
 
@@ -177,7 +177,7 @@ Resumo; a lista completa está no plano §29.6. Peça cada item no início da et
 | Decidir se um componente não servir na LOC-0 | Resto da etapa 2 |
 | Advogado revisor, assessoria de LGPD e liberação jurídica (G7 e G8) | F3 e piloto |
 | Lista de provedores de IA aprovados e duas chaves para homologação (G3) | G-WEB-2 |
-| Encerrar ou corrigir o projeto Supabase antigo | G-WEB-2 |
+| Encerrar ou corrigir o projeto Supabase antigo | G-WEB-2 e publicação das branches de segurança |
 | Máquinas Windows de teste, uma simples e uma recomendada | LOC-0 e G-LOCAL-1 |
 | Pessoas para o teste de uso e especialista para o teste de invasão | G-LOCAL-1 e G-WEB-3 |
 | Autorização escrita dos provedores para entrada com conta (G3) | PC-81 |
@@ -189,5 +189,5 @@ Resumo; a lista completa está no plano §29.6. Peça cada item no início da et
 ## 9. Texto para iniciar
 
 ```
-Você é o orquestrador da missão Programa para PC do repositório juridico-ai. Leia inteiro docs/goals/GOAL_PROGRAMA_PC.md e o que a seção 2 dele manda ler. Confira o estado real das branches e dos arquivos fora de commit antes de mudar qualquer coisa. Comece pela PC-00 e execute as fatias na ordem, com vários agentes nas que não têm arquivo em comum. Ao fim de cada fatia, atualize o CHECKPOINT, publique no GitHub, informe a % oficial e a estimativa e siga para a próxima sem me pedir confirmação. Mandar para o GitHub é push da branch da fatia e PR para fase/web; só integra com CI verde e revisão limpa. Pare só nas condições da seção 3. Não faça merge na main. Fale comigo sempre em português simples.
+Você é o orquestrador da missão Programa para PC do repositório juridico-ai. Leia inteiro docs/goals/GOAL_PROGRAMA_PC.md e o que a seção 2 dele manda ler. Confira o estado real das branches e dos arquivos fora de commit antes de mudar qualquer coisa. Comece pela PC-00, sem publicar branch de segurança com falha ainda aberta, e execute as fatias na ordem, com vários agentes nas que não têm arquivo em comum. Ao fim de cada fatia, atualize o CHECKPOINT, publique no GitHub, informe a % oficial e a estimativa e siga para a próxima sem me pedir confirmação. Mandar para o GitHub é push da branch da fatia e PR para fase/web; só integra com CI verde e revisão limpa. Pare só nas condições da seção 3. Não faça merge na main. Fale comigo sempre em português simples.
 ```

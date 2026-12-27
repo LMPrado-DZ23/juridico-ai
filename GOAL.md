@@ -105,7 +105,7 @@ Antes da F1 (obrigatório):
 /ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_PROGRAMA_PC.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30, §31 e §32 e docs/checkpoints/CHECKPOINT.md e execute as próximas fatias pendentes do GOAL_PROGRAMA_PC, da PC-00 até fechar o G-WEB-1 (PC-18), em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
-4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois do G-WEB-3, o site público (SITE-1) e os PCs conectados, em paralelo com o piloto; depois do FECHAMENTO_PILOTO, Nuvem e Celular (plano §29.1 e §29.7.1). Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
+4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois do G-WEB-3, o site público (SITE-1) e os PCs conectados, em paralelo com o piloto; depois do FECHAMENTO_PILOTO, Nuvem e Celular (plano §29.1 e §29.7.1). A promessa do texto acima vale só para a etapa 1; a da missão inteira é `PROGRAMA_PC_10_DE_10`, no G-WEB-3. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
 
 ## 6. Papéis e subagentes
 
