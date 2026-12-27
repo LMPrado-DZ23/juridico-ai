@@ -1,5 +1,11 @@
 # Progresso do frontend
 
+## Checkpoint — filtros e correção de typecheck
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Produto mantém matriz separada de 0/66. Denominadores inalterados.
+- A correção de tipagem da página 404 e os filtros de processos passaram no typecheck e lint locais. Testes locais cobrem teclado, catálogo parcial e remoção do responsável. A integração real continua pendente.
+- G-WEB-1 a G-WEB-3 abertos. Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para Web. Riscos principais são integração autenticada e revisão independente.
+
 ## Checkpoint W-1 — validação em andamento
 
 - Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST nesta matriz e total dos três 0/126 (0%). Os oito MUST de piloto e Escritório são separados. A matriz completa de frontend soma 0/134. A matriz de produto tem contagem independente de 0/66. O código local avançou, mas ainda não há SHA entregue com evidência CI válida para promover linhas.

@@ -148,7 +148,8 @@ function RootComponent() {
   });
 
   const globalNotFound = useRouterState({
-    select: (state) => state.matches.some((match) => match.globalNotFound),
+    select: (state) =>
+      state.matches.some((match) => "globalNotFound" in match && match.globalNotFound === true),
   });
   const isPublic =
     globalNotFound ||

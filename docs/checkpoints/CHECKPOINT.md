@@ -1,5 +1,12 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Checkpoint — filtros de processos e tipagem da página 404
+
+- Base entregue `7fd6c8b`. O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52068241719) falhou no typecheck por acesso direto a `globalNotFound`; a correção verifica a presença da propriedade. Backend e guard passaram nesse SHA. Firefox e WebKit mantêm a falha de integração autenticada já registrada.
+- FE-04-02 amplia a cobertura de seleção, combinação e limpeza dos filtros e do teclado nos seletores reais. Responsável removido de catálogo completo é limpo. Em erro ou resposta possivelmente truncada, o nome da seleção é preservado e há remoção explícita. O prazo segue indisponível até confirmação do contrato.
+- Typecheck e lint focais passaram. Testes de filtros e teclado passaram localmente. O teste de seleção real passou 2/2 com `--pool=forks`; a tentativa anterior com threads teve timeout de worker e exit 1. A revisão independente identificou a necessidade de preservar o nome em catálogos parciais, incorporada na correção. A API de filtros segue sem homologação nesta fatia.
+- Indicador oficial Web 0/121 (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Nenhuma promoção de linhas foi feita. G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são a integração autenticada e a revisão independente exigida.
+
 ## Checkpoint — navegação pública, portal e filtros
 
 - Base `988fa1b`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436032) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436101) passaram. No [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52058436029), Web, Chromium, Android, iOS e desktop passaram. Firefox e WebKit autenticados falharam no preflight do cabeçalho de empresa. O fluxo requer ajuste backend autorizado e testado.

@@ -66,6 +66,32 @@ function ProcessesListContent({ scope }: { scope: string }) {
   const [deadline, setDeadline] = useState<ProcessConfirmedDeadlineFilter>();
   const [deadlineReset, setDeadlineReset] = useState(0);
   const [assuntoSelecionado, setAssuntoSelecionado] = useState<{ id: string; name: string }>();
+  const [responsavelSelecionado, setResponsavelSelecionado] = useState<{
+    id: string;
+    full_name: string;
+  }>();
+  const responsiblesQuery = useProcessResponsibles();
+  const responsiblesAvailable =
+    responsiblesQuery.isSuccess &&
+    !responsiblesQuery.isError &&
+    !responsiblesQuery.isLoading &&
+    Array.isArray(responsiblesQuery.data);
+  const responsibles = responsiblesAvailable ? responsiblesQuery.data : undefined;
+  // O endpoint retorna no máximo 100 registros, sem total ou paginação.
+  const responsavelRemovido = Boolean(
+    responsavelSelecionado &&
+    responsibles &&
+    !responsiblesQuery.isFetching &&
+    responsibles.length < 100 &&
+    !responsibles.some((item) => item.id === responsavelSelecionado.id),
+  );
+  const responsavel = responsavelRemovido ? "" : (responsavelSelecionado?.id ?? "");
+  const responsavelForaDoCatalogo = Boolean(
+    responsavel && responsavelSelecionado && !responsibles?.some((item) => item.id === responsavel),
+  );
+  useEffect(() => {
+    if (responsavelRemovido) setResponsavelSelecionado(undefined);
+  }, [responsavelRemovido]);
   const subjects = useProcessSubjects();
   const catalogoDisponivel = subjects.isSuccess && !subjects.isError && !subjects.isLoading;
   const assuntos = catalogoDisponivel ? (subjects.data ?? []) : [];
@@ -79,7 +105,6 @@ function ProcessesListContent({ scope }: { scope: string }) {
   const [filters, setFilters] = useState({
     status: "",
     priority: "",
-    responsible_id: "",
     court: "",
   });
 
@@ -96,10 +121,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
       search: search.trim() || undefined,
       status: filters.status && filters.status !== "all" ? filters.status : undefined,
       priority: filters.priority && filters.priority !== "all" ? filters.priority : undefined,
-      responsible_id:
-        filters.responsible_id && filters.responsible_id !== "all"
-          ? filters.responsible_id
-          : undefined,
+      responsible_id: responsavel || undefined,
       court: filters.court.trim() ? filters.court.trim() : undefined,
       subject: assunto && assunto !== "all" ? assunto : undefined,
       deadline,
@@ -111,10 +133,6 @@ function ProcessesListContent({ scope }: { scope: string }) {
   const [archiveNotice, setArchiveNotice] = useState("");
   const [uncertainArchives, setUncertainArchives] = useState<string[]>([]);
   const processes = page?.items;
-  const responsiblesQuery = useProcessResponsibles();
-  const responsiblesAvailable =
-    responsiblesQuery.isSuccess && !responsiblesQuery.isError && !responsiblesQuery.isLoading;
-  const responsibles = responsiblesAvailable ? responsiblesQuery.data : undefined;
   const archiveProcess = useArchiveProcess();
 
   const processosVisiveis = useMemo(() => {
@@ -195,7 +213,8 @@ function ProcessesListContent({ scope }: { scope: string }) {
     setDeadline(undefined);
     setDeadlineReset((n) => n + 1);
     setAssuntoSelecionado(undefined);
-    setFilters({ status: "", priority: "", responsible_id: "", court: "" });
+    setResponsavelSelecionado(undefined);
+    setFilters({ status: "", priority: "", court: "" });
   };
 
   const hasFilters = Boolean(
@@ -204,7 +223,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
     assunto ||
     (filters.status && filters.status !== "all") ||
     (filters.priority && filters.priority !== "all") ||
-    (filters.responsible_id && filters.responsible_id !== "all") ||
+    responsavel ||
     filters.court.trim(),
   );
 
@@ -307,12 +326,21 @@ function ProcessesListContent({ scope }: { scope: string }) {
         </Select>
 
         <Select
-          value={filters.responsible_id}
+          value={responsavel}
           disabled={!responsiblesAvailable}
-          onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}
+          onValueChange={(val) => {
+            if (val === "all") {
+              setResponsavelSelecionado(undefined);
+              return;
+            }
+            const selecionado = responsibles?.find((item) => item.id === val);
+            if (selecionado) setResponsavelSelecionado(selecionado);
+          }}
         >
           <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por responsável">
-            <SelectValue placeholder="Responsável" />
+            <SelectValue placeholder="Responsável">
+              {responsavelSelecionado && responsavel ? responsavelSelecionado.full_name : undefined}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
@@ -321,6 +349,11 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 {r.full_name}
               </SelectItem>
             ))}
+            {responsavelForaDoCatalogo && responsavelSelecionado && (
+              <SelectItem value={responsavelSelecionado.id}>
+                {responsavelSelecionado.full_name} (selecionado)
+              </SelectItem>
+            )}
           </SelectContent>
         </Select>
 
@@ -348,8 +381,19 @@ function ProcessesListContent({ scope }: { scope: string }) {
         ) : !responsibles?.length ? (
           <p role="status">Nenhum responsável disponível no catálogo.</p>
         ) : null}
-        {!responsiblesAvailable && filters.responsible_id && filters.responsible_id !== "all" && (
-          <p role="status">Filtro de responsável ainda aplicado. Use Limpar para removê-lo.</p>
+        {responsavelForaDoCatalogo && responsavelSelecionado && (
+          <div>
+            <p role="status">
+              Filtro de responsável ainda aplicado — {responsavelSelecionado.full_name}.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setResponsavelSelecionado(undefined)}
+            >
+              Remover filtro de responsável
+            </Button>
+          </div>
         )}
 
         <Select
