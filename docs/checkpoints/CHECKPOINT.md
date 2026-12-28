@@ -3153,3 +3153,5 @@ O guardião legado consulta o plano histórico por SHA fixo apenas para validar 
 Validação local — 22 testes do guardião, check:plano com 8 testes e ruff dos dois arquivos da API aprovados. Testes Web e build aguardam CI do novo SHA. Qwen e Antigravity ainda sem parecer válido nesta rodada. O portão G-WEB-1 permanece aberto.
 
 A matriz de produto ainda não está integrada à fase. Indicador oficial do produto inteiro indisponível até PC-10. Prévia da matriz de interface em preparação na PC-10 — 0/112 MUST verificados. Estimativa [H] de 1–3 dias úteis para concluir a integração PC-01 após disponibilidade dos revisores e CI, com baixa confiança. Maior risco é a indisponibilidade dos pareceres exigidos.
+
+PC-01: CI da API, guardiao e build desktop aprovados no SHA 11c2e1c. E2E autenticado reprovou por seletores ambiguos e espera obrigatoria de tour condicional. O teste agora vincula a revogacao ao ID confirmado e trata os avisos opcionais depois de validar a rota. Emulador Android ficou offline no CI. Reexecucao no novo SHA pendente.

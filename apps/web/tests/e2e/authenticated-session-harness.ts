@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 type SessionFixture = {
   subject: string;
@@ -94,4 +94,24 @@ export async function gotoAuthenticated(page: Page, path: string) {
     window.history.pushState({}, "", target);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, path);
+}
+
+export async function dismissFirstRunOverlays(page: Page) {
+  const overlays = [
+    page.getByRole("button", { name: "Pular tour", exact: true }),
+    page.getByRole("button", { name: "Rejeitar", exact: true }),
+  ];
+  for (const overlay of overlays) {
+    // On Firefox the onboarding/cookie UI can mount shortly after the route
+    // becomes interactive. Observe it for a bounded window before continuing;
+    // never force a click through a visible overlay.
+    for (let attempt = 0; attempt < 24; attempt += 1) {
+      if (await overlay.isVisible().catch(() => false)) {
+        await overlay.click({ timeout: 5_000 });
+        await expect(overlay).toHaveCount(0);
+        break;
+      }
+      await page.waitForTimeout(250);
+    }
+  }
 }

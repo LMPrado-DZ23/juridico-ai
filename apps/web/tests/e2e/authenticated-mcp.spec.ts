@@ -1,4 +1,5 @@
 import {
+  dismissFirstRunOverlays,
   gotoAuthenticated,
   installAuthenticatedSession,
   reloadAuthenticated,
@@ -106,25 +107,6 @@ async function prepareAuthenticatedPage(
   });
 }
 
-async function dismissFirstRunOverlays(page: Page) {
-  const overlays = [
-    page.getByRole("button", { name: "Pular tour", exact: true }),
-    page.getByRole("button", { name: "Rejeitar", exact: true }),
-  ];
-  for (const overlay of overlays) {
-    // On Firefox the onboarding/cookie UI can mount shortly after the route
-    // becomes interactive. Observe it for a bounded window before continuing;
-    // never force a click through a visible overlay.
-    for (let attempt = 0; attempt < 24; attempt += 1) {
-      if (await overlay.isVisible().catch(() => false)) {
-        await overlay.click({ timeout: 5_000 });
-        await expect(overlay).toHaveCount(0);
-        break;
-      }
-      await page.waitForTimeout(250);
-    }
-  }
-}
 
 const PILOT_VIEWPORTS = [
   { name: "desktop", width: 1280, height: 720 },
@@ -474,6 +456,8 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("confirma prazo e filtra o caso por data inclusiva", async ({ page }) => {
+    // A autenticação e as duas navegações excedem o limite padrão em navegadores lentos.
+    test.setTimeout(90_000);
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["process.view", "process.edit"]);
     await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await dismissFirstRunOverlays(page);
@@ -482,8 +466,18 @@ test.describe("Central MCP autenticada", () => {
     await expect(panel).toBeVisible();
     await panel.getByLabel("Data do prazo").fill("2027-03-15");
     await panel.getByRole("checkbox", { name: "Conferi a data e confirmo este prazo." }).check();
+    const confirmation = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === `/api/v1/casos/${CASE_A}/prazos-confirmados`,
+    );
     await panel.getByRole("button", { name: "Confirmar prazo" }).click();
-    await expect(panel.getByText("15/03/2027")).toBeVisible();
+    const confirmedResponse = await confirmation;
+    expect(confirmedResponse.status()).toBe(200);
+    const confirmedDeadline: { id: string; due_date: string } = await confirmedResponse.json();
+    expect(confirmedDeadline.due_date).toBe("2027-03-15");
+    await expect(panel.getByText("Prazo confirmado.", { exact: true })).toBeVisible();
+    await expect.poll(() => panel.getByText("15/03/2027", { exact: true }).count()).toBeGreaterThan(0);
     await gotoAuthenticated(page, "/processos");
     await page.getByLabel("Data inicial").fill("2027-03-15");
     await page.getByLabel("Data final").fill("2027-03-15");
@@ -498,10 +492,33 @@ test.describe("Central MCP autenticada", () => {
     expect((await response).status()).toBe(200);
     await expect(page.getByRole("link", { name: "Caso E2E A", exact: true })).toBeVisible();
     await expect(page.getByText("Caso E2E B")).toHaveCount(0);
+    const deadlines = page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        new URL(response.url()).pathname === `/api/v1/casos/${CASE_A}/prazos-confirmados`,
+    );
     await gotoAuthenticated(page, `/processos/${CASE_A}`);
     await page.getByRole("tab", { name: "Prazos" }).click();
-    await panel.getByRole("button", { name: "Revogar" }).click();
-    await panel.getByRole("button", { name: "Confirmar revogação" }).click();
+    const deadlinesResponse = await deadlines;
+    expect(deadlinesResponse.status()).toBe(200);
+    const deadlinePage: { items: { id: string; due_date: string }[] } =
+      await deadlinesResponse.json();
+    const matchingIndexes = deadlinePage.items.flatMap((item, index) =>
+      item.id === confirmedDeadline.id ? [index] : [],
+    );
+    expect(matchingIndexes).toHaveLength(1);
+    // A lista renderiza os itens na ordem do contrato. O índice vem do ID confirmado.
+    const deadlineRow = panel.getByRole("listitem").nth(matchingIndexes[0]!);
+    await expect(deadlineRow.getByText("15/03/2027", { exact: true })).toBeVisible();
+    const revocation = page.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        new URL(response.url()).pathname ===
+          `/api/v1/casos/${CASE_A}/prazos-confirmados/${confirmedDeadline.id}`,
+    );
+    await deadlineRow.getByRole("button", { name: "Revogar", exact: true }).click();
+    await deadlineRow.getByRole("button", { name: "Confirmar revogação" }).click();
+    expect((await revocation).status()).toBe(200);
     await expect(panel.getByText("Confirmação revogada.")).toBeVisible();
   });
 

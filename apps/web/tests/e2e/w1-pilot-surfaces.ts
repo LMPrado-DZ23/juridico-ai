@@ -1,6 +1,6 @@
 // Transporte sintético exclusivo deste teste. Não comprova API, RLS ou homologação.
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { gotoAuthenticated, installAuthenticatedSession } from "./authenticated-session-harness";
+import { dismissFirstRunOverlays, gotoAuthenticated, installAuthenticatedSession } from "./authenticated-session-harness";
 
 const subject = "00000000-0000-4000-8000-0000000000a2";
 const company = "00000000-0000-4000-8000-0000000000a1";
@@ -47,7 +47,8 @@ async function prepare(page: Page, scenario: Scenario) {
     permissions: scenario.permissions,
   });
   await gotoAuthenticated(page, "/processos");
-  await page.getByRole("button", { name: "Pular tour" }).click();
+  await expect(page.getByRole("heading", { name: "Processos", exact: true })).toBeVisible();
+  await dismissFirstRunOverlays(page);
 }
 
 async function navigate(page: Page, path: string) {
