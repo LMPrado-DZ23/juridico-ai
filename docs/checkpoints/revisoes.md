@@ -621,3 +621,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+## PC14c — atualização
+CI encontrou consulta síncrona ao texto de página ainda carregando. Teste passou a aguardar a região, preservando a verificação. Nova execução pendente. Parecer visual manual pendente.

@@ -3061,3 +3061,6 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## PC14c — revisão funcional e acessível
 
 Correções aplicadas após revisão funcional e análise do parecer Qwen. Verificações locais estáticas realizadas. Testes de componentes e homologação em navegador dependem do CI. Sem avanço oficial de portão nesta fatia.
+
+## PC14c — correção de validação
+CI encontrou consulta síncrona ao texto de página ainda carregando. Teste passou a aguardar a região, preservando a verificação. Nova execução pendente. CI do novo SHA pendente. Sem promoção de portão.

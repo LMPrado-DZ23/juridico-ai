@@ -221,6 +221,6 @@ describe("leitura dos autos PC14c", () => {
     });
     render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
     expect(await screen.findByText(/invalida — Página fora do intervalo/)).toBeVisible();
-    expect(screen.getByRole("region", { name: "Texto da página 1" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Texto da página 1" })).toBeVisible();
   });
 });
