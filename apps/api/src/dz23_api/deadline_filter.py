@@ -5,6 +5,7 @@ def confirmed_deadline_bounds(
     start: str | None, end: str | None
 ) -> tuple[date | None, date | None]:
     """Valida limites civis inclusivos, sem conversão de fuso horário."""
+
     def parse(value: str | None) -> date | None:
         if value is None:
             return None
