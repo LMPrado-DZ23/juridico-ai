@@ -274,6 +274,12 @@ async def list_tools(context: McpRegistryContext) -> list[dict[str, object]]:
 @router.get("/overview", response_model=dict[str, object])
 def overview(request: Request, context: McpRegistryContext) -> dict[str, object]:
     """Expõe somente o estado real do servidor MCP para a Central web."""
+    rows = context.connection.execute(
+        """SELECT id, created_at, tool, status FROM f102_mcp_operation_results
+           WHERE tenant_id = %s AND actor_user_id = %s
+           ORDER BY created_at DESC, id DESC LIMIT 25""",
+        (context.tenant_id, context.subject),
+    ).fetchall()
     return {
         "configured": True,
         "baseUrl": str(request.base_url).rstrip("/") + "/api/v1/mcp",
@@ -282,7 +288,15 @@ def overview(request: Request, context: McpRegistryContext) -> dict[str, object]
         "tenantSource": "IDENTIDADE_AUTENTICADA",
         "tools": tools_for_scopes(context.scopes),
         "connections": [],
-        "history": [],
+        "history": [
+            {
+                "id": str(row[0]),
+                "at": row[1].astimezone(UTC).isoformat().replace("+00:00", "Z"),
+                "event": row[2],
+                "detail": row[3],
+            }
+            for row in rows
+        ],
     }
 
 

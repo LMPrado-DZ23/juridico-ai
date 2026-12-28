@@ -165,6 +165,51 @@ def test_api_ignores_a_forged_tenant_claim_when_identity_has_one_membership():
     assert [item["title"] for item in response.json()["items"]] == ["Caso A"]
 
 
+def test_session_uses_membership_and_restricts_scopes():
+    response = _client().get(
+        "/api/v1/auth/session?tenant_id=other",
+        headers=_headers(subject="user-a", tenant_id=TENANT_B, scope="casos:read"),
+    )
+    assert response.status_code == 200
+    assert response.json() == {
+        "subject": "user-a", "tenant_id": str(TENANT_A),
+        "role": "advogado", "scopes": ["casos:read"],
+    }
+    assert response.headers["Cache-Control"] == "private, no-store"
+
+
+def test_session_denies_missing_or_ambiguous_membership():
+    missing = _client().get(
+        "/api/v1/auth/session", headers=_headers(subject="unknown", tenant_id=TENANT_A)
+    )
+    assert missing.status_code == 403
+    ambiguous = _client().get(
+        "/api/v1/auth/session", headers=_headers(subject="user-multi", tenant_id=None)
+    )
+    assert ambiguous.status_code == 409
+
+
+def test_audit_trail_is_admin_only_and_tenant_scoped():
+    for subject, tenant in (("user-a", TENANT_A), ("user-b", TENANT_B)):
+        created = _client().post(
+            "/api/v1/casos", headers=_headers(subject=subject, tenant_id=tenant),
+            json={"title": "Caso para trilha"},
+        )
+        assert created.status_code == 201
+    denied = _client().get(
+        "/api/v1/auditoria/trilha", headers=_headers(subject="user-a", tenant_id=TENANT_A)
+    )
+    assert denied.status_code == 403
+    token = _token(subject="reconcile-admin-a", tenant_id=TENANT_B, scope=None)
+    admin = {"Authorization": f"Bearer {token}"}
+    response = _client().get("/api/v1/auditoria/trilha?acao=case.created", headers=admin)
+    assert response.status_code == 200
+    events = response.json()["events"]
+    assert events and all(event["actor"] == "user-a" for event in events)
+    assert all(not event["signed"] and not event["anchored"] for event in events)
+    assert all("before_state" not in event and "after_state" not in event for event in events)
+
+
 def test_api_derives_the_only_tenant_from_membership_without_a_tenant_claim():
     response = _client().get("/api/v1/casos", headers=_headers(subject="user-a", tenant_id=None))
     assert response.status_code == 200
@@ -453,6 +498,21 @@ def test_mcp_read_is_tenant_scoped_and_replay_is_idempotent():
     assert replay.json()["replayed"] is True
     assert replay.json()["operation_id"] == first.json()["operation_id"]
     assert replay.json()["result"] == first.json()["result"]
+
+    overview = client.get(
+        "/api/v1/mcp/overview",
+        headers=_headers(subject="user-a", tenant_id=TENANT_A, scope="mcp:read casos:read"),
+    )
+    assert overview.status_code == 200
+    assert first.json()["operation_id"] in {item["id"] for item in overview.json()["history"]}
+    other_overview = client.get(
+        "/api/v1/mcp/overview",
+        headers=_headers(subject="user-b", tenant_id=TENANT_B, scope="mcp:read casos:read"),
+    )
+    assert other_overview.status_code == 200
+    assert first.json()["operation_id"] not in {
+        item["id"] for item in other_overview.json()["history"]
+    }
 
     conflict = client.post(
         "/api/v1/mcp/executar",

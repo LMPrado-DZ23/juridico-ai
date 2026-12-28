@@ -181,14 +181,14 @@ const PILOT_MENU: MenuGroup[] = [
         title: "Auditoria",
         icon: Shield,
         path: "/auditoria",
-        permissions: ["settings.view"],
+        permissions: ["auditoria:read"],
         keywords: ["auditoria", "trilha", "privacidade", "titular"],
       },
       {
         title: "Central MCP",
         icon: Plug,
         path: "/configuracoes/mcp",
-        permissions: ["settings.view"],
+        permissions: ["mcp:read"],
         keywords: ["mcp", "agente", "conexao", "claude", "codex"],
       },
     ],
@@ -359,9 +359,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    queryClient.clear();
-    window.location.href = "/";
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      queryClient.clear();
+      window.location.href = "/";
+    } catch {
+      queryClient.clear();
+      window.alert(
+        "Não foi possível confirmar a saída. Tente novamente antes de deixar este dispositivo.",
+      );
+    }
   };
 
   const isPublic =
@@ -372,6 +380,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   if (isPublic) {
     return <>{children}</>;
+  }
+
+  if (loading) {
+    return (
+      <main role="status" className="p-8">
+        Validando sessão e permissões…
+      </main>
+    );
   }
 
   const noPermissions = !loading && !isAdmin && permissions.length === 0;
@@ -391,6 +407,23 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           </p>
           <Button asChild className="w-full">
             <Link to="/auth/login">Ir para o login</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-md space-y-4 rounded-md border bg-card p-8">
+          <h1 className="text-xl font-semibold">Acesso à empresa indisponível</h1>
+          <p role="alert">Não foi possível confirmar sua empresa e suas permissões na API.</p>
+          <Button onClick={() => void queryClient.invalidateQueries({ queryKey: ["profile"] })}>
+            Tentar novamente
+          </Button>
+          <Button variant="outline" onClick={() => void handleLogout()}>
+            Sair
           </Button>
         </div>
       </main>

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from typing import Annotated
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import HTTPException, RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 
+from .audit import router as audit_router
 from .auth import _PrincipalHTTPError, principal_exception_handler
 from .cases import router as cases_router
 from .config import get_settings
@@ -14,6 +16,7 @@ from .errors import ProblemHTTPError, problem_exception_handler, problem_respons
 from .inventory import router as inventory_router
 from .mcp import router as mcp_router
 from .portal import router as portal_router
+from .tenant_context import TenantContext, get_tenant_context
 from .uploads import router as uploads_router
 
 
@@ -92,7 +95,17 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok", "service": "api"}
 
+    @app.get("/api/v1/auth/session", tags=["identidade"])
+    async def auth_session(context: Annotated[TenantContext, Depends(get_tenant_context)]):
+        return {
+            "subject": context.subject,
+            "tenant_id": str(context.tenant_id),
+            "role": context.role,
+            "scopes": sorted(context.scopes),
+        }
+
     app.include_router(mcp_router)
+    app.include_router(audit_router)
     app.include_router(cases_router)
     app.include_router(inventory_router)
     app.include_router(portal_router)

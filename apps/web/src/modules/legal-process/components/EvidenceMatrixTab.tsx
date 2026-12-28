@@ -134,7 +134,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
     queryFn: () =>
-      apiRequest(`/api/v1/processos/${encodeURIComponent(processId)}/matriz-provas`, {
+      apiRequest(`/api/v1/casos/${encodeURIComponent(processId)}/matriz-provas`, {
         schema: MatrizPayloadSchema,
       }),
     retry: false,

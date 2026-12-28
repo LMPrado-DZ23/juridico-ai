@@ -1,23 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  SessionContextSchema,
+  verifySessionSubject,
+  permissionsFromScopes,
+} from "@/services/auth-context";
+import { apiRequest } from "@/services/api-client";
 
 type AuthSession = Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"];
-type AuthProfile = {
-  id: string;
-  email?: string;
-  full_name?: string;
-  avatar_url?: string;
-  company_id: string;
-  role_id: string;
-  role?: { name?: string | null } | null;
-};
-type ProfileQueryResult = { data: AuthProfile | null; error: Error | null };
-type PermissionQueryResult = {
-  data: Array<{ permissions?: { name?: string | null } | null }> | null;
-  error: Error | null;
-};
-
 const hasSupabaseConfig = Boolean(
   import.meta.env.VITE_SUPABASE_URL &&
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
@@ -109,69 +100,41 @@ export function useAuth() {
   const user = session?.user ?? null;
 
   const {
-    data: profileData,
+    data: context,
     isLoading: isProfileLoading,
     isError: isProfileError,
   } = useQuery({
     queryKey: ["profile", user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-
-      const result = await withTimeout<ProfileQueryResult | null>(
-        Promise.resolve(
-          supabase
-            .from("users")
-            .select("*, role:roles(id, name)")
-            .eq("id", user.id)
-            .maybeSingle() as unknown as Promise<ProfileQueryResult>,
-        ),
-        3500,
-        null,
-      );
-
-      // Timeout, erro ou perfil ausente não concedem acesso: o estado de erro é propagado
-      // e nenhum perfil substituto é inventado a partir dos metadados da sessão.
-      if (!result) throw new Error("PROFILE_TIMEOUT");
-      if (result.error) throw result.error;
-      return result.data ?? null;
+    queryFn: async ({ signal }) => {
+      const result = await apiRequest("/api/v1/auth/session", {
+        schema: SessionContextSchema,
+        signal,
+      });
+      return verifySessionSubject(result, user?.id);
     },
     enabled: authReady && !!user?.id,
-    staleTime: 1000 * 60 * 15,
+    staleTime: 0,
     retry: false,
   });
-
-  const {
-    data: permissions = [],
-    isLoading: isPermissionsLoading,
-    isError: isPermissionsError,
-  } = useQuery({
-    queryKey: ["permissions", profileData?.role_id],
-    queryFn: async () => {
-      if (!profileData?.role_id) return [];
-
-      const result = await withTimeout<PermissionQueryResult | null>(
-        Promise.resolve(
-          supabase
-            .from("role_permissions")
-            .select("permissions(name)")
-            .eq("role_id", profileData.role_id) as unknown as Promise<PermissionQueryResult>,
-        ),
-        2500,
-        null,
-      );
-
-      if (!result) throw new Error("PERMISSIONS_TIMEOUT");
-      if (result.error) throw result.error;
-
-      const mapped = result.data?.map((p) => p.permissions?.name).filter(Boolean) || [];
-      return mapped;
-    },
-    enabled: !!profileData?.role_id,
-    staleTime: 1000 * 60 * 30,
-    retry: false,
-  });
-
-  const profile = profileData;
+  // Empresa e escopos vêm exclusivamente da associação autorizada pela API.
+  const profile =
+    context && !isProfileError
+      ? {
+          id: context.subject,
+          email: user?.email,
+          full_name:
+            typeof user?.user_metadata?.full_name === "string"
+              ? user.user_metadata.full_name
+              : undefined,
+          avatar_url: undefined as string | undefined,
+          company_id: context.tenant_id,
+          role_id: context.role,
+          role: { name: context.role },
+        }
+      : null;
+  const scopes = profile ? (context?.scopes ?? []) : [];
+  // Compatibilidade limitada às operações de processos cobertas pela API.
+  const permissions = permissionsFromScopes(scopes);
 
   // Troca de empresa: limpa todo o cache de dados para não vazar informação entre empresas.
   useEffect(() => {
@@ -197,10 +160,10 @@ export function useAuth() {
     }
   }, [profile?.company_id, queryClient, session]);
 
-  const loading =
-    !authReady || (!!user && isProfileLoading) || (!!profileData?.role_id && isPermissionsLoading);
+  const loading = !authReady || (!!user && isProfileLoading);
 
   const isAdmin =
+    profile?.role?.name === "admin_empresa" ||
     profile?.role?.name === "SUPER_ADMIN" ||
     profile?.role?.name === "Super Admin" ||
     profile?.role?.name === "ADMINISTRADOR" ||
@@ -214,6 +177,6 @@ export function useAuth() {
     isAdmin,
     permissions,
     // Sinaliza falha de carregamento: a interface deve tratar como acesso negado, não como liberado.
-    hasProfileError: isProfileError || isPermissionsError,
+    hasProfileError: isProfileError,
   };
 }

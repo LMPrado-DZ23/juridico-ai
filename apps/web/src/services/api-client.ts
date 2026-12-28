@@ -12,6 +12,7 @@ export const API_ERROR_KINDS = [
   "rate_limited",
   "server",
   "offline",
+  "timeout",
   "aborted",
   "unavailable",
   "invalid_response",
@@ -100,6 +101,8 @@ function errorForStatus(response: Response, body: unknown): ApiClientError {
   const message = detail ?? `A API respondeu com status ${response.status}.`;
 
   switch (response.status) {
+    case 400:
+      return new ApiClientError("validation", message, 400, undefined, body);
     case 401:
       return new ApiClientError(
         "unauthorized",
@@ -211,10 +214,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
       });
     } catch (error) {
       if (error instanceof ApiClientError) throw error;
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (controller.signal.aborted) {
         throw new ApiClientError(
-          "offline",
-          "A solicitação foi interrompida ou excedeu o tempo limite.",
+          signal?.aborted ? "aborted" : "timeout",
+          signal?.aborted
+            ? "A solicitação foi cancelada."
+            : "A solicitação excedeu o tempo limite.",
           undefined,
           undefined,
           error,
@@ -298,6 +303,14 @@ async function authenticatedFetch(
         throw new ApiClientError(
           "aborted",
           "A solicitação foi cancelada.",
+          undefined,
+          undefined,
+          error,
+        );
+      if (controller.signal.aborted)
+        throw new ApiClientError(
+          "timeout",
+          "A solicitação excedeu o tempo limite.",
           undefined,
           undefined,
           error,

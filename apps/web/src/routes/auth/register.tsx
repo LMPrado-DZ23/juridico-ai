@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useSearch, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { supabase } from "../../integrations/supabase/client";
+import { isAuthConfigured, supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/auth/register")({
     ],
   }),
   beforeLoad: async () => {
+    if (typeof window === "undefined" || !isAuthConfigured) return;
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -110,6 +111,7 @@ function RegisterPage() {
     );
   }
 
+  if (!isAuthConfigured) return <p role="alert">Autenticação indisponível neste ambiente.</p>;
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
       <Card className="w-full max-w-md border-slate-200 shadow-sm">
@@ -139,6 +141,7 @@ function RegisterPage() {
               <Label htmlFor="fullName">Nome completo</Label>
               <Input
                 id="fullName"
+                autoComplete="name"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -148,6 +151,7 @@ function RegisterPage() {
               <Label htmlFor="email">E-mail</Label>
               <Input
                 id="email"
+                autoComplete="email"
                 type="email"
                 required
                 value={email}
@@ -160,6 +164,7 @@ function RegisterPage() {
               <div className="relative">
                 <Input
                   id="password"
+                  autoComplete="new-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
@@ -168,8 +173,10 @@ function RegisterPage() {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -180,6 +187,7 @@ function RegisterPage() {
               <div className="relative">
                 <Input
                   id="confirmPassword"
+                  autoComplete="new-password"
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   value={confirmPassword}
@@ -188,8 +196,14 @@ function RegisterPage() {
                 />
                 <button
                   type="button"
+                  aria-label={
+                    showConfirmPassword
+                      ? "Ocultar confirmação de senha"
+                      : "Mostrar confirmação de senha"
+                  }
+                  aria-pressed={showConfirmPassword}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4" />

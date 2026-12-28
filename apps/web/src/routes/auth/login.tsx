@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "../../integrations/supabase/client";
+import { isAuthConfigured, supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -17,6 +17,7 @@ import { googleOAuth } from "@/integrations/google";
 
 export const Route = createFileRoute("/auth/login")({
   beforeLoad: async () => {
+    if (typeof window === "undefined" || !isAuthConfigured) return;
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -90,6 +91,7 @@ function LoginPage() {
     }
   };
 
+  if (!isAuthConfigured) return <p role="alert">Autenticação indisponível neste ambiente.</p>;
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
       <Card className="w-full max-w-md border-slate-200 shadow-sm">
@@ -126,6 +128,7 @@ function LoginPage() {
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
+                  autoComplete="email"
                   type="email"
                   placeholder="seu@email.com"
                   required
@@ -146,6 +149,7 @@ function LoginPage() {
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
@@ -155,7 +159,7 @@ function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   aria-pressed={showPassword}
                 >

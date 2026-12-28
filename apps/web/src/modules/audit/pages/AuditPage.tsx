@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { Download, Lock, RefreshCw, ShieldCheck, WifiOff } from "lucide-react";
 import { z } from "zod";
 import { apiRequest, ApiClientError } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useAuth } from "@/hooks/use-auth";
 import {
   AuditExportResponseSchema,
   AuditTrailResponseSchema,
@@ -143,8 +144,21 @@ function shortHash(value: string | null): string {
 }
 
 export function AuditPage() {
+  const { profile } = useAuth();
+  return <AuditContent key={profile?.company_id ?? "sem-empresa"} />;
+}
+
+function AuditContent() {
   const online = useOnlineStatus();
-  const [filters, setFilters] = useState({ ator: "", acao: "", recurso: "", de: "", ate: "" });
+  const { permissions } = useAuth();
+  const canReadTrail = permissions.includes("auditoria:read");
+  const [page, setPage] = useState(1);
+  const [filters, setFilterValues] = useState({ ator: "", acao: "", recurso: "", de: "", ate: "" });
+  const requestVersion = useRef(0);
+  const setFilters = (value: typeof filters) => {
+    setPage(1);
+    setFilterValues(value);
+  };
   const [trail, setTrail] = useState<Load<AuditTrailResponse>>({
     status: "unavailable",
     reason: AUDIT_UNAVAILABLE_REASON,
@@ -180,8 +194,9 @@ export function AuditPage() {
   });
 
   const loadTrail = useCallback(async () => {
-    if (!AUDIT_CONTRACT_AVAILABLE) {
-      setTrail({ status: "unavailable", reason: AUDIT_UNAVAILABLE_REASON });
+    const version = ++requestVersion.current;
+    if (!canReadTrail) {
+      setTrail({ status: "unavailable", reason: "Permissão de leitura da trilha necessária." });
       return;
     }
     setTrail({ status: "loading" });
@@ -193,22 +208,25 @@ export function AuditPage() {
       return;
     }
     const params = new URLSearchParams();
+    params.set("page", String(page));
     if (filters.ator) params.set("ator", filters.ator);
     if (filters.acao) params.set("acao", filters.acao);
     if (filters.recurso) params.set("recurso", filters.recurso);
     if (filters.de) params.set("de", filters.de);
     if (filters.ate) params.set("ate", filters.ate);
     const query = params.toString();
-    setTrail(
-      await getJson<AuditTrailResponse>(
-        `/api/v1/auditoria${query ? `?${query}` : ""}`,
-        AuditTrailResponseSchema,
-      ),
+    const result = await getJson<AuditTrailResponse>(
+      `/api/v1/auditoria/trilha?${query}`,
+      AuditTrailResponseSchema,
     );
-  }, [filters, online]);
+    if (version === requestVersion.current) setTrail(result);
+  }, [canReadTrail, filters, online, page]);
 
   useEffect(() => {
     void loadTrail();
+    return () => {
+      requestVersion.current += 1;
+    };
   }, [loadTrail]);
 
   useEffect(() => {
@@ -408,11 +426,7 @@ export function AuditPage() {
                 />
               </div>
               <div className="md:col-span-5">
-                <Button
-                  onClick={() => void loadTrail()}
-                  variant="outline"
-                  disabled={!AUDIT_CONTRACT_AVAILABLE}
-                >
+                <Button onClick={() => void loadTrail()} variant="outline" disabled={!canReadTrail}>
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Consultar trilha
                 </Button>
@@ -481,6 +495,23 @@ export function AuditPage() {
                     ))}
                   </TableBody>
                 </Table>
+              )}
+              {trail.status === "ready" && (
+                <div className="flex items-center justify-between gap-3">
+                  <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                    Anterior
+                  </Button>
+                  <span className="text-sm">
+                    Página {page} · {trail.data.total} eventos
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={page * 50 >= trail.data.total}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Próxima
+                  </Button>
+                </div>
               )}
             </CardContent>
           </Card>

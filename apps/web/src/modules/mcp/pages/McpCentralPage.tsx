@@ -24,6 +24,7 @@ import {
 import { executeMcpOperation, newMcpIdempotencyKey } from "../services/mcp-service";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/use-auth";
 
 const ENDPOINT = "/api/v1/mcp/overview";
 
@@ -58,6 +59,15 @@ function errorTitle(kind: ApiErrorKind | undefined) {
 }
 
 export function McpCentralPage() {
+  const { profile, permissions, loading } = useAuth();
+  if (loading) return <p role="status">Validando acesso ao MCP…</p>;
+  if (!profile || !permissions.includes("mcp:read")) {
+    return <p role="alert">Acesso à Central MCP não autorizado.</p>;
+  }
+  return <McpCentralContent key={`${profile.id}:${profile.company_id}:${permissions.join(",")}`} />;
+}
+
+function McpCentralContent() {
   const [data, setData] = useState<McpOverview | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [message, setMessage] = useState("");

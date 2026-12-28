@@ -13,7 +13,9 @@ from .database import get_connection
 from .errors import ProblemHTTPError, problem_response
 
 ROLE_SCOPES: dict[str, frozenset[str]] = {
-    "admin_empresa": frozenset({"casos:read", "casos:write", "mcp:read", "portal:manage"}),
+    "admin_empresa": frozenset(
+        {"casos:read", "casos:write", "mcp:read", "portal:manage", "auditoria:read"}
+    ),
     "advogado": frozenset({"casos:read", "casos:write", "mcp:read"}),
     "leitor_cliente": frozenset({"portal:read"}),
 }
@@ -130,3 +132,4 @@ PortalManageContext = Annotated[
     TenantContext, Security(get_tenant_context, scopes=["portal:manage"])
 ]
 McpRegistryContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["mcp:read"])]
+AuditReadContext = Annotated[TenantContext, Security(get_tenant_context, scopes=["auditoria:read"])]

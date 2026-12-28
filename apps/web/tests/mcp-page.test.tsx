@@ -18,6 +18,14 @@ vi.mock("../src/services/api-client", () => ({
   ApiClientError: MockApiClientError,
 }));
 
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    loading: false,
+    profile: { id: "user-a", company_id: "tenant-a" },
+    permissions: ["mcp:read", "casos:read", "casos:write"],
+  }),
+}));
+
 import { McpCentralPage } from "../src/modules/mcp/pages/McpCentralPage";
 
 const overview = {

@@ -1,11 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
 
-declare global {
-  interface Window {
-    __supabase?: ReturnType<typeof createSupabaseClient>;
-  }
-}
+export const isAuthConfigured = Boolean(
+  import.meta.env.VITE_SUPABASE_URL &&
+    (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY),
+);
 
 function createSupabaseClient() {
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
@@ -28,10 +27,6 @@ function createSupabaseClient() {
       detectSessionInUrl: true,
     },
   });
-
-  if (typeof window !== "undefined") {
-    window.__supabase = client;
-  }
 
   return client;
 }

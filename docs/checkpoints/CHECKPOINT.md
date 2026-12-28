@@ -1,5 +1,43 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Retentativas e cancelamento da API
+
+- Consultas repetem somente falhas classificadas como servidor, no máximo duas vezes. Autorização, validação, cancelamento e resposta inválida encerram sem repetição.
+- HTTP 400 é tratado como validação. Timeout e cancelamento têm estados distintos de falha de rede.
+- Dezenove testes focais passaram com vmThreads. Typecheck e ESLint focal passaram. Homologação integrada permanece pendente.
+
+## Histórico real da Central MCP
+
+- O overview retorna até 25 operações do usuário na empresa autorizada, sem conteúdo dos autos. A interface reinicia ao mudar identidade, empresa ou escopos e exige mcp:read.
+- Quatro testes PostgreSQL de MCP passaram, incluindo replay e isolamento do histórico. Quatorze testes Web da Central passaram com pool vmThreads após timeout no worker padrão. Typecheck, ESLint focal e Ruff passaram.
+- Conexões externas Claude/Codex permanecem sem implementação homologada. A presença do registry não comprova conexão externa.
+
+## Leitura da trilha de processos
+
+- Implementada GET /api/v1/auditoria/trilha com escopo auditoria:read exclusivo de admin_empresa, paginação de 50, filtros e isolamento por empresa. A resposta omite estados dos autos e declara assinatura e ancoragem como falsas.
+- A tela consulta a trilha quando autorizada, pagina e descarta respostas obsoletas. Exportação, privacidade e verificação criptográfica permanecem indisponíveis.
+- Teste PostgreSQL isolado passou para acesso negado ao advogado e isolamento diante de empresa forjada. Ruff, typecheck e lint focal passaram. Homologação independente e E2E da tela pendentes.
+
+## Evidência da sessão e contratos
+
+- PostgreSQL 16 temporário e isolado: dois testes de sessão passaram com JWT e associação no banco, incluindo escopo restrito, empresa forjada e associação ausente ou ambígua. O contêiner foi encerrado.
+- Dois testes unitários de API e sete testes focais Web passaram. Typecheck, lint focal Web e Ruff passaram.
+- Auditoria reproduzível em apps/api/scripts/audit_frontend_contracts.py encontrou 9 de 15 declarações reconhecidas sem rota OpenAPI equivalente. A comparação é estática e não valida schemas nem comportamento.
+- A área interna aguarda sessão e empresa confirmadas antes de renderizar conteúdo. O token ainda é fornecido pelo Supabase. G-WEB-1 permanece reprovado.
+
+## Sessão autorizada pela API
+
+- GET /api/v1/auth/session deriva empresa, papel e escopos da associação no servidor. O hook consome a resposta validada e confere o sujeito com a sessão. A autorização visual não concede acesso administrativo irrestrito.
+- O token ainda vem do Supabase. Cookies HttpOnly, seleção de empresa e homologação integrada continuam pendentes. Escopos sem contrato ficam indisponíveis.
+- Typecheck e teste unitário do endpoint passaram. O teste usa substituição da dependência e não comprova isolamento no banco. Requer testes reais com empresas A/B e revisão independente. G-WEB-1 permanece reprovado.
+
+## Revisão independente e correções iniciais
+
+- Achados A1, A3, A7 e A8 receberam correções locais parciais. Removida exposição global do cliente Supabase e corrigido o caminho da matriz para casos.
+- A2 e A6 exigem migração da identidade para a sessão autorizada da API. A4 e A5 exigem conferir endpoints e cobertura real por requisito. G-WEB-1 permanece reprovado.
+- A contagem anterior de 69/85 e 70/112 não está sustentada pelos campos de portão e SHA. Linhas sem esses campos foram reclassificadas como PARTIAL para auditoria das evidências históricas. Não há percentual homologado recalculado.
+- Typecheck e build passaram localmente, com avisos do bundler. Testes Vitest locais falharam ao iniciar workers por timeout, sem executar testes. Revisão independente e testes negativos de logout ainda pendentes.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

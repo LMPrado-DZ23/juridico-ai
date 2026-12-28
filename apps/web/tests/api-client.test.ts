@@ -144,7 +144,7 @@ describe("apiRequest", () => {
     },
   );
 
-  it("converte timeout em estado offline explícito", async () => {
+  it("distingue timeout de indisponibilidade de rede", async () => {
     getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
     vi.useFakeTimers();
     vi.stubGlobal(
@@ -160,7 +160,7 @@ describe("apiRequest", () => {
     );
 
     const request = apiRequest("/api/v1/sintetico", { schema: ResponseSchema, timeoutMs: 10 });
-    const assertion = expect(request).rejects.toMatchObject({ kind: "offline" });
+    const assertion = expect(request).rejects.toMatchObject({ kind: "timeout" });
     await vi.advanceTimersByTimeAsync(10);
     await assertion;
     vi.useRealTimers();
