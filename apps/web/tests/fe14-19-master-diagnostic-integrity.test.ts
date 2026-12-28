@@ -39,10 +39,16 @@ describe("FE-14-19: Master e Diagnóstico fail-closed", () => {
   it("mantém o perfil protegido com a mesma hierarquia editorial", () => {
     const profile = read("src/routes/perfil.tsx");
 
-    expect(profile).toContain('permission="settings.view"');
+    expect(profile).toContain("if (loading)");
+    expect(profile).toContain("if (!isAuthenticated)");
+    expect(profile).toContain("if (hasProfileError)");
+    expect(profile).toContain("return <ProfileContent />");
+    expect(profile.indexOf("if (hasProfileError)")).toBeLessThan(
+      profile.indexOf("return <ProfileContent />"),
+    );
     expect(profile).toContain("Conta / identidade");
     expect(profile).toContain("font-serif text-3xl font-semibold");
-    expect(profile).toContain("Perfil indisponível");
+    expect(profile).toContain("Edição de perfil indisponível");
     expect(profile).not.toContain("text-3xl font-bold tracking-tight");
   });
 });

@@ -9,7 +9,7 @@ import {
 describe("inventário e upload do piloto", () => {
   it("aceita os dois contadores de completude do servidor", () => {
     const resultado = InventarioSchema.parse({
-      arquivos: [],
+      arquivos: [{ nome: "autos.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
       paginas: { pendente: 0, processando: 0, pronta: 2, falhou: 0, ilegivel: 0 },
       completude: {
         arquivos_contabilizados: 1,
@@ -26,6 +26,12 @@ describe("inventário e upload do piloto", () => {
     const resultado = InventarioSchema.safeParse({
       arquivos: [],
       paginas: { pendente: -1, processando: 0, pronta: 0, falhou: 0, ilegivel: 0 },
+      completude: {
+        arquivos_contabilizados: 0,
+        arquivos_total: 0,
+        paginas_contabilizadas: 0,
+        paginas_total: 0,
+      },
     });
     expect(resultado.success).toBe(false);
   });
@@ -47,7 +53,7 @@ describe("inventário e upload do piloto", () => {
 
   it("reconhece contagem positiva como evidência sem afirmar legibilidade", () => {
     const processado = InventarioSchema.parse({
-      arquivos: [],
+      arquivos: [{ nome: "autos.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
       paginas: { pendente: 0, processando: 0, pronta: 1, falhou: 0, ilegivel: 0 },
       completude: {
         arquivos_contabilizados: 1,

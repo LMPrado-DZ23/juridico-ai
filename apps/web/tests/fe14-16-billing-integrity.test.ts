@@ -53,7 +53,21 @@ describe("FE-14-16 — planos e checkout fail-closed sem contrato", () => {
     expect(companyPage).toContain("Status não verificado");
     expect(companyPage).toContain("Plano e assinatura indisponíveis");
     expect(existsSync(resolve(process.cwd(), "src/services/health-audit.ts"))).toBe(false);
-    expect(settingsPage).toContain("assinatura tenant-scoped");
+    const legacySettings = source("src/components/legacy/LegacySettingsPage.tsx");
+    expect(settingsPage).toMatch(
+      /surface === undefined \|\| surface === "" \|\| surface === "web" \? \(\s*<LegacySettingsPage \/>\s*\) : \(\s*<ProgramSettingsPage \/>/,
+    );
+    expect(settingsPage).toContain("import.meta.env.VITE_PRODUCT_SURFACE");
+    expect(settingsPage).toContain("Alterações administrativas estão pausadas.");
+    expect(settingsPage).not.toMatch(/Assinar Agora|Começar Grátis|createCheckout/);
+    expect(legacySettings).toContain('TabsContent value="planos"');
+    expect(legacySettings).toContain('to="/configuracoes/planos"');
+    expect(legacySettings).toContain(
+      "Planos, faturas, limites e checkout permanecem indisponíveis",
+    );
+    expect(legacySettings).toContain("assinatura tenant-scoped");
+    expect(source("src/routes/configuracoes/planos/index.tsx")).toContain("component: PricingPage");
+    expect(source("src/modules/core/services/billingService.ts")).toContain("tenant-scoped");
     expect(settingsPage).not.toContain("faça upgrade para liberar mais seats");
   });
 });

@@ -12,7 +12,10 @@ import { apiRequest } from "@/services/api-client";
 
 const conexao = vi.hoisted(() => ({ online: true }));
 vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: () => conexao.online }));
-vi.mock("@/services/api-client", () => ({ apiRequest: vi.fn() }));
+vi.mock("@/services/api-client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/api-client")>()),
+  apiRequest: vi.fn(),
+}));
 afterEach(() => {
   cleanup();
   conexao.online = true;

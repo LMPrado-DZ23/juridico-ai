@@ -27,9 +27,11 @@ describe("PC16", () => {
   });
   it("bloqueia aprovação sem fonte válida ou acesso", () => {
     const props = {
+      identity: "usuario-empresa",
       canApprove: true,
       canExport: true,
       online: true,
+      inventoryComplete: true,
       onApprove: vi.fn(),
       onExport: vi.fn(),
     };
@@ -55,8 +57,10 @@ describe("PC16", () => {
       .mockResolvedValueOnce(undefined);
     render(
       <Pc16Actions
+        identity="usuario-empresa"
         draft={draft}
         online
+        inventoryComplete
         canApprove
         canExport={false}
         onApprove={approve}
@@ -76,9 +80,11 @@ describe("PC16", () => {
   });
   it("só oferece exportação de versão aprovada e liberada", () => {
     const props = {
+      identity: "usuario-empresa",
       canApprove: false,
       canExport: true,
       online: true,
+      inventoryComplete: true,
       onApprove: vi.fn(),
       onExport: vi.fn(),
     };
@@ -94,5 +100,112 @@ describe("PC16", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: "Solicitar exportação" })).toBeNull();
+  });
+});
+
+describe("PC16 confirmação vinculada", () => {
+  it("revoga confirmação ao mudar versão, fontes ou identidade", () => {
+    const props = {
+      identity: "a",
+      draft,
+      online: true,
+      inventoryComplete: true,
+      canApprove: true,
+      canExport: false,
+      onApprove: vi.fn(),
+      onExport: vi.fn(),
+    };
+    const { rerender } = render(<Pc16Actions {...props} />);
+    fireEvent.click(screen.getByRole("checkbox"));
+    rerender(<Pc16Actions {...props} draft={{ ...draft, version: 3 }} />);
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole("checkbox"));
+    rerender(
+      <Pc16Actions
+        {...props}
+        draft={{
+          ...draft,
+          citation_references: [{ ...draft.citation_references![0]!, source: "Outra fonte" }],
+        }}
+      />,
+    );
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole("checkbox"));
+    rerender(<Pc16Actions {...props} identity="b" />);
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("preserva chave incerta após remontagem e impede repetição com condições alteradas", async () => {
+    const approve = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("incerto"))
+      .mockResolvedValueOnce(undefined);
+    const props = {
+      identity: "reconciliacao",
+      draft,
+      online: true,
+      inventoryComplete: true,
+      canApprove: true,
+      canExport: false,
+      onApprove: approve,
+      onExport: vi.fn(),
+    };
+    const { unmount } = render(<Pc16Actions {...props} />);
+    fireEvent.change(screen.getByLabelText("Instrução da decisão"), {
+      target: { value: "Revisado" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar aprovação" }));
+    await screen.findByText("Resultado não confirmado. A operação e sua chave foram preservadas.");
+    unmount();
+    const { rerender } = render(<Pc16Actions {...props} draft={{ ...draft, version: 3 }} />);
+    expect(
+      (screen.getByRole("button", { name: "Repetir mesma operação" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    rerender(<Pc16Actions {...props} canApprove={false} />);
+    expect(
+      (screen.getByRole("button", { name: "Repetir mesma operação" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    rerender(
+      <Pc16Actions
+        {...props}
+        draft={{
+          ...draft,
+          citation_references: [{ ...draft.citation_references![0]!, state: "REVOGADA" }],
+        }}
+      />,
+    );
+    expect(
+      (screen.getByRole("button", { name: "Repetir mesma operação" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    rerender(<Pc16Actions {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Repetir mesma operação" }));
+    await screen.findByText("Decisão confirmada pelo serviço.");
+    expect(approve.mock.calls[0]).toEqual(approve.mock.calls[1]);
+  });
+
+  it("mostra contadores distintos quando recebidos", () => {
+    render(
+      <Pc16Actions
+        identity="contadores"
+        draft={draft}
+        online
+        canApprove
+        canExport
+        inventoryCounts={{
+          arquivos_total: 3,
+          arquivos_contabilizados: 2,
+          paginas_total: 12,
+          paginas_contabilizadas: 9,
+        }}
+        onApprove={vi.fn()}
+        onExport={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("2 de 3")).toBeTruthy();
+    expect(screen.getByText("9 de 12")).toBeTruthy();
   });
 });

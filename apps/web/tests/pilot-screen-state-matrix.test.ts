@@ -105,8 +105,9 @@ const screens: ScreenAcceptance[] = [
       },
       offline: { kind: "explicit", pattern: /offline|conexão indisponível|conexão/i },
       incomplete: {
-        kind: "explicit",
-        pattern: /completude.*autos|contadores separados|permanece bloqueada/i,
+        kind: "delegated",
+        source: "src/modules/legal-documents/components/Pc16Actions.tsx",
+        pattern: /Completude dos autos não verificada\. Aprovação e exportação bloqueadas/i,
       },
     },
   },
@@ -141,8 +142,8 @@ const screens: ScreenAcceptance[] = [
       },
       incomplete: {
         kind: "delegated",
-        source: "src/modules/legal-documents/pages/LegalDraftsPage.tsx",
-        pattern: /completude.*autos|contadores separados|permanece bloqueada/i,
+        source: "src/modules/legal-documents/components/Pc16Actions.tsx",
+        pattern: /Completude dos autos não verificada\. Aprovação e exportação bloqueadas/i,
       },
     },
   },
@@ -162,9 +163,9 @@ const screens: ScreenAcceptance[] = [
         pattern: /Sem conexão|offline|alterações pausadas/i,
       },
       incomplete: {
-        kind: "explicit",
-        pattern:
-          /completude dos autos não se aplica|não recebem arquivos nem páginas|não declaram os autos completos/i,
+        kind: "delegated",
+        source: "src/components/legacy/LegacySettingsPage.tsx",
+        pattern: /completude dos autos não se aplica|não declaram os autos completos/i,
       },
     },
   },
@@ -190,6 +191,16 @@ function source(relativePath: string): string {
 }
 
 describe("FE-36 matriz executável de estados do piloto web", () => {
+  it("confirma a ligação das evidências delegadas de minutas e administração", () => {
+    expect(source("src/modules/legal-documents/pages/LegalDraftsPage.tsx")).toMatch(
+      /import \{ Pc16Actions, Pc16Citations \} from .*Pc16Actions/,
+    );
+    expect(source("src/routes/aprovacoes.tsx")).toMatch(/LegalDraftsPage/);
+    expect(source("src/routes/configuracoes/index.tsx")).toMatch(
+      /return surface === undefined \|\| surface === "" \|\| surface === "web" \? \(\s*<LegacySettingsPage/,
+    );
+  });
+
   it("enumera exatamente as nove telas do piloto sem duplicidade", () => {
     expect(screens).toHaveLength(9);
     expect(new Set(screens.map((screen) => screen.id)).size).toBe(screens.length);

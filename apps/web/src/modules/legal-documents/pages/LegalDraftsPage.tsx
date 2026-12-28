@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { z } from "zod";
+import { InventarioSchema } from "@/modules/legal-process/components/InventoryTab";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { FileCheck2, FileText } from "lucide-react";
@@ -343,10 +345,12 @@ function DraftWorkspace({
 
                     <Pc16Citations key={`citations:${draft.id}:${draft.version}`} draft={draft} />
 
-                    <Pc16Actions
+                    <ScopedPc16Actions
                       key={`actions:${user?.id}:${profile?.company_id}:${draft.id}`}
 
                       draft={draft}
+                      identity={identity ? JSON.stringify([user?.id, profile?.company_id]) : null}
+                      active={selected === draft.id}
 
                       online={online}
 
@@ -369,6 +373,62 @@ function DraftWorkspace({
         </div>
       )}
     </div>
+  );
+}
+
+// O identificador vem da minuta autenticada. A API resolve o tenant pela sessão.
+// O contrato do backend ainda precisa comprovar que process.id é fornecido na lista
+// autenticada. Ausência ou UUID inválido bloqueiam a consulta ao inventário.
+const ProcessReferenceSchema = z.object({ id: z.string().uuid().optional() });
+
+function ScopedPc16Actions({
+  identity,
+  active,
+  ...props
+}: ComponentProps<typeof Pc16Actions> & { identity: string | null; active: boolean }) {
+  const process: { id?: string } | undefined = (() => {
+    const parsed = ProcessReferenceSchema.safeParse(props.draft.process);
+    return parsed.success ? parsed.data : undefined;
+  })();
+  const caseId = process?.id ?? null;
+  const inventory = useQuery({
+    queryKey: ["pc16-inventory", identity, caseId],
+    enabled: !!identity && !!caseId && props.online && active,
+    queryFn: ({ signal }) => {
+      if (!identity || !caseId) throw new Error("Caso ou identidade indisponível.");
+      return apiRequest(`/api/v1/casos/${caseId}/inventario`, {
+        schema: InventarioSchema,
+        signal,
+      });
+    },
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+  });
+  // Sem contrato verificado de aceite com MFA, falhas e ilegíveis bloqueiam.
+  const data = inventory.data;
+  const complete =
+    !!identity &&
+    !!caseId &&
+    props.online &&
+    active &&
+    inventory.isSuccess &&
+    !inventory.isFetching &&
+    !!data &&
+    data.completude.arquivos_total > 0 &&
+    data.completude.paginas_total > 0 &&
+    data.completude.arquivos_contabilizados === data.completude.arquivos_total &&
+    data.completude.paginas_contabilizadas === data.completude.paginas_total &&
+    data.arquivos.every((arquivo) => arquivo.enumerado === 1) &&
+    data.paginas.pronta === data.completude.paginas_total;
+  return (
+    <Pc16Actions
+      {...props}
+      identity={identity}
+      inventoryComplete={complete}
+      inventoryCounts={data?.completude}
+    />
   );
 }
 

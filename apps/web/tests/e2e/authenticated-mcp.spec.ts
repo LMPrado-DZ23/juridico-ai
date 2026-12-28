@@ -45,7 +45,7 @@ async function prepareAuthenticatedPage(
   page: Page,
   subject: string,
   tenantId: string,
-  permissions = ["settings.view"],
+  permissions = ["settings.view", "process.view"],
 ) {
   const accessToken = token(subject, tenantId);
   await page.route("**/api/v1/usuarios/responsaveis", async (route) => {
@@ -115,6 +115,19 @@ async function prepareAuthenticatedPage(
   );
 }
 
+// Somente a matriz visual usa este contrato sintético. A API de minutas
+// ainda não está implementada no backend do preview; os demais testes
+// continuam usando a API real ou suas próprias fixtures explícitas.
+async function installVisualDraftsFixture(page: Page) {
+  await page.route("**/api/v1/minutas", async (route) => {
+    if (route.request().method() !== "GET") {
+      await route.continue();
+      return;
+    }
+    await route.fulfill({ status: 200, json: [] });
+  });
+}
+
 async function dismissFirstRunOverlays(page: Page) {
   const overlays = [
     page.getByRole("button", { name: "Pular tour", exact: true }),
@@ -181,14 +194,14 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     name: "minutas",
     path: "/pecas-juridicas",
     heading: "Minutas jurídicas",
-    readyText: "Minutas e Aprovações indisponíveis neste ambiente",
+    readyText: "Nenhuma minuta disponível nesta lista.",
     permissions: ["settings.view", "draft.view"],
   },
   {
     name: "fila-aprovacao",
     path: "/aprovacoes",
     heading: "Fila de aprovação",
-    readyText: "Nenhuma minuta final, aprovação ou exportação",
+    readyText: "Nenhuma minuta disponível nesta lista.",
     permissions: ["settings.view", "draft.view"],
   },
   {
@@ -798,7 +811,7 @@ test.describe("Central MCP autenticada", () => {
     page,
   }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
-    await page.route(`**/api/v1/processos/${CASE_A}/matriz-provas`, async (route) => {
+    await page.route(`**/api/v1/casos/${CASE_A}/matriz-provas`, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -1038,28 +1051,32 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText(/não simula rodadas e não consome tokens/)).toBeVisible();
   });
 
-  test("mantém minutas e fila bloqueadas sem contrato de decisão humana", async ({ page }) => {
+  test("mantém minutas e fila sem ações de decisão quando a lista está vazia", async ({ page }) => {
     await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "draft.view"]);
+    // Exercita o estado vazio da interface com uma resposta válida e determinística.
+    let queries = 0;
+    await page.route("**/api/v1/minutas", async (route) => {
+      expect(route.request().method()).toBe("GET");
+      queries += 1;
+      await route.fulfill({ status: 200, json: [] });
+    });
     await page.goto("/pecas-juridicas");
     await dismissFirstRunOverlays(page);
-
-    await expect(page.getByRole("heading", { name: "Minutas jurídicas", exact: true })).toBeVisible(
-      {
-        timeout: 15_000,
-      },
-    );
-    await expect(page.getByText(/Minutas e Aprovações indisponíveis neste ambiente/)).toBeVisible();
-    await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Minutas jurídicas", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Nenhuma minuta disponível nesta lista.")).toBeVisible();
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
+    expect(queries).toBeGreaterThan(0);
 
+    const previousQueries = queries;
     await page.goto("/aprovacoes");
-    await expect(page.getByRole("heading", { name: "Fila de aprovação", exact: true })).toBeVisible(
-      {
-        timeout: 15_000,
-      },
-    );
-    await expect(page.getByText(/Nenhuma minuta final, aprovação ou exportação/)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Fila de aprovação", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Nenhuma minuta disponível nesta lista.")).toBeVisible();
     await expect(page.getByRole("button", { name: /aprovar|exportar/i })).toHaveCount(0);
+    expect(queries).toBeGreaterThan(previousQueries);
   });
 
   test("mantém auditoria e configurações sem dados inventados", async ({ page }) => {
@@ -1100,6 +1117,9 @@ test.describe("Central MCP autenticada", () => {
               TENANT_A,
               route.permissions ?? ["settings.view"],
             );
+            if (route.name === "minutas" || route.name === "fila-aprovacao") {
+              await installVisualDraftsFixture(visualPage);
+            }
             await visualPage.addInitScript(() => {
               localStorage.setItem("dz23_onboarding_done_v1", "1");
               localStorage.setItem("dz23_cookie_consent_v1", "rejected");

@@ -20,8 +20,16 @@ describe("FE-14-20A: conta, empresa e convites fail-closed", () => {
   it("não altera perfil nem publica avatar sem contrato de identidade", () => {
     const profile = read("src/routes/perfil.tsx");
 
-    expect(profile).toContain('permission="settings.view"');
-    expect(profile).toContain("Perfil indisponível");
+    expect(profile).toContain("if (loading)");
+    expect(profile).toContain("if (!isAuthenticated)");
+    expect(profile).toContain("if (hasProfileError)");
+    expect(profile).toContain("return <ProfileContent />");
+    expect(profile.indexOf("if (hasProfileError)")).toBeLessThan(
+      profile.indexOf("return <ProfileContent />"),
+    );
+    expect(profile).toContain(
+      "Alterações de perfil, avatar e senha dependem de um contrato autorizado",
+    );
     expect(profile).toContain('role="status"');
     expect(profile).not.toContain("supabase");
     expect(profile).not.toContain("getPublicUrl");

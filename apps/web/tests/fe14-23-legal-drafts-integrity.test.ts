@@ -2,45 +2,37 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const read = (relativePath: string) => readFileSync(resolve(process.cwd(), relativePath), "utf8");
+const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
-describe("FE-14-23: Minutas e Aprovações fail-closed", () => {
-  it("protege a página sem consultar minutas, fila ou ações legadas", () => {
-    const page = read("src/modules/legal-documents/pages/LegalDraftsPage.tsx");
+describe("FE-14-23: Minutas e Aprovações com contrato autorizado", () => {
+  const page = read("src/modules/legal-documents/pages/LegalDraftsPage.tsx");
 
+  it("protege a consulta por identidade, empresa e conexão", () => {
     expect(page).toContain('permission="draft.view"');
-    expect(page).toContain("Minutas e Aprovações indisponíveis");
-    expect(page).toContain('role="status"');
-    expect(page).not.toContain("useLegalDrafts");
-    expect(page).not.toContain("useLegalTemplates");
-    expect(page).not.toContain("apiRequest");
-    expect(page).not.toContain("legalDraftService");
+    expect(page).toContain("requireAuthenticated");
+    expect(page).toContain("!!user?.id && !!profile?.company_id");
+    expect(page).toContain('["pc16-drafts", user?.id, profile?.company_id]');
+    expect(page).toContain("enabled: identity && online");
+    expect(page).toContain("Identidade e empresa precisam estar confirmadas.");
     expect(page).not.toContain("supabase");
-    expect(page).not.toContain("Aprovar");
-    expect(page).not.toContain("Nova Minuta");
   });
 
-  it("mantém a rota de aprovação sem contrato inventado", () => {
+  it("mantém a rota de aprovação na fila de revisão", () => {
     const route = read("src/routes/aprovacoes.tsx");
-
     expect(route).toContain('createFileRoute("/aprovacoes")');
     expect(route).toContain("LegalDraftsPage");
     expect(route).toContain('initialTab="fila"');
-    expect(route).not.toContain("/api/v1/aprovacoes");
+    expect(page).toContain('initialTab !== "fila" || item.status === "em_revisao"');
     expect(route).not.toContain("supabase");
   });
 
-  it("não usa serviços legados como fonte operacional da página", () => {
-    const page = read("src/modules/legal-documents/pages/LegalDraftsPage.tsx");
-    const legacy = [
-      "src/modules/legal-documents/services/legalDraftService.ts",
-      "src/modules/legal-documents/hooks/useLegalDrafts.ts",
-    ]
-      .map(read)
-      .join("\n");
-
-    expect(legacy).toContain("apiRequest");
+  it("vincula decisões e exportações à versão e ao hash retornados", () => {
+    expect(page).toContain('permissions.includes("draft.approve")');
+    expect(page).toContain('permissions.includes("draft.export")');
+    expect(page).toContain('"Idempotency-Key": key');
+    expect(page).toContain("result.versao_exata !== input.versao_exata");
+    expect(page).toContain("result.hash_canonico !== input.hash_canonico");
+    expect(page).toContain("result.canonicalTextHash !== input.hash_canonico");
     expect(page).not.toContain("legalDraftService");
-    expect(page).not.toContain("useLegalDrafts");
   });
 });

@@ -11,7 +11,7 @@ describe("FE-16-10 leitura visual do inventário", () => {
   it("mantém a origem server-side e não fabrica completude", () => {
     expect(source).toContain("/api/v1/casos/${processId}/inventario");
     expect(source).toContain("contabilizado pelo servidor");
-    expect(source).toContain("Total não informado pelo servidor");
+    expect(source).toContain("Total igual a zero informado pelo servidor");
     expect(source).not.toMatch(/\?\?\s*0/);
     expect(source).not.toContain("Math.random");
   });

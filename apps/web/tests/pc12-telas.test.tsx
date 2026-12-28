@@ -13,6 +13,14 @@ const mocks = vi.hoisted(() => ({ session: vi.fn(), online: vi.fn() }));
 vi.mock("../src/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: mocks.session } },
 }));
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    user: { id: "usuario-sintetico" },
+    profile: { company_id: "empresa-sintetica" },
+    permissions: [],
+    isAdmin: false,
+  }),
+}));
 vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: mocks.online }));
 vi.mock("@/components/auth/PermissionGate", () => ({
   PermissionGate: ({ children }: { children: React.ReactNode }) => children,
@@ -49,10 +57,18 @@ describe("PC-12 nas telas", () => {
   });
 
   it("apresenta minutas e fila em linguagem clara", () => {
-    const { container, rerender } = render(<LegalDraftsPage />);
+    const { container, rerender } = render(
+      <QueryClientProvider client={client}>
+        <LegalDraftsPage />
+      </QueryClientProvider>,
+    );
     expect(screen.getByRole("heading", { name: "Minutas jurídicas" })).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
-    rerender(<LegalDraftsPage initialTab="fila" />);
+    rerender(
+      <QueryClientProvider client={client}>
+        <LegalDraftsPage initialTab="fila" />
+      </QueryClientProvider>,
+    );
     expect(screen.getByRole("heading", { name: "Fila de aprovação" })).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
@@ -64,10 +80,9 @@ describe("PC-12 nas telas", () => {
         <EvidenceMatrixTab processId="caso-sintetico" />
       </QueryClientProvider>,
     );
-    expect(screen.getByText("Matriz indisponível sem conexão")).toBeVisible();
-    expect(
-      screen.getByText("A conexão está indisponível. Nenhuma consulta foi iniciada."),
-    ).toBeVisible();
+    expect(screen.getByText("Matriz indisponível offline")).toBeVisible();
+    expect(screen.getByText("Não foi possível consultar os dados. Tente novamente.")).toBeVisible();
+    expect(fetch).not.toHaveBeenCalled();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
