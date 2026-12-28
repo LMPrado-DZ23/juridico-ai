@@ -12,6 +12,18 @@ import { textoDaInterface } from "./pc12-conteudo-visivel";
 const mocks = vi.hoisted(() => ({ session: vi.fn(), online: vi.fn() }));
 vi.mock("../src/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: mocks.session } },
+  legacySessionSignal: () => new AbortController().signal,
+}));
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    user: { id: "usuario-sintetico" },
+    profile: { id: "usuario-sintetico", company_id: "empresa-sintetica" },
+    loading: false,
+    hasProfileError: false,
+    isAuthenticated: true,
+    permissions: [],
+    isAdmin: false,
+  }),
 }));
 vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: mocks.online }));
 vi.mock("@/components/auth/PermissionGate", () => ({
@@ -20,6 +32,7 @@ vi.mock("@/components/auth/PermissionGate", () => ({
 vi.mock("@tanstack/react-router", () => ({
   useParams: () => ({ processId: "caso-sintetico" }),
   useSearch: () => ({}),
+  useNavigate: () => vi.fn(),
   Link: ({ children }: { children: React.ReactNode }) => <a href="/processos">{children}</a>,
 }));
 
@@ -29,6 +42,8 @@ describe("PC-12 nas telas", () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     mocks.session.mockResolvedValue({ data: { session: null }, error: null });
     mocks.online.mockReturnValue(true);
+    vi.stubEnv("VITE_SUPABASE_URL", "https://auth.exemplo.test");
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "synthetic-public-key");
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation(
@@ -50,7 +65,10 @@ describe("PC-12 nas telas", () => {
   });
 
   it("apresenta minutas e fila em linguagem clara", () => {
-    const { container, rerender } = render(<LegalDraftsPage />);
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { container, rerender } = render(<LegalDraftsPage />, { wrapper });
     expect(screen.getByRole("heading", { name: "Minutas jurídicas" })).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
     rerender(<LegalDraftsPage initialTab="fila" />);
@@ -86,13 +104,35 @@ describe("PC-12 nas telas", () => {
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
-  it("protege a mensagem de falha do inventário", async () => {
-    const { container } = render(
+  it("informa identidade indisponível sem consultar o inventário", () => {
+    render(
       <QueryClientProvider client={client}>
         <InventoryTab processId="caso-sintetico" userId={null} companyId={null} />
       </QueryClientProvider>,
     );
+    expect(screen.getByText("Identidade indisponível")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("protege a mensagem de falha do inventário", async () => {
+    mocks.session.mockResolvedValue({
+      data: {
+        session: { access_token: "synthetic-test-token", user: { id: "usuario-sintetico" } },
+      },
+      error: null,
+    });
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <InventoryTab
+          processId="caso-sintetico"
+          userId="usuario-sintetico"
+          companyId="empresa-sintetica"
+        />
+      </QueryClientProvider>,
+    );
     await screen.findByRole("alert");
+    expect(fetch).toHaveBeenCalled();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
