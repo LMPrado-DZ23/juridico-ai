@@ -1,250 +1,228 @@
-import { execFileSync } from "node:child_process";
-
-import { mkdtempSync, rmSync, realpathSync } from "node:fs";
-
-import { tmpdir } from "node:os";
-
-import { join, dirname } from "node:path";
-
 import test from "node:test";
-
 import assert from "node:assert/strict";
-
-import { lerProvaCi, verificarCi, verificarPassManual, clienteGitHub, verificarAncestralidadeGit, nomeEtapaCi } from "./evidencia-ci.mjs";
-
-
+import { createHash } from "node:crypto";
+import {
+  verificarCi, verificarAncestralidadeGit, nomeEtapaCi, lerProvaCi,
+  verificarPassManual, clienteGitHub, registroCiAutorizado
+} from "./evidencia-ci.mjs";
 
 const sha = "a".repeat(40);
-
-const prova = {run:"https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123",job:"456",teste:"Testes",resultado:"success",branch:"fase/web"};
-
-const linha = (alteracoes = {}) => ({id:"FE-12-03",portao:"G-WEB-1",sha,teste:"Testes",data:"2026-12-28",evidencia:JSON.stringify(prova),...alteracoes});
-
-const respostas = () => ({
-
-  run:{id:123,repository:{full_name:"LMPrado-DZ23/juridico-ai"},head_sha:sha,head_branch:"fase/web",status:"completed",conclusion:"success"},
-
-  job:{id:456,run_id:123,head_sha:sha,status:"completed",conclusion:"success",steps:[{name:nomeEtapaCi(linha()),status:"completed",conclusion:"success"}]}
-
+const head = "b".repeat(40);
+const produtor = "c".repeat(40);
+const prova = {
+  run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123",
+  job: "456", teste: "Testes", resultado: "success", branch: "fase/web"
+};
+const linha = (extra = {}) => ({
+  id: "FE-12-03", portao: "G-WEB-1", sha, teste: "Testes",
+  data: "2026-12-28", evidencia: JSON.stringify(prova), ...extra
+});
+const yaml = "name: teste\nrun: npm test\n";
+const fonte = "npm test\n";
+const hash = texto => createHash("sha256").update(texto).digest("hex");
+// Registro sintético exclusivo dos testes. Não autoriza evidência de produção.
+const registro = [{
+  id: "FE-12-03", portao: "G-WEB-1", teste: "Testes",
+  workflowId: "10", workflowPath: ".github/workflows/test.yml", workflowSha256: hash(yaml),
+  jobName: "validacao", sourcePath: "scripts/test.sh", sourceSha256: hash(fonte), command: "npm test"
+}];
+const arquivo = texto => ({ type: "file", encoding: "base64", content: Buffer.from(texto).toString("base64") });
+function respostas() {
+  return {
+    run: { id: 123, repository: { full_name: "LMPrado-DZ23/juridico-ai" }, head_sha: sha,
+      head_branch: "fase/web", workflow_id: 10, path: registro[0].workflowPath,
+      event: "push", status: "completed", conclusion: "success" },
+    job: { id: 456, run_id: 123, head_sha: sha, name: "validacao",
+      status: "completed", conclusion: "success",
+      steps: [{ name: nomeEtapaCi(linha()), status: "completed", conclusion: "success" }] },
+    workflow: { id: 10, path: registro[0].workflowPath },
+    yaml: arquivo(yaml), fonte: arquivo(fonte)
+  };
+}
+function consultar(d) {
+  return async caminho => {
+    if (caminho.endsWith("/actions/runs/123")) return d.run;
+    if (caminho.endsWith("/actions/jobs/456")) return d.job;
+    if (caminho.endsWith("/actions/workflows/10")) return d.workflow;
+    if (caminho.endsWith("/contents/" + registro[0].workflowPath + "?ref=" + sha)) return d.yaml;
+    if (caminho.endsWith("/contents/" + registro[0].sourcePath + "?ref=" + sha)) return d.fonte;
+    throw Error("Consulta inesperada");
+  };
+}
+const verificar = (d, extra = {}) => verificarCi(linha(), {
+  branchEsperada: "fase/web", registro, verificarAncestralidade: () => true,
+  consultar: consultar(d), ...extra
 });
 
-const verificar = (dados, l = linha(), branch = "fase/web") =>
-
-  verificarCi(l,{branchEsperada:branch,verificarAncestralidade:async()=>true,consultar:async caminho => caminho.includes("/runs/") ? dados.run : dados.job});
-
-
-
-test("confirma run, job e step", async () => assert.equal(await verificar(respostas()),true));
-
-for (const [nome, l] of [
-
-  ["sem data",linha({data:""})],["data invÃ¡lida",linha({data:"2026-02-30"})],
-
-  ["SHA curto",linha({sha:"abc"})],["texto histÃ³rico",linha({evidencia:"CI passou"})],
-
-  ["outro repo",linha({evidencia:JSON.stringify({...prova,run:prova.run.replace("juridico-ai","outro")})})],
-
-  ["sem job",linha({evidencia:JSON.stringify({...prova,job:""})})],
-
-  ["teste divergente",linha({teste:"Outro"})],
-
-  ["sem teste",linha({evidencia:JSON.stringify({...prova,teste:""})})],
-
-  ["resultado falho",linha({evidencia:JSON.stringify({...prova,resultado:"failure"})})]
-
-]) test(nome, () => assert.throws(() => lerProvaCi(l)));
-
+test("confirma origem registrada e fontes fixadas", async () => {
+  assert.equal(await verificar(respostas()), true);
+});
+test("registro de produção vazio falha fechado", async () => {
+  assert.equal(registroCiAutorizado.length, 0);
+  await assert.rejects(verificar(respostas(), { registro: undefined }), /registro CI/);
+  await assert.rejects(verificar(respostas(), { registro: [...registro, ...registro] }), /registro CI/);
+});
 for (const [nome, alterar] of [
-
-  ["repo", d => d.run.repository.full_name="outro/repo"],
-
-  ["branch", d => d.run.head_branch="outra"],
-
-  ["SHA run", d => d.run.head_sha="b".repeat(40)],
-
-  ["run pendente", d => d.run.status="in_progress"],
-
-  ["run falho", d => d.run.conclusion="failure"],
-
-  ["job de outro run", d => d.job.run_id=999],
-
-  ["SHA job", d => d.job.head_sha="b".repeat(40)],
-
-  ["job pendente", d => d.job.status="queued"],
-
-  ["step ausente", d => d.job.steps=[]],
-
-  ["step falho", d => d.job.steps[0].conclusion="failure"],
-
-  ["step pendente", d => d.job.steps[0].status="in_progress"]
-
-]) test(nome, async () => {const d=respostas(); alterar(d); await assert.rejects(verificar(d));});
-
-test("branch obrigatÃ³ria e consulta indisponÃ­vel", async () => {
-
-  await assert.rejects(verificarCi(linha(),{}));
-
-  await assert.rejects(verificarCi(linha(),{branchEsperada:"fase/web",consultar:async()=>{throw Error("offline");}}));
-
+  ["repositório", d => d.run.repository.full_name = "outro/repo"],
+  ["branch", d => d.run.head_branch = "fatia/outra"],
+  ["SHA", d => d.run.head_sha = head],
+  ["evento", d => d.run.event = "pull_request"],
+  ["workflow ID", d => d.run.workflow_id = 99],
+  ["workflow path do run", d => d.run.path = "outro.yml"],
+  ["workflow path da API", d => d.workflow.path = "outro.yml"],
+  ["job", d => d.job.name = "outro"],
+  ["run do job", d => d.job.run_id = 99],
+  ["SHA do job", d => d.job.head_sha = head],
+  ["run falho", d => d.run.conclusion = "failure"],
+  ["job pendente", d => d.job.status = "queued"],
+  ["etapa ausente", d => d.job.steps = []],
+  ["etapa falha", d => d.job.steps[0].conclusion = "failure"],
+  ["etapa de outro ID", d => d.job.steps[0].name = "[FE-12-04] [G-WEB-1] Testes"],
+  ["workflow adulterado", d => d.yaml = arquivo("outro")],
+  ["fonte adulterada", d => d.fonte = arquivo("outro")],
+  ["fonte ausente", d => d.fonte = null]
+]) test("recusa " + nome, async () => {
+  const d = respostas();
+  alterar(d);
+  await assert.rejects(verificar(d));
 });
-
-test("cliente exige token e falha em HTTP", async () => {
-
-  assert.throws(()=>clienteGitHub(""));
-
-  await assert.rejects(clienteGitHub("teste",async()=>({ok:false,status:403}))("/teste"));
-
+test("comando precisa constar na fonte registrada", async () => {
+  await assert.rejects(verificar(respostas(), { registro: [{ ...registro[0], command: "npm outra" }] }));
 });
-
-test("PASS exige revisÃ£o identificÃ¡vel", () => {
-
-  assert.equal(verificarPassManual(linha()),false);
-
-  assert.equal(verificarPassManual(linha({evidencia:JSON.stringify({revisor:"revisor identificado",referencia:"ata local 1",resultado:"aprovado"})})),true);
-
-  assert.equal(verificarPassManual(linha({data:"",evidencia:JSON.stringify({revisor:"x",referencia:"y",resultado:"aprovado"})})),false);
-
+test("ID, portão e teste precisam corresponder ao registro", async () => {
+  for (const alteracao of [{ id: "RQ-1" }, { portao: "G-2" }, { teste: "Outro" }]) {
+    const l = linha({ ...alteracao, evidencia: JSON.stringify({ ...prova, teste: alteracao.teste ?? prova.teste }) });
+    await assert.rejects(verificarCi(l, { branchEsperada: "fase/web", registro }));
+  }
 });
-
-
-
-test("recusa branch fora da lista autorizada mesmo com prova consistente", async () => {
-
-  const d=respostas(); d.run.head_branch="outra";
-
-  await assert.rejects(verificar(d,linha({evidencia:JSON.stringify({...prova,branch:"outra"})}),"outra"));
-
-});
-
-
-
-test("exige ancestralidade confirmada antes de consultar CI", async () => {
-
+test("ancestralidade recusada impede consulta", async () => {
   let consultou = false;
-
-  for (const verificarAncestralidade of [async()=>false, async()=>undefined, async()=>{throw Error("git indisponível");}]) {
-
-    await assert.rejects(verificarCi(linha(), {
-
-      branchEsperada:"fase/web", verificarAncestralidade,
-
-      consultar:async()=>{consultou=true;}
-
-    }));
-
-  }
-
-  assert.equal(consultou,false);
-
+  await assert.rejects(verificar(respostas(), {
+    verificarAncestralidade: () => false, consultar: () => { consultou = true; }
+  }));
+  assert.equal(consultou, false);
 });
+for (const extra of [{ data: "" }, { data: "2026-02-30" }, { sha: "abc" },
+  { evidencia: "CI passou" }, { id: "" }, { portao: "" }, { teste: "Testes\nOutro" },
+  { evidencia: JSON.stringify({ ...prova, job: "" }) },
+  { evidencia: JSON.stringify({ ...prova, resultado: "failure" }) }
+]) test("prova inválida " + JSON.stringify(extra), () => assert.throws(() => lerProvaCi(linha(extra))));
 
-
-
-test("callback recebe SHA e branch autorizada", async () => {
-
-  let argumentos;
-
-  const d = respostas();
-
-  assert.equal(await verificarCi(linha(), {
-
-    branchEsperada:"fase/web",
-
-    verificarAncestralidade:async (...args)=>{argumentos=args; return true;},
-
-    consultar:async caminho=>caminho.includes("/runs/") ? d.run : d.job
-
-  }),true);
-
-  assert.deepEqual(argumentos,[sha,"fase/web"]);
-
-});
-
-
-
-test("Git local comprova ancestralidade e branch em repositório temporário", () => {
-
-  const pasta = mkdtempSync(join(tmpdir(),"dz23-evidencia-"));
-
-  const git = (...args) => execFileSync("git",args,{cwd:pasta,encoding:"utf8",stdio:["ignore","pipe","pipe"]}).trim();
-
-  try {
-
-    git("init","-b","fase/web");
-
-    const commit = mensagem => git("-c","user.name=Teste","-c","user.email=teste@example.invalid",
-
-      "commit","--allow-empty","-m",mensagem);
-
-    commit("primeiro");
-
-    const primeiro = git("rev-parse","HEAD");
-
-    commit("segundo");
-
-    const segundo = git("rev-parse","HEAD");
-
-    assert.equal(verificarAncestralidadeGit(primeiro,"fase/web",{cwd:pasta}),true);
-
-    assert.equal(verificarAncestralidadeGit(segundo,"fase/web",{cwd:pasta}),true);
-
-    assert.equal(verificarAncestralidadeGit("f".repeat(40),"fase/web",{cwd:pasta}),false);
-
-    git("checkout","--detach",segundo);
-
-    commit("divergente");
-
-    const divergente = git("rev-parse","HEAD");
-
-    assert.equal(verificarAncestralidadeGit(primeiro,"fase/web",{cwd:pasta}),false);
-
-    git("update-ref","refs/remotes/origin/fase/web",divergente);
-
-    assert.equal(verificarAncestralidadeGit(segundo,"fase/web",{cwd:pasta}),true);
-
-    assert.equal(verificarAncestralidadeGit(divergente,"outra",{cwd:pasta}),false);
-
-    git("checkout","-b","outra");
-
-    assert.equal(verificarAncestralidadeGit(segundo,"fase/web",{cwd:pasta}),false);
-
-  } finally {
-
-    const alvo = realpathSync(pasta);
-
-    if (dirname(alvo) !== realpathSync(tmpdir()) || !alvo.split(/[\\/]/).at(-1).startsWith("dz23-evidencia-"))
-
-      throw Error("Diretório temporário inesperado");
-
-    rmSync(alvo,{recursive:true,force:true});
-
-  }
-
-});
-
-
-test("nome da etapa vincula ID, portao e teste", () => {
-  assert.equal(nomeEtapaCi(linha()), "[FE-12-03] [G-WEB-1] Testes");
-  assert.equal(nomeEtapaCi(linha({id:"RQ-71",portao:"G-LOCAL-1"})), "[RQ-71] [G-LOCAL-1] Testes");
-});
-
-for (const nome of ["Testes", "[FE-12-04] [G-WEB-1] Testes",
-  "[FE-12-03] [G-WEB-2] Testes", "[FE-12-03] [G-WEB-1] Outro"]) {
-  test("recusa etapa alheia: " + nome, async () => {
-    const d = respostas();
-    d.job.steps[0].name = nome;
-    await assert.rejects(verificar(d));
-  });
+function gitSimulado({ atual = "fatia/pc-10-matriz", ancestralHead = true, ancestralProdutor = true,
+  referencia = true } = {}) {
+  return (...args) => {
+    if (args[0] === "rev-parse") {
+      if (args[2] === "HEAD^{commit}") return head;
+      if (!referencia) throw Error("referência ausente");
+      return produtor;
+    }
+    if (args[0] === "symbolic-ref") {
+      if (atual === null) throw Error("destacado");
+      return atual;
+    }
+    if (args[0] === "merge-base" && args[1] === "--is-ancestor" && args[2] === sha) {
+      if ((args[3] === head && ancestralHead) || (args[3] === produtor && ancestralProdutor)) return "";
+    }
+    throw Error("ancestralidade não comprovada");
+  };
 }
-for (const alteracoes of [{id:""}, {portao:""}, {id:"FE-12-03] [outro"}, {teste:"Testes\nOutro"}]) {
-  test("recusa identificacao invalida " + JSON.stringify(alteracoes), () => {
-    assert.throws(() => lerProvaCi(linha(alteracoes)));
+const ambientePr = { GITHUB_ACTIONS: "true", GITHUB_SHA: "d".repeat(40),
+  GITHUB_EVENT_NAME: "pull_request", GITHUB_REF: "refs/pull/42/merge",
+  GITHUB_EVENT_PATH: "/evento.json", GITHUB_REPOSITORY: "LMPrado-DZ23/juridico-ai" };
+const eventoPr = () => ({ number: 42, pull_request: { number: 42,
+  base: { ref: "fase/web", repo: { full_name: "LMPrado-DZ23/juridico-ai" } },
+  head: { sha: head }
+} });
+const ancestral = (opcoes, ambiente = {}, evento = eventoPr()) => verificarAncestralidadeGit(sha, "fase/web", {
+  executarGit: gitSimulado(opcoes), ambiente,
+  lerEvento: caminho => {
+    assert.equal(caminho, "/evento.json");
+    return JSON.stringify(evento);
+  }
+});
+test("fatia aceita SHA ancestral do HEAD e da produtora sem exigir pontas iguais", () => {
+  assert.equal(ancestral({}), true);
+  assert.equal(ancestral({ atual: "fase/web" }), true);
+  assert.equal(ancestral({ ancestralHead: false }), false);
+  assert.equal(ancestral({ ancestralProdutor: false }), false);
+  assert.equal(ancestral({ referencia: false }), false);
+  assert.equal(ancestral({ atual: "outra" }), false);
+});
+test("HEAD destacado exige evento, ref e SHA do runner", () => {
+  assert.equal(ancestral({ atual: null }, ambientePr), true);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_SHA: "inválido" }), false);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_ACTIONS: "" }), false);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_REF: "refs/heads/outra" }), false);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_EVENT_NAME: "pull_request_target" }), false);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_REF: "refs/heads/fase/web",
+    GITHUB_EVENT_NAME: "push", GITHUB_SHA: head }), true);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_REF: "refs/heads/fatia/pc-10",
+    GITHUB_EVENT_NAME: "push", GITHUB_SHA: head }), true);
+});
+test("revisão manual exige identificação", () => {
+  assert.equal(verificarPassManual(linha()), false);
+  assert.equal(verificarPassManual(linha({ evidencia: JSON.stringify({
+    revisor: "revisor", referencia: "ata", resultado: "aprovado"
+  }) })), true);
+});
+test("cliente exige token e rejeita HTTP falho", async () => {
+  assert.throws(() => clienteGitHub(""));
+  await assert.rejects(clienteGitHub("teste", async () => ({ ok: false, status: 403 }))("/teste"));
+});
+
+test("cliente reutiliza respostas e consultas simultâneas por caminho", async () => {
+  let chamadas = 0;
+  const cliente = clienteGitHub("teste", async () => {
+    chamadas++;
+    return { ok: true, json: async () => ({ valor: chamadas }) };
   });
-}
-test("linha de produto aceita apenas sua etapa", async () => {
-  const produto = linha({id:"RQ-71",portao:"G-LOCAL-1"});
-  const d = respostas();
-  await assert.rejects(verificar(d, produto));
-  d.job.steps[0].name = nomeEtapaCi(produto);
-  assert.equal(await verificar(d, produto), true);
+  const [a, b] = await Promise.all([cliente("/a?ref=1"), cliente("/a?ref=1")]);
+  assert.equal(a, b);
+  assert.equal(await cliente("/a?ref=1"), a);
+  await cliente("/a?ref=2");
+  assert.equal(chamadas, 2);
+});
+
+test("cliente permite nova tentativa após falha", async () => {
+  let chamadas = 0;
+  const cliente = clienteGitHub("teste", async () => {
+    chamadas++;
+    return chamadas === 1 ? { ok: false, status: 503 } : { ok: true, json: async () => ({ ok: true }) };
+  });
+  await assert.rejects(cliente("/a"));
+  assert.deepEqual(await cliente("/a"), { ok: true });
+  assert.equal(chamadas, 2);
+});
+
+test("PR aceita checkout do head e do merge identificados pelo evento", () => {
+  assert.equal(ancestral({ atual: null }, ambientePr), true);
+  const evento = eventoPr();
+  evento.pull_request.head.sha = sha;
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_SHA: head }, evento), true);
+});
+
+test("PR rejeita base, repositório, número e head divergentes", () => {
+  for (const alterar of [
+    e => e.pull_request.base.ref = "main",
+    e => e.pull_request.base.repo.full_name = "outro/repo",
+    e => e.number = 43,
+    e => e.pull_request.number = 43,
+    e => e.pull_request.head.sha = "e".repeat(40),
+    e => e.pull_request.head.sha = ""
+  ]) {
+    const evento = eventoPr();
+    alterar(evento);
+    assert.equal(ancestral({ atual: null }, ambientePr, evento), false);
+  }
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_EVENT_PATH: "" }), false);
+  assert.equal(ancestral({ atual: null }, { ...ambientePr, GITHUB_REPOSITORY: "outro/repo" }), false);
+});
+
+test("PR rejeita evento ilegível e não dispensa ancestralidade", () => {
+  assert.equal(verificarAncestralidadeGit(sha, "fase/web", {
+    executarGit: gitSimulado({ atual: null }), ambiente: ambientePr,
+    lerEvento: () => "{"
+  }), false);
+  assert.equal(ancestral({ atual: null, ancestralHead: false }, ambientePr), false);
+  assert.equal(ancestral({ atual: null, ancestralProdutor: false }, ambientePr), false);
 });

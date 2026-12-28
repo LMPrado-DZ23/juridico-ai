@@ -1,9 +1,10 @@
+import { lerRevisaoManual, autenticarRevisoesManuais, temRevisaoAutenticada } from "./revisao-manual-autenticada.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, relative, isAbsolute } from "node:path";
 import { realpathSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { verificarPassManual, verificarCi, clienteGitHub, branchesAutorizadas } from "./evidencia-ci.mjs";
+import { verificarCi, clienteGitHub, branchesAutorizadas } from "./evidencia-ci.mjs";
 
 const raiz = fileURLToPath(new URL("../../", import.meta.url));
 const plano = resolve(raiz, "docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md");
@@ -119,13 +120,15 @@ function lerReferencia(evidencia, base = raiz) {
   return JSON.parse(conteudo.toString("utf8"));
 }
 
-function provaManualValida(r, base) {
+function provaManualValida(r, base, revisoesAutenticadas) {
   try {
-    if (!/^[a-f\d]{40}$/i.test(r.sha ?? "") || !verificarPassManual(r)) return false;
-    const p = JSON.parse(r.evidencia), doc = lerReferencia(r.evidencia, base);
-    return doc.id === r.id && doc.portao === r.portao && doc.sha === r.sha &&
-      doc.data === r.data && doc.revisor === p.revisor && doc.resultado === "aprovado";
+    lerRevisaoManual(r, base);
+    return temRevisaoAutenticada(revisoesAutenticadas, r);
   } catch { return false; }
+}
+
+export async function verificarManuaisProduto(linhas, { base = raiz, consultar } = {}) {
+  return autenticarRevisoesManuais(linhas, { base, consultar });
 }
 
 function decisaoNaoAplicavel(r, base) {
@@ -142,7 +145,7 @@ function decisaoNaoAplicavel(r, base) {
   } catch { return false; }
 }
 
-export function verificar(esperadas, atuais, { base = raiz } = {}) {
+export function verificar(esperadas, atuais, { base = raiz, revisoesAutenticadas = undefined } = {}) {
   const erros = [], mapa = new Map(esperadas.map(r => [chave(r), r])), vistos = new Set();
   for (const r of atuais) {
     const k = chave(r), e = mapa.get(k);
@@ -151,7 +154,7 @@ export function verificar(esperadas, atuais, { base = raiz } = {}) {
     if (!e) erros.push("Excedente: " + k);
     else if (contrato(e) !== contrato(r)) erros.push("Contrato alterado: " + k);
     if (!["NAO_VERIFICADO","LOCAL_VERIFIED","PARTIAL","BLOQUEADO_POR_BACKEND","BLOQUEADO_POR_DONO","CI_VERIFIED","PASS","NAO_APLICAVEL"].includes(r.estado)) erros.push("Estado inválido: " + k);
-    if (r.estado === "PASS" && !provaManualValida(r, base)) erros.push("Prova manual inválida: " + k);
+    if (r.estado === "PASS" && !provaManualValida(r, base, revisoesAutenticadas)) erros.push("Prova manual inválida: " + k);
     if (r.estado === "CI_VERIFIED" && (!/^[a-f\d]{40}$/i.test(r.sha) || !r.evidencia || !r.nivel_ci))
       erros.push("Prova incompleta: " + k);
     if (r.estado === "NAO_APLICAVEL" && !decisaoNaoAplicavel(r, base))
@@ -165,8 +168,13 @@ export function verificar(esperadas, atuais, { base = raiz } = {}) {
 export const nomeTesteCi = r => r.id + "@" + r.portao;
 
 // CI só é confirmado por consulta ao run, job e step. Sem consulta, falha fechado.
-export async function verificarComCi(esperadas, atuais, { consultar, verificarAncestralidade, base = raiz } = {}) {
-  const erros = verificar(esperadas, atuais, { base });
+export async function verificarComCi(esperadas, atuais, { consultar, verificarAncestralidade, base = raiz, revisoesAutenticadas } = {}) {
+  const erros = [];
+  if (!revisoesAutenticadas) {
+    try { revisoesAutenticadas = await verificarManuaisProduto(atuais, { base, consultar }); }
+    catch (e) { erros.push("Revisão manual não autenticada: " + e.message); revisoesAutenticadas = undefined; }
+  }
+  erros.push(...verificar(esperadas, atuais, { base, revisoesAutenticadas }));
   for (const r of atuais.filter(r => r.estado === "CI_VERIFIED")) {
     try {
       const prova = JSON.parse(r.evidencia);
@@ -191,7 +199,7 @@ export function resumoMust(antes, depois, opcoes = {}) {
       decisaoNaoAplicavel(r, opcoes.base ?? raiz)).map(chave) };
 }
 
-export function reconciliar(esperadas, anteriores) {
+export function reconciliar(esperadas, anteriores, opcoes = {}) {
   const mapa = new Map();
   for (const r of anteriores) {
     if (mapa.has(chave(r))) throw Error("Linha anterior duplicada: " + chave(r));
@@ -199,12 +207,12 @@ export function reconciliar(esperadas, anteriores) {
   }
   return esperadas.map(r => {
     const antiga = mapa.get(chave(r));
-    return antiga && contrato(antiga) === contrato(r) && !verificar([r], [antiga]).length ? antiga : r;
+    return antiga && contrato(antiga) === contrato(r) && !verificar([r], [antiga], opcoes).length ? antiga : r;
   });
 }
 
 export function criarConsultaCi(atuais, { token = process.env.GITHUB_TOKEN, criarCliente = clienteGitHub } = {}) {
-  return atuais.some(r => r.estado === "CI_VERIFIED") ? criarCliente(token) : undefined;
+  return atuais.some(r => ["CI_VERIFIED", "PASS"].includes(r.estado)) ? criarCliente(token) : undefined;
 }
 
 export function interpretarArgumentos(args) {
@@ -223,9 +231,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try { atuais = lerCsv(readFileSync(matriz, "utf8")); }
     catch (e) { if (e.code !== "ENOENT") throw e; atuais = []; }
     const consultar = criarConsultaCi(atuais);
-    const errosProvas = await verificarComCi(atuais, atuais, { consultar });
+    const revisoesAutenticadas = await verificarManuaisProduto(atuais, { consultar });
+    const opcoes = { revisoesAutenticadas };
+    const errosProvas = await verificarComCi(atuais, atuais, { consultar, revisoesAutenticadas });
     if (errosProvas.length) throw Error(errosProvas.join("\n"));
-    const resumo = resumoMust(atuais, reconciliar(esperadas, atuais));
+    const resumo = resumoMust(atuais, reconciliar(esperadas, atuais, opcoes));
     console.log("Denominador MUST: " + JSON.stringify(resumo));
     if (modo === "--write") {
       for (const antiga of atuais.filter(r => r.prioridade === "MUST")) {
@@ -234,10 +244,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           throw Error("MUST removido ou alterado; registre e obtenha aprovação antes de substituir: " + chave(antiga));
         }
       }
-      for (const erro of verificar(esperadas, atuais)) console.log("Reconciliação: " + erro);
-      writeFileSync(matriz, serializar(reconciliar(esperadas, atuais)));
+      for (const erro of verificar(esperadas, atuais, opcoes)) console.log("Reconciliação: " + erro);
+      writeFileSync(matriz, serializar(reconciliar(esperadas, atuais, opcoes)));
     } else {
-      const erros = verificar(esperadas, atuais);
+      const erros = verificar(esperadas, atuais, opcoes);
       if (erros.length) throw Error(erros.join("\n"));
     }
     const must = esperadas.filter(r => r.prioridade === "MUST").length;

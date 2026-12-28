@@ -65,37 +65,55 @@ function ambiente(t) {
   } };
 }
 
-test("PASS exige revisão local existente, íntegra e vinculada", t => {
+test("PASS exige documento íntegro e aprovação autenticada no PR", async t => {
+  const { marcadorRevisao } = await import("./revisao-manual-autenticada.mjs");
   const { base, gravar } = ambiente(t);
   const r = { ...linhas[0], estado: "PASS", sha: "a".repeat(40), data: "2026-12-28" };
-  const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data, revisor: "revisor de teste", resultado: "aprovado" };
-  r.evidencia = gravar(doc, { revisor: doc.revisor, resultado: doc.resultado });
-  const erros = () => verificar([linhas[0]], [r], { base });
-  assert.deepEqual(erros(), []);
+  const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data,
+    revisor: "LMPrado-DZ23", resultado: "aprovado" };
+  r.evidencia = gravar(doc, { revisor: doc.revisor, resultado: doc.resultado, pr: 12, revisao: 34 });
+  const { sha256 } = JSON.parse(r.evidencia);
+  const owner = { login: doc.revisor, id: 7, type: "User" };
+  const repo = { full_name: "LMPrado-DZ23/juridico-ai", owner };
+  const pr = { number: 12, base: { repo }, head: { repo, sha: r.sha } };
+  const review = { id: 34, user: owner, state: "APPROVED", commit_id: r.sha,
+    submitted_at: r.data + "T12:00:00Z", body: marcadorRevisao(r, sha256) };
+  let lista = [review];
+  const consultar = async caminho => caminho.includes("/reviews?") ? lista
+    : caminho.endsWith("/reviews/34") ? review : caminho.endsWith("/pulls/12") ? pr : repo;
+  assert.ok(verificar([linhas[0]], [r], { base }).length);
+  assert.ok(verificar([linhas[0]], [r], { base, revisoesAutenticadas: new Set() }).length);
+  assert.ok((await verificarComCi([linhas[0]], [r], {
+    base, consultar: async () => { throw Error("offline"); }
+  })).length);
+  assert.ok((await verificarComCi([linhas[0]], [r], { base })).length);
+  assert.deepEqual(await verificarComCi([linhas[0]], [r], { base, consultar }), []);
+  for (const alteracao of [
+    () => { review.state = "DISMISSED"; },
+    () => { review.state = "APPROVED"; review.commit_id = "b".repeat(40); },
+    () => { review.commit_id = r.sha; review.body = marcadorRevisao(r, "b".repeat(64)); },
+    () => { review.body = marcadorRevisao(r, sha256); pr.head.repo = { full_name: "outro/repo" }; },
+    () => { pr.head.repo = repo; lista = [review, { id: 35, user: owner, state: "CHANGES_REQUESTED" }]; }
+  ]) {
+    alteracao();
+    assert.ok((await verificarComCi([linhas[0]], [r], { base, consultar })).length);
+  }
+  lista = [review];
   writeFileSync(join(base, "prova.json"), "{}");
-  assert.ok(erros().length);
-  r.evidencia = JSON.stringify({ revisor: doc.revisor, referencia: "inexistente", resultado: "aprovado" });
-  assert.ok(erros().length);
-  r.evidencia = gravar({ ...doc, sha: "b".repeat(40) }, { revisor: doc.revisor, resultado: "aprovado" });
-  assert.ok(erros().length);
+  assert.ok((await verificarComCi([linhas[0]], [r], { base, consultar })).length);
 });
 
-test("CI exige consulta de run, job e step e falha sem acesso", async () => {
-  const sha = "a".repeat(40);
-  const prova = { run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123", job: "456", teste: nomeTesteCi(linhas[0]), resultado: "success", branch: "fase/web" };
-  const r = { ...linhas[0], estado: "CI_VERIFIED", nivel_ci: "branch", sha, data: "2026-12-28", evidencia: JSON.stringify(prova) };
-  const run = { id: 123, repository: { full_name: "LMPrado-DZ23/juridico-ai" }, head_sha: sha, head_branch: "fase/web", status: "completed", conclusion: "success" };
-  const job = { id: 456, run_id: 123, head_sha: sha, status: "completed", conclusion: "success", steps: [{ name: nomeEtapaCi({ ...linhas[0], teste: nomeTesteCi(linhas[0]) }), status: "completed", conclusion: "success" }] };
-  const consultar = async caminho => caminho.includes("/runs/") ? run : job;
-  const verificarAncestralidade = async (s, b) => s === sha && b === "fase/web";
-  assert.deepEqual(await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade }), []);
-  assert.ok((await verificarComCi([linhas[0]], [r], { verificarAncestralidade })).length);
-  job.steps[0].conclusion = "failure";
-  assert.ok((await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade })).length);
-  job.steps[0].conclusion = "success";
-  run.head_sha = "b".repeat(40);
-  assert.ok((await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade })).length);
-  assert.ok((await verificarComCi([linhas[0]], [r], { verificarAncestralidade, consultar: async () => { throw Error("offline"); } })).length);
+test("CI sem registro autorizado rejeita até respostas de sucesso", async () => {
+  const original = { ...linhas[0], id: "RQ-PC10-TESTE" };
+  const r = { ...original, estado: "CI_VERIFIED", nivel_ci: "branch", sha: "a".repeat(40),
+    data: "2026-12-28", evidencia: JSON.stringify({
+      run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123",
+      job: "456", teste: nomeTesteCi(original), resultado: "success", branch: "fase/web"
+    }) };
+  assert.ok((await verificarComCi([original], [r], {
+    consultar: async () => ({ status: "completed", conclusion: "success" }),
+    verificarAncestralidade: async () => true
+  })).length);
 });
 
 test("exceção RQ-53 exige decisão documentada sem registro e altera denominador", t => {
@@ -157,5 +175,8 @@ test("check cria consulta somente quando existe CI_VERIFIED", () => {
   assert.equal(chamadas, 0);
   assert.equal(criarConsultaCi([{ ...linhas[0], estado: "CI_VERIFIED" }], opcoes), consulta);
   assert.equal(chamadas, 1);
+  assert.equal(criarConsultaCi([{ ...linhas[0], estado: "PASS" }], opcoes), consulta);
+  assert.equal(chamadas, 2);
+  assert.throws(() => criarConsultaCi([{ estado: "PASS" }], { token: "" }));
   assert.throws(() => criarConsultaCi([{ estado: "CI_VERIFIED" }], { token: "" }));
 });
