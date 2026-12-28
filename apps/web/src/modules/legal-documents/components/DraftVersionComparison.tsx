@@ -20,10 +20,13 @@ function compareLines(before: string[], after: string[]): Change[] {
   );
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
-      lengths[i][j] =
+      const row = lengths[i];
+      const next = lengths[i + 1];
+      if (!row || !next) throw new Error("Invalid comparison dimensions");
+      row[j] =
         before[i] === after[j]
-          ? 1 + lengths[i + 1][j + 1]
-          : Math.max(lengths[i + 1][j], lengths[i][j + 1]);
+          ? 1 + (next[j + 1] ?? 0)
+          : Math.max(next[j] ?? 0, row[j + 1] ?? 0);
     }
   }
 
@@ -32,15 +35,15 @@ function compareLines(before: string[], after: string[]): Change[] {
   let j = 0;
   while (i < before.length || j < after.length) {
     if (i < before.length && j < after.length && before[i] === after[j]) {
-      changes.push({ kind: "igual", text: before[i++] });
+      changes.push({ kind: "igual", text: before[i++] ?? "" });
       j++;
     } else if (
       i < before.length &&
-      (j === after.length || lengths[i + 1][j] >= lengths[i][j + 1])
+      (j === after.length || (lengths[i + 1]?.[j] ?? 0) >= (lengths[i]?.[j + 1] ?? 0))
     ) {
-      changes.push({ kind: "removido", text: before[i++] });
+      changes.push({ kind: "removido", text: before[i++] ?? "" });
     } else {
-      changes.push({ kind: "adicionado", text: after[j++] });
+      changes.push({ kind: "adicionado", text: after[j++] ?? "" });
     }
   }
   return changes;
