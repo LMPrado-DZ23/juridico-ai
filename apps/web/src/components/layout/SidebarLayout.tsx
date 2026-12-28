@@ -51,11 +51,14 @@ import {
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
 import type { LucideIcon } from "lucide-react";
+import { filterProgramMenu, resolveProductSurface } from "@/lib/program-scope";
+import { hasRequiredPermission } from "@/lib/permission-access";
+import type { FileRoutesByTo } from "@/routeTree.gen";
 
 type MenuItem = {
   title: string;
   icon: LucideIcon;
-  path: string;
+  path: Exclude<keyof FileRoutesByTo, `${string}$${string}`>;
   permissions?: string[];
   flag?: string;
   keywords?: string[];
@@ -325,7 +328,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -336,7 +339,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
 
-  const menuGroups = useMemo(() => getMenuGroups(roleName, flags), [roleName, flags]);
+  const menuGroups = useMemo(
+    () =>
+      filterProgramMenu(
+        getMenuGroups(roleName, flags),
+        resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE),
+      ),
+    [roleName, flags],
+  );
 
   useEffect(() => {
     setMobileOpen(false);
@@ -347,12 +357,18 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     const query = searchQuery.trim().toLowerCase();
     if (!query) return;
 
-    const targets = menuGroups.flatMap((g) => g.items);
+    if (loading || hasProfileError || !isAuthenticated) return;
+    const targets = menuGroups
+      .flatMap((g) => g.items)
+      .filter(
+        (item) =>
+          !item.permissions || hasRequiredPermission(permissions, isAdmin, item.permissions),
+      );
     const match = targets.find((item) => item.keywords?.some((k) => query.includes(k)));
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
-      navigate({ to: match.path as never });
+      navigate({ to: match.path });
     }
 
     setSearchQuery("");

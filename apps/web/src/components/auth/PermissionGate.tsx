@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { hasRequiredPermission } from "@/lib/permission-access";
 
 interface PermissionGateProps {
   permission: string | string[];
@@ -27,14 +28,7 @@ export function PermissionGate({
   if (loading) return <>{loadingFallback}</>;
   if (hasProfileError) return <>{errorFallback ?? fallback}</>;
   if (requireAuthenticated && !isAuthenticated) return <>{unauthenticatedFallback ?? fallback}</>;
-  if (isAdmin) return <>{children}</>;
-  // SECURITY: empty permissions means no access — do NOT grant fallthrough.
-
-  const requiredPermissions = Array.isArray(permission) ? permission : [permission];
-
-  const hasPermission = requireAll
-    ? requiredPermissions.every((p) => permissions.includes(p))
-    : requiredPermissions.some((p) => permissions.includes(p));
+  const hasPermission = hasRequiredPermission(permissions, isAdmin, permission, requireAll);
 
   if (!hasPermission) {
     return <>{fallback}</>;
