@@ -37,7 +37,7 @@ describe("leitura dos autos PC14c", () => {
     const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
     await screen.findByText(/OCR de baixa confiança/);
     expect(leitura.pagina).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/Autos incompletos/)).toBeVisible();
+    expect(screen.getByText(/Autos incompletos/, { selector: "p:not(.sr-only)" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Página 2 · r1/ }));
     await waitFor(() => expect(container.querySelector("mark")).toHaveTextContent("Texto"));
     expect(container.querySelector("mark")).toHaveFocus();
@@ -64,7 +64,7 @@ describe("leitura dos autos PC14c", () => {
     const botao = screen.getByRole("button", { name: /Página 2 · r2/ });
     botao.focus();
     fireEvent.click(botao);
-    await screen.findByText(/não corresponde ao texto/);
+    await screen.findByText(/não corresponde ao texto/, { selector: "p:not(.sr-only)" });
     expect(container.querySelector("mark")).toBeNull();
     expect(botao).toHaveFocus();
     expect(screen.queryByText(/trecho localizado/)).not.toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("leitura dos autos PC14c", () => {
       incompletos: false,
     });
     render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
-    await screen.findByText("Nenhuma página disponível.");
+    await screen.findByText("Nenhuma página disponível.", { selector: "p:not(.sr-only)" });
     expect(leitura.pagina).not.toHaveBeenCalled();
   });
 
