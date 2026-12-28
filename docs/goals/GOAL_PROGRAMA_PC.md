@@ -15,7 +15,7 @@ Um programa que o advogado instala no Windows dele e usa com a IA dele. Ele envi
 
 1. Este documento, inteiro.
 2. `GOAL.md`: §2, §6 a §11 e §13 a §15.
-3. Plano: §2, §4 a §7, §10, §12 a §16, §22 a §24, §26, §28 a §32 e §34.
+3. Plano: §2, §4 a §10, §12 a §17, §22 a §24, §26, §28 a §32 e §34.
 4. `GOAL_FRONTEND_CODEX.md`: §1, §1.1, §3.3, §5, §6, §10, §12 e §14.
 5. [`docs/plano/telas/README.md`](../plano/telas/README.md): desenho de cada tela, o que se aproveita e os achados.
 6. `docs/checkpoints/CHECKPOINT.md` e `docs/frontend/PROGRESSO.md`.
@@ -49,7 +49,7 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 2. **Cópia privada primeiro.** Antes de qualquer mudança, copiar para uma pasta privada, fora do repositório e com acesso só do usuário do Windows, os arquivos alterados e os não rastreados de cada pasta, e um `git bundle` de todas as branches. Antes do pacote, cada entrada de `git stash list` ganha uma branch local que aponta para ela, com `git branch guarda/stash-<n> stash@{<n>}`, que não altera nem remove o *stash*. Não usar `git stash branch`, `pop`, `apply`, `drop` nem `clear`. Conferir os arquivos por soma de verificação e o pacote com `git bundle verify`, que só cobre commits. `.env` e chaves não são copiados: ficam onde estão, listados só pelo nome.
 3. Pasta com mudança: criar uma branch `fatia/*` a partir do ponto em que ela está, inclusive quando estiver sem branch (*detached HEAD*). Adicionar os arquivos **pelo nome**, nunca `git add -A`. Ficam de fora `.env`, chaves, logs, `.revisoes/`, dados e arquivos gerados, listados no CHECKPOINT só pelo nome. **Fazer o commit** e conferir com `git status` que nada ficou de fora sem registro.
 4. Antes de cada push, varredura automática de segredo e de dado pessoal em todo o histórico que será enviado. Achado bloqueia aquele envio e chama o dono na hora.
-5. **Falha de segurança ainda aberta não vai para o repositório público.** A branch que descreve, testa ou corrige a falha fica **parada**: só na máquina e no `git bundle` conferido da pasta privada. Ninguém a envia, renomeia, reescreve, junta, copia commit dela nem abre branch a partir dela até o dono autorizar por escrito. No CHECKPOINT ela aparece só como "branch de segurança guardada, `BLOQUEADO_POR_DONO`", sem nome nem detalhe.
+5. **Falha de segurança ainda aberta não vai para o repositório público.** A branch que descreve, testa ou corrige a falha fica **parada**: só na máquina e no `git bundle` conferido da pasta privada. Ninguém a envia, renomeia, reescreve, junta, copia commit dela nem abre branch a partir dela até o dono autorizar por escrito. No CHECKPOINT ela aparece só como "branch de segurança guardada, `BLOQUEADO_POR_DONO`", sem nome nem detalhe, com um código neutro (`SEG-01`, `SEG-02`). A correspondência entre código, nome, commit e guarda fica **só** na pasta privada, e a conferência da PC-00 compara as duas listas pela quantidade e pelo código.
 6. **Só sai o que está na lista de permitidas.** O orquestrador escreve a lista das branches a enviar. Para entrar, a branch não pode conter nenhum commit de branch parada que ainda não esteja no GitHub: depois de `git fetch`, nenhum resultado de `git rev-list <parada> --not --remotes=origin` pode aparecer em `git rev-list <candidata>`. Dúvida ou erro do comando deixa a branch de fora. Branch `guarda/*` nunca entra. Cada permitida é enviada como está, sem reescrever, em `fatia/*`; se tiver outro nome, por uma cópia `fatia/*` da mesma ponta. É **cópia de guarda**: sem PR e sem integração. Teste, CI e revisão do `GOAL.md` §7 e §8 continuam obrigatórios antes de qualquer PR ou integração, a partir da PC-01.
 7. Atualizar a `fase/web` local com a `origin/fase/web` só por `git merge --ff-only`. Se não for possível, porque ela tem commit próprio, deixá-la como está, guardar esse commit numa branch, registrar e trabalhar a partir da `origin/fase/web`.
 8. `reset --hard`, `clean`, `checkout` ou `restore` por cima de mudança, `stash drop`, remoção de worktree e de branch continuam proibidos **depois** da PC-00, salvo ordem do dono.
@@ -77,10 +77,12 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-20 S** | **LOC-0:** num Windows limpo, sem ferramenta de desenvolvimento, sobem banco com busca vetorial, API, executor de tarefas, leitura de páginas e uma janela de prova | Memória, disco e tempo medidos com 1 mil, 5 mil e 20 mil páginas sintéticas; ADR com a forma de empacotar, a máquina mínima e as licenças. **Se um componente não servir, o dono decide antes de o resto seguir** |
-| **PC-21** | F0A-01 a F0A-06, com G1, ROPA e modelo de ameaças atualizados pelo que a LOC-0 decidir | Em `docs/f0/`: licenças (F0A-01), fontes de legislação (F0A-02), custo e qualidade (F0A-03), wireframes (F0A-04, partindo dos desenhos de `docs/plano/telas/`), ROPA e fluxo de dados (F0A-05) e modelo de ameaças (F0A-06). Cada um com revisor, resultado e commit no CHECKPOINT |
+| **PC-21** | F0A-01 a F0A-06, com G1, ROPA e modelo de ameaças atualizados pelo que a LOC-0 decidir | Em `docs/f0/`: revisão independente das licenças do G1 (F0A-01, por quem não fez o G1), fontes de legislação (F0A-02), custo e qualidade (F0A-03), wireframes (F0A-04, partindo dos desenhos de `docs/plano/telas/`), ROPA e fluxo de dados (F0A-05) e modelo de ameaças (F0A-06). Cada um com revisor, resultado e commit no CHECKPOINT |
 | **PC-22 S** | Atualizador de banco com versão, uma vez só por migração, e volta para as que não têm | Instala do zero e atualiza uma base antiga sem perder dado, repetindo e interrompendo no meio |
 | **PC-23 S** | LOC-1 e restante da F1: conta, segundo fator, chave de acesso, papéis e troca de senha entre colegas, tudo no próprio computador; a chave de acesso (RQ-68, SHOULD) sai do Supabase; arquivos cifrados e cofre do Windows | Entra sem internet; nada depende do Supabase; isolamento entre escritórios testado em cada camada (RQ-01); banco e serviços só atendem o próprio computador (`127.0.0.1` ou canal local), com teste negativo pelo endereço da rede |
 | **PC-24 S** | Ligar o cliente de API ao serviço local empacotado, num **navegador de teste** (a janela do programa é da PC-70), liberando só o endereço exato, e abrir Casos de verdade | Casos funciona contra a API real, sem a trava de teste; qualquer outro endereço é recusado; resposta autenticada sai com `Cache-Control: no-store, private` e o build do programa para PC **não inclui** service worker, com teste que falha se houver registro ou Cache Storage na área interna (o código do PWA fica no repositório, para a Nuvem) |
+| **PC-49 S** | Base dos motores: contratos tipados, teste de arquitetura, registro e ficha dos agentes, credencial da IA sem permissão de decidir. | RQ-90 e RQ-91 verdes; um exemplo plantado de cada violação é recusado no CI |
+| **PC-25 S** | Permissão contextual no caso e estado de cobertura no servidor | RQ-125a e RQ-101a verdes: papel, equipe, sigilo, ambiente e reforço de autenticação negam cada um sozinho; área, rito ou função não liberada não responde |
 
 **Autos (F2):**
 
@@ -89,16 +91,16 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | **PC-30 S** | Executor das filas de ZIP, página e leitura | Sobrevive a queda no meio, repete sem duplicar, avisa o que falhou e não perde página |
 | **PC-31** | Leitura de página escaneada em português, dentro do programa | Funciona no Windows limpo; página abaixo do limite de confiança definido no plano §12 ou no ADR da LOC-0 aparece para conferência e nunca conta como lida |
 | **PC-32 S** | Visualizador: rota que serve a página, busca e ida direta à folha | Limites da RQ-18 no plano §31, com 10 mil páginas; autos de 20 mil abrem na máquina recomendada; quem não tem acesso ao caso recebe recusa; RQ-03 e RQ-18a verdes no nível do G-WEB-2 |
-| **PC-33** | Inventário, classificação das peças e documento citado que não veio | RQ-02 e RQ-16 a RQ-23 verdes, inclusive 20 mil páginas, 500 arquivos e 20 GB, PDF com senha sem vazar a senha, ZIP malicioso recusado e disputa de cota |
-| **PC-34 S** | Defesa contra ordem escondida nos autos | RQ-27b verde |
+| **PC-33 S** | Inventário, classificação das peças e documento citado que não veio | RQ-02, RQ-16, RQ-17 e RQ-21 a RQ-23 verdes, e os cenários de autos da RQ-20, inclusive 20 mil páginas, 500 arquivos e 20 GB, PDF com senha sem vazar a senha, ZIP malicioso recusado e disputa de cota |
+| **PC-34 S** | Defesa contra ordem escondida nos autos | Parte de leitura da RQ-27b verde; a parte com IA fecha na PC-55 |
 
 **Provas e citações (F3; o plano §34.2 pede G7 e G8 antes; sem eles, `BLOQUEADO_POR_DONO`):**
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-40** | Fatos, alegações e provas, cada um ligado à folha | RQ-04 verde; nenhum fato sem fonte passa por confirmado |
-| **PC-41** | Busca no caso e em todos os casos permitidos | Resultado respeita o acesso de cada pessoa (RQ-69, SHOULD) |
-| **PC-42 S** | Conferência de citação, com fonte oficial e data | RQ-05, RQ-05b, RQ-06 e ADV-02 verdes; citação inexistente nunca aparece como confirmada |
+| **PC-41 S** | Busca no caso e em todos os casos permitidos | RQ-19 verde, com 10 mil páginas; resultado respeita o acesso de cada pessoa (RQ-69, SHOULD) |
+| **PC-42 S** | Conferência de citação, com fonte oficial e data | RQ-05, RQ-05b e RQ-06 verdes; ADV-02 fecha na PC-61, com o bloqueio de exportação; citação inexistente nunca aparece como confirmada |
 | **PC-43** | Pesquisa de lei e de jurisprudência dentro do editor e da conferência de citações, sem tela nova, só com fonte licenciada (G4 e G5) | ADV-05 e ADV-06 verdes; mostra link, trecho, data e o que a base **não** cobre |
 
 **IA do cliente (F4):**
@@ -108,18 +110,17 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | **PC-50 S** | Chave própria e modelo local, com guarda no cofre do Windows | RQ-48 verde; a chave nunca aparece em tela, resposta ou registro |
 | **PC-51 S** | Proteção do que sai: troca de nomes por marcadores e inspeção antes do envio | RQ-24 verde; caso proibido de sair não sai, com teste do tráfego |
 | **PC-52** | Escolha automática do modelo mais barato que dá conta, limite e gasto por caso e pessoa | RQ-89a, RQ-12 e ADV-07a verdes |
-| **PC-53** | Ângulos, construtor de pedidos e força do pedido | RQ-70, RQ-71 e RQ-72a verdes; visões rotuladas como simuladas |
 | **PC-54 S** | Debate e simulação do rito do piloto (TV-01), em esquema de banco isolado | RQ-07, RQ-30a, RQ-126 e ADV-01a verdes; pausa, limite e intervenção do advogado funcionam; a conta de banco da simulação é recusada nas tabelas reais |
-| **PC-49 S** | Base dos motores: contratos tipados, teste de arquitetura, registro e ficha dos agentes, credencial da IA sem permissão de decidir. **Vem antes da PC-50** | RQ-90 e RQ-91 verdes; um exemplo plantado de cada violação é recusado no CI |
-| **PC-55** | Sofia: conversa sobre os autos do caso aberto | ADV-04 verde; toda resposta mostra a página ou diz que não achou; ação sensível é recusada |
+| **PC-53** | Ângulos, construtor de pedidos e força do pedido | RQ-70, RQ-71 e RQ-72a verdes; visões rotuladas como simuladas |
+| **PC-55 S** | Sofia: conversa sobre os autos do caso aberto | ADV-04 e RQ-27b completa verdes; toda resposta mostra a página ou diz que não achou; ação sensível é recusada |
 
 **Peça (F5):**
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-60** | Editor com versões, citações ligadas e Word com marca de rascunho | RQ-10 e ADV-03 verdes; duas edições não se apagam |
-| **PC-61 S** | Aprovação presa à versão, com segundo fator | RQ-08 e RQ-09 verdes; mudar uma letra derruba a aprovação; nenhum agente aprova |
-| **PC-62 S** | Pedido do titular dos dados | RQ-15 e ADV-08a verdes |
+| **PC-60** | Editor com versões, citações ligadas e Word com marca de rascunho | RQ-10 verde; ADV-03 fecha na PC-61, com a aprovação; duas edições não se apagam |
+| **PC-61 S** | Aprovação presa à versão, com segundo fator | RQ-08, RQ-09, RQ-20 (completa), ADV-02 e ADV-03 verdes; mudar uma letra derruba a aprovação; nenhum agente aprova |
+| **PC-62 S** | Pedido do titular dos dados e registro da autorização para usar caso real na avaliação | RQ-15 e ADV-08a verdes; RQ-124a pronta para o PILOTO; a eliminação fica na PC-74 |
 | **PC-63** | Portão G-WEB-2 | Seção 5 |
 
 A chave de IA (PC-50 a PC-52) pode ser adiantada se a F3 estiver esperando o dono.
@@ -131,7 +132,7 @@ A chave de IA (PC-50 a PC-52) pode ser adiantada se a F3 estiver esperando o don
 | **PC-70 S** | LOC-2: janela que liga, vigia e desliga os serviços e só fala com o serviço local. A mudança de CSP e de permissões, hoje proibida pelos testes do desktop, entra só com ADR revisado e lista exata | RQ-13c verde; `docs/frontend/SEGURANCA_DESKTOP.md` igual à configuração; falham as tentativas de executar comando do sistema, ler fora da pasta permitida e abrir site externo; fechar no meio de uma tarefa não perde trabalho |
 | **PC-70b** | Portão G-DESK | Seção 5 |
 | **PC-71 S** | LOC-3: instalador, reparo e desinstalação. Os testes que hoje proíbem instalador e plugin passam a aceitar **só** o que um ADR revisado antes lista, item por item; o resto continua proibido por teste | CI em Windows instala, usa e desinstala, com chave **de teste**; desinstalar não apaga os casos sem pedir |
-| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, com **todos** os testes negativos do plano §28; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
+| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, e a âncora opcional de hashes da RQ-50 (plano §10.1), com **todos** os testes negativos do plano §28; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
 | **PC-73 S** | LOC-5: atualização do programa e da base jurídica | Queda no meio volta para a versão anterior; pacote alterado, antigo ou com chave revogada é recusado |
 | **PC-74 S** | LOC-6: cópia de segurança, restauração, chaves de recuperação e eliminação | RQ-52 e RQ-25b verdes; restaurado em outra máquina |
 | **PC-75** | Primeiro uso completo, avisos do Windows com a janela fechada e portão G-LOCAL-1 | RQ-50 e ADV-11a verdes; seção 5 |
@@ -143,7 +144,7 @@ Hospedagem do serviço de licença, guarda das chaves e certificado são do dono
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-80** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
-| **PC-81 S** | Entrada com a conta ChatGPT ou Claude, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta e `BLOQUEADO_POR_DONO`, **sem travar o G-WEB-3** (plano §28) |
+| **PC-81 S** | Entrada com a conta ChatGPT ou Claude, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta, e a linha sai como "não aplicável", com registro, **sem travar o G-WEB-3** (exceção única, plano §32.4) |
 | **PC-82** | Relatórios de qualidade: debate, força do pedido, simulação e economia do modelo automático | ADV-01b, RQ-72b, RQ-30b e RQ-89b com evidência |
 | **PC-83 S** | Uso por pessoas, leitor de tela, desempenho nas máquinas mínima e recomendada, e teste de invasão | RQ-13, RQ-18a e protocolos do plano §31 verdes; RQ-68 (SHOULD) conferida |
 | **PC-84** | Portão G-WEB-3, com homologação por quem não construiu e assinatura do dono | Seção 5 → `PROGRAMA_PC_10_DE_10` |
@@ -187,7 +188,7 @@ Uma tela só conta como pronta quando:
 5. Revise conforme o `GOAL.md` §8: Qwen e, em backend, documento ou fatia **S**, também Antigravity; em fatia **S**, os dois em modo adversarial. Interface passa ainda pelos revisores interno e de acessibilidade. **O Codex não revisa o próprio trabalho.** Falha de revisor não é aprovação.
 6. Atualize na própria branch da fatia, antes do PR, CHECKPOINT, `revisoes.md`, `custos.md`, matrizes, memória e handoff (`GOAL.md` §10), e peça ao dono a tag do checkpoint, sem esperar por ela.
 7. **Só o orquestrador** faz push, PR e integração. Commit em português, push da `fatia/*` e PR para `fase/web`. **Antes de todo push**, varredura automática de segredo e dado pessoal e conferência de que a fatia não partiu de branch de segurança parada nem copiou nada dela; achado bloqueia o envio. Com CI verde e sem achado crítico ou alto: `git merge --ff-only` na `fase/web`, push e PR fechado como integrado. Se não for fast-forward, traga a fase para dentro da fatia por merge e rode tudo de novo.
-8. Informe: % pelo indicador oficial (plano §32.3), portões, estimativa marcada **[H]**, o que mudou e o maior risco. **Siga para a próxima fatia.**
+8. Informe: % pelo indicador oficial (plano §32.3; até a PC-10, escreva "produto inteiro: indisponível até a PC-10" e informe só a matriz de interface), portões, estimativa marcada **[H]**, o que mudou e o maior risco. **Siga para a próxima fatia.**
 
 ## 8. O que nunca fazer
 

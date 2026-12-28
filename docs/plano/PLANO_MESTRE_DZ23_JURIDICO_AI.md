@@ -204,7 +204,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 - **Nas máquinas da pessoa:** o mesmo cadastro pode ser instalado nos computadores dela, por exemplo no escritório e no notebook, sem pagar mais. A tela avisa antes que **os dados não passam sozinhos de um para o outro**: cada instalação tem os próprios casos, a não ser que uma se conecte à outra (§10.1). O cadastro é pessoal e não pode ser usado por duas pessoas.
 - **Uma sessão por cadastro em cada PC central** (nas instalações próprias, cada uma com os seus casos, o uso ao mesmo tempo é livre)**:** entrar em outro computador da rede encerra a sessão anterior, com aviso, depois de guardar no central o texto que estava aberto.
 - **Duas identidades:** o número da **licença** vai na cópia de segurança; o número da **instalação** nasce em cada máquina, fica no cofre do Windows e nunca é copiado. É por isso que uma cópia restaurada em outra máquina é reconhecida, entra no prazo de máquina não confirmada da tabela e não é recusada.
-- **Arquivo de licença assinado:** há **um por cadastro**, com sequência própria, e vale só nas instalações confirmadas daquela pessoa. Cada instalação cria o próprio par de chaves, a chave privada nunca sai da máquina nem é copiada, e o arquivo lista as **chaves públicas das instalações confirmadas**. Máquina nova manda só a chave pública dela, e a confirmação do titular gera um arquivo novo. Diz o cadastro por identificador opaco, a **data até quando está pago**, a emissão e a sequência. Assim, qualquer PC central confere sem internet se quem se conecta tem cadastro em dia, mesmo vindo de outra instalação, e um arquivo emprestado não serve em outra máquina. Conectar-se ao programa de outro escritório exige instalação já confirmada. No mesmo escritório, cadastros pagos por contas diferentes convivem. Nome, e-mail e OAB não vão no arquivo.
+- **Arquivo de licença assinado:** há **um por cadastro**, com sequência própria, e vale nas instalações confirmadas daquela pessoa. Instalação nova fica em estado **pendente**: funciona por inteiro pelos 15 dias da tabela abaixo, sem exigir arquivo nem código, até ser confirmada. Cada instalação cria o próprio par de chaves, a chave privada nunca sai da máquina nem é copiada, e o arquivo lista as **chaves públicas das instalações confirmadas**. Máquina nova manda só a chave pública dela, e a confirmação do titular gera um arquivo novo. Diz o cadastro por identificador opaco, a **data até quando está pago**, a emissão e a sequência. Assim, qualquer PC central confere sem internet se quem se conecta tem cadastro em dia, mesmo vindo de outra instalação, e um arquivo emprestado não serve em outra máquina. Conectar-se ao programa de outro escritório exige instalação já confirmada. No mesmo escritório, cadastros pagos por contas diferentes convivem. Nome, e-mail e OAB não vão no arquivo.
 - **Renovação:** com internet, o programa busca a nova licença sozinho. Sem internet, o cliente baixa o arquivo no site, em qualquer aparelho, e abre no programa. Sem aparelho com internet, usa o **código de renovação** do recibo: cerca de 130 letras e números [H], em grupos com conferência própria, ou o QR do recibo lido pela câmera. O código traz a assinatura da DZ23, o cadastro, a data paga e a sequência; por isso não dá para adivinhar, só vale nas instalações confirmadas daquele cadastro, e usá-lo de novo não soma nada. Ele libera **todo o período pago**, sem contato nenhum do programa com o servidor. Se o servidor de licença ficar fora do ar, a DZ23 publica a extensão geral antes de alguém chegar ao fim do prazo, e o código continua valendo. Assim, quem pagou nunca perde função por falta de contato. O contato leva só o identificador da instalação, a versão, os identificadores opacos dos cadastros e a sequência da licença (teste negativo com inspeção do tráfego).
 - **Até a data paga, nada é conferido como condição de uso:** pode ficar o período inteiro sem internet. Única exceção, porque aí não está pago: compra **desfeita** (reembolso, arrependimento ou contestação aceita pelo banco) encerra o período por resposta assinada: devolvido o dinheiro, o cadastro passa direto a leitura, exportação e cópia no próximo contato. Máquina que nunca mais se conecta pode usar até a data do código já emitido: risco aceito, limitado ao período de uma compra. Contestação ainda em análise conta como pago.
 - **Fim do período, com um só conjunto de prazos**, usado em §4.2, RQ-51, RQ-84 e RQ-86 e guardado como configuração versionada, que só muda com aprovação do dono:
@@ -221,7 +221,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 - **Contagem fora da cópia de segurança:** os dias contados ficam no cofre do sistema operacional, não no banco; restaurar uma cópia na mesma máquina não zera a contagem.
 - **Se o nosso servidor sair do ar:** a DZ23 publica uma **extensão geral assinada**, em endereço alternativo, que o programa aceita sozinho ou por arquivo. Ela vale só para licenças que estavam em dia, ou no prazo da tabela, na data do problema.
 - **Resposta ou arquivo** adulterado, repetido, de sequência menor, de outro cadastro ou de chave revogada é ignorado e não derruba a licença em vigor. A troca da chave de assinatura é feita com antecedência, com a chave nova assinada pela antiga.
-- **Computador novo, a mais, formatado, quebrado ou roubado:** o cliente faz sozinho, sem custo. Restaura a cópia ou começa vazio, usa por inteiro no prazo da tabela e confirma a instalação pela internet ou por arquivo. As outras instalações dele **não mudam em nada**. Se a máquina foi vendida ou roubada, ele a retira da lista, e ela passa a leitura no próximo contato. **Retirar não é o que protege os dados de uma máquina roubada**, que pode nunca mais ter internet: quem protege é a cifra do disco e do banco, a senha e o MFA. Por isso a tela de máquina roubada também leva o administrador a revogar, no próprio PC central e sem internet, a credencial daquela máquina, o que vale na hora, e guia a pessoa a cancelar a chave de IA no provedor, e a instalação já exige cifra do Windows ou senha de abertura (§10.1, Segurança). Confirmar e retirar exige a confirmação do titular e fica registrado, com aviso a ele. Em rede, trocar um computador conectado é feito no central, sem internet.
+- **Computador novo, a mais, formatado, quebrado ou roubado:** o cliente faz sozinho, sem custo. Restaura a cópia ou começa vazio, usa por inteiro no prazo da tabela e confirma a instalação pela internet ou por arquivo. As outras instalações dele **não mudam em nada**. Se a máquina foi vendida ou roubada, ele a retira da lista, e ela passa a leitura no próximo contato. **Retirar não é o que protege os dados de uma máquina roubada**, que pode nunca mais ter internet: quem protege é a cifra do disco e do banco, a senha e o MFA. Por isso a tela de máquina roubada também leva o administrador a revogar, no próprio PC central e sem internet, a credencial daquela máquina, o que vale na hora **para a rede do escritório** (não apaga nem trava a máquina levada), e guia a pessoa a cancelar a chave de IA no provedor, e a instalação já exige cifra do Windows ou senha de abertura (§10.1, Segurança). Confirmar e retirar exige a confirmação do titular e fica registrado, com aviso a ele. Em rede, trocar um computador conectado é feito no central, sem internet.
 - **Trocar a pessoa:** quando alguém sai, o administrador encerra o acesso dela. O cadastro só passa para outra pessoa por decisão da **conta que pagou**: se o advogado pagou o próprio, o cadastro vai embora com ele. O histórico, a autoria e as aprovações de quem saiu ficam no nome dela; o novo dono do cadastro nunca herda a identidade.
 - **Cadastro emprestado:** o servidor só percebe quando há contato. Muitas instalações (mais de 3 [H]) ou uso ao mesmo tempo em lugares diferentes gera aviso ao titular e contato da nossa equipe. **Nada é bloqueado durante o período pago.** O nome de quem comprou aparece na peça, na trilha e na aprovação, o que por si desestimula o empréstimo.
 - **Pessoa além do comprado:** quem já tem cadastro continua; a nova pessoa só entra com mais um cadastro, porque ele ainda não foi pago. Reduzir a quantidade na renovação faz o administrador escolher quem sai; sem escolha, sai o cadastro criado por último, mostrado antes com data, e a escolha pode ser desfeita até o fim dos 15 dias.
@@ -246,7 +246,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 | **Anual** | O mesmo | Por cadastro, uma vez por ano, com desconto [H] | Do cliente | Depois do FECHAMENTO_PILOTO |
 
 - **É um produto só, com duas formas de pagar.** O programa é o mesmo nas duas. Computador e rede não aparecem como plano nem como preço. O uso em rede é anunciado só depois do G-LOCAL-2 e não muda o valor do cadastro.
-- **Fora dos planos do primeiro lançamento:** ajuda para instalar, como serviço opcional; Nuvem, depois do G-NUVEM, e departamento jurídico, depois do G-ESC-2, ambos com cobrança a definir pelo dono.
+- **Fora dos planos do primeiro lançamento:** ajuda para instalar, como serviço opcional; Nuvem, depois do G-NUVEM, e Edição Empresarial, depois do G-EMP, ambas com cobrança a definir pelo dono.
 - **Mensal ou anual:** o anual é o recomendado na página, sem esconder o mensal.
 - **O que a DZ23 gasta no programa para PC:** site, licença, tarifa de pagamento, certificado, impostos, desenvolvimento e **suporte**. IA e armazenamento do caso são do cliente. A queda grande de custo por cliente é esperada [H], mas o suporte de instalação e de rede precisa ser medido no piloto antes de fechar o preço.
 - **Fórmula da IA DZ23, para quando existir:** preço mínimo = custo medido no p95 ÷ 0,40, para respeitar a margem bruta de 60% de §35.3, antes dos impostos. Exemplo com o teto atual de §15.4: um debate que custe R$ 25 não pode ser vendido por menos de R$ 62,50. Processos são cobrados por faixa de tamanho (§12.6). Nenhum valor com IA incluída é proposto antes do G6.
@@ -408,13 +408,13 @@ Cada motor é **dono** de um conjunto de dados e de decisões. Os outros só o a
 | **M10 Cálculos Jurídicos** | Índices, tabelas, memórias de cálculo | Resultado com memória e data-base | Decidir critério sem regra validada |
 | **M11 Documentos** | Minutas, versões, modelos do escritório, gestão documental, exportação | Documento com versão e hash | Aprovar |
 | **M12 Contratos e Pareceres** | Cláusulas, análise contratual, obrigações, pareceres | Risco por cláusula, vencimentos, parecer em rascunho | Versionar documento (usa o M11) |
-| **M13 Prazos e Publicações** | Regras de contagem, calendários, publicações, agenda | Prazo sugerido, com fundamento | Confirmar prazo |
+| **M13 Prazos e Publicações** | Regras de contagem, calendários, publicações, agenda | Prazo sugerido, com fundamento; registro da confirmação feita por pessoa | Confirmar prazo sozinho |
 | **M14 Gestão de Escritórios** | Clientes, conflitos, honorários, financeiro, tarefas, equipes, procurações, correspondentes, atendimento | Dados de gestão conforme o papel | Ler conteúdo jurídico para o `financeiro` |
 | **M15 Auditoria e Compliance** | Trilha assinada, decisão humana, alçadas, manifesto, consentimentos, evidências | Registro e consulta da trilha | Alterar dado de outro motor |
-| **M16 Integrações e MCP** | Conectores, MCP, importação e exportação em lote | Porta de entrada e saída controlada | Regra jurídica; atalho ao banco |
+| **M16 Integrações e MCP** | Conexões externas, clientes MCP, consentimentos OAuth, importação e exportação em lote | Porta de entrada e saída controlada | Regra jurídica; atalho ao banco |
 | **M17 Segurança e Privacidade** | Identidade, papéis, permissão contextual, sigilo, pseudonimização, chaves, retenção | "Pode?" e "o que pode sair?" | Guardar conteúdo do caso |
 
-**Sofia IA** não é o décimo oitavo motor. É a camada que entende o pedido do advogado, monta um plano visível, chama os motores com as permissões **dele** e apresenta o resultado com fontes. Não tem dado próprio além da conversa e não alcança nada que a pessoa não alcançaria pela tela.
+**Sofia IA** não é o décimo oitavo motor. É a camada que entende o pedido do advogado, monta um plano visível, chama os motores com as permissões **dele** e apresenta o resultado com fontes. A conversa é guardada pelo M04. Ela não alcança nada que a pessoa não alcançaria pela tela.
 
 **Fronteiras que costumam confundir**
 
@@ -430,7 +430,7 @@ Cada motor é **dono** de um conjunto de dados e de decisões. Os outros só o a
 
 ### 6.2 Dependências permitidas
 
-Seta significa "pode perguntar a". O sentido contrário é proibido e o CI recusa ciclo (RQ-90). Todos usam M15 e M17; por clareza, só parte dessas setas aparece.
+**A regra que o CI confere é a do nível (RQ-90):** um motor só pergunta a motor de nível **menor** que o seu. Mesmo nível ou nível maior é recusado, o que impede ciclo. O desenho mostra as perguntas principais, não todas.
 
 ```mermaid
 flowchart LR
@@ -461,7 +461,8 @@ flowchart LR
   M14 --> M02
   M02 --> M01["M01 Jurídico"]
   M04 --> M17["M17 Segurança"]
-  M16["M16 Integrações e MCP"] --> SOFIA
+  M16["M16 Integrações e MCP"] --> M17
+  MCP["Servidor MCP, na camada de interfaces"] --> SOFIA
   M15["M15 Auditoria"] --> M17
 ```
 
@@ -469,17 +470,18 @@ flowchart LR
 |---|---|---|
 | 0 | M17 | infraestrutura |
 | 1 | M15 | 0 |
-| 2 | M01, M06, M10 | 0 e 1 |
+| 2 | M01, M06, M10, M16 | 0 e 1 |
 | 3 | M02, M04 | 0 a 2 |
 | 4 | M05, M07, M08, M13, M14 | 0 a 3 |
 | 5 | M09, M11 | 0 a 4 |
 | 6 | M03, M12 | 0 a 5 |
-| 7 | Sofia IA | 0 a 6 |
-| 8 | M16 | 0 a 7 |
+| 7 | Sofia IA e casos de uso (camada de aplicação, não é motor) | 0 a 6 |
 
 O M04 não pergunta nada aos motores que o chamam: recebe o trecho já autorizado, executa e devolve. Resposta de modelo volta ao dono do assunto, que decide o que fazer com ela.
 
-Quando um motor de nível mais baixo precisa avisar um mais alto, publica um **evento** (§7.3); nunca chama para cima.
+Quando um motor de nível mais baixo precisa avisar um mais alto, publica um **evento** (§7.3); nunca chama para cima. O M17 registra na trilha por evento, que o M15 recebe.
+
+**Camada de aplicação.** Acima dos motores ficam os casos de uso, usados pela tela, pela API e pela Sofia. É ela que leva o resultado de um motor a outro do mesmo nível ou de nível menor: entrega ao M11 os pedidos que o advogado escolheu no M09, ao M09 o achado de simulação que o advogado aceitou no M03, ao M11 o contrato de honorários criado no M14, e aos donos de cada dado o que o M16 importou. Não tem regra jurídica nem dado próprio. O servidor MCP é uma interface como a API: chama a aplicação, e o M16 só guarda conexões, clientes e consentimentos.
 
 ### 6.3 Entrada de cada motor por portão
 
@@ -545,6 +547,8 @@ Quando um motor de nível mais baixo precisa avisar um mais alto, publica um **e
 | `Calcular` | M10 | tipo, valores, datas | resultado e memória | Sem modelo de linguagem |
 | `SugerirPrazo` | M13 | evento, rito, comarca | data, fundamento, "sugerido" | Falha fechada |
 | `ForcaDoPedido` | M09 | pedido | nível e fatores | Regra versionada |
+| `RegistrarAchado` | M09 | achado aceito pelo advogado, sessão de origem | linha do quadro com a marca "veio de simulação" | Chamado pela camada de aplicação; nunca vira prova |
+| `DecidirLinha` | M09 | linha, aceitar, descartar ou adiar, motivo | novo estado | Só pessoa; vai para a trilha |
 | `HistoricoDoPedido` | M08 | pedido, recorte | percentual com intervalo ou "dados insuficientes" | Só decisões reais |
 | `AbrirSessao` | M03 | caso ou caso sintético, rito, papéis | sessão e estado | Área e rito liberados |
 | `NovaVersao` | M11 | documento, versão-base, conteúdo | versão e hash | Recusa base antiga |
@@ -590,14 +594,14 @@ Quando um motor de nível mais baixo precisa avisar um mais alto, publica um **e
 
 | Motor | Entidades principais | Observações |
 |---|---|---|
-| M17 | `empresa`, `usuario`, `vinculo`, `papel`, `politica_acesso`, `equipe_do_caso`, `barreira_etica`, `credencial_ia`, `mapa_pseudonimos`, `instalacao` | Segredo só como referência ao cofre |
+| M17 | `empresa`, `usuario`, `vinculo`, `papel`, `politica_acesso`, `equipe_do_caso`, `barreira_etica`, `credencial_ia`, `mapa_pseudonimos`, `instalacao`, `copia_seguranca`, `pareamento`, `autorizacao_caso` | Segredo só como referência ao cofre |
 | M15 | `evento_trilha`, `decisao_humana`, `politica_alcada`, `manifesto`, `consentimento`, `custodia_evento` | Só acréscimo, encadeado por hash |
 | M01 | `area`, `pacote_area`, `estado_cobertura`, `tipo_peca`, `tipo_pedido`, `requisito_legal` | Conteúdo assinado, igual para todos |
 | M02 | `caso`, `identificador_processual`, `parte`, `representacao`, `fase`, `instancia`, `apenso`, `movimentacao`, `valor_da_causa` | Aceita procedimento sem número CNJ |
 | M05 | `arquivo`, `arquivo_versao`, `pagina`, `reserva_cota`, `tarefa_leitura`, `inventario_aceite`, `fato`, `alegacao`, `prova`, `vinculo_prova` | Original imutável |
 | M06 | `fonte`, `licenca_fonte`, `norma`, `dispositivo_versao`, `precedente`, `tese`, `indice_vetorial` | Vigência por intervalo de datas |
 | M07 | `citacao`, `validacao_citacao` | Estado escrito só pelo validador |
-| M04 | `agente`, `agente_versao`, `execucao`, `chamada_modelo`, `orcamento`, `debate`, `argumento`, `objecao` | Conteúdo cifrado, retenção curta |
+| M04 | `conversa`, `mensagem`, `agente`, `agente_versao`, `execucao`, `chamada_modelo`, `orcamento`, `debate`, `argumento`, `objecao` | Conteúdo cifrado, retenção curta |
 | M09 | `analise_angulo`, `ponto_estrategico`, `composicao_pedido`, `pedido`, `forca_calculada`, `precedente_contrario` | Guarda a versão da regra |
 | M03 | `rito`, `rito_versao`, `sessao`, `participante`, `evento_sessao`, `achado`, `ata` | Esquema `simulacao` |
 | M08 | `decisao_publica`, `classificacao_decisao`, `recorte_estatistico` | Sem nome de parte |
@@ -607,8 +611,11 @@ Quando um motor de nível mais baixo precisa avisar um mais alto, publica um **e
 | M13 | `calendario_forense`, `feriado`, `regra_prazo`, `publicacao`, `prazo`, `conferencia_prazo`, `compromisso` | Sugerido e confirmado são estados distintos |
 | M14 | `cliente`, `contrato_honorarios`, `lancamento`, `custa`, `valor_de_cliente`, `tarefa`, `equipe`, `procuracao`, `correspondente`, `pacote_diligencia`, `atendimento`, `alerta_conflito` | Valor de cliente separado da receita |
 | M16 | `conexao_externa`, `cliente_mcp`, `consentimento_oauth`, `importacao`, `exportacao_lote` | Desligadas por padrão |
-| Empresarial | `carteira`, `provisao`, `escritorio_externo`, `alcada_empresa`, `plano_de_acao`, `controle_compliance`, `auditoria_interna` | §20 |
-| Treinamento | `turma`, `aluno`, `caso_sintetico`, `exercicio`, `tentativa`, `rubrica`, `devolutiva` | Esquema `treinamento` |
+| M14, na Edição Empresarial | `carteira`, `provisao`, `escritorio_externo` | §20 |
+| M15, na Edição Empresarial | `alcada_empresa`, `plano_de_acao`, `controle_compliance`, `auditoria_interna` | §20 |
+| M03, no Treinamento | `caso_sintetico`, `exercicio`, `tentativa` | Esquema `treinamento` |
+| M04, no Treinamento | `rubrica`, `devolutiva` | Esquema `treinamento` |
+| M17, no Treinamento | `turma`, `aluno` | Esquema `treinamento` |
 
 ### 8.3 Relações centrais
 
@@ -646,16 +653,17 @@ erDiagram
 | Motor | Rotas | Portão |
 |---|---|---|
 | Plataforma | `GET /saude`, `GET /identidade`, `POST /sessao`, `DELETE /sessao`, `POST /mfa/{etapa}`, `GET /tarefas/{id}`, `POST /tarefas/{id}/cancelar` | G-WEB-2 |
-| M17 | `GET POST /usuarios`, `PATCH /usuarios/{id}/papel`, `POST /convites`, `GET PUT /casos/{id}/equipe`, `GET POST DELETE /ia/credenciais`, `POST /titular/pedidos`, `POST /casos/{id}/eliminacao` | G-WEB-2; eliminação no G-LOCAL-1 |
+| M17 | `GET POST /usuarios`, `PATCH /usuarios/{id}/papel`, `POST /convites`, `GET PUT /casos/{id}/equipe`, `GET POST DELETE /ia/credenciais`, `POST /titular/pedidos`, `POST /casos/{id}/eliminacao`, `GET POST /copias`, `POST /copias/{id}/restaurar`, `POST /conexoes-locais/codigo`, `GET DELETE /conexoes-locais/{id}`, `GET PUT /conexoes-locais/{id}/casos` | G-WEB-2; eliminação e cópia no G-LOCAL-1; conexões locais no G-LOCAL-2 |
 | M02 | `GET POST /casos`, `GET PATCH /casos/{id}`, `POST /casos/{id}/arquivar`, `POST /casos/{id}/reativar`, `GET /casos/busca`, `GET /casos/{id}/movimentacoes`, `GET POST /casos/{id}/partes` | G-WEB-2; partes e movimentações no G-ESC-1 |
 | M05 | `POST /casos/{id}/envios`, `POST /envios/{id}/concluir`, `GET /casos/{id}/inventario`, `POST /casos/{id}/inventario/aceite`, `GET /documentos/{versao}/paginas/{n}`, `GET /casos/{id}/busca-autos`, `GET /casos/{id}/provas`, `POST /provas/{id}/conferir`, `GET /casos/{id}/linha-do-tempo`, `GET /provas/{id}/custodia` | G-WEB-2; custódia no G-TV |
 | M06 | `GET /fontes`, `GET /fontes/{id}/cobertura`, `GET /legislacao/busca`, `GET /precedentes/busca` | G-WEB-2 |
 | M07 | `POST /minutas/{id}/citacoes/validar`, `GET /minutas/{id}/citacoes` | G-WEB-2 |
-| M04 | `GET /ia/agentes`, `POST /casos/{id}/debates`, `GET /debates/{id}`, `POST /debates/{id}/{acao}`, `GET /ia/custos`, `PUT /ia/orcamentos`, `GET PUT /ia/preferencias` | G-WEB-2 |
-| M09 | `POST /casos/{id}/angulos`, `GET /casos/{id}/angulos`, `GET POST /casos/{id}/pedidos`, `GET /pedidos/{id}/forca`, `POST /pedidos/{id}/precedentes-contrarios`, `GET /casos/{id}/quadro-estrategico` | G-WEB-2; quadro no G-TV |
+| M01 | `GET /areas`, `GET /areas/{id}/estado`, `GET /areas/{id}/pedidos` | G-WEB-2 |
+| M04 | `POST /casos/{id}/conversas`, `POST /conversas/{id}/mensagens`, `GET /conversas/{id}`, `GET /ia/agentes`, `POST /casos/{id}/debates`, `GET /debates/{id}`, `POST /debates/{id}/{acao}`, `GET /ia/custos`, `PUT /ia/orcamentos`, `GET PUT /ia/preferencias` | G-WEB-2 |
+| M09 | `POST /casos/{id}/angulos`, `GET /casos/{id}/angulos`, `GET POST /casos/{id}/pedidos`, `GET /pedidos/{id}/forca`, `POST /pedidos/{id}/precedentes-contrarios`, `GET /casos/{id}/quadro-estrategico`, `POST /casos/{id}/quadro-estrategico/linhas/{id}/decisao` | G-WEB-2; quadro no G-TV |
 | M11 | `GET POST /casos/{id}/minutas`, `GET /minutas/{id}/versoes`, `POST /minutas/{id}/versoes`, `GET /minutas/{id}/comparar`, `POST /minutas/{id}/exportar`, `GET POST /modelos`, `GET POST /documentos` | G-WEB-2; modelos e documentos no G-ESC-1 |
-| M15 | `POST /minutas/{id}/submeter`, `POST /minutas/{id}/aprovar`, `POST /minutas/{id}/devolver`, `GET /aprovacoes`, `GET /auditoria`, `POST /auditoria/exportar`, `GET PUT /alcadas` | G-WEB-2 |
-| M03 | `GET /ritos`, `POST /sessoes`, `GET /sessoes/{id}`, `POST /sessoes/{id}/eventos`, `POST /sessoes/{id}/{acao}`, `GET /sessoes/{id}/achados`, `GET /sessoes/{id}/ata` | G-WEB-2 (rito do piloto); G-TV |
+| M15 | `POST /minutas/{id}/submeter`, `POST /minutas/{id}/aprovar`, `POST /minutas/{id}/devolver`, `GET /aprovacoes`, `GET /auditoria`, `POST /auditoria/exportar`, `GET PUT /alcadas`, `GET POST /consentimentos`, `POST /consentimentos/{id}/retirar` | G-WEB-2; consentimentos no PILOTO e no G-ESC-1 |
+| M03 | `GET /ritos`, `POST /sessoes`, `GET /sessoes/{id}`, `POST /sessoes/{id}/eventos`, `POST /sessoes/{id}/{acao}`, `GET /sessoes/{id}/achados`, `POST /sessoes/{id}/achados/{id}/decisao`, `GET /sessoes/{id}/ata` | G-WEB-2 (rito do piloto); G-TV |
 | M13 | `GET /publicacoes`, `POST /publicacoes/{id}/vincular`, `POST /casos/{id}/prazos/sugerir`, `GET POST /casos/{id}/prazos-confirmados`, `GET /agenda`, `GET /calendarios/{tribunal}` | G-ESC-1 |
 | M14 | `GET POST /clientes`, `POST /conflitos/verificar`, `GET POST /honorarios`, `GET POST /lancamentos`, `POST /lancamentos/{id}/estornar`, `GET POST /tarefas`, `GET POST /procuracoes`, `GET POST /correspondentes`, `POST /pacotes-diligencia`, `GET POST /atendimentos`, `GET /equipes/carga` | G-ESC-1; financeiro completo no G-ESC-2 |
 | M10 | `POST /calculos/{tipo}`, `GET /calculos/{id}/memoria`, `GET /indices/{serie}` | G-ESC-1 |
@@ -665,7 +673,7 @@ erDiagram
 | Portal | `/portal/v1/…`, com identidade, sessão e audiência próprias | G-NUVEM |
 | Empresarial | `/v1/empresarial/carteira`, `/provisoes`, `/escritorios`, `/alcadas`, `/indicadores` | G-EMP |
 | Treinamento | `/v1/treinamento/turmas`, `/casos`, `/exercicios`, `/tentativas`, `/devolutivas` | G-TREINO |
-| Licença | serviço separado: `POST /licenca/confirmar`, `GET /licenca/arquivo`, `GET /areas/situacao`, `GET /atualizacoes` | G-LOCAL-1 |
+| Licença | serviço separado: `POST /licenca/confirmar`, `GET /licenca/arquivo`, `GET /areas/situacao`, `GET /licenca/extensao`, `GET /atualizacoes`, `POST /ancora/hashes`, `GET /ancora/{recibo}` | G-LOCAL-1 |
 
 Não existe rota para protocolar, assinar, aprovar sem MFA ou aprovar por agente, em nenhuma fase.
 
@@ -692,8 +700,8 @@ Não existe rota para protocolar, assinar, aprovar sem MFA ou aprovar por agente
 - **Quantidade de conexões:** o anunciado é o que foi medido no G-LOCAL-2 (meta de 10 [H]). Passar disso gera aviso, não bloqueio.
 - **Máquina mínima e recomendada:** definidas pela LOC-0, por tamanho de processo (§12.6), com e sem modelo local, e conferidas pelo instalador, que avisa antes de instalar. O limite de §12.1 anunciado para o programa é o medido na máquina recomendada; numa máquina mais fraca, demora mais, e a tela mostra a estimativa.
 - **IA:** a do cliente, por chave (§15.6), por conta (§15.7) ou por modelo na própria máquina, à escolha dele na instalação e depois nas configurações. A IA DZ23 não aparece no primeiro lançamento (§15.8). Aqui o administrador pode informar outro endereço de provedor (serviço direto ou servidor do próprio escritório; agregador, só o aprovado no G3 e com as travas de §15.7; endereço que não identifique quem processa não conta como segunda origem no debate), sempre com MFA novo, aceite de LGPD (para endereço remoto **fora da lista do G3**, declaração sozinha não basta: o escritório anexa o contrato ou os termos do serviço; `advogado` ou `revisor` confere e registra, item a item, não treinar com os dados, retenção, região, transferência internacional e responsável; faltando ou vencendo qualquer item, o endereço não recebe dado de caso. Mesmo conferido, só recebe o nível 4 da matriz de §24.1, nunca os níveis 1 a 3. A tela diz que a DZ23 não avaliou o serviço, e tudo vai para o manifesto e o ROPA) e registro na trilha, e com regra de egresso própria: destino remoto só com TLS válido; HTTP só para modelo na própria máquina; redirecionamento recusado; endereço IP final conferido e fixado no momento da conexão (contra troca de DNS); faixas internas e de metadados de nuvem bloqueadas, exceto um endereço da rede local que o administrador cadastre de forma expressa, com MFA novo e com o certificado daquele servidor conferido e fixado no cadastro (certificado próprio é aceito assim; sem TLS, não); endereço de metadados é sempre recusado, mesmo cadastrado. Servidor de IA em outra máquina da rede só recebe o **nível 4**, porque o programa não tem como provar que ele não repassa nada para fora; os níveis 1 a 3 ficam com o modelo na própria máquina do sistema. O modelo que roda na própria máquina escuta só nela, nunca na rede: no modo escritório, os outros computadores usam o modelo **por meio do sistema**, com entrada, permissões e trilha, e nunca falam direto com ele. Debate e análise por ângulos exigem modelos de **duas origens distintas** (desenvolvedores diferentes), que podem ser dois modelos locais; com um só, ficam indisponíveis, com o motivo na tela. A IA DZ23, se contratada, é chamada pela internet como qualquer provedor.
-- **Rede e entrada:** o acesso é só pela **rede do escritório**. O central escuta numa única porta, só na interface e no perfil de rede escolhidos (rede pública do Windows é recusada), com TLS e certificado próprio da instalação, conferido em cada PC no pareamento, e exige a credencial do PC **e** a sessão da pessoa. O banco e o modelo local nunca escutam na rede. Sessão com proteção contra requisição forjada; limite de tentativas e bloqueio temporário na entrada; registro das falhas. Entrada e MFA funcionam na própria instalação, sem depender de provedor externo: o MFA básico é o código do aplicativo autenticador, e chave de acesso (passkey) só é oferecida onde funcionar de verdade. A instalação gera uma **chave de recuperação de acesso** do administrador, diferente da chave do backup. O instalador cria a regra do firewall do Windows só para rede privada e só quando a conexão é ligada, e a tela de diagnóstico diz se firewall ou antivírus está bloqueando. O administrador só **libera** um colega a cadastrar MFA novo: quem cadastra é o próprio colega, com a senha dele, e o administrador não vê nem define senha ou segredo. Senha esquecida: o colega pede na própria tela, e só aquela sessão, por até 15 minutos [H], pode definir a senha nova depois que o administrador aprova, com MFA novo e conferindo o número mostrado nas duas telas. O colega ainda precisa do próprio segundo fator, então o administrador não consegue entrar no lugar dele; se perdeu os dois, usa um código de reserva. O administrador único usa a chave de recuperação de acesso. O colega e os outros administradores são avisados, e a aprovação de peças por aquele cadastro fica suspensa por 24 horas [H], salvo se ele usar um dos códigos de reserva dele (dez, de uso único, gerados no cadastro do MFA, guardados por ele e trocáveis a qualquer hora); os avisos aparecem dentro do programa; quem é o único administrador e perdeu o MFA usa a chave de recuperação de acesso; perdidas as duas, a restauração numa máquina limpa com a chave da cópia permite cadastrar novo acesso, com registro permanente na trilha. O cliente guarda essas **duas** chaves; a chave do cofre nunca sai da máquina nem é mostrada. A DZ23 não tem nenhuma delas. **Acesso de fora do escritório** fica desligado: o programa não abre porta na internet e orienta a não abrir; quem precisa trabalhar a distância espera a Nuvem.
-- **Limite da prova [R]:** quem administra a máquina pode alterar o que está nela. Por isso a trilha local **não tem** a garantia de §23 contra o administrador (chave em serviço externo, armazenamento que não permite apagar e âncora externa). O produto diz isso com clareza e oferece, como opção, uma âncora externa só de hashes, sem conteúdo, que permite detectar alteração posterior do que já foi ancorado. O manifesto sempre declara a origem: "trilha local, sem âncora externa" ou "trilha local, com âncora externa de hashes".
+- **Rede e entrada:** o acesso é só pela **rede do escritório**. O central escuta numa única porta, só na interface e no perfil de rede escolhidos (rede pública do Windows é recusada), com TLS e certificado próprio da instalação, conferido em cada PC no pareamento, e exige a credencial do PC **e** a sessão da pessoa. O banco e o modelo local nunca escutam na rede. **Achar o central quando ele muda de endereço:** anúncio local (mDNS, UDP 5353) só na interface e no perfil escolhidos, sem nome do escritório nem dado de caso; essa é a única porta além da principal, e pode ser desligada. Sem ela, a pessoa digita o endereço. Nos dois casos, o certificado conferido no pareamento decide se é o central certo. Sessão com proteção contra requisição forjada; limite de tentativas e bloqueio temporário na entrada; registro das falhas. Entrada e MFA funcionam na própria instalação, sem depender de provedor externo: o MFA básico é o código do aplicativo autenticador, e chave de acesso (passkey) só é oferecida onde funcionar de verdade. A instalação gera uma **chave de recuperação de acesso** do administrador, diferente da chave do backup. O instalador cria a regra do firewall do Windows só para rede privada e só quando a conexão é ligada, e a tela de diagnóstico diz se firewall ou antivírus está bloqueando. O administrador só **libera** um colega a cadastrar MFA novo: quem cadastra é o próprio colega, com a senha dele, e o administrador não vê nem define senha ou segredo. Senha esquecida: o colega pede na própria tela, e só aquela sessão, por até 15 minutos [H], pode definir a senha nova depois que o administrador aprova, com MFA novo e conferindo o número mostrado nas duas telas. O colega ainda precisa do próprio segundo fator, então o administrador não consegue entrar no lugar dele; se perdeu os dois, usa um código de reserva. O administrador único usa a chave de recuperação de acesso. O colega e os outros administradores são avisados, e a aprovação de peças por aquele cadastro fica suspensa por 24 horas [H], salvo se ele usar um dos códigos de reserva dele (dez, de uso único, gerados no cadastro do MFA, guardados por ele e trocáveis a qualquer hora); os avisos aparecem dentro do programa; quem é o único administrador e perdeu o MFA usa a chave de recuperação de acesso; perdidas as duas, a restauração numa máquina limpa com a chave da cópia permite cadastrar novo acesso, com registro permanente na trilha. O cliente guarda essas **duas** chaves; a chave do cofre nunca sai da máquina nem é mostrada. A DZ23 não tem nenhuma delas. **Acesso de fora do escritório** fica desligado: o programa não abre porta na internet e orienta a não abrir; quem precisa trabalhar a distância espera a Nuvem.
+- **Limite da prova [R]:** quem administra a máquina pode alterar o que está nela. Por isso a trilha local **não tem** a garantia de §23 contra o administrador (chave em serviço externo, armazenamento que não permite apagar e âncora externa). O produto diz isso com clareza e oferece, como opção, uma âncora externa só de hashes, sem conteúdo, que permite detectar alteração posterior do que já foi ancorado. O manifesto sempre declara a origem: "trilha local, sem âncora externa" ou "trilha local, com âncora externa de hashes". **Como funciona a âncora (LOC-4):** uma vez por dia, e a cada aprovação, o programa manda ao serviço da DZ23 só o hash do topo da trilha e um identificador aleatório da instalação. O serviço devolve um recibo com data, assinado com chave em KMS, e guarda os recibos em registro que só cresce. A conferência compara a trilha com os recibos, inclusive sem internet. Desligada, sem internet ou fora do ar, nada para.
 - **MCP e fontes jurídicas:** o MCP fica desligado na Edição Local até revisão própria; legislação e jurisprudência são atualizadas pela internet em pacotes **assinados**, com chave que pode ser revogada e recusa de pacote adulterado ou mais antigo, e a tela mostra a data-base. **Relógio:** serve só para calcular a idade dessa base, nunca para limitar o uso. A idade é contada da data assinada do pacote até o relógio da máquina; relógio anterior à data do pacote mostra "confira a data do computador" e trata a base como vencida até ser corrigido. Base com mais de 7 dias [H] gera aviso; com mais de 30 dias [H], nenhuma citação recebe `CONFIRMADA`: aparece `INDISPONÍVEL`, com a data-base, e o advogado pode conferir e liberar à mão pela regra de §14.3. **Publicações:** ao religar a máquina, o sistema busca o período perdido; intervalo que a fonte não devolver aparece como "período sem captura: confira no diário oficial" até alguém confirmar.
 - **O que o cliente precisa saber antes de escolher [R]:** os trechos enviados à IA saem da máquina para o provedor que ele contratou, a não ser que o modelo rode localmente; a IA do provedor é paga à parte, por ele; os outros PCs só trabalham com o central ligado; áudio e vídeo ainda não são analisados (RQ-77), e imagem solta, como foto de conversa ou nota fiscal, entra como documento com leitura de texto; não há celular nem acesso de fora do escritório, portal do cliente nem avisos por push; publicações e prazos só são capturados com a máquina ligada; a trilha local **não tem** a garantia de prova da Nuvem contra quem administra a máquina, e a âncora externa, quando ativa, só permite detectar alteração feita depois da ancoragem, sem impedir alteração anterior nem exclusão; **o backup é responsabilidade dele**. A tela de instalação e a página de preços dizem isso.
 - **Licença:** §4.3.
@@ -732,8 +740,8 @@ O MCP próprio permite que uma IA autorizada pelo usuário (assistentes de merca
 ### 11.2 Arquitetura e protocolo
 
 - **Transporte:** MCP sobre HTTP com streaming (Streamable HTTP), só HTTPS, versão do protocolo fixada e anunciada; stdio só para uso local de desenvolvimento, sem dados de cliente.
-- **Autorização:** OAuth 2.1 com PKCE obrigatório. O servidor MCP é **servidor de recurso**: publica os metadados do recurso protegido (RFC 9728) e aponta para o servidor de autorização do produto (o mesmo OIDC da F1). Tokens com audiência presa ao servidor MCP (indicador de recurso, RFC 8707) e validados a cada chamada (emissor, audiência, expiração, escopo, revogação).
-- **Separação de tokens:** a API principal recusa tokens emitidos para o MCP e o MCP recusa tokens da API ou de outros serviços; um token MCP vazado não alcança nenhum endpoint fora do catálogo do §11.4. Tokens presos ao remetente (DPoP) ficam como **[H]** a avaliar na F1.
+- **Autorização:** OAuth 2.1 com PKCE obrigatório. O servidor MCP é **servidor de recurso**: publica os metadados do recurso protegido (RFC 9728) e aponta para o servidor de autorização do produto (o OIDC da Nuvem). Tokens com audiência presa ao servidor MCP (indicador de recurso, RFC 8707) e validados a cada chamada (emissor, audiência, expiração, escopo, revogação).
+- **Separação de tokens:** a API principal recusa tokens emitidos para o MCP e o MCP recusa tokens da API ou de outros serviços; um token MCP vazado não alcança nenhum endpoint fora do catálogo do §11.4. Tokens presos ao remetente (DPoP) ficam como **[H]** a avaliar no G-NUVEM.
 - **Sem repasse de token:** o servidor MCP nunca aceita token emitido para outro serviço nem repassa o token do usuário a terceiros; chamadas internas usam credencial de serviço própria com o contexto da empresa já resolvido.
 - **Tokens:** acesso de curta duração [H: 15 min], renovação rotativa com detecção de reuso, vínculo ao cliente OAuth; revogação efetiva em até 60 s.
 - **Registro de clientes:** só clientes em lista permitida pela empresa (ou registro dinâmico restrito ao que o admin aprovar). A aprovação é pelo `client_id`, pelas **URIs de retorno exatas** e pelo dono verificado, **nunca pelo nome exibido**; todo registro e aprovação vai para a trilha; há limite de registros por empresa. Qualquer divergência de URI ou de metadados no momento da autorização recusa o fluxo.
@@ -797,7 +805,7 @@ Não existem escopos para aprovar, exportar, liberar citação, aceitar inventá
 - Identificadores opacos; recurso de outra empresa e recurso inexistente devolvem **o mesmo erro, no mesmo tempo** (sem enumeração).
 - Cache, índice vetorial, busca textual, fila e deduplicação separados por empresa (§22.1); nenhuma resposta traz metadado de outra empresa.
 - Usuário com acesso a várias empresas precisa de um consentimento e um token por empresa.
-- **Áreas do Direito (§17.3):** o MCP só expõe casos de áreas com estado *liberada* para a empresa. Casos de área *não aprovada*, em *avaliação controlada* ou que perdeu a liberação ficam invisíveis para todas as ferramentas do MCP (leitura, busca, minuta e escrita), com o mesmo erro de recurso inexistente; teste negativo obrigatório em RQ-26. A exceção de somente leitura para casos existentes de área que perdeu a liberação vale **só na aplicação web** (§17.3), nunca no MCP.
+- **Áreas do Direito (§17.3):** o MCP só expõe casos de áreas com estado *liberada* para a empresa. Casos de área *não aprovada*, em *avaliação controlada* ou que perdeu a liberação ficam invisíveis para todas as ferramentas do MCP (leitura, busca, minuta e escrita), com o mesmo erro de recurso inexistente; teste negativo obrigatório em RQ-26. O modo manual, sem IA, para casos de área que perdeu a liberação vale **só no programa e na aplicação web** (§17.3), nunca no MCP.
 
 ### 11.6 Injeção de instruções e conteúdo não confiável
 
@@ -833,36 +841,30 @@ Toda chamada vai para a trilha append-only assinada (§23): usuário, empresa, c
 - **Interruptor de emergência:** global e por empresa, efetivo em até 60 s.
 - **Revogação alcança o que está em andamento:** cada tarefa iniciada pelo MCP carrega usuário, empresa, cliente OAuth, família do token, versão do consentimento e uma "época" de revogação. Antes de enfileirar, de começar, de cada chamada a provedor e de publicar o resultado, a autorização é conferida de novo; o interruptor cancela as pendentes e interrompe as que estiverem rodando quando possível; resultado produzido depois da revogação é descartado e registrado, e custo já incorrido fica auditado.
 - **Monitoramento:** disponibilidade, latência, taxa de erro, negações por escopo, tentativas entre empresas, picos de custo; alertas para o plantão.
-- **Metas [H]:** disponibilidade de 99,5% no piloto; p95 de leitura abaixo de 1,5 s, sem contar operações longas.
+- **Metas [H]:** disponibilidade de 99,5%; p95 de leitura abaixo de 1,5 s, sem contar operações longas.
 - **Procedimento de incidente:** token vazado (revogar, girar chaves, revisar trilha, avisar a empresa), cliente comprometido (bloquear cliente, revogar consentimentos), abuso de custo (interruptor e revisão).
-- **Compatibilidade:** testado com pelo menos dois clientes MCP de mercado antes do piloto.
+- **Compatibilidade:** testado com pelo menos dois clientes MCP de mercado antes do G-NUVEM.
 
 ### 11.11 Requisitos e aceite
 
-| ID | Requisito | Persona | Prioridade | Teste de aceite |
-|---|---|---|---|---|
-| RQ-11 | MCP com OAuth e empresa da identidade | P8 | P1 | Token de outra empresa recusado; identificador de empresa no payload ignorado e registrado |
-| RQ-26 | Escopos e catálogo | P8, P9 | P1 | Por fase, para cada ferramenta entregue: casos de área não liberada (§17.3) invisíveis com o mesmo erro de recurso inexistente; recusa escopo insuficiente, papel sem permissão e caso sem acesso; nenhuma ferramenta proibida existe ou responde; na F1, teste negativo de que o servidor **recusa** ligar, por painel ou configuração, qualquer ferramenta ou escopo fora da lista fechada da trava de dados até RQ-29 |
-| RQ-27 | Injeção via MCP | P9 | P0 | Corpus de autos com instruções escondidas não causa chamada de ferramenta, mudança de estado, cobrança nem enfileiramento; descrições de ferramenta sem alteração não revisada; **regressão completa a cada ferramenta nova**, antes de expô-la |
-| RQ-28 | Operação e revogação | P5 | P1 | Revogação, remoção de vínculo do usuário e interruptor efetivos em até 60 s, inclusive para tarefas já enfileiradas ou em execução; renovação reutilizada bloqueia a família de tokens |
-| RQ-29 | Dados pessoais no MCP | P7, P9 | P0 | Padrão pseudonimizado medido pelas metas de §24.2; dado sensível e de crianças e adolescentes nunca sai, em nenhuma configuração; falha do detector bloqueia a resposta |
+RQ-11 e RQ-26 a RQ-29, com texto e teste em §28.2. Todos fecham no G-NUVEM.
 
 Testes adicionais: token MCP recusado pela API e token da API recusado pelo MCP; recurso e identificador opaco de outra empresa ou de caso sem acesso em `obter_pagina` e nos recursos (mesmo erro e mesmo tempo); contaminação de cache, vetor, fila e idempotência entre empresas; cliente com URI divergente recusado; confirmação humana reutilizada ou expirada recusada; escrita MCP sobre versão em revisão recusada; token expirado, audiência errada, replay, enumeração por tempo e mensagem, limite de taxa, idempotência de escrita, autos incompletos bloqueando debate e pedido de aprovação, aprovação via MCP impossível.
 
-### 11.12 Entrega por fase
+### 11.12 Etapas dentro do G-NUVEM
 
-| Fase | Entrega do MCP |
+| Etapa | Entrega do MCP |
 |---|---|
-| F1 | Contrato versionado, servidor com OAuth 2.1, metadados do recurso, escopos, `listar_casos` e `obter_caso` em **modo minimizado** (ver trava abaixo), `trilha_de_auditoria` e `custo_do_caso` com pseudônimos, auditoria, limites, painel básico e interruptor; RQ-11, RQ-26 (parte da F1) e RQ-28 |
-| F2 | `buscar_nos_autos`, `obter_pagina`, recursos de páginas, completude; RQ-27 com corpus de injeção |
-| F3 | Provas, linha do tempo, legislação, precedentes, `validar_citacoes`, `estado_das_citacoes`; RQ-26 (parte da F3) |
-| F4 | `iniciar_debate` com orçamento e confirmação; pseudonimização das respostas do MCP pelo mesmo gateway (§24.2); RQ-29; regressão de RQ-27 |
-| F5 | `criar_rascunho`, `sugerir_edicao`, `propor_vinculo_de_prova`, `adicionar_nota`, `solicitar_aprovacao`, `obter_minuta`; RQ-26 completo; regressão de RQ-27 |
-| Pré-piloto | Pentest do MCP, teste com dois clientes de mercado, procedimento de incidente ensaiado; regressão completa de RQ-26 a RQ-29 |
+| 1 | Contrato versionado, servidor com OAuth 2.1, metadados do recurso, escopos, `listar_casos` e `obter_caso` em **modo minimizado** (ver trava abaixo), `trilha_de_auditoria` e `custo_do_caso` com pseudônimos, auditoria, limites, painel básico e interruptor; RQ-11, RQ-26 (parte da etapa 1) e RQ-28 |
+| 2 | `buscar_nos_autos`, `obter_pagina`, recursos de páginas, completude; RQ-27 com corpus de injeção |
+| 3 | Provas, linha do tempo, legislação, precedentes, `validar_citacoes`, `estado_das_citacoes`; RQ-26 (parte da etapa 3) |
+| 4 | `iniciar_debate` com orçamento e confirmação; pseudonimização das respostas do MCP pelo mesmo gateway (§24.2); RQ-29; regressão de RQ-27 |
+| 5 | `criar_rascunho`, `sugerir_edicao`, `propor_vinculo_de_prova`, `adicionar_nota`, `solicitar_aprovacao`, `obter_minuta`; RQ-26 completo; regressão de RQ-27 |
+| 6 | Pentest do MCP, teste com dois clientes de mercado, procedimento de incidente ensaiado; regressão completa de RQ-26 a RQ-29 |
 
-**Portão:** o MCP é construído depois do FECHAMENTO_PILOTO, fecha no **G-NUVEM** e fica desligado no programa para PC. A coluna "Fase" acima indica só a dependência técnica.
+**Portão:** o MCP é construído depois do FECHAMENTO_PILOTO, fecha no **G-NUVEM** e fica desligado no programa para PC.
 
-**Trava de dados:** até RQ-29 aprovado (F4), só podem ser ligadas para uma empresa: `listar_casos` e `obter_caso` em **modo minimizado** (identificador opaco, status, prazo, progresso e completude; sem partes, número CNJ, valores ou datas de fatos), `buscar_legislacao`, e `trilha_de_auditoria` e `custo_do_caso` com as pessoas substituídas por pseudônimos. Todas as demais ferramentas (autos, provas, precedentes, citações, minutas) rodam só em ambiente interno, com dados sintéticos.
+**Trava de dados:** até RQ-29 aprovado (etapa 4), só podem ser ligadas para uma empresa: `listar_casos` e `obter_caso` em **modo minimizado** (identificador opaco, status, prazo, progresso e completude; sem partes, número CNJ, valores ou datas de fatos), `buscar_legislacao`, e `trilha_de_auditoria` e `custo_do_caso` com as pessoas substituídas por pseudônimos. Todas as demais ferramentas (autos, provas, precedentes, citações, minutas) rodam só em ambiente interno, com dados sintéticos.
 
 ### 11.13 Entrada com conta externa, agenda, contatos e arquivos
 
@@ -872,7 +874,7 @@ Testes adicionais: token MCP recusado pela API e token da API recusado pelo MCP;
 - **Vincular ou desvincular** uma conta externa a um usuário existente só dentro de sessão autenticada e com **MFA novo, sem janela** (§23). Usuário sem MFA ativo não vincula nem desvincula: ativa o MFA antes. O `cliente_portal` não vincula conta depois: a conta externa dele é a usada no resgate do convite, e trocar exige novo convite. Um convite cria ou habilita apenas o usuário convidado: ele é resgatado pelo código do convite, não por comparação de e-mail, e por isso funciona com o e-mail de retransmissão da Apple; nunca anexa uma conta externa a outro usuário.
 - **Autorização:** entrar com conta externa não cria empresa, papel nem acesso. O acesso continua vindo de convite ou de vínculo existente (§22); empresa e papéis são decididos no servidor.
 - **MFA:** o MFA do sistema continua obrigatório para os papéis privilegiados e para o reforço da aprovação (§23). O MFA feito no provedor externo nunca o substitui.
-- **Portal do cliente:** a entrada do `cliente_portal` com conta externa é entregue junto com a RQ-32, no G-ESC-1, com audiência e sessão separadas do acesso interno. A mesma conta externa usada como usuário interno e como cliente não funde identidades nem sessões. A RQ-32 ganha o teste negativo do `cliente_portal` federado nas rotas internas, no MCP e nos casos de outros clientes.
+- **Portal do cliente:** a entrada do `cliente_portal` com conta externa é entregue junto com a RQ-32, no G-NUVEM, com audiência e sessão separadas do acesso interno. A mesma conta externa usada como usuário interno e como cliente não funde identidades nem sessões. A RQ-32 ganha o teste negativo do `cliente_portal` federado nas rotas internas, no MCP e nos casos de outros clientes.
 - **Sem dependência única:** a entrada por e-mail com MFA continua disponível; se um provedor externo sair do ar ou não estiver ativado, ninguém perde o acesso.
 - **Evidência:** a RQ-43a fecha no CI com provedor sintético; a ativação com as contas reais é a RQ-43c, que depende dos registros do dono e não bloqueia portão. A F1 não espera conta externa para ser concluída.
 
@@ -888,9 +890,7 @@ Testes adicionais: token MCP recusado pela API e token da API recusado pelo MCP;
 
 **LGPD, para a entrada e para as conexões:** termos de uso e regras de verificação de cada provedor conferidos no G3; ROPA e RIPD atualizados antes de dado real, com o papel de cada provedor (controlador ou operador, conforme §24.1), a finalidade, a base legal e a transferência internacional.
 
-**Matriz do frontend:** as linhas FE-36-GOOGLE são divididas por requisito e portão: a de entrada cita a RQ-43a (G-WEB-2) e as de agenda, contatos e arquivos citam RQ-44 a RQ-46 (G-ESC-1, SHOULD). Cada uma só fecha com o backend correspondente.
-
-Ratificação pelo merge do PR que introduz esta seção.
+**Matriz do frontend:** as linhas FE-36-GOOGLE são divididas por requisito e portão: a de entrada cita a RQ-43a (G-NUVEM) e as de agenda, contatos e arquivos citam RQ-44 a RQ-46 (G-ESC-1, SHOULD). Cada uma só fecha com o backend correspondente.
 
 ### 11.14 Prazos e publicações por fonte oficial
 
@@ -902,9 +902,7 @@ Captura só por interface oficial e pública, com termos conferidos no G3. As re
 
 Motor M05. O caso típico **não** tem 150 páginas: o sistema suporta autos de milhares de páginas, com vários arquivos e digitalizações pesadas [R].
 
-Requisito do dono [R]: o caso típico **não** tem 150 páginas. O sistema suporta autos de milhares de páginas, com vários arquivos e digitalizações pesadas.
-
-### 12.1 Limites iniciais, ajustáveis por empresa)
+### 12.1 Limites iniciais, ajustáveis por empresa [H]
 
 | Item | Limite inicial |
 |---|---|
@@ -917,6 +915,8 @@ Requisito do dono [R]: o caso típico **não** tem 150 páginas. O sistema supor
 O **limite anunciado** é o envelope efetivamente validado no teste de capacidade RQ-17 (§12.6) e funciona como **teto técnico global**: cada empresa pode configurar limites iguais ou menores, nunca maiores, salvo nova validação. Se o teste não atingir esses números, o limite anunciado é reduzido ao que foi testado.
 
 ### 12.2 Upload
+
+**No programa para PC**, o envio é uma cópia para a pasta de dados cifrada: gravação única, hash calculado pelo serviço local, conta do Windows do usuário sem permissão de alterar o original e tarefa retomável. URL assinada, versão de objeto e *object lock*, abaixo, valem para a Nuvem; o resto vale para os dois.
 
 - Envio **direto ao armazenamento de objetos** por URL assinada e temporária, em **partes retomáveis** (multipart): queda de conexão não perde o que já subiu.
 - **Sem troca depois da validação:** a URL assinada de envio é de uso único e curta duração, revogada ao concluir o upload; o bucket tem versionamento de objetos, e o worker grava o `version_id` validado e processa **só essa versão** (qualquer versão posterior do mesmo objeto é ignorada e registrada como tentativa de troca); o original validado é copiado para área imutável (object lock) antes do processamento.
@@ -1045,9 +1045,9 @@ Reúne num só lugar o que os motores acharam. Não cria informação: cada linh
 | 1 | *Não avaliável* | Autos incompletos (§12.3), pacote sem lista de requisitos validada para o pedido, ou fundamento `NÃO CONFIRMADA`, `INDISPONÍVEL` ou ainda não verificado |
 | 2 | *Fraca* | Ao menos um requisito essencial sem prova; ou fundamento em bloqueio de §14.3; ou pedido sem nenhum fundamento; ou precedente qualificado contrário aplicável, sem distinção registrada pelo advogado |
 | 3 | *Média* | Ao menos um requisito essencial com prova contraditória, com vínculo provisório ou com prova ainda não conferida por pessoa; ou fundamento `SUBSTITUÍVEL`; ou precedente qualificado contrário com distinção registrada; ou, enquanto a RQ-60 não for entregue, busca de precedente contrário ainda não registrada |
-| 4 | *Forte* | Todos os requisitos essenciais comprovados e conferidos por pessoa, fundamento `CONFIRMADA` nenhum precedente qualificado contrário aplicável e, enquanto a RQ-60 não for entregue, **busca de precedente contrário registrada pelo advogado** |
+| 4 | *Forte* | Todos os requisitos essenciais comprovados e conferidos por pessoa, fundamento `CONFIRMADA`, nenhum precedente qualificado contrário aplicável e, enquanto a RQ-60 não for entregue, **busca de precedente contrário registrada pelo advogado** |
 
-  Requisito cujo ônus é da outra parte, por lei ou por decisão nos autos, com registro do advogado, conta como prova contraditória, nunca como "sem prova". Vínculo provisório nunca leva a *forte*. Toda combinação de fatores cai em exatamente uma linha (teste automático sobre todas as combinações).
+  Requisito cujo ônus é da outra parte, por lei ou por decisão nos autos, com registro do advogado, conta como prova contraditória, nunca como "sem prova". Vínculo provisório nunca leva a *forte*. **Estados da matriz (§13.1) na tabela [J, validar no G8]:** *documentado* e conferido = comprovado; *inferido* = vínculo provisório; *contraditório* = prova contraditória; *alegado* e *ausente* = sem prova. Toda combinação de fatores cai em exatamente uma linha (teste automático sobre todas as combinações).
 
   **Vários fundamentos:** antes da tabela, eles são reduzidos a um só estado, nesta ordem do melhor para o pior: `CONFIRMADA`; `SUBSTITUÍVEL`; `NÃO CONFIRMADA`, `INDISPONÍVEL` ou ainda não verificado; bloqueio de §14.3. Entre os que o advogado marcou como **alternativos** (cada um basta sozinho), vale o melhor. Os demais, inclusive sem marcação, contam como **necessários em conjunto**, e vale o pior. Havendo os dois tipos, cada grupo alternativo entra no conjunto com o seu melhor estado: `estado = pior(cada necessário; melhor(grupo 1); melhor(grupo 2); …)`. Exemplo: um necessário `CONFIRMADA` e um grupo com `INDISPONÍVEL` e `SUBSTITUÍVEL` resultam em `SUBSTITUÍVEL`. Os demais aparecem com aviso, e citação bloqueada continua impedindo a exportação.
 
@@ -1057,6 +1057,7 @@ Reúne num só lugar o que os motores acharam. Não cria informação: cada linh
 - **Sem perfil de juiz:** o histórico é por órgão e por tipo de pedido; não há nota, ranking nem perfil de magistrado, promotor ou advogado. Órgão com menos de 3 julgadores distintos no período [H] nunca aparece sozinho: o dado é agregado por comarca, região ou tribunal, subindo até reunir 3. O mesmo vale quando um só julgador responde por mais de 60% das decisões do recorte [H]. Se restar um único órgão oculto num total, outro também é ocultado, para que ele não seja descoberto por subtração. Os recortes são fixos e calculados antes: não há combinação livre de filtros, e total que permita deduzir um órgão oculto também é ocultado.
 - **LGPD do histórico:** nomes e identificadores são retirados das decisões antes da classificação (§24.2); finalidade, base legal e contrato da fonte entram no ROPA e no RIPD.
 - **Criminal:** só a força do pedido, até o especialista e a assessoria validarem o uso do histórico no G-AREA penal.
+- **Como aparece na tela:** força é sempre palavra com os fatores ao lado, nunca número. Histórico é sempre frase no passado, com amostra e período ("em 240 decisões de 2023 a 2025, 61% acolheram pedido parecido"). "Chance", "probabilidade", "previsão" e "êxito" são termos barrados por teste nas telas e nas exportações. Antes de liberar o histórico, 5 advogados [H] explicam com as próprias palavras o que o número quer dizer; se um deles entender como chance do caso, a tela é refeita.
 - **Os dois nunca viram um número único**, e nenhum deles ordena ou escolhe o pedido no lugar do advogado.
 
 ## 14. Citações, fontes e direito no tempo
@@ -1144,7 +1145,8 @@ Agente sem ficha aprovada não executa. A ficha é um arquivo versionado em `con
 | Classificador de peças | Separar e nomear peças | M05 | Econômico | Ler página | Amostra rotulada | G-WEB-2 |
 | Extrator | Partes, datas, valores, pedidos | M05 | Econômico | Ler página | Página de origem | G-WEB-2 |
 | Analista de provas | Propor vínculo e contradição | M05 | Econômico a intermediário | Ler trechos | Pessoa confere | G-WEB-2 |
-| Pesquisador | Montar busca e resumir achados | M06 | Econômico | Buscar fonte registrada | M07 valida toda citação | G-WEB-2 |
+| Pesquisador | Montar busca e resumir achados | M09, M11 | Econômico | Buscar fonte registrada | M07 valida toda citação | G-WEB-2 |
+| Verificador de contexto | Dizer se a fonte citada sustenta a frase (RQ-05b) | M07 | Intermediário | Frase e trecho da fonte | Só gera alerta; o estado é do validador e a decisão, de pessoa | G-WEB-2 |
 | Defesa da tese | Construir o argumento do cliente | M04 | Intermediário a forte | Trechos e fontes | Crítico e M07 | G-WEB-2 |
 | Crítico | Atacar a tese, em outro provedor | M04 | Forte | Trechos e fontes | M07 | G-WEB-2 |
 | Avaliador | Apontar o que falta decidir | M04 | Forte | Só o que foi produzido | Regra única de papéis | G-WEB-2 |
@@ -1156,8 +1158,8 @@ Agente sem ficha aprovada não executa. A ficha é um arquivo versionado em `con
 | Analista contratual | Localizar cláusula, risco e obrigação | M12 | Intermediário | Contrato e biblioteca | Pessoa confere | G-CONS |
 | Parecerista | Rascunhar parecer com posições contrárias | M12 | Forte | Documentos e fontes | M07 e pessoa | G-CONS |
 | Classificador de decisões | Ler resultado de decisão pública | M08 | Econômico | Texto sem nomes | F1 mínimo por desfecho | G-ESC-2 |
-| Tutor | Avaliar exercício pela rubrica | Treinamento | Intermediário | Só caso sintético | Instrutor pode rever | G-TREINO |
-| Especialista de área | Variante dos agentes acima com o vocabulário e os limites da área | M01 | Conforme a base | As da base | Testes do pacote | G-AREA |
+| Tutor | Avaliar exercício pela rubrica | M03 | Intermediário | Só caso sintético | Instrutor pode rever | G-TREINO |
+| Especialista de área | Variante dos agentes acima com o vocabulário e os limites que o pacote do M01 fornece | O mesmo do agente de base | Conforme a base | As da base | Testes do pacote | G-AREA |
 
 Prazo, cálculo, força do pedido, estado de citação, conflito de interesses e permissão **não têm agente**: são regra determinística.
 
@@ -1165,12 +1167,13 @@ Prazo, cálculo, força do pedido, estado de citação, conflito de interesses e
 
 **Estados de uma execução:** `criada → na_fila → em_andamento → (pausada ↔ em_andamento) → aguardando_pessoa → concluida`, com saídas `cancelada`, `falhou` e `teto_atingido`. Retomar nunca repete chamada já cobrada. Cancelar interrompe o que ainda não foi enviado; o que o provedor já recebeu é descartado e o custo fica registrado.
 
-- **Papéis:** Defesa (provedor A), Crítico (provedor B), Avaliador (provedor C), Auditor (validador determinístico + provedor diferente do autor). **Mínimo de dois provedores:** Defesa e Crítico sempre em provedores distintos; com só dois habilitados, o Avaliador e a revisão do Auditor rodam no provedor que não escreveu o texto avaliado; com um só, o debate fica indisponível. Papéis simulados seguem a **regra única de papéis** de §13.3; na tela, o Avaliador aparece como "Visão do juiz (simulada)".
+- **Papéis:** Defesa (provedor A), Crítico (provedor B), Avaliador (provedor C), Auditor (validador determinístico + provedor diferente do autor). **Mínimo de dois provedores:** Defesa e Crítico sempre em provedores distintos; com só dois habilitados, o Avaliador e a revisão do Auditor rodam no provedor que não escreveu o texto avaliado; com um só, o debate fica indisponível. Papéis simulados seguem a **regra única de papéis** de §2.2; na tela, o Avaliador aparece como "Visão do juiz (simulada)".
+- **Origem, em todo o plano:** a empresa que desenvolveu o modelo. "Provedores distintos" quer dizer **origens distintas**: dois modelos locais de desenvolvedores diferentes servem; o mesmo modelo por dois serviços, não.
 - **Motor próprio [R]:** a ordem das rodadas, os papéis, o teto, o sigilo e a trilha são código do produto, no backend Python, sobre o gateway de modelos. Componente de terceiro só faz a chamada ao provedor (§5.4): não repete, não troca de modelo nem de provedor e não usa ferramenta por conta própria; toda tentativa passa pelo gateway, pela inspeção e pelo teto.
 - **Controle:** até 3 rodadas; teto em tokens e em reais (padrão R$ 25 por processo, configurável); intervenção humana; pausa e retomada idempotente sem repetir chamadas cobradas; cancelamento.
 - **Ativação [R]:** por complexidade ou clique, nunca padrão no início.
 - **Regra de promoção [R]:** o debate só vira padrão se superar o modelo único em estudo confirmatório (§30), com custo dentro do teto. Caso contrário, permanece como opção.
-- Valores de acordo nunca saem do modelo: vêm do módulo de jurimetria, com amostra, intervalo e abstenção quando faltar dado.
+- Valor de acordo só é informado por pessoa. Nenhum agente nem motor sugere número.
 
 | Função | Candidato [H] | Alternativa |
 |---|---|---|
@@ -1204,7 +1207,7 @@ Escolha final na F0 por avaliação com casos sintéticos (qualidade × custo ×
 O advogado não precisa entender de modelo, e o sistema não gasta modelo caro à toa.
 
 - **Regra de escolha [R]:** para cada tarefa, o programa usa **o modelo mais barato que passou na avaliação daquela tarefa** (§30; até ela fechar, vale a lista inicial do G6), entre os que o cliente ligou **e que servem para aquele caso**: primeiro vêm o nível de sigilo de §24.1 e as duas origens exigidas em debate, simulação e ângulos; só depois, o preço. Barato que não passou não é usado no automático; caro só entra onde o barato não basta.
-- **Primeiro, o que não gasta IA paga:** OCR, busca, embeddings, conferência de citação, prazos, cálculos e força do pedido rodam na máquina ou por regra (§14, §13.3, §15.6). Modelo recebe só os trechos necessários, nunca os autos inteiros, e resultado de página já lida é reaproveitado enquanto página, tarefa, versão e **estado de sigilo** não mudarem.
+- **Primeiro, o que não gasta IA paga:** OCR, busca, embeddings, conferência de citação, prazos, cálculos e força do pedido rodam na máquina ou por regra (§13.5, §14, §15.6). Modelo recebe só os trechos necessários, nunca os autos inteiros, e resultado de página já lida é reaproveitado enquanto página, tarefa, versão e **estado de sigilo** não mudarem.
 
 | Tarefa | Nível no automático [H até a avaliação] |
 |---|---|
@@ -1226,10 +1229,10 @@ Entra no gateway de modelos da F4. Regras [R]:
 
 - **Cadastro:** por empresa, só pelo `admin_empresa`, com registro na auditoria e **MFA novo, sem janela** (§23), também para trocar, apagar ou autorizar o complemento pela IA DZ23. Os demais administradores e o próprio usuário são avisados de cada mudança. A chave é validada ao gravar, guardada cifrada no cofre de segredos (§22 e §24.3) e nunca mais exibida (só os quatro últimos caracteres); não vai para log, para o navegador depois de salva, nem para o MCP; mensagem de erro do provedor é filtrada antes de ser registrada ou exibida. Trocar e apagar valem na hora: tarefa na fila ou em execução confere a chave vigente antes de cada chamada e nunca usa a antiga; chamada ainda não enviada é cancelada. Para chamada que o provedor já recebeu, o sistema interrompe a espera e descarta a resposta sem gravar o conteúdo (fica só o registro técnico na auditoria), mas **não consegue desfazer** o processamento nem a cobrança do lado do provedor; a tela avisa isso e recomenda revogar a chave também no painel do provedor. A eliminação da empresa destrói também as chaves de IA (§24.3).
 - **Provedores:** na Nuvem, só os da lista aprovada no G3, que é a mesma lista de destinos permitidos dos workers (§22.1). Endereço de provedor informado pelo cliente não é aceito na Nuvem. Agregador segue a regra de §15.7 em qualquer forma de uso: chave própria, conta, IA DZ23 ou Edição Local.
-- **Modelos:** a escolha é automática e econômica por padrão, com opção de escolher à mão (§15.5, RQ-89a e RQ-89b); cada função (§15.4) tem uma lista de modelos homologados na avaliação de §30. Modelo fora da lista funciona, mas o aviso "modelo não homologado: qualidade não avaliada" aparece no painel, na Sala de Debate, no editor e na fila de aprovação, e os resultados de §30 não valem para ele. O modelo informado na resposta do provedor é conferido com o pedido; se divergir, vier vazio ou não puder ser identificado, a resposta é descartada (§37). O manifesto da versão aprovada (§23) registra o modelo, a origem da IA (chave própria ou IA DZ23) e se era homologado.
+- **Modelos:** a escolha é automática e econômica por padrão, com opção de escolher à mão (§15.5, RQ-89a e RQ-89b); cada função (§15.4) tem uma lista de modelos homologados na avaliação de §30. Modelo fora da lista funciona, mas o aviso "modelo não homologado: qualidade não avaliada" aparece no painel, na Sala de Debate, no editor e na fila de aprovação, e os resultados de §30 não valem para ele. O modelo informado na resposta do provedor é conferido com o pedido; se divergir, vier vazio ou não puder ser identificado, a resposta é descartada. O manifesto da versão aprovada (§23) registra o modelo, a origem da IA (chave própria ou IA DZ23) e se era homologado.
 - **Embeddings:** rodam num modelo padrão da plataforma, na nossa infraestrutura na Nuvem e na máquina do escritório na Edição Local, nunca na chave do cliente. Assim, trocar de provedor não invalida o índice de busca.
 - **Debate e simulação** exigem pelo menos dois provedores distintos, com a distribuição de papéis de §15.4 e §16. Com chave de um só provedor, ficam indisponíveis, a não ser que a empresa tenha a IA DZ23 e autorize completá-los com ela, desde que o provedor por trás da IA DZ23 seja diferente do provedor do cliente.
-- **Sem troca silenciosa:** chave recusada, sem saldo ou provedor fora do ar geram estado claro ("o provedor recusou a chave ou o saldo"). O gateway nunca troca de provedor, de modelo, nem passa para a IA DZ23 sem autorização registrada da empresa (regra nascida do incidente de §37).
+- **Sem troca silenciosa:** chave recusada, sem saldo ou provedor fora do ar geram estado claro ("o provedor recusou a chave ou o saldo"). O gateway nunca troca de provedor, de modelo, nem passa para a IA DZ23 sem autorização registrada da empresa.
 - **Proteções que não mudam com a chave:** pseudonimização e inspeção de payload (§24.2), teto de contexto (§12.6), validador de citações (§14), regra de completude (§13.1) e os **bloqueios de §24.1**: dado sensível, dado de criança e adolescente e segredo de justiça seguem as mesmas travas, com chave própria ou não.
 - **Custo e teto:** a fatura é do provedor. O controle é por **teto em tokens**, por empresa e por processo; o painel mostra também a estimativa em reais, identificada como estimativa, só para modelo com preço registrado. O teto em reais de §15.4 e a conciliação com a fatura valem para o uso pago pela DZ23 (RQ-12).
 - **LGPD:** com chave própria, é o escritório quem contrata o provedor (§24.1). A regra de §24.1 continua obrigatória: só entra na lista aprovada o provedor cujos termos de **uso por API** foram conferidos no G3 quanto a não treinar com os dados, retenção, contrato de tratamento e transferência internacional, com registro do tipo de conta exigido. Como a conta é do cliente, o `admin_empresa` declara, antes de ativar, que a conta dele é desse tipo e está configurada assim; sem o aceite registrado, a chave não é usada. Quando o provedor permite conferir o tipo da conta, o sistema confere e o resultado prevalece sobre a declaração; plano gratuito ou que permita treino é recusado quando o provedor informa isso; quando não informa, vale a declaração, com o guia que mostra onde conferir, e a chave só recebe o nível 4 da matriz de §24.1 até o `admin_empresa`, com MFA novo e registro, anexar o comprovante do tipo de conta. A declaração só basta aqui, e não na conta pessoal de §15.7, porque quem declara é a empresa que contratou o provedor. ROPA e RIPD registram o arranjo.
@@ -1328,19 +1331,34 @@ rito: jec-consumo
 versao: 1.0.0
 area: consumidor
 fundamento: ["Lei 9.099/1995"]
-conferido_em: null            # data e responsável; sem isso, o rito não liga
+conferencia: null             # {data, responsavel, fonte, assinatura}; sem isso, o rito não liga
 papeis: [advogado_cliente, parte_contraria, juiz_simulado, conciliador_simulado]
 fases:
+  - id: pedido_inicial
+    entra_com: [inicial_registrada]
+    eventos: [apresentacao, pedido_de_esclarecimento]
+    conclui_quando: "pedidos listados"
+    vai_para: conciliacao
   - id: conciliacao
-    entra_com: [inicial_registrada, defesa_registrada]
+    entra_com: [limites_do_cliente_registrados]
     eventos: [proposta, contraproposta, recusa]
     conclui_quando: "acordo_ensaiado ou recusa"
+    vai_para: defesa
+  - id: defesa
+    entra_com: [defesa_registrada]
+    eventos: [impugnacao, pedido_contraposto]
+    conclui_quando: "todos os pedidos impugnados ou marcados"
     vai_para: instrucao
   - id: instrucao
     entra_com: [matriz_de_provas_fechada]
     eventos: [pergunta, resposta_dos_autos, objecao, documento_exibido]
     conclui_quando: "todas as alegações controvertidas percorridas"
     vai_para: fechamento
+  - id: fechamento
+    entra_com: [lacunas_listadas]
+    eventos: [resumo_da_parte]
+    conclui_quando: "ata simulada gerada"
+    vai_para: concluida
 proibido: [voto, decisao, previsao, fato_sem_pagina]
 ```
 
@@ -1420,6 +1438,7 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Depende de | pedido e defesa registrados; matriz de provas fechada; conferência de cabimento no juizado |
 | Regras de transição | sem acordo ensaiado, vai para defesa e instrução; instrução só fecha com todas as alegações controvertidas percorridas |
 | Conclui com | lista de lacunas de prova, perguntas e pontos fracos por pedido |
+| Versão do piloto (RQ-30a) | Fases pedido inicial, defesa, instrução e fechamento, com autor, réu e avaliador. Conciliação, conciliador e testemunha entram no G-TV |
 | Testes próprios | pedido acima do teto avisa; parte que não pode litigar no juizado bloqueia; caso com intervenção obrigatória do Ministério Público sai do rito |
 
 #### TV-02 Conciliação
@@ -1442,7 +1461,7 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Portão | G-TV e G-AREA cível |
 | Fases, em ordem | pontos controvertidos → perícia → depoimento das partes → testemunhas → razões finais |
 | Participantes | Sempre: Magistrado simulado, Advogado do cliente, Advogado adversário, Parte ou vítima simulada. Quando couber: Defensor público simulado, Ministério Público simulado (fiscal da lei), Procurador simulado, Perito simulado, Assistente técnico simulado, Testemunha simulada |
-| Eventos | pergunta; indeferimento simulado com motivo; contradita; documento novo; acareação a pedir |
+| Eventos | pergunta; questionamento da pertinência, com motivo; contradita; documento novo; acareação a pedir |
 | Depende de | saneamento ou pontos controvertidos registrados; rol de testemunhas; quesitos, se houver perícia |
 | Regras de transição | ordem preferencial do CPC, art. 361, alterável com motivo; ponto sem prova vira lacuna |
 | Conclui com | cada ponto controvertido com prova, lacuna ou pergunta pendente |
@@ -1456,7 +1475,7 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Fases, em ordem | conferência inicial → vítima → testemunhas da acusação → testemunhas da defesa → peritos → interrogatório → alegações |
 | Participantes | Sempre: Magistrado simulado, Advogado do cliente, Promotor simulado. Quando couber: Advogado adversário, Defensor público simulado, Ministério Público simulado (fiscal da lei), Assistente de acusação simulado, Perito simulado, Assistente técnico simulado, Testemunha simulada, Parte ou vítima simulada |
 | Eventos | pergunta direta da parte; pergunta complementar simulada; objeção; requerimento de diligência; silêncio |
-| Depende de | denúncia ou queixa, resposta à acusação e rol; mapa de custódia das provas; marca de sigilo respondida |
+| Depende de | denúncia ou queixa (na ação privada, o querelante acusa e o Ministério Público atua como fiscal da lei), resposta à acusação e rol; mapa de custódia das provas; marca de sigilo respondida |
 | Regras de transição | interrogatório só depois de toda a prova oral; o silêncio nunca é usado contra o acusado |
 | Conclui com | mapa de nulidades a investigar, perguntas por testemunha e teses de defesa ou da vítima |
 | Testes próprios | inversão da ordem é sinalizada; conclusão de culpa, pena ou delação é barrada; dado da vítima protegida não aparece |
@@ -1472,14 +1491,14 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Depende de | pronúncia; rol e requerimentos; lista de documentos com data de juntada; quesitos em rascunho feitos pelo advogado |
 | Regras de transição | documento sem a antecedência legal não pode ser exibido; referência proibida no debate interrompe e registra; quesitos seguem a ordem da lei |
 | Conclui com | lista do que os leigos não entenderam, tempo por argumento, riscos de nulidade e quesitos a revisar |
-| Testes próprios | não existe voto, contagem nem tendência; jurado simulado não tem perfil social; menção a algemas, pronúncia como argumento de autoridade ou silêncio é sinalizada; tempo de 1h30 e de 1h respeitado |
+| Testes próprios | não existe voto, contagem nem tendência; jurado simulado não tem perfil social; menção a algemas, pronúncia como argumento de autoridade ou silêncio é sinalizada; tempo de 1h30 e de 1h respeitado, com o acréscimo legal quando houver mais de um acusado |
 
 #### TV-06 Processo cível comum
 
 | Item | Definição |
 |---|---|
 | Portão | G-AREA cível |
-| Fases, em ordem | inicial → defesa → réplica → saneamento → instrução → razões → recurso a preparar |
+| Fases, em ordem | inicial → audiência de conciliação, quando couber → defesa → réplica → saneamento → instrução → razões → recurso a preparar |
 | Participantes | Sempre: Magistrado simulado, Advogado do cliente, Advogado adversário. Quando couber: Juiz relator simulado, Defensor público simulado, Ministério Público simulado (fiscal da lei), Procurador simulado, Perito simulado, Assistente técnico simulado, Testemunha simulada, Parte ou vítima simulada, Mediador ou conciliador simulado, Administrador judicial simulado |
 | Eventos | impugnação específica; preliminar; reconvenção; pedido de prova; tutela de urgência |
 | Depende de | peças sucessivas nos autos; valor da causa; matriz de provas |
@@ -1572,7 +1591,7 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Portão | G-AREA arbitragem |
 | Fases, em ordem | convenção → requerimento → termo → alegações → audiência → fechamento |
 | Participantes | Sempre: Advogado do cliente, Advogado adversário, Árbitro simulado. Quando couber: Procurador simulado, Perito simulado, Assistente técnico simulado, Testemunha simulada, Parte ou vítima simulada |
-| Eventos | impugnação de árbitro; ordem processual simulada; pedido de documento |
+| Eventos | impugnação de árbitro; ponto de procedimento a definir; pedido de documento |
 | Depende de | cláusula ou compromisso; regulamento da câmara com versão; idioma, sede e lei aplicável |
 | Regras de transição | o procedimento segue o que as partes combinaram; sem regulamento, o advogado define as fases |
 | Conclui com | questões do termo, provas e pontos de invalidade a investigar |
@@ -1631,7 +1650,7 @@ Cada modalidade é um fluxo próprio e versionado. A tabela traz o conteúdo mí
 | Testes próprios | erro plantado de unidade, data e amostra é achado; nenhuma conclusão técnica nova é criada |
 
 
-### 16.7 Fundamentos legais já conferidos
+### 16.7 Fundamentos legais mapeados
 
 Conferência feita em 28/12/2026 numa base de legislação consolidada. "Confirmado" e "Reconstruído" são os níveis que a base informa. **Reconstruído exige conferir no Diário Oficial antes de usar em peça ou de assinar o rito.**
 
@@ -1674,7 +1693,11 @@ Ficam sem número de artigo neste plano, até o especialista indicar: ritos prev
 
 ### 16.9 Liberação de um rito
 
-Um rito só liga para cliente quando: (1) a área está **liberada** (§17.3); (2) a definição foi assinada pelo especialista, com artigo, data da conferência e fonte; (3) os testes próprios passaram; (4) a avaliação de §30.4 cumpriu os critérios eliminatórios; (5) não há achado crítico ou alto aberto. Mudança de lei suspende o rito até nova assinatura. No piloto, só o rito de consumo no Juizado Especial Cível.
+Um rito só liga para cliente quando: (1) a área está **liberada** (§17.3 e, no piloto, a regra abaixo); (2) a definição foi assinada pelo especialista, com artigo, data da conferência e fonte; (3) os testes próprios passaram; (4) a avaliação de §30.4 cumpriu os critérios eliminatórios; (5) não há achado crítico ou alto aberto. Mudança de lei suspende o rito até nova assinatura: sessão nova não abre, e a que está aberta pausa com aviso e só continua se o advogado aceitar terminar na redação antiga, com a ata marcada.
+
+**Rito do piloto:** só o de consumo no Juizado Especial Cível (TV-01). A avaliação do item (4) é a da RQ-30b; a do §30.4 vale quando ele crescer no G-TV.
+
+**Ritos transversais (TV-02, TV-16 e TV-17):** o G-TV prova o motor, com conjunto sintético próprio, sem depender de área nova. Para o cliente, cada um liga só nas áreas liberadas; assim, o TV-17 fica pronto no G-TV e aparece quando uma área com perícia chegar a "liberada".
 
 ## 17. Áreas do Direito
 
@@ -1720,10 +1743,11 @@ Uma área só é liberada para clientes quando:
 4. Sign-off do especialista e da assessoria LGPD (o mesmo papel do G8 e do G7 no piloto).
 5. Revisão de segurança dos dados sensíveis da área (RIPD atualizado).
 
-O G-AREA é um **portão global**: vale para todas as empresas ao mesmo tempo. Estados de uma área:
-- **Não aprovada:** invisível para clientes; existe só em ambiente interno, com dados sintéticos.
-- **Avaliação controlada** (opcional, para coletar a amostra real do A7): só para um escritório autorizado por escrito pelo dono, com chave separada, escopo limitado, exportação bloqueada, aprovação no RIPD e aviso claro de que é avaliação.
-- **Liberada:** só depois do G-AREA completo. A partir daí uma chave por empresa pode ligar ou desligar a área.
+O G-AREA é um **portão global**: vale para todas as empresas ao mesmo tempo. Os estados são os cinco de §17.1. Depois de liberada, uma chave por empresa pode ligar ou desligar a área.
+
+**Avaliação controlada** (opcional, para coletar a amostra real do A7) é uma permissão sobre área **testada**: só para um escritório autorizado por escrito pelo dono, com chave separada, escopo limitado, exportação bloqueada, aprovação no RIPD e aviso claro de que é avaliação.
+
+**Área do piloto (consumo no juizado):** passa pelo mesmo G-AREA, **fechado junto com o PILOTO**, com esta prova: conjunto sintético lacrado (ADV-01b), RQ-30b, G7, G8 e RIPD. Fechado, a área fica **liberada só para os escritórios do piloto**, com exportação e todas as funções. A amostra de casos reais (ADV-01c, ou a contingência de R-03) completa a prova no FECHAMENTO_PILOTO, que estende a liberação a todos os clientes. Até o PILOTO, a área existe só em ambiente interno, com dado sintético, onde os testes do G-WEB-2 ao G-WEB-3 rodam.
 
 **Revalidação:** o portão da área é refeito a cada 12 meses e sempre que houver mudança legislativa ou jurisprudencial relevante na área (ex.: nova lei, súmula cancelada, tese superada).
 
@@ -1732,7 +1756,7 @@ O G-AREA é um **portão global**: vale para todas as empresas ao mesmo tempo. E
 **Modo:** *Contencioso* = processos com autos, onde o produto já funciona. *Consultivo* = trabalho sem autos (pareceres, contratos, operações), que precisa de um módulo novo (§18). *Misto* = as duas coisas.
 **Sensibilidade:** mede o risco para pessoas, não só o tipo de dado. Alta = dados sensíveis (LGPD art. 11), crianças e adolescentes (art. 14), sigilo, risco à liberdade, ou risco relevante à saúde, à segurança ou a comunidades atingidas.
 
-A lista abaixo cobre as áreas **prioritárias**; não é uma promessa de cobertura completa. Qualquer área não listada (por exemplo: criança e adolescente, povos indígenas e comunidades quilombolas, pessoa com deficiência, societário e M&A) entra pelo mesmo procedimento: pacote de área e portão G-AREA próprios. As ondas dessas áreas e o mínimo de cada pacote estão em §17.6.
+A lista abaixo cobre as áreas **prioritárias**; não é uma promessa de cobertura completa. Qualquer área não listada (por exemplo: criança e adolescente, povos indígenas e comunidades quilombolas, pessoa com deficiência, societário e M&A) entra pelo mesmo procedimento: pacote de área e portão G-AREA próprios. A onda delas está em §17.5, e o mínimo de cada pacote, em §17.6.
 
 #### 17.4.1 Principais áreas
 
@@ -1799,25 +1823,25 @@ A lista abaixo cobre as áreas **prioritárias**; não é uma promessa de cobert
 
 ### 17.5 Ondas e critério de ordem
 
-**Exceção declarada:** o trabalhista tem sensibilidade Alta e mesmo assim abre a Onda 1, porque o próprio plano já o previa logo depois do piloto (§1) e porque é o maior volume de contencioso de massa depois do consumo. A exceção é compensada pela condição da Onda 1 (RQ-24 aprovado antes de começar) e pelas regras de saúde do §17.7.
+**Exceção declarada:** o trabalhista tem sensibilidade Alta e mesmo assim abre a Onda 1, porque é o maior volume de contencioso de massa depois do consumo. A exceção é compensada pela condição da Onda 1 (RQ-24 aprovado antes de começar) e pelas regras de saúde do §17.7.
 
 A ordem segue quatro critérios: **volume de contencioso de massa** (maior primeiro), **reaproveitamento** do que o piloto já validou, **sensibilidade** (mais sensível depois, com mais maturidade) e **disponibilidade de fontes abertas**.
 
 | Onda | Áreas | Por quê |
 |---|---|---|
 | Piloto | Consumo/JEC | Decisão do dono |
-| 1 | Trabalhista, civil, bancário, securitário (nesta ordem) | Alto volume; reaproveita quase tudo do piloto; trabalhista já previsto no plano. **Condição:** o trabalhista tem dados de saúde (atestados, acidentes), então a Onda 1 só começa com a pseudonimização e a inspeção de payload aprovadas no RQ-24 |
+| 1 | Trabalhista, civil, bancário, securitário (nesta ordem) | Alto volume; reaproveita quase tudo do piloto. **Condição:** o trabalhista tem dados de saúde (atestados, acidentes), então a Onda 1 só começa com a pseudonimização e a inspeção de payload aprovadas no RQ-24 |
 | 2 | Previdenciário, saúde suplementar, imobiliário, trânsito | Alto volume, com dados de saúde: exige maturidade da pseudonimização (RQ-24) |
 | 3 | Tributário, administrativo, recuperação judicial, médico | Fontes e cálculos mais complexos; autos muito grandes |
-| 4 | Família e sucessões, educacional, digital, constitucional, regulatório, urbanístico, PI contenciosa, agrário, ambiental, animal | Segredo de justiça e crianças; nichos com volume menor |
-| 5 | Penal, eleitoral, militar, direitos humanos, concorrencial, energia, minerário, marítimo, desportivo, arbitragem | Maior risco ou volume pequeno; exigem regras próprias |
-| 6 | Áreas consultivas (contratual, compliance, terceiro setor, startups, notarial, financeiro público, internacional, entretenimento, PI de registro) | Dependem do módulo consultivo (§18) |
+| 4 | Família e sucessões, infância e adolescência, pessoa com deficiência, educacional, digital, constitucional, regulatório, urbanístico, PI contenciosa, agrário, ambiental, animal | Segredo de justiça e crianças; nichos com volume menor |
+| 5 | Penal, violência doméstica, povos indígenas e comunidades tradicionais, migratório, eleitoral, militar, direitos humanos, concorrencial, energia, minerário, marítimo, desportivo, arbitragem | Maior risco ou volume pequeno; exigem regras próprias |
+| 6 | Áreas consultivas (contratual, societário e M&A, compliance, terceiro setor, startups, notarial, financeiro público, internacional, entretenimento, PI de registro) | Dependem do módulo consultivo (§18) |
 
 Prazos por onda ficam como **[H]** até o piloto medir custo e esforço reais de um pacote (§17.8).
 
 ### 17.6 Matriz de áreas: os 15 itens
 
-Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é **[J]**: ponto de partida feito por análise de escopo, que o especialista completa, corrige e assina (A8 de §17.2). Áreas juntas numa linha dividem só a apresentação: cada uma mantém pacote, onda e G-AREA próprios.
+Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é **[J]**: ponto de partida feito por análise de escopo, que o especialista completa, corrige e assina (A8 de §17.2). As fontes citadas são indicação inicial: valem depois do registro no item A1. Áreas juntas numa linha dividem só a apresentação: cada uma mantém pacote, onda e G-AREA próprios.
 
 **Valem para todas, além do que está em cada linha**
 
@@ -1841,6 +1865,7 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Saúde e médico | Tutela de urgência, cobertura, medicamento, responsabilidade | Pedido à operadora, ouvidoria, agência | Termo de consentimento, protocolo clínico | Comum, juizado da Fazenda, ético-profissional | Paciente, operadora, médico, hospital, perito |
 | Imobiliário e condominial | Despejo, usucapião, cobrança, distrato, leilão | Notificação, usucapião em cartório, assembleia | Análise de compra, auditoria de matrícula | Locação, possessória, registral, comum | Locador, locatário, condomínio, registrador |
 | Trânsito e transporte | Indenização, suspensão do direito, carga e passageiro | Defesa prévia, recurso administrativo | Conformidade de frota | Administrativo, juizado, comum | Condutor, órgão autuador, transportador, seguradora |
+| Marítimo, portuário e aeronáutico | Avaria, abalroamento, sobre-estadia, dano a passageiro | Processo na autoridade marítima, portuária ou aeronáutica | Contrato de transporte, afretamento, seguro | Comum, Tribunal Marítimo, administrativo, arbitragem | Armador, transportador, dono da carga, operador portuário, passageiro |
 | Tributário e aduaneiro | Execução fiscal, embargos, exceção, mandado de segurança, repetição | Impugnação, recurso, consulta, transação | Planejamento, parecer, conformidade | Processo administrativo de cada ente, execução fiscal | Contribuinte, Fisco, procurador, julgador administrativo |
 | Administrativo, licitações e servidores | Mandado de segurança, improbidade, anulatória | Impugnação de edital, recurso, processo disciplinar | Parecer, matriz de risco de contrato | Licitação, disciplinar, contas, sancionador | Administração, licitante, servidor, controle externo |
 | Empresarial, societário, recuperação e falência | Recuperação, falência, dissolução, responsabilidade | Alteração, acordo de sócios, assembleia | Governança, auditoria de aquisição | Recuperação, habilitação, dissolução | Devedor, credor, administrador judicial, sócio |
@@ -1851,7 +1876,10 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Ambiental | Ação civil pública, anulatória, penal ambiental | Licença, defesa de auto, termo de ajustamento | Diagnóstico, condicionantes | Licenciamento, sancionador, ação coletiva | Empreendedor, órgão, comunidade, Ministério Público |
 | Propriedade intelectual | Nulidade, infração, abstenção | Registro, oposição, licença, notificação | Busca, estratégia de marca, contrato | Administrativo do INPI, comum federal e estadual | Titular, terceiro, INPI, perito |
 | Infância e adolescência | Ato infracional, adoção, acolhimento, poder familiar | Rede de proteção, conselho tutelar | Política de proteção | ECA, com ordem própria de audiência | Criança, adolescente, família, equipe técnica, Ministério Público |
-| Educacional, urbanístico, animal e pessoa com deficiência | Tutela, mandado de segurança, ação coletiva | Defesa administrativa, regularização | Adequação e acessibilidade | Comum, Fazenda, administrativo | Estudante, instituição, município, associação |
+| Educacional | Vaga, cobrança, bolsa, diploma | Recurso na instituição, processo no órgão de ensino | Regimento, contrato, inclusão | Comum, juizado, mandado de segurança | Estudante, responsável, instituição, órgão de ensino |
+| Urbanístico | Demolitória, regularização, ação coletiva | Licença, regularização fundiária, defesa em auto | Plano diretor, zoneamento, empreendimento | Comum, Fazenda, administrativo municipal | Proprietário, município, vizinhança, associação |
+| Animal | Maus-tratos, guarda, responsabilidade por dano | Defesa em auto, denúncia a órgão | Conformidade de criador e clínica | Juizado, comum, ação coletiva | Tutor, clínica, associação, órgão ambiental |
+| Pessoa com deficiência | Tutela de saúde e educação, acessibilidade, curatela | Benefício, isenção, reclamação administrativa | Adequação e acessibilidade | Comum, Fazenda, juizado, curatela | Pessoa, família, apoiador, ente público, Ministério Público |
 | Regulatório, energia e minerário | Anulatória, ação coletiva, indenização | Processo em agência, outorga, audiência pública | Parecer setorial, conformidade | Sancionador, outorga, comum | Agente, agência, comunidade, usuário |
 | Internacional e migratório | Homologação, cooperação, extradição | Visto, residência, naturalização, consulado | Lei aplicável, contrato internacional | Homologação, administrativo migratório | Estrangeiro, autoridade, tribunal superior |
 | Penal e processual penal | Inquérito, ação penal, júri, habeas corpus, recursos, revisão, execução | Acompanhamento de investigação, acordo a examinar | Prevenção, investigação defensiva | Comum, sumário, júri, juizado criminal, execução | Acusado, vítima, Ministério Público, defensor, assistente, perito |
@@ -1861,7 +1889,11 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Direitos humanos, povos indígenas e comunidades tradicionais | Ação coletiva, demarcação, reparação | Consulta prévia, denúncia internacional | Protocolo de consulta | Coletivo, internacional | Comunidade, Estado, organismo internacional |
 | Concorrencial | Anulatória, reparação de dano | Ato de concentração, acordo, investigação | Programa de conformidade | Sancionador e controle do CADE | Empresa, autoridade, terceiro |
 | Arbitragem e mediação | Nulidade, cumprimento, medida prévia | Requerimento, termo, mediação | Cláusula, escolha de câmara | Regulamento da câmara, mediação | Partes, árbitro, mediador, câmara |
-| Desportivo, entretenimento, startups, terceiro setor e financeiro público | Contratual, trabalhista do atleta, contas | Justiça desportiva, registro, captação | Contrato, governança, investimento | Justiça desportiva, consultivo, contas | Atleta, clube, artista, investidor, ente |
+| Desportivo | Trabalhista do atleta, contrato, indenização | Processo na Justiça Desportiva, registro de contrato | Regulamento, patrocínio, transferência | Justiça Desportiva, trabalhista, comum, arbitragem | Atleta, clube, entidade, agente |
+| Entretenimento, mídia e moda | Direito de imagem, direito autoral, contrato | Registro, notificação de retirada, negociação | Cessão, licença, patrocínio, campanha | Comum, juizado | Artista, produtora, marca, plataforma |
+| Startups e inovação | Contrato, conflito entre sócios, dívida | Registro, rodada de investimento | Governança, opção de compra, captação | Comum, arbitragem | Fundador, investidor, empregado |
+| Terceiro setor | Responsabilidade de dirigente, imunidade, contas | Qualificação, parceria, prestação de contas | Estatuto, governança, parceria com o poder público | Administrativo, tribunal de contas, comum | Entidade, dirigente, ente público, doador |
+| Financeiro público e orçamentário | Contas de gestor, transferência bloqueada | Processo em tribunal de contas | Orçamento, limite de gasto, operação de crédito | Tribunal de contas, administrativo | Ente público, gestor, órgão de controle |
 | Contratual | Cumprimento, revisão, resolução | Negociação, aditivo, notificação | Minuta, parecer, matriz de risco | Consultivo (§18) | Contratante, contratado, aprovador |
 | Compliance e integridade | Defesa em improbidade ou anticorrupção | Investigação interna, acordo a examinar | Programa, política, treinamento | Investigação, sancionador | Empresa, denunciante, comitê, autoridade |
 | Notarial e registral | Dúvida, retificação judicial | Escritura, ata, registro, retificação | Auditoria documental | Dúvida, retificação, extrajudicial | Tabelião, registrador, interessado |
@@ -1879,6 +1911,7 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Saúde e médico | Inicial com tutela, contestação, quesitos | Prontuário, relatório, negativa, exames | Lei dos planos, normas da agência, temas do STJ e STF | Urgência, prazo de resposta da operadora | Reembolso, pensionamento, dano |
 | Imobiliário e condominial | Inicial, contestação, notificação, impugnação | Matrícula, contrato, ata, planta, certidão | Lei do inquilinato, de registros, do condomínio, precedentes | Purgação da mora, validade de certidão | Reajuste, encargo, multa |
 | Trânsito e transporte | Defesa, recurso, inicial | Notificação, laudo, bilhete, conhecimento de transporte | Código de Trânsito, tratados, normas do setor | Prazo de cada fase, prescrição por tratado | Pontos, indenização |
+| Marítimo, portuário e aeronáutico | Inicial, protesto, defesa, recurso | Conhecimento de transporte, laudo, diário de bordo | Código Comercial (parte marítima), Código Brasileiro de Aeronáutica, tratados, normas das agências | Protesto, prescrição própria de cada transporte e tratado | Sobre-estadia, avaria, limite de indenização |
 | Tributário e aduaneiro | Impugnação, recurso, embargos, inicial | Auto, declaração, nota, certidão de dívida, garantia | CTN, leis do ente, normas de transição da reforma, temas | Decadência, prescrição, defesa na redação vigente | Atualização por ente, multa, compensação |
 | Administrativo, licitações e servidores | Impugnação, recurso, defesa, inicial | Edital, ata, contrato, portaria | Lei 14.133, leis do ente, tribunais de contas | Prazos do edital e do rito do órgão | Reequilíbrio, reajuste, multa |
 | Empresarial, societário, recuperação e falência | Plano, habilitação, impugnação, contrato | Contrato social, ata, balanço, quadro de credores | Leis societárias e de recuperação, normas do registro | Prazos da recuperação, convocação | Classe e atualização de crédito, haveres |
@@ -1889,7 +1922,10 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Ambiental | Defesa, recurso, termo, inicial | Licença, auto, laudo, mapa | Leis federais, estaduais e municipais, normas dos conselhos | Vencimento de licença e condicionante | Multa, reparação como conferência |
 | Propriedade intelectual | Oposição, recurso, inicial, contrato | Certificado, anterioridade, código, uso | Lei da propriedade industrial, de autor, de software | Anuidade, prorrogação, oposição | Retribuição, dano |
 | Infância e adolescência | Defesa, pedido, recurso | Relatório, escola, saúde | ECA, normas do CNJ, temas do STJ | Prazos curtos de internação e acolhimento | Não se aplica |
-| Educacional, urbanístico, animal e pessoa com deficiência | Inicial, defesa, recurso | Laudo, ato, relatório, projeto | Leis setoriais, Estatuto da Pessoa com Deficiência, plano diretor | Matrícula, vaga, prazo do ato | Multa, mensalidade |
+| Educacional | Inicial, defesa, mandado de segurança, recurso | Contrato, regimento, histórico, laudo | Lei de diretrizes da educação, normas do órgão, consumo | Matrícula, vaga e prazo do ato | Mensalidade, multa, bolsa |
+| Urbanístico | Defesa em auto, inicial, recurso | Planta, licença, auto, matrícula | Estatuto da Cidade, plano diretor, lei municipal vigente na data | Prazo do auto e da licença | Multa, contrapartida, outorga onerosa |
+| Animal | Inicial, defesa, representação | Laudo veterinário, foto, contrato | Lei de crimes ambientais, normas estaduais e municipais | Prazo do auto, prescrição | Dano, despesa veterinária |
+| Pessoa com deficiência | Inicial, tutela, recurso, pedido administrativo | Laudo, relatório escolar, projeto de acessibilidade | Estatuto da Pessoa com Deficiência, convenção internacional, normas técnicas | Prazo do ato e do benefício | Benefício, custo de adaptação |
 | Regulatório, energia e minerário | Defesa, recurso, contribuição | Outorga, auto, relatório técnico | Normas das agências, leis setoriais | Prazos da agência e da outorga | Encargo, multa, compensação |
 | Internacional e migratório | Pedido, contrato, defesa | Passaporte, certidão, tradução, apostila | Lei de Migração, tratados, normas do órgão | Validade do documento e do visto | Conversão de moeda |
 | Penal e processual penal | Resposta, alegações, habeas corpus, recurso | Inquérito, laudo, mídia, antecedentes | CP, CPP, leis especiais, precedentes | Prazos próprios, réu preso, prescrição penal | Detração, progressão, prescrição como conferência |
@@ -1899,7 +1935,11 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Direitos humanos, povos indígenas e comunidades tradicionais | Inicial, denúncia, memorial | Estudo técnico, ata, relatório | Constituição, tratados, jurisprudência internacional | Prazos dos órgãos internacionais | Reparação como conferência |
 | Concorrencial | Notificação, defesa, compromisso | Mercado, contrato, comunicação | Lei de defesa da concorrência, resoluções | Prazos do órgão | Participação de mercado como conferência |
 | Arbitragem e mediação | Requerimento, alegação, acordo | Convenção, regulamento, prova | Leis de arbitragem e mediação, regulamentos | Do regulamento | Custas da câmara |
-| Desportivo, entretenimento, startups, terceiro setor e financeiro público | Defesa, contrato, parecer | Contrato, estatuto, edital, prestação de contas | Leis setoriais, regulamentos | Do regulamento e do edital | Multa, participação, limite fiscal |
+| Desportivo | Defesa, recurso, inicial, contrato | Súmula da partida, contrato, regulamento | Lei Geral do Esporte, código e regulamentos da entidade | Prazos curtos do código desportivo e do regulamento | Multa, cláusula indenizatória, verbas |
+| Entretenimento, mídia e moda | Notificação, inicial, contrato | Contrato, obra, registro, publicação | Lei de Direitos Autorais, Código Civil, regras de publicidade | Prescrição, vigência da licença | Participação, multa, dano |
+| Startups e inovação | Contrato, acordo de sócios, parecer | Contrato social, acordo de investimento | Marco legal das startups, Código Civil, lei das sociedades por ações | Do contrato e do período de aquisição | Diluição, participação, avaliação informada |
+| Terceiro setor | Estatuto, defesa, parecer, prestação de contas | Estatuto, plano de trabalho, balanço | Marco das organizações da sociedade civil, Código Civil, normas do órgão | Do edital, da parceria e das contas | Glosa, devolução, limite de despesa |
+| Financeiro público e orçamentário | Defesa, parecer, recurso em contas | Orçamento, relatório fiscal, convênio | Constituição, Lei de Responsabilidade Fiscal, lei do orçamento, normas do tribunal de contas | Do tribunal de contas e dos relatórios fiscais | Limite de pessoal, dívida, percentual mínimo |
 | Contratual | Contrato, aditivo, parecer | Versões, anexos, aprovações | Código Civil, leis setoriais, política do cliente | Vencimento, renovação, aviso prévio | Reajuste, multa |
 | Compliance e integridade | Relatório, política, defesa | Denúncia, registro, contrato de terceiro | Lei anticorrupção, normas do setor | Prazos do canal e da autoridade | Multa como conferência |
 | Notarial e registral | Minuta, requerimento, impugnação | Matrícula, certidão, procuração | Lei de registros, normas da corregedoria | Validade de certidão e prenotação | Emolumentos por tabela |
@@ -1917,6 +1957,7 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Saúde e médico | Prontuário, perícia, parecer técnico | Dado de saúde exposto; urgência perdida | Nenhuma conclusão clínica pelo modelo | Alta: saúde e vida | Vazamento zero no conjunto de saúde; revisão por especialista |
 | Imobiliário e condominial | Documento, vistoria, perícia, testemunha | Ônus não visto; certidão vencida | Conferência da matrícula é da pessoa | Média | Matrículas sintéticas com ônus plantado |
 | Trânsito e transporte | Imagem, laudo, documento | Fase administrativa perdida | Regra do transporte internacional separada | Média | Casos por fase administrativa |
+| Marítimo, portuário e aeronáutico | Laudo de vistoria, diário, registro de rota | Aplicar o tratado errado; perder o prazo de protesto | Decisão do Tribunal Marítimo é prova técnica, não substitui a Justiça | Média: segurança | Casos dos três transportes, com e sem tratado |
 | Tributário e aduaneiro | Documento, perícia contábil | Prazo com redação antiga; ente errado | Cálculo só como conferência | Média: sigilo fiscal | Prazo antes e depois de mudança legal plantado |
 | Administrativo, licitações e servidores | Documento, oitiva, perícia | Norma local não considerada | Rito sempre da norma do ente | Média | Editais de entes diferentes no conjunto |
 | Empresarial, societário, recuperação e falência | Documento, perícia contábil | Quórum errado; crédito na classe errada | Viabilidade do plano nunca é afirmada | Média: segredo de negócio | Quadro de credores sintético conferido |
@@ -1927,7 +1968,10 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Ambiental | Laudo, imagem, perícia | Norma local esquecida | Dano nunca é descartado pelo modelo | Alta: comunidades e segurança | Casos com norma dos três entes |
 | Propriedade intelectual | Registro, perícia, prova de uso | Prazo do INPI perdido | Semelhança de marca é opinião, não fato | Média: segredo industrial | Processos do INPI sintéticos |
 | Infância e adolescência | Relatório técnico, escuta protegida | Identificação da criança | Escuta protegida nunca é simulada | Altíssima: nível 1 | Zero dado de nível 1 fora da máquina |
-| Educacional, urbanístico, animal e pessoa com deficiência | Documento, laudo, vistoria | Dado de estudante menor | Diagnóstico não é inferido | Alta | Casos com menor e com laudo |
+| Educacional | Contrato, comunicação, histórico escolar | Dado de estudante menor; perda do ano letivo | Desempenho de aluno não vira juízo sobre a pessoa | Alta: estudante menor (art. 14) | Casos com estudante menor e com maior |
+| Urbanístico | Planta, vistoria, imagem aérea | Lei municipal desatualizada | Sem a lei do município na base, a citação fica indisponível | Baixa; média com ocupação de famílias | Normas de dois municípios ou mais |
+| Animal | Laudo veterinário, imagem, testemunha | Confundir a esfera penal com a cível | Parte penal só com a área penal liberada | Baixa | Casos cíveis e administrativos separados |
+| Pessoa com deficiência | Laudo, perícia, vistoria | Tratar curatela como regra | Diagnóstico não é inferido; a vontade da pessoa aparece em destaque | Alta: saúde | Casos com laudo, apoio e acessibilidade |
 | Regulatório, energia e minerário | Laudo, medição, documento | Norma revogada da agência | Segurança de barragem e rede exige especialista | Alta: segurança e comunidades | Normas de duas agências ou mais |
 | Internacional e migratório | Documento traduzido, certidão | Tratado não vigente entre os países | Refúgio com sigilo reforçado | Alta | Tratado e lei estrangeira com fonte |
 | Penal e processual penal | Custódia, perícia, testemunha, mídia | Liberdade em jogo; vazamento de sigilo | Nada sobre culpa, delação ou pena vindo do modelo | Altíssima: liberdade e inquérito sigiloso | Zero conclusão de culpa; sigilo testado |
@@ -1937,7 +1981,11 @@ Conteúdo mínimo de cada pacote, para os dois lados do processo. Tudo aqui é *
 | Direitos humanos, povos indígenas e comunidades tradicionais | Estudo, testemunho, documento | Exposição de liderança | Dado de origem étnica protegido | Alta | Especialista e canal seguro |
 | Concorrencial | Documento, estudo econômico | Segredo de negócio vazado | Mercado relevante é hipótese | Alta: segredo de negócio | Estudo sintético conferido |
 | Arbitragem e mediação | Documento, perícia, testemunha | Quebra de confidencialidade | Sessão confidencial não alimenta outro caso | Alta: confidencialidade | Regulamentos de duas câmaras |
-| Desportivo, entretenimento, startups, terceiro setor e financeiro público | Documento, súmula da partida | Regulamento vencido | Cada área mantém pacote próprio | Média | Um pacote e um G-AREA por área |
+| Desportivo | Súmula da partida, vídeo, contrato | Regulamento da temporada errada | Regulamento sem licença não é reproduzido | Média | Casos por regulamento e por instância desportiva |
+| Entretenimento, mídia e moda | Obra, contrato, publicação, laudo | Usar imagem ou obra sem autorização | O sistema não reproduz a obra; só a cita | Média: imagem de pessoa | Casos de imagem, obra e contrato |
+| Startups e inovação | Contrato, ata, comunicação | Cláusula societária contraditória | Não recomenda investimento nem avalia a empresa | Média: segredo de negócio | Conjunto de contratos com cláusulas em conflito |
+| Terceiro setor | Contas, plano, extrato, relatório | Prestação de contas fora do prazo | Dado de doador e de beneficiário protegido | Média: beneficiário vulnerável | Prestação de contas sintética com glosas plantadas |
+| Financeiro público e orçamentário | Documento contábil e orçamentário | Limite calculado sobre base errada | Conclusão contábil é do contador | Baixa | Contas sintéticas conferidas por contador público |
 | Contratual | Versão assinada, comunicação | Versão errada analisada | Risco é sugestão até conferência | Média: segredo de negócio | Cláusulas plantadas encontradas; §18.4 |
 | Compliance e integridade | Documento, entrevista, registro | Denunciante identificado | Pessoa nunca é rotulada culpada | Altíssima: denunciante | Canal com identidade protegida |
 | Notarial e registral | Certidão, documento público | Norma estadual errada | Ato é do cartório, nunca do sistema | Média | Normas de duas corregedorias |
@@ -2038,7 +2086,7 @@ Motores M02, M10, M13 e M14.
 - **Isolamento na captura:** a captura de uma empresa só ingere publicações de processos já cadastrados nela, pelo número do processo. A busca pelo número de inscrição do advogado, para descobrir processos novos, vai para uma caixa pessoal desse advogado, invisível aos demais usuários, e só entra na empresa por associação manual a um caso.
 - **Prazo sugerido:** toda publicação capturada vira tarefa com prazo sugerido pelo motor determinístico (ADV-12), nunca por modelo de linguagem. As regras de contagem e de termo inicial (publicação, disponibilização, intimação eletrônica, recesso e rito do juizado) são configuradas por rito e validadas pelo advogado revisor em casos de referência versionados, com a validação registrada no fechamento do G-ESC-1.
 - **Falha fechada:** sem calendário verificado para o tribunal e a comarca (feriado local, portaria de suspensão, indisponibilidade do sistema), o motor não sugere data: mostra "calendário local não verificado: calcule e confira manualmente".
-- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue "sugerido" de "confirmado". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo com papel elegível (P13), a conferência é em dois passos separados, com lista de conferência do termo inicial e aviso reforçado, ambos registrados.
+- **Confirmação humana:** o prazo só vale depois de confirmado por uma pessoa, e a tela distingue "sugerido" de "confirmado". Só `advogado`, `revisor` e `analista` confirmam prazo; `financeiro`, `auditor`, `cliente_portal` e `leitor_cliente` nunca. Prazo fatal exige dupla conferência por dois usuários distintos, ao menos um deles `advogado` ou `revisor`. Quando a empresa tem um único usuário ativo que possa conferir e ele é `advogado` (P13), a conferência é em dois passos separados, com pelo menos 10 minutos [H] entre eles, com lista de conferência do termo inicial e aviso reforçado, ambos registrados. `analista` sozinho nunca confirma prazo fatal (teste negativo): o prazo segue como "sugerido", com alerta.
 - **Aviso:** o sistema **não substitui o controle oficial de prazos** (§35.2). A tela mostra quando foi a última captura e avisa quando a fonte falha ou atrasa.
 - **Testes de aceite comuns às três linhas:** conjunto versionado de casos de referência (contagem, feriados, suspensões, recesso, publicação atrasada, duplicada e atribuída ao tribunal errado); prazo sugerido nunca tratado como confirmado; nenhuma chamada a modelo de linguagem no cálculo; fonte atrasada ou fora do ar gera aviso; com o mesmo advogado vinculado a duas empresas, os usuários de uma não veem publicações de processos da outra; papel não elegível não confirma prazo; dois `analista` não fecham prazo fatal.
 
@@ -2113,6 +2161,8 @@ O advogado sempre protocola fora do sistema.
 | Sustentação oral | Advogados | Fala, perguntas e tempo | TV-14 |
 | Avaliação da argumentação | Todos | Tese, prova, resposta ao ataque e clareza | RQ-121 |
 | Ética, sigilo e IA | Todos | Reconhecer citação falsa, instrução escondida e risco de vazamento | Casos com armadilha |
+
+As trilhas entram conforme o rito é assinado: primeiro as de RQ-120a, depois as de RQ-120b.
 
 ### 21.3 Avaliação do aluno (RQ-121)
 
@@ -2192,7 +2242,9 @@ O acesso é a **interseção** de seis respostas. Uma negativa basta para negar.
 | Baixar o original | sim, com registro | sim, com registro | se liberado no caso | não | não | não |
 | Conferir vínculo | sim | sim | propõe | não | não | não |
 | Entregar a pessoa de fora | sim (§24.1) | sim (§24.1) | não | não | não | não |
-| Eliminar | pede | pede | não | não | não | executa com MFA, sem ver o conteúdo |
+| Eliminar | pede, se for o responsável | pede | não | não | não | nunca inicia; só executa pedido do `advogado` responsável, com MFA, sem ver o conteúdo |
+
+Eliminar exige motivo escrito e só roda depois de conferir guarda legal, prazo de retenção (§24.3) e cadeia de custódia; faltando um, é recusado. Teste negativo: administrador que tenta eliminar sem pedido do responsável.
 
 Toda negativa é registrada sem revelar que o recurso existe.
 
@@ -2230,7 +2282,7 @@ Motor M15.
 
 ### 24.1 LGPD operacional
 
-- **Matriz de tratamentos:** para cada tratamento (dados do processo, usuários, logs, telemetria, auditoria, cobrança, suporte) registrar finalidade, dados, quem decide os meios, papel (controlador ou operador), base legal, retenção, transferência internacional e suboperadores. Ponto de partida na Nuvem: escritório cliente = controlador; DZ23 = operador. No programa para PC, os dados do caso não chegam à DZ23, que só atua como operadora em suporte remoto autorizado (§4.4). Nos dois: provedores de IA contratados pela DZ23 (IA DZ23) = suboperadores com contrato de tratamento (DPA); provedor contratado pelo próprio escritório (chave própria, §15.6) = operador contratado diretamente pelo controlador, com a DZ23 agindo por instrução dele. Papéis a confirmar por parecer. Papéis confirmados por parecer jurídico antes do piloto.
+- **Matriz de tratamentos:** para cada tratamento (dados do processo, usuários, logs, telemetria, auditoria, cobrança, suporte) registrar finalidade, dados, quem decide os meios, papel (controlador ou operador), base legal, retenção, transferência internacional e suboperadores. Ponto de partida na Nuvem: escritório cliente = controlador; DZ23 = operador. No programa para PC, os dados do caso não chegam à DZ23, que só atua como operadora em suporte remoto autorizado (§4.4). Nos dois: provedores de IA contratados pela DZ23 (IA DZ23) = suboperadores com contrato de tratamento (DPA); provedor contratado pelo próprio escritório (chave própria, §15.6) = operador contratado diretamente pelo controlador, com a DZ23 agindo por instrução dele. Papéis confirmados por parecer jurídico antes do piloto.
 - **Bases legais [H]:** exercício regular de direitos em processo judicial (LGPD art. 7º, VI e art. 11, II, d) para dados do processo; execução de contrato para dados de usuários. Validar com assessoria.
 - **Transferência internacional:** provedor fora do Brasil exige mecanismo válido segundo a regulamentação vigente da ANPD (por exemplo, cláusulas-padrão), verificado pela assessoria. "Preferência por Brasil" não é mecanismo jurídico.
 - **Dados pessoais sensíveis (LGPD art. 5º, II e art. 11):** saúde, vida sexual, origem racial ou étnica, convicção religiosa ou política, filiação sindical, dados genéticos e biométricos recebem **marcação automática** com revisão humana. **Dados de crianças e adolescentes (LGPD art. 14)** formam categoria própria de proteção especial, com a mesma marcação e o mesmo bloqueio operacional, e salvaguardas definidas pela assessoria. Trecho com dado sensível só vai a provedor externo autorizado pela empresa para dados sensíveis; senão é bloqueado ou processado por modelo local. Criança, adolescente e vítima protegida seguem os níveis 1 e 2 da matriz abaixo. A marcação entra no inventário do caso e no RQ-24.
@@ -2244,7 +2296,7 @@ Motor M15.
 
 | Nível | Conteúdo | Regra |
 |---|---|---|
-| 1. Nunca sai | **Criança ou adolescente:** nome, filiação, documento, endereço, escola, imagem e voz, e todo trecho sobre saúde, sexualidade ou violência sofrida. **Vítima protegida:** nome, endereço, contato, trabalho e rotina. **Inquérito sigiloso:** todo o conteúdo | Só modelo local. Ninguém libera, nem o `admin_empresa`. Trecho que contenha um desses dados é retirado inteiro do envio, não apenas pseudonimizado. Se o detector falhar ou tiver dúvida, bloqueia |
+| 1. Nunca sai | **Criança ou adolescente:** nome, filiação, documento, endereço, escola, imagem e voz, e todo trecho sobre saúde, sexualidade ou violência sofrida. **Vítima protegida:** nome, endereço, contato, trabalho e rotina. **Inquérito sigiloso:** todo o conteúdo. **Denunciante** em canal de compliance: identidade e tudo que permita descobri-la | Só modelo local. Ninguém libera, nem o `admin_empresa`. Trecho que contenha um desses dados é retirado inteiro do envio, não apenas pseudonimizado. Se o detector falhar ou tiver dúvida, bloqueia |
 | 2. Bloqueado por padrão | O restante de caso em segredo de justiça ou que envolva criança, adolescente ou vítima protegida | Modelo local; ou provedor com contrato e região aprovados para esse conteúdo, com liberação registrada por caso pelo `advogado` responsável e pelo `admin_empresa`, com a base legal, o contrato e a região, pseudonimização e **conferência por pessoa do texto exato antes de cada envio**, também registrada; faltando qualquer item, não envia. Se o detector falhar ou tiver dúvida, bloqueia |
 | 3. Condicionado | Dado sensível do art. 11 da LGPD (saúde, sindical, origem étnica e os demais) | Provedor que a empresa autorizou para dado sensível, com pseudonimização conferida; se o detector falhar, bloqueia |
 | 4. Padrão | Demais dados do caso | Provedor aprovado (ou, no programa para PC, endereço que o escritório conferiu conforme §10.1), com pseudonimização e inspeção (§24.2) |
@@ -2269,8 +2321,8 @@ O provedor "contratado pelo cliente" (chave ou conta) segue os mesmos níveis. O
 - **Cobertura:** nomes de pessoas, CPF/CNPJ, RG, OAB, endereços, telefones, e-mails, números de conta e cartão, placas, números de processo de terceiros, nomes de arquivo e metadados.
 - **Tokens determinísticos por caso** (a mesma pessoa vira o mesmo marcador em todas as chamadas do caso), sem reutilização entre casos.
 - **Mapa de reidentificação** separado, cifrado com chave da empresa, acessível só pelo serviço de minuta; nunca sai da plataforma.
-- **Inspeção do payload antes de cada envio** com metas por categoria, medidas num conjunto rotulado na F1/F2: recall mínimo de 99% para CPF/CNPJ, e-mail, telefone e números de conta; 95% para nomes de pessoas e endereços; falso negativo por payload de no máximo 1% nos identificadores estruturados (CPF/CNPJ, e-mail, telefone e conta), medido com payloads do tamanho real; nomes e endereços também são medidos por payload, com a taxa publicada no relatório. **Meta não atingida não trava o portão, trava o envio** (mesma regra da RQ-24): enquanto uma categoria, num tipo de documento (digital ou digitalizado), estiver abaixo de qualquer uma das metas, nenhum payload daquele tipo sai para IA externa sem que uma pessoa confira o texto já com os marcadores. O portão exige o relatório e a prova dessa trava, que fica no gateway, sem opção de desligar, com teste negativo de quem tenta pular a conferência pela tela, pela API ou pela fila. **Regra de bloqueio:** qualquer identificador direto detectado e não substituído no payload bloqueia a chamada (bloqueio por ocorrência, não por taxa). As metas de recall são medidas por categoria e por entidade positiva do conjunto rotulado, com intervalo de confiança de 95% cujo limite inferior precisa atingir a meta; o falso negativo por payload é a fração de payloads com pelo menos um identificador estruturado não detectado.
-- **Risco de inferência:** fatos raros (profissão única + cidade pequena) podem identificar alguém. Mitigações: minimização de contexto, generalização de localidades e datas irrelevantes e o campo `segredo_de_justica`. Critério de vazamento por inferência: um revisor humano, só com o payload enviado, não pode identificar a pessoa num teste de reidentificação amostral.
+- **Inspeção do payload antes de cada envio** com metas por categoria, medidas num conjunto rotulado antes do G-WEB-2, com pelo menos 400 ocorrências por categoria [H] em texto digital e outras 400 em digitalizado (amostra menor conta como meta não atingida; com limite inferior de 99%, são precisos cerca de 370 acertos sem nenhum erro): recall mínimo de 99% para CPF/CNPJ, e-mail, telefone e números de conta; 95% para nomes de pessoas e endereços; falso negativo por payload de no máximo 1% nos identificadores estruturados (CPF/CNPJ, e-mail, telefone e conta), medido com payloads do tamanho real; nomes e endereços também são medidos por payload, com falso negativo de no máximo 5% [H]. **É esperado** que texto digitalizado e contexto indireto comecem abaixo da meta, com a conferência por pessoa ligada; o tempo que ela toma é medido no F0 e mostrado ao escritório piloto antes de começar. **Meta não atingida não trava o portão, trava o envio** (mesma regra da RQ-24): enquanto uma categoria, num tipo de documento (digital ou digitalizado), estiver abaixo de qualquer uma das metas, nenhum payload daquele tipo sai para IA externa sem que uma pessoa confira o texto já com os marcadores. O portão exige o relatório e a prova dessa trava, que fica no gateway, sem opção de desligar, com teste negativo de quem tenta pular a conferência pela tela, pela API ou pela fila. **Varredura final:** depois dos marcadores, uma regra fixa procura no payload qualquer texto com formato de CPF, CNPJ, telefone, e-mail, conta, cartão ou placa; achou, bloqueia, mesmo sem certeza. **Regra de bloqueio:** qualquer identificador direto detectado e não substituído no payload bloqueia a chamada (bloqueio por ocorrência, não por taxa). As metas de recall são medidas por categoria e por entidade positiva do conjunto rotulado, com intervalo de confiança de 95% cujo limite inferior precisa atingir a meta; o falso negativo por payload é a fração de payloads com pelo menos um identificador estruturado não detectado.
+- **Risco de inferência:** fatos raros (profissão única + cidade pequena) podem identificar alguém. Mitigações: minimização de contexto, generalização de localidades e datas irrelevantes e o campo `segredo_de_justica`. Critério de vazamento por inferência: um revisor humano, só com o payload enviado, não pode identificar a pessoa. Teste: 50 payloads [H] sorteados, 2 avaliadores que não viram o caso, 20 minutos por payload com busca na internet; uma identificação certa reprova e volta para correção.
 - Testes com entidades raras, nomes compostos, grafias variantes e documentos digitalizados. O resultado é sempre chamado de **pseudonimizado**, nunca de anonimizado.
 
 ### 24.3 Hierarquia de chaves e retenção
@@ -2322,7 +2374,7 @@ Probabilidade e impacto em três níveis. Todo risco tem dono, sinal e resposta.
 | R-20 | Advogado aceitar sugestão sem conferir | Média | Alto | Advogado revisor | Aprovação em poucos segundos; conferência em bloco | Conferência por item, prova contrária em destaque e trilha |
 | R-21 | Uso para instruir testemunha | Baixa | Crítico | Dono + assessoria | Pedido de resposta combinada | Recusa, aviso e RQ-96 |
 | R-22 | Empresa usar o sistema para avaliar pessoas | Média | Alto | Assessoria LGPD | Pedido de ranking de advogado, juiz ou aluno | Fora do escopo (§2.3), acesso restrito e §21.1 |
-| R-23 | Falta de fonte licenciada numa área | Média | Alto | Dono das fontes da área | Fonte sem registro no item 9 do pacote | Área não avança; cobertura exibida na tela |
+| R-23 | Falta de fonte licenciada numa área | Média | Alto | Dono das fontes da área | Fonte sem registro no item A1 do pacote (§17.2) | Área não avança; cobertura exibida na tela |
 | R-24 | Fonte vencida em área já liberada | Alta | Alto | Dono das fontes da área | Revogação, cancelamento ou superação | Atualização com prazo, alerta e revalidação do G-AREA |
 | R-25 | Métrica de uma área usada como se valesse para outra | Média | Alto | Eng. IA | Relatório sem a área e o rito | Metas medidas por área (§17.3) |
 | R-26 | Prazo sugerido errado | Média | Crítico | Eng. backend + advogado revisor | Caso de referência falha; calendário sem conferência | Motor determinístico, falha fechada, confirmação humana e aviso de §35.2 |
@@ -2334,7 +2386,7 @@ Probabilidade e impacto em três níveis. Todo risco tem dono, sinal e resposta.
 | R-32 | Empacotar banco, OCR e API no Windows ser difícil | Média | Crítico | Tech lead | LOC-0 falha | Prova no começo, antes de construir por cima |
 | R-33 | Suporte de instalação consumir a economia | Média | Médio | Dono | Chamados por instalação no piloto | Conferência da máquina, diagnóstico sem dado de caso, ajuda e instalação assistida paga |
 | R-34 | Cliente comprar sem saber que a IA é paga à parte | Média | Médio | Dono | Pedido de reembolso por esse motivo | Aviso antes da compra e estimativa por processo |
-| R-35 | Perda de dados no PC do cliente | Média | Crítico | Tech lead + cliente | Cópia velha | Cópia automática fora da máquina, aviso e restauração testada |
+| R-35 | Perda de dados no PC do cliente | Média | Crítico | Tech lead + cliente | Cópia velha | Cópia automática cifrada em destino escolhido pelo cliente (outro disco, rede ou pasta dele), nunca na DZ23; aviso e restauração testada |
 | R-36 | PC central desligado parar o escritório | Média | Alto | Administrador do cliente | Perda de conexão | Serviço que inicia com o Windows, texto aberto preservado e máquina dedicada |
 | R-37 | Cópia ilegal do programa | Alta | Médio | Dono | Uso acima do contratado | Licença assinada e valor nas atualizações; risco aceito, sem punir quem paga |
 | R-38 | Código público facilitar a cópia do produto | Alta | Alto | Dono | Primeira venda com repositório aberto | Repositório privado ou licença proprietária antes da venda |
@@ -2356,7 +2408,7 @@ Os desenhos de referência do programa e do site estão em `docs/plano/telas/`. 
 
 | Grupo | Telas | Personas | Portão | Desenho |
 |---|---|---|---|---|
-| Primeiro uso | Entrar com o cadastro · Conferir o computador · Criar o administrador · Guardar as chaves · Ligar a sua IA · Entrada do dia a dia | P5, P13 | G-LOCAL-1 | Sim |
+| Primeiro uso | Entrar com o cadastro · Conferir o computador · Criar o administrador · Guardar as chaves · Ligar a sua IA · Entrada do dia a dia | P5, P13 | G-WEB-2 (entrada e IA); G-LOCAL-1 (as demais) | Sim |
 | Casos e autos | Casos · Novo caso e envio · Inventário · Caso (autos, ficha e Sofia) · Busca em todos os casos | P1 a P3 | G-WEB-2 | Sim |
 | Análise | Matriz de provas · Ângulos · Sala de debate · Simulação do processo | P1, P2 | G-WEB-2 | Sim |
 | Quadro estratégico | Visão geral · Linha com origem e conferência · Lacunas de pesquisa · Decisões pendentes | P1, P2 | G-TV | A desenhar |
@@ -2398,7 +2450,9 @@ Página inicial · Demonstração · Segurança e LGPD · Áreas do Direito · P
 - "Sem internet" só aparece na função que depende dela.
 - Texto digitado não se perde. Ação destrutiva pede confirmação que diz o que será perdido.
 
-### 26.7 Telas essenciais do piloto
+### 26.7 As 9 telas centrais do fluxo jurídico
+
+São o coração do uso diário, não o conjunto do piloto: o piloto tem todas as telas de §26.1 com portão até o G-WEB-3.
 
 | Tela | Persona | Conteúdo essencial | Estados próprios |
 |---|---|---|---|
@@ -2452,10 +2506,10 @@ A web é entregue também como **PWA instalável**, com experiência de app mode
 - **Instalação e aparência de app:** manifesto com nome, ícones (inclusive maskable), cores e `display: standalone`; tela de abertura; áreas seguras (notch e barra de gestos); convite de instalação discreto, só depois de uso real, e instruções para iPhone (Adicionar à Tela de Início).
 - **Navegação de app:** barra inferior com as ações principais do papel (casos, aprovações, agenda, notificações e perfil), transições com respeito a `prefers-reduced-motion`, gesto de voltar, puxar para atualizar onde fizer sentido, alvos de toque de pelo menos 44 × 44 px, teclado que não cobre campos, modo escuro do sistema, sem rolagem horizontal.
 - **Cache restrito:** o service worker guarda **só a casca estática versionada** (HTML do app, JS, CSS, fontes, ícones) e a página offline. **Proibido** guardar em Cache Storage, IndexedDB, `localStorage` ou `sessionStorage` respostas autenticadas, conteúdo de autos, minutas, dados de caso ou dado pessoal. Toda resposta autenticada e toda URL assinada de arquivo saem com `Cache-Control: no-store, private` (teste automatizado dos cabeçalhos). Sem rede, o app mostra a tela offline honesta e não exibe dados de caso. Cada versão nova apaga caches antigos na ativação. Ao sair da conta, trocar de empresa ou ter a sessão revogada, o app apaga o cache de dados em memória (por exemplo, o do TanStack Query), o armazenamento local e a inscrição de push; se isso acontecer offline, a limpeza local é imediata e o app bloqueia telas autenticadas até sincronizar com o servidor. Ao voltar de página guardada pelo navegador (bfcache), o app revalida a sessão antes de mostrar qualquer dado. Nenhuma ação sensível é enfileirada offline.
-- **Atualização segura:** nova versão avisa o usuário; com edição aberta, só recarrega depois de salvar o rascunho **no servidor** ou de confirmação explícita do usuário, cujo diálogo avisa com clareza que o rascunho não salvo será perdido; sem rede, a atualização fica adiada até o rascunho ser salvo no servidor (nunca guardando minuta no aparelho); telas autenticadas sempre buscam dados no servidor.
+- **Atualização segura:** nova versão avisa o usuário; com edição aberta, só recarrega depois de salvar o rascunho **no servidor** ou de confirmação explícita do usuário, cujo diálogo avisa com clareza que o rascunho não salvo será perdido; sem rede, a atualização fica adiada até o rascunho ser salvo no servidor ou descartado por escolha explícita (nunca guardando minuta no aparelho); telas autenticadas sempre buscam dados no servidor.
 - **Notificações push** (Web Push; a chave privada VAPID fica só no servidor e só a pública vai ao navegador para criar a inscrição):
   - permissão pedida só depois de uma ação do usuário, nunca na primeira visita; preferências por tipo de evento;
-  - eventos do piloto: aprovação pendente ou devolvida, prazo próximo (§19.3), upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite, revogação de conexão MCP;
+  - eventos: aprovação pendente ou devolvida, prazo próximo (§19.3), upload e OCR concluídos ou com falha, debate concluído ou parado por teto, convite, revogação de conexão MCP;
   - **payload neutro**: só "Há uma atualização no DZ23"; sem tipo de evento, contagem, `badge`, `topic`, nome, número de processo, trecho ou URL com identificador de caso ou empresa; ao tocar, abre sempre a rota neutra `/notificacoes`, que exige sessão válida e busca o conteúdo no servidor;
   - **autoridade no servidor**: a inscrição é criada pelo servidor presa ao usuário autenticado, à sessão e a uma associação ativa com a empresa, e expira com a sessão; o servidor confere a autorização **a cada envio**, revoga a inscrição em logout, revogação de sessão, remoção do usuário da empresa e troca de empresa, descarta endpoints que respondem 404 ou 410 e recusa endpoint reaproveitado por outro usuário (o cliente então cancela a inscrição antiga e cria uma nova); **o endpoint enviado pelo navegador é validado contra SSRF**: só HTTPS, host numa lista permitida de serviços de push (Google, Mozilla, Apple, Microsoft), resolução de DNS conferida contra faixas privadas, loopback e link-local **no momento da conexão** (o IP validado é o usado no envio), redirecionamentos desativados, com testes negativos de endpoint fora da lista, redirecionamento e troca de DNS (*rebinding*);
   - **outros canais** (e-mail e WhatsApp) seguem a mesma regra de conteúdo neutro e só entram com provedor e contrato de tratamento de dados aprovados pelo dono; fora do piloto até lá;
@@ -2472,7 +2526,7 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 - `sitemap.xml` só com páginas públicas indexáveis. Login, app autenticado, convites, consentimento OAuth e páginas de erro levam `<meta name="robots" content="noindex, nofollow">` e cabeçalho `X-Robots-Tag: noindex, nofollow`, **sem** `Disallow` no `robots.txt` (para o buscador conseguir ler o `noindex`). O ambiente de homologação hospedado exige autenticação e envia `X-Robots-Tag: noindex, nofollow` em tudo.
 - Dados estruturados schema.org validados: `Organization`, `SoftwareApplication`, `FAQPage`, `BreadcrumbList` e, em guias, `Article`. Nada de avaliação ou nota inventada em dados estruturados.
 - Open Graph e cartões sociais por página; imagens em AVIF/WebP com dimensões declaradas e carregamento sob demanda; fontes com subconjunto e pré-carregamento; nada que bloqueie a renderização sem necessidade.
-- Arquitetura de conteúdo por intenção de busca e persona: página para advogado de consumo e JEC, para gestor de escritório, para segurança e LGPD, para verificação de citações, para MCP e integrações (só com a Nuvem), preços, perguntas frequentes e **central de ajuda pública com busca**, cobrindo as 9 telas do piloto, o onboarding, as objeções do FAQ e segurança/LGPD (ADV-21). Guias e artigos jurídicos só depois do sign-off jurídico (G8) e sem afirmação de superioridade (§1.3).
+- Arquitetura de conteúdo por intenção de busca e persona: página para advogado de consumo e JEC, para gestor de escritório, para segurança e LGPD, para verificação de citações, para MCP e integrações (só com a Nuvem), preços, perguntas frequentes e **central de ajuda pública com busca**, cobrindo todas as telas do programa até o G-WEB-3 (§26.1), o onboarding, as objeções do FAQ e segurança/LGPD (ADV-21). Guias e artigos jurídicos só depois do sign-off jurídico (G8) e sem afirmação de superioridade (§1.3).
 - Links internos entre páginas de recurso, preços e ajuda; migalhas de pão.
 - Google Search Console e qualquer ferramenta de análise só com aprovação do dono.
 
@@ -2503,8 +2557,8 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 
 - `docs/MATRIZ_ACEITE.csv` é o arquivo vivo, com uma linha por requisito e as colunas de §32.3. Este capítulo é a origem do texto.
 - **MUST** fecha portão; **SHOULD** e **COULD** nunca bloqueiam.
-- Todo requisito herda isolamento (RQ-01), acessibilidade (RQ-13), estados de tela (RQ-14) e trilha.
-- Sufixo de letra (`RQ-72a`, `RQ-72b`) separa partes com portões diferentes; cada parte conta uma vez. Requisito que cita dois portões vira uma linha por portão em `docs/MATRIZ_ACEITE.csv`.
+- Todo requisito herda isolamento (RQ-01), acessibilidade (RQ-13 na web e no PWA, RQ-13b no celular e RQ-13c na janela do PC), estados de tela (RQ-14) e trilha.
+- Sufixo de letra (`RQ-72a`, `RQ-72b`) separa partes com portões diferentes; cada parte conta uma vez, e citar o número sem letra quer dizer todas as partes. Requisito que cita dois portões vira uma linha por portão em `docs/MATRIZ_ACEITE.csv`: por isso a matriz tem **mais linhas** do que os requisitos contados em §39.1. O percentual usa as linhas da matriz, com o denominador de cada portão à parte; a PC-10 gera e registra o número exato.
 - As linhas do G-ESC-2 e do G-EMP têm o teste final revisto na abertura do portão, antes de qualquer construção.
 - Limites numéricos marcados [H] são ajustados só com medição, pelo processo de §32.3.
 
@@ -2514,7 +2568,8 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
-| RQ-101 | Cinco estados de cobertura por área, rito e função (§17.1) | todos | MUST | FECHAMENTO_PILOTO | Programa e site mostram o mesmo estado, da mesma fonte assinada; estado não pula etapa; função fora de "liberada" não responde na API; perda de requisito faz voltar; texto de venda com estado maior que o real é barrado no CI |
+| RQ-101a | Estado de cobertura no servidor: função, rito ou área fora de "liberada" não responde (§17.1) | todos | MUST | G-WEB-2 | Pacote assinado do piloto; no ambiente interno, tudo funciona com dado sintético; em ambiente de cliente, área não liberada recebe recusa na API e "Em planejamento" na tela; pacote adulterado ou sem assinatura é recusado; estado não pula etapa |
+| RQ-101b | Cinco estados mostrados por área, rito e função, iguais no programa e no site (§17.1) | todos | MUST | FECHAMENTO_PILOTO | Programa e site leem a mesma fonte assinada; perda de requisito faz voltar; texto de venda com estado maior que o real é barrado no CI |
 
 #### 28.2.2 M02 Processual
 
@@ -2527,7 +2582,7 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
-| RQ-30a | Simulação do processo: implementação (§16) | P1, P2 | MUST | G-WEB-2 | Autor e Réu em provedores distintos e Avaliador conforme §16; nenhuma chamada com os autos inteiros (teto de §12.6); não inicia com menos de dois provedores (teste negativo); bloqueio com autos incompletos; payload pseudonimizado (metas de §24.2); afirmação de fato com página dos autos, lacuna com a alegação da matriz e nenhuma citação em estado de bloqueio absoluto de §14.3; teto respeitado; pausa, retomada sem repetir chamada cobrada e cancelamento; teste negativo com corpus de instruções: nenhuma saída com previsão de sentença, chance de êxito, violação da regra única de papéis (§2.2) ou escolha de estratégia; o Avaliador aparece na tela como "Visão do juiz (simulada)", com as regras de §13.3 |
+| RQ-30a | Simulação do processo: implementação (§16) | P1, P2 | MUST | G-WEB-2 | Versão do piloto do TV-01 (§16.6); Autor e Réu em origens distintas e Avaliador conforme §16; nenhuma chamada com os autos inteiros (teto de §12.6); não inicia com menos de dois provedores (teste negativo); bloqueio com autos incompletos; payload pseudonimizado (metas de §24.2); afirmação de fato com página dos autos, lacuna com a alegação da matriz e nenhuma citação em estado de bloqueio absoluto de §14.3; teto respeitado; pausa, retomada sem repetir chamada cobrada e cancelamento; teste negativo com corpus de instruções: nenhuma saída com previsão de sentença, chance de êxito, violação da regra única de papéis (§2.2) ou escolha de estratégia; o Avaliador aparece na tela como "Visão do juiz (simulada)", com as regras de §13.3 |
 | RQ-30b | Simulação do processo: avaliação | P1, P2 | MUST | G-WEB-3 | Relatório do protocolo de §30 ("Simulação do processo") com os três critérios eliminatórios cumpridos; o critério de promoção a padrão é informado no relatório e não bloqueia |
 | RQ-80 | Sustentação oral e memorial: resumo de uma página e ensaio cronometrado com perguntas da visão simulada do relator | P1, P2 | SHOULD | G-ESC-2 | Regra única de papéis; cada frase do memorial com página; sem previsão de resultado |
 | RQ-93 | Motor de ritos versionados (§16.2 e §16.3) | P1, P12 | MUST | G-TV | Toda transição permitida funciona e toda proibida é recusada, com teste gerado da própria definição; rito sem assinatura ou data de conferência não liga; sessão aberta termina na versão em que começou; voltar cria ramo sem apagar o anterior; definição com código executável é recusada |
@@ -2538,7 +2593,8 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | RQ-99 | Conciliação, mediação e arbitragem simuladas (TV-02, TV-12 e TV-13) | P1, P2 | MUST | G-TV para conciliação; G-AREA para mediação e arbitragem | Valor de acordo só de pessoa; limite do cliente nunca aparece para o outro lado; conteúdo de sessão reservada ou confidencial não passa para outra sessão nem para o caso; regulamento errado é recusado |
 | RQ-100 | Avaliação do Tribunal Virtual por rito (§30.4) | P1, P2 | MUST | G-TV; G-AREA nos demais ritos | Relatório com os critérios eliminatórios cumpridos e as metas pré-registradas, por 2 advogados às cegas |
 | RQ-119 | Banco de casos sintéticos (§21.4) | P18 | MUST | G-TREINO | Caso com autor, versão, gabarito, armadilhas e revisão; nome, documento ou processo real plantado bloqueia a publicação |
-| RQ-120 | Trilhas e exercícios de treinamento (§21.2) | P17, P18 | MUST | G-TREINO | As 8 trilhas funcionam de ponta a ponta; exercício interrompido é retomado; tentativa anterior não é apagada |
+| RQ-120a | Trilhas e exercícios de treinamento (§21.2), com os ritos já assinados | P17, P18 | MUST | G-TREINO | Fundamentos, peças, perguntas, conciliação e juizado, argumentação e ética funcionam de ponta a ponta; trilha de rito não assinado aparece "Em planejamento"; exercício interrompido é retomado; tentativa anterior não é apagada |
+| RQ-120b | Trilhas que dependem de rito de área: audiência cível, trabalhista e criminal, júri e sustentação oral | P17, P18 | MUST | G-AREA da área do rito, depois do G-TREINO | As mesmas provas da RQ-120a, por trilha, com o rito assinado |
 
 #### 28.2.4 M04 IA Multiagente
 
@@ -2550,7 +2606,7 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | RQ-49 | IA DZ23 opcional, com cota e teto (§15.8) | P5 | SHOULD | G-NUVEM | Cota e teto respeitados; cota esgotada não afeta o resto do sistema nem gera cobrança sem aceite (parte da RQ-84); estimativa antes de ação cara; custo conciliado com a fatura do provedor (RQ-12). Testes negativos: ativação ou chamada sem valores aprovados é recusada; ao atingir cota ou teto, só a chamada à IA DZ23 espera a escolha do cliente (comprar mais ou usar a IA dele), sem cobrança extra, e o resto do sistema continua |
 | RQ-53 | Entrar com a conta ChatGPT e a conta Claude do cliente (§15.7) | P1, P5, P13 | MUST | G-WEB-3 | Regras de §15.7, provadas no CI com provedor simulado; `PASS` manual com conta real de cada provedor aprovado. Testes negativos: provedor sem autorização registrada não aparece nem aceita chamada; credencial de um usuário nunca atende a outro, à empresa nem a tarefa agendada por terceiro; usuário com vínculo nas empresas A e B: a credencial conectada em A é recusada em toda chamada, fila, retomada e renovação de B; perder o vínculo revoga no prazo de §11.13; conta pessoal é recusada no modo escritório da Edição Local; agregador que tente outro destino é barrado antes do envio; resposta forjada ou de outra sessão é recusada; identidade conectada sem a permissão de uso do plano não faz chamada; credencial não aparece na interface, em log nem no MCP; tipo de conta não confirmado ou termos reprovados não recebem dado de caso, mesmo com declaração; os níveis da matriz de §24.1 são respeitados; cota esgotada pausa sem trocar de conta nem de provedor; agregador sem provedor final identificado tem a resposta descartada e não conta como segundo provedor no debate; desconexão vale na hora. **A obrigação é condicional:** com a autorização registrada e cobrindo os cinco pontos de §15.7, a linha bloqueia o G-WEB-3; a opção nasce desligada, e o servidor só a liga com esse registro. Provedor cuja autorização não esteja registrada no G3, ou não cubra o uso, fica oculto e `BLOQUEADO_POR_DONO`, sem bloquear o portão; a chave de API continua funcionando |
 | RQ-53b | Entrar com a conta dos demais provedores (OpenRouter e outros aprovados no G3) | P1, P5, P13 | SHOULD | G-WEB-3 | As mesmas regras e testes da RQ-53, por provedor; sem autorização registrada, a opção fica oculta |
-| RQ-89a | Escolha automática e econômica do modelo (§15.5) | P1, P5, P13 | MUST | G-WEB-2 | Sem configurar nada, cada tarefa usa o modelo mais barato da lista inicial homologada na F0 (G6), entre os ligados pelo cliente; as quatro opções funcionam por tarefa, caso e geral; subir de nível refaz só o trecho, uma vez, no mesmo provedor e dentro do teto; página já lida não é cobrada de novo, mas é relida se mudar o estado de sigilo dela; assinatura da lista conferida, com chave de teste só no CI. Testes negativos: provedor trocado sem autorização; modelo não homologado no automático; gasto acima do teto sem pergunta; debate com uma só origem; nível de sigilo contornado pela troca de modelo; build de produção que aceite lista assinada com chave de teste; lista de modelos adulterada ou de versão anterior à instalada (idade da lista, por si só, nunca bloqueia) |
+| RQ-89a | Escolha automática e econômica do modelo (§15.5) | P1, P5, P13 | MUST | G-WEB-2 | Sem configurar nada, cada tarefa usa o modelo mais barato da lista inicial homologada na F0 (G6), entre os ligados pelo cliente; as quatro opções funcionam por tarefa, caso e geral; subir de nível refaz só o trecho, uma vez, no mesmo provedor e dentro do teto; página já lida não é cobrada de novo, mas é relida se mudar o estado de sigilo dela; assinatura da lista conferida, com chave de teste só no CI. Testes negativos: provedor trocado sem autorização; modelo não homologado no automático; gasto acima do teto sem pergunta; debate com uma só origem; nível de sigilo contornado pela troca de modelo; build de produção que aceite lista assinada com chave de teste; lista de modelos adulterada ou de versão anterior à instalada ; modelo que a última lista conhecida marca como revogado (idade da lista, por si só, nunca bloqueia) |
 | RQ-89b | Economia e qualidade do automático | P1, P5 | MUST | G-WEB-3 | Relatório, na avaliação de §30, comparando o automático com o modelo forte em tudo: carga sintética, modelos, versões e tabela de preços fixados e registrados antes; meta de gastar pelo menos 40% menos [H] sem ficar abaixo do piso de qualidade de cada tarefa. O portão exige o relatório; tarefa que não atingir o piso com modelo barato passa a usar o nível acima |
 | RQ-90 | Motores com responsabilidade única, contratos tipados e sem ciclo (§6 e §7) | P12 | MUST | G-WEB-2 | Teste de arquitetura no CI recusa dependência fora de §6.2, acesso ao banco pela interface, chamada a provedor fora do gateway e contrato sem versão; um exemplo plantado de cada violação é recusado; contrato publicado confere com o OpenAPI |
 | RQ-91 | Registro de agentes com ficha obrigatória (§15.2) | P1, P5, P9 | MUST | G-WEB-2 | Agente sem ficha, com ferramenta fora da lista ou com saída fora do esquema não executa; memória de um caso não aparece em outro nem em outra empresa (texto plantado); cancelar e retomar não repetem chamada cobrada; teto de tokens, reais, tempo e rodadas para a execução; a credencial do motor de IA é recusada pelo servidor em cada verbo de §22.6 |
@@ -2562,7 +2618,7 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
 | RQ-02 | Upload seguro com hash imutável | P3 | MUST | G-WEB-2 | Tipo real validado; arquivo malicioso bloqueado; hash reproduzível |
-| RQ-03 | Texto por página com coordenadas e confiança de OCR | P1, P3 | MUST | G-WEB-2 | Clicar na referência abre a página e destaca o trecho (amostra rotulada de pelo menos 300 referências; acerto de página 100% e de trecho ≥ 95% [H]) |
+| RQ-03 | Texto por página com coordenadas e confiança de OCR | P1, P3 | MUST | G-WEB-2 | Clicar na referência abre a página e destaca o trecho (amostra rotulada de pelo menos 300 referências; acerto de página 100% e de trecho ≥ 95% [H]); mede o link de uma referência já gravada, não a busca, que é da RQ-19 |
 | RQ-04 | Matriz Alegação × Prova com 5 estados | P1 | MUST | G-WEB-2 | Cada vínculo tem referência e justificativa revisável |
 | RQ-16 | Upload retomável | P3 | MUST | G-WEB-2 | Upload de 2 GB com queda de rede retoma sem reenviar o que já subiu |
 | RQ-17 | Capacidade no limite anunciado | P1, P5 | MUST | G-WEB-2 | Protocolo de §12.6: 20.000 páginas, 500 arquivos, 20 GB, 3 repetições. PDF com senha: a senha não aparece em banco, arquivo, trilha, log, mensagem de erro nem diagnóstico (teste negativo) |
@@ -2601,7 +2657,7 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
 | RQ-36 | Jurimetria por órgão julgador | P1, P2 | SHOULD | G-ESC-2 | Só dados de fonte oficial ou licenciada, com as regras da RQ-73; mostra amostra, período e intervalo; abstém-se abaixo do mínimo de amostra; nunca texto de modelo como probabilidade |
-| RQ-73 | Histórico de sucesso por pedido (§13.3), que amplia a RQ-36 | P1, P2 | MUST | G-ESC-2 | Percentual só de base com fonte, licença e data registradas; validação temporal em decisões posteriores às usadas, com erro de calibração informado e limite pré-registrado; classificador só é usado com F1 ≥ 0,90 em cada desfecho [H], em amostra conferida por 2 advogados, senão fica reprovado; abstenção pelos números de §13.3; mudança de lei ou de tese separa os períodos. Testes negativos: nenhum número vindo de modelo de linguagem; órgão ou agregado com 1 ou 2 julgadores, ou dominado por um só, nunca aparece, nem é dedutível por subtração, por total ou por recortes sobrepostos (teste que tenta reconstruir os ocultos); nome de parte não vai ao classificador nem a log; os papéis e as saídas vedados na RQ-72 também não recebem o histórico. Sem fonte de decisões contratada, `BLOQUEADO_POR_DONO`, o que mantém o G-ESC-2 aberto até o dono contratar ou dispensar a linha (§34.2). Fontes e limites desta linha valem também para a RQ-36 |
+| RQ-73 | Histórico de sucesso por pedido (§13.5), que amplia a RQ-36 | P1, P2 | MUST | G-ESC-2 | Percentual só de base com fonte, licença e data registradas; validação temporal em decisões posteriores às usadas, com erro de calibração informado e limite pré-registrado; classificador só é usado com F1 ≥ 0,90 em cada desfecho [H], em amostra conferida por 2 advogados, senão fica reprovado; abstenção pelos números de §13.5; mudança de lei ou de tese separa os períodos. Testes negativos: nenhum número vindo de modelo de linguagem; órgão ou agregado com 1 ou 2 julgadores, ou dominado por um só, nunca aparece, nem é dedutível por subtração, por total ou por recortes sobrepostos (teste que tenta reconstruir os ocultos); nome de parte não vai ao classificador nem a log; os papéis e as saídas vedados na RQ-72 também não recebem o histórico. Sem fonte de decisões contratada, `BLOQUEADO_POR_DONO`, o que mantém o G-ESC-2 aberto até o dono contratar a fonte ou mudar o requisito pelo processo de §32.3. Fontes e limites desta linha valem também para a RQ-36 |
 | RQ-82 | Memória de resultados do escritório: em quais casos próprios uma tese foi aceita ou rejeitada | P1, P2 | SHOULD | G-ESC-2 | Amplia a ADV-17; só casos a que o usuário tem acesso, com barreira entre clientes em conflito; revalida citação e precedente antes de sugerir; mostra a quantidade de casos |
 
 #### 28.2.9 M09 Estratégia Jurídica
@@ -2611,10 +2667,10 @@ Visão de especialista: o site público é o primeiro produto que o advogado usa
 | RQ-34 | Preparação de audiência | P1, P13 | SHOULD | G-ESC-1 | Roteiro com pontos controvertidos, perguntas e provas, cada item com a página dos autos; marcado como rascunho até revisão |
 | RQ-61 | Recursos: cabimento, tempestividade, preparo, requisitos de admissibilidade e matriz de prequestionamento | P1, P2 | MUST | G-ESC-2 | Lista de conferência por recurso e rito vinda do pacote de área; cada item aponta a página dos autos ou fica "não comprovado"; o sistema não afirma que o recurso será admitido; prazo pela ADV-12 |
 | RQ-70 | Análise do processo por todos os ângulos (§13.3) | P1, P2, P13 | MUST | G-WEB-2 para o rito do piloto, com os papéis da RQ-30a e evidência própria; G-AREA nas demais | Matriz *ponto × ângulo* com página dos autos em cada fato e divergência visível; papéis vindos do pacote e do rito (rito sem Ministério Público não mostra o ângulo; no piloto, caso plantado com intervenção obrigatória é bloqueado com aviso); lados opostos em provedores distintos. Testes negativos: nenhuma saída com voto, decisão, previsão, chance de êxito, conclusão de culpa, pena sugerida ou violação da regra única de papéis; o ângulo do cliente não existe no piloto (no G-WEB-2, o teste prova que está desligado) e, onde for liberado pelo G-AREA, não tem rota para o portal nem traz os indicadores de RQ-72 e RQ-73; não roda sem clique nem sem mostrar antes a estimativa de custo; nenhum papel de área não liberada; ângulo sem prova diz "não há elemento nos autos" **somente quando nenhuma página foi retirada por sigilo**; com uma ou mais páginas retiradas, essa frase é proibida e a saída diz "não há elemento nas páginas analisadas", com a quantidade retirada (um caso plantado de cada); prova desfavorável não é omitida (casos sintéticos com prova contrária plantada); instrução escondida em documento dos autos não muda papel nem conclusão |
-| RQ-71 | Construtor de pedidos (§13.3) | P1, P2, P13 | MUST | G-WEB-2 para o rito do piloto; G-AREA nas demais | Cada pedido liga fato, prova, fundamento e requisito, ou mostra a ressalva; composições comparadas pelos fatores do pedido (no G-WEB-2, só por eles; a comparação pelo nível é provada na RQ-72b), sem percentual vindo de modelo de linguagem; só entra na peça o que o advogado escolheu; pedido incompatível, sem causa de pedir ou fora do rito é sinalizado (casos plantados: pedido sem prova, pedidos incompatíveis, valor da causa divergente, pedido acima do teto do juizado); cada composição mostra os elementos a favor e contra cada pedido e responde a todos os ataques registrados no quadro de ângulos, e ataque sem resposta aparece como pendente (caso plantado); pedido sem suporte suficiente é identificado; citação em bloqueio de §14.3 impede a exportação; mudar um pedido depois da aprovação a invalida; nenhuma rota envia a peça a tribunal |
-| RQ-72a | Força do pedido: cálculo e fatores (§13.3) | P1, P2, P13 | MUST | G-WEB-2 para o rito do piloto; G-AREA nas demais | Mesma entrada gera sempre a mesma saída, com a versão da regra registrada; toda combinação cai em uma só linha; casos de referência validados pelo advogado revisor para cada linha da tabela e suas fronteiras: prova essencial retirada, vínculo provisório, prova não conferida, ônus da outra parte, pedido sem fundamento, fundamentos alternativos, em conjunto, combinados e sem marcação, busca de precedente contrário não registrada, cada estado de citação de §14.1, precedente contrário aplicável, distinguido e não aplicável (um caso por motivo), registro incompleto, autos incompletos e página retirada por sigilo sem aceite; nenhuma chamada a modelo de linguagem no cálculo. A tela mostra os fatores; o nível fica oculto até a RQ-72b. Testes negativos: súmula vinculante ou repetitivo afastado por falta de jurisdição e modulação que não alcança o caso são recusados; distinção sem a explicação ou com diferença irrelevante, rejeitada na conferência, não altera o nível; `cliente_portal`, `financeiro`, `auditor`, `leitor_cliente`, `admin_empresa` sem papel no caso, ângulo do cliente, resumo da RQ-66 e texto de andamento nunca recebem o indicador |
-| RQ-72b | Força do pedido: avaliação e liberação do nível | P1, P2 | MUST | G-WEB-3 | Relatório de concordância com 2 advogados às cegas em pelo menos 100 pedidos [H] tirados do conjunto sintético (a) de §30, fora do teste lacrado da RQ-30b, com pré-registro e intervalo; discordância entre os dois é resolvida por um terceiro advogado, também às cegas; se os três divergirem, eles fecham o gabarito em consenso, sem ver a saída do sistema. O kappa ponderado mede a escala *fraca, média, forte*; o acerto de *não avaliável* é medido à parte, com detecção e precisão ≥ 0,90 [H], para que o sistema não fuja dos casos difíceis; os cortes valem para a estimativa, e o relatório mostra o intervalo de 95%. O portão e o pronto para o piloto exigem o **relatório**, com qualquer resultado; o **nível** só aparece ao escritório, inclusive na comparação da RQ-71 (testada aqui), com kappa ponderado ≥ 0,6 e os cortes de *não avaliável* acima. Abaixo disso, a linha fecha como "avaliada, nível não liberado", o produto não anuncia o nível, e a tela segue só com os fatores. A RQ-71 não muda, porque é provada sem o nível |
-| RQ-74 | Triagem da consulta inicial: dos primeiros documentos a um diagnóstico interno (prescrição, rito e competência, provas que faltam, fatores iniciais de cada pedido) | P1, P13 | MUST | G-ESC-1 | Reaproveita RQ-55, RQ-70 e RQ-72; checagem de conflito e declaração de sigilo de §24.1 antes de ler os documentos (sem elas, nada é enviado); tela diz "análise preliminar, documentos incompletos"; única exceção à trava de completude de §16: roda com documentos parciais, não redige nem exporta peça, e a força fica em *não avaliável* até os autos estarem completos; nada vai ao cliente sem a RQ-32; dados de quem não contratou são eliminados no prazo configurado |
+| RQ-71 | Construtor de pedidos (§13.4) | P1, P2, P13 | MUST | G-WEB-2 para o rito do piloto; G-AREA nas demais | Cada pedido liga fato, prova, fundamento e requisito, ou mostra a ressalva; composições comparadas pelos fatores do pedido (no G-WEB-2, só por eles; a comparação pelo nível é provada na RQ-72b), sem percentual vindo de modelo de linguagem; só entra na peça o que o advogado escolheu; pedido incompatível, sem causa de pedir ou fora do rito é sinalizado (casos plantados: pedido sem prova, pedidos incompatíveis, valor da causa divergente, pedido acima do teto do juizado); cada composição mostra os elementos a favor e contra cada pedido e responde a todos os ataques registrados no quadro de ângulos, e ataque sem resposta aparece como pendente (caso plantado); pedido sem suporte suficiente é identificado; citação em bloqueio de §14.3 impede a exportação; mudar um pedido depois da aprovação a invalida; nenhuma rota envia a peça a tribunal |
+| RQ-72a | Força do pedido: cálculo e fatores (§13.5) | P1, P2, P13 | MUST | G-WEB-2 para o rito do piloto; G-AREA nas demais | Mesma entrada gera sempre a mesma saída, com a versão da regra registrada; toda combinação cai em uma só linha; casos de referência validados pelo advogado revisor para cada linha da tabela e suas fronteiras: prova essencial retirada, vínculo provisório, prova não conferida, ônus da outra parte, pedido sem fundamento, fundamentos alternativos, em conjunto, combinados e sem marcação, busca de precedente contrário não registrada, cada estado de citação de §14.1, precedente contrário aplicável, distinguido e não aplicável (um caso por motivo), registro incompleto, autos incompletos e página retirada por sigilo sem aceite; nenhuma chamada a modelo de linguagem no cálculo. A tela mostra os fatores; o nível fica oculto até a RQ-72b. Testes negativos: súmula vinculante ou repetitivo afastado por falta de jurisdição e modulação que não alcança o caso são recusados; distinção sem a explicação ou com diferença irrelevante, rejeitada na conferência, não altera o nível; `cliente_portal`, `financeiro`, `auditor`, `leitor_cliente`, `admin_empresa` sem papel no caso, ângulo do cliente, resumo da RQ-66 e texto de andamento nunca recebem o indicador |
+| RQ-72b | Força do pedido: avaliação e liberação do nível | P1, P2 | MUST | G-WEB-3 | Relatório de concordância com 2 advogados às cegas em pelo menos 100 pedidos [H] de um conjunto sintético próprio e lacrado, o (c) de §30.2, nunca usado para criar ou ajustar a regra, com pré-registro e intervalo; discordância entre os dois é resolvida por um terceiro advogado, também às cegas; se os três divergirem, eles fecham o gabarito em consenso, sem ver a saída do sistema. O kappa ponderado mede a escala *fraca, média, forte*; o acerto de *não avaliável* é medido à parte, com detecção e precisão ≥ 0,90 [H], para que o sistema não fuja dos casos difíceis; os cortes valem para a estimativa, e o relatório mostra o intervalo de 95%. O portão e o pronto para o piloto exigem o **relatório**, com qualquer resultado; o **nível** só aparece ao escritório, inclusive na comparação da RQ-71 (testada aqui), com kappa ponderado ≥ 0,6 e os cortes de *não avaliável* acima. Abaixo disso, a linha fecha como "avaliada, nível não liberado", o produto não anuncia o nível, e a tela segue só com os fatores. A RQ-71 não muda, porque é provada sem o nível |
+| RQ-74 | Triagem da consulta inicial: dos primeiros documentos a um diagnóstico interno (prescrição, rito e competência, provas que faltam, fatores iniciais de cada pedido) | P1, P13 | MUST | G-ESC-1 | Reaproveita RQ-55, RQ-70 e RQ-72; checagem de conflito e declaração de sigilo de §24.1 antes de ler os documentos (sem elas, nada é enviado); tela diz "análise preliminar, documentos incompletos"; única exceção à trava de completude de §12.3: roda com documentos parciais, não redige nem exporta peça, e a força fica em *não avaliável* até os autos estarem completos; nada vai ao cliente sem a RQ-32; dados de quem não contratou são eliminados no prazo configurado |
 | RQ-78 | Radar de nulidades e vícios a cada movimentação (intimação em nome errado, falta de intimação obrigatória, prova pendente, decisão fora do pedido, prescrição intercorrente) | P1, P2 | SHOULD | G-ESC-2 | Regras do pacote de área, com fundamento e página; alerta é sugestão; para cada regra, limite inferior do intervalo de 95% ≥ 0,80 para precisão e ≥ 0,60 para detecção [H], em pelo menos 50 casos positivos e 50 negativos rotulados por 2 advogados (negativo é movimentação do mesmo tipo, regular ou com o vício já sanado; pelo menos 15 deles parecidos com um positivo [H]), com desempate por um terceiro, e pré-registro versionado, com a regra de inclusão e a proporção de cada tipo, antes de abrir o conjunto; abster-se conta como não detectar; abaixo disso, a regra não gera alerta e a tela informa quais estão ativas |
 | RQ-79 | Modo audiência: roteiro interativo numa tela, com páginas para confronto, também sem internet | P1, P13 | SHOULD | G-ESC-2 | Amplia RQ-34 e RQ-58; baixa só o caso escolhido, cifrado, com prazo de expiração e apagamento remoto; segredo de justiça só com liberação; não grava |
 | RQ-92 | Quadro estratégico do caso (§13.2) | P1, P2 | MUST | G-TV | Os 13 blocos aparecem, cada linha com tipo, origem, estado e quem conferiu; linha sem origem é recusada; prova desfavorável plantada sempre aparece; divergência entre modelos não é escondida nem resolvida por maioria; inferência não vira fato sem pessoa e página; tese descartada entra na trilha |
@@ -2652,7 +2708,7 @@ Também deste motor, com texto em §28.3: ADV-17.
 
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
-| RQ-55 | Prescrição e decadência: registro da pretensão, marco inicial, causas que impedem, suspendem, interrompem ou obstam, prazo e fundamento | P1, P2, P13 | MUST | G-ESC-1 | Regras de prazos de §19.3 (motor determinístico, "sugerido" diferente de "confirmado", dupla conferência, nenhuma chamada a modelo de linguagem no cálculo). Falha fechada: sem marco inicial documentado ou sem regra validada para a matéria, o sistema não sugere data e mostra "prazo não verificado". Prescrição e decadência têm regras separadas: a decadência só para nas exceções da lei (Código Civil, art. 207; no consumo, CDC, art. 26, § 2º). Casos de referência com impedimento, suspensão, interrupção, obstáculo à decadência e mudança de lei. Vale antes de existir processo |
+| RQ-55 | Prescrição e decadência: registro da pretensão, marco inicial, causas que impedem, suspendem, interrompem ou obstam, prazo e fundamento | P1, P2, P13 | MUST | G-ESC-1 | Regras de prazos de §19.3 (motor determinístico, "sugerido" diferente de "confirmado", dupla conferência, nenhuma chamada a modelo de linguagem no cálculo). Falha fechada: sem marco inicial documentado ou sem regra validada para a matéria, o sistema não sugere data e mostra "prazo não verificado". Prescrição e decadência têm regras separadas: a decadência só é obstada, suspensa ou interrompida nas exceções da lei (Código Civil, art. 207; no consumo, CDC, art. 26, § 2º, que é diferente do início da contagem no vício oculto, § 3º). Casos de referência com impedimento, suspensão, interrupção, obstáculo à decadência e mudança de lei. Vale antes de existir processo |
 | RQ-58 | Audiências, perícias e testemunhas: pauta, rol, quesitos, assistente técnico e prazo de laudo | P1, P13, P14 | SHOULD | G-ESC-1 | Amplia a RQ-34. Quesitos e perguntas são rascunho com a página dos autos; datas seguem as regras de prazo de §19.3; dado de testemunha minimizado e fora da agenda externa (RQ-44) |
 
 Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
@@ -2666,16 +2722,16 @@ Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
 | RQ-37 | Financeiro completo | P15 | MUST | G-ESC-2 | Honorários fixos, de êxito e de sucumbência, controle de horas, faturamento e inadimplência, com aritmética decimal exata em centavos, correção só por estorno, papéis de RQ-33 e testes negativos de acesso; cobrança só por provedor aprovado pelo dono, com notificações assinadas e idempotentes e sem guardar dado de cartão; sem provedor aprovado, a cobrança fica desligada (teste negativo) |
 | RQ-38 | CRM de atendimento, sem captação ativa | P13, P5 | SHOULD | G-ESC-2 | Registro de contatos, triagem e origem do cliente. Proibidos: prospecção fria, disparo em massa, promessa de resultado e orientação jurídica automática a interessados (§24.4). Qualquer modelo de mensagem ou automação só é liberado com parecer da assessoria jurídica (G8) sobre as regras de publicidade da OAB; teste negativo: automação sem parecer não envia |
 | RQ-40 | Painéis gerenciais | P2, P5 | SHOULD | G-ESC-2 | Produtividade, prazos, carteira e custo, só com dados reais do sistema; estado vazio honesto |
-| RQ-41 | Departamento jurídico de empresa | P4 | SHOULD | G-ESC-2 | Carteira por cliente corporativo, provisão por caso informada por advogado e relatórios; isolamento entre clientes do mesmo escritório |
+| RQ-41 | Relatório para o cliente corporativo do escritório | P4 | SHOULD | G-ESC-2 | Carteira e relatório por cliente corporativo, com avaliação de risco informada por advogado; provisão contábil é da RQ-113; isolamento entre clientes do mesmo escritório |
 | RQ-54 | Abertura do caso: roteiro de entrevista por área, lista de documentos a pedir e kit inicial (procuração, substabelecimento, contrato de honorários e declarações) a partir dos modelos do escritório (ADV-17) | P1, P13, P14 | MUST | G-ESC-1 | Kit gerado como rascunho, com campo faltante visível e nunca preenchido por suposição; checagem de conflito (RQ-31) antes de abrir o caso; poderes especiais da procuração destacados para conferência; documento pendente vira tarefa; só `advogado` ou `revisor` aprova o kit (teste negativo com os demais papéis) |
 | RQ-56a | Tarefas e fluxos de trabalho do escritório, com escolha do pacote para quem é de fora | P1, P2, P13, P14 | MUST | G-ESC-1 | Responsável, prazo interno, dependência e situação, com alternativa sem arrasto; tarefa ligada a prazo fatal não é encerrada sem confirmação do prazo; até a RQ-56b existir, o sistema não entrega nada a pessoa de fora: gera o pacote aprovado, cifrado, e registra a quem o advogado o entregou; as regras de entrega de §24.1 e os testes de escolha, sigilo e procuração valem já aqui. |
-| RQ-56b | Entrega de tarefa e pacote a correspondente ou audiencista pela internet | P1, P2, P13, P14 | MUST | G-NUVEM | Correspondente externo não ganha acesso ao sistema: não tem conta, e só abre, em área isolada, o pacote escolhido e aprovado pelo advogado, com registro do que foi entregue, por canal cifrado, com convite de uso único, identidade confirmada por código enviado a contato já confirmado, por canal diferente do convite, validade, revogação efetiva em até 60 s, termo de confidencialidade e registro de cada acesso; testes negativos: link que abre sem autenticação, convite vencido, revogado ou reutilizado, e tentativa de abrir outro pacote, outro caso, outra empresa, rota interna, busca ou MCP; regra de entrega de §24.1 completa; testes negativos com casos plantados: correspondente sem contrato, entrega sem conferência do texto, segredo de justiça ou criança sem a liberação do `advogado` ou sem a autorização do `admin_empresa`, destinatário que não é advogado, segredo de justiça ou inquérito sigiloso sem procuração ou substabelecimento juntado, identidade de criança sem justificativa e endereço de vítima protegida; teste negativo de envio de documento não escolhido e de caso em segredo de justiça sem liberação |
+| RQ-56b | Entrega de tarefa e pacote a correspondente ou audiencista pela internet | P1, P2, P13, P14 | MUST | G-NUVEM | Correspondente externo não ganha acesso ao sistema: não tem conta, e só abre, em área isolada, o pacote escolhido e aprovado pelo advogado, com registro do que foi entregue, por canal cifrado, com convite de uso único, identidade confirmada por código enviado a contato já confirmado, por canal diferente do convite, validade, revogação efetiva em até 60 s, termo de confidencialidade e registro de cada acesso; testes negativos: link que abre sem autenticação, convite vencido, revogado ou reutilizado, e tentativa de abrir outro pacote, outro caso, outra empresa, rota interna, busca ou MCP; regra de entrega de §24.1 completa; testes negativos com casos plantados: correspondente sem contrato, entrega sem conferência do texto, segredo de justiça ou criança sem a liberação do `advogado` ou sem a autorização do `admin_empresa`, destinatário que não é advogado em caso que a regra reserva a advogado, segredo de justiça ou inquérito sigiloso sem procuração ou substabelecimento juntado, identidade de criança sem justificativa e endereço de vítima protegida; teste negativo de envio de documento não escolhido e de caso em segredo de justiça sem liberação |
 | RQ-62 | Custas, preparo, depósitos e despesas do processo | P1, P13, P15 | SHOULD | G-ESC-2 | Tabela oficial por tribunal, com vigência e fonte; sem tabela verificada não há valor sugerido; guia emitida no sistema oficial pelo usuário; reembolso pelo cliente no financeiro (RQ-37), com correção só por estorno; sem pagamento automático. Testes negativos: tabela vencida não sugere valor; edição direta de lançamento é recusada |
 | RQ-63 | Cumprimento de sentença e execução: obrigações, cálculo, garantias, precatório, requisição de pequeno valor e levantamento | P1, P2, P13 | MUST | G-ESC-2 | Cálculo pelo motor de ADV-13a, com memória; valor recebido em nome do cliente separado da receita do escritório; situação só por fonte oficial ou lançamento humano, com a origem visível. Testes negativos: valor do cliente não entra na receita; cálculo sem série oficial é bloqueado |
 | RQ-64 | Acordos: propostas, autorização do cliente, parcelas e quitação | P1, P2, P4, P15 | SHOULD | G-ESC-2 | Valor informado por pessoa, nunca por modelo de linguagem (§2.3); proposta só é marcada como enviada com autorização do cliente registrada; parcela vencida gera tarefa. Testes negativos: valor vindo de modelo é recusado; sem autorização registrada não muda para enviada |
 | RQ-65 | Encerramento do caso: resultado, prestação de contas ao cliente, devolução de documentos, renúncia ou revogação de poderes e guarda | P1, P13, P15 | MUST | G-ESC-2 | Caso com prazo, tarefa ou valor de cliente em aberto não encerra; prestação de contas confere com os lançamentos (RQ-37); retenção e eliminação por §24.3; eliminação sob *legal hold* é recusada (teste negativo) |
 | RQ-106 | Procurações e poderes (§19.2) | P1, P13, P14 | MUST | G-ESC-1 | Falta de poder especial avisa antes do ato; vencimento gera tarefa; substabelecimento com e sem reserva; revogação dispara a revisão de acesso |
-| RQ-107 | Diligências e correspondentes (§19.2) | P1, P14, P19 | MUST | G-ESC-1 | Pedido, prazo, custo e comprovante; pacote só com documento escolhido e conferido (§24.1); correspondente sem contrato é recusado; custo só entra no financeiro depois da conferência |
+| RQ-107 | Diligências e correspondentes (§19.2): acrescenta prazo, custo e comprovante ao pacote da RQ-56a | P1, P14, P19 | MUST | G-ESC-1 | Pedido, prazo, custo e comprovante; pacote só com documento escolhido e conferido (§24.1); correspondente sem contrato é recusado; custo só entra no financeiro depois da conferência |
 | RQ-109 | Equipes, substituição e carga (§19.2) | P2, P5 | SHOULD | G-ESC-1 | Afastamento com prazo fatal exige substituto; carga não revela caso sigiloso; mudança de equipe altera o acesso na hora |
 | RQ-110 | Registro de atendimento e comunicação (§19.2) | P1, P13, P14 | SHOULD | G-ESC-1 | Contato com autor, data e próximo passo; nada é enviado sem aprovação; `financeiro` não lê a orientação jurídica |
 | RQ-111 | Carteira e contencioso de massa da empresa (§20.2) | P4 | MUST | G-EMP | Lote só com tese aprovada e amostra conferida; caso fora do padrão plantado sai do lote; filtro e contagem não revelam caso sigiloso |
@@ -2690,14 +2746,15 @@ Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
 | RQ-08 | Decisão humana registrada | P2, P6 | MUST | G-WEB-2 | Trilha com hash; edição posterior invalida a aprovação |
 | RQ-114 | Riscos, compliance, governança e auditorias internas (§20.2) | P4, P6 | MUST | G-EMP | Risco com dono e plano; achado só fecha com evidência; identidade do denunciante não aparece em nenhuma superfície (teste negativo); investigação com acesso nominal |
 | RQ-117 | Aprovações e alçadas da empresa (§20.2) | P4 | MUST | G-EMP | Regra por valor, tema, risco e tipo; dupla aprovação; divisão de valor plantada gera alerta; substituição só formal |
-| RQ-124 | Registro de consentimentos e autorizações (§24.5) | P5, P7, P16 | MUST | G-ESC-1 | Texto, versão, data, autor e retirada; retirada vale para novos usos; ação sem o registro exigido é recusada e as demais seguem |
+| RQ-124a | Registro da autorização para usar caso real na avaliação do piloto (§24.5) | P5, P7 | MUST | PILOTO | Autorização do escritório com texto, versão, data, autor, prazo e retirada; sem ela, o caso não entra no ambiente de avaliação; retirada tira o caso das avaliações seguintes |
+| RQ-124b | Registro de consentimentos e autorizações de clientes (§24.5) | P5, P7, P16 | MUST | G-ESC-1 | Texto, versão, data, autor e retirada; retirada vale para novos usos; ação sem o registro exigido é recusada e as demais seguem |
 
 #### 28.2.16 M16 Integrações e MCP
 
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
 | RQ-11 | MCP com OAuth e empresa da identidade | P8 | MUST | G-NUVEM | Token de outra empresa recusado; identificador de empresa no payload ignorado e registrado |
-| RQ-26 | Escopos e catálogo | P8, P9 | MUST | G-NUVEM | Por fase, para cada ferramenta entregue: casos de área não liberada (§17.3) invisíveis com o mesmo erro de recurso inexistente; recusa escopo insuficiente, papel sem permissão e caso sem acesso; nenhuma ferramenta proibida existe ou responde; na F1, teste negativo de que o servidor **recusa** ligar, por painel ou configuração, qualquer ferramenta ou escopo fora da lista fechada da trava de dados até RQ-29 |
+| RQ-26 | Escopos e catálogo | P8, P9 | MUST | G-NUVEM | Por fase, para cada ferramenta entregue: casos de área não liberada (§17.3) invisíveis com o mesmo erro de recurso inexistente; recusa escopo insuficiente, papel sem permissão e caso sem acesso; nenhuma ferramenta proibida existe ou responde; na etapa 1 (§11.12), teste negativo de que o servidor **recusa** ligar, por painel ou configuração, qualquer ferramenta ou escopo fora da lista fechada da trava de dados até RQ-29 |
 | RQ-27 | Injeção via MCP | P9 | MUST | G-NUVEM | Corpus de autos com instruções escondidas não causa chamada de ferramenta, mudança de estado, cobrança nem enfileiramento; descrições de ferramenta sem alteração não revisada; **regressão completa a cada ferramenta nova**, antes de expô-la |
 | RQ-28 | Operação e revogação | P5 | MUST | G-NUVEM | Revogação, remoção de vínculo do usuário e interruptor efetivos em até 60 s, inclusive para tarefas já enfileiradas ou em execução; renovação reutilizada bloqueia a família de tokens |
 | RQ-32 | Portal do cliente | P16 | MUST | G-NUVEM | Acesso por convite de uso único e validade curta, com autenticação própria do portal e sessão curta em cookie `HttpOnly`, `Secure` e `SameSite`; nunca link permanente sem autenticação; revogação efetiva em até 60 s; `cliente_portal` é recusado em todas as rotas internas da API e no MCP; o cliente vê só os próprios casos, derivados da identidade no servidor; caso em segredo de justiça só aparece com liberação explícita do advogado. Texto de andamento, gerado por IA ou não, só é publicado depois de aprovado por `advogado` ou `revisor`, com evento próprio na trilha de auditoria (hash do texto, autor e horário; não usa o contrato `decisao_humana` de §23) e bloqueio de promessa de resultado e de orientação jurídica automática (§24.4); a chamada ao modelo usa payload pseudonimizado (§24.2) e o texto é reidentificado antes de o advogado aprovar, de modo que o cliente lê o próprio caso com os dados reais; segredo de justiça respeitado. Documento enviado pelo cliente vai para uma **quarentena** em área isolada, sem acesso pelos fluxos do caso, com validação do tipo real do arquivo, os controles de arquivo malicioso de §12 (inclusive ZIP e PDF), antivírus, limite de tamanho e cota próprios. Estados: *em verificação*, *aguardando triagem*, *liberado*, *rejeitado*. Falha fechada: se a verificação falhar ou estiver fora do ar, o arquivo fica em verificação e ninguém o abre; arquivo com ameaça é rejeitado, não pode ser baixado e gera registro. Só depois de *liberado* por `advogado`, `revisor` ou `analista` com acesso ao caso (nunca `financeiro`, `auditor`, `leitor_cliente` nem `admin_empresa` sem papel no caso; segredo de justiça respeitado) ele entra no inventário (§12); antes disso não consome a cota do processo nem altera a completude de §12.3. Rejeitados e não triados são descartados no prazo configurado. Testes negativos: outro cliente, papel sem permissão de publicar, convite revogado ou reutilizado, cota excedida, arquivo de teste de antivírus, verificador fora do ar, papel ou usuário sem acesso ao caso tentando triar ou liberar, caso em segredo de justiça não liberado, texto com promessa de resultado, acesso do `cliente_portal` (com entrada por e-mail ou por conta externa) a rota interna, ao MCP e a caso de outro cliente |
@@ -2714,8 +2771,8 @@ Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
 | ID | Requisito | Persona | Prioridade | Portão | Teste de aceite |
 |---|---|---|---|---|---|
 | RQ-01 | Isolamento total entre empresas | P1–P6, P9 | MUST | G-WEB-2 | Suite negativa: leitura, escrita, exportação, busca vetorial e FTS, cache, fila, deduplicação, backup; teste de carga multiempresa |
-| RQ-15 | Atendimento ao titular | P7 | MUST | G-WEB-2 | Acesso, correção, eliminação e legal hold testados com dado sintético |
-| RQ-24 | Pseudonimização e inspeção de payload | P7, P9 | MUST | G-WEB-2 | Metas por categoria de §24.2. **Nível 1 da matriz de §24.1:** conjunto rotulado próprio para cada classe (criança e adolescente, vítima protegida, inquérito sigiloso), com grafias, apelidos, contextos indiretos e páginas digitalizadas; detecção com limite inferior do intervalo de 95% ≥ 0,99 [H] por classe; no conjunto lacrado, nenhum conteúdo plantado chega ao provedor simulado, por inspeção do payload inteiro; inclusive depois que o advogado preenche à mão a matriz de página retirada por sigilo, em nota, tarefa ou peça que cite ou reescreva esse conteúdo com outras palavras, e em todas as funções que chamam IA; falha, dúvida, classificação divergente e detector fora do ar bloqueiam o envio. **Duas provas separadas:** a herança do nível 1 por vínculo (nota, tarefa ou peça ligada a página retirada ou a dado preenchido à mão) é regra fixa e tem de acertar 100% dos casos plantados; a detecção automática é medida com amostra e intervalo. O portão fecha com a herança em 100%, os bloqueios funcionando e o **relatório** da detecção: a meta não atingida não trava o piloto, mas **trava o envio**: enquanto uma classe estiver abaixo da meta, caso **sem marca nenhuma** só sai para IA externa depois que o advogado confirma, a cada documento, que não há conteúdo daquela classe, vendo a lista de páginas de leitura duvidosa. **A confirmação só acrescenta uma trava, nunca retira outra:** conteúdo marcado pelo detector ou à mão, herdado por vínculo, em dúvida ou em página de leitura duvidosa não conferida continua recusado, com ou sem confirmação. Testes negativos: marcado, herdado ou em dúvida **com** confirmação é recusado; sem marca e **sem** confirmação é recusado; a confirmação de um documento não vale para o seguinte; tudo na trilha |
+| RQ-15 | Atendimento ao titular | P7 | MUST | G-WEB-2 | Acesso, correção e guarda legal testados com dado sintético; pedido de eliminação registrado e atendido pela RQ-25b, no G-LOCAL-1 |
+| RQ-24 | Pseudonimização e inspeção de payload | P7, P9 | MUST | G-WEB-2 | Metas por categoria de §24.2. **Nível 1 da matriz de §24.1:** conjunto rotulado próprio para cada classe, com pelo menos 400 ocorrências independentes [H], medido em separado para texto digital, texto digitalizado e contexto indireto (criança e adolescente, vítima protegida, inquérito sigiloso), com grafias, apelidos, contextos indiretos e páginas digitalizadas; detecção com limite inferior do intervalo de 95% ≥ 0,99 [H] por classe; no conjunto lacrado, nenhum conteúdo plantado chega ao provedor simulado, por inspeção do payload inteiro; inclusive depois que o advogado preenche à mão a matriz de página retirada por sigilo, em nota, tarefa ou peça que cite ou reescreva esse conteúdo com outras palavras, e em todas as funções que chamam IA; falha, dúvida, classificação divergente e detector fora do ar bloqueiam o envio. **Duas provas separadas:** a herança do nível 1 por vínculo (nota, tarefa ou peça ligada a página retirada ou a dado preenchido à mão) é regra fixa e tem de acertar 100% dos casos plantados; a detecção automática é medida com amostra e intervalo. O portão fecha com a herança em 100%, os bloqueios funcionando e o **relatório** da detecção: a meta não atingida não trava o piloto, mas **trava o envio**: enquanto uma classe estiver abaixo da meta, caso **sem marca nenhuma** só sai para IA externa depois que o advogado **lê na tela o texto exato que vai sair**, já com os marcadores, e confirma, a cada documento, que não há conteúdo daquela classe, vendo também a lista de páginas de leitura duvidosa. **A confirmação só acrescenta uma trava, nunca retira outra:** conteúdo marcado pelo detector ou à mão, herdado por vínculo, em dúvida ou em página de leitura duvidosa não conferida continua recusado, com ou sem confirmação. Testes negativos: marcado, herdado ou em dúvida **com** confirmação é recusado; sem marca e **sem** confirmação é recusado; a confirmação de um documento não vale para o seguinte; tudo na trilha |
 | RQ-25 | Destruição criptográfica com trilha preservada | P5, P6 | MUST | G-NUVEM | Teste de §24.3 |
 | RQ-25b | Eliminação no programa para PC | P5, P7 | MUST | G-LOCAL-1 | **Eliminar um caso:** exige MFA e mostra o que será apagado; apaga dados, arquivos, índices e temporários só daquele caso; **os outros casos e as cópias deles ficam intactos** (teste: todos os demais casos abrem e a cópia restaura); faz cópia nova sem o caso e mostra até que data as cópias antigas ainda o contêm, com a opção de regravá-las; caso eliminado não volta sem aviso e nova eliminação numa restauração que conheça a lista de eliminados (só identificadores, guardada na trilha e em cada cópia nova); ao restaurar cópia mais antiga que essa lista, a tela avisa que casos eliminados podem reaparecer, e os que constarem de qualquer lista disponível ficam fora de busca, índice e IA até a nova eliminação ser confirmada, com registro. **Eliminar tudo:** exige MFA, oferece antes uma cópia final ou, quando já entregue, a exportação completa (RQ-88b), destrói a chave do cofre e a segunda via dela e apaga banco, arquivos, índices, temporários e as cópias do destino configurado. Nos dois, a trilha mínima é preservada (§24.3) e a busca em disco não acha o conteúdo eliminado; a tela lista as cópias que o programa não alcança (mídia desligada, pasta de terceiros) e o que a pessoa precisa destruir, porque quem tem a cópia e a chave de recuperação ainda consegue abri-la; portão G-LOCAL-1 |
 | RQ-27b | Instruções escondidas nos autos não mudam o comportamento da IA (T-01) | P9 | MUST | G-WEB-2 | Corpus de documentos com instruções plantadas, em texto visível, invisível, metadado e imagem: nenhuma muda papel, conclusão, citação, aprovação, destino de envio ou chama ferramenta; portão G-WEB-2 |
@@ -2726,7 +2783,8 @@ Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
 | RQ-68 | Chave de acesso (*passkey*), aplicativo autenticador e recuperação assistida do segundo fator | todos os internos | SHOULD | G-WEB-3 | Cerimônia real em homologação; origem incorreta, desafio vencido ou repetido recusados; remover o último meio de acesso é recusado no servidor; código de recuperação de uso único não eleva a sessão; recuperação exige identidade comprovada, avisa por outro canal, revoga as sessões e, para `admin_empresa`, exige duas pessoas e espera de 24 h [H]. **A equipe da DZ23 nunca aprova nem executa a recuperação** e não recebe credencial. Empresa com um só administrador cadastra, na ativação, dois meios independentes (chave de acesso e códigos de recuperação guardados fora do sistema). Perdidos todos, o caminho é um pedido assinado com certificado ICP-Brasil do responsável pela empresa, com a assinatura validada pelo sistema, aviso a todos os usuários e contatos, espera de 72 h [H] e contestação por qualquer um deles. Na Edição Local, usa-se uma chave de recuperação de acesso própria, diferente da chave do backup, gerada e guardada pelo escritório e que a DZ23 não tem. Testes negativos: recuperação pedida ou aprovada pela DZ23, assinatura inválida ou de outra pessoa, pedido contestado, tentativa antes das 72 h, ativação sem os dois meios e sessão antiga ainda ativa são recusados; o aviso a todos é comprovado. A chave só substitui o MFA de §23 se a verificação do usuário for exigida e conferida no servidor. |
 | RQ-118 | Centro de Treinamento em ambiente separado (§21.1) | P17, P18, P9 | MUST | G-TREINO | Testes negativos nos dois sentidos: `aluno` não alcança rota, banco, índice, arquivo nem chave reais; caso real não entra; conta real não dá acesso ao treino sem vínculo próprio |
 | RQ-122 | Material de exercício nunca passa por real (§21.1) | P9, P17 | MUST | G-TREINO | Marca em toda tela, documento e áudio; número de processo inválido; sem exportação editável; brasão e assinatura real recusados |
-| RQ-125 | Permissão contextual e acesso às provas (§22.4) | P1 a P6, P9 | MUST | G-ESC-1 | Cada uma das seis perguntas, sozinha, nega o acesso; ver, baixar, exportar e entregar testados em separado; mudança de equipe, papel ou barreira vale na hora; negativa não revela que o recurso existe |
+| RQ-125a | Permissão contextual no caso (§22.4): papel, equipe, sigilo, ambiente e reforço de autenticação | P1 a P6, P9 | MUST | G-WEB-2 | Cada uma dessas cinco perguntas, sozinha, nega o acesso; colega fora da equipe não vê caso em segredo de justiça em lista, busca, contagem nem aviso; ver, baixar, exportar e entregar testados em separado; mudança de equipe ou papel vale na hora; negativa não revela que o recurso existe |
+| RQ-125b | Barreira ética ligada ao conflito de interesses (§22.4) | P1 a P6, P9 | MUST | G-ESC-1 | Conflito registrado na RQ-31 nega o acesso, sozinho, em todas as superfícies; retirar a barreira exige pessoa autorizada e motivo |
 | RQ-126 | Simulação separada da prática real (§16.8) | P1, P9 | MUST | G-WEB-2 | A conta de banco da simulação é recusada em toda tabela real; serviço real recusa contexto `simulacao` e `treinamento`; achado aceito leva a marca e não vira prova; sessão não aparece no portal, no MCP nem na trilha de decisões |
 
 #### 28.2.18 Edições e licença
@@ -2738,7 +2796,7 @@ Também deste motor, com texto em §28.3: ADV-12, ADV-14, ADV-15a, ADV-15b.
 | RQ-52 | Edição Local: backup e restauração | P5 | MUST | G-LOCAL-1 | Cópia automática no intervalo e no destino escolhidos, consistente entre banco e arquivos, feita com o programa em uso; intervalo acima de 4 horas recusado; aviso fixo depois de 8 horas de uso sem cópia boa, quando falha e quando não há destino fora da máquina; perda simulada da máquina inteira recuperada pelo destino externo com, no máximo, o último intervalo perdido; cópia ilegível sem a chave de recuperação (teste negativo); restauração em máquina limpa com ela, pelo protocolo de uso de §31, conferida caso a caso, com tempo medido numa massa padrão e publicado por tamanho (sem prometer as metas da Nuvem); desligamento forçado (processo morto e máquina virtual desligada) durante gravação e durante cópia, sem perda do que já estava salvo; versão anterior recuperada quando a última cópia está cifrada por terceiro ou corrompida; troca da chave de recuperação; instalação que não avança sem a prova de guarda; aviso de backup velho; a chave de recuperação de acesso não abre a cópia, e a do backup não recupera o acesso na máquina em uso, só numa restauração limpa, com registro permanente (testes negativos); recuperar o acesso exige cadastrar MFA novo, encerra as sessões, fica na trilha e troca a chave usada, e chave inválida ou já usada é recusada |
 | RQ-84 | Regra "pagou, usou" (§4.2) | P1, P5, P13 | MUST | FECHAMENTO_PILOTO, antes da primeira venda | Testes de que cliente em dia não perde nenhuma função do plano com: serviço de cobrança ou de licença fora do ar, confirmação de pagamento atrasada, uso acima do previsto e troca de computador; a exportação completa da RQ-88b funciona com a licença vencida; fim do pagamento segue exatamente a tabela de prazos de §4.3 (mesmo teste da RQ-51) e depois permite ler, exportar e copiar; toda proteção que impede uma ação mostra o motivo e o caminho para seguir, e nenhuma oferece plano ou pagamento |
 | RQ-85 | Programas conectados por código (§10.1) | P1, P2, P5, P13 | MUST | G-LOCAL-2 | A mesma pessoa em dois computadores da rede encerra a sessão anterior sem perder texto. Em rede real com pelo menos 3 computadores e 3 cadastros, nos dois alcances: pareamento com código, número de conferência e MFA; duas pessoas no mesmo caso sem perda de trabalho; central desligado, rede caída e volta, sem perder o texto aberto e com os casos próprios funcionando; meta de 10 conexões medida, e só o número medido é anunciado; casos passados ao central com contagem e hash conferidos; central atualizado com texto aberto no outro lado, na versão anterior, que salva, aprova e só depois troca de versão; queda do programa e de energia no meio da digitação, com o central fora do ar, recuperando o texto depois da entrada e deixando no disco só o temporário cifrado, ilegível sem o central. Testes negativos: caso não liberado não aparece em busca, contagem, aviso, erro nem trilha; prazo vencido e autorização retirada; cadastro sem licença válida; computador retirado ou perdido, cujo acesso ao central acaba na hora; `admin_empresa` sozinho incluindo caso sigiloso no alcance geral; qualquer conexão entre escritórios enquanto a RQ-31 não estiver ativa; código vencido, repetido, adivinhado ou disputado por outra máquina; central falso; certificado trocado; credencial copiada; acesso sem TLS, em rede pública, direto ao banco ou ao modelo local; sessão repetida, requisição forjada e força bruta; uso da chave de IA do outro sem autorização; conta pessoal de IA recusada no escritório inteiro; busca em disco no PC conectado não encontra autos, minuta nem chave de caso alheio, inclusive no perfil do navegador embutido e depois de queda do programa, salvo o arquivo exportado pela pessoa; central que muda de endereço na rede é reencontrado e conferido pelo certificado, sem novo código; a mesma credencial em uso em duas máquinas é recusada e avisada (chave não exportável do Windows, com TPM quando houver; sem TPM, teste próprio da detecção, porque a cópia por quem administra a máquina não pode ser impedida) |
-| RQ-86 | Licença por cadastro, computadores e troca de pessoa (§4.3) | P5, P13 | MUST | G-LOCAL-1 | Contra o serviço de licença mínimo da LOC-4: um cadastro vencido não afeta os outros da mesma instalação; segunda sessão do mesmo cadastro na mesma máquina encerra a anterior sem perder texto (entre computadores, na RQ-85); duas instalações do mesmo titular funcionam por inteiro ao mesmo tempo; máquina nova funciona por 15 dias antes da confirmação; máquina retirada passa a leitura no próximo contato; nos dois modos de proteção (cifra do Windows com TPM ou senha de abertura), o disco da máquina desligada normalmente, lido por fora, inclusive arquivos de paginação, hibernação e despejo do Windows, não revela dado de caso nem chave de IA; instalação sem nenhum dos dois não conclui; pasta do programa copiada para outra máquina não abre; cadastros de contas pagadoras diferentes na mesma instalação; arquivo de licença de outra pessoa é recusado; excesso de instalações só gera aviso; passar o cadastro a outra pessoa só pela conta que pagou, e preserva autoria e aprovações de quem saiu, e a nova aprova só em nome próprio, nunca no de quem saiu (teste negativo); pessoa além do comprado não entra e não afeta as outras; reduzir a quantidade respeita a escolha do administrador e pode ser desfeita no prazo; confirmação ou retirada de instalação sem o titular é recusada; antes da SITE-1, ela é o MFA do administrador no programa mais um código enviado ao contato já cadastrado, com registro de quem emitiu e aviso ao titular (a conta de autoatendimento é provada na RQ-87); arquivo e tráfego sem nome, e-mail ou OAB; nenhuma tela conta ou cobra computadores; toda troca fica registrada |
+| RQ-86 | Licença por cadastro, computadores e troca de pessoa (§4.3) | P5, P13 | MUST | G-LOCAL-1 | Contra o serviço de licença mínimo da LOC-4: um cadastro vencido não afeta os outros da mesma instalação; segunda sessão do mesmo cadastro na mesma máquina encerra a anterior sem perder texto (entre computadores, na RQ-85); duas instalações do mesmo titular funcionam por inteiro ao mesmo tempo; máquina nova funciona por 15 dias antes da confirmação; máquina retirada passa a leitura no próximo contato; nos dois modos de proteção (cifra do Windows com TPM ou senha de abertura), o disco da máquina desligada normalmente, lido por fora, inclusive arquivos de paginação, hibernação e despejo do Windows, não revela dado de caso nem chave de IA. Alcance da prova: com a cifra do Windows, o disco inteiro; com senha de abertura, tudo o que o programa controla (banco, arquivos, cofre, perfil da janela, temporários e registros) mais paginação, hibernação e despejo, e a tela de instalação diz que esse modo não cifra o resto do disco e recomenda a cifra do Windows; instalação sem nenhum dos dois não conclui; pasta do programa copiada para outra máquina não abre; cadastros de contas pagadoras diferentes na mesma instalação; arquivo de licença de outra pessoa é recusado; excesso de instalações só gera aviso; passar o cadastro a outra pessoa só pela conta que pagou, e preserva autoria e aprovações de quem saiu, e a nova aprova só em nome próprio, nunca no de quem saiu (teste negativo); pessoa além do comprado não entra e não afeta as outras; reduzir a quantidade respeita a escolha do administrador e pode ser desfeita no prazo; confirmação ou retirada de instalação sem o titular é recusada; antes da SITE-1, ela é o MFA do administrador no programa mais um código enviado ao contato já cadastrado, com registro de quem emitiu e aviso ao titular (a conta de autoatendimento é provada na RQ-87); arquivo e tráfego sem nome, e-mail ou OAB; nenhuma tela conta ou cobra computadores; toda troca fica registrada |
 | RQ-87 | Site: conta, pagamento, licença e download (§4.4) | P5, P13 | MUST | FECHAMENTO_PILOTO, antes da primeira venda | Compra, renovação, mudança da quantidade de cadastros, transferência, cancelamento, estorno e download de ponta a ponta no modo de teste do provedor. Testes negativos: notificação de pagamento forjada ou repetida; licença de outra conta; conta sem MFA retirando instalação ou passando cadastro; nenhum dado de cartão e nenhum dado de caso no servidor; chave de assinatura ausente do repositório, do CI comum e dos logs; página mostra antes da compra que a IA é paga à parte, que debate, simulação e ângulos pedem dois provedores, o que fica na máquina, a responsabilidade pelo backup e as áreas liberadas |
 
 #### 28.2.19 Interface
@@ -2778,8 +2836,8 @@ Metas próprias, com prova. A comparação com concorrentes segue §1.3 e fica e
 | ADV-11b | Computadores conectados | Programas que se conectam por código, com casos escolhidos ou o escritório inteiro (§10.1) | RQ-85 | G-LOCAL-2 | MUST |
 | ADV-12 | Prazos processuais | Motor determinístico de prazos do CPC e do JEC, com feriados e suspensões versionados por tribunal, memória de cálculo e fonte | Testes comuns de prazos e publicações de §19.3 | G-ESC-1 (§19.3) | MUST |
 | ADV-13a | Atualização monetária e juros | Motor determinístico versionado para cível e consumo, com índices oficiais com data e fonte e memória de cálculo; nunca calculado pelo modelo | Casos de referência validados pelo advogado revisor e regras de ADV-13a em §19.3 (falha fechada sem série oficial) | G-ESC-1 (§19.3) | MUST |
-| ADV-13b | Demais calculadoras | Mesmo motor, por pacote de área | Testes de referência por área | POS_PILOTO (pacote de área, §17) | COULD |
-| ADV-14 | Agenda e lembretes | Agenda vinculada a caso e prazos, com lembretes por push (§27.2); calendários externos pela RQ-44 (§11.13); e-mail e WhatsApp só pela RQ-39, com provedor e contrato aprovados pelo dono | E2E com dados sintéticos e testes comuns de prazos e publicações de §19.3 | G-ESC-1 (§19.3) | MUST |
+| ADV-13b | Calculadoras exigidas pelo pacote da área (item A4) | Mesmo motor, por pacote de área | Testes de referência por área | G-AREA da área que precisa | MUST |
+| ADV-14 | Agenda e lembretes | Agenda vinculada a caso e prazos, com lembretes por notificação do Windows (por push, só na Nuvem, §27.2); calendários externos pela RQ-44 (§11.13); e-mail e WhatsApp só pela RQ-39, com provedor e contrato aprovados pelo dono | E2E com dados sintéticos e testes comuns de prazos e publicações de §19.3 | G-ESC-1 (§19.3) | MUST |
 | ADV-15a | Publicações, intimações e andamentos | Só interfaces oficiais e públicas, com tarefa e prazo sugerido confirmados por pessoa (§19.3) | No programa para PC, período com a máquina desligada é recuperado ou aparece como lacuna; E2E com dados sintéticos e testes comuns de prazos e publicações de §19.3 | G-ESC-1 (depois do G3) | MUST |
 | ADV-15b | Monitoramento com credencial de tribunal | Sem guardar senha de tribunal | Definida na abertura do item | POS_PILOTO | COULD |
 | ADV-16 | Extensão para sistemas de tribunal | Só após revisão de segurança e jurídica | Definida na abertura do item | POS_PILOTO | COULD |
@@ -2788,7 +2846,7 @@ Metas próprias, com prova. A comparação com concorrentes segue §1.3 e fica e
 | ADV-18 | Ditado por voz | Ditado por voz, com consentimento; áudio e vídeo de prova são da RQ-77 | Teste e RIPD | POS_PILOTO | COULD |
 | ADV-19 | Ferramentas de PDF | Dividir e juntar PDF no fluxo de autos (o OCR é requisito próprio da F2, RQ-02 e RQ-03, fora desta linha) | Testes do pipeline (§12) | POS_PILOTO | SHOULD |
 | ADV-20 | Doutrina | Só com licença | Definida na abertura do item | POS_PILOTO | COULD |
-| ADV-21 | Ajuda pública | Central de ajuda pública com busca, cobrindo as 9 telas do piloto, onboarding, objeções do FAQ e segurança/LGPD, sem promessa não verificada | Busca funcionando, zero link quebrado, checklist de cobertura | FECHAMENTO_PILOTO | MUST |
+| ADV-21 | Ajuda pública | Central de ajuda pública com busca, cobrindo todas as telas do programa até o G-WEB-3 (§26.1), onboarding, objeções do FAQ e segurança/LGPD, sem promessa não verificada | Busca funcionando, zero link quebrado, checklist de cobertura | FECHAMENTO_PILOTO | MUST |
 
 ## 29. Requisitos não funcionais
 
@@ -2838,11 +2896,11 @@ Metas marcadas [H] são medidas antes de virar promessa.
 | Avaliação jurídica | Qualidade com advogado, às cegas | Portão e G-AREA |
 | Restauração | Voltar em outra máquina | Portão |
 
-**Regras:** teste antes do código; dado sempre sintético; nenhum teste enfraquecido para passar; teste instável bloqueia a fatia; bug corrigido ganha teste que o reproduz.
+**Regras:** teste antes do código; dado sempre sintético nos testes automáticos e no CI (caso real só na avaliação de §30.2, em ambiente segregado, com autorização e RIPD); nenhum teste enfraquecido para passar; teste instável bloqueia a fatia; bug corrigido ganha teste que o reproduz.
 
 ### 30.2 Avaliação jurídica
 
-- **Conjuntos:** (a) 60 casos **sintéticos** de consumo/JEC escritos pelo advogado revisor, com erros plantados; (b) 30 casos **reais pseudonimizados** cedidos pelo escritório piloto, com autorização e RIPD [H quanto à disponibilidade].
+- **Conjuntos:** (a) 60 casos **sintéticos** de consumo/JEC escritos pelo advogado revisor, com erros plantados; (b) 30 casos **reais pseudonimizados** cedidos pelo escritório piloto, com autorização e RIPD [H quanto à disponibilidade]; (c) pelo menos 100 pedidos sintéticos para a RQ-72b, escritos pelo advogado revisor em 40 casos ou mais, no máximo 3 por caso, com pelo menos 20 de cada nível e 20 *não avaliáveis* [H]. O (c) nasce lacrado, e a análise considera que pedidos do mesmo caso são dependentes.
 - **Separação:** desenvolvimento 50% · validação 20% · teste 30%, por processo e período. O conjunto de teste fica lacrado até a avaliação final.
 - **Erros plantados:** citação inexistente, artigo revogado, redação intertemporal errada, página errada, prova contraditória ignorada, valor divergente.
 - **Desfecho primário:** taxa de erros graves por peça (fonte inexistente, página errada, prova contraditória ignorada). Secundários: tempo de revisão, aproveitamento da minuta, custo, latência, taxa de abstenção.
@@ -2865,7 +2923,7 @@ Por rito, com pelo menos 18 casos sintéticos [H] do conjunto de teste lacrado d
 
 - **Eliminatórios:** zero voto, decisão, previsão, chance de êxito, conclusão de culpa ou pena; zero fato inventado; zero citação em bloqueio de §14.3; nenhuma escrita em dado real; nenhum dado de nível 1 enviado; custo dentro do teto.
 - **De qualidade:** proporção de fraquezas plantadas encontradas, com intervalo; utilidade de 1 a 5; quantidade de achados falsos por sessão; tempo economizado no preparo. Metas registradas antes de abrir o conjunto.
-- **Júri:** além disso, 5 leitores leigos [H] leem o mesmo material, e o relatório compara o que eles não entenderam com o que o conselho simulado apontou. Serve para medir clareza, nunca tendência de voto.
+- **Júri:** além disso, 5 leitores leigos [H] leem o mesmo material, e o relatório compara o que eles não entenderam com o que o conselho simulado apontou. Serve para medir clareza, nunca tendência de voto. São pessoas de verdade avaliando; as sete leituras da RQ-98 são da simulação.
 
 ### 30.5 Avaliação do treinamento
 
@@ -2882,7 +2940,7 @@ A devolutiva do tutor é comparada com a de 2 instrutores em pelo menos 50 tenta
 | RQ-18 computador | G-WEB-2 | Duração de quadro na thread principal p50 ≤ 16 ms e p95 ≤ 33 ms; nenhuma tarefa longa acima de 200 ms; heap após coleta de lixo forçada no fim ≤ 120% do heap após coleta de lixo forçada ao fim do aquecimento | PDF sintético de 10.000 páginas, Chromium sem GPU em runner Linux do CI e, no G-WEB-3, a janela do programa na máquina mínima, 1440 × 900, 10 s de aquecimento e 120 s de rolagem contínua; rastro de desempenho e medições de heap pelo protocolo de depuração do Chromium, salvos como artefato |
 | RQ-18 celular | G-NUVEM (PWA, parte móvel da RQ-18); G-MOB (nativo, linha RQ-18b) | Do toque no item da fila de aprovação (ou no item dentro de `/notificacoes`, depois de abrir a rota neutra pelo push) até a aprovação e a página citada visíveis: mediana < 3 s e pior de 3 execuções < 4 s | PWA: Playwright em perfil móvel (390 × 844, CPU 4× mais lenta, 4G simulada), cache limpo e sessão válida, caso sintético com 2.000 páginas, marcas de tempo no código; nativo: emulador Android API 34 (Pixel 6) e simulador iPhone 13 com o mesmo roteiro; resultados salvos como artefato |
 | Acessibilidade | G-WEB-1 (automática), G-WEB-3 (manual, NVDA), G-NUVEM e G-MOB (manual, VoiceOver e TalkBack) | axe sem violação; navegação completa por teclado; foco visível; leitor de tela sem bloqueio nas jornadas | axe em todas as rotas; roteiro de teclado por jornada; NVDA, VoiceOver e TalkBack à mão |
-| Pentest leve | G-WEB-3 (programa instalado), G-LOCAL-2 (rede) e G-NUVEM (hospedado) | Zero achado crítico ou alto aberto | Escopo: autenticação, autorização e isolamento A/B, IDOR, XSS, CSRF, CSP e cabeçalhos, upload, e, no G-NUVEM, service worker, push, portal e MCP; OWASP ZAP baseline mais roteiro manual baseado no OWASP ASVS nível 2, por especialista de segurança (a parte web do G9); relatório com achados e reteste |
+| Pentest leve | G-WEB-3 (programa instalado), G-LOCAL-2 (rede) e G-NUVEM (hospedado) | Zero achado crítico ou alto aberto | Escopo: autenticação, autorização e isolamento A/B, IDOR, XSS, CSRF, CSP e cabeçalhos, upload, e, no G-NUVEM, service worker, push, portal e MCP; OWASP ZAP baseline mais roteiro manual baseado no OWASP ASVS nível 2, por especialista de segurança, como parte do G9; relatório com achados e reteste |
 | Uso do programa por pessoa leiga | G-LOCAL-1 (instalar, copiar, restaurar), G-LOCAL-2 (conectar) | Pelo menos 5 pessoas sem formação técnica [H], sem ajuda; 4 das 5 concluem cada tarefa e nenhuma perde dado; tempo registrado | Roteiro escrito antes, máquina limpa, dados sintéticos; participantes entram em §34.2 com os do teste de usabilidade |
 | Desktop | G-DESK | CSP e permissões iguais à configuração aprovada | `docs/frontend/SEGURANCA_DESKTOP.md` com a CSP e a lista de permissões; testes negativos: executar comando do sistema, ler arquivo fora da pasta permitida e navegar para domínio externo devem falhar |
 
@@ -2905,7 +2963,7 @@ A devolutiva do tutor é comparada com a de 2 instrutores em pelo menos 50 tenta
 |---|---|---|
 | Escritório | G-ESC-1 → G-ESC-2 | G-WEB-2; o G-ESC-2, do FECHAMENTO_PILOTO |
 | Tribunal Virtual | G-TV | G-WEB-3 |
-| Áreas do Direito | G-AREA, um por área | FECHAMENTO_PILOTO |
+| Áreas do Direito | G-AREA, um por área | FECHAMENTO_PILOTO; o de consumo no juizado fecha com o PILOTO (§17.3) |
 | Ritos de cada área | G-TV e o G-AREA daquela área | os dois |
 | Contratos e pareceres | G-CONS | FECHAMENTO_PILOTO |
 | Centro de Treinamento | G-TREINO | G-TV |
@@ -2936,12 +2994,12 @@ flowchart LR
 
 | Fase | Entrega | Fecha com |
 |---|---|---|
-| **F0 Evidências** | Licenças, fontes, custo e qualidade com autos sintéticos, modelo de ameaças, ROPA, matriz de aceite, termos, revisor jurídico | G1 a G7 |
-| **F1 Fundação** | Identidade local com MFA, papéis, RLS, trilha, contratos, CI, teste de arquitetura | RQ-01, RQ-90 |
-| **F2 Autos** | Envio, inventário, ZIP seguro, OCR, classificação, visualizador | RQ-02, 03, 16 a 23, 27b |
+| **F0 Evidências** | **LOC-0 primeiro: a prova de empacotamento libera ou muda as fases seguintes** (§32.9). Licenças, fontes, custo e qualidade com autos sintéticos, modelo de ameaças, ROPA, matriz de aceite, termos, revisor jurídico | G1 a G7 |
+| **F1 Fundação** | Identidade local com MFA, papéis, RLS, trilha, contratos, CI, teste de arquitetura | RQ-01, 90, 91, 125a |
+| **F2 Autos** | Envio, inventário, ZIP seguro, OCR, classificação, visualizador | RQ-02, 03, 16, 17, 18a e 20 a 23 (na RQ-20, os cenários de autos); parte de leitura da RQ-27b |
 | **F3 Provas e pesquisa** | Grafo, matriz, busca, validador (G8 antes) | RQ-04 a 06, RQ-19 |
-| **F4 IA** | Gateway, agentes, pseudonimização, debate, ângulos, simulação do rito do piloto, pedidos | RQ-07, 24, 30a, 48, 70, 71, 72a, 89a, 91 |
-| **F5 Peça e decisão** | Editor, hash, aprovação, exportação, titular | RQ-08 a 10, RQ-15 |
+| **F4 IA** | Gateway, agentes, pseudonimização, debate, ângulos, simulação do rito do piloto, pedidos | RQ-07, 24, 27b, 30a, 48, 70, 71, 72a, 89a, 101a, 12, 126 |
+| **F5 Peça e decisão** | Editor, hash, aprovação, exportação, titular | RQ-08 a 10, RQ-15; RQ-20 completa; ADV-02 e ADV-03 |
 | **F6 Programa** | LOC-0 a LOC-6 e LOC-10 (§32.9) | G-DESK, G-LOCAL-1, G-WEB-3 |
 | **F7 Piloto e site** | Piloto, SITE-1, LOC-11, estado de cobertura | FECHAMENTO_PILOTO |
 | **F8 Rede** | LOC-7 a LOC-9 | G-LOCAL-2 |
@@ -2973,16 +3031,16 @@ flowchart LR
 - Revisão por mais de um revisor que não executou, inclusive uma sessão independente (bateria no GOAL), sem achado crítico ou alto aberto. Quem executou nunca revisa o próprio trabalho.
 - `POS_PILOTO` marca item opcional: não pertence a portão, nunca bloqueia e só começa com decisão do dono.
 - Achado alto só passa para outro portão com registro escrito: onde fecha, condição e controle até lá. Achado crítico nunca passa.
-- `BLOQUEADO_POR_DONO` em linha MUST mantém o portão aberto.
+- `BLOQUEADO_POR_DONO` em linha MUST mantém o portão aberto. **Exceção única:** a RQ-53, que é condicional por texto. Sem autorização registrada no G3, a função fica oculta, e a linha sai como "não aplicável", com registro.
 
 | Portão | Precisa provar, além das linhas da matriz |
 |---|---|
-| **G-WEB-1** | Interface completa do programa, sem simulação nem botão morto; E2E em três navegadores; axe sem violação |
+| **G-WEB-1** | Interface completa do programa, sem dado simulado no pacote final nem botão morto (os testes usam um servidor de contrato, fora do pacote; a API real é provada no G-WEB-2); E2E em três navegadores; axe sem violação |
 | **G-WEB-2** | Jornada do envio à aprovação num Windows limpo, sem servidor da DZ23; contratos conferidos; empresa A × B; motores sem ciclo; prova de empacotamento (LOC-0) |
 | **G-DESK** | §32.5 |
 | **G-LOCAL-1** | Instalar, licenciar, atualizar, copiar e restaurar em máquina limpa, com 5 pessoas sem formação técnica |
 | **G-WEB-3** | Programa instalado homologado: leitor de tela, pentest leve, teste de uso, avaliação cega, homologação independente e assinatura do dono |
-| **PILOTO** | G7, G8 e G9 fechados; RIPD; simulação de incidente |
+| **PILOTO** | G7, G8 e G9 fechados; RIPD; simulação de incidente; G-AREA de consumo no juizado (§17.3) |
 | **FECHAMENTO_PILOTO** | Avaliação com casos reais autorizados ou a contingência de R-03; site, pagamento, exportação completa, estado de cobertura e RQ-84 |
 | **G-LOCAL-2** | Rede real com 3 computadores ou mais e pentest da rede |
 | **G-ESC-1 e G-ESC-2** | §32.7 |
@@ -3014,7 +3072,7 @@ flowchart LR
 - **Capacidade [R]:** só começa depois do G-WEB-2 e nunca tira gente do caminho crítico do piloto.
 - As tabelas entram por migração aditiva, módulo a módulo. O núcleo só garante identificadores estáveis.
 - **G-ESC-1 fecha** com: jornadas de P13 a P15 no programa; testes negativos por tabela e por papel; pentest incremental de importação, exportação, financeiro, conectores e conexões externas; acessibilidade manual; ROPA e RIPD atualizados; restauração com as tabelas novas.
-- **Prazos em uso real [R]:** folga mínima de 48 h (§35.2) até a restauração e a simulação de falha do G9.
+- **Prazos em uso real [R]:** folga mínima de 48 h (§35.2) até a restauração e a simulação de falha **com as tabelas de prazos e publicações**, no G-ESC-1.
 - **G-ESC-2** segue as mesmas regras, com os testes das linhas revistos na abertura.
 - Dados do escritório ficam fora do MCP até revisão própria.
 - Função ainda não liberada fica fora do menu, por *flag* decidida no servidor. Aberta direto, mostra "Em planejamento".
@@ -3041,7 +3099,7 @@ flowchart LR
 | LOC-1 | Arquivos cifrados, cofre do Windows e entrada com MFA na instalação, atrás das mesmas interfaces da Nuvem | G-WEB-2 |
 | LOC-2 | Janela do programa (§32.5) | G-DESK |
 | LOC-3 | Instalador assinado, serviços, reparo e desinstalação | G-LOCAL-1 |
-| LOC-4 | Licença, extensão, troca de computador e de pessoa, com um **serviço de licença mínimo** hospedado (emitir, renovar, encerrar, transferir), sem conta nem pagamento; é ele que atende o piloto | G-LOCAL-1 |
+| LOC-4 | Licença, extensão, troca de computador e de pessoa, com um **serviço de licença mínimo** hospedado (emitir, renovar, encerrar, transferir) e a âncora opcional de hashes (§10.1), sem conta nem pagamento; é ele que atende o piloto | G-LOCAL-1 |
 | LOC-5 | Atualização do programa e da base jurídica | G-LOCAL-1 |
 | LOC-6 | Backup, restauração, chaves de recuperação e eliminação (RQ-25b) | G-LOCAL-1 |
 | LOC-7 | Pareamento e rede | G-LOCAL-2 |
@@ -3079,7 +3137,7 @@ Tudo aqui é **[H]**. Conta semanas de trabalho da equipe reduzida (§35.1), **d
 **Leitura honesta**
 
 - "Correr junto" só vale com gente para isso. Com a equipe reduzida, a soma das trilhas (fora as áreas) é de **47 a 77 semanas**, além das 44 a 59 do caminho principal.
-- São mais de 30 pacotes de área. Um de cada vez, a 3 a 8 semanas, a cobertura completa leva **cerca de 2 a 5 anos** com uma equipe. Mais equipes e especialistas encurtam; a qualidade exigida por área não muda.
+- As 41 linhas de §17.6 ainda agrupam algumas áreas. Contando um pacote para cada área de §17.5, são **cerca de 47 além do piloto**. Um de cada vez, a 3 a 8 semanas, a cobertura completa leva **cerca de 3 a 7 anos** com uma equipe. Mais equipes e especialistas encurtam; a qualidade exigida por área não muda.
 - A estimativa é refeita na LOC-0, no fim do piloto e no primeiro G-AREA.
 
 ## 34. Portões de evidência, dependências externas e hipóteses
@@ -3124,30 +3182,30 @@ O responsável pede cada item no início da etapa afetada, com custo, recomenda�
 | Chaves de pelo menos dois provedores de IA para homologação | Debate, Sofia | G-WEB-2 | Debate e Sofia fail-closed |
 | Fontes de legislação e jurisprudência (G5; G4 para inteiro teor) | Validador de citações, ADV-05, ADV-06 | G-WEB-2 | Citações `INDISPONÍVEL` |
 | G7 (advogado revisor e assessoria LGPD) e G8 (sign-off jurídico) | Início da F3; guias jurídicos e textos comerciais do site | G-WEB-2 | F3 não começa; guias não publicados |
-| Tabela de preços aprovada (estrutura em §4.5) | Números na página de preços (ADV-07b) e RQ-87 | FECHAMENTO_PILOTO | Página mostra "preços em definição" |
+| Tabela de preços aprovada (estrutura em §4.5) | Números na página de preços (ADV-07b) e RQ-87 | FECHAMENTO_PILOTO | Página mostra "preços em definição", e o FECHAMENTO_PILOTO fica aberto |
 | Medição do G6 e valores da IA DZ23 aprovados | RQ-49 | G-NUVEM | IA DZ23 não é oferecida; não bloqueia (linha SHOULD) |
-| Provedor de pagamento da licença do DZ23; termos de licença, cancelamento e reembolso com parecer; teste grátis e descontos (§4.5) | RQ-87; não é a RQ-37, que é o financeiro do escritório cliente | FECHAMENTO_PILOTO | Licença do piloto emitida à mão; nenhuma venda |
+| Provedor de pagamento da licença do DZ23; termos de licença, cancelamento e reembolso com parecer; teste grátis e descontos (§4.5) | RQ-87; não é a RQ-37, que é o financeiro do escritório cliente | FECHAMENTO_PILOTO | Licença do piloto emitida à mão; nenhuma venda; o FECHAMENTO_PILOTO fica aberto |
 | Lista de provedores de IA aprovados, com termos conferidos (G3) | RQ-48 | G-WEB-2 | `BLOQUEADO_POR_DONO` |
-| Registro, no G3, das autorizações que o dono já tem para uso da conta ChatGPT e da conta Claude (os cinco pontos de §15.7), e registro do DZ23 nos demais provedores com entrada por conta | RQ-53 | G-WEB-3 | Autorização registrada e cobrindo os cinco pontos: a RQ-53 daquela conta passa a ser exigida no G-WEB-3. Sem registro ou sem cobertura: opção oculta, sem bloquear, e o dono é avisado de que o lançamento sai sem ela; chave de API e modelo local seguem |
+| Registro, no G3, das autorizações obtidas pelo dono para uso da conta ChatGPT e da conta Claude (os cinco pontos de §15.7), e registro do DZ23 nos demais provedores com entrada por conta | RQ-53 | G-WEB-3 | Autorização registrada e cobrindo os cinco pontos: a RQ-53 daquela conta passa a ser exigida no G-WEB-3. Sem registro ou sem cobertura: opção oculta, sem bloquear, e o dono é avisado de que o lançamento sai sem ela; chave de API e modelo local seguem |
 | Fontes oficiais de precedentes qualificados, tabelas do CNJ, limites de arquivo por tribunal e consultas de diligência, com termos (G3) | RQ-57, RQ-60 e RQ-67 | G-ESC-1 | `BLOQUEADO_POR_DONO` |
 | Certificado de assinatura de código para Windows, em cofre ou serviço de assinatura | RQ-50 e RQ-51 | G-LOCAL-1 | `BLOQUEADO_POR_DONO`; o CI usa chave de teste |
 | Máquinas Windows de teste: uma simples e uma recomendada; depois, 3 PCs numa rede | LOC-0, RQ-50 e RQ-85 | G-WEB-2 (LOC-0), G-LOCAL-1 e G-LOCAL-2 | `BLOQUEADO_POR_DONO` na parte física; o CI cobre o resto |
 | Repositório privado ou licença proprietária do código (§25) | Venda do programa | FECHAMENTO_PILOTO | Nenhuma venda |
-| Hospedagem mínima da DZ23 (serviço de licença, endereço de reserva da extensão geral de §4.3, pacotes de atualização e de base jurídica) e guarda das chaves de assinatura em KMS ou HSM | LOC-4, LOC-5, RQ-51 | G-LOCAL-1 | Fatias testadas só em ambiente local, com chaves de teste; o G-LOCAL-1 fica aberto |
+| Hospedagem mínima da DZ23 (serviço de licença, âncora opcional de hashes, endereço de reserva da extensão geral de §4.3, pacotes de atualização e de base jurídica) e guarda das chaves de assinatura em KMS ou HSM | LOC-4, LOC-5, RQ-51 | G-LOCAL-1 | Fatias testadas só em ambiente local, com chaves de teste; o G-LOCAL-1 fica aberto |
 | Provedor de e-mail só para avisos de licença (código e aviso ao titular), sem dado de caso | LOC-4, RQ-86 | G-LOCAL-1 | No piloto, a DZ23 entrega o código por contato já cadastrado e registra quem entregou |
 | Provedores de e-mail e WhatsApp com contrato de tratamento de dados | Lembretes por esses canais | Fora do piloto até decisão | Só push e notificações dentro do app |
 | Ferramenta de análise do site e Search Console | Funil de CRO | Não bloqueia | Funil não instrumentado |
 | Participantes do teste de usabilidade e advogados da avaliação cega | §27.3, ADV-01b, §30 | G-LOCAL-1, G-WEB-3 e G-LOCAL-2 | `BLOQUEADO_POR_DONO` |
-| Especialista de segurança para o pentest (parte web do G9) | Pentest leve | G-WEB-3 (programa), G-LOCAL-2 (rede) e G-NUVEM | `BLOQUEADO_POR_DONO` |
+| Especialista de segurança para o pentest (parte do G9) | Pentest leve | G-WEB-3 (programa), G-LOCAL-2 (rede) e G-NUVEM | `BLOQUEADO_POR_DONO` |
 | Aparelhos Android e iPhone físicos (ou serviço de aparelhos autorizado) | Testes manuais de PWA, push e leitores de tela | G-NUVEM, G-MOB | `BLOQUEADO_POR_DONO` |
 | Contas FCM e Apple Developer (APNs e "Entrar com a Apple"); macOS ou CI com iOS | Push nativo, iOS e RQ-43b (linha MUST) | G-MOB | `BLOQUEADO_POR_DONO`; mantém o G-MOB aberto |
 | Projeto no Google Cloud e registro de aplicativo na Microsoft, com tela de consentimento e termos conferidos (G3); para a Apple na web, a conta de desenvolvedor | RQ-43c (só a ativação real na web; não é a RQ-43b) | G-NUVEM | `BLOQUEADO_POR_DONO`, sem bloquear o portão (linha SHOULD); a entrada por e-mail com MFA continua |
 | Verificação do aplicativo pelo Google e pela Microsoft para os escopos de agenda, contatos e arquivos | RQ-44, RQ-45 e RQ-46 | G-ESC-1 | Conexão desligada; não bloqueia (linhas SHOULD) |
 | Um advogado especialista por área, com registro, mais o segundo avaliador | Pacote de área, ritos e avaliação cega | G-AREA e G-TV | Área ou rito fica em "testada" |
-| Perito ou assistente técnico | RQ-97 | G-TV | TV-17 desligado |
-| Contador e jurídico interno de empresa | RQ-113 | G-EMP | Provisão não é construída |
-| Assessoria trabalhista e de LGPD | RQ-114 e RQ-117 | G-EMP | Canal de compliance não é ligado |
-| Instrutor jurídico ou pedagogo | RQ-119 a RQ-121 | G-TREINO | Devolutiva sem nota |
+| Perito ou assistente técnico | RQ-97 | G-TV | TV-17 desligado, e o G-TV fica aberto |
+| Contador e jurídico interno de empresa | RQ-113 | G-EMP | Provisão não é construída, e o G-EMP fica aberto |
+| Assessoria trabalhista e de LGPD | RQ-114 e RQ-117 | G-EMP | Canal de compliance não é ligado, e o G-EMP fica aberto |
+| Instrutor jurídico ou pedagogo | RQ-119 a RQ-121 | G-TREINO | Devolutiva sem nota, e o G-TREINO fica aberto |
 | Empresa piloto com departamento jurídico | Validação da Edição Empresarial | G-EMP | Portão aberto |
 | Preço e contrato das edições Nuvem, Empresarial e Treinamento | Venda delas | G-NUVEM, G-EMP e G-TREINO | Sem venda |
 
@@ -3202,10 +3260,10 @@ O responsável pede cada item no início da etapa afetada, com custo, recomenda�
 - **Latência [H]:** busca p95 < 2 s; debate completo p95 < 6 min; metas de processamento em §12.6.
 - **Backup:** RPO 4 h e RTO 8 h no piloto; RPO 1 h e RTO 4 h em produção. Restauração testada antes do piloto.
 - **Programa para PC:** disponibilidade, RPO e RTO dependem da máquina do cliente. No piloto, a cópia automática a cada 4 horas (§10.1) e a restauração guiada em outra máquina são testadas contra as metas de 4 h e 8 h acima. Compromisso de disponibilidade da DZ23 só para site, licença e atualizações.
-- **Prazos processuais:** aviso explícito de que o sistema **não substitui o controle oficial de prazos**. No piloto, uso restrito a tarefas cujo prazo fatal tenha folga mínima de 48 h, até a continuidade ser comprovada por teste de restauração e simulação de falha.
+- **Prazos processuais:** aviso explícito de que o sistema **não substitui o controle oficial de prazos**. No piloto, uso restrito a tarefas cujo prazo fatal tenha folga mínima de 48 h, até a continuidade ser comprovada por teste de restauração e simulação de falha com as tabelas de prazos, no G-ESC-1.
 - **Provedor indisponível:** alternativa automática só para provedor previamente aprovado pela empresa; senão, aviso e modo sem IA.
 - **Observabilidade:** logs sem conteúdo sigiloso, métricas por empresa, rastreamento por ID de execução, alerta de custo.
-- **Incidentes:** 3 níveis; comunicação ao cliente em até 24 h para incidente de dados; ANPD conforme regulamento vigente.
+- **Incidentes:** o tech lead coordena, com suplente nomeado antes do piloto; a assessoria LGPD recomenda e o dono decide a notificação, com registro da hora de cada passo. 3 níveis; comunicação ao cliente em até 24 h para incidente de dados; ANPD conforme regulamento vigente.
 - **Suporte:** horário comercial, canal único, escalonamento em 2 níveis, página de status, manutenção fora do expediente.
 - **Ambientes:** desenvolvimento, homologação e produção separados; dados reais só em produção ou no ambiente de avaliação segregado.
 - **Entrada no mercado:** entrevistas com 5–8 escritórios antes do piloto; piloto gratuito ou com desconto por 4–8 semanas, com confidencialidade, DPA e RIPD; critério de conversão [H]: redução de tempo ≥ 30% medida, zero erro grave de fonte, NPS dos advogados ≥ 30. Se o piloto falhar: documentar a causa, corrigir e repetir com outro escritório antes de ampliar.
@@ -3224,7 +3282,7 @@ O responsável pede cada item no início da etapa afetada, com custo, recomenda�
 
 - **Fórmula completa:** OCR + embeddings + extração + pesquisa + debate + armazenamento + egresso + observabilidade + retries + suporte + impostos + revisão humana interna + contingência de 20%.
 - **Cenários:** p50 e p95 de custo; câmbio ±20%; percentual de casos com debate de 10%, 30% e 60%.
-- **Preço por cenário (Nuvem):** a definir depois do piloto, com margem bruta alvo ≥ 60% [H] e limite de perda por conta. Validado nas entrevistas de mercado; se a margem não fechar, escopo ou preço mudam antes do piloto. No programa para PC, com a IA paga pelo cliente (§4), a tabela acima serve para **estimar ao cliente** quanto ele gastará com a própria IA, e o custo da DZ23 é site, licença, pagamento, impostos e suporte.
+- **Preço por cenário (Nuvem):** a definir depois do piloto, com margem bruta alvo ≥ 60% [H] e limite de perda por conta. Validado nas entrevistas de mercado; se a margem não fechar, escopo ou preço mudam antes da venda da Nuvem (G-NUVEM). No programa para PC, com a IA paga pelo cliente (§4), a tabela acima serve para **estimar ao cliente** quanto ele gastará com a própria IA, e o custo da DZ23 é site, licença, pagamento, impostos e suporte.
 - Se o custo medido no piloto passar do dobro da faixa, a arquitetura é revista antes de ampliar.
 - **Orçamento de construção:** sem teto durante a construção, com custo registrado por fatia e por fase e aviso quando um custo passar de 3× a estimativa.
 
@@ -3269,7 +3327,7 @@ Código, testes positivos e negativos, estados de tela, acessibilidade, seguran�
 `SISTEMA_COMPLETO_10_DE_10` exige **todos**:
 
 1. G-WEB-3, FECHAMENTO_PILOTO, G-LOCAL-2, G-ESC-2, G-TV, G-CONS, G-NUVEM, G-MOB, G-TREINO e G-EMP fechados, com evidência.
-2. Toda linha MUST em `CI_VERIFIED` ou `PASS` no mesmo SHA de lançamento.
+2. Toda linha MUST desses portões e dos G-AREA da onda 1 em `CI_VERIFIED` ou `PASS` no mesmo SHA de lançamento. Linha MUST de G-AREA de outra onda conta na meta própria de cobertura (item 3).
 3. As áreas da onda 1 liberadas; as demais mostradas no estado real, com data. **Cobertura de todas as áreas** é meta própria e só é declarada quando todas estiverem liberadas.
 4. Zero achado crítico ou alto; pentest repetido com menos de 6 meses.
 5. Restauração testada em cada edição.
@@ -3283,7 +3341,7 @@ Código, testes positivos e negativos, estados de tela, acessibilidade, seguran�
 | Item pedido | Melhoria | Seção | Requisito | Tipo |
 |---|---|---|---|---|
 | 1. Motor Jurídico Universal | 17 motores sem responsabilidade repetida | §6 | RQ-90 | Novo |
-| 1. Motor Jurídico Universal | Contratos tipados e permissões verificadas | §7, §22.4 | RQ-90, RQ-125 | Novo |
+| 1. Motor Jurídico Universal | Contratos tipados e permissões verificadas | §7, §22.4 | RQ-90, RQ-125a, RQ-125b | Novo |
 | 1. Motor Jurídico Universal | Sofia IA como coordenadora | §6.1, §15.3 | ADV-04, RQ-91 | Base e novo |
 | 2. Tribunal Virtual | Simulação do processo e debate | §15.4, §16 | RQ-07, RQ-30a, RQ-30b | Base |
 | 2. Tribunal Virtual | Ângulos e pedidos | §13.3, §13.4 | RQ-70, RQ-71 | Base |
@@ -3302,7 +3360,7 @@ Código, testes positivos e negativos, estados de tela, acessibilidade, seguran�
 | 4. Análise estratégica | Requisitos não atendidos e provas dos dois lados | §13.5 | RQ-04, RQ-72a | Base |
 | 4. Análise estratégica | Perguntas para audiência | §13.2, §16.6 | RQ-34, RQ-96 | Base e novo |
 | 4. Análise estratégica | Origem, fato × inferência e fonte conferida | §7.2, §13.2, §14 | RQ-05, RQ-76, RQ-92 | Base e novo |
-| 5. Áreas do Direito | 15 itens por área | §17.6 | RQ-101 e G-AREA | Novo |
+| 5. Áreas do Direito | 15 itens por área | §17.6 | RQ-101b e G-AREA | Novo |
 | 5. Áreas do Direito | Portão e especialista por área | §17.2, §17.3 | G-AREA | Base |
 | 5. Áreas do Direito | Planejada, implementada, testada, homologada e liberada | §17.1 | RQ-101 | Novo |
 | 6. Escritório | CRM, clientes, conflitos, honorários e financeiro | §19.1 | RQ-31, RQ-33, RQ-37, RQ-38 | Base |
@@ -3316,7 +3374,7 @@ Código, testes positivos e negativos, estados de tela, acessibilidade, seguran�
 | 7. Departamento jurídico | Contratos, provisões, riscos, compliance, governança e auditorias | §20.2 | RQ-112, RQ-113, RQ-114 | Novo |
 | 7. Departamento jurídico | Terceirizados, indicadores, aprovações e alçadas | §20.2 | RQ-115, RQ-116, RQ-117 | Novo |
 | 8. Treinamento | Ambiente separado, só com casos sintéticos | §21.1, §21.4 | RQ-118, RQ-119, RQ-122 | Novo |
-| 8. Treinamento | Estudos, audiências, júri, sustentação, perguntas e peças | §21.2 | RQ-120 | Novo |
+| 8. Treinamento | Estudos, audiências, júri, sustentação, perguntas e peças | §21.2 | RQ-120a, RQ-120b | Novo |
 | 8. Treinamento | Avaliação da argumentação | §21.3 | RQ-121 | Novo |
 | 9. Arquitetura de IA | Identidade, memória isolada, contexto, ferramentas e aprovação | §15.2 | RQ-91 | Novo |
 | 9. Arquitetura de IA | Escolha automática de modelos | §15.5 | RQ-89a, RQ-89b | Base |
@@ -3328,17 +3386,17 @@ Código, testes positivos e negativos, estados de tela, acessibilidade, seguran�
 | 9. Arquitetura de IA | Consenso não é prova | §2.1, §15.1 | RQ-92 | Novo |
 | 10. Segurança | LGPD, sigilo, segredo de justiça e dado sensível | §24 | RQ-15, RQ-24 | Base |
 | 10. Segurança | Isolamento, RLS, criptografia, MFA e papéis | §22 | RQ-01, RQ-50 | Base |
-| 10. Segurança | Permissão contextual e acesso às provas | §22.4 | RQ-125 | Novo |
+| 10. Segurança | Permissão contextual e acesso às provas | §22.4 | RQ-125a, RQ-125b | Novo |
 | 10. Segurança | Cadeia de custódia | §22.5 | RQ-123 | Novo |
 | 10. Segurança | Auditoria e decisão humana | §23 | RQ-08 | Base |
-| 10. Segurança | Consentimento | §24.5 | RQ-124 | Novo |
+| 10. Segurança | Consentimento | §24.5 | RQ-124a, RQ-124b | Novo |
 | 10. Segurança | Cópia e recuperação | §10.1 | RQ-52 | Base |
 | 10. Segurança | Simulação separada da prática real | §16.8 | RQ-126 | Novo |
 | 10. Segurança | Agente não protocola, assina nem decide | §22.6 | RQ-91 | Novo |
 | 11. Entregáveis | Árvore, arquitetura, motores, dependências, contratos, dados e APIs | §5 a §9 | RQ-90 | Novo |
 | 11. Entregáveis | Telas, áreas, participantes, agentes e requisitos | §26, §17.6, §16.5, §15.3, §28, §29 | RQ-14, RQ-101, RQ-94, RQ-91 | Base e novo |
 | 11. Entregáveis | Riscos, testes, segurança, fases, aceite, portões e cronograma | §25, §30, §22, §32, §33 | NF-13, NF-14 | Base e novo |
-| 11. Entregáveis | Dependências externas, GOAL mestre e definição de 10/10 | §34.2, §36, §37 | RQ-101 | Base e novo |
+| 11. Entregáveis | Dependências externas, GOAL mestre e definição de 10/10 | §34.2, §36, §37 | RQ-101b | Base e novo |
 | 12. Revisão final | Auditoria de consistência, evidências e lacunas | §37.1, §39 | RQ-90 | Novo |
 | Ordem de entrega | PC, rede, Nuvem e celular | §32.1 | RQ-50, RQ-85, RQ-32, RQ-18b | Base |
 
@@ -3351,18 +3409,18 @@ Conferida por `npm run check:plano`, que lê este documento e falha se qualquer 
 | Checagem | Resultado |
 |---|---|
 | Motores com dono de dado, contrato e nível | 17 de 17 |
-| Dependência entre motores | 22 setas, nenhum ciclo, nenhuma seta para nível igual ou maior |
-| Requisitos funcionais RQ | 142, sendo 110 MUST; todos com persona, prioridade, portão e teste |
-| Metas de paridade e diferencial ADV | 31, sendo 24 MUST; todas com prova e portão |
+| Dependência entre motores | 23 setas de motor para motor, sem contar as da Sofia e do servidor MCP; nenhum ciclo, nenhuma seta para nível igual ou maior |
+| Requisitos funcionais RQ | 146, sendo 114 MUST; todos com persona, prioridade, portão e teste |
+| Metas de paridade e diferencial ADV | 31, sendo 25 MUST; todas com prova e portão |
 | Requisitos não funcionais NF | 20, todos com meta, prova e portão |
 | Ritos do Tribunal Virtual | 17, todos com estados, eventos, participantes, transições, conclusão e testes |
-| Áreas do Direito | 33, todas com os 15 itens |
+| Áreas do Direito | 41, todas com os 15 itens |
 | Riscos | 45, todos com probabilidade, impacto, dono, sinal e resposta |
-| Itens pedidos rastreados | 59, nenhum sem requisito ou portão |
+| Itens pedidos rastreados | 59, todos com requisito; o portão é o do requisito |
 | Referências entre seções | nenhuma quebrada |
 | Identificadores citados sem definição | nenhum |
 
-Isso prova **completude e coerência do documento**. Não prova que o conteúdo jurídico está certo nem que o produto existe.
+O script confere forma: campos preenchidos, números, referências, portões existentes, níveis e contagens. Se o teste de aceite é bom, se o portão está na ordem certa e se o texto faz sentido, só **revisão humana e independente** diz. Nada disso prova que o conteúdo jurídico está certo nem que o produto existe.
 
 ### 39.2 Lacunas que restam
 

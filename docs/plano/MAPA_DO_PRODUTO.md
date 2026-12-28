@@ -128,7 +128,7 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Eliminar um caso ou tudo, com segurança  [Lançamento]  · RQ-25b
 │  └─ Exportar todos os casos de uma vez  [Primeira venda]  · RQ-88b
 └─ Áreas do Direito  [Lançamento]
-   ├─ Estado de cada área: planejada, implementada, testada, homologada ou liberada  [Primeira venda]  · RQ-101
+   ├─ Estado de cada área: planejada, implementada, testada, homologada ou liberada  [Primeira venda]  · RQ-101a, RQ-101b
    ├─ Piloto: consumidor e juizado  [Lançamento]  · §17.5
    ├─ 1ª onda: trabalhista, civil, bancário e securitário  [Por área do Direito]  · §17.5
    ├─ 2ª onda: previdenciário, saúde suplementar, imobiliário e trânsito  [Por área do Direito]  · §17.5
@@ -194,7 +194,7 @@ EDIÇÃO EMPRESARIAL  [Empresarial]
 
 CENTRO DE TREINAMENTO  [Treinamento]
 ├─ Ambiente separado, só com casos inventados  · RQ-118, RQ-119
-├─ Oito trilhas, com exercícios e sala simulada  · RQ-120
+├─ Oito trilhas, com exercícios e sala simulada  · RQ-120a, RQ-120b
 ├─ Avaliação por critérios, revista pelo instrutor  · RQ-121
 └─ Marca de exercício em tudo  · RQ-122
 ```
