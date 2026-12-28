@@ -1,6 +1,6 @@
 import { lerProvaCi, verificarCi, clienteGitHub } from "./evidencia-ci.mjs";
 import { readFileSync } from "node:fs";
-import { lerRevisaoManual, verificarRevisaoManual, chaveRevisao } from "./revisao-manual-autenticada.mjs";
+import { lerRevisaoManual, autenticarRevisoesManuais, temRevisaoAutenticada } from "./revisao-manual-autenticada.mjs";
 import { pathToFileURL } from "node:url";
 
 export const colunas = ["id","requisito","motor","prioridade","portao","estado","nivel_ci","sha","evidencia","data","teste","persona","ambiente","resultado_esperado","bloqueio"];
@@ -36,7 +36,7 @@ export function provaManualInterface(r, base = process.cwd()) {
   try { lerRevisaoManual(r, base); return true; } catch { return false; }
 }
 
-export function conferir(texto, { base = process.cwd(), revisoesAutenticadas = new Set() } = {}) {
+export function conferir(texto, { base = process.cwd(), revisoesAutenticadas } = {}) {
   const [cabecalho, ...linhas] = lerCsv(texto);
   const erros = [], ids = new Set(), porPortao = new Map();
   if (!cabecalho || colunas.some(c => !cabecalho.includes(c)) ||
@@ -61,7 +61,7 @@ export function conferir(texto, { base = process.cwd(), revisoesAutenticadas = n
       if (!["branch","portao"].includes(r.nivel_ci)) falha("CI exige nível");
     } else if (r.nivel_ci) falha("nível CI indevido");
     const manualAutenticado = r.estado === "PASS" && provaManualInterface(r, base)
-      && revisoesAutenticadas.has(chaveRevisao(r));
+      && temRevisaoAutenticada(revisoesAutenticadas, r);
     if (r.estado === "PASS" && !manualAutenticado) falha("PASS exige documento íntegro e revisão autenticada do dono");
     if (r.portao && r.prioridade === "MUST") {
       const n = porPortao.get(r.portao) ?? { total: 0, verificados: 0 };
@@ -116,12 +116,8 @@ export function conferirPertinencia(r) {
 
 export async function verificarManuais(texto, { base = process.cwd(), consultar } = {}) {
   const [cabecalho, ...linhas] = lerCsv(texto);
-  const revisoesAutenticadas = new Set();
-  for (const valores of linhas) {
-    const r = Object.fromEntries(cabecalho.map((c,j) => [c,valores[j]]));
-    if (r.estado === "PASS") revisoesAutenticadas.add(await verificarRevisaoManual(r, { base, consultar }));
-  }
-  return revisoesAutenticadas;
+  const registros = linhas.map(valores => Object.fromEntries(cabecalho.map((c,j) => [c,valores[j]])));
+  return autenticarRevisoesManuais(registros, { base, consultar });
 }
 
 export async function verificarCis(texto, opcoes) {

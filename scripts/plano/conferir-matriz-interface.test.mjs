@@ -104,6 +104,8 @@ test("PASS exige consulta autenticada mesmo com documento íntegro", async t => 
   const revisoesAutenticadas = await verificarManuais(texto, { base, consultar });
   assert.deepEqual(conferir(texto, { base, revisoesAutenticadas }).erros, []);
   assert.equal(conferir(texto, { base, revisoesAutenticadas }).porPortao.get("G-WEB-1").verificados, 1);
+  assert.ok(conferir(matriz({ ...linha, resultado_esperado: "alterado" }), { base, revisoesAutenticadas }).erros.length);
+  assert.ok(conferir(texto, { base, revisoesAutenticadas: new Set(["forjada"]) }).erros.length);
   await assert.rejects(verificarManuais(matriz({ ...linha, resultado_esperado: "alterado" }), { base, consultar }));
   review.body = marcadorRevisao(doc, "b".repeat(64));
   await assert.rejects(verificarManuais(texto, { base, consultar }));

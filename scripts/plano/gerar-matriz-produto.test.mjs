@@ -66,7 +66,7 @@ function ambiente(t) {
 }
 
 test("PASS exige documento íntegro e aprovação autenticada no PR", async t => {
-  const { marcadorRevisao, hashContrato } = await import("./revisao-manual-autenticada.mjs");
+  const { marcadorRevisao, hashContrato, lerRevisaoManual, autenticarRevisoesManuais, temRevisaoAutenticada } = await import("./revisao-manual-autenticada.mjs");
   const { base, gravar } = ambiente(t);
   const r = { ...linhas[0], estado: "PASS", sha: "a".repeat(40), data: "2026-12-28" };
   const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data, contratoSha256: hashContrato(r),
@@ -88,7 +88,15 @@ test("PASS exige documento íntegro e aprovação autenticada no PR", async t =>
   })).length);
   assert.ok((await verificarComCi([linhas[0]], [r], { base })).length);
   assert.deepEqual(await verificarComCi([linhas[0]], [r], { base, consultar }), []);
-  assert.ok((await verificarComCi([linhas[0]], [{ ...r, criterio_aceite: "alterado" }], { base, consultar })).length);
+  const prova = await autenticarRevisoesManuais([r], { base, consultar });
+  for (const campo of ["id", "requisito", "motor", "prioridade", "portao", "teste", "persona", "ambiente", "resultado_esperado", "criterio_aceite", "origem_plano"]) {
+    const alterada = { ...r, [campo]: (r[campo] ?? "") + " alterado" };
+    assert.notEqual(hashContrato(alterada), hashContrato(r), campo);
+    assert.throws(() => lerRevisaoManual(alterada, base), undefined, campo);
+    assert.equal(temRevisaoAutenticada(prova, alterada), false, campo);
+  }
+  assert.equal(hashContrato({ ...r, estado: "PARTIAL", evidencia: "", sha: "", data: "" }), hashContrato(r));
+  assert.equal(temRevisaoAutenticada(prova, { ...r, sha: "b".repeat(40) }), false);
 
   for (const alteracao of [
     () => { review.state = "DISMISSED"; },
