@@ -85,7 +85,6 @@ async function prepare(page: Page, scenario: Scenario) {
 async function navigate(page: Page, path: string) {
   await page.evaluate((target) => {
     window.history.pushState({}, "", target);
-    window.dispatchEvent(new PopStateEvent("popstate"));
   }, path);
 }
 

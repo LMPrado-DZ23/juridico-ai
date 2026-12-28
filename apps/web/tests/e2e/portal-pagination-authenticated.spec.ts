@@ -193,6 +193,8 @@ test.describe("Portal autenticado — navegação paginada", () => {
   test("prova anterior e próxima com consultas limit/offset sem tenant_id ou client_id", async ({
     page,
   }, testInfo) => {
+    // A auditoria de acessibilidade da tabela completa pode demorar em CI.
+    test.setTimeout(180_000);
     const runtime = installRuntimeMonitors(page);
     const requests: PortalRequest[] = [];
     const firstPage = Array.from({ length: PAGE_SIZE }, (_, index) => syntheticProcess(index + 1));

@@ -10,6 +10,11 @@
 
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-01 — navegação dos testes entre telas
+
+O CI ainda falhou na sessão do cenário W-1 após navegação sintética. O teste deixa de disparar um evento de histórico adicional. O cenário de paginação com auditoria de acessibilidade recebe um limite maior após exceder 60 segundos no CI. As verificações continuam obrigatórias. Novo CI pendente.
+
+
 ## PC-01 — retorno ao Portal e espera de falha de serviço
 
 - Corrigida a navegação tardia do login quando a tela anterior ainda está montada. O teste de detalhe aguarda as tentativas de leitura já configuradas.
