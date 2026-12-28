@@ -463,8 +463,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             {group.items.map((item) => {
               const isCurrent = location.pathname === item.path;
               const isActive =
-                isCurrent ||
-                (item.path !== "/" && location.pathname.startsWith(`${item.path}/`));
+                isCurrent || (item.path !== "/" && location.pathname.startsWith(`${item.path}/`));
 
               const content = (
                 <Link

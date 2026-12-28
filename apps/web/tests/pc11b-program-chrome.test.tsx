@@ -92,7 +92,9 @@ describe("landmark da composição", () => {
   it("fornece um único conteúdo principal quando usado sozinho", () => {
     render(shell);
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { name: "Programa" }));
+    expect(screen.getByRole("main")).toContainElement(
+      screen.getByRole("heading", { name: "Programa" }),
+    );
   });
 
   it("reutiliza o conteúdo principal do layout externo", () => {

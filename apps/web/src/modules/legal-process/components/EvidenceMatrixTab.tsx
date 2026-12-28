@@ -251,8 +251,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
           <h3 className="flex items-center gap-2 text-sm">
-              <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
-            </h3>
+            <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
+          </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -278,7 +278,12 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               Nenhuma alegação ou prova classificada para este processo.
             </p>
           ) : (
-            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Área rolável da matriz de alegações e provas">
+            <div
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+              tabIndex={0}
+              role="region"
+              aria-label="Área rolável da matriz de alegações e provas"
+            >
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
@@ -349,9 +354,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
           <h3 className="flex items-center gap-2 text-sm">
-              <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
-              exportação
-            </h3>
+            <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
+            exportação
+          </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -465,18 +470,18 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             </div>
           </div>
           <div className="space-y-1">
-          <label htmlFor={`${fieldId}-natureza`} className="text-sm font-medium">
-            Natureza do direito
-          </label>
-          <select
-            id={`${fieldId}-natureza`}
-            value={citacao.natureza}
-            onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
-            className="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-sm"
-          >
-            <option value="material">Direito material — data dos fatos</option>
-            <option value="processual">Direito processual — data do ato</option>
-          </select>
+            <label htmlFor={`${fieldId}-natureza`} className="text-sm font-medium">
+              Natureza do direito
+            </label>
+            <select
+              id={`${fieldId}-natureza`}
+              value={citacao.natureza}
+              onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
+              className="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-sm"
+            >
+              <option value="material">Direito material — data dos fatos</option>
+              <option value="processual">Direito processual — data do ato</option>
+            </select>
           </div>
           <div className="space-y-1">
             <label htmlFor={`${fieldId}-trecho`} className="text-sm font-medium">
@@ -521,8 +526,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
           <h3 className="flex items-center gap-2 text-sm">
-              <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
-            </h3>
+            <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
+          </h3>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">

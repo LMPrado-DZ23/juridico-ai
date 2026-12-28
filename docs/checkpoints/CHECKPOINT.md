@@ -3063,3 +3063,7 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 Branch fatia/pc11-base-visual. Base 6037464659ede5ef4f09b03ff8e1b9eda677d240. Ajustados rótulos de campos, navegação, região principal, anúncios e estados visuais. A revisão independente de acessibilidade confirmou por inspeção as seis correções iniciais. O Qwen qwen3.8-flash apontou casos de borda no selo e no nome acessível da referência, tratados neste diff. Revalidação dinâmica pendente.
 
 Evidência local: git diff --check PASS (0); typecheck e Vitest NOT_VERIFIED (exit 1, tsc/vitest ausentes). Instalação npm ci e tentativa offline interrompidas após demora sem conclusão. Navegador e axe pendentes. Nenhum portão fechado. Próximo passo executar CI da fatia e validar navegação real, foco e zoom antes de integrar.
+
+### PC-11 — correção de formatação do CI
+
+O run 52230092400 indicou falha no passo de lint Web no SHA 4b3ba95946510d022fd1409f0ef4b8a844a98d45. A checagem local de Prettier identificou quatro arquivos e a formatação foi aplicada. Prettier --check dos arquivos da fatia passou, exit 0. Novo CI necessário.
