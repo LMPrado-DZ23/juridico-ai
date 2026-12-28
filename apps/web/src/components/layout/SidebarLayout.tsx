@@ -55,6 +55,7 @@ import {
   filterProgramMenu,
   isInProgramScope,
   isNavigationPathActive,
+  isNavigationPathCurrent,
   resolveProductSurface,
 } from "@/lib/program-scope";
 import { hasRequiredPermission } from "@/lib/permission-access";
@@ -469,11 +470,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           </div>
         )}
 
-        {isPortal && surface === "pc" && menuGroups.length === 0 && (
-          <p className="px-3 py-4 text-sm text-muted-foreground" role="status">
-            O portal do cliente está em planejamento nesta versão para PC.
-          </p>
-        )}
+        {isPortal &&
+          surface === "pc" &&
+          menuGroups.length === 0 &&
+          (!collapsed || isMobileView) && (
+            <p className="px-3 py-4 text-sm text-muted-foreground">
+              O portal do cliente está em planejamento nesta versão para PC.
+            </p>
+          )}
         {menuGroups.map((group) => (
           <div key={group.group} className="space-y-1">
             {(!collapsed || isMobileView) && (
@@ -485,15 +489,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             )}
             {group.items.map((item) => {
               const isActive = isNavigationPathActive(location.pathname, item.path);
-              const isCurrent =
-                location.pathname.replace(/\/+$/, "") === item.path.replace(/\/+$/, "");
+              const isCurrent = isNavigationPathCurrent(location.pathname, item.path);
 
               const content = (
                 <Link
                   key={item.title}
                   to={item.path}
                   activeOptions={{ exact: true }}
-                  aria-current={isCurrent ? "page" : undefined}
+                  aria-current={isCurrent ? "page" : isActive ? "location" : undefined}
                   title={collapsed && !isMobileView ? item.title : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",

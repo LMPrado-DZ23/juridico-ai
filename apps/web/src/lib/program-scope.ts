@@ -26,11 +26,16 @@ export function isInProgramScope(pathname: string, surface: ProductSurface): boo
   return pcRoutes.has(path) || /^\/processos\/[^/]+$/.test(path);
 }
 
+const normalizeNavigationPath = (path: string) => path.replace(/\/+$/, "") || "/";
+
+export function isNavigationPathCurrent(pathname: string, destination: string): boolean {
+  return normalizeNavigationPath(pathname) === normalizeNavigationPath(destination);
+}
+
 /** Compara caminhos completos e seus descendentes sem confundir prefixos de nomes. */
 export function isNavigationPathActive(pathname: string, destination: string): boolean {
-  const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
-  const current = normalize(pathname);
-  const target = normalize(destination);
+  const current = normalizeNavigationPath(pathname);
+  const target = normalizeNavigationPath(destination);
   return current === target || (target !== "/" && current.startsWith(`${target}/`));
 }
 

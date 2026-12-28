@@ -5,6 +5,7 @@ import {
   filterProgramMenu,
   isInProgramScope,
   isNavigationPathActive,
+  isNavigationPathCurrent,
   resolveProductSurface,
 } from "../src/lib/program-scope";
 import { hasRequiredPermission } from "../src/lib/permission-access";
@@ -110,6 +111,12 @@ describe("escopo do programa PC", () => {
     ["/processos", "/", false],
   ])("destaca apenas o caminho e seus descendentes %s", (path, destination, expected) => {
     expect(isNavigationPathActive(path, destination)).toBe(expected);
+  });
+
+  it("distingue página atual de seção ativa", () => {
+    expect(isNavigationPathCurrent("/processos/123", "/processos")).toBe(false);
+    expect(isNavigationPathCurrent("/processos/", "/processos")).toBe(true);
+    expect(isNavigationPathCurrent("/", "/")).toBe(true);
   });
 
   it("preserva a superfície web e a rota PC permitida", () => {
