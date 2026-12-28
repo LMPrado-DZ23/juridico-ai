@@ -14,6 +14,7 @@ import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { isIndexablePublicPath } from "../lib/public-indexing";
 const Toaster = lazy(() =>
   import("@/components/ui/sonner").then(({ Toaster: Component }) => ({ default: Component })),
 );
@@ -135,11 +136,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       // Sitewide defaults; leaf routes override title/description and add canonical/og:image.
-      { title: "DZ23 Jurídico.IA — Inteligência Artificial para Advogados" },
+      { title: "DZ23 Jurídico.IA — Inteligência jurídica" },
       {
         name: "description",
         content:
-          "Plataforma brasileira de IA jurídica para escritórios: Sofia IA, análise de contratos, pesquisa de jurisprudência, assinatura eletrônica e CRM.",
+          "Conheça a plataforma de inteligência jurídica DZ23 Jurídico.IA e a assistente Sofia IA.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "DZ23 Jurídico.IA" },
@@ -153,7 +154,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://www.dz23juridico.com.br/og-image.svg" },
-      { name: "robots", content: "index, follow" },
+      { name: "robots", content: "noindex, nofollow" },
       { name: "theme-color", content: "#4f46e5" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -195,12 +196,9 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isPublic =
-    pathname === "/" ||
-    pathname === "/areas-juridicas" ||
-    pathname === "/planos" ||
-    pathname === "/privacidade" ||
-    pathname === "/termos" ||
-    pathname.startsWith("/auth") ||
+    isIndexablePublicPath(pathname) ||
+    pathname === "/auth" ||
+    pathname.startsWith("/auth/") ||
     (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
 
   useEffect(() => {

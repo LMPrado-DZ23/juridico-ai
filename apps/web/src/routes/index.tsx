@@ -26,9 +26,26 @@ import { InstallApp } from "@/components/landing/InstallApp";
 
 const SITE_URL = "https://www.dz23juridico.com.br";
 
+const perguntasFrequentes = [
+  {
+    pergunta: "Quem revisa as minutas?",
+    resposta: "O advogado deve revisar e aprovar a minuta antes de qualquer uso.",
+  },
+  {
+    pergunta: "A IA pode errar citações?",
+    resposta: "Sim. Confira as fontes e a pertinência de cada citação antes de utilizar o texto.",
+  },
+  {
+    pergunta: "Quanto custa a plataforma?",
+    resposta:
+      "Os preços estão em definição. Consulte a página de planos para acompanhar a disponibilidade.",
+  },
+];
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { name: "robots", content: "index, follow" },
       { title: "DZ23 Jurídico.IA — Inteligência jurídica para decisões fundamentadas" },
       {
         name: "description",
@@ -51,6 +68,29 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "DZ23 Jurídico.IA",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          url: SITE_URL,
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: perguntasFrequentes.map(({ pergunta, resposta }) => ({
+            "@type": "Question",
+            name: pergunta,
+            acceptedAnswer: { "@type": "Answer", text: resposta },
+          })),
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -550,6 +590,9 @@ function Footer() {
         />
         <p>© 2026 DZ23 Jurídico.IA · Projeto em implantação</p>
         <div className="flex gap-5">
+          <Link to="/ajuda" className="hover:text-[#10263a]">
+            Central de Ajuda
+          </Link>
           <Link to="/privacidade" className="hover:text-[#10263a]">
             Privacidade
           </Link>
@@ -579,6 +622,18 @@ function LandingPage() {
         <GovernanceSection />
         <LegalAreasSection />
         <InstallApp />
+        <section className="mx-auto max-w-4xl px-5 py-16">
+          <h2 className="text-3xl font-semibold">Perguntas frequentes</h2>
+          {perguntasFrequentes.map(({ pergunta, resposta }) => (
+            <details key={pergunta} className="border-b border-slate-200 py-4">
+              <summary className="cursor-pointer font-medium">{pergunta}</summary>
+              <p className="mt-2 text-slate-600">{resposta}</p>
+            </details>
+          ))}
+          <Link to="/planos" className="mt-4 inline-block underline">
+            Consultar planos
+          </Link>
+        </section>
         <PilotSection />
       </main>
       <Footer />

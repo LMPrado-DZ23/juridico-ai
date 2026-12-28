@@ -24,7 +24,6 @@ import {
   Home,
   Gavel,
   Wallet,
-  Calendar,
   Library,
   Loader2,
   ShieldCheck,
@@ -50,6 +49,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
+import { MobilePilotNavigation } from "./MobilePilotNavigation";
 import type { LucideIcon } from "lucide-react";
 
 type MenuItem = {
@@ -86,11 +86,10 @@ const PILOT_MENU: MenuGroup[] = [
         keywords: ["processo", "autos", "cnj"],
       },
       {
-        title: "Agenda",
-        icon: Calendar,
-        path: "/agenda",
-        permissions: ["agenda.view", "process.view"],
-        keywords: ["agenda", "prazo", "compromisso"],
+        title: "Notificações",
+        icon: Bell,
+        path: "/notificacoes",
+        keywords: ["notificacao", "alertas", "avisos"],
       },
     ],
   },
@@ -325,7 +324,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const [searchMessage, setSearchMessage] = useState("");
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -348,11 +348,34 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     if (!query) return;
 
     const targets = menuGroups.flatMap((g) => g.items);
-    const match = targets.find((item) => item.keywords?.some((k) => query.includes(k)));
+    const normalize = (value: string) =>
+      value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    const normalized = normalize(query);
+    // O título exato tem precedência sobre palavras parciais de outros módulos.
+    const candidate =
+      targets.find((item) => normalize(item.title) === normalized) ??
+      targets.find((item) => item.keywords?.some((word) => normalize(word) === normalized)) ??
+      targets.find((item) => item.keywords?.some((word) => normalized.includes(normalize(word))));
+    const match =
+      candidate &&
+      (!candidate.permissions?.length ||
+        (!loading &&
+          !hasProfileError &&
+          (isAdmin ||
+            candidate.permissions.some((permission) => permissions.includes(permission)))))
+        ? candidate
+        : undefined;
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
+      setSearchMessage("");
       navigate({ to: match.path as never });
+    } else {
+      setSearchMessage("Nenhum módulo disponível corresponde à busca.");
     }
 
     setSearchQuery("");
@@ -645,12 +668,28 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 aria-label="Buscar nos módulos disponíveis"
                 className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchMessage("");
+                }}
               />
+              <span role="status" className="sr-only">
+                {searchMessage}
+              </span>
             </form>
           </div>
 
           <div className="flex items-center gap-2">
+            {!isPortal && !loading && !hasProfileError && isAuthenticated && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Abrir central de notificações"
+                onClick={() => navigate({ to: "/notificacoes" as never })}
+              >
+                <Bell size={20} aria-hidden="true" />
+              </Button>
+            )}
             {isPortal && (
               <Button
                 variant="ghost"
@@ -735,6 +774,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         >
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
+        {!isPortal && (
+          <MobilePilotNavigation
+            pathname={location.pathname}
+            permissions={permissions}
+            isAdmin={isAdmin}
+            permissionsReady={!loading && !hasProfileError}
+          />
+        )}
       </div>
     </div>
   );

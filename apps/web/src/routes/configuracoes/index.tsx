@@ -58,6 +58,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { AiProviderKeysPanel } from "../../modules/settings/components/AiProviderKeysPanel";
 
 export const Route = createFileRoute("/configuracoes/")({
   head: () => ({
@@ -507,6 +508,7 @@ export function SettingsPage() {
             </div>
           </TabsContent>
           <TabsContent value="provedores" className="mt-6 space-y-4">
+            <AiProviderKeysPanel />
             <Card className="rounded-md shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center justify-between">

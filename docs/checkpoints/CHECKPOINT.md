@@ -1,5 +1,19 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## 25/12/2026 — W-1, lote de revisão da matriz e site público
+
+- Branch local `fatia/w1-aceite-site-seo`, base `353b29f03370d954bddb01228dac24125e7b1f2e`. Alterações locais ainda sem SHA de entrega ou CI correspondente.
+- Aceite oficial nesta fatia, usando somente PASS ou CI_VERIFIED no SHA entregue, 0/124 MUST web (0%), 0/5 celular (0%), 0/0 computador (sem MUST), total de plataformas 0/129 (0%). Escritório em trilha separada 0/5 MUST. Nenhum portão aprovado.
+- Denominador anterior 112 MUST, agora 134 incluindo escritório. As 30 linhas ADV foram acrescentadas para rastreabilidade do §30.2, com 22 MUST, 2 SHOULD e 6 COULD. Dos 22 MUST novos, 16 são web/piloto, 1 celular e 5 escritório. As 174 linhas anteriores mantêm ID, prioridade, requisito e teste. A atribuição inicial de portões e as adições ainda exigem revisão independente e aceite do dono conforme §29.2.
+- Site público ganhou ajuda com busca, metadados e mapa do site coerentes, e proteção de indexação das páginas privadas. A busca lateral verifica permissões e prioriza o título exato.
+- Revisão independente da terceira rodada encontrou W1-R3-01 alta, W1-R3-02 e 03 médias e 04 baixa. Correções locais aplicadas à referência de portões, cobertura dos 30 ADV, estados válidos e execução dos testes do auditor no workflow. A correção da alta ainda aguarda revisão independente. Pelo §11 do GOAL, uma quarta rodada depende do dono.
+- EVIDENCE: `python -B -m unittest discover -s scripts/tests -v` → PASS, 5 testes, exit 0. `python -B scripts/frontend-aceite-audit.py --verify-github` → exit 0, 204 linhas, 0 aceites declarados e 0 consultas remotas nesta execução.
+- EVIDENCE: Vitest focalizado de sidebar, SEO, ajuda e indexação → PASS, 12 testes em 4 arquivos, exit 0. Typecheck local após a correção de busca → exit 0. ESLint focalizado com correção de formatação → exit 0. Navegação SSR local confirmou as seis páginas públicas e noindex em respostas privadas e 404. Não há CI deste diff.
+- Ambiente local usa dependências compartilhadas, com versões distintas do lockfile. Instalação limpa e suíte completa ainda não verificadas. A primeira execução focalizada falhou na busca e teve timeout de worker; a correção passou na repetição focalizada.
+- Segurança permanece aberta para homologação com backend real, incluindo os riscos históricos de escalada de privilégio e isolamento registrados no GOAL §11.1. Encaminhar ao GOAL master. Nenhuma publicação ou push.
+- Estimativa provisória de planejamento, sujeita a revisão após CI e aprovação dos portões, 3–6 dias úteis para W-1 e 8–14 semanas para web homologada. O maior risco é a revisão pendente e a disponibilidade do backend real. Celular e computador seguem após G-WEB-3.
+- Próximo passo exato, obter autorização do dono para uma revisão independente adicional da correção W1-R3-01, validar o diff em ambiente limpo e executar o CI no SHA candidato conforme as permissões do projeto.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

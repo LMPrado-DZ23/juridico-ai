@@ -8,6 +8,7 @@ const SITE_URL = "https://www.dz23juridico.com.br";
 export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
+      { name: "robots", content: "index, follow" },
       { title: "Planos e disponibilidade — DZ23 Jurídico.IA" },
       {
         name: "description",
