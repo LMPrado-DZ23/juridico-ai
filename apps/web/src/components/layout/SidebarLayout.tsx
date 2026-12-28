@@ -434,9 +434,20 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               Math.min(word.length, term.length) >= 4 &&
               (word.startsWith(term) || term.startsWith(word)),
           );
-          const position = words.findIndex((word) => word === term ||
-            (Math.min(word.length, term.length) >= 4 && (word.startsWith(term) || term.startsWith(word))));
-          return exact || prefix ? [{ item, score: (exact ? 100000 : 0) + (words.length - position) * 1000 + term.length }] : [];
+          const position = words.findIndex(
+            (word) =>
+              word === term ||
+              (Math.min(word.length, term.length) >= 4 &&
+                (word.startsWith(term) || term.startsWith(word))),
+          );
+          return exact || prefix
+            ? [
+                {
+                  item,
+                  score: (exact ? 100000 : 0) + (words.length - position) * 1000 + term.length,
+                },
+              ]
+            : [];
         });
       }),
     );
@@ -461,7 +472,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const isPublic =
     isPublicLegalPath(location.pathname) ||
     (surface === "web" &&
-      ["/", "/areas-juridicas", "/planos", "/privacidade", "/termos"].includes(location.pathname)) ||
+      ["/", "/areas-juridicas", "/planos", "/privacidade", "/termos"].includes(
+        location.pathname,
+      )) ||
     location.pathname.startsWith("/auth");
 
   if (isPublic) {
@@ -686,9 +699,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               <DropdownMenuSeparator />
               <PermissionGate permission="settings.view">
                 <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
-                <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                Meu perfil
-              </DropdownMenuItem>
+                  <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Meu perfil
+                </DropdownMenuItem>
               </PermissionGate>
               {!isPortal && (
                 <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
@@ -837,11 +850,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <PermissionGate permission="settings.view">
-                <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
-                  <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Meu perfil
-                </DropdownMenuItem>
-              </PermissionGate>
+                  <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
+                    <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Meu perfil
+                  </DropdownMenuItem>
+                </PermissionGate>
                 {!isPortal && (
                   <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
                     <Building2 className="mr-2 h-4 w-4" aria-hidden="true" />

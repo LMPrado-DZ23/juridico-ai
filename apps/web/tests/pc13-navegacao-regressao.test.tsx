@@ -9,19 +9,30 @@ const state = vi.hoisted(() => ({ pathname: "/", role: "ADMIN", navigate: vi.fn(
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: state.pathname }),
   useNavigate: () => state.navigate,
-  Link: ({ to, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
-    <a href={to} {...props}>{children}</a>
+  Link: ({
+    to,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
   ),
 }));
 vi.mock("../src/hooks/use-auth", () => ({
   useAuth: () => ({
     profile: { id: "usuario", full_name: "Usuário sintético", role: { name: state.role } },
-    isAuthenticated: true, permissions: [], loading: false, isAdmin: state.role === "ADMIN",
+    isAuthenticated: true,
+    permissions: [],
+    loading: false,
+    isAdmin: state.role === "ADMIN",
   }),
 }));
 vi.mock("../src/hooks/use-feature-flags", () => ({ useFeatureFlags: () => ({ data: {} }) }));
 vi.mock("../src/hooks/use-mobile", () => ({ useIsMobile: () => false }));
-vi.mock("../src/integrations/supabase/client", () => ({ supabase: { auth: { signOut: vi.fn() } } }));
+vi.mock("../src/integrations/supabase/client", () => ({
+  supabase: { auth: { signOut: vi.fn() } },
+}));
 
 const clients: QueryClient[] = [];
 function mount(surface: "pc" | "web") {
@@ -49,18 +60,30 @@ afterEach(() => {
 
 describe("PC13 navegação integrada", () => {
   it("retorna ao perfil do cliente sem sair da navegação do router", () => {
-    render(<ProgramScopeBoundary pathname="/marketplace" surface="pc" isPortal canOpenProfile>
-      <p>Conteúdo restrito</p>
-    </ProgramScopeBoundary>);
-    expect(screen.getByRole("link", { name: "Ir para meu perfil" })).toHaveAttribute("href", "/perfil");
-    expect(screen.queryByRole("link", { name: "Ir para o centro de trabalho" })).not.toBeInTheDocument();
+    render(
+      <ProgramScopeBoundary pathname="/marketplace" surface="pc" isPortal canOpenProfile>
+        <p>Conteúdo restrito</p>
+      </ProgramScopeBoundary>,
+    );
+    expect(screen.getByRole("link", { name: "Ir para meu perfil" })).toHaveAttribute(
+      "href",
+      "/perfil",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Ir para o centro de trabalho" }),
+    ).not.toBeInTheDocument();
   });
 
   it("oferece acesso público ao cliente sem permissão de perfil", () => {
-    render(<ProgramScopeBoundary pathname="/marketplace" surface="pc" isPortal>
-      <p>Conteúdo restrito</p>
-    </ProgramScopeBoundary>);
-    expect(screen.getByRole("link", { name: "Consultar privacidade do portal" })).toHaveAttribute("href", "/privacidade");
+    render(
+      <ProgramScopeBoundary pathname="/marketplace" surface="pc" isPortal>
+        <p>Conteúdo restrito</p>
+      </ProgramScopeBoundary>,
+    );
+    expect(screen.getByRole("link", { name: "Consultar privacidade do portal" })).toHaveAttribute(
+      "href",
+      "/privacidade",
+    );
   });
 
   it.each(["/privacidade", "/termos"])("preserva acesso ao documento público %s no PC", (path) => {
@@ -74,7 +97,10 @@ describe("PC13 navegação integrada", () => {
     expect(screen.getByRole("navigation", { name: "Menu principal" })).toBeVisible();
     expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Em planejamento" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Ir para o centro de trabalho" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Ir para o centro de trabalho" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
     expect(screen.queryByText("Conteúdo da rota")).not.toBeInTheDocument();
   });
 
@@ -82,7 +108,9 @@ describe("PC13 navegação integrada", () => {
     state.pathname = "/dashboard";
     state.role = "CLIENTE_PORTAL";
     const view = mount("pc");
-    expect(screen.queryByRole("button", { name: "Notificações do portal do cliente" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Notificações do portal do cliente" }),
+    ).not.toBeInTheDocument();
     view.unmount();
     mount("web");
     fireEvent.click(screen.getByRole("button", { name: "Notificações do portal do cliente" }));

@@ -14,7 +14,9 @@ export function AuthenticatedProgramScopeBoundary(props: {
     <ProgramScopeBoundary
       {...props}
       isPortal={profile?.role?.name === "CLIENTE_PORTAL"}
-      canOpenProfile={!loading && !hasProfileError && hasRequiredPermission(permissions, isAdmin, "settings.view")}
+      canOpenProfile={
+        !loading && !hasProfileError && hasRequiredPermission(permissions, isAdmin, "settings.view")
+      }
     />
   );
 }
@@ -48,7 +50,9 @@ export function ProgramScopeBoundary({
         className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         {isPortal
-          ? canOpenProfile ? "Ir para meu perfil" : "Consultar privacidade do portal"
+          ? canOpenProfile
+            ? "Ir para meu perfil"
+            : "Consultar privacidade do portal"
           : "Ir para o centro de trabalho"}
       </Link>
     </div>
