@@ -27,8 +27,8 @@ test("portao legado exige classificacao inicial exata", () => {
 });
 
 test("protege criterios e testes existentes", () => {
-  const a = { ...original, criterio_aceite: "A", resultado_esperado: "B", teste: "C", motor: "M", persona: "P" };
-  for (const campo of ["criterio_aceite", "resultado_esperado", "teste", "motor", "persona"]) {
+  const a = { ...original, criterio_aceite: "A", resultado_esperado: "B", teste: "C", motor: "M", persona: "P", ambiente: "CI" };
+  for (const campo of ["criterio_aceite", "resultado_esperado", "teste", "motor", "persona", "ambiente"]) {
     assert.equal(comparar([a], [{ ...a, [campo]: "alterado" }]).alteracoes.length, 1);
   }
 });
@@ -44,4 +44,10 @@ test("aprovacao exige review autenticada do dono no HEAD exato", async () => {
   assert.equal((await aprovacoesDoDono(linha, head, consulta(info, {...review, user:{login:"outro"}}))).size, 0);
   assert.equal((await aprovacoesDoDono(linha, head, consulta(info, {...review, commit_id:"c".repeat(40)}))).size, 0);
   assert.equal((await aprovacoesDoDono(linha, head, undefined)).size, 0);
+});
+
+test("complemento arbitrário e origem alterada exigem aprovação", () => {
+  const a = { ...original, criterio_aceite:"Critério", origem_plano:"Origem" };
+  for (const b of [{ ...a, criterio_aceite:"Critério\n\nPlano vigente — conteúdo arbitrário" }, { ...a, origem_plano:"Outra" }])
+    assert.equal(comparar([a], [b]).alteracoes.length, 1);
 });

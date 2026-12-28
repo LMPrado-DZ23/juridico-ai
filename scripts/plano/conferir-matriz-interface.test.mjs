@@ -1,4 +1,6 @@
 import test from "node:test";
+import { referenciaInterface } from "./must-anteriores.mjs";
+import { readFileSync } from "node:fs";
 
 import assert from "node:assert/strict";
 
@@ -8,11 +10,14 @@ import { conferir, lerCsv, colunas, conferirPertinencia } from "./conferir-matri
 
 function matriz(alteracoes = {}) {
 
-  const r = { id:"FE-01-01", requisito:"Requisito", motor:"frontend", prioridade:"MUST", portao:"G-WEB-1", estado:"LOCAL_VERIFIED", nivel_ci:"", sha:"", evidencia:"teste local", data:"", teste:"teste", persona:"todos", ambiente:"local", resultado_esperado:"resultado", bloqueio:"", ...alteracoes };
+  const [cab, ...linhas] = lerCsv(readFileSync("docs/frontend/ACEITE.csv", "utf8"));
+  const atuais = linhas.map(v => Object.fromEntries(cab.map((c,i) => [c,v[i]])));
+  const referencia = atuais.find(r => r.id === "FE-01-01");
+  const r = { ...referencia, estado:"LOCAL_VERIFIED", nivel_ci:"", sha:"", evidencia:"teste local", data:"", bloqueio:"", ...alteracoes };
 
   const q = s => '"' + s.replaceAll('"','""') + '"';
 
-  return colunas.join(",") + "\n" + colunas.map(c => q(r[c])).join(",");
+  return [colunas.join(","), ...atuais.filter(a => a.id !== r.id).map(a => colunas.map(c => q(({...a, estado:"NAO_VERIFICADO", nivel_ci:"", sha:"", evidencia:"", data:"", bloqueio:""} )[c] ?? "")).join(",")), colunas.map(c => q(r[c])).join(",")].join("\n");
 
 }
 
@@ -80,7 +85,7 @@ test("PASS exige consulta autenticada mesmo com documento íntegro", async t => 
   const { marcadorRevisao, hashContrato } = await import("./revisao-manual-autenticada.mjs");
   const base = mkdtempSync(join(tmpdir(), "dz23-matriz-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
-  const contrato = { id: "FE-01-01", portao: "G-WEB-1", requisito: "Requisito", motor: "frontend", prioridade: "MUST", teste: "teste", persona: "todos", ambiente: "local", resultado_esperado: "resultado" };
+  const contrato = referenciaInterface().find(r => r.id === "FE-01-01");
   const doc = { ...contrato, contratoSha256: hashContrato(contrato), sha: "a".repeat(40),
     data: "2026-12-01", revisor: "LMPrado-DZ23", resultado: "aprovado" };
   const bytes = JSON.stringify(doc);
@@ -115,4 +120,16 @@ test("PASS exige consulta autenticada mesmo com documento íntegro", async t => 
   review.user = owner;
   writeFileSync(join(base, "revisao.json"), "{}");
   await assert.rejects(verificarManuais(texto, { base, consultar }));
+});
+
+test("recusa identificador inventado e alteração de contrato sem aprovação", () => {
+  assert.ok(conferir(matriz({id:"FE-01-999"})).erros.length);
+  assert.ok(conferir(matriz({motor:"financeiro"})).erros.length);
+  assert.ok(conferir(matriz({requisito:"Requisito inventado"})).erros.length);
+});
+
+test("contrato histórico não obrigatório também não desaparece silenciosamente", async () => {
+  const { conferirContratosInterface } = await import("./must-anteriores.mjs");
+  const antes = [{ id:"FE-01-02", prioridade:"SHOULD", requisito:"Original", portao:"G-WEB-1" }];
+  assert.deepEqual(conferirContratosInterface([], new Set(), antes), ["FE-01-02"]);
 });

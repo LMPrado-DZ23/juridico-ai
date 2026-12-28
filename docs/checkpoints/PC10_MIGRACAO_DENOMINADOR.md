@@ -1,3 +1,15 @@
+# PC-10 — decisão do proprietário
+
+O proprietário decidiu manter os MUST nos portões anteriores até revisão. A proposta histórica abaixo foi substituída por esta decisão. Nenhuma remoção, redução de prioridade ou transferência para portão posterior foi aprovada.
+
+A referência histórica fixada em `784f9cc99aaecd085cdb075fd94d747942f5499c` contém 68 linhas MUST de produto e 134 de interface. O produto conserva cada ID e compromisso anterior no portão original. Para o antigo portão genérico G-LOCAL, a referência passa a G-LOCAL-1, o primeiro portão local. As linhas do plano vigente permanecem presentes. Quando o critério mudou no plano, o critério anterior é preservado e o complemento é identificado.
+
+A matriz candidata contém 246 linhas de produto, 208 MUST, e 196 linhas de interface, 134 MUST. A contagem não constitui aprovação de portão. Os estados foram reiniciados para verificação no SHA entregue. A revisão independente e o CI continuam pendentes.
+
+A checagem compara os MUST anteriores e as linhas geradas do plano. O comparador de denominador também compara com a base do evento de CI. A referência histórica exige checkout com histórico completo e disponibilidade do objeto Git fixado.
+
+---
+
 # Proposta de migracao do denominador
 
 Base: `784f9cc99aaecd085cdb075fd94d747942f5499c`. Sem aprovacao implicita.

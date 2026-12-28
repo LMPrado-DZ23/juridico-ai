@@ -126,23 +126,36 @@ test("CI sem registro autorizado rejeita até respostas de sucesso", async () =>
   })).length);
 });
 
-test("exceção RQ-53 exige decisão documentada sem registro e altera denominador", t => {
+test("exceção RQ-53 exige decisão documentada e autenticada", async t => {
+  const { hashContrato, marcadorRevisao, autenticarRevisoesManuais } = await import("./revisao-manual-autenticada.mjs");
   const { base, gravar } = ambiente(t);
   const original = linhas.find(r => r.id === "RQ-53");
-  const r = { ...original, estado: "NAO_APLICAVEL", data: "2026-12-28" };
-  const doc = { id: r.id, portao: r.portao, data: r.data, responsavel: "responsável de teste", justificativa: "Decisão G3 de teste", registro_g3: "ausente", opcao_oculta: true, contas: { ChatGPT: "sem_registro", Claude: "sem_registro" } };
-  r.evidencia = gravar(doc);
-  assert.deepEqual(verificar([original], [r], { base }), []);
-  assert.equal(resumoMust([original], [r], { base }).atual, 0);
-  assert.equal(resumoMust([original], [r], { base }).anterior, 1);
-  assert.equal(resumoMust([original], [r], { base }).naoAplicaveis.length, 1);
+  const r = { ...original, estado: "NAO_APLICAVEL", sha: "a".repeat(40), data: "2026-12-28" };
+  const doc = { id: r.id, portao: r.portao, data: r.data, sha: r.sha, contratoSha256: hashContrato(r),
+    revisor: "LMPrado-DZ23", resultado: "aprovado", responsavel: "responsável de teste",
+    justificativa: "Decisão de teste", registro_g3: "ausente", opcao_oculta: true,
+    contas: { ChatGPT: "sem_registro", Claude: "sem_registro" } };
+  const gravarDecisao = d => gravar(d, { revisor: doc.revisor, resultado: doc.resultado, pr: 12, revisao: 34 });
+  r.evidencia = gravarDecisao(doc);
+  assert.ok(verificar([original], [r], { base }).length);
+  assert.equal(resumoMust([original], [r], { base }).atual, 1);
+  const owner = { login: doc.revisor, id: 7, type: "User" };
+  const repo = { full_name: "LMPrado-DZ23/juridico-ai", owner };
+  const pr = { number: 12, base: { repo }, head: { repo, sha: r.sha } };
+  const review = { id: 34, user: owner, state: "APPROVED", commit_id: r.sha,
+    submitted_at: r.data + "T12:00:00Z", body: marcadorRevisao(r, JSON.parse(r.evidencia).sha256) };
+  const consultar = async caminho => caminho.includes("/reviews?") ? [review]
+    : caminho.endsWith("/reviews/34") ? review : caminho.endsWith("/pulls/12") ? pr : repo;
+  const revisoesAutenticadas = await autenticarRevisoesManuais([r], { base, consultar });
+  assert.deepEqual(verificar([original], [r], { base, revisoesAutenticadas }), []);
+  assert.equal(resumoMust([original], [r], { base, revisoesAutenticadas }).atual, 0);
   for (const alteracao of [{ registro_g3: "registrado" }, { contas: { ChatGPT: "registrado", Claude: "sem_registro" } }, { opcao_oculta: false }, { justificativa: "" }]) {
-    r.evidencia = gravar({ ...doc, ...alteracao });
-    assert.ok(verificar([original], [r], { base }).length);
-    assert.equal(resumoMust([original], [r], { base }).atual, 1);
+    r.evidencia = gravarDecisao({ ...doc, ...alteracao });
+    assert.ok(verificar([original], [r], { base, revisoesAutenticadas }).length);
+    assert.equal(resumoMust([original], [r], { base, revisoesAutenticadas }).atual, 1);
   }
-  const outro = { ...r, id: "RQ-53b", evidencia: gravar({ ...doc, id: "RQ-53b" }) };
-  assert.ok(verificar([{ ...original, id: outro.id }], [outro], { base }).length);
+  const outro = { ...r, id: "RQ-53b", evidencia: gravarDecisao({ ...doc, id: "RQ-53b" }) };
+  assert.ok(verificar([{ ...original, id: outro.id }], [outro], { base, revisoesAutenticadas }).length);
 });
 
 test("relatório identifica inclusão e remoção de MUST por portão", () => {
@@ -189,4 +202,10 @@ test("check cria consulta somente quando existe CI_VERIFIED", () => {
   assert.equal(chamadas, 2);
   assert.throws(() => criarConsultaCi([{ estado: "PASS" }], { token: "" }));
   assert.throws(() => criarConsultaCi([{ estado: "CI_VERIFIED" }], { token: "" }));
+});
+
+test("NAO_APLICAVEL isolado também prepara consulta autenticada", () => {
+  const consulta = () => {};
+  assert.equal(criarConsultaCi([{ estado:"NAO_APLICAVEL" }], { token:"sintetico", criarCliente:() => consulta }), consulta);
+  assert.throws(() => criarConsultaCi([{ estado:"NAO_APLICAVEL" }], { token:"", criarCliente:() => { throw Error("sem token"); } }));
 });

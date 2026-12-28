@@ -1,3 +1,6 @@
+import { preservarProduto, resumoMudanca } from "./must-anteriores.mjs";
+import { aprovacoesDoDono } from "./aprovacoes-denominador.mjs";
+import { execFileSync } from "node:child_process";
 import { lerRevisaoManual, autenticarRevisoesManuais, temRevisaoAutenticada } from "./revisao-manual-autenticada.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -131,9 +134,9 @@ export async function verificarManuaisProduto(linhas, { base = raiz, consultar }
   return autenticarRevisoesManuais(linhas, { base, consultar });
 }
 
-function decisaoNaoAplicavel(r, base) {
+function decisaoNaoAplicavel(r, base, revisoesAutenticadas) {
   try {
-    if (r.id !== "RQ-53" || r.portao !== "G-WEB-3") return false;
+    if (r.id !== "RQ-53" || r.portao !== "G-WEB-3" || !provaManualValida(r, base, revisoesAutenticadas)) return false;
     const d = lerReferencia(r.evidencia, base);
     return d.id === r.id && d.portao === r.portao && d.data === r.data &&
       /^\d{4}-\d{2}-\d{2}$/.test(r.data) && !Number.isNaN(Date.parse(r.data)) &&
@@ -157,7 +160,7 @@ export function verificar(esperadas, atuais, { base = raiz, revisoesAutenticadas
     if (r.estado === "PASS" && !provaManualValida(r, base, revisoesAutenticadas)) erros.push("Prova manual inválida: " + k);
     if (r.estado === "CI_VERIFIED" && (!/^[a-f\d]{40}$/i.test(r.sha) || !r.evidencia || !r.nivel_ci))
       erros.push("Prova incompleta: " + k);
-    if (r.estado === "NAO_APLICAVEL" && !decisaoNaoAplicavel(r, base))
+    if (r.estado === "NAO_APLICAVEL" && !decisaoNaoAplicavel(r, base, revisoesAutenticadas))
       erros.push("Exceção inválida: " + k);
   }
   for (const k of mapa.keys()) if (!vistos.has(k)) erros.push("Ausente: " + k);
@@ -189,14 +192,14 @@ export async function verificarComCi(esperadas, atuais, { consultar, verificarAn
 // O denominador conta linhas MUST por portão e exclui apenas a exceção comprovada.
 export function resumoMust(antes, depois, opcoes = {}) {
   const contar = linhas => linhas.filter(r => r.prioridade === "MUST" &&
-    !(r.estado === "NAO_APLICAVEL" && decisaoNaoAplicavel(r, opcoes.base ?? raiz))).length;
+    !(r.estado === "NAO_APLICAVEL" && decisaoNaoAplicavel(r, opcoes.base ?? raiz, opcoes.revisoesAutenticadas))).length;
   const anteriores = new Set(antes.filter(r => r.prioridade === "MUST").map(chave));
   const novos = new Set(depois.filter(r => r.prioridade === "MUST").map(chave));
   return { anterior: contar(antes), atual: contar(depois),
     removidos: [...anteriores].filter(k => !novos.has(k)),
     incluidos: [...novos].filter(k => !anteriores.has(k)),
     naoAplicaveis: depois.filter(r => r.prioridade === "MUST" && r.estado === "NAO_APLICAVEL" &&
-      decisaoNaoAplicavel(r, opcoes.base ?? raiz)).map(chave) };
+      decisaoNaoAplicavel(r, opcoes.base ?? raiz, opcoes.revisoesAutenticadas)).map(chave) };
 }
 
 export function reconciliar(esperadas, anteriores, opcoes = {}) {
@@ -212,7 +215,7 @@ export function reconciliar(esperadas, anteriores, opcoes = {}) {
 }
 
 export function criarConsultaCi(atuais, { token = process.env.GITHUB_TOKEN, criarCliente = clienteGitHub } = {}) {
-  return atuais.some(r => ["CI_VERIFIED", "PASS"].includes(r.estado)) ? criarCliente(token) : undefined;
+  return atuais.some(r => ["CI_VERIFIED", "PASS", "NAO_APLICAVEL"].includes(r.estado)) ? criarCliente(token) : undefined;
 }
 
 export function interpretarArgumentos(args) {
@@ -226,10 +229,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const args = process.argv.slice(2);
     const modo = interpretarArgumentos(args);
-    const esperadas = gerar(readFileSync(plano, "utf8"));
     let atuais;
     try { atuais = lerCsv(readFileSync(matriz, "utf8")); }
     catch (e) { if (e.code !== "ENOENT") throw e; atuais = []; }
+    const registro = readFileSync("docs/checkpoints/CHECKPOINT.md", "utf8");
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    const consultarDono = process.env.GITHUB_TOKEN ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined;
+    const aprovacoes = await aprovacoesDoDono(registro, head, consultarDono);
+    const esperadas = preservarProduto(gerar(readFileSync(plano, "utf8")), undefined, aprovacoes);
     const consultar = criarConsultaCi(atuais);
     const revisoesAutenticadas = await verificarManuaisProduto(atuais, { consultar });
     const opcoes = { revisoesAutenticadas };
@@ -241,7 +248,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       for (const antiga of atuais.filter(r => r.prioridade === "MUST")) {
         const nova = esperadas.find(r => chave(r) === chave(antiga));
         if (!nova || contrato(nova) !== contrato(antiga)) {
-          throw Error("MUST removido ou alterado; registre e obtenha aprovação antes de substituir: " + chave(antiga));
+          if (!aprovacoes.has(antiga.id + ":" + resumoMudanca(atuais, esperadas, antiga.id)))
+            throw Error("MUST removido ou alterado; registre e obtenha aprovação antes de substituir: " + chave(antiga));
         }
       }
       for (const erro of verificar(esperadas, atuais, opcoes)) console.log("Reconciliação: " + erro);

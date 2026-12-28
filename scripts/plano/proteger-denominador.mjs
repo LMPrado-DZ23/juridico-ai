@@ -1,6 +1,9 @@
+import { aprovacoesDoDono } from "./aprovacoes-denominador.mjs";
+export { aprovacoesDoDono };
+import { SEPARADOR_PLANO, mustAnteriores, resumoMudanca, preservarProduto } from "./must-anteriores.mjs";
 import { gruposPortoes, excecoesPortoes } from "./conferir-matriz-interface.mjs";
+import { gerar } from "./gerar-matriz-produto.mjs";
 import { clienteGitHub, repositorioEsperado } from "./evidencia-ci.mjs";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -33,10 +36,10 @@ export function lerCsv(texto) {
 
 const portaoValido = (p) => /^(?:G-[A-Z]+(?:-\d+)?|PILOTO|FECHAMENTO_PILOTO|POS_PILOTO)$/.test(p ?? "");
 
-const assinatura = (r) => JSON.stringify([r.id, r.prioridade, r.requisito, r.portao ?? "", r.criterio_aceite ?? "", r.resultado_esperado ?? "", r.teste ?? "", r.motor ?? "", r.persona ?? ""]);
+const assinatura = (r) => JSON.stringify([r.id, r.prioridade, r.requisito, r.portao ?? "", r.criterio_aceite ?? "", r.resultado_esperado ?? "", r.teste ?? "", r.motor ?? "", r.persona ?? "", r.ambiente ?? ""]);
 const grupo = (linhas, id) => linhas.filter((r) => r.id === id).map(assinatura).sort();
 
-export function comparar(antes, depois, { portaoInicial = () => null, aprovacoesVerificadas = new Set() } = {}) {
+export function comparar(antes, depois, { portaoInicial = () => null, aprovacoesVerificadas = new Set(), contratosPlano = [] } = {}) {
   const alteracoes = [];
   const ids = new Set(antes.filter((r) => r.prioridade === "MUST").map((r) => r.id));
   for (const id of ids) {
@@ -44,15 +47,20 @@ export function comparar(antes, depois, { portaoInicial = () => null, aprovacoes
     const novas = depois.filter((r) => r.id === id);
     const preservadas = antigas.every((a) => novas.some((n) =>
       n.prioridade === "MUST" && n.requisito === a.requisito &&
-      (n.portao === a.portao || (!portaoValido(a.portao) && n.portao === portaoInicial(a))) &&
-      (!a.criterio_aceite || n.criterio_aceite === a.criterio_aceite) &&
+      (n.portao === a.portao || (a.portao === "G-LOCAL" && n.portao === "G-LOCAL-1") || (!portaoValido(a.portao) && n.portao === portaoInicial(a))) &&
+      (!a.criterio_aceite || n.criterio_aceite === a.criterio_aceite ||
+        (n.criterio_aceite?.startsWith(a.criterio_aceite + SEPARADOR_PLANO) &&
+         contratosPlano.some(p => p.id === n.id && p.portao === n.portao && p.criterio_aceite === n.criterio_aceite))) &&
+      (!a.origem_plano || n.origem_plano === a.origem_plano ||
+        contratosPlano.some(p => p.id === n.id && p.portao === n.portao && p.origem_plano === n.origem_plano)) &&
       (!a.resultado_esperado || n.resultado_esperado === a.resultado_esperado) &&
       (!a.teste || n.teste === a.teste) &&
       (!a.motor || n.motor === a.motor) &&
-      (!a.persona || n.persona === a.persona)
+      (!a.persona || n.persona === a.persona) &&
+      (!a.ambiente || n.ambiente === a.ambiente)
     ));
     if (preservadas) continue;
-    const resumo = createHash("sha256").update(JSON.stringify([grupo(antes, id), grupo(depois, id)])).digest("hex");
+    const resumo = resumoMudanca(antes, depois, id);
     // Apenas evidências autenticadas externamente podem compor este conjunto.
     // O texto do próprio checkpoint nunca concede aprovação.
     const aprovado = aprovacoesVerificadas.has(id + ":" + resumo);
@@ -63,30 +71,6 @@ export function comparar(antes, depois, { portaoInicial = () => null, aprovacoes
   return { alteracoes, inclusoes: [...new Set(inclusoes)].sort() };
 }
 
-// A aprovação deve constar na review autenticada do dono no PR deste HEAD.
-// Um registro local sozinho não autoriza nenhuma mudança.
-export async function aprovacoesDoDono(registro, head, consultar) {
-  const aprovadas = new Set();
-  if (typeof consultar !== "function") return aprovadas;
-  const linhas = [...registro.matchAll(/^DENOMINADOR_APROVADO ([\w-]+) ([a-f0-9]{64}) PR (\d+)$/gm)];
-  for (const [, id, resumo, pr] of linhas) {
-    const caminho = "/repos/" + repositorioEsperado + "/pulls/" + pr;
-    const info = await consultar(caminho);
-    if (info.head?.sha !== head || info.head?.repo?.full_name !== repositorioEsperado ||
-        info.base?.repo?.full_name !== repositorioEsperado || info.base?.ref !== "fase/web" ||
-        !info.head?.ref?.startsWith("fatia/")) continue;
-    const reviews = await consultar(caminho + "/reviews?per_page=100");
-    if (!Array.isArray(reviews) || reviews.length >= 100) continue;
-    const doDono = reviews.filter(r => r.user?.login?.toLowerCase() === "lmprado-dz23" &&
-      ["APPROVED","CHANGES_REQUESTED","DISMISSED"].includes(r.state))
-      .sort((a,b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "") || a.id-b.id);
-    const ultima = doDono.at(-1);
-    const linha = "DENOMINADOR_APROVADO " + id + " " + resumo + " PR " + pr;
-    if (ultima?.state === "APPROVED" && ultima.commit_id === head &&
-        (ultima.body ?? "").split(/\r?\n/).includes(linha)) aprovadas.add(id + ":" + resumo);
-  }
-  return aprovadas;
-}
 
 async function principal() {
   const base = process.argv[process.argv.indexOf("--base") + 1];
@@ -96,6 +80,7 @@ async function principal() {
   const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding:"utf8" }).trim();
   const consultar = process.env.GITHUB_TOKEN ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined;
   const aprovacoesVerificadas = await aprovacoesDoDono(registro, head, consultar);
+  const contratosPlano = preservarProduto(gerar(readFileSync("docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md", "utf8")));
   for (const arquivo of ["docs/MATRIZ_ACEITE.csv", "docs/frontend/ACEITE.csv"]) {
     const existeNaBase = execFileSync("git", ["ls-tree", "--name-only", base, "--", arquivo], { encoding: "utf8" }).trim();
     if (!existeNaBase) { console.log(arquivo + ": matriz nova"); continue; }
@@ -104,7 +89,7 @@ async function principal() {
     const linhasBase = lerCsv(anterior);
     const legados = linhasBase.filter((r) => r.prioridade === "MUST" && r.portao && !portaoValido(r.portao));
     if (legados.length) console.log(arquivo + ": portoes legados invalidos a inicializar: " + legados.map((r) => r.id).join(", "));
-    const resultado = comparar(linhasBase, lerCsv(readFileSync(arquivo, "utf8")), { aprovacoesVerificadas, portaoInicial: arquivo.includes("frontend/") ? (r) => (excecoesPortoes[r.id] ?? gruposPortoes[r.id.match(/^(FE-\d+|F\d+-\d+)/)?.[1]])?.[0] ?? null : () => null });
+    const resultado = comparar(linhasBase, lerCsv(readFileSync(arquivo, "utf8")), { aprovacoesVerificadas, contratosPlano: arquivo.includes("frontend/") ? [] : contratosPlano, portaoInicial: arquivo.includes("frontend/") ? (r) => mustAnteriores("interface").find(a => a.id === r.id)?.portao ?? (excecoesPortoes[r.id] ?? gruposPortoes[r.id.match(/^(FE-\d+|F\d+-\d+)/)?.[1]])?.[0] ?? null : () => null });
     console.log(arquivo + ": inclusoes MUST " + resultado.inclusoes.join(", "));
     for (const a of resultado.alteracoes) {
       console.log(a.id + " " + a.resumo + (a.aprovado ? " aprovado" : " exige registro do dono e revisao"));

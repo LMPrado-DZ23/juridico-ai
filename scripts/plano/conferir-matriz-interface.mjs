@@ -1,3 +1,5 @@
+import { aprovacoesDoDono } from "./aprovacoes-denominador.mjs";
+import { mustAnteriores, conferirInterfaceAnterior, conferirContratosInterface, resumoMudanca } from "./must-anteriores.mjs";
 import { lerProvaCi, verificarCi, clienteGitHub } from "./evidencia-ci.mjs";
 import { readFileSync } from "node:fs";
 import { lerRevisaoManual, autenticarRevisoesManuais, temRevisaoAutenticada } from "./revisao-manual-autenticada.mjs";
@@ -36,9 +38,9 @@ export function provaManualInterface(r, base = process.cwd()) {
   try { lerRevisaoManual(r, base); return true; } catch { return false; }
 }
 
-export function conferir(texto, { base = process.cwd(), revisoesAutenticadas } = {}) {
+export function conferir(texto, { base = process.cwd(), revisoesAutenticadas, aprovacoesVerificadas = new Set() } = {}) {
   const [cabecalho, ...linhas] = lerCsv(texto);
-  const erros = [], ids = new Set(), porPortao = new Map();
+  const erros = [], ids = new Set(), porPortao = new Map(), registros = linhas.filter(v => v.length === cabecalho.length).map(v => Object.fromEntries(cabecalho.map((c,j) => [c,v[j]])));
   if (!cabecalho || colunas.some(c => !cabecalho.includes(c)) ||
       new Set(cabecalho).size !== cabecalho.length) return { erros: ["Cabeçalho inválido"], porPortao };
   const estados = new Set(["CI_VERIFIED","PASS","LOCAL_VERIFIED","STATIC_VERIFIED","PARTIAL","NAO_VERIFICADO","BLOQUEADO_POR_BACKEND","BLOQUEADO_POR_DONO"]);
@@ -51,7 +53,7 @@ export function conferir(texto, { base = process.cwd(), revisoesAutenticadas } =
     ids.add(r.id);
     if (!["MUST","SHOULD","COULD"].includes(r.prioridade)) falha("prioridade inválida");
     if (!portoes.has(r.portao)) falha("portão inválido");
-    if (!conferirPertinencia(r)) falha("classificação sem justificativa de escopo");
+    if (!conferirPertinencia(r, { registros, aprovacoesVerificadas })) falha("classificação sem justificativa de escopo");
     if (!estados.has(r.estado)) falha("estado inválido");
     for (const c of ["requisito","motor","teste","persona","ambiente","resultado_esperado"]) if (!r[c].trim()) falha(`${c} vazio`);
     if (r.sha && !/^[a-f0-9]{40}$/i.test(r.sha)) falha("SHA deve ser completo");
@@ -71,6 +73,8 @@ export function conferir(texto, { base = process.cwd(), revisoesAutenticadas } =
     }
   }
   if (!linhas.length) erros.push("Matriz vazia");
+  for (const id of conferirContratosInterface(registros, aprovacoesVerificadas)) erros.push(id + ": contrato de interface sem referência ou aprovação");
+  for (const id of conferirInterfaceAnterior(registros, undefined, aprovacoesVerificadas)) erros.push(id + ": MUST anterior ausente ou alterado");
   return { erros, porPortao };
 }
 
@@ -109,7 +113,12 @@ export const gruposPortoes = {
 export const excecoesPortoes = {
   "FE-10-08": ["G-WEB-2", "Estado da fila depende das respostas reais do serviço."],
 };
-export function conferirPertinencia(r) {
+export function conferirPertinencia(r, { registros = [], aprovacoesVerificadas = new Set() } = {}) {
+  const anterior = mustAnteriores("interface").find(a => a.id === r.id);
+  if (anterior && aprovacoesVerificadas.has(r.id + ":" + resumoMudanca(mustAnteriores("interface"), registros, r.id)))
+    return "Alteração aprovada pelo proprietário para este contrato.";
+  if (anterior && r.prioridade === "MUST" && r.portao === anterior.portao)
+    return "Obrigação anterior mantida por decisão do proprietário até revisão.";
   const grupo = excecoesPortoes[r.id] ?? gruposPortoes[r.id.match(/^(FE-\d+|F\d+-\d+)/)?.[1]];
   return grupo && r.portao === grupo[0] ? grupo[1] : null;
 }
@@ -136,7 +145,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const consultar = estados.some(e => ["PASS", "CI_VERIFIED"].includes(e))
       ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined;
     const revisoesAutenticadas = await verificarManuais(texto, { consultar });
-    const { erros, porPortao } = conferir(texto, { revisoesAutenticadas });
+    const registro = readFileSync("docs/checkpoints/CHECKPOINT.md", "utf8");
+    const head = (await import("node:child_process")).execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+    const aprovacoesVerificadas = await aprovacoesDoDono(registro, head,
+      process.env.GITHUB_TOKEN ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined);
+    const { erros, porPortao } = conferir(texto, { revisoesAutenticadas, aprovacoesVerificadas });
     if (erros.length) throw new Error(erros.join("\n"));
     await verificarCis(texto, { consultar, branchEsperada: process.env.CI_BRANCH_ESPERADA });
     for (const [portao,n] of porPortao) console.log(portao, n, "Classificação de escopo, sem aprovação do portão");

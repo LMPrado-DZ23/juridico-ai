@@ -90,7 +90,7 @@ const comprovacoes = new WeakMap();
 export async function autenticarRevisoesManuais(linhas, opcoes) {
   const chaves = new Set();
   for (const r of linhas) {
-    if (r.estado === "PASS") chaves.add(await verificarRevisaoManual(r, opcoes));
+    if (["PASS", "NAO_APLICAVEL"].includes(r.estado)) chaves.add(await verificarRevisaoManual(r, opcoes));
   }
   const comprovacao = Object.freeze({});
   comprovacoes.set(comprovacao, chaves);
