@@ -22,7 +22,7 @@ export type AutosReferencia = {
 };
 
 const MENSAGEM_CONTRATO_INDISPONIVEL =
-  "O contrato FastAPI tenant-scoped para carregamento sob demanda ainda não está disponível. Nenhuma página ou referência foi carregada.";
+  "Ainda não é possível abrir as páginas dos autos. Nenhuma página ou referência foi carregada.";
 
 export function AutosViewer({ processId }: { processId: string }) {
   return (
@@ -47,8 +47,7 @@ export function AutosViewer({ processId }: { processId: string }) {
             Referências
           </h2>
           <p className="text-xs text-muted-foreground">
-            Referências com versão, página e offsets somente serão exibidas após a disponibilização
-            do validador de citações tenant-scoped.
+            As referências com versão, página e posição do trecho aparecerão após a validação das citações.
           </p>
         </div>
       </CardContent>

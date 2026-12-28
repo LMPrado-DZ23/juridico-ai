@@ -36,7 +36,7 @@ describe("conexão da sala ao processo", () => {
     expect(screen.queryByText("Espaço conectado")).not.toBeInTheDocument();
     online.mockReturnValue(false);
     view.rerender(<DebateRoomTab processId="caso-a" connection={connection} />);
-    expect(screen.getByText("Debate indisponível offline")).toBeVisible();
+    expect(screen.getByText("Debate indisponível sem conexão")).toBeVisible();
     expect(screen.queryByText("Espaço conectado")).not.toBeInTheDocument();
     expect(connection.execute).not.toHaveBeenCalled();
   });

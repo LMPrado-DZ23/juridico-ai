@@ -80,11 +80,11 @@ export default function LegalDraftsPage({
               <AlertTitle>
                 {online
                   ? `Minutas e Aprovações indisponíveis neste ambiente · ${surface}`
-                  : `Minutas e Aprovações indisponíveis offline · ${surface}`}
+                  : `Minutas e Aprovações indisponíveis sem conexão · ${surface}`}
               </AlertTitle>
               <AlertDescription>
                 {online
-                  ? "A API tenant-scoped de minutas, versões, exportações e decisões humanas ainda não está disponível."
+                  ? "A consulta de minutas, versões, exportações e decisões humanas ainda não está disponível para este escritório."
                   : "A conexão está indisponível. Nenhuma consulta ou ação de aprovação será iniciada."}{" "}
                 Nenhuma minuta, fila, cliente, processo, conteúdo, versão ou decisão é consultada ou
                 alterada diretamente pelo navegador.
@@ -103,7 +103,7 @@ export default function LegalDraftsPage({
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-muted-foreground">
                 <p>
-                  A completude ainda não foi verificada pelo servidor. Enquanto o contrato não
+                  A completude ainda não foi verificada pelo servidor. Enquanto o serviço não
                   devolver os contadores separados de arquivos e páginas, esta superfície permanece
                   bloqueada.
                 </p>
@@ -126,16 +126,14 @@ export default function LegalDraftsPage({
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p>
-                  A interface será habilitada somente com contrato FastAPI/MCP versionado,
-                  autorização server-side por operação, isolamento entre empresas, controle de
-                  versão, idempotência, auditoria e estados completos de erro e recuperação.
+                  A edição e a aprovação dependem de acesso autorizado, controle de versões e registro das ações. Em caso de falha, confira o estado da operação antes de tentar novamente.
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
                   {isQueue ? (
                     <>
-                      <li>Versão exata e hash canônico devolvidos pelo serviço autorizado.</li>
-                      <li>Alçada, identidade, MFA e política aplicáveis à decisão.</li>
-                      <li>Manifesto e trilha de auditoria antes de qualquer liberação.</li>
+                      <li>Versão exata confirmada pelo serviço responsável.</li>
+                      <li>Identidade, segundo fator e permissão para decidir.</li>
+                      <li>Registro das verificações antes de qualquer liberação.</li>
                     </>
                   ) : (
                     <>

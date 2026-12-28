@@ -46,7 +46,7 @@ import { ApiClientError } from "@/services/api-client";
 function RelatedUnavailable({ resource }: { resource: string }) {
   return (
     <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
-      {resource} indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi
+      {resource} indisponíveis neste momento. Nenhum dado foi
       carregado.
     </div>
   );
@@ -97,11 +97,11 @@ export function ProcessDetailsPage() {
   const [newTask, setNewTask] = useState({ title: "", priority: "medium", due_date: "" });
 
   const handleSaveAnnotation = () => {
-    toast.info("Anotações aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
+    toast.info("Não foi possível salvar as anotações. Nenhum dado foi salvo.");
   };
 
   const handleCreateTask = () => {
-    toast.info("Tarefas aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
+    toast.info("Não foi possível criar a tarefa. Nenhum dado foi salvo.");
   };
 
   if (isLoading) {
@@ -175,11 +175,11 @@ export function ProcessDetailsPage() {
             variant="outline"
             className="rounded-md"
             disabled
-            title="Ação aguardando contrato do backend"
+            title="Ação indisponível no momento"
           >
             Documentos
           </Button>
-          <Button className="rounded-md" disabled title="Ação aguardando contrato do backend">
+          <Button className="rounded-md" disabled title="Ação indisponível no momento">
             Nova Movimentação
           </Button>
         </div>
@@ -286,7 +286,7 @@ export function ProcessDetailsPage() {
                 size="icon"
                 className="h-6 w-6"
                 disabled
-                title="Ações das partes aguardam contrato do backend"
+                title="Ações das partes indisponíveis no momento"
                 aria-label="Ações das partes indisponíveis"
               >
                 <MoreVertical className="h-4 w-4" />
@@ -319,7 +319,7 @@ export function ProcessDetailsPage() {
                 size="sm"
                 className="h-8 w-full rounded-md text-xs"
                 disabled
-                title="Gerenciamento de partes aguarda contrato do backend"
+                title="Gerenciamento de partes indisponível no momento"
               >
                 Gerenciar Partes
               </Button>
@@ -454,7 +454,7 @@ export function ProcessDetailsPage() {
                   className="w-full rounded-md border-dashed"
                   variant="outline"
                   disabled
-                  title="Criação de prazos aguarda contrato do backend"
+                  title="Criação de prazos indisponível no momento"
                 >
                   Adicionar Prazo
                 </Button>
@@ -513,7 +513,7 @@ export function ProcessDetailsPage() {
                             variant="ghost"
                             size="icon"
                             disabled
-                            title="Ações de honorários aguardam contrato do backend"
+                            title="Ações de honorários indisponíveis no momento"
                             aria-label="Ações de honorários indisponíveis"
                           >
                             <MoreVertical className="h-4 w-4" />
@@ -540,7 +540,7 @@ export function ProcessDetailsPage() {
                         className="mb-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
                         role="status"
                       >
-                        Tarefas indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                        Tarefas indisponíveis no momento. Nenhuma
                         tarefa foi carregada.
                       </div>
                     ) : null}
@@ -663,7 +663,7 @@ export function ProcessDetailsPage() {
                     <div className="flex justify-between items-center">
                       <p className="text-xs text-muted-foreground">
                         {annotationsUnavailable
-                          ? "A escrita aguarda contrato FastAPI tenant-scoped."
+                          ? "A escrita está indisponível no momento."
                           : "Visível para todos os usuários do escritório"}
                       </p>
                       <Button
@@ -685,7 +685,7 @@ export function ProcessDetailsPage() {
                       className="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
                       role="status"
                     >
-                      Anotações indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                      Anotações indisponíveis no momento. Nenhuma
                       anotação foi carregada.
                     </div>
                   ) : annotations.length === 0 ? (

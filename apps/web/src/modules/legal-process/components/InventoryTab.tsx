@@ -68,7 +68,7 @@ function mensagemDoErro(error: unknown): { titulo: string; descricao: string } {
       case "offline":
         return {
           titulo: "Sem conexão com o serviço de inventário",
-          descricao: "Não foi possível alcançar a API. Verifique a conexão e tente novamente.",
+          descricao: "Não foi possível acessar o inventário. Tente novamente.",
         };
       case "unavailable":
       case "server":
@@ -79,17 +79,17 @@ function mensagemDoErro(error: unknown): { titulo: string; descricao: string } {
       case "invalid_response":
         return {
           titulo: "Resposta de inventário inválida",
-          descricao: "A API respondeu fora do contrato atual. Nenhuma contagem foi exibida.",
+          descricao: "Não foi possível conferir os dados recebidos. Nenhuma contagem foi exibida.",
         };
       default:
-        return { titulo: "Não foi possível consultar o inventário", descricao: error.message };
+        return { titulo: "Não foi possível consultar o inventário", descricao: "Tente novamente." };
     }
   }
 
   return {
     titulo: "Não foi possível consultar o inventário",
     descricao:
-      error instanceof Error ? error.message : "O serviço não retornou uma resposta válida.",
+      "O serviço não retornou uma resposta válida. Tente novamente.",
   };
 }
 

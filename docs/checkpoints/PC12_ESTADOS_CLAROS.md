@@ -1,0 +1,7 @@
+# PC-12 — Estados e textos em português claro
+
+- Objetivo — apresentar mensagens claras para as pessoas que usam o programa, com aviso de conexão apenas nas funções que precisam de internet.
+- Escopo — componentes de autos, inventário, debate, provas, minutas e detalhes do caso, aviso global e testes de texto visível.
+- Implementação local com revisão funcional independente. A revisão encontrou cinco pontos e as correções foram aplicadas. O reteste automatizado ainda depende do CI.
+- A instalação local das dependências não concluiu no Windows. Os testes de renderização, tipos, lint, build e navegador permanecem pendentes até execução no CI.
+- Estado parcial. Esta branch não fecha o G-WEB-1 e não foi integrada à fase.
