@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -135,10 +135,12 @@ function BlocoIndisponivel({
   titulo,
   erro,
   mensagemPersonalizada,
+  onRetry,
 }: {
   titulo: string;
   erro: unknown;
   mensagemPersonalizada?: string;
+  onRetry?: () => void;
 }) {
   const semPermissao = erro instanceof ApiClientError && erro.kind === "forbidden";
   const sessaoExpirada = erro instanceof ApiClientError && erro.kind === "unauthorized";
@@ -167,6 +169,11 @@ function BlocoIndisponivel({
         </p>
       )}
       <p className="mt-1">{mensagem}</p>
+      {onRetry && !semPermissao && !sessaoExpirada && (
+        <Button type="button" variant="outline" className="mt-3" onClick={onRetry}>
+          Tentar novamente
+        </Button>
+      )}
       {!mensagemPersonalizada && !semPermissao && !sessaoExpirada && (
         <p className="mt-2 text-xs">
           Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
@@ -178,6 +185,10 @@ function BlocoIndisponivel({
 }
 
 export function EvidenceMatrixTab({ processId }: { processId: string }) {
+  return <EvidenceMatrixContent key={processId} processId={processId} />;
+}
+
+function EvidenceMatrixContent({ processId }: { processId: string }) {
   const fieldId = useId();
   const redeOnline = useOnlineStatus();
   const baseConfigurada = import.meta.env.VITE_API_BASE_URL?.trim();
@@ -211,6 +222,10 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
     motivo?: string | null;
     checks?: Record<string, string>;
   } | null>(null);
+  const validationRevision = useRef(0);
+  const searchRevision = useRef(0);
+  const validationRequest = useRef(0);
+  const searchRequest = useRef(0);
   const [validando, setValidando] = useState(false);
   const [erroValidacao, setErroValidacao] = useState<unknown>(null);
 
@@ -225,7 +240,38 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   const [pesquisando, setPesquisando] = useState(false);
   const [erroPesquisa, setErroPesquisa] = useState<unknown>(null);
 
+  useEffect(() => {
+    if (!podeTentarConsulta) {
+      validationRevision.current += 1;
+      searchRevision.current += 1;
+      validationRequest.current += 1;
+      searchRequest.current += 1;
+      setValidando(false);
+      setPesquisando(false);
+      setValidacao(null);
+      setPesquisa(null);
+      setErroValidacao(null);
+      setErroPesquisa(null);
+    }
+  }, [podeTentarConsulta]);
+
+  function changeCitation(update: (previous: typeof citacao) => typeof citacao) {
+    validationRevision.current += 1;
+    setCitacao(update);
+    setValidacao(null);
+    setErroValidacao(null);
+  }
+
+  function changeFilters(update: (previous: typeof filtros) => typeof filtros) {
+    searchRevision.current += 1;
+    setFiltros(update);
+    setPesquisa(null);
+    setErroPesquisa(null);
+  }
+
   const validarCitacao = async () => {
+    const revision = validationRevision.current;
+    const request = ++validationRequest.current;
     setValidando(true);
     setErroValidacao(null);
     setValidacao(null);
@@ -243,15 +289,18 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           data_referencia: citacao.dataReferencia || null,
         },
       });
-      setValidacao(resultado);
+      if (revision === validationRevision.current) setValidacao(resultado);
     } catch (erro) {
-      setErroValidacao(erro instanceof Error ? erro : new Error("Validador indisponível."));
+      if (revision === validationRevision.current)
+        setErroValidacao(erro instanceof Error ? erro : new Error("Validador indisponível."));
     } finally {
-      setValidando(false);
+      if (request === validationRequest.current) setValidando(false);
     }
   };
 
   const pesquisar = async () => {
+    const revision = searchRevision.current;
+    const request = ++searchRequest.current;
     setPesquisando(true);
     setErroPesquisa(null);
     setPesquisa(null);
@@ -265,18 +314,22 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       const resultado = await apiRequest(`/api/v1/pesquisa?${params.toString()}`, {
         schema: PesquisaResponseSchema,
       });
-      setPesquisa(resultado.resultados ?? []);
+      if (revision === searchRevision.current) setPesquisa(resultado.resultados ?? []);
     } catch (erro) {
-      setErroPesquisa(erro instanceof Error ? erro : new Error("Pesquisa indisponível."));
+      if (revision === searchRevision.current)
+        setErroPesquisa(erro instanceof Error ? erro : new Error("Pesquisa indisponível."));
     } finally {
-      setPesquisando(false);
+      if (request === searchRequest.current) setPesquisando(false);
     }
   };
 
-  const citacoes = matriz.data?.citacoes ?? [];
+  // Cache não confirma o estado atual durante falha, desconexão ou atualização.
+  const dados =
+    podeTentarConsulta && !matriz.isError && !matriz.isFetching ? matriz.data : undefined;
+  const citacoes = dados?.citacoes ?? [];
   const estadoInventario = resolveInventoryStatus(
-    matriz.data != null && Object.hasOwn(matriz.data, "autos_incompletos"),
-    matriz.data?.autos_incompletos,
+    dados != null && Object.hasOwn(dados, "autos_incompletos"),
+    dados?.autos_incompletos,
   );
   const portao = evaluateEvidenceExportGate(
     citacoes.map((citacao) => citacao.estado),
@@ -307,12 +360,12 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           mensagemPersonalizada="A conexão está indisponível. Nenhuma consulta foi iniciada."
         />
       ) : null}
-      {matriz.data?.autos_incompletos ? (
+      {dados?.autos_incompletos ? (
         <div
           className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
           role="status"
         >
-          {matriz.data.autos_incompletos}
+          {dados.autos_incompletos}
         </div>
       ) : null}
 
@@ -335,22 +388,25 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {!podeTentarConsulta ? null : matriz.isPending ? (
+          {!podeTentarConsulta ? null : matriz.isPending || matriz.isFetching ? (
             <PageState kind="loading" title="Carregando matriz…" />
           ) : matriz.isError ? (
-            <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
-          ) : !matriz.data ||
-            (matriz.data.alegacoes.length === 0 && matriz.data.provas.length === 0) ? (
+            <BlocoIndisponivel
+              titulo="Matriz indisponível"
+              erro={matriz.error}
+              onRetry={() => void matriz.refetch()}
+            />
+          ) : !dados || (dados.alegacoes.length === 0 && dados.provas.length === 0) ? (
             <EstadoColecao mensagem="Nenhuma alegação ou prova classificada para este processo." />
-          ) : matriz.data.provas.length === 0 ? (
+          ) : dados.provas.length === 0 ? (
             <EstadoColecao
               mensagem="Nenhuma prova classificada para estas alegações."
-              itens={matriz.data.alegacoes}
+              itens={dados.alegacoes}
             />
-          ) : matriz.data.alegacoes.length === 0 ? (
+          ) : dados.alegacoes.length === 0 ? (
             <EstadoColecao
               mensagem="Nenhuma alegação classificada para estas provas."
-              itens={matriz.data.provas.map((prova) => ({ id: prova.id, texto: prova.titulo }))}
+              itens={dados.provas.map((prova) => ({ id: prova.id, texto: prova.titulo }))}
             />
           ) : (
             <div
@@ -366,7 +422,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                     <th scope="col" className="border-b p-2 text-left">
                       Alegação
                     </th>
-                    {matriz.data.provas.map((prova) => (
+                    {dados.provas.map((prova) => (
                       <th scope="col" key={prova.id} className="border-b p-2 text-left">
                         {prova.titulo}
                         {prova.peca ? (
@@ -379,13 +435,13 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {matriz.data.alegacoes.map((alegacao) => (
+                  {dados.alegacoes.map((alegacao) => (
                     <tr key={alegacao.id}>
                       <th scope="row" className="border-b p-2 text-left font-medium">
                         {alegacao.texto}
                       </th>
-                      {matriz.data!.provas.map((prova) => {
-                        const celula = matriz.data!.celulas.find(
+                      {dados!.provas.map((prova) => {
+                        const celula = dados!.celulas.find(
                           (c) => c.alegacao_id === alegacao.id && c.prova_id === prova.id,
                         );
                         return (
@@ -418,9 +474,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             </div>
           )}
 
-          {matriz.data?.escopo_busca ? (
+          {dados?.escopo_busca ? (
             <p className="text-xs text-muted-foreground">
-              Escopo efetivo da busca: {matriz.data.escopo_busca}
+              Escopo efetivo da busca: {dados.escopo_busca}
             </p>
           ) : null}
         </CardContent>
@@ -448,7 +504,11 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {citacoes.length > 0 ? (
+          {!dados || dados.citacoes === undefined ? (
+            <p role="status" className="text-xs text-muted-foreground">
+              Citações ainda não informadas pelo serviço. O estado de exportação não foi confirmado.
+            </p>
+          ) : citacoes.length > 0 ? (
             <div className="space-y-2">
               {citacoes.map((item) => (
                 <div key={item.id} className="rounded-md border p-3 text-sm">
@@ -473,24 +533,33 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               liberada por esta tela.
             </p>
           )}
-          <div className="space-y-1 text-xs font-medium" role="status">
-            {portao.inventoryStatus === "incompleto" ? (
-              <p>Exportação bloqueada: o inventário informa autos incompletos.</p>
-            ) : portao.inventoryStatus === "desconhecido" ? (
-              <p>Exportação bloqueada: o servidor não confirmou o estado do inventário.</p>
-            ) : null}
-            {portao.citationStateMissing ? (
-              <p>Exportação bloqueada: o validador não informou um estado de citação.</p>
-            ) : null}
-            {!portao.citationStateMissing && (portao.bloqueios > 0 || portao.releaseRequired) ? (
-              <p>
-                Exportação bloqueada: {portao.bloqueios} condição(ões) exigem remoção ou
-                substituição e {portao.liberacoes} exigem liberação humana com justificativa, MFA
-                novo e manifesto.
-              </p>
-            ) : null}
-            {portao.canExport ? <p>Nenhuma condição bloqueante nas citações retornadas.</p> : null}
-          </div>
+          {dados && (
+            <div className="space-y-1 text-xs font-medium" role="status">
+              {portao.inventoryStatus === "incompleto" ? (
+                <p>Exportação bloqueada: o inventário informa autos incompletos.</p>
+              ) : portao.inventoryStatus === "desconhecido" ? (
+                <p>Exportação bloqueada: o servidor não confirmou o estado do inventário.</p>
+              ) : null}
+              {portao.citationStateMissing ? (
+                <p>Exportação bloqueada: o validador não informou um estado de citação.</p>
+              ) : null}
+              {!portao.citationStateMissing && (portao.bloqueios > 0 || portao.releaseRequired) ? (
+                <p>
+                  Exportação bloqueada: {portao.bloqueios} condição(ões) exigem remoção ou
+                  substituição e {portao.liberacoes} exigem liberação humana com justificativa, MFA
+                  novo e manifesto.
+                </p>
+              ) : null}
+              {portao.canExport ? (
+                <p>Nenhuma condição bloqueante nas citações retornadas.</p>
+              ) : null}
+            </div>
+          )}
+          {!dados && (
+            <p role="status">
+              Estado de exportação não confirmado. Atualize a matriz antes de continuar.
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -508,7 +577,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                 id={`${fieldId}-fonte`}
                 placeholder="Ex.: acórdão, artigo, página dos autos"
                 value={citacao.fonte}
-                onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
+                onChange={(e) => changeCitation((p) => ({ ...p, fonte: e.target.value }))}
               />
             </div>
             <div className="space-y-1">
@@ -519,7 +588,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                 id={`${fieldId}-pagina`}
                 inputMode="numeric"
                 value={citacao.pagina}
-                onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
+                onChange={(e) => changeCitation((p) => ({ ...p, pagina: e.target.value }))}
               />
             </div>
             <div className="space-y-1">
@@ -529,7 +598,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               <Input
                 id={`${fieldId}-versao`}
                 value={citacao.versao}
-                onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
+                onChange={(e) => changeCitation((p) => ({ ...p, versao: e.target.value }))}
               />
             </div>
             <div className="space-y-1">
@@ -540,7 +609,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                 id={`${fieldId}-data`}
                 type="date"
                 value={citacao.dataReferencia}
-                onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
+                onChange={(e) => changeCitation((p) => ({ ...p, dataReferencia: e.target.value }))}
               />
             </div>
           </div>
@@ -551,7 +620,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             <select
               id={`${fieldId}-natureza`}
               value={citacao.natureza}
-              onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
+              onChange={(e) => changeCitation((p) => ({ ...p, natureza: e.target.value }))}
               className="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-sm"
             >
               <option value="material">Direito material — data dos fatos</option>
@@ -566,7 +635,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               id={`${fieldId}-trecho`}
               placeholder="Trecho citado"
               value={citacao.trecho}
-              onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
+              onChange={(e) => changeCitation((p) => ({ ...p, trecho: e.target.value }))}
             />
           </div>
           <Button
@@ -612,31 +681,31 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               aria-label="Termo de busca"
               placeholder="Termo de busca"
               value={filtros.q}
-              onChange={(e) => setFiltros((p) => ({ ...p, q: e.target.value }))}
+              onChange={(e) => changeFilters((p) => ({ ...p, q: e.target.value }))}
             />
             <Input
               aria-label="Tribunal"
               placeholder="Tribunal"
               value={filtros.tribunal}
-              onChange={(e) => setFiltros((p) => ({ ...p, tribunal: e.target.value }))}
+              onChange={(e) => changeFilters((p) => ({ ...p, tribunal: e.target.value }))}
             />
             <Input
               type="date"
               aria-label="Data"
               value={filtros.data}
-              onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
+              onChange={(e) => changeFilters((p) => ({ ...p, data: e.target.value }))}
             />
             <Input
               aria-label="Vigência"
               placeholder="Vigência"
               value={filtros.vigencia}
-              onChange={(e) => setFiltros((p) => ({ ...p, vigencia: e.target.value }))}
+              onChange={(e) => changeFilters((p) => ({ ...p, vigencia: e.target.value }))}
             />
             <Input
               aria-label="Fonte"
               placeholder="Fonte"
               value={filtros.fonte}
-              onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))}
+              onChange={(e) => changeFilters((p) => ({ ...p, fonte: e.target.value }))}
             />
           </div>
           <Button

@@ -104,3 +104,5 @@ Qwen qwen3.8-flash executado para revisão funcional e acessibilidade. Custo mon
 Revisão Qwen qwen3.8-flash executada. Custo e tokens não mensurados nesta sessão. Testes locais executados sem serviço externo de teste.
 
 | 28/12/2026 | Programa para PC | PC-13 | Codex, revisores locais e Qwen | não mensurado | não mensurado | Valor financeiro não disponível nesta sessão. |
+
+| 28/12/2026 | Programa para PC | PC-12 | Codex, revisores locais e Qwen | não mensurado | não mensurado | Valor financeiro não disponível nesta sessão. |

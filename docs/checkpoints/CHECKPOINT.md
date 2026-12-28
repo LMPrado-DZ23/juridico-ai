@@ -3111,3 +3111,11 @@ O menu e o acesso por endereço direto respeitam a superfície do produto. O por
 A revisão independente encontrou dois caminhos sem retorno adequado. Foram corrigidos e há 34 testes focados aprovados localmente. O CI do SHA entregue e a revisão após integração da PC-12 permanecem pendentes. Os portões continuam abertos.
 
 Previsão [H] — Web 5–15 dias úteis após ratificação do PR #12, condicionada a CI e revisões. Programa completo 90–180 dias úteis como hipótese de baixa confiança, dependente de medição em Windows limpo e decisões do dono. Celular e computador ainda sem denominadores oficiais verificáveis.
+
+## PC-12 — Estados claros, revisão final
+
+As revisões identificaram mensagens desatualizadas, busca lateral com correspondência incorreta, perda de foco e respostas assíncronas antigas. As correções distinguem ausência de resposta, coleção vazia e dados confirmados, preservam o foco e invalidam operações antigas.
+
+O parecer independente final foi favorável por inspeção. A execução focal passou em 37 testes e o TypeScript passou na cópia de verificação. O CI do novo SHA permanece necessário. G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos.
+
+Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denominador depende da ratificação do plano.
