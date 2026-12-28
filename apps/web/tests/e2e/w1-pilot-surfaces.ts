@@ -175,12 +175,18 @@ export function registerW1PilotSurfaces() {
         await expect(page.getByRole("heading", { name: sample.title })).toBeVisible();
         await context.setOffline(true);
         try {
+          // O estado deve estar offline também durante a montagem do painel.
+          await page.evaluate(() => {
+            Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+            window.dispatchEvent(new Event("offline"));
+          });
           await page.getByRole("tab", { name: "Debate" }).click();
-          // Alguns navegadores de CI não propagam o evento de rede ao documento.
-          // Exercita a notificação usada pelo hook após montar a aba.
-          await page.evaluate(() => window.dispatchEvent(new Event("offline")));
           await expect(page.getByText("Debate indisponível sem conexão")).toBeVisible();
         } finally {
+          await page.evaluate(() => {
+            Reflect.deleteProperty(navigator, "onLine");
+            window.dispatchEvent(new Event("online"));
+          });
           await context.setOffline(false);
         }
       });
