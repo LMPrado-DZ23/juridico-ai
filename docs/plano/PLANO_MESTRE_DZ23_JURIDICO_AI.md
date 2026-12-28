@@ -98,7 +98,7 @@ Dar ao advogado brasileiro uma plataforma que lê autos inteiros, organiza prova
 
 ### 1.2 O que o produto é
 
-- Um **programa instalado no computador do advogado**, que usa a IA que ele escolher, **gratuito e de código aberto** [D]. É a primeira entrega.
+- Um **programa instalado no computador do advogado**, que usa a IA que ele escolher, **gratuito, com o código a ser aberto na licença que o dono escolher (§4.4)** [D]. É a primeira entrega.
 - O programa nasce de uma **base aberta feita para advogados**, o Mike (§5.5), com a marca, o idioma, o direito e as regras do DZ23. Os motores que a base não tem são nossos.
 - **Não há site público** na construção nem no lançamento [D]: o programa é baixado da página do projeto no GitHub, e a ajuda fica dentro dele (§4.4).
 - Depois, programas **conectados em rede**, a **Nuvem** e o **celular**, nesta ordem [D].
@@ -178,7 +178,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 
 ### 4.1 Modelo [D]
 
-- **Código aberto e gratuito.** O DZ23 não vende licença, assinatura, plano, IA nem hospedagem. Qualquer pessoa pode baixar, estudar, mudar e distribuir, nos termos da licença escolhida.
+- **Gratuito, e feito para ter o código aberto [D].** A abertura vale a partir do dia em que o dono escolher e publicar a licença (§4.4); até lá, nenhum texto público a anuncia. O DZ23 não vende licença, assinatura, plano, IA nem hospedagem. Qualquer pessoa pode baixar, estudar, mudar e distribuir, nos termos da licença escolhida.
 - **Chave de ativação [D]:** o instalador oficial pede, uma única vez, uma chave gratuita que o dono envia a quem baixar e quiser usar (§4.3). É a única condição de uso.
 - **Edição Local (programa para PC):** a primeira entrega. O advogado instala no computador dele e usa a **IA dele**.
 - **IA de quem usa:** por chave de API (§15.6), por entrada com a conta da pessoa no provedor, onde o provedor autorizar (§15.7), ou por modelo na própria máquina. O uso é pago por ela direto ao provedor. O programa avisa **antes de começar** que a IA é paga à parte, que a assinatura comum do ChatGPT ou do Claude não inclui uso por API, que **debate, simulação e ângulos precisam de IA de dois desenvolvedores diferentes** e quanto custa, em estimativa, um processo típico. No primeiro uso, um guia ajuda a criar e testar as chaves e diz se a máquina aguenta modelo local.
@@ -3576,7 +3576,7 @@ Utilidade jurídica, clareza para leigo, qualidade de peça, adequação ética,
 | Produto | Primeiro recorte: consumo no Juizado Especial Cível, com 1 escritório de pelo menos 200 casos por mês |
 | Produto | O escritório mínimo corre em trilha própria, sem bloquear o piloto; o dono pode promover linhas |
 | Produto | O sistema atende todas as áreas do Direito, uma liberação por vez, por pacote e G-AREA |
-| Modelo | Código aberto e gratuito. Sem venda, assinatura, cobrança, conta on-line nem hospedagem pelo projeto |
+| Modelo | Gratuito; código aberto quando a licença for escolhida e publicada (§4.4). Sem venda, assinatura, cobrança, conta on-line nem hospedagem pelo projeto |
 | Modelo | Chave de ativação gratuita, enviada pelo dono a quem baixar e quiser usar; colada uma vez, sem internet e sem vencimento |
 | Modelo | "Livre para usar": depois de ativado, nenhuma função paga, limitada ou dependente de servidor do projeto |
 | Modelo | Programas conversam entre si por código, com autorização: casos escolhidos ou escritório inteiro |
