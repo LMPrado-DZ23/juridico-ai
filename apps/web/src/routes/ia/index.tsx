@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PermissionGate } from "@/components/auth/PermissionGate";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Bot, Brain, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/ia/")({
-  component: CommunicationCenter,
+  component: IARoute,
 });
 
 function UnavailablePanel({
@@ -37,6 +39,7 @@ function UnavailablePanel({
 }
 
 function CommunicationCenter() {
+  const online = useOnlineStatus();
   return (
     <div className="space-y-7">
       <header className="space-y-2 border-b border-border pb-6">
@@ -51,6 +54,11 @@ function CommunicationCenter() {
         </p>
       </header>
 
+      {!online && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Sem conexão. Recursos de IA estão pausados.
+        </p>
+      )}
       <Tabs defaultValue="sofia" className="w-full">
         <TabsList className="mb-8 h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
           <TabsTrigger
@@ -96,5 +104,18 @@ function CommunicationCenter() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function IARoute() {
+  return (
+    <PermissionGate
+      permission="ai.view"
+      requireAuthenticated
+      loadingFallback={<p role="status">Validando acesso à IA…</p>}
+      fallback={<p role="alert">Não foi possível confirmar acesso à central de IA.</p>}
+    >
+      <CommunicationCenter />
+    </PermissionGate>
   );
 }
