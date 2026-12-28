@@ -382,6 +382,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 <TableHead scope="col">Processo / Número</TableHead>
                 <TableHead scope="col">Tribunal / Vara</TableHead>
                 <TableHead scope="col">Cliente</TableHead>
+                <TableHead scope="col">Responsável</TableHead>
                 <TableHead scope="col">Prioridade</TableHead>
                 <TableHead scope="col">Status</TableHead>
                 <TableHead className="w-[50px]">
@@ -393,7 +394,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
               {isLoading ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="h-32 text-center text-muted-foreground"
                     role="status"
                     aria-live="polite"
@@ -403,7 +404,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 </TableRow>
               ) : isError ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
+                  <TableCell colSpan={7} className="h-32 text-center text-destructive" role="alert">
                     <div className="flex flex-col items-center gap-3">
                       <p>
                         {error instanceof ApiClientError && error.kind === "forbidden"
@@ -428,7 +429,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
               ) : processosVisiveis.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="h-32 text-center text-muted-foreground"
                     role="status"
                   >
@@ -469,6 +470,11 @@ function ProcessesListContent({ scope }: { scope: string }) {
                     </TableCell>
                     <TableCell className="text-sm font-medium">
                       {process.client?.name || "Não vinculado"}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {process.responsible?.full_name ||
+                        process.responsible?.name ||
+                        "Não informado"}
                     </TableCell>
                     <TableCell>
                       <Badge
