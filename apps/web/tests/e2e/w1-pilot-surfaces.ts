@@ -176,6 +176,9 @@ export function registerW1PilotSurfaces() {
         await context.setOffline(true);
         try {
           await page.getByRole("tab", { name: "Debate" }).click();
+          // Alguns navegadores de CI não propagam o evento de rede ao documento.
+          // Exercita a notificação usada pelo hook após montar a aba.
+          await page.evaluate(() => window.dispatchEvent(new Event("offline")));
           await expect(page.getByText("Debate indisponível sem conexão")).toBeVisible();
         } finally {
           await context.setOffline(false);
