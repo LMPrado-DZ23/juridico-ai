@@ -160,9 +160,7 @@ function BlocoIndisponivel({
       className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
     >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
-      <p className="font-medium text-foreground">
-        {semPermissao ? "Acesso não permitido" : sessaoExpirada ? "Sessão expirada" : titulo}
-      </p>
+      <p className="font-medium text-foreground">{titulo}</p>
       <p className="mt-1">{mensagem}</p>
       {!mensagemPersonalizada && !semPermissao && !sessaoExpirada && (
         <p className="mt-2 text-xs">
@@ -332,7 +330,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {!podeTentarConsulta ? null : matriz.isLoading ? (
+          {!podeTentarConsulta ? null : matriz.isPending ? (
             <PageState kind="loading" title="Carregando matriz…" />
           ) : matriz.isError ? (
             <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
@@ -651,9 +649,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             <BlocoIndisponivel titulo="Pesquisa indisponível" erro={erroPesquisa} />
           ) : null}
           {pesquisa && pesquisa.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              Nenhum resultado para os filtros informados.
-            </p>
+            <PageState kind="empty" title="Nenhum resultado para os filtros informados." />
           ) : null}
           {pesquisa?.map((item) => (
             <div key={item.id} className="rounded-md border p-3 text-sm">
