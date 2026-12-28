@@ -6,6 +6,12 @@ import { dataValida, repositorioEsperado } from "./evidencia-ci.mjs";
 // Conta GitHub autorizada do proprietário deste repositório.
 export const donoRevisao = "LMPrado-DZ23";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
+// A aprovacao corresponde ao contrato exato da linha, inclusive seus criterios.
+export const hashContrato = r => hash(JSON.stringify([
+  "id", "requisito", "motor", "prioridade", "portao", "teste", "persona",
+  "ambiente", "resultado_esperado", "criterio_aceite", "origem_plano"
+].map(c => r[c] ?? "")));
+
 const inteiro = n => Number.isSafeInteger(n) && n > 0;
 const igual = (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase();
 
@@ -27,17 +33,17 @@ export function lerRevisaoManual(r, base) {
   if (hash(bytes) !== p.sha256.toLowerCase()) throw Error("Hash do documento divergente");
   const doc = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   if (!doc || doc.id !== r.id || doc.portao !== r.portao || doc.sha !== r.sha ||
-      doc.data !== r.data || !igual(doc.revisor, donoRevisao) || doc.resultado !== "aprovado")
+      doc.data !== r.data || doc.contratoSha256 !== hashContrato(r) || !igual(doc.revisor, donoRevisao) || doc.resultado !== "aprovado")
     throw Error("Documento não corresponde à linha");
   return p;
 }
 
 // O corpo da revisão do PR deve conter esta linha literal.
 export function marcadorRevisao(r, sha256) {
-  return "DZ23-PC10 " + JSON.stringify({ id: r.id, portao: r.portao, sha: r.sha, sha256: sha256.toLowerCase() });
+  return "DZ23-PC10 " + JSON.stringify({ id: r.id, portao: r.portao, sha: r.sha, sha256: sha256.toLowerCase(), contratoSha256: hashContrato(r) });
 }
 
-export const chaveRevisao = r => JSON.stringify([r.id, r.portao, r.sha, r.data, r.evidencia]);
+export const chaveRevisao = r => JSON.stringify([r.id, r.portao, r.sha, r.data, r.evidencia, hashContrato(r)]);
 
 export async function verificarRevisaoManual(r, { base, consultar } = {}) {
   const p = lerRevisaoManual(r, base);

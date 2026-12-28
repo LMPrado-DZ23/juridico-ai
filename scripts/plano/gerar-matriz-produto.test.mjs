@@ -66,10 +66,10 @@ function ambiente(t) {
 }
 
 test("PASS exige documento íntegro e aprovação autenticada no PR", async t => {
-  const { marcadorRevisao } = await import("./revisao-manual-autenticada.mjs");
+  const { marcadorRevisao, hashContrato } = await import("./revisao-manual-autenticada.mjs");
   const { base, gravar } = ambiente(t);
   const r = { ...linhas[0], estado: "PASS", sha: "a".repeat(40), data: "2026-12-28" };
-  const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data,
+  const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data, contratoSha256: hashContrato(r),
     revisor: "LMPrado-DZ23", resultado: "aprovado" };
   r.evidencia = gravar(doc, { revisor: doc.revisor, resultado: doc.resultado, pr: 12, revisao: 34 });
   const { sha256 } = JSON.parse(r.evidencia);
@@ -88,6 +88,8 @@ test("PASS exige documento íntegro e aprovação autenticada no PR", async t =>
   })).length);
   assert.ok((await verificarComCi([linhas[0]], [r], { base })).length);
   assert.deepEqual(await verificarComCi([linhas[0]], [r], { base, consultar }), []);
+  assert.ok((await verificarComCi([linhas[0]], [{ ...r, criterio_aceite: "alterado" }], { base, consultar })).length);
+
   for (const alteracao of [
     () => { review.state = "DISMISSED"; },
     () => { review.state = "APPROVED"; review.commit_id = "b".repeat(40); },

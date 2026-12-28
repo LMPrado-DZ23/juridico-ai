@@ -77,10 +77,11 @@ test("PASS exige consulta autenticada mesmo com documento íntegro", async t => 
   const { join } = await import("node:path");
   const { createHash } = await import("node:crypto");
   const { verificarManuais } = await import("./conferir-matriz-interface.mjs");
-  const { marcadorRevisao } = await import("./revisao-manual-autenticada.mjs");
+  const { marcadorRevisao, hashContrato } = await import("./revisao-manual-autenticada.mjs");
   const base = mkdtempSync(join(tmpdir(), "dz23-matriz-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
-  const doc = { id: "FE-01-01", portao: "G-WEB-1", sha: "a".repeat(40),
+  const contrato = { id: "FE-01-01", portao: "G-WEB-1", requisito: "Requisito", motor: "frontend", prioridade: "MUST", teste: "teste", persona: "todos", ambiente: "local", resultado_esperado: "resultado" };
+  const doc = { ...contrato, contratoSha256: hashContrato(contrato), sha: "a".repeat(40),
     data: "2026-12-01", revisor: "LMPrado-DZ23", resultado: "aprovado" };
   const bytes = JSON.stringify(doc);
   writeFileSync(join(base, "revisao.json"), bytes);
@@ -103,6 +104,7 @@ test("PASS exige consulta autenticada mesmo com documento íntegro", async t => 
   const revisoesAutenticadas = await verificarManuais(texto, { base, consultar });
   assert.deepEqual(conferir(texto, { base, revisoesAutenticadas }).erros, []);
   assert.equal(conferir(texto, { base, revisoesAutenticadas }).porPortao.get("G-WEB-1").verificados, 1);
+  await assert.rejects(verificarManuais(matriz({ ...linha, resultado_esperado: "alterado" }), { base, consultar }));
   review.body = marcadorRevisao(doc, "b".repeat(64));
   await assert.rejects(verificarManuais(texto, { base, consultar }));
   review.body = marcadorRevisao(doc, sha256);
