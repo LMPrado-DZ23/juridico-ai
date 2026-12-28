@@ -176,7 +176,7 @@ Linhas removidas (ID e portao): FE-08-02 / G-WEB-2, FE-08-03 / G-WEB-2, FE-08-04
 
 ## docs/frontend/ACEITE.csv
 
-Linhas adicionadas por ID: 
+Linhas adicionadas por ID:
 
 Linhas removidas por ID: FE-ADV-01a, FE-ADV-01b, FE-ADV-01c, FE-ADV-02, FE-ADV-03, FE-ADV-04, FE-ADV-05, FE-ADV-06, FE-ADV-07a, FE-ADV-07b, FE-ADV-08a, FE-ADV-08b, FE-ADV-09, FE-ADV-10a, FE-ADV-10b, FE-ADV-10c, FE-ADV-11, FE-ADV-12, FE-ADV-13a, FE-ADV-13b, FE-ADV-14, FE-ADV-15a, FE-ADV-15b, FE-ADV-16, FE-ADV-17, FE-ADV-17b, FE-ADV-18, FE-ADV-19, FE-ADV-20, FE-ADV-21
 
@@ -518,4 +518,3 @@ Alteracoes de MUST que exigem aprovacao e revisao
   - persona | antes ["P7, P11"] | depois []
 
 Total de IDs MUST com alteracao material: 134
-
