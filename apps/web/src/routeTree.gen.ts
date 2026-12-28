@@ -20,6 +20,7 @@ import { Route as MinhaEmpresaRouteImport } from './routes/minha-empresa'
 import { Route as ImobiliariaRouteImport } from './routes/imobiliaria'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DebateRouteImport } from './routes/debate'
+import { Route as DatajudRouteImport } from './routes/datajud'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AreasJuridicasRouteImport } from './routes/areas-juridicas'
 import { Route as AprovacoesRouteImport } from './routes/aprovacoes'
@@ -123,6 +124,11 @@ const DemoRoute = DemoRouteImport.update({
 const DebateRoute = DebateRouteImport.update({
   id: '/debate',
   path: '/debate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatajudRoute = DatajudRouteImport.update({
+  id: '/datajud',
+  path: '/datajud',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -384,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
+  '/datajud': typeof DatajudRoute
   '/debate': typeof DebateRoute
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
@@ -446,6 +453,7 @@ export interface FileRoutesByTo {
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
+  '/datajud': typeof DatajudRoute
   '/debate': typeof DebateRoute
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
@@ -509,6 +517,7 @@ export interface FileRoutesById {
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
+  '/datajud': typeof DatajudRoute
   '/debate': typeof DebateRoute
   '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
+    | '/datajud'
     | '/debate'
     | '/demo'
     | '/imobiliaria'
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
+    | '/datajud'
     | '/debate'
     | '/demo'
     | '/imobiliaria'
@@ -697,6 +708,7 @@ export interface FileRouteTypes {
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
+    | '/datajud'
     | '/debate'
     | '/demo'
     | '/imobiliaria'
@@ -760,6 +772,7 @@ export interface RootRouteChildren {
   AprovacoesRoute: typeof AprovacoesRoute
   AreasJuridicasRoute: typeof AreasJuridicasRoute
   DashboardRoute: typeof DashboardRoute
+  DatajudRoute: typeof DatajudRoute
   DebateRoute: typeof DebateRoute
   DemoRoute: typeof DemoRoute
   ImobiliariaRoute: typeof ImobiliariaRoute
@@ -888,6 +901,13 @@ declare module '@tanstack/react-router' {
       path: '/debate'
       fullPath: '/debate'
       preLoaderRoute: typeof DebateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/datajud': {
+      id: '/datajud'
+      path: '/datajud'
+      fullPath: '/datajud'
+      preLoaderRoute: typeof DatajudRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -1263,6 +1283,7 @@ const rootRouteChildren: RootRouteChildren = {
   AprovacoesRoute: AprovacoesRoute,
   AreasJuridicasRoute: AreasJuridicasRoute,
   DashboardRoute: DashboardRoute,
+  DatajudRoute: DatajudRoute,
   DebateRoute: DebateRoute,
   DemoRoute: DemoRoute,
   ImobiliariaRoute: ImobiliariaRoute,
@@ -1317,13 +1338,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

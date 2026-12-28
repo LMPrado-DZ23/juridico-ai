@@ -118,6 +118,13 @@ const PILOT_MENU: MenuGroup[] = [
         keywords: ["juris", "precedent", "pesquisa", "tribunal"],
       },
       {
+        title: "Consulta DataJud",
+        icon: Search,
+        path: "/datajud",
+        permissions: ["process.view"],
+        keywords: ["datajud", "cnj", "consulta processual"],
+      },
+      {
         title: "Biblioteca jurídica",
         icon: Library,
         path: "/biblioteca-juridica",

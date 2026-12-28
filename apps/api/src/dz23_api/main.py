@@ -10,6 +10,8 @@ from .auth import _PrincipalHTTPError, principal_exception_handler
 from .cases import router as cases_router
 from .config import get_settings
 from .database import DatabaseUnavailable
+from .datajud import router as datajud_router
+from .diligencia import router as diligencia_router
 from .errors import ProblemHTTPError, problem_exception_handler, problem_response
 from .inventory import router as inventory_router
 from .mcp import router as mcp_router
@@ -97,6 +99,8 @@ def create_app() -> FastAPI:
     app.include_router(inventory_router)
     app.include_router(portal_router)
     app.include_router(uploads_router)
+    app.include_router(datajud_router)
+    app.include_router(diligencia_router)
     return app
 
 

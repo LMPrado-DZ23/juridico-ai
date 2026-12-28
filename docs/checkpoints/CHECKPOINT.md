@@ -1,5 +1,15 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Diligência jurídica e pesquisa acadêmica — 25/12/2026
+
+- Branch local `fatia/datajud-consulta`, base `48a15fb`. Alterações ainda sem commit ou SHA entregue.
+- Catálogo com 23 conectores. Rota autenticada de diligência com adaptadores para fontes públicas, apoio cadastral e pesquisa bibliográfica. Fontes que exigem contrato continuam apenas catalogadas.
+- Consultas locais reais para Open Library, OpenAlex, Crossref, Câmara e Senado retornaram dados genéricos. LexML devolveu verificação de segurança e Querido Diário ficou indisponível. Google Books e CGU aguardam credenciais válidas para verificação real.
+- Revisão independente encontrou CPF em formato alternativo e amplificação de chamadas. A segunda revisão confirmou correções parciais e encontrou espera excessiva em cabeçalhos e no DataJud. Foram adicionadas vagas limitadas por fonte e espera limitada para o solicitante, inclusive no DataJud. A terceira revisão não reproduziu achados altos no escopo testado. Permanece risco operacional de uma fonte esgotar suas vagas até a liberação da rede ou reinício do processo.
+- Suíte local da API com 169 testes aprovados e um aviso de depreciação. A revisão independente aprovou 112 testes focalizados. O pytest emitiu erro de permissão ao limpar um diretório temporário no Windows depois dos testes, com saída zero. Ruff aprovado. Sem comprovação CI no SHA entregue, os resultados locais não alteram a contagem oficial.
+- Matriz desta base com 134 MUST. Web 0/121 com comprovação CI, celular 0/5, computador sem denominador próprio nesta matriz, total 0/134. Os oito restantes pertencem a outros portões. A estimativa depende da integração e homologação.
+- Próximo passo conferir revisão independente, executar os testes finais e entregar a fatia ao dono para integração autorizada.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
