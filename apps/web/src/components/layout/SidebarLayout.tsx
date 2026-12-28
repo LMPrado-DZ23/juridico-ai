@@ -51,7 +51,12 @@ import {
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
 import type { LucideIcon } from "lucide-react";
-import { filterProgramMenu, resolveProductSurface } from "@/lib/program-scope";
+import {
+  filterProgramMenu,
+  isInProgramScope,
+  isNavigationPathActive,
+  resolveProductSurface,
+} from "@/lib/program-scope";
 import { hasRequiredPermission } from "@/lib/permission-access";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 
@@ -338,14 +343,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
+  const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
+  const showPlan = isInProgramScope("/configuracoes/planos", surface);
 
   const menuGroups = useMemo(
-    () =>
-      filterProgramMenu(
-        getMenuGroups(roleName, flags),
-        resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE),
-      ),
-    [roleName, flags],
+    () => filterProgramMenu(getMenuGroups(roleName, flags), surface),
+    [roleName, flags, surface],
   );
 
   useEffect(() => {
@@ -466,6 +469,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           </div>
         )}
 
+        {isPortal && surface === "pc" && menuGroups.length === 0 && (
+          <p className="px-3 py-4 text-sm text-muted-foreground" role="status">
+            O portal do cliente está em planejamento nesta versão para PC.
+          </p>
+        )}
         {menuGroups.map((group) => (
           <div key={group.group} className="space-y-1">
             {(!collapsed || isMobileView) && (
@@ -476,15 +484,16 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </div>
             )}
             {group.items.map((item) => {
-              const isActive =
-                location.pathname === item.path ||
-                (item.path !== "/" && location.pathname.startsWith(item.path));
+              const isActive = isNavigationPathActive(location.pathname, item.path);
+              const isCurrent =
+                location.pathname.replace(/\/+$/, "") === item.path.replace(/\/+$/, "");
 
               const content = (
                 <Link
                   key={item.title}
                   to={item.path}
-                  aria-current={isActive ? "page" : undefined}
+                  activeOptions={{ exact: true }}
+                  aria-current={isCurrent ? "page" : undefined}
                   title={collapsed && !isMobileView ? item.title : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -578,10 +587,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   Minha empresa
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
-                <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
-                Plano atual
-              </DropdownMenuItem>
+              {showPlan && (
+                <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
+                  <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Plano atual
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleLogout}
@@ -722,10 +733,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   <Lock className="mr-2 h-4 w-4" aria-hidden="true" />
                   Segurança
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
-                  <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Plano e assinatura
-                </DropdownMenuItem>
+                {showPlan && (
+                  <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
+                    <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Plano e assinatura
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <PermissionGate permission="settings.view">
                   <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes" })}>

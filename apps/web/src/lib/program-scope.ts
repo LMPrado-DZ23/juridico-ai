@@ -26,6 +26,14 @@ export function isInProgramScope(pathname: string, surface: ProductSurface): boo
   return pcRoutes.has(path) || /^\/processos\/[^/]+$/.test(path);
 }
 
+/** Compara caminhos completos e seus descendentes sem confundir prefixos de nomes. */
+export function isNavigationPathActive(pathname: string, destination: string): boolean {
+  const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
+  const current = normalize(pathname);
+  const target = normalize(destination);
+  return current === target || (target !== "/" && current.startsWith(`${target}/`));
+}
+
 export function filterProgramMenu<T extends { items: { path: string }[] }>(
   groups: T[],
   surface: ProductSurface,
