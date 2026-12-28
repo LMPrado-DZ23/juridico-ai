@@ -107,7 +107,6 @@ async function prepareAuthenticatedPage(
   });
 }
 
-
 const PILOT_VIEWPORTS = [
   { name: "desktop", width: 1280, height: 720 },
   { name: "tablet", width: 768, height: 1024 },
@@ -477,8 +476,11 @@ test.describe("Central MCP autenticada", () => {
     const confirmedDeadline: { id: string; due_date: string } = await confirmedResponse.json();
     expect(confirmedDeadline.due_date).toBe("2027-03-15");
     await expect(panel.getByText("Prazo confirmado.", { exact: true })).toBeVisible();
-    await expect.poll(() => panel.getByText("15/03/2027", { exact: true }).count()).toBeGreaterThan(0);
+    await expect
+      .poll(() => panel.getByText("15/03/2027", { exact: true }).count())
+      .toBeGreaterThan(0);
     await gotoAuthenticated(page, "/processos");
+    await dismissFirstRunOverlays(page);
     await page.getByLabel("Data inicial").fill("2027-03-15");
     await page.getByLabel("Data final").fill("2027-03-15");
     const response = page.waitForResponse((item) => {
@@ -498,6 +500,7 @@ test.describe("Central MCP autenticada", () => {
         new URL(response.url()).pathname === `/api/v1/casos/${CASE_A}/prazos-confirmados`,
     );
     await gotoAuthenticated(page, `/processos/${CASE_A}`);
+    await dismissFirstRunOverlays(page);
     await page.getByRole("tab", { name: "Prazos" }).click();
     const deadlinesResponse = await deadlines;
     expect(deadlinesResponse.status()).toBe(200);
@@ -922,18 +925,24 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("Sofia IA no caso")).toBeVisible();
     await expect(page.getByText(/Nenhuma análise foi executada neste ambiente/)).toBeVisible();
     await expect(
-      page.getByText(/Partes indisponíveis neste momento. Nenhum dado foi carregado/),
+      page.getByText(
+        /Partes indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi exibido/,
+      ),
     ).toBeVisible();
     await page.getByRole("tab", { name: "Tarefas", exact: true }).click();
     await expect(
-      page.getByText(/Tarefas indisponíveis no momento. Nenhuma tarefa foi carregada/),
+      page.getByText(
+        /Tarefas indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma tarefa foi carregada/,
+      ),
     ).toBeVisible();
     await expect(page.getByPlaceholder("Título da tarefa...")).toBeDisabled();
     await expect(page.getByRole("button", { name: "Adicionar", exact: true })).toBeDisabled();
 
     await page.getByRole("tab", { name: /^Anotações(?:\s+\d+)?$/ }).click();
     await expect(
-      page.getByText(/Anotações indisponíveis no momento. Nenhuma anotação foi carregada/),
+      page.getByText(
+        /Anotações indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma anotação foi carregada/,
+      ),
     ).toBeVisible();
     await expect(page.getByPlaceholder(/Digite sua anotação/)).toBeDisabled();
     await expect(page.getByRole("button", { name: "Salvar Anotação" })).toBeDisabled();

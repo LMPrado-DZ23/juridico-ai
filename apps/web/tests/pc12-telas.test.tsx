@@ -89,7 +89,7 @@ describe("PC-12 nas telas", () => {
   it("protege a mensagem de falha do inventário", async () => {
     const { container } = render(
       <QueryClientProvider client={client}>
-        <InventoryTab processId="caso-sintetico" />
+        <InventoryTab processId="caso-sintetico" userId={null} companyId={null} />
       </QueryClientProvider>,
     );
     await screen.findByRole("alert");

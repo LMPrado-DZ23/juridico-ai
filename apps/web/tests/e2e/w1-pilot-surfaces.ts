@@ -1,13 +1,19 @@
 import { createHmac } from "node:crypto";
 // Transporte sintético exclusivo deste teste. Não comprova API, RLS ou homologação.
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { dismissFirstRunOverlays, gotoAuthenticated, installAuthenticatedSession } from "./authenticated-session-harness";
+import {
+  dismissFirstRunOverlays,
+  gotoAuthenticated,
+  installAuthenticatedSession,
+} from "./authenticated-session-harness";
 
 const subject = "00000000-0000-4000-8000-0000000000a2";
 const company = "00000000-0000-4000-8000-0000000000a1";
 const caseId = "00000000-0000-4000-8000-0000000000c1";
 const sample = {
-  id: caseId, title: "Caso sintético W-1", status: "active",
+  id: caseId,
+  title: "Caso sintético W-1",
+  status: "active",
   created_at: "2026-01-01T00:00:00Z",
 };
 type Scenario = { caseStatus: number; permissions: string[]; empty?: boolean };
@@ -16,30 +22,47 @@ function syntheticToken() {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const now = Math.floor(Date.now() / 1000);
   const payload = encode({
-    sub: subject, tenant_id: company, iat: now, exp: now + 3600, aal: "aal1",
-    iss: "https://issuer.test", aud: "juridico-ai-api", scope: "casos:read",
+    sub: subject,
+    tenant_id: company,
+    iat: now,
+    exp: now + 3600,
+    aal: "aal1",
+    iss: "https://issuer.test",
+    aud: "juridico-ai-api",
+    scope: "casos:read",
   });
   const input = encode({ alg: "HS256", typ: "JWT" }) + "." + payload;
-  const signature = createHmac("sha256", "synthetic-w1-fixture-only").update(input).digest("base64url");
+  const signature = createHmac("sha256", "synthetic-w1-fixture-only")
+    .update(input)
+    .digest("base64url");
   return input + "." + signature;
 }
 
 async function prepare(page: Page, scenario: Scenario) {
   // Toda chamada de API é interceptada. Operações não descritas falham fechadas.
   const reply = async (route: Route, status: number, json: unknown) => {
-    await route.fulfill({ status, json, headers: {
-      "access-control-allow-origin": "*",
-      "access-control-allow-headers": "*",
-      "access-control-allow-methods": "GET, POST, OPTIONS",
-    } });
+    await route.fulfill({
+      status,
+      json,
+      headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "*",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
+      },
+    });
   };
   await page.context().route("**/api/v1/**", async (route) => {
     const request = route.request();
     if (request.method() === "OPTIONS") return reply(route, 204, null);
     const path = new URL(request.url()).pathname;
     if (request.method() === "GET" && path === "/api/v1/casos")
-      return reply(route, scenario.caseStatus, scenario.caseStatus === 200
-        ? { items: scenario.empty ? [] : [sample], total: scenario.empty ? 0 : 1 } : {});
+      return reply(
+        route,
+        scenario.caseStatus,
+        scenario.caseStatus === 200
+          ? { items: scenario.empty ? [] : [sample], total: scenario.empty ? 0 : 1 }
+          : {},
+      );
     if (request.method() === "GET" && path === "/api/v1/casos/" + caseId)
       return reply(route, scenario.caseStatus, scenario.caseStatus === 200 ? sample : {});
     if (request.method() === "GET" && path === "/api/v1/usuarios/responsaveis")
@@ -49,7 +72,9 @@ async function prepare(page: Page, scenario: Scenario) {
   // Impede que dependências legadas não previstas alcancem um serviço externo.
   await page.context().route("**/rest/v1/**", (route) => reply(route, 503, {}));
   await installAuthenticatedSession(page, {
-    subject, tenantId: company, accessToken: syntheticToken(),
+    subject,
+    tenantId: company,
+    accessToken: syntheticToken(),
     permissions: scenario.permissions,
   });
   await gotoAuthenticated(page, "/processos");
@@ -65,14 +90,22 @@ async function navigate(page: Page, path: string) {
 }
 
 export function registerW1PilotSurfaces() {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
     test.describe("W-1 " + viewport.width + "px", () => {
       test.use({ viewport });
       test.skip(({ browserName }) => browserName !== "chromium", "Matriz focal em Chromium.");
 
-      test("navega pelas nove superfícies com respostas sintéticas e estados honestos", async ({ page }) => {
+      test("navega pelas nove superfícies com respostas sintéticas e estados honestos", async ({
+        page,
+      }) => {
         test.setTimeout(90_000);
-        await prepare(page, { caseStatus: 200, permissions: ["process.view", "draft.view", "settings.view"] });
+        await prepare(page, {
+          caseStatus: 200,
+          permissions: ["process.view", "draft.view", "settings.view"],
+        });
         await test.step("Lista de casos e abertura do caso", async () => {
           await expect(page.getByRole("heading", { name: "Processos", exact: true })).toBeVisible();
           await expect(page.getByText(sample.title, { exact: true })).toBeVisible();
@@ -81,7 +114,9 @@ export function registerW1PilotSurfaces() {
         });
         await test.step("Inventário", async () => {
           await page.getByRole("tab", { name: "Inventário" }).click();
-          await expect(page.getByRole("heading", { name: "Inventário por arquivo e por página" })).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Inventário por arquivo e por página" }),
+          ).toBeVisible();
           await expect(page.getByText("Inventário indisponível")).toBeVisible();
         });
         await test.step("Matriz de provas", async () => {
@@ -95,7 +130,9 @@ export function registerW1PilotSurfaces() {
         });
         await test.step("Editor", async () => {
           await navigate(page, "/pecas-juridicas");
-          await expect(page.getByRole("heading", { name: "Minutas jurídicas" })).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Minutas jurídicas", level: 1, exact: true }),
+          ).toBeVisible();
           await expect(page.getByText("Preparação protegida")).toBeVisible();
         });
         await test.step("Fila de aprovação", async () => {
@@ -105,17 +142,23 @@ export function registerW1PilotSurfaces() {
         });
         await test.step("Administração", async () => {
           await navigate(page, "/configuracoes");
-          await expect(page.getByRole("heading", { name: "Configurações", exact: true })).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Configurações", exact: true }),
+          ).toBeVisible();
           await expect(page.getByText("Administração indisponível neste ambiente")).toBeVisible();
         });
         await test.step("Auditoria", async () => {
           await navigate(page, "/auditoria");
-          await expect(page.getByRole("heading", { name: "Auditoria e privacidade" })).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Auditoria e privacidade" }),
+          ).toBeVisible();
         });
       });
 
-
-      test("mostra lista vazia, recupera falha e informa debate offline", async ({ page, context }) => {
+      test("mostra lista vazia, recupera falha e informa debate offline", async ({
+        page,
+        context,
+      }) => {
         test.setTimeout(90_000);
         const scenario: Scenario = { caseStatus: 200, empty: true, permissions: ["process.view"] };
         await prepare(page, scenario);
@@ -140,15 +183,23 @@ export function registerW1PilotSurfaces() {
         test.setTimeout(90_000);
         const scenario = { caseStatus: 403, permissions: [] as string[] };
         await prepare(page, scenario);
-        await expect(page.getByRole("alert").getByText("Você não tem permissão para consultar esta lista.")).toBeVisible();
+        await expect(
+          page.getByRole("alert").getByText("Você não tem permissão para consultar esta lista."),
+        ).toBeVisible();
         await navigate(page, "/aprovacoes");
-        await expect(page.getByText("Você não possui permissão para acessar Minutas e Aprovações.")).toBeVisible();
+        await expect(
+          page.getByText("Você não possui permissão para acessar Minutas e Aprovações."),
+        ).toBeVisible();
         await navigate(page, "/configuracoes");
-        await expect(page.getByRole("heading", { name: "Configurações", exact: true })).toHaveCount(0);
+        await expect(page.getByRole("heading", { name: "Configurações", exact: true })).toHaveCount(
+          0,
+        );
         scenario.caseStatus = 503;
         await navigate(page, "/processos/" + caseId);
         await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible();
-        await expect(page.getByText("Não foi possível carregar os dados deste caso.")).toBeVisible();
+        await expect(
+          page.getByText("Não foi possível carregar os dados deste caso."),
+        ).toBeVisible();
       });
     });
   }

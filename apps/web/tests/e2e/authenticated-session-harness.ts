@@ -96,22 +96,22 @@ export async function gotoAuthenticated(page: Page, path: string) {
   }, path);
 }
 
+const overlayHandlers = new WeakSet<Page>();
+
 export async function dismissFirstRunOverlays(page: Page) {
   const overlays = [
     page.getByRole("button", { name: "Pular tour", exact: true }),
     page.getByRole("button", { name: "Rejeitar", exact: true }),
   ];
-  for (const overlay of overlays) {
-    // On Firefox the onboarding/cookie UI can mount shortly after the route
-    // becomes interactive. Observe it for a bounded window before continuing;
-    // never force a click through a visible overlay.
-    for (let attempt = 0; attempt < 24; attempt += 1) {
-      if (await overlay.isVisible().catch(() => false)) {
-        await overlay.click({ timeout: 5_000 });
-        await expect(overlay).toHaveCount(0);
-        break;
-      }
-      await page.waitForTimeout(250);
+  if (!overlayHandlers.has(page)) {
+    for (const overlay of overlays) {
+      // Um aviso pode abrir depois da navegacao. O Playwright o fecha antes
+      // da proxima acao, usando o controle disponivel na propria interface.
+      await page.addLocatorHandler(overlay, async () => {
+        await overlay.click();
+      });
     }
+    overlayHandlers.add(page);
   }
+  for (const overlay of overlays) await expect(overlay).toBeHidden();
 }
