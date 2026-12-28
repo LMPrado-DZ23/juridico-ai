@@ -124,7 +124,7 @@ A matriz de interface tem **70 MUST em `CI_VERIFIED`, de 112** (62,5%). Esse nú
 | `.env.example` · `package.json` | Variáveis (sem valores) e scripts | Orquestrador |
 | `.revisoes/` | Pareceres de cada lote (fora do git) | Scripts de revisão |
 
-A partir da F1 entram `apps/api/` (FastAPI), `apps/web/` (React + Vite), `workers/`, `infra/` e `docs/adr/`, definidos na primeira fatia da F1.
+`apps/`, `packages/` e `docs/adr/` já existem (§2.2). A árvore-alvo está no plano §5.3, e nada é duplicado para chegar a ela.
 
 ## 4. Pré-requisitos (dono)
 
@@ -213,7 +213,7 @@ node scripts/revisao/revisor-extra.mjs --lote <nome> [--base <ref>] [--adversari
 - Bloqueia o envio quando o diff ou o foco têm os padrões de segredo ou dado pessoal **implementados** (CPF e CNPJ válidos, e-mail, telefone com DDD, OAB, número de processo, chaves privadas, tokens conhecidos, credenciais em URL) ou arquivo sensível (`.env`, chaves, `dados-reais/`). As lacunas conhecidas estão na §16; por isso, **nenhum lote com dado real vai a revisor externo** (dados sintéticos sempre).
 - Confere o modelo que respondeu; neutraliza tentativa de injeção no conteúdo revisado; uma nova tentativa por provedor.
 - Variáveis: `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` (ambiente ou `.env` do dz23-subagents, via `DZ23_SUBAGENTS_ENV`), `GEMINI_MODEL` (padrão `gemini-3.1-pro-preview`), `DEEPSEEK_MODEL` (padrão `deepseek-flash`), `REVISOR_EXTRA_DRY_RUN=1`.
-- Lotes grandes: usar `--paths` para mandar só os arquivos do lote. O Qwen ignora arquivo novo acima de 50 KB e trunca diff acima de 200 KB: dividir o lote.
+- Lotes grandes: usar `--paths` para mandar só os arquivos do lote. O Qwen ignora arquivo novo acima de 50 KB e trunca diff acima de 200 KB: dividir o lote. Se algo foi ignorado ou cortado, aquela rodada **não conta** como revisão, mesmo com saída 0.
 
 **Regras:**
 - Pareceres em `.revisoes/<lote>/` (fora do git); resumo em `docs/checkpoints/revisoes.md`; pareceres do Qwen no vault (`60-auditorias/`).
@@ -267,6 +267,8 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 
 ## 11. Fases, fatias e promessas
 
+**Quais requisitos fecham cada fase:** vale a tabela do plano §32.2. A coluna "Aceite da fase" abaixo é resumo; em diferença, manda o plano.
+
 | Fase (entre parênteses, semanas da primeira estimativa; a vigente está no plano §33) | Fatias | Aceite da fase | Promessa |
 |---|---|---|---|
 | **F0-A** local (1–2) | F0A-01 revisão independente do G1 · F0A-02 G5 fontes de legislação (conector com vigência temporal, termos do acervo `ctresb/leis`) · F0A-03 G6 custo e qualidade com autos sintéticos de 1k/5k/20k páginas · F0A-04 wireframes das telas do programa até o G-WEB-3 (plano §26.1) · F0A-05 ROPA preliminar e mapa de fluxo de dados · F0A-06 modelo de ameaças detalhado · F0A-07 matriz `docs/MATRIZ_ACEITE.csv` | G1, G5 e G6 com evidência; documentos em `docs/f0/` revisados | `F0A_CONCLUIDA` |
@@ -274,7 +276,7 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | **F1** Fundação (3–6) | estrutura `apps/api` + `apps/web` + `workers` · CI completo · entrada com MFA na própria instalação, atrás da mesma interface da entrada OIDC/PKCE da Nuvem (LOC-1; contas externas, RQ-43a, ficam no G-NUVEM) · empresas, papéis, convites · RLS em todas as tabelas privadas · trilha de auditoria assinada · MCP base, só o que já foi construído, desligado; o restante é do G-NUVEM (plano §11.12: contrato versionado, OAuth 2.1, escopos, `listar_casos` e `obter_caso` em modo minimizado, auditoria, limites, interruptor, painel básico) · cotas por empresa | RQ-01 verde (inclusive storage, fila, cache, vetores); RQ-11, RQ-26, RQ-28 e RQ-43a saíram desta fase para o G-NUVEM (§11) | `F1_CONCLUIDA` |
 | **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-27b (instruções escondidas nos autos); autos e texto extraído cifrados no disco; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado na máquina Windows recomendada da LOC-0 | `F2_CONCLUIDA` |
 | Folga (12) | — | — | — |
-| **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais | RQ-04, RQ-05, RQ-05b, RQ-06; detecção ≥ 95% | `F3_CONCLUIDA` |
+| **F3** Provas e pesquisa (13–15), G7 e G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais | RQ-04, RQ-05, RQ-05b, RQ-06; detecção ≥ 95% | `F3_CONCLUIDA` |
 | **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §16) · chave própria de IA por empresa (RQ-48, plano §15.6) | RQ-07, RQ-24 no gateway, regressão da RQ-27b, RQ-30a, RQ-48, RQ-89a (escolha automática e econômica do modelo, plano §15.5; a RQ-89b, economia e qualidade, é do G-WEB-3), RQ-70, RQ-71 e **RQ-72a** no rito do piloto (plano §13.3; a RQ-72b, avaliação e liberação do nível, é do G-WEB-3), RQ-90, RQ-91, RQ-126, relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) | RQ-08, RQ-09, RQ-10, RQ-15 (a RQ-25 foi para o G-NUVEM; a RQ-25b fecha no G-LOCAL-1); testes de adulteração e replay | `F5_CONCLUIDA` |
 | **Pré-piloto** | G-DESK e G-LOCAL-1 fechados (LOC-2 a LOC-6, plano §32.9); peça pronta para protocolo (LOC-10, RQ-88a); pentest leve do programa instalado, restauração testada em outra máquina, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
@@ -290,7 +292,7 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | 3 | Programas conectados em rede | `fase/local` | G-LOCAL-1 | `EDICAO_LOCAL_10_DE_10` |
 | 3 | Escritório mínimo | `fase/escritorio` | G-WEB-2 | `ESCRITORIO_MINIMO_10_DE_10` |
 | 3 | Tribunal Virtual | `fase/tribunal` | G-WEB-3 | `TRIBUNAL_VIRTUAL_10_DE_10` |
-| 4 | Nuvem | `fase/nuvem` | FECHAMENTO_PILOTO | `WEB_10_DE_10` |
+| 4 | Nuvem | `fase/nuvem` | FECHAMENTO_PILOTO e G-ESC-1 | `WEB_10_DE_10` |
 | 5 | Celular | `fase/mobile` | G-NUVEM | `MOBILE_10_DE_10` |
 | 6 | Escritório completo e contratos e pareceres | `fase/escritorio` | FECHAMENTO_PILOTO | G-ESC-2 e G-CONS |
 | 6 | Centro de Treinamento | `fase/treinamento` | G-TV | `TREINAMENTO_10_DE_10` |
@@ -336,7 +338,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (plano §24).
 - Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (plano §12).
 - Sem protocolo, assinatura ou estratégia automáticos; sem afirmação de superioridade não verificada (plano §24.4, §1.3 e §2.3).
-- Programa para PC (plano §4): cliente em dia nunca é bloqueado; nenhum dado de caso chega à DZ23; o PC conectado não guarda autos, minutas nem chave; banco e modelo local nunca escutam na rede; chaves de assinatura fora do repositório e do CI comum; proteção de sigilo, citação e aprovação igual à da Nuvem, com o limite da prova declarado.
+- Programa para PC (plano §4): cliente em dia nunca é bloqueado; nenhum dado de caso chega à DZ23; o PC conectado não guarda autos, minutas nem chave (só o temporário cifrado do texto ainda não salvo, plano §10.1); banco e modelo local nunca escutam na rede; chaves de assinatura fora do repositório e do CI comum; proteção de sigilo, citação e aprovação igual à da Nuvem, com o limite da prova declarado.
 - Não enfraquecer testes, autorização ou validação para ficar verde.
 
 ## 14. Definição de "pronto para piloto"
