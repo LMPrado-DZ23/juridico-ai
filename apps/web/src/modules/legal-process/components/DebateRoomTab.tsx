@@ -113,7 +113,7 @@ export function DebateRoomTab({
           {!online && (
             <Alert variant="destructive" role="status" aria-live="assertive">
               <WifiOff className="h-4 w-4" aria-hidden="true" />
-              <AlertTitle>Debate indisponível offline</AlertTitle>
+              <AlertTitle>Debate indisponível sem conexão</AlertTitle>
               <AlertDescription>
                 Nenhuma sessão, rodada ou custo será consultado ou iniciado até a conexão voltar.
               </AlertDescription>
@@ -123,9 +123,9 @@ export function DebateRoomTab({
             <LockKeyhole className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>Debate planejado, ainda não homologado</AlertTitle>
             <AlertDescription>
-              O motor tenant-scoped, os provedores autorizados, os limites de custo e a trilha de
+              O debate por escritório, os provedores autorizados, os limites de custo e a trilha de
               auditoria ainda não estão disponíveis neste ambiente. Nenhuma rodada foi executada,
-              nenhum token foi consumido e nenhuma resposta foi simulada.
+              nenhum custo foi gerado e nenhuma resposta foi simulada.
             </AlertDescription>
           </Alert>
 
@@ -173,7 +173,7 @@ export function DebateRoomTab({
               <p className="text-sm font-medium">O que falta para abrir a sala</p>
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>Contrato FastAPI tenant-scoped para criar, consultar e controlar sessões.</li>
+              <li>Acesso autorizado por escritório para criar, consultar e controlar sessões.</li>
               <li>Catálogo de provedores e modelos autorizado pelo servidor.</li>
               <li>Fontes versionadas, limites de custo e aprovação humana auditável.</li>
             </ul>

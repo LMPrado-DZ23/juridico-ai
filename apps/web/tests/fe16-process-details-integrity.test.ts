@@ -25,8 +25,8 @@ describe("FE-16 integridade da ficha do caso", () => {
     const page = source("src/modules/legal-process/pages/ProcessDetailsPage.tsx");
 
     expect(service).toContain("Nenhuma consulta legada foi executada");
-    expect(page).toContain("Tarefas indisponíveis até existir contrato FastAPI tenant-scoped");
-    expect(page).toContain("Anotações indisponíveis até existir contrato FastAPI tenant-scoped");
+    expect(page).toContain("Tarefas indisponíveis no momento. Nenhuma");
+    expect(page).toContain("Anotações indisponíveis no momento. Nenhuma");
     expect(page).toContain("tasksUnavailable");
     expect(page).toContain("annotationsUnavailable");
   });

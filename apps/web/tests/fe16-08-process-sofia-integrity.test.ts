@@ -11,7 +11,7 @@ describe("FE-16-08 integridade da Sofia na ficha do caso", () => {
       "utf8",
     );
 
-    expect(source).toContain("Nenhuma análise foi executada neste ambiente");
+    expect(source).toMatch(/Nenhuma\s+análise foi executada neste ambiente/);
     expect(source).toContain("contrato FastAPI");
     expect(source).not.toContain('from "@/integrations/supabase/client"');
     expect(source).not.toContain("98.5%");

@@ -624,3 +624,22 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 
 ## PC13 — registro de revisão
 Revisões funcionais e de acessibilidade por agente independente e Qwen qwen3.8-flash. Correções dos achados incorporadas. CI anterior no SHA 6a9d3846 verde em Web e API. Homologação visual manual e parecer do Claude no portão permanecem pendentes.
+
+## PC12 — revisão funcional e acessível
+Revisão independente apontou anúncios ausentes para 401/403 e divergência na classificação de origens. Correções e testes adicionados; homologação assistiva e CI pendentes. Qwen qwen3.8-flash revisou a fatia funcional, com correções verificadas por inspeção.
+
+## PC12 — registro de revisão
+Revisões funcionais e de acessibilidade por agente independente e Qwen qwen3.8-flash. Correções dos achados incorporadas. CI anterior no SHA d226e604 verde em Web e API. Homologação visual manual e parecer do Claude no portão permanecem pendentes.
+
+## PC-11 — 28/12/2026
+
+Revisor de acessibilidade independente confirmou por inspeção A01 a A06 após correção. Qwen qwen3.8-flash foi executado em modo de leitura e apontou retorno inesperado no selo e nome acessível da referência. Correções aplicadas com testes escritos. CardTitle foi confirmado como div, portanto a hipótese de títulos aninhados não se aplica. Verificação dinâmica e revisão visual permanecem pendentes.
+
+Reavaliação Qwen: CardTitle foi confirmado como div no projeto. Os títulos foram simplificados para h3, o cabeçalho passou a quebrar linhas e a região rolável recebeu nome distinto. O revisor de acessibilidade não encontrou bloqueio funcional por inspeção. Zoom, foco e leitor de tela ainda exigem execução em navegador.
+
+## Ajuste de validação
+Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Nova execução de CI pendente.
+
+## PC12 — revisão da integração PC11
+
+Qwen qwen3.8-flash revisou o diff da integração. Foram ajustados carregamento, títulos de erro e estado de pesquisa vazia. A origem de serviço já normaliza espaços e o erro de API herda de Error. Revisão independente da integração e CI do candidato pendentes.

@@ -16,6 +16,6 @@ describe("FE-20-36 ficha do caso: linguagem visual consistente", () => {
   it("mantém ações bloqueadas com controles discretos e consistentes", () => {
     expect(source).toContain('className="rounded-md"');
     expect(source).not.toContain('className="rounded-full" disabled');
-    expect(source).toContain('title="Ação aguardando contrato do backend"');
+    expect(source).toContain('title="Ação indisponível no momento"');
   });
 });

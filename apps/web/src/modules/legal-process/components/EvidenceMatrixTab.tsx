@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SemanticSeal } from "@/components/legal-visual/SemanticSeal";
+import { PageState } from "@/components/legal-visual/PageState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
-import { apiRequest } from "@/services/api-client";
+import { AlertTriangle, FileSearch, Scale, ShieldAlert } from "lucide-react";
+import { ApiClientError, apiRequest } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { origemDoServico } from "@/components/feedback/online-feature-path";
 import {
   MatrizPayloadSchema,
   PesquisaResponseSchema,
@@ -16,7 +19,6 @@ import {
   type ResultadoPesquisa,
 } from "../contracts/evidence-matrix";
 import {
-  efeitoExportacao,
   evaluateEvidenceExportGate,
   resolveInventoryStatus,
   type EfeitoExportacao,
@@ -105,32 +107,86 @@ const ESTADOS_CITACAO: {
   },
 ];
 
-function varianteDoEfeito(
-  efeito: EfeitoExportacao,
-): "default" | "secondary" | "destructive" | "outline" {
-  if (efeito === "permite") return "default";
-  if (efeito === "alerta") return "secondary";
-  if (efeito === "bloqueia") return "destructive";
-  return "outline";
+function EstadoColecao({
+  mensagem,
+  itens = [],
+}: {
+  mensagem: string;
+  itens?: { id: string; texto: string }[];
+}) {
+  return (
+    <div
+      className="space-y-3 rounded-lg border border-dashed border-border bg-muted/20 p-4 text-sm"
+      role="status"
+    >
+      <p className="font-medium text-muted-foreground">{mensagem}</p>
+      {itens.length > 0 && (
+        <ul className="list-disc space-y-1 pl-5 text-foreground">
+          {itens.map((item) => (
+            <li key={item.id}>{item.texto}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
-function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
-  const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
+function BlocoIndisponivel({
+  titulo,
+  erro,
+  mensagemPersonalizada,
+}: {
+  titulo: string;
+  erro: unknown;
+  mensagemPersonalizada?: string;
+}) {
+  const semPermissao = erro instanceof ApiClientError && erro.kind === "forbidden";
+  const sessaoExpirada = erro instanceof ApiClientError && erro.kind === "unauthorized";
+  const mensagem =
+    mensagemPersonalizada ??
+    (semPermissao
+      ? "Você não tem permissão para consultar estes dados."
+      : sessaoExpirada
+        ? "Sua sessão precisa ser renovada. Entre novamente."
+        : undefined) ??
+    (erro instanceof ApiClientError && erro.kind === "offline"
+      ? "Não foi possível conectar ao serviço. Tente novamente."
+      : erro
+        ? "Não foi possível consultar os dados. Tente novamente."
+        : "Sem resposta do servidor.");
   return (
-    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div
+      role={semPermissao || sessaoExpirada ? "alert" : "status"}
+      className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+    >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
+      {(semPermissao || sessaoExpirada) && (
+        <p className="mt-1 font-medium">
+          {semPermissao ? "Acesso não permitido" : "Sessão expirada"}
+        </p>
+      )}
       <p className="mt-1">{mensagem}</p>
-      <p className="mt-2 text-xs">
-        Nenhum dado é exibido sem retorno do servidor. Contrato esperado em
-        docs/BACKEND_PENDENCIAS.md.
-      </p>
+      {!mensagemPersonalizada && !semPermissao && !sessaoExpirada && (
+        <p className="mt-2 text-xs">
+          Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
+          disponível.
+        </p>
+      )}
     </div>
   );
 }
 
 export function EvidenceMatrixTab({ processId }: { processId: string }) {
-  const online = useOnlineStatus();
+  const fieldId = useId();
+  const redeOnline = useOnlineStatus();
+  const baseConfigurada = import.meta.env.VITE_API_BASE_URL?.trim();
+  const origem = origemDoServico(
+    baseConfigurada,
+    typeof window === "undefined" ? undefined : window.location.origin,
+  );
+  const configuracaoInvalida = Boolean(baseConfigurada && origem === "indeterminada");
+  const podeTentarConsulta = !configuracaoInvalida && (redeOnline || origem === "loopback");
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
     queryFn: () =>
@@ -138,7 +194,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         schema: MatrizPayloadSchema,
       }),
     retry: false,
-    enabled: online,
+    enabled: podeTentarConsulta,
+    networkMode: origem === "loopback" ? "always" : "online",
   });
 
   const [citacao, setCitacao] = useState({
@@ -155,7 +212,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
     checks?: Record<string, string>;
   } | null>(null);
   const [validando, setValidando] = useState(false);
-  const [erroValidacao, setErroValidacao] = useState<string | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<unknown>(null);
 
   const [filtros, setFiltros] = useState({
     q: "",
@@ -166,7 +223,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   });
   const [pesquisa, setPesquisa] = useState<ResultadoPesquisa[] | null>(null);
   const [pesquisando, setPesquisando] = useState(false);
-  const [erroPesquisa, setErroPesquisa] = useState<string | null>(null);
+  const [erroPesquisa, setErroPesquisa] = useState<unknown>(null);
 
   const validarCitacao = async () => {
     setValidando(true);
@@ -188,7 +245,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       });
       setValidacao(resultado);
     } catch (erro) {
-      setErroValidacao(erro instanceof Error ? erro.message : "Validador indisponível.");
+      setErroValidacao(erro instanceof Error ? erro : new Error("Validador indisponível."));
     } finally {
       setValidando(false);
     }
@@ -210,7 +267,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       });
       setPesquisa(resultado.resultados ?? []);
     } catch (erro) {
-      setErroPesquisa(erro instanceof Error ? erro.message : "Pesquisa indisponível.");
+      setErroPesquisa(erro instanceof Error ? erro : new Error("Pesquisa indisponível."));
     } finally {
       setPesquisando(false);
     }
@@ -229,18 +286,25 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   return (
     <div className="space-y-6">
       <div className="border-b border-border pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
           Evidência / fundamentação
-        </p>
+        </h2>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
           Relação revisável entre alegações, provas e citações. O servidor define os estados; a tela
           não transforma ausência de fonte em confirmação.
         </p>
       </div>
-      {!online ? (
+      {configuracaoInvalida ? (
         <BlocoIndisponivel
-          titulo="Matriz indisponível offline"
-          erro={new Error("Sem conexão. Nenhuma consulta ou validação foi iniciada.")}
+          titulo="Serviço de consulta indisponível"
+          erro={null}
+          mensagemPersonalizada="A configuração do serviço de consulta é inválida. Procure a administração do sistema."
+        />
+      ) : !podeTentarConsulta ? (
+        <BlocoIndisponivel
+          titulo="Matriz indisponível sem conexão"
+          erro={null}
+          mensagemPersonalizada="A conexão está indisponível. Nenhuma consulta foi iniciada."
         />
       ) : null}
       {matriz.data?.autos_incompletos ? (
@@ -254,9 +318,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
+          <h3 className="flex items-center gap-2 text-sm">
             <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
-          </CardTitle>
+          </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -271,29 +335,39 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {!online ? null : matriz.isLoading ? (
-            <div
-              className="flex items-center gap-2 py-8 text-sm text-muted-foreground"
-              role="status"
-            >
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Carregando matriz…
-            </div>
+          {!podeTentarConsulta ? null : matriz.isPending ? (
+            <PageState kind="loading" title="Carregando matriz…" />
           ) : matriz.isError ? (
             <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
           ) : !matriz.data ||
-            matriz.data.alegacoes.length === 0 ||
-            matriz.data.provas.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              Nenhuma alegação ou prova classificada para este processo.
-            </p>
+            (matriz.data.alegacoes.length === 0 && matriz.data.provas.length === 0) ? (
+            <EstadoColecao mensagem="Nenhuma alegação ou prova classificada para este processo." />
+          ) : matriz.data.provas.length === 0 ? (
+            <EstadoColecao
+              mensagem="Nenhuma prova classificada para estas alegações."
+              itens={matriz.data.alegacoes}
+            />
+          ) : matriz.data.alegacoes.length === 0 ? (
+            <EstadoColecao
+              mensagem="Nenhuma alegação classificada para estas provas."
+              itens={matriz.data.provas.map((prova) => ({ id: prova.id, texto: prova.titulo }))}
+            />
           ) : (
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring"
+              tabIndex={0}
+              role="region"
+              aria-label="Área rolável da matriz de alegações e provas"
+            >
               <table className="w-full border-collapse text-sm">
+                <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
                   <tr>
-                    <th className="border-b p-2 text-left">Alegação</th>
+                    <th scope="col" className="border-b p-2 text-left">
+                      Alegação
+                    </th>
                     {matriz.data.provas.map((prova) => (
-                      <th key={prova.id} className="border-b p-2 text-left">
+                      <th scope="col" key={prova.id} className="border-b p-2 text-left">
                         {prova.titulo}
                         {prova.peca ? (
                           <span className="block text-xs font-normal text-muted-foreground">
@@ -354,10 +428,10 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
+          <h3 className="flex items-center gap-2 text-sm">
             <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
             exportação
-          </CardTitle>
+          </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -368,7 +442,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           <div className="grid gap-2 sm:grid-cols-2">
             {ESTADOS_CITACAO.map((item) => (
               <div key={item.valor} className="rounded-md border p-2">
-                <Badge variant={varianteDoEfeito(item.efeito)}>{item.rotulo}</Badge>
+                <SemanticSeal state={item.valor} />
                 <p className="mt-1 text-xs text-muted-foreground">{item.descricao}</p>
               </div>
             ))}
@@ -379,9 +453,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               {citacoes.map((item) => (
                 <div key={item.id} className="rounded-md border p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={varianteDoEfeito(efeitoExportacao(item.estado))}>
-                      {item.estado}
-                    </Badge>
+                    <SemanticSeal state={item.estado} />
                     <span className="text-xs text-muted-foreground">
                       {item.fonte ?? "Fonte não informada"}
                       {item.pagina != null ? ` · p. ${item.pagina}` : ""}
@@ -424,63 +496,95 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="text-sm">Validar citação (RQ-05)</CardTitle>
+          <h3 className="text-sm">Validar citação (RQ-05)</h3>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              placeholder="Fonte (ex.: acórdão, artigo, página dos autos)"
-              value={citacao.fonte}
-              onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
-            />
-            <Input
-              placeholder="Página"
-              inputMode="numeric"
-              value={citacao.pagina}
-              onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
-            />
-            <Input
-              placeholder="Versão"
-              value={citacao.versao}
-              onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
-            />
-            <Input
-              type="date"
-              aria-label="Data de referência"
-              value={citacao.dataReferencia}
-              onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-fonte`} className="text-sm font-medium">
+                Fonte da citação
+              </label>
+              <Input
+                id={`${fieldId}-fonte`}
+                placeholder="Ex.: acórdão, artigo, página dos autos"
+                value={citacao.fonte}
+                onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-pagina`} className="text-sm font-medium">
+                Página
+              </label>
+              <Input
+                id={`${fieldId}-pagina`}
+                inputMode="numeric"
+                value={citacao.pagina}
+                onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-versao`} className="text-sm font-medium">
+                Versão
+              </label>
+              <Input
+                id={`${fieldId}-versao`}
+                value={citacao.versao}
+                onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-data`} className="text-sm font-medium">
+                Data de referência
+              </label>
+              <Input
+                id={`${fieldId}-data`}
+                type="date"
+                value={citacao.dataReferencia}
+                onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${fieldId}-natureza`} className="text-sm font-medium">
+              Natureza do direito
+            </label>
+            <select
+              id={`${fieldId}-natureza`}
+              value={citacao.natureza}
+              onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
+              className="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-sm"
+            >
+              <option value="material">Direito material — data dos fatos</option>
+              <option value="processual">Direito processual — data do ato</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${fieldId}-trecho`} className="text-sm font-medium">
+              Trecho
+            </label>
+            <Textarea
+              id={`${fieldId}-trecho`}
+              placeholder="Trecho citado"
+              value={citacao.trecho}
+              onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
             />
           </div>
-          <select
-            aria-label="Natureza do direito"
-            value={citacao.natureza}
-            onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-          >
-            <option value="material">Direito material — data dos fatos</option>
-            <option value="processual">Direito processual — data do ato</option>
-          </select>
-          <Textarea
-            placeholder="Trecho citado"
-            value={citacao.trecho}
-            onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
-          />
           <Button
             size="sm"
             className="rounded-md"
             onClick={validarCitacao}
-            disabled={!online || validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
+            disabled={
+              !podeTentarConsulta || validando || !citacao.fonte.trim() || !citacao.trecho.trim()
+            }
           >
             {validando ? "Validando…" : "Enviar ao validador"}
           </Button>
           {erroValidacao ? (
-            <BlocoIndisponivel titulo="Validador indisponível" erro={new Error(erroValidacao)} />
+            <BlocoIndisponivel titulo="Validador indisponível" erro={erroValidacao} />
           ) : null}
           {validacao ? (
             <div className="rounded-md border p-3 text-sm" role="status">
-              <Badge variant={varianteDoEfeito(efeitoExportacao(validacao.estado))}>
-                {validacao.estado}
-              </Badge>
+              <SemanticSeal state={validacao.estado} />
               {validacao.motivo ? <p className="mt-1">Motivo: {validacao.motivo}</p> : null}
               {validacao.checks ? (
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -498,9 +602,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
+          <h3 className="flex items-center gap-2 text-sm">
             <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
-          </CardTitle>
+          </h3>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -539,7 +643,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             size="sm"
             className="rounded-md"
             onClick={pesquisar}
-            disabled={!online || pesquisando}
+            disabled={!podeTentarConsulta || pesquisando}
           >
             {pesquisando ? "Buscando…" : "Buscar"}
           </Button>
@@ -547,12 +651,10 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             O DataJud público fornece metadados, sem garantia de inteiro teor.
           </p>
           {erroPesquisa ? (
-            <BlocoIndisponivel titulo="Pesquisa indisponível" erro={new Error(erroPesquisa)} />
+            <BlocoIndisponivel titulo="Pesquisa indisponível" erro={erroPesquisa} />
           ) : null}
           {pesquisa && pesquisa.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              Nenhum resultado para os filtros informados.
-            </p>
+            <PageState kind="empty" title="Nenhum resultado para os filtros informados." />
           ) : null}
           {pesquisa?.map((item) => (
             <div key={item.id} className="rounded-md border p-3 text-sm">

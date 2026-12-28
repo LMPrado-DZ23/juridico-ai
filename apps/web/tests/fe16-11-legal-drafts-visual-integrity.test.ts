@@ -20,10 +20,10 @@ describe("FE-16-11 editor e fila de aprovação", () => {
 
   it("explicita indisponibilidade online/offline e a fronteira humana", () => {
     expect(source).toContain("useOnlineStatus");
-    expect(source).toContain("indisponíveis offline");
+    expect(source).toContain("indisponíveis sem conexão");
     expect(source).toContain("Nenhuma consulta ou ação de aprovação será iniciada.");
     expect(source).toContain("Aprovação humana separada da geração assistida.");
-    expect(source).toContain("MFA");
+    expect(source).toContain("segundo fator e permissão para decidir");
     expect(source).toContain('role="status"');
   });
 
