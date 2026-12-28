@@ -23,11 +23,12 @@ describe("FE-04-09 painel administrativo e matriz com identidade editorial", () 
     const page = read("src/modules/legal-process/components/EvidenceMatrixTab.tsx");
 
     expect(page).toContain("useOnlineStatus");
-    expect(page).toContain("enabled: online");
+    expect(page).toContain("enabled: podeTentarConsulta");
+    expect(page).toContain('redeOnline || origem === "loopback"');
     expect(page).toContain("Matriz indisponível sem conexão");
     expect(page).toContain("Nenhuma consulta foi iniciada");
-    expect(page).toContain("disabled={!online || validando");
-    expect(page).toContain("disabled={!online || pesquisando");
+    expect(page).toContain("!podeTentarConsulta || validando");
+    expect(page).toContain("disabled={!podeTentarConsulta || pesquisando}");
     expect(page).toContain("rounded-md shadow-none");
     expect(page).not.toContain('className="rounded-full"');
   });
