@@ -31,12 +31,18 @@ import {
   Shield,
   Plug,
 } from "lucide-react";
-import { useState, useMemo, memo, useEffect } from "react";
+import { useState, useMemo, memo, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../../hooks/use-auth";
 import { useFeatureFlags } from "../../hooks/use-feature-flags";
 import { useIsMobile } from "../../hooks/use-mobile";
-import { Sheet, SheetContent, SheetTrigger } from "../../components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "../../components/ui/sheet";
 
 import { supabase } from "../../integrations/supabase/client";
 
@@ -50,18 +56,49 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
+import { usaInternet } from "../feedback/online-feature-path";
 import type { LucideIcon } from "lucide-react";
+import {
+  filterProgramMenu,
+  isInProgramScope,
+  isPublicLegalPath,
+  isNavigationPathActive,
+  isNavigationPathCurrent,
+  resolveProductSurface,
+} from "@/lib/program-scope";
+import { hasRequiredPermission } from "@/lib/permission-access";
+import type { FileRoutesByTo } from "@/routeTree.gen";
+import { MainLandmarkContext } from "./main-landmark-context";
+import { PcProgramHeader } from "@/components/legal-visual/PcProgramHeader";
+import { PcProgramNavigation } from "@/components/legal-visual/PcProgramNavigation";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 type MenuItem = {
   title: string;
   icon: LucideIcon;
-  path: string;
+  path: Exclude<keyof FileRoutesByTo, `${string}$${string}`>;
   permissions?: string[];
   flag?: string;
   keywords?: string[];
 };
 
 type MenuGroup = { group: string; items: MenuItem[] };
+
+function searchWords(value: string): string[] {
+  const words =
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? [];
+  return words.map((word) =>
+    word.length > 4 && word.endsWith("oes")
+      ? word.slice(0, -3) + "ao"
+      : word.length > 4 && word.endsWith("s")
+        ? word.slice(0, -1)
+        : word,
+  );
+}
 
 const LEGACY_FLAG = "modulos_legados";
 
@@ -323,9 +360,13 @@ const getMenuGroups = (
 
 export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const collapseButton = useRef<HTMLButtonElement>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const previousCollapsed = useRef(collapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const [searchFeedback, setSearchFeedback] = useState("");
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -333,10 +374,22 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const location = useLocation();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (previousCollapsed.current !== collapsed) {
+      (collapsed ? expandButton.current : collapseButton.current)?.focus();
+      previousCollapsed.current = collapsed;
+    }
+  }, [collapsed]);
+
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
+  const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
+  const showPlan = !isPortal && isInProgramScope("/configuracoes/planos", surface);
 
-  const menuGroups = useMemo(() => getMenuGroups(roleName, flags), [roleName, flags]);
+  const menuGroups = useMemo(
+    () => filterProgramMenu(getMenuGroups(roleName, flags), surface),
+    [roleName, flags, surface],
+  );
 
   useEffect(() => {
     setMobileOpen(false);
@@ -344,18 +397,70 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
+    const words = searchWords(searchQuery);
+    if (!words.length) {
+      setSearchFeedback("Informe um termo para buscar nos módulos disponíveis.");
+      return;
+    }
 
-    const targets = menuGroups.flatMap((g) => g.items);
-    const match = targets.find((item) => item.keywords?.some((k) => query.includes(k)));
+    if (loading || hasProfileError || !isAuthenticated) {
+      setSearchFeedback(
+        loading
+          ? "Carregando suas permissões. Tente novamente em instantes."
+          : hasProfileError
+            ? "Não foi possível confirmar seu acesso. Recarregue a página."
+            : "Entre na sua conta para buscar módulos.",
+      );
+      return;
+    }
+
+    const targets = menuGroups
+      .flatMap((g) => g.items)
+      .filter(
+        (item) =>
+          !loading &&
+          !hasProfileError &&
+          isAuthenticated &&
+          (!item.permissions?.length ||
+            hasRequiredPermission(permissions, isAdmin, item.permissions)),
+      );
+    // Prioriza palavras completas. Prefixos curtos não devem capturar palavras como auditoria.
+    const matches = targets.flatMap((item) =>
+      (item.keywords ?? []).flatMap((keyword) => {
+        return searchWords(keyword).flatMap((term) => {
+          const exact = words.includes(term);
+          const prefix = words.some(
+            (word) =>
+              Math.min(word.length, term.length) >= 4 &&
+              (word.startsWith(term) || term.startsWith(word)),
+          );
+          const position = words.findIndex(
+            (word) =>
+              word === term ||
+              (Math.min(word.length, term.length) >= 4 &&
+                (word.startsWith(term) || term.startsWith(word))),
+          );
+          return exact || prefix
+            ? [
+                {
+                  item,
+                  score: (exact ? 100000 : 0) + (words.length - position) * 1000 + term.length,
+                },
+              ]
+            : [];
+        });
+      }),
+    );
+    const match = matches.sort((a, b) => b.score - a.score)[0]?.item;
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
-      navigate({ to: match.path as never });
+      setSearchFeedback("");
+      navigate({ to: match.path });
+      setSearchQuery("");
+    } else {
+      setSearchFeedback("Nenhum módulo disponível corresponde à busca. Tente outro termo.");
     }
-
-    setSearchQuery("");
   };
 
   const handleLogout = async () => {
@@ -365,9 +470,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const isPublic =
-    location.pathname === "/" ||
-    location.pathname === "/areas-juridicas" ||
-    location.pathname === "/planos" ||
+    isPublicLegalPath(location.pathname) ||
+    (surface === "web" &&
+      ["/", "/areas-juridicas", "/planos", "/privacidade", "/termos"].includes(
+        location.pathname,
+      )) ||
     location.pathname.startsWith("/auth");
 
   if (isPublic) {
@@ -397,9 +504,14 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     );
   }
 
-  const SidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
+  const renderSidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
-      <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">
+      <div
+        className={cn(
+          "flex h-16 items-center justify-between px-4 border-b shrink-0",
+          collapsed && !isMobileView && "h-auto flex-col gap-1 px-2 py-2",
+        )}
+      >
         <div className="flex items-center gap-2">
           {collapsed && !isMobileView ? (
             <img
@@ -418,90 +530,123 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         </div>
         {!isMobileView && !collapsed && (
           <Button
+            ref={collapseButton}
             variant="ghost"
             size="icon"
             onClick={() => setCollapsed(true)}
-            className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-11 w-11 focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="Recolher menu lateral"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </Button>
         )}
+        {collapsed && !isMobileView && (
+          <Button
+            ref={expandButton}
+            variant="ghost"
+            size="icon"
+            onClick={() => setCollapsed(false)}
+            className="h-11 w-11 focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label="Expandir menu lateral"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </Button>
+        )}
       </div>
 
-      <nav
+      <PcProgramNavigation
         className="flex-1 overflow-y-auto py-4 px-2 space-y-1 custom-scrollbar"
-        aria-label="Menu principal"
-        aria-busy={loading}
+        busy={loading}
       >
-        {loading && (
-          <div
-            className="flex items-center gap-2 px-3 py-4 text-xs text-muted-foreground"
-            role="status"
-          >
-            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-            Carregando permissões…
-          </div>
-        )}
+        <TooltipProvider delayDuration={0}>
+          {loading && (
+            <div
+              className="flex items-center gap-2 px-3 py-4 text-xs text-muted-foreground"
+              role="status"
+            >
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+              Carregando permissões…
+            </div>
+          )}
 
-        {noPermissions && (
-          <div className="px-3 py-4 text-xs text-muted-foreground" role="status">
-            Nenhuma permissão atribuída a este usuário. Solicite ao administrador da empresa.
-          </div>
-        )}
+          {noPermissions && (
+            <div className="px-3 py-4 text-xs text-muted-foreground" role="status">
+              Nenhuma permissão atribuída a este usuário. Solicite ao administrador da empresa.
+            </div>
+          )}
 
-        {menuGroups.map((group) => (
-          <div key={group.group} className="space-y-1">
-            {(!collapsed || isMobileView) && (
-              <div className="px-3 pt-4 pb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {group.group}
-                </span>
-              </div>
+          {isPortal &&
+            surface === "pc" &&
+            menuGroups.length === 0 &&
+            (!collapsed || isMobileView) && (
+              <p className="px-3 py-4 text-sm text-muted-foreground">
+                O portal do cliente está em planejamento nesta versão para PC.
+              </p>
             )}
-            {group.items.map((item) => {
-              const isActive =
-                location.pathname === item.path ||
-                (item.path !== "/" && location.pathname.startsWith(item.path));
+          {menuGroups.map((group) => (
+            <section key={group.group} aria-label={group.group} className="space-y-1">
+              {(!collapsed || isMobileView) && (
+                <div className="px-3 pt-4 pb-1">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {group.group}
+                  </h2>
+                </div>
+              )}
+              {group.items.map((item) => {
+                const isCurrent = isNavigationPathCurrent(location.pathname, item.path);
+                const isActive = isNavigationPathActive(location.pathname, item.path);
 
-              const content = (
-                <Link
-                  key={item.title}
-                  to={item.path}
-                  aria-current={isActive ? "page" : undefined}
-                  title={collapsed && !isMobileView ? item.title : undefined}
-                  className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    isActive
-                      ? "bg-accent text-primary font-semibold"
-                      : "text-muted-foreground hover:text-foreground",
-                    collapsed && !isMobileView ? "justify-center" : "",
-                  )}
-                >
-                  <item.icon
+                const content = (
+                  <Link
+                    key={item.title}
+                    to={item.path}
+                    activeOptions={{ exact: true }}
+                    aria-current={isCurrent ? "page" : isActive ? "location" : undefined}
+                    aria-label={collapsed && !isMobileView ? item.title : undefined}
                     className={cn(
-                      "h-4 w-4 shrink-0",
+                      "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                       isActive
-                        ? "text-primary"
-                        : "text-muted-foreground group-hover:text-foreground",
+                        ? "bg-accent text-primary font-semibold"
+                        : "text-muted-foreground hover:text-foreground",
+                      collapsed && !isMobileView ? "justify-center" : "",
                     )}
-                    aria-hidden="true"
-                  />
-                  {(!collapsed || isMobileView) && <span className="truncate">{item.title}</span>}
-                </Link>
-              );
+                  >
+                    <item.icon
+                      className={cn(
+                        "h-4 w-4 shrink-0",
+                        isActive
+                          ? "text-primary"
+                          : "text-muted-foreground group-hover:text-foreground",
+                      )}
+                      aria-hidden="true"
+                    />
+                    {(!collapsed || isMobileView) && <span className="truncate">{item.title}</span>}
+                  </Link>
+                );
 
-              if (!item.permissions || item.permissions.length === 0) return content;
+                const labeledContent =
+                  collapsed && !isMobileView ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>{content}</TooltipTrigger>
+                      <TooltipContent side="right">{item.title}</TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    content
+                  );
 
-              return (
-                <PermissionGate key={item.title} permission={item.permissions}>
-                  {content}
-                </PermissionGate>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
+                if (!item.permissions || item.permissions.length === 0)
+                  return <div key={item.title}>{labeledContent}</div>;
+
+                return (
+                  <PermissionGate key={item.title} permission={item.permissions}>
+                    {labeledContent}
+                  </PermissionGate>
+                );
+              })}
+            </section>
+          ))}
+        </TooltipProvider>
+      </PcProgramNavigation>
 
       {(!collapsed || isMobileView) && isAuthenticated && profile?.id && (
         <div className="p-4 border-t bg-muted/10">
@@ -552,20 +697,24 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             <DropdownMenuContent className="w-56" align="end">
               <DropdownMenuLabel>Gestão de acesso</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
-                <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                Meu perfil
-              </DropdownMenuItem>
+              <PermissionGate permission="settings.view">
+                <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
+                  <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Meu perfil
+                </DropdownMenuItem>
+              </PermissionGate>
               {!isPortal && (
                 <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
                   <Building2 className="mr-2 h-4 w-4" aria-hidden="true" />
                   Minha empresa
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
-                <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
-                Plano atual
-              </DropdownMenuItem>
+              {showPlan && (
+                <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
+                  <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Plano atual
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleLogout}
@@ -576,20 +725,6 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      )}
-
-      {collapsed && !isMobileView && (
-        <div className="p-4 border-t flex justify-center">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setCollapsed(false)}
-            className="h-8 w-8 focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label="Expandir menu lateral"
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </Button>
         </div>
       )}
     </div>
@@ -610,24 +745,37 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             collapsed ? "w-16" : "w-64",
           )}
         >
-          <SidebarContent />
+          {renderSidebarContent({})}
         </aside>
       )}
 
       <div className="flex-1 flex flex-col min-w-0 h-full">
-        <OfflineBanner />
-
-        <header className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
+        {usaInternet(
+          location.pathname,
+          import.meta.env.VITE_API_BASE_URL,
+          typeof window === "undefined" ? undefined : window.location.origin,
+        ) && <OfflineBanner />}
+        <PcProgramHeader className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
           <div className="flex items-center gap-4 flex-1">
             {isMobile && (
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Abrir menu de navegação">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-11 w-11"
+                    aria-label="Abrir menu de navegação"
+                    aria-expanded={mobileOpen}
+                  >
                     <Menu size={20} aria-hidden="true" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="p-0 w-72">
-                  <SidebarContent isMobileView />
+                  <SheetTitle className="sr-only">Menu de navegação</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Acesse as áreas disponíveis para sua conta.
+                  </SheetDescription>
+                  {renderSidebarContent({ isMobileView: true })}
                 </SheetContent>
               </Sheet>
             )}
@@ -641,17 +789,26 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 aria-hidden="true"
               />
               <input
+                type="search"
                 placeholder="Buscar processos, documentos, peças…"
                 aria-label="Buscar nos módulos disponíveis"
                 className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchFeedback("");
+                }}
               />
+              {searchFeedback && (
+                <p role="status" className="mt-1 text-xs">
+                  {searchFeedback}
+                </p>
+              )}
             </form>
           </div>
 
           <div className="flex items-center gap-2">
-            {isPortal && (
+            {isPortal && isInProgramScope("/portal-cliente/notificacoes", surface) && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -666,7 +823,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="relative h-10 w-10 rounded-full"
+                  className="relative h-11 w-11 rounded-full"
                   aria-label="Menu da conta"
                 >
                   <div className="h-8 w-8 rounded-full overflow-hidden border">
@@ -692,10 +849,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
-                  <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Meu perfil
-                </DropdownMenuItem>
+                <PermissionGate permission="settings.view">
+                  <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
+                    <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Meu perfil
+                  </DropdownMenuItem>
+                </PermissionGate>
                 {!isPortal && (
                   <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
                     <Building2 className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -706,10 +865,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   <Lock className="mr-2 h-4 w-4" aria-hidden="true" />
                   Segurança
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
-                  <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Plano e assinatura
-                </DropdownMenuItem>
+                {showPlan && (
+                  <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes/planos" })}>
+                    <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Plano e assinatura
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <PermissionGate permission="settings.view">
                   <DropdownMenuItem onClick={() => navigate({ to: "/configuracoes" })}>
@@ -726,14 +887,16 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </header>
+        </PcProgramHeader>
 
         <main
           id="conteudo-principal"
           tabIndex={0}
           className="flex-1 overflow-y-auto p-4 md:p-8 bg-muted/10 custom-scrollbar outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px]"
         >
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <MainLandmarkContext.Provider value>
+            <div className="mx-auto max-w-7xl">{children}</div>
+          </MainLandmarkContext.Provider>
         </main>
       </div>
     </div>

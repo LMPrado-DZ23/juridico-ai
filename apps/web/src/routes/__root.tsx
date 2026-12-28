@@ -14,6 +14,8 @@ import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthenticatedProgramScopeBoundary } from "@/components/layout/ProgramScopeBoundary";
+import { isPublicLegalPath, resolveProductSurface } from "@/lib/program-scope";
 const Toaster = lazy(() =>
   import("@/components/ui/sonner").then(({ Toaster: Component }) => ({ default: Component })),
 );
@@ -193,15 +195,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
 
   const isPublic =
-    pathname === "/" ||
-    pathname === "/areas-juridicas" ||
-    pathname === "/planos" ||
-    pathname === "/privacidade" ||
-    pathname === "/termos" ||
     pathname.startsWith("/auth") ||
-    (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
+    isPublicLegalPath(pathname) ||
+    (surface === "web" &&
+      (pathname === "/" ||
+        pathname === "/areas-juridicas" ||
+        pathname === "/planos" ||
+        (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"))));
 
   useEffect(() => {
     installGlobalErrorHandlers();
@@ -268,7 +271,9 @@ function RootComponent() {
                   }
                 >
                   <SidebarLayout>
-                    <Outlet />
+                    <AuthenticatedProgramScopeBoundary pathname={pathname} surface={surface}>
+                      <Outlet />
+                    </AuthenticatedProgramScopeBoundary>
                   </SidebarLayout>
                 </Suspense>
               )}

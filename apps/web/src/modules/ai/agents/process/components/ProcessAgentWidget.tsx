@@ -26,9 +26,9 @@ export function ProcessAgentWidget({ processId }: ProcessAgentWidgetProps) {
         <div className="flex items-start gap-3 text-sm text-muted-foreground" role="status">
           <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <p>
-            A análise processual ficará disponível após a homologação do contrato FastAPI
-            tenant-scoped, com fontes verificáveis, confiança retornada pelo servidor e auditoria da
-            execução. Nenhuma análise foi executada neste ambiente.
+            A análise do caso ainda não está disponível neste ambiente. Quando estiver disponível,
+            apresentará fontes verificáveis, grau de confiança e registro da execução. Nenhuma
+            análise foi executada neste ambiente.
           </p>
         </div>
       </CardContent>

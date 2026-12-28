@@ -18,11 +18,10 @@ export function OfflineBanner() {
     >
       <p className="flex items-center gap-2 font-medium">
         <WifiOff className="h-4 w-4" aria-hidden="true" />
-        Você está sem conexão.
+        Você está sem conexão de rede.
       </p>
       <p className="text-xs">
-        Nenhuma aprovação, liberação ou exportação pode ser concluída offline. As ações ficam
-        bloqueadas até a conexão voltar.
+        Funções que usam serviços remotos podem ficar indisponíveis até a conexão voltar.
       </p>
     </div>
   );

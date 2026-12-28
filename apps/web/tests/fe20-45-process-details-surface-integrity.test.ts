@@ -18,8 +18,8 @@ describe("FE-20-45 ficha do processo: superfícies internas", () => {
   });
 
   it("preserva estados fail-closed e os módulos da ficha", () => {
-    expect(source).toContain("Tarefas indisponíveis até existir contrato FastAPI tenant-scoped");
-    expect(source).toContain("Anotações indisponíveis até existir contrato FastAPI tenant-scoped");
+    expect(source).toContain("Tarefas indisponíveis no momento. Nenhuma");
+    expect(source).toContain("Anotações indisponíveis no momento. Nenhuma");
     expect(source).toContain("EvidenceMatrixTab");
     expect(source).toContain("DebateRoomTab");
   });

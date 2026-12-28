@@ -43,11 +43,11 @@ describe("permissões da sala de debate", () => {
   it("mantém a sala bloqueada online e offline sem iniciar debate", () => {
     onlineMock.mockReturnValue(false);
     const view = render(<DebateRoomTab processId="caso-sintetico" />);
-    expect(screen.getByText("Debate indisponível offline")).toBeVisible();
+    expect(screen.getByText("Debate indisponível sem conexão")).toBeVisible();
     expect(screen.getByText("Debate planejado, ainda não homologado")).toBeVisible();
     onlineMock.mockReturnValue(true);
     view.rerender(<DebateRoomTab processId="caso-sintetico" />);
-    expect(screen.queryByText("Debate indisponível offline")).not.toBeInTheDocument();
+    expect(screen.queryByText("Debate indisponível sem conexão")).not.toBeInTheDocument();
     expect(screen.getByText("Debate planejado, ainda não homologado")).toBeVisible();
   });
 });

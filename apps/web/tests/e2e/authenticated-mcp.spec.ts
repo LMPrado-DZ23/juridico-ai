@@ -770,18 +770,18 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("Sofia IA no caso")).toBeVisible();
     await expect(page.getByText(/Nenhuma análise foi executada neste ambiente/)).toBeVisible();
     await expect(
-      page.getByText(/Partes indisponíveis até existir contrato FastAPI tenant-scoped/),
+      page.getByText(/Partes indisponíveis neste momento. Nenhum dado foi carregado/),
     ).toBeVisible();
     await page.getByRole("tab", { name: "Tarefas", exact: true }).click();
     await expect(
-      page.getByText(/Tarefas indisponíveis até existir contrato FastAPI tenant-scoped/),
+      page.getByText(/Tarefas indisponíveis no momento. Nenhuma tarefa foi carregada/),
     ).toBeVisible();
     await expect(page.getByPlaceholder("Título da tarefa...")).toBeDisabled();
     await expect(page.getByRole("button", { name: "Adicionar", exact: true })).toBeDisabled();
 
     await page.getByRole("tab", { name: /^Anotações(?:\s+\d+)?$/ }).click();
     await expect(
-      page.getByText(/Anotações indisponíveis até existir contrato FastAPI tenant-scoped/),
+      page.getByText(/Anotações indisponíveis no momento. Nenhuma anotação foi carregada/),
     ).toBeVisible();
     await expect(page.getByPlaceholder(/Digite sua anotação/)).toBeDisabled();
     await expect(page.getByRole("button", { name: "Salvar Anotação" })).toBeDisabled();

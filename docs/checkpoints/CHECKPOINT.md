@@ -3057,3 +3057,73 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## PC13 — revisão funcional e acessível
+
+Correções aplicadas após revisão funcional e análise do parecer Qwen. Verificações locais estáticas realizadas. Testes de componentes e homologação em navegador dependem do CI. Sem avanço oficial de portão nesta fatia.
+
+## PC13 — preparação de integração
+CI Web e API verde em 6a9d3846. Revisão funcional e acessível registrada em revisoes.md. A nova execução deve validar o commit deste registro. Portão permanece aberto até aceite formal.
+
+## PC12 — estados claros da ficha
+
+Correções locais para mensagens de sessão, permissão, configuração e estados parciais. Revisão funcional e acessível encontrou e orientou correções dos anúncios assíncronos. Verificação sintática e 11 verificações diretas de origem passaram. Vitest local indisponível; CI e homologação visual ainda necessários. Sem avanço oficial de portão ou percentual até evidência CI no SHA entregue. Referência histórica Web 69/85 (81,2%), global 70/112 (62,5%), antes da reclassificação do programa PC. Estimativa atual do programa depende da matriz PC10 e dos portões.
+
+## PC12 — preparação de integração
+CI Web e API verde em d226e604. Revisão funcional e acessível registrada em revisoes.md. A nova execução deve validar o commit deste registro. Portão permanece aberto até aceite formal.
+
+## PC-11 — correções da base visual (28/12/2026)
+
+Branch fatia/pc11-base-visual. Base 6037464659ede5ef4f09b03ff8e1b9eda677d240. Ajustados rótulos de campos, navegação, região principal, anúncios e estados visuais. A revisão independente de acessibilidade confirmou por inspeção as seis correções iniciais. O Qwen qwen3.8-flash apontou casos de borda no selo e no nome acessível da referência, tratados neste diff. Revalidação dinâmica pendente.
+
+Evidência local: git diff --check PASS (0); typecheck e Vitest NOT_VERIFIED (exit 1, tsc/vitest ausentes). Instalação npm ci e tentativa offline interrompidas após demora sem conclusão. Navegador e axe pendentes. Nenhum portão fechado. Próximo passo executar CI da fatia e validar navegação real, foco e zoom antes de integrar.
+
+### PC-11 — correção de formatação do CI
+
+O run 52230092400 indicou falha no passo de lint Web no SHA 4b3ba95946510d022fd1409f0ef4b8a844a98d45. A checagem local de Prettier identificou quatro arquivos e a formatação foi aplicada. Prettier --check dos arquivos da fatia passou, exit 0. Novo CI necessário.
+
+## PC11 — correção de rótulo após CI
+
+O CI Web passou. Os três navegadores falharam porque dois campos tinham o mesmo nome acessível “Fonte”. O campo de validação passa a se chamar “Fonte da citação”, preservando “Fonte” na pesquisa. Nova execução de CI necessária.
+
+## PC11 — integração visual
+
+Cabeçalho e navegação compartilhados conectados ao layout real, preservando seus controles e permissões. CI anterior verde; nova validação e revisão da integração pendentes.
+
+## Correção após revisão e CI
+Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Portão permanece aberto.
+
+## PC12 — alinhamento à PC11
+Conflitos de navegação, estados e selo resolvidos preservando a configuração de conexão e os componentes visuais. Nova revisão e CI pendentes antes da integração.
+
+## PC12 — integração com PC11
+
+- PC11 integrada em fase/web no SHA 96a0875; PR 15 integrado.
+- Merge da base em PC12 preservou navegação, estados de rede e selos. Correção adicional mantém o título da seção em erros e evita vazio antes do carregamento.
+- Evidência local anterior à correção final: 68 testes e TypeScript aprovados no SHA 4c17b02. Revalidação do SHA candidato em andamento.
+- CI remoto e revisão independente do candidato pendentes. Portões permanecem abertos.
+- Indicador histórico da matriz anterior: Web 69/85 (81,2%), total 70/112 (62,5%). O novo indicador depende da matriz ratificada e da PC10. Estimativa [H] para W1 de 1 a 3 semanas após liberação do PR 12 e dos revisores, sujeita ao CI.
+
+## PC-13 — Escopo do programa
+
+O menu e o acesso por endereço direto respeitam a superfície do produto. O portal em PC deixa de oferecer destinos fora do escopo. A raiz preserva navegação e o estado Em planejamento oferece retorno à área de trabalho.
+
+A revisão independente encontrou dois caminhos sem retorno adequado. Foram corrigidos e há 34 testes focados aprovados localmente. O CI do SHA entregue e a revisão após integração da PC-12 permanecem pendentes. Os portões continuam abertos.
+
+Previsão [H] — Web 5–15 dias úteis após ratificação do PR #12, condicionada a CI e revisões. Programa completo 90–180 dias úteis como hipótese de baixa confiança, dependente de medição em Windows limpo e decisões do dono. Celular e computador ainda sem denominadores oficiais verificáveis.
+
+## PC-12 — Estados claros, revisão final
+
+As revisões identificaram mensagens desatualizadas, busca lateral com correspondência incorreta, perda de foco e respostas assíncronas antigas. As correções distinguem ausência de resposta, coleção vazia e dados confirmados, preservam o foco e invalidam operações antigas.
+
+O parecer independente final foi favorável por inspeção. A execução focal passou em 37 testes e o TypeScript passou na cópia de verificação. O CI do novo SHA permanece necessário. G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos.
+
+Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denominador depende da ratificação do plano.
+
+## PC-13 — validação após integração da PC-12
+
+- A PC-12 foi integrada à fase/web e o CI frontend e backend desse SHA passou.
+- A revisão independente encontrou divergências no acesso ao perfil e no ranking da busca. Os dois menus agora aplicam a permissão ao perfil, e a busca prioriza o primeiro termo correspondente. Documentos públicos aceitam barra final.
+- Validação local da integração — 82 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
+- A revisão Qwen e a revisão interna foram realizadas por inspeção. G-WEB-1, G-WEB-2 e G-WEB-3 continuam abertos.
+- Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). A matriz atualizada aguarda ratificação. Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.

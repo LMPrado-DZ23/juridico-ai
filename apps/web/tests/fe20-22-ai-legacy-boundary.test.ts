@@ -31,7 +31,7 @@ describe("FE-20-22: agentes de IA legados sem consumidores", () => {
       "utf8",
     );
 
-    expect(processWidget).toContain("Nenhuma análise foi executada neste ambiente");
+    expect(processWidget).toMatch(/Nenhuma\s+análise foi executada neste ambiente/);
     expect(contractTab).toContain("Análise Sofia indisponível");
     expect(processWidget).not.toMatch(/supabase|toast\.success|confidence|risk_score/);
     expect(contractTab).not.toMatch(/supabase|toast\.success|risk_score/);
