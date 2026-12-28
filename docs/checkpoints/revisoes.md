@@ -624,3 +624,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 
 ## PC14b — atualização
 Revisão independente identificou arredondamento de ponto flutuante. Cálculo corrigido e casos 29/100, 57/100, 58/100 adicionados aos testes. Parecer visual manual pendente.
+
+## Ajuste de validação
+CI passou os testes e apontou formatação no teste de percentuais. Formatação corrigida. Nova execução de CI pendente.

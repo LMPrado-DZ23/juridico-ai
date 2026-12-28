@@ -3064,3 +3064,6 @@ Percentual só chega a 100% quando todos os itens são contabilizados. Nomes de 
 
 ## PC14b — correção de validação
 Revisão independente identificou arredondamento de ponto flutuante. Cálculo corrigido e casos 29/100, 57/100, 58/100 adicionados aos testes. CI do novo SHA pendente. Sem promoção de portão.
+
+## Correção após revisão e CI
+CI passou os testes e apontou formatação no teste de percentuais. Formatação corrigida. Portão permanece aberto.

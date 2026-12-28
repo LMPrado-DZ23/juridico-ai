@@ -60,11 +60,21 @@ describe("PC14B inventário", () => {
     mostrar({
       data: {
         ...parcial,
-        paginas: { pendente: 100 - prontas, processando: 0, pronta: prontas, falhou: 0, ilegivel: 0 },
+        paginas: {
+          pendente: 100 - prontas,
+          processando: 0,
+          pronta: prontas,
+          falhou: 0,
+          ilegivel: 0,
+        },
         completude: { ...parcial.completude, paginas_contabilizadas: prontas, paginas_total: 100 },
       },
     });
-    expect(screen.getByRole("progressbar", { name: "Completude de páginas" }).getAttribute("aria-valuetext")).toBe(`${prontas}%`);
+    expect(
+      screen
+        .getByRole("progressbar", { name: "Completude de páginas" })
+        .getAttribute("aria-valuetext"),
+    ).toBe(`${prontas}%`);
   });
   it("não anuncia 100% enquanto houver páginas pendentes", () => {
     mostrar({
