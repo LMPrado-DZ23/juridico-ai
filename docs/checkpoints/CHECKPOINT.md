@@ -3061,3 +3061,6 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## PC13 — revisão funcional e acessível
 
 Correções aplicadas após revisão funcional e análise do parecer Qwen. Verificações locais estáticas realizadas. Testes de componentes e homologação em navegador dependem do CI. Sem avanço oficial de portão nesta fatia.
+
+## PC13 — preparação de integração
+CI Web e API verde em 6a9d3846. Revisão funcional e acessível registrada em revisoes.md. A nova execução deve validar o commit deste registro. Portão permanece aberto até aceite formal.
