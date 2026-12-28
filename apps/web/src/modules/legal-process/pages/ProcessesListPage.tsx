@@ -34,6 +34,7 @@ import { Link } from "@tanstack/react-router";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { toast } from "sonner";
 import { ProcessFormDialog } from "../components/ProcessFormDialog";
+import { NewCaseDialog } from "../components/NewCaseDialog";
 import { cn } from "@/lib/utils";
 import { Process } from "../types";
 import { ApiClientError } from "@/services/api-client";
@@ -45,7 +46,15 @@ export function ProcessesListPage() {
   if (loading) return <p role="status">Carregando identidade...</p>;
   if (!user || !profile?.company_id) return <p role="alert">Acesso aos processos indisponível.</p>;
   const scope = `${user.id}:${profile.company_id}`;
-  return <ProcessesListContent key={scope} scope={scope} />;
+  return (
+    <PermissionGate
+      permission="process.view"
+      requireAuthenticated
+      fallback={<p role="alert">Você não tem permissão para consultar casos.</p>}
+    >
+      <ProcessesListContent key={scope} scope={scope} />
+    </PermissionGate>
+  );
 }
 
 function ProcessesListContent({ scope }: { scope: string }) {
@@ -227,7 +236,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
           <PermissionGate permission="process.create">
             <Button className="w-full sm:w-auto" onClick={handleNew}>
               <Gavel className="mr-2 h-4 w-4" aria-hidden="true" />
-              Novo Processo
+              Novo caso
             </Button>
           </PermissionGate>
         </div>
@@ -367,11 +376,13 @@ function ProcessesListContent({ scope }: { scope: string }) {
       <div className="overflow-hidden rounded-lg border border-primary/10 bg-card shadow-sm">
         <div className="overflow-x-auto" tabIndex={0} aria-label="Tabela de processos">
           <Table className="min-w-[760px]">
+            <caption className="sr-only">Casos autorizados da empresa</caption>
             <TableHeader className="bg-primary/5">
               <TableRow>
                 <TableHead scope="col">Processo / Número</TableHead>
                 <TableHead scope="col">Tribunal / Vara</TableHead>
                 <TableHead scope="col">Cliente</TableHead>
+                <TableHead scope="col">Responsável</TableHead>
                 <TableHead scope="col">Prioridade</TableHead>
                 <TableHead scope="col">Status</TableHead>
                 <TableHead className="w-[50px]">
@@ -383,7 +394,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
               {isLoading ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={7}
                     className="h-32 text-center text-muted-foreground"
                     role="status"
                     aria-live="polite"
@@ -393,7 +404,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 </TableRow>
               ) : isError ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
+                  <TableCell colSpan={7} className="h-32 text-center text-destructive" role="alert">
                     <div className="flex flex-col items-center gap-3">
                       <p>
                         {error instanceof ApiClientError && error.kind === "forbidden"
@@ -417,7 +428,11 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 </TableRow>
               ) : processosVisiveis.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="h-32 text-center text-muted-foreground"
+                    role="status"
+                  >
                     <div className="flex flex-col items-center gap-3">
                       <p>
                         {hasFilters
@@ -455,6 +470,11 @@ function ProcessesListContent({ scope }: { scope: string }) {
                     </TableCell>
                     <TableCell className="text-sm font-medium">
                       {process.client?.name || "Não vinculado"}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {process.responsible?.full_name ||
+                        process.responsible?.name ||
+                        "Não informado"}
                     </TableCell>
                     <TableCell>
                       <Badge
@@ -510,11 +530,16 @@ function ProcessesListContent({ scope }: { scope: string }) {
         </div>
       </div>
 
-      <ProcessFormDialog
-        open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        process={selectedProcess}
-      />
+      {isDialogOpen && selectedProcess ? (
+        <PermissionGate permission="process.edit" requireAuthenticated>
+          <ProcessFormDialog open onOpenChange={setIsDialogOpen} process={selectedProcess} />
+        </PermissionGate>
+      ) : null}
+      {isDialogOpen && !selectedProcess ? (
+        <PermissionGate permission="process.create" requireAuthenticated>
+          <NewCaseDialog open onOpenChange={setIsDialogOpen} />
+        </PermissionGate>
+      ) : null}
     </div>
   );
 }
