@@ -92,3 +92,7 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 | 20/12/2026 | Frontend web | FE-20-26 remoção de hooks Supabase órfãos e Command Center fail-closed | Codex; auto-revisão de consumidores; Vitest, TypeScript, ESLint e diff check | não mensurado | não mensurado | Sem valor financeiro observável nesta sessão; indicadores/gateway reais, contrato FastAPI/MCP, E2E, build pós-edição, CI remoto e revisão independente permanecem pendentes |
 
 | 28/12/2026 | PC12 | Revisão funcional e acessível | Codex, agentes locais e Qwen | não mensurado | não mensurado | Sem custo financeiro verificável nesta sessão |
+
+## PC-11 — 28/12/2026
+
+Qwen qwen3.8-flash executado para revisão funcional e acessibilidade. Custo monetário não informado pelo cliente CLI. Não houve contratação ou pagamento efetuado pelo executor.

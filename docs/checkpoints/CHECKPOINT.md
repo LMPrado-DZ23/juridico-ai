@@ -3064,3 +3064,27 @@ Correções locais para mensagens de sessão, permissão, configuração e estad
 
 ## PC12 — preparação de integração
 CI Web e API verde em d226e604. Revisão funcional e acessível registrada em revisoes.md. A nova execução deve validar o commit deste registro. Portão permanece aberto até aceite formal.
+
+## PC-11 — correções da base visual (28/12/2026)
+
+Branch fatia/pc11-base-visual. Base 6037464659ede5ef4f09b03ff8e1b9eda677d240. Ajustados rótulos de campos, navegação, região principal, anúncios e estados visuais. A revisão independente de acessibilidade confirmou por inspeção as seis correções iniciais. O Qwen qwen3.8-flash apontou casos de borda no selo e no nome acessível da referência, tratados neste diff. Revalidação dinâmica pendente.
+
+Evidência local: git diff --check PASS (0); typecheck e Vitest NOT_VERIFIED (exit 1, tsc/vitest ausentes). Instalação npm ci e tentativa offline interrompidas após demora sem conclusão. Navegador e axe pendentes. Nenhum portão fechado. Próximo passo executar CI da fatia e validar navegação real, foco e zoom antes de integrar.
+
+### PC-11 — correção de formatação do CI
+
+O run 52230092400 indicou falha no passo de lint Web no SHA 4b3ba95946510d022fd1409f0ef4b8a844a98d45. A checagem local de Prettier identificou quatro arquivos e a formatação foi aplicada. Prettier --check dos arquivos da fatia passou, exit 0. Novo CI necessário.
+
+## PC11 — correção de rótulo após CI
+
+O CI Web passou. Os três navegadores falharam porque dois campos tinham o mesmo nome acessível “Fonte”. O campo de validação passa a se chamar “Fonte da citação”, preservando “Fonte” na pesquisa. Nova execução de CI necessária.
+
+## PC11 — integração visual
+
+Cabeçalho e navegação compartilhados conectados ao layout real, preservando seus controles e permissões. CI anterior verde; nova validação e revisão da integração pendentes.
+
+## Correção após revisão e CI
+Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Portão permanece aberto.
+
+## PC12 — alinhamento à PC11
+Conflitos de navegação, estados e selo resolvidos preservando a configuração de conexão e os componentes visuais. Nova revisão e CI pendentes antes da integração.
