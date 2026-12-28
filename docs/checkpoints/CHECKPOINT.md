@@ -1,5 +1,10 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-00 — preservação do trabalho local
+
+Inventário e destinos em [PC00_INVENTARIO.md](PC00_INVENTARIO.md). Cópias reservadas permanecem locais. A etapa seguinte aguarda autorização do proprietário.
+
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
