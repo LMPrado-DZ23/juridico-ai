@@ -1,5 +1,30 @@
 import { z } from "zod";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, legacySessionSignal } from "@/integrations/supabase/client";
+
+// A única leitura legada permitida é a sessão em memória.
+async function getLegacyAccessToken(expectedUserId?: string): Promise<string | undefined> {
+  if (
+    !import.meta.env.VITE_SUPABASE_URL ||
+    !(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY)
+  ) {
+    if (expectedUserId) throw new ApiClientError("unauthorized", "Sua sessão precisa ser renovada.", 401);
+    return undefined;
+  }
+  const { data, error } = await supabase.auth.getSession();
+  if (error) {
+    throw new ApiClientError(
+      "unauthorized",
+      "Sua sessão não pôde ser validada.",
+      401,
+      undefined,
+      error,
+    );
+  }
+  if (expectedUserId && (!data.session?.access_token || data.session.user?.id !== expectedUserId)) {
+    throw new ApiClientError("unauthorized", "A identidade da sessão mudou.", 401);
+  }
+  return data.session?.access_token;
+}
 
 export const API_ERROR_KINDS = [
   "unauthorized",
@@ -37,6 +62,7 @@ export type ApiRequestOptions<T> = Omit<RequestInit, "body" | "headers" | "signa
   body?: unknown;
   headers?: HeadersInit;
   schema: z.ZodType<T>;
+  expectedUserId?: string;
   signal?: AbortSignal;
   timeoutMs?: number;
 };
@@ -76,6 +102,23 @@ function apiBaseUrl(): string {
 }
 
 function requestUrl(path: string): string {
+  let decoded = path.split(/[?#]/, 1)[0] ?? "";
+  try {
+    for (let i = 0; i < 5; i++) {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    }
+    if (
+      /%[0-9a-f]{2}/i.test(decoded) ||
+      decoded.includes("\\") ||
+      decoded.split("/").some((part) => part === ".." || part === ".") ||
+      decoded.startsWith("//")
+    )
+      throw new Error();
+  } catch {
+    throw new ApiClientError("validation", "Caminho da API inválido.");
+  }
   if (
     /^https?:\/\//i.test(path) ||
     path.startsWith("//") ||
@@ -169,9 +212,12 @@ async function readBody(response: Response): Promise<unknown> {
  * resposta devolvida pelo servidor.
  */
 export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>): Promise<T> {
-  const { schema, body, headers, signal, timeoutMs = 15_000, ...requestInit } = options;
+  const { schema, body, headers, signal, expectedUserId, timeoutMs = 15_000, ...requestInit } = options;
   const url = requestUrl(path);
   const controller = new AbortController();
+  const sessionSignal = legacySessionSignal();
+  const abortSession = () => controller.abort();
+  sessionSignal.addEventListener("abort", abortSession, { once: true });
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
   const abortFromCaller = () => controller.abort();
 
@@ -183,37 +229,30 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
   try {
     let response: Response;
     try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
-      if (sessionError) {
+      const token = await getLegacyAccessToken(expectedUserId);
+      if (controller.signal.aborted)
         throw new ApiClientError(
-          "unauthorized",
-          "Sua sessão não pôde ser validada.",
-          401,
-          undefined,
-          sessionError,
+          signal?.aborted || sessionSignal.aborted ? "aborted" : "offline",
+          "A solicitação foi interrompida.",
         );
-      }
 
       response = await fetch(url, {
         ...requestInit,
         body: body === undefined ? undefined : JSON.stringify(body),
-        credentials: "include",
+        credentials: expectedUserId ? "omit" : "include",
         headers: {
           Accept: "application/json",
           ...(body === undefined ? {} : { "Content-Type": "application/json" }),
           ...headers,
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         signal: controller.signal,
       });
     } catch (error) {
       if (error instanceof ApiClientError) throw error;
-      if (error instanceof DOMException && error.name === "AbortError") {
+      if (controller.signal.aborted) {
         throw new ApiClientError(
-          "offline",
+          signal?.aborted || sessionSignal.aborted ? "aborted" : "offline",
           "A solicitação foi interrompida ou excedeu o tempo limite.",
           undefined,
           undefined,
@@ -246,6 +285,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions<T>)
   } finally {
     globalThis.clearTimeout(timeout);
     signal?.removeEventListener("abort", abortFromCaller);
+    sessionSignal.removeEventListener("abort", abortSession);
   }
 }
 
@@ -259,6 +299,12 @@ async function authenticatedFetch(
 ): Promise<Response> {
   const { headers, signal, timeoutMs, ...requestInit } = options;
   const controller = new AbortController();
+  const sessionSignal = legacySessionSignal();
+  const abortSession = () => {
+    callerAborted = true;
+    controller.abort();
+  };
+  sessionSignal.addEventListener("abort", abortSession, { once: true });
   let callerAborted = false;
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
   const abortFromCaller = () => {
@@ -270,17 +316,11 @@ async function authenticatedFetch(
     signal.addEventListener("abort", abortFromCaller, { once: true });
   }
   try {
-    const {
-      data: { session },
-      error,
-    } = await supabase.auth.getSession();
-    if (error)
+    const token = await getLegacyAccessToken();
+    if (controller.signal.aborted)
       throw new ApiClientError(
-        "unauthorized",
-        "Sua sessão não pôde ser validada.",
-        401,
-        undefined,
-        error,
+        callerAborted ? "aborted" : "offline",
+        "A solicitação foi interrompida.",
       );
     try {
       return await fetch(url, {
@@ -289,7 +329,7 @@ async function authenticatedFetch(
         headers: {
           Accept: "application/json",
           ...headers,
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         signal: controller.signal,
       });
@@ -313,6 +353,7 @@ async function authenticatedFetch(
   } finally {
     globalThis.clearTimeout(timeout);
     signal?.removeEventListener("abort", abortFromCaller);
+    sessionSignal.removeEventListener("abort", abortSession);
   }
 }
 function parseResponse<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
@@ -369,6 +410,12 @@ export async function signedBinaryRequest(
   const { body, headers, signal, timeoutMs = 60_000, ...requestInit } = options;
   const controller = new AbortController();
   let callerAborted = false;
+  const sessionSignal = legacySessionSignal();
+  const abortSession = () => {
+    callerAborted = true;
+    controller.abort();
+  };
+  sessionSignal.addEventListener("abort", abortSession, { once: true });
   const timeout = globalThis.setTimeout(() => controller.abort(), timeoutMs);
   const abortFromCaller = () => {
     callerAborted = true;
@@ -410,5 +457,6 @@ export async function signedBinaryRequest(
   } finally {
     globalThis.clearTimeout(timeout);
     signal?.removeEventListener("abort", abortFromCaller);
+    sessionSignal.removeEventListener("abort", abortSession);
   }
 }

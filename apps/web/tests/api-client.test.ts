@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
 vi.mock("../src/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: getSessionMock } },
+  legacySessionSignal: () => new AbortController().signal,
 }));
 
 import { apiRequest } from "../src/services/api-client";
@@ -19,7 +20,45 @@ function response(status: number, body: unknown, headers: Record<string, string>
 }
 
 describe("apiRequest", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("recusa token de outra identidade antes de enviar a requisição", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.example.test");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "chave-sintetica");
+    getSessionMock.mockResolvedValueOnce({
+      data: { session: { access_token: "token-sintetico", user: { id: "usuario-b" } } },
+      error: null,
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      apiRequest("/api/v1/sintetico", { schema: ResponseSchema, expectedUserId: "usuario-a" }),
+    ).rejects.toMatchObject({ kind: "unauthorized" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("envia somente o token da identidade esperada", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.example.test");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "chave-sintetica");
+    getSessionMock.mockResolvedValueOnce({
+      data: { session: { access_token: "token-sintetico", user: { id: "usuario-a" } } },
+      error: null,
+    });
+    const fetchMock = vi.fn().mockResolvedValue(response(200, { ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    await apiRequest("/api/v1/sintetico", { schema: ResponseSchema, expectedUserId: "usuario-a" });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.credentials).toBe("omit");
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer token-sintetico");
+  });
+
   it("anexa o access token da sessão sem aceitar tenant do cliente", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.example.test");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "chave-sintetica");
     getSessionMock.mockResolvedValueOnce({
       data: { session: { access_token: "token-sintetico" } },
       error: null,
@@ -35,6 +74,8 @@ describe("apiRequest", () => {
   });
 
   it("falha fechado quando a sessão não pode ser lida", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.example.test");
+    vi.stubEnv("VITE_SUPABASE_ANON_KEY", "chave-sintetica");
     getSessionMock.mockResolvedValueOnce({
       data: { session: null },
       error: new Error("session unavailable"),

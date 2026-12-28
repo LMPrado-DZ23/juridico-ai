@@ -1,47 +1,3 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Link2 } from "lucide-react";
-
-const descriptions: Record<string, string> = {
-  "Documentos reunidos": "Peças e anexos organizados por processo.",
-  "Versões identificadas": "Cada atualização mantém sua versão visível.",
-  "Referências rastreáveis": "A origem acompanha o trecho consultado.",
-  "Revisão humana": "O advogado confere os elementos relevantes.",
-  "Fontes vinculadas": "O trecho aponta para o documento de origem.",
-  "Trechos organizados": "Evidências reunidas para comparação.",
-  "Validação registrada": "O estado da fonte fica disponível para revisão.",
-  "Divergências visíveis": "Inconsistências aparecem no contexto.",
-  "Papéis definidos": "Cada perspectiva tem uma função identificada.",
-  "Argumentos organizados": "As teses ficam agrupadas por papel.",
-  "Objeções disponíveis": "O crítico aponta lacunas e contradições.",
-  "Decisão humana": "O advogado pode intervir na análise.",
-  "Versões preservadas": "Alterações mantêm histórico de versões.",
-  "Estrutura organizada": "A minuta separa as partes da peça.",
-  "Fontes conferidas": "As referências ficam disponíveis para revisão.",
-  "Aprovação humana": "A liberação depende de decisão autorizada.",
-  "Acessos controlados": "O acesso respeita o papel autorizado.",
-  "Eventos organizados": "Os eventos mantêm seu contexto.",
-  "Trilha de auditoria": "Ações relevantes têm registro rastreável.",
-  "Responsáveis visíveis": "A autoria da revisão pode ser consultada.",
-};
-
-function ShowcaseNote({ note, side }: { note: string; side: "left" | "right" }) {
-  const label = note.trim();
-  return (
-    <div
-      data-showcase-note={side}
-      className="flex gap-3 rounded-lg border border-border bg-card p-3 shadow-sm"
-    >
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-        <Link2 className="h-4 w-4" aria-hidden="true" />
-      </span>
-      <div>
-        <p className="text-sm font-semibold">{label}</p>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">{descriptions[label]}</p>
-      </div>
-    </div>
-  );
-}
-
 const features = [
   {
     name: "Autos",
@@ -106,242 +62,29 @@ const features = [
 ];
 
 export function PlatformShowcase() {
-  const id = useId();
-  const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [touching, setTouching] = useState(false);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const [reduced, setReduced] = useState(true);
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const canvas = useRef<HTMLDivElement>(null);
-  const [connections, setConnections] = useState<{
-    width: number;
-    height: number;
-    paths: string[];
-  }>({ width: 0, height: 0, paths: [] });
-  useEffect(() => {
-    const area = canvas.current;
-    if (!area) return;
-    const measure = () => {
-      const center = area.querySelector<HTMLElement>("[data-showcase-center]");
-      if (!center || !area.clientWidth) return;
-      const bounds = area.getBoundingClientRect();
-      const panel = center.getBoundingClientRect();
-      const paths: string[] = [];
-      for (const side of ["left", "right"] as const) {
-        const notes = Array.from(
-          area.querySelectorAll<HTMLElement>(`[data-showcase-note="${side}"]`),
-        );
-        notes.forEach((note, index) => {
-          const box = note.getBoundingClientRect();
-          const noteY = box.top + box.height / 2 - bounds.top;
-          const panelY = panel.top + (panel.height * (index + 1)) / (notes.length + 1) - bounds.top;
-          const x1 = (side === "left" ? box.right : panel.right) - bounds.left;
-          const x2 = (side === "left" ? panel.left : box.left) - bounds.left;
-          const y1 = side === "left" ? noteY : panelY;
-          const y2 = side === "left" ? panelY : noteY;
-          const mid = (x1 + x2) / 2;
-          paths.push(`M ${x1} ${y1} C ${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`);
-        });
-      }
-      setConnections({ width: bounds.width, height: bounds.height, paths });
-    };
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(area);
-    const center = area.querySelector<HTMLElement>("[data-showcase-center]");
-    if (center) observer?.observe(center);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [active]);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  const rotating = playing && !reduced && !hovered && !focused && !touching;
-  useEffect(() => {
-    if (!rotating) return;
-    const timer = window.setInterval(() => setActive((n) => (n + 1) % features.length), 6000);
-    return () => window.clearInterval(timer);
-  }, [rotating, active]);
-  const feature = features[active]!;
-  function move(step: number) {
-    setActive((n) => (n + step + features.length) % features.length);
-  }
   return (
-    <section
-      aria-label="Funcionalidades da plataforma"
-      aria-roledescription="carrossel"
-      data-playing={playing}
-      className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
-      }}
-    >
-      <style>{`
-        @keyframes showcase-flow { to { stroke-dashoffset: -48; } }
-        .showcase-flow { stroke-dasharray: 5 11; animation: showcase-flow 1.5s linear infinite; }
-        [data-playing="false"] .showcase-flow { animation-play-state: paused; }
-        .showcase-canvas { background-image: linear-gradient(to right, rgb(100 116 139 / .10) 1px, transparent 1px), linear-gradient(to bottom, rgb(100 116 139 / .10) 1px, transparent 1px); background-size: 24px 24px; }
-        @media (prefers-reduced-motion: reduce) { .showcase-flow { animation: none; } }
-      `}</style>
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-primary">Conheça a plataforma</p>
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          Da organização à revisão
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Demonstração com dados exclusivamente ilustrativos.
-        </p>
-      </div>
-      <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
-        {features.map((item, index) => (
-          <button
-            key={item.name}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${index}`}
-            aria-selected={active === index}
-            aria-controls={`${id}-panel`}
-            tabIndex={active === index ? 0 : -1}
-            ref={(el) => {
-              tabs.current[index] = el;
-            }}
-            onClick={() => setActive(index)}
-            onKeyDown={(e) => {
-              const next =
-                e.key === "ArrowRight"
-                  ? (index + 1) % features.length
-                  : e.key === "ArrowLeft"
-                    ? (index + features.length - 1) % features.length
-                    : e.key === "Home"
-                      ? 0
-                      : e.key === "End"
-                        ? features.length - 1
-                        : null;
-              if (next !== null) {
-                e.preventDefault();
-                setActive(next);
-                tabs.current[next]?.focus();
-              }
-            }}
-            className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
-          >
-            {item.name}
-          </button>
+    <section aria-label="Funcionalidades da plataforma" className="space-y-5">
+      <h3 className="font-serif text-2xl font-semibold text-[#10263a]">Da organização à revisão</h3>
+      <p className="text-base text-slate-600">
+        Exemplos estáticos do fluxo previsto para o piloto.
+      </p>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {features.map((feature) => (
+          <article key={feature.name} className="rounded-lg border border-slate-300 bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#173b59]">
+              Exemplo · {feature.name}
+            </p>
+            <h4 className="mt-2 text-xl font-semibold text-[#10263a]">{feature.heading}</h4>
+            <dl className="mt-4 divide-y divide-slate-200">
+              {feature.rows.map(([label, value]) => (
+                <div key={label} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                  <dt className="font-medium">{label}</dt>
+                  <dd className="text-slate-600">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
         ))}
-      </div>
-      <div
-        ref={canvas}
-        role="tabpanel"
-        id={`${id}-panel`}
-        aria-labelledby={`${id}-tab-${active}`}
-        tabIndex={0}
-        className="showcase-canvas touch-pan-y touch-pinch-zoom relative grid items-center gap-4 rounded-xl bg-muted/40 p-4 lg:grid-cols-[1fr_1.65fr_1fr] lg:gap-12 lg:p-6"
-        onTouchStart={(event) => {
-          const touch = event.touches.length === 1 ? event.touches[0] : null;
-          touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-          setTouching(!!touch);
-        }}
-        onTouchEnd={(event) => {
-          const start = touchStart.current;
-          const touch = event.changedTouches[0];
-          touchStart.current = null;
-          setTouching(false);
-          if (!start || !touch || event.touches.length > 0) return;
-          const dx = touch.clientX - start.x;
-          const dy = touch.clientY - start.y;
-          if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
-        }}
-        onTouchCancel={() => {
-          touchStart.current = null;
-          setTouching(false);
-        }}
-      >
-        <svg
-          aria-hidden="true"
-          data-showcase-ready={connections.paths.length === 4}
-          viewBox={`0 0 ${connections.width || 1} ${connections.height || 1}`}
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full text-primary lg:block"
-        >
-          {connections.paths.map((d) => (
-            <g key={d}>
-              <path d={d} fill="none" stroke="currentColor" strokeWidth="2" opacity=".3" />
-              <path
-                d={d}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                className="showcase-flow"
-              />
-            </g>
-          ))}
-        </svg>
-        <div className="relative order-2 space-y-3 lg:order-1">
-          {feature.left.map((note) => (
-            <ShowcaseNote key={note} note={note} side="left" />
-          ))}
-        </div>
-        <div
-          data-showcase-center
-          className="relative order-1 space-y-3 rounded-xl border border-border bg-card p-5 shadow-sm lg:order-2"
-        >
-          <p className="text-xs text-muted-foreground">{feature.subtitle}</p>
-          <h3 className="text-xl font-semibold">{feature.heading}</h3>
-          <dl className="divide-y divide-border">
-            {feature.rows.map(([label, value]) => (
-              <div key={label} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
-                <dt className="font-medium">{label}</dt>
-                <dd className="text-muted-foreground">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="relative order-3 space-y-3">
-          {feature.right.map((note) => (
-            <ShowcaseNote key={note} note={note} side="right" />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => move(-1)}
-          className="rounded-md border px-3 py-2 text-sm"
-        >
-          Anterior
-        </button>
-        <button
-          type="button"
-          onClick={() => move(1)}
-          className="rounded-md border px-3 py-2 text-sm"
-        >
-          Próxima
-        </button>
-        <button
-          type="button"
-          disabled={reduced}
-          onClick={() => setPlaying((p) => !p)}
-          className="rounded-md border px-3 py-2 text-sm disabled:opacity-60"
-        >
-          {playing ? "Pausar" : "Retomar"}
-        </button>
-        {reduced && <span className="text-xs text-muted-foreground">Movimento reduzido ativo</span>}
-        <span className="text-sm text-muted-foreground" aria-live="off">
-          {active + 1} de {features.length}
-        </span>
       </div>
     </section>
   );

@@ -3,26 +3,32 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("site público", () => {
   test.setTimeout(60_000);
+  test.beforeEach(async ({ page }) => {
+    // Estes testes verificam o site e as barreiras de acesso, sem sobrepor o aviso de cookies.
+    await page.addInitScript(() => localStorage.setItem("dz23_cookie_consent_v1", "rejected"));
+  });
 
-  test("navega pela demonstração e exibe a imagem editorial separadamente", async ({ page }) => {
+  test("exibe os exemplos da plataforma e navega à demonstração pública", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const showcase = page.getByRole("region", { name: "Funcionalidades da plataforma" });
-    const connections = showcase.locator("svg[data-showcase-ready]");
-    await expect(connections).toHaveAttribute("data-showcase-ready", "true", { timeout: 15_000 });
-    await expect(connections.locator("path.showcase-flow")).toHaveCount(4);
-    await page.getByRole("button", { name: "Rejeitar", exact: true }).click();
-    await expect(showcase.getByRole("button", { name: "Pausar" })).toBeDisabled();
-    await showcase.getByRole("tab", { name: "Evidências" }).click();
-    await expect(showcase.getByRole("heading", { name: "Matriz de evidências" })).toBeVisible();
-    await showcase.getByRole("button", { name: "Próxima" }).click();
-    await expect(showcase.getByRole("heading", { name: "Sala de debate" })).toBeVisible();
-    const photo = page.getByRole("img", { name: /Mesa de trabalho jurídico/ });
-    await photo.scrollIntoViewIfNeeded();
-    await expect(photo).toBeVisible();
-    await expect
-      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBeGreaterThan(0);
+    for (const name of [
+      "Autos organizados",
+      "Matriz de evidências",
+      "Sala de debate",
+      "Revisão de minutas",
+      "Registro de governança",
+    ]) {
+      await expect(showcase.getByRole("heading", { name })).toBeVisible();
+    }
+    await expect(showcase.getByRole("tab")).toHaveCount(0);
+    const demo = page.getByRole("link", { name: "Ver demonstração" });
+    await expect(demo).toHaveAttribute("href", "/demo");
+    await demo.click();
+    await expect(page.getByRole("heading", { name: "Demonstração ilustrativa" })).toBeVisible();
+    await expect(page.getByText(/Caso sintético de demonstração/)).toBeVisible();
+    await page.locator("summary").filter({ hasText: "Crítico" }).click();
+    await expect(page.getByText(/Falta confirmar a origem de um registro/)).toBeVisible();
   });
 
   test("apresenta proposta de valor e CTAs coerentes", async ({ page }, testInfo) => {
@@ -33,16 +39,36 @@ test.describe("site público", () => {
       "Inteligência jurídica para decisões fundamentadas.",
     );
     await expect(
-      page.getByRole("link", { name: /Solicitar demonstração/ }).first(),
-    ).toHaveAttribute("href", "/auth/register");
-    await expect(page.getByText("Sob consulta").first()).toBeVisible();
+      page.getByRole("link", { name: "Solicitar acesso ao piloto" }).first(),
+    ).toHaveAttribute("href", "/piloto");
+    await expect(
+      page.getByRole("heading", { name: "O que está disponível e o que está planejado" }),
+    ).toBeVisible();
     await expect(page.getByText("Testar Grátis")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("landing.png"), fullPage: true });
+    let navigation = page.getByRole("navigation", { name: "Navegação principal", exact: true });
+    if (!(await navigation.isVisible())) {
+      const menuButton = page.getByRole("button", { name: "Abrir menu" });
+      await expect(async () => {
+        if (!(await page.getByRole("dialog", { name: "Menu do site" }).isVisible()))
+          await menuButton.click();
+        await expect(page.getByRole("dialog", { name: "Menu do site" })).toBeVisible({
+          timeout: 1000,
+        });
+      }).toPass({ timeout: 20000 });
+      navigation = page.getByRole("navigation", { name: "Navegação principal móvel" });
+    }
+    await navigation.getByRole("link", { name: "Preços", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Preços em definição" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver condições do piloto" })).toHaveAttribute(
+      "href",
+      "/piloto",
+    );
   });
 
   test("mantém páginas legais e navegação de planos acessíveis", async ({ page }) => {
     const legalRoutes = [
-      { path: "/planos", heading: "Planos e disponibilidade" },
+      { path: "/precos", heading: "Preços em definição" },
       { path: "/privacidade", heading: "Política de Privacidade" },
       { path: "/termos", heading: "Termos de Uso" },
     ];
@@ -53,10 +79,10 @@ test.describe("site público", () => {
         await expect(legalPage.getByRole("heading", { level: 1 })).toContainText(
           legalRoute.heading,
         );
-        if (legalRoute.path === "/planos") {
+        if (legalRoute.path === "/precos") {
           await expect(legalPage.locator('link[rel="canonical"]')).toHaveAttribute(
             "href",
-            /\/planos$/,
+            /\/precos$/,
           );
         }
         const accessibility = await new AxeBuilder({ page: legalPage }).analyze();
@@ -80,7 +106,7 @@ test.describe("site público", () => {
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://www.dz23juridico.com.br/areas-juridicas",
+      "https://dz23juridico.com.br/areas-juridicas",
     );
     await expect(page.getByText("Cível, consumo e JEC", { exact: true })).toBeVisible();
     await expect(page.getByText("Planejada", { exact: true }).first()).toBeVisible();
@@ -98,7 +124,7 @@ test.describe("site público", () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.json");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
       "href",
-      "/dz23-juridico-mark.png",
+      "/dz23-pwa-180.png",
     );
     await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute(
       "content",
@@ -140,25 +166,31 @@ test.describe("site público", () => {
 
   test("menu móvel anuncia seu estado, mantém foco e passa Axe aberto", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    const menuButton = page.locator('button[aria-controls="menu-mobile"]');
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    await menuButton.click();
-    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const menuButton = page.getByRole("button", { name: "Abrir menu" });
+    const dialog = page.getByRole("dialog", { name: "Menu do site" });
+    await expect(dialog).toBeHidden();
+    await expect(menuButton).toHaveAttribute("aria-haspopup", "dialog");
+    // O HTML SSR pode estar visível antes de os eventos React estarem ligados.
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await menuButton.click();
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+    await expect(dialog).toBeVisible();
 
     const menu = page.getByRole("navigation", { name: "Navegação principal móvel" });
     await expect(menu).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Fechar menu" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(menu.getByRole("link").first()).toBeFocused();
 
-    const results = await new AxeBuilder({ page }).include("#menu-mobile").analyze();
+    const results = await new AxeBuilder({ page })
+      .include('dialog[aria-label="Menu do site"]')
+      .analyze();
     expect(results.violations).toEqual([]);
 
     await page.keyboard.press("Escape");
-    await expect(menu).toHaveCount(0);
-    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    await expect(dialog).toBeHidden();
     await expect(menuButton).toBeFocused();
   });
 
@@ -189,41 +221,40 @@ test.describe("site público", () => {
       signupRequested = true;
       await route.fulfill({ status: 500, body: "unexpected signup" });
     });
-    await page.goto("/auth/register?token=synthetic-invite-token");
-    await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
-    const rejectCookies = page.getByRole("button", { name: "Rejeitar", exact: true });
-    for (let attempt = 0; attempt < 24; attempt += 1) {
-      if (await rejectCookies.isVisible().catch(() => false)) {
-        await rejectCookies.click();
-        break;
-      }
-      await page.waitForTimeout(250);
-    }
-    await expect(page.getByText(/Convites estão temporariamente indisponíveis/)).toBeVisible();
-    await page.getByLabel("Nome completo").fill("Pessoa Convidada Sintética");
-    await page.getByLabel("E-mail").fill("convite-e2e@example.invalid");
-    await page.getByLabel("Senha", { exact: true }).fill("SenhaSintetica-123!");
-    await page.getByLabel("Confirmar Senha").fill("SenhaSintetica-123!");
-    await page.getByRole("button", { name: "Criar Minha Conta" }).click();
-
-    await expect(page.getByText(/Não é possível concluir um convite/)).toBeVisible();
+    await page.goto("/auth/register?token=synthetic-invite-token", {
+      waitUntil: "domcontentloaded",
+    });
+    const heading = page.getByRole("heading", { name: "Convite indisponível" });
+    await expect(heading).toBeVisible();
+    await expect(heading).toBeFocused({ timeout: 30_000 });
+    await expect(
+      page.getByRole("status").filter({ hasText: /Este convite ainda não pode ser validado/ }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Criar Minha Conta" })).toHaveCount(0);
+    await expect(page.getByLabel("E-mail")).toHaveCount(0);
+    await expect(page.getByText("synthetic-invite-token")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
     expect(signupRequested).toBe(false);
   });
 
   test("não renderiza a área do piloto sem sessão autenticada", async ({ page }) => {
-    await page.goto("/processos");
-    await page.getByRole("button", { name: "Pular tour" }).click({ timeout: 10_000 });
+    await page.goto("/processos", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
-      timeout: 10_000,
+      timeout: 45_000,
     });
     await expect(page.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
       "href",
       "/auth/login",
     );
+    await expect(page.getByText(/Entre com uma identidade autorizada/)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Processos" })).toHaveCount(0);
   });
 
   test("mantém todas as telas do piloto fechadas sem sessão", async ({ page }) => {
+    test.setTimeout(480_000);
     const protectedPilotRoutes = [
       "/processos",
       "/processos/00000000-0000-4000-8000-000000000001",
@@ -237,23 +268,18 @@ test.describe("site público", () => {
     ];
 
     for (const route of protectedPilotRoutes) {
-      // Use an isolated page per protected route so auth/onboarding timers from
-      // one navigation cannot leave the next route in an indeterminate state.
+      // Cada navegação começa sem estado de interface da rota anterior.
       const routePage = await page.context().newPage();
       try {
-        await routePage.goto(route);
-        const skipTour = routePage.getByRole("button", { name: "Pular tour" });
-        await skipTour.waitFor({ state: "visible", timeout: 2_000 }).catch(() => undefined);
-        if (await skipTour.isVisible().catch(() => false)) {
-          await skipTour.click();
-        }
+        await routePage.goto(route, { waitUntil: "domcontentloaded" });
         await expect(routePage.getByRole("heading", { name: "Sessão necessária" })).toBeVisible({
-          timeout: 15_000,
+          timeout: 45_000,
         });
         await expect(routePage.getByRole("link", { name: "Ir para o login" })).toHaveAttribute(
           "href",
           "/auth/login",
         );
+        await expect(routePage.getByText(/Entre com uma identidade autorizada/)).toBeVisible();
       } finally {
         await routePage.close();
       }

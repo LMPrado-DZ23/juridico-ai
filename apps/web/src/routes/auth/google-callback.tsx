@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { googleOAuth } from "@/integrations/google";
@@ -15,13 +15,17 @@ export const Route = createFileRoute("/auth/google-callback")({
 
 function GoogleCallbackPage() {
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
     googleOAuth
       .completeCallback(window.location.search)
       .then((response) => {
-        if (active) window.location.replace(response.redirect_to);
+        const destination = new URL(response.redirect_to, window.location.origin);
+        if (destination.origin !== window.location.origin)
+          throw new Error("Destino de retorno inválido.");
+        if (active) void navigate({ to: destination.pathname as never, replace: true });
       })
       .catch((cause: unknown) => {
         if (active) {
@@ -35,7 +39,7 @@ function GoogleCallbackPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [navigate]);
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">

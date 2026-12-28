@@ -1,0 +1,163 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApprovalQueueReadSchema, approvalQueueForCompanySchema } from "@dz23/contracts";
+import { ApprovalQueueView } from "@/modules/legal-documents/components/ApprovalQueueView";
+import { ApiClientError, apiRequest, type ApiErrorKind } from "@/services/api-client";
+import { logoutLegacySession } from "@/services/auth/legacy-logout";
+
+vi.mock("@/services/auth/legacy-logout", () => ({ logoutLegacySession: vi.fn() }));
+
+vi.mock("@/services/api-client", () => ({
+  apiRequest: vi.fn(),
+  ApiClientError: class extends Error {
+    constructor(public kind: string) {
+      super(kind);
+    }
+  },
+}));
+
+const request = vi.mocked(apiRequest);
+const item = {
+  minuta_id: "minuta-teste",
+  titulo: "Parecer de teste",
+  versao_exata: 3,
+  hash_canonico: "a".repeat(64),
+  vinculos_citacao: [{ citacao: "Artigo de teste", fonte: "Fonte de teste", pagina: 2 }],
+};
+const queue = { company_id: "empresa-teste", items: [item] };
+const props = { userId: "usuario-teste", companyId: queue.company_id };
+let online: boolean;
+
+beforeEach(() => {
+  online = true;
+  vi.spyOn(window.navigator, "onLine", "get").mockImplementation(() => online);
+  request.mockReset();
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("contrato de leitura da fila", () => {
+  it("aceita envelope completo da empresa autenticada", () => {
+    expect(approvalQueueForCompanySchema(props.companyId).safeParse(queue).success).toBe(true);
+    expect(ApprovalQueueReadSchema.safeParse({ ...queue, items: [] }).success).toBe(true);
+  });
+
+  it.each([
+    [item],
+    { items: [item] },
+    { ...queue, company_id: "" },
+    { ...queue, items: [{ ...item, versao_exata: undefined }] },
+    { ...queue, items: [{ ...item, hash_canonico: undefined }] },
+    { ...queue, items: [{ ...item, hash_canonico: "  " }] },
+    { ...queue, items: [{ ...item, hash_canonico: "x" }] },
+    { ...queue, items: [{ ...item, company_id: "outra-empresa" }] },
+    { ...queue, items: [item, item] },
+  ])("recusa resposta incompleta ou inconsistente %#", (response) => {
+    expect(ApprovalQueueReadSchema.safeParse(response).success).toBe(false);
+  });
+
+  it("recusa envelope de outra empresa, inclusive quando vazio", () => {
+    const schema = approvalQueueForCompanySchema(props.companyId);
+    expect(schema.safeParse({ ...queue, company_id: "outra-empresa" }).success).toBe(false);
+    expect(schema.safeParse({ company_id: "outra-empresa", items: [] }).success).toBe(false);
+  });
+});
+
+describe("fila de aprovação FE-10-08", () => {
+  it("encerra a sessão local por ação explícita antes de oferecer novo login", async () => {
+    vi.mocked(logoutLegacySession).mockReturnValue(new Promise(() => {}));
+    request.mockRejectedValue(new ApiClientError("unauthorized", "sessão"));
+    render(<ApprovalQueueView {...props} />);
+    const button = await screen.findByRole("button", {
+      name: "Encerrar sessão local e entrar novamente",
+    });
+    expect(logoutLegacySession).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(logoutLegacySession).toHaveBeenCalledOnce();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(button);
+    expect(logoutLegacySession).toHaveBeenCalledOnce();
+  });
+  it("consulta sem enviar empresa e distingue títulos iguais pelo identificador", async () => {
+    request.mockResolvedValue({ ...queue, items: [item, { ...item, minuta_id: "outra-minuta" }] });
+    render(<ApprovalQueueView {...props} />);
+    expect(await screen.findAllByRole("heading", { name: item.titulo })).toHaveLength(2);
+    expect(screen.getByText(/Identificador da minuta · outra-minuta/)).toBeInTheDocument();
+    expect(screen.getAllByText(item.hash_canonico)[0]).toHaveClass("break-all");
+    const [path, options] = request.mock.calls[0]!;
+    expect(path).toBe("/api/v1/aprovacoes/fila");
+    expect(options).toEqual({
+      method: "GET",
+      expectedUserId: props.userId,
+      schema: expect.any(Object),
+      signal: expect.any(AbortSignal),
+    });
+    expect(options.schema.safeParse({ ...queue, company_id: "outra-empresa" }).success).toBe(false);
+  });
+
+  it("recusa dados divergentes antes de exibir", async () => {
+    request.mockImplementation(async (_path, options) => {
+      const result = options.schema.safeParse({ ...queue, company_id: "outra-empresa" });
+      if (!result.success) throw new ApiClientError("invalid_response", "contrato");
+      return result.data;
+    });
+    render(<ApprovalQueueView {...props} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("não corresponde ao contrato");
+    expect(screen.queryByText(item.titulo)).not.toBeInTheDocument();
+  });
+
+  it("mostra fila vazia", async () => {
+    request.mockResolvedValue({ ...queue, items: [] });
+    render(<ApprovalQueueView {...props} />);
+    expect(await screen.findByText("Nenhuma minuta aguardando aprovação.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["unauthorized", "sessão expirou"],
+    ["forbidden", "não tem permissão"],
+    ["offline", "Sem conexão"],
+    ["invalid_response", "não corresponde ao contrato"],
+    ["server", "indisponível"],
+  ])("distingue %s", async (kind, message) => {
+    request.mockRejectedValue(new ApiClientError(kind as ApiErrorKind, kind));
+    render(<ApprovalQueueView {...props} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+
+  it("não consulta offline e retoma ao reconectar", async () => {
+    online = false;
+    request.mockResolvedValue({ ...queue, items: [] });
+    render(<ApprovalQueueView {...props} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sem conexão");
+    expect(request).not.toHaveBeenCalled();
+    online = true;
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText("Nenhuma minuta aguardando aprovação.")).toBeInTheDocument();
+  });
+
+  it("cancela a consulta anterior ao trocar empresa e ignora resposta tardia", async () => {
+    let resolveOld!: (value: unknown) => void;
+    request.mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve; }));
+    request.mockResolvedValueOnce({ company_id: "outra-empresa", items: [] });
+    const view = render(<ApprovalQueueView {...props} />);
+    const signal = request.mock.calls[0]?.[1]?.signal;
+    view.rerender(<ApprovalQueueView {...props} companyId="outra-empresa" />);
+    expect(signal?.aborted).toBe(true);
+    await screen.findByText("Nenhuma minuta aguardando aprovação.");
+    resolveOld(queue);
+    await waitFor(() => expect(screen.queryByText(item.titulo)).not.toBeInTheDocument());
+  });
+
+  it("não consulta sem identidade e devolve foco ao título ao repetir", async () => {
+    const view = render(<ApprovalQueueView {...props} userId="" />);
+    expect(request).not.toHaveBeenCalled();
+    request.mockRejectedValueOnce(new Error("falha"));
+    request.mockResolvedValueOnce({ ...queue, items: [] });
+    view.rerender(<ApprovalQueueView {...props} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(screen.getByRole("heading", { name: "Fila de aprovação" })).toHaveFocus();
+    expect(await screen.findByText("Nenhuma minuta aguardando aprovação.")).toBeInTheDocument();
+  });
+});

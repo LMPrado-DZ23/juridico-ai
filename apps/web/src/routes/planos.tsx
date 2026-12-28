@@ -3,7 +3,7 @@ import { Check, ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../components/ui/card";
 
-const SITE_URL = "https://www.dz23juridico.com.br";
+const SITE_URL = "https://dz23juridico.com.br";
 
 export const Route = createFileRoute("/planos")({
   head: () => ({
@@ -19,10 +19,10 @@ export const Route = createFileRoute("/planos")({
         property: "og:description",
         content: "Consulte a disponibilidade e as condições de contratação do DZ23 Jurídico.IA.",
       },
-      { property: "og:url", content: `${SITE_URL}/planos` },
+      { property: "og:url", content: `${SITE_URL}/precos` },
       { property: "og:type", content: "website" },
     ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/planos` }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/precos` }],
     scripts: [],
   }),
   component: PlanosPage,
@@ -114,6 +114,9 @@ function PlanosPage() {
               Os preços, limites e condições dependem da contratação. Consulte a equipe antes de
               tomar uma decisão: não há oferta automática de teste ou preço publicado nesta página.
             </p>
+            <Link to="/precos" className="mt-4 inline-block text-primary underline">
+              Consultar a página de preços
+            </Link>
           </div>
 
           <div className="mx-auto max-w-2xl">

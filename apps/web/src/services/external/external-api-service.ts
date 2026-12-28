@@ -1,103 +1,59 @@
-import { supabase } from "@/integrations/supabase/client";
-import { getLogger } from "@/services/logger";
+import { z } from "zod";
+import { apiRequest } from "@/services/api-client";
 
-const logger = getLogger("ExternalApiService");
+export const ViaCepSchema = z.object({
+  cep: z.string(),
+  logradouro: z.string(),
+  complemento: z.string(),
+  bairro: z.string(),
+  localidade: z.string(),
+  uf: z.string(),
+  ibge: z.string(),
+  gia: z.string(),
+  ddd: z.string(),
+  siafi: z.string(),
+  erro: z.boolean().optional(),
+});
+export type ViaCepResponse = z.infer<typeof ViaCepSchema>;
+const CnpjSchema = z.object({
+  razao_social: z.string().optional(),
+  nome: z.string().optional(),
+  nome_fantasia: z.string().optional(),
+  fantasia: z.string().optional(),
+  email: z.string().optional(),
+  telefone: z.string().optional(),
+  logradouro: z.string().optional(),
+  numero: z.string().optional(),
+  bairro: z.string().optional(),
+  municipio: z.string().optional(),
+  uf: z.string().optional(),
+  cep: z.string().optional(),
+});
+export type BrasilApiCnpjResponse = z.infer<typeof CnpjSchema>;
 
-export interface ViaCepResponse {
-  cep: string;
-  logradouro: string;
-  complemento: string;
-  bairro: string;
-  localidade: string;
-  uf: string;
-  ibge: string;
-  gia: string;
-  ddd: string;
-  siafi: string;
-  erro?: boolean;
-}
-
-export interface BrasilApiCnpjResponse {
-  razao_social?: string;
-  nome?: string;
-  nome_fantasia?: string;
-  fantasia?: string;
-  email?: string;
-  telefone?: string;
-  logradouro?: string;
-  numero?: string;
-  bairro?: string;
-  municipio?: string;
-  uf?: string;
-  cep?: string;
-}
-
+// Rotas propostas, ainda dependentes de contrato no servidor.
 export const externalApiService = {
-  /**
-   * Consulta inteligente com Cache e Fallback
-   */
   async fetchViaCep(cep: string): Promise<ViaCepResponse | null> {
-    const cleanCep = cep.replace(/\D/g, "");
-    if (cleanCep.length !== 8) return null;
-
-    try {
-      const { data: cached } = await supabase
-        .from("legal_search_cache")
-        .select("response_data")
-        .eq("source_type", "ViaCEP")
-        .contains("query_params", { cep: cleanCep })
-        .gt("expires_at", new Date().toISOString())
-        .maybeSingle();
-
-      if (cached) return cached.response_data as unknown as ViaCepResponse;
-
-      const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-      const data = await response.json();
-
-      if (data.erro) {
-        logger.warn("CEP não encontrado", { cep: cleanCep });
-        return null;
-      }
-
-      await supabase.from("legal_search_cache").insert({
-        source_type: "ViaCEP",
-        query_params: { cep: cleanCep },
-        response_data: data,
-        expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      });
-
-      return data;
-    } catch (error) {
-      logger.error("Erro ao buscar ViaCEP", { error, cep: cleanCep });
-      return null;
-    }
+    const value = cep.replace(/\D/g, "");
+    if (value.length !== 8) return null;
+    const result = await apiRequest(`/api/v1/consultas/cep/${value}`, { schema: ViaCepSchema });
+    return result.erro ? null : result;
   },
-
-  async fetchBrasilApi(type: "cep" | "cnpj" | "bank" | "ddd", value: string) {
-    try {
-      const response = await fetch(`https://brasilapi.com.br/api/${type}/v1/${value}`);
-      if (!response.ok) return null;
-      return await response.json();
-    } catch (error) {
-      logger.error(`Erro BrasilAPI ${type}`, { error, value });
-      return null;
-    }
-  },
-
   async fetchCnpj(cnpj: string): Promise<BrasilApiCnpjResponse | null> {
-    const cleanCnpj = cnpj.replace(/\D/g, "");
-    if (cleanCnpj.length !== 14) return null;
-    const data = (await this.fetchBrasilApi("cnpj", cleanCnpj)) as BrasilApiCnpjResponse | null;
-    if (data) return data;
-    return null;
+    const value = cnpj.replace(/\D/g, "");
+    if (value.length !== 14) return null;
+    return apiRequest(`/api/v1/consultas/cnpj/${value}`, { schema: CnpjSchema });
   },
-
-  async fetchProcessData(processNumber: string) {
-    logger.info("Buscando dados do processo", { processNumber });
-    const { data, error } = await supabase.functions.invoke("legal-data-ingestion", {
-      body: { action: "lookup_process", number: processNumber },
-    });
-    if (error) throw error;
-    return data;
+  async fetchProcessData(processNumber: string): Promise<{
+    title?: string;
+    court?: string;
+    court_branch?: string;
+    area?: string;
+    value?: number;
+    summary?: string;
+  }> {
+    // A ingestão legada não tem contrato tipado com a API do piloto.
+    void processNumber;
+    throw new Error("Consulta de processo indisponível até a integração com a API.");
   },
 };

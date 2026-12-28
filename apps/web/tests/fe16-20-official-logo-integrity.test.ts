@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -52,13 +52,12 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     expect(sidebar).not.toContain('<ShieldCheck className="mx-auto');
   });
 
-  it("mantém a imagem editorial da hero disponível e referenciada", () => {
+  it("apresenta a demonstração estática identificada no hero público", () => {
     const landing = read("src/routes/index.tsx");
-
-    expect(existsSync(resolve(process.cwd(), "public/dz23-juridico-hero-office.webp"))).toBe(true);
-    expect(landing).toContain('src="/dz23-juridico-hero-office.webp"');
-    expect(landing).toContain(
-      'alt="Mesa de trabalho jurídico com autos, pasta e computador em um escritório contemporâneo"',
-    );
+    expect(landing).toContain("function CasePreview()");
+    expect(landing).toContain("<CasePreview />");
+    expect(landing).toContain("Exemplo · caso sintético");
+    expect(landing).toContain("Matriz de evidências");
+    expect(landing).toContain('href="/demo"');
   });
 });

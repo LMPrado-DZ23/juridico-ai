@@ -27,5 +27,6 @@ Disallow: /auth
 Disallow: /aprovacoes
 Disallow: /debate
 Disallow: /auditoria
+Disallow: /e2e
 
-Sitemap: https://www.dz23juridico.com.br/sitemap.xml
+Sitemap: https://dz23juridico.com.br/sitemap.xml

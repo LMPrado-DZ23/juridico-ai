@@ -10,10 +10,11 @@ describe("FE-04-15 landing pública responsiva", () => {
   it("mantém navegação desktop somente em telas largas", () => {
     const landing = read("src/routes/index.tsx");
 
-    expect(landing).toContain('className="hidden items-center gap-7 lg:flex"');
-    expect(landing).toContain('className="hidden items-center gap-3 lg:flex"');
-    expect(landing).toMatch(/className="[^"]*rounded-md p-2 text-\[#10263a\][^"]*lg:hidden/);
-    expect(landing).toMatch(/className="[^"]*border-t border-\[#d9dee5\] px-5 py-4 lg:hidden/);
-    expect(landing).not.toContain("gap-7 md:flex");
+    expect(landing.match(/className="hidden items-center gap-3 xl:flex"/g)).toHaveLength(2);
+    expect(landing).toMatch(/className="[^"]*focus-visible:outline-blue-700 xl:hidden"/);
+    expect(landing).toContain('aria-haspopup="dialog"');
+    expect(landing).toContain('aria-label="Navegação principal móvel"');
+    expect(landing).toContain("menu.current?.showModal()");
+    expect(landing).not.toContain("gap-3 md:flex");
   });
 });

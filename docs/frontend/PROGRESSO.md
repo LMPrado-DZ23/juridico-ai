@@ -1,5 +1,25 @@
 # Progresso do frontend
 
+## Checkpoint de continuidade — 2026-12-25
+
+- Reconciliação com o indicador anterior — Web 69/85 (81,2%) e global 70/112 (62,5%) foram registrados no histórico. O valor anterior mede a matriz anterior e não comprova os novos portões. No CSV entregue em `47e8b65`, 70 linhas MUST ainda têm rótulo CI_VERIFIED, das quais 44 não têm SHA na coluna e 49 não têm link de run no campo de evidência. O run 51400360106 pertence à branch `fatia/fe-05-02-response-validation`.
+- A reclassificação local usa o denominador atualizado de 121 MUST Web. Nenhuma linha está promovida a PASS ou CI_VERIFIED na matriz local revisada. Isso não significa que o código existente foi apagado ou que a construção voltou ao início.
+- SHA da fase confirmado no GitHub `47e8b659282d77502d313897779f61537de0fa80`. Indicador oficial nesse SHA — Web 0/121 (0%), Celular 0/5 (0%), Computador 0/0 (N/A), total 0/126 (0%). Produto, em matriz separada, 0/62 MUST.
+- G-WEB-1, G-WEB-2, G-WEB-3, G-MOB e G-DESK seguem abertos. Não houve promoção de testes locais para CI_VERIFIED.
+- Previsão provisória desde este checkpoint — W-1 3–6 dias úteis, W-2 mais 3–6 semanas, W-3 mais 1–2 semanas, Celular 2–3 semanas e Computador cerca de 1 semana. Total aproximado de 8–14 semanas, condicionado à API real e aos portões. A linha de base de W-2 pode chegar a 16 semanas.
+- Riscos principais — sessão e isolamento por empresa, homologação da API e revisões independentes. A fatia PWA está em revisão local antes da publicação. O site público está em validação de navegador.
+- Validação local do site em Chromium desktop e móvel — 27/28 passaram na primeira rodada. O teste móvel apontou CTA fora de landmark. A correção passou na rodada focal de 5/5, incluindo Axe. A suíte completa precisa ser reexecutada no SHA de entrega.
+
+## Estado atual de W-1 — 2026-12-24
+
+- Branch `fase/web`, SHA entregue `47e8b659282d77502d313897779f61537de0fa80`. Alterações posteriores ainda locais, sem SHA de entrega.
+- Indicador oficial no SHA entregue, contando somente PASS e CI_VERIFIED válidos — Web 0/121 (0%), Celular 0/5 (0%), Computador 0/0 (N/A), total de plataformas 0/126 (0%). A linha de base sem as 14 adições de plataforma é 0/112.
+- Matriz de produto separada — 0/62 MUST. Oito MUST de escritório/piloto estão fora do denominador das plataformas.
+- G-WEB-1, G-WEB-2, G-WEB-3, G-MOB e G-DESK permanecem abertos. O último CI de frontend registrado, run 51676723269, reprovou. Nenhum resultado local conta como CI_VERIFIED.
+- A revisão Qwen adversarial e Antigravity identificou autoaprovação indevida da matriz. Uma correção local exige aprovação autenticada vinculada ao diff. A migração inicial ainda requer resolução da referência e revisão independente. O dono autorizou seguir com frentes independentes, preservando o portão pendente.
+- Testes locais da matriz anterior e política de qualidade passaram. A suíte web encontrou oito falhas, em investigação nas frentes de site e autenticação. Lint global terminou com dois avisos de hooks encaminhados para correção. Typecheck mobile passou após recuperação local da dependência existente.
+- Estimativa provisória — W-1 3–6 dias úteis, W-2 mais 3–6 semanas, W-3 mais 1–2 semanas, Celular 2–3 semanas, Computador cerca de 1 semana. W-2 depende da API real e pode chegar à linha de base de 16 semanas. Riscos principais — sessão, API, revisão e CI.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.

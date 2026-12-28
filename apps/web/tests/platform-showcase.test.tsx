@@ -1,101 +1,55 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 
-let reduced: boolean;
-let change: (() => void) | undefined;
-beforeEach(() => {
-  vi.useFakeTimers();
-  reduced = false;
-  change = undefined;
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn(() => ({
-      get matches() {
-        return reduced;
-      },
-      addEventListener: (_event: string, callback: () => void) => {
-        change = callback;
-      },
-      removeEventListener: vi.fn(),
-    })),
-  );
-});
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("PlatformShowcase", () => {
-  it("navega por gestos horizontais sem capturar a rolagem vertical", () => {
-    render(<PlatformShowcase />);
-    const panel = screen.getByRole("tabpanel");
-    const selected = () => screen.getByRole("tab", { selected: true }).textContent;
-    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 110, clientY: 105 }] });
-    expect(selected()).toBe("Evidências");
-    fireEvent.touchStart(panel, { touches: [{ clientX: 110, clientY: 100 }] });
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 205, clientY: 105 }] });
-    expect(selected()).toBe("Autos");
-    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 130, clientY: 220 }] });
-    expect(selected()).toBe("Autos");
-    fireEvent.touchStart(panel, { touches: [{ clientX: 200, clientY: 100 }] });
-    fireEvent.touchCancel(panel);
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX: 100, clientY: 100 }] });
-    expect(selected()).toBe("Autos");
-  });
-
-  it("navega por abas, controles e teclado", () => {
-    render(<PlatformShowcase />);
-    fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
-    expect(screen.getByRole("tab", { name: "Evidências" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
-    const tab = screen.getByRole("tab", { name: "Autos" });
-    fireEvent.keyDown(tab, { key: "End" });
-    expect(screen.getByRole("tab", { name: "Governança" })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Governança" }), { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Autos" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/dados exclusivamente ilustrativos/)).toBeInTheDocument();
-  });
-
-  it("alterna por timer e pausa com controles, hover e foco", () => {
+  it("exibe as cinco áreas simultaneamente, sem depender de navegação", () => {
     render(<PlatformShowcase />);
     const region = screen.getByRole("region", { name: "Funcionalidades da plataforma" });
-    const selected = () => screen.getByRole("tab", { selected: true }).textContent;
-    act(() => vi.advanceTimersByTime(6000));
-    expect(selected()).toBe("Evidências");
-    fireEvent.mouseEnter(region);
-    act(() => vi.advanceTimersByTime(12000));
-    expect(selected()).toBe("Evidências");
-    fireEvent.mouseLeave(region);
-    fireEvent.focus(screen.getByRole("tab", { name: "Evidências" }));
-    act(() => vi.advanceTimersByTime(12000));
-    expect(selected()).toBe("Evidências");
-    fireEvent.blur(screen.getByRole("tab", { name: "Evidências" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
-    act(() => vi.advanceTimersByTime(12000));
-    expect(selected()).toBe("Evidências");
-    fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
-    act(() => vi.advanceTimersByTime(6000));
-    expect(selected()).toBe("Debate");
+    for (const heading of [
+      "Autos organizados",
+      "Matriz de evidências",
+      "Sala de debate",
+      "Revisão de minutas",
+      "Registro de governança",
+    ]) {
+      expect(within(region).getByRole("heading", { name: heading })).toBeVisible();
+    }
   });
 
-  it("respeita a preferência de movimento reduzido", () => {
-    reduced = true;
+  it("identifica cada exemplo e associa rótulos aos respectivos dados", () => {
     render(<PlatformShowcase />);
-    expect(screen.getByRole("button", { name: "Pausar" })).toBeDisabled();
-    act(() => vi.advanceTimersByTime(18000));
-    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Autos");
-    act(() => {
-      reduced = false;
-      change?.();
-    });
-    act(() => vi.advanceTimersByTime(6000));
-    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent("Evidências");
+    const card = screen.getByRole("heading", { name: "Matriz de evidências" }).closest("article");
+    expect(card).not.toBeNull();
+    expect(card).toHaveTextContent("Exemplo");
+    expect(card?.querySelector("dt")).toHaveTextContent("Documento A");
+    expect(card?.querySelector("dd")).toHaveTextContent("Fonte vinculada");
+  });
+
+  it("mantém o conteúdo estável com o tempo e sem controles de carrossel", () => {
+    vi.useFakeTimers();
+    render(<PlatformShowcase />);
+    vi.advanceTimersByTime(18000);
+    expect(screen.getByRole("heading", { name: "Autos organizados" })).toBeVisible();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    for (const name of ["Anterior", "Próxima", "Pausar", "Retomar"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it("mantém os exemplos disponíveis com movimento reduzido", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+    render(<PlatformShowcase />);
+    expect(screen.getByRole("heading", { name: "Registro de governança" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Autos organizados" })).toBeVisible();
   });
 });

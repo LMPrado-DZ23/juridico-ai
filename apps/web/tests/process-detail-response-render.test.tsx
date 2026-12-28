@@ -7,6 +7,7 @@ const getSessionMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../src/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: getSessionMock } },
+  legacySessionSignal: () => new AbortController().signal,
 }));
 
 vi.mock("@tanstack/react-router", () => ({

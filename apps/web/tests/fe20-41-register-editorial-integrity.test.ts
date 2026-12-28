@@ -21,7 +21,10 @@ describe("FE-20-41 cadastro: hierarquia editorial e marca", () => {
 
     expect(source).toContain('src="/dz23-juridico-logo.webp"');
     expect(source).toContain("supabase.auth.signUp");
-    expect(source).toContain("Convites estão temporariamente indisponíveis");
+    expect(source).toContain("Convite indisponível");
+    expect(source).toContain(
+      "if (token || !isAuthConfigured || checkingSession || loading) return",
+    );
     expect(source).not.toContain('from("user_invites"');
   });
 });

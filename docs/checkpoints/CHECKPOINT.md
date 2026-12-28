@@ -1,5 +1,37 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Continuidade W-1 — 2026-12-25
+
+- O histórico registrava Web 69/85 (81,2%) e global 70/112 (62,5%). A reclassificação local aplica os novos portões e exige evidência vinculada ao SHA. O indicador novo não representa perda da implementação. O CSV entregue ainda contém 70 rótulos MUST CI_VERIFIED, 44 sem coluna SHA preenchida e 49 sem link de run na evidência.
+- Fase `fase/web` confirmada no remoto em `47e8b659282d77502d313897779f61537de0fa80`.
+- Indicador oficial Web 0/121 (0%), Celular 0/5 (0%), Computador 0/0 (N/A), total 0/126 (0%). Produto separado 0/62 MUST.
+- Portões G-WEB-1, G-WEB-2, G-WEB-3, G-MOB e G-DESK abertos. Estimativa total provisória 8–14 semanas, sujeita à entrega e homologação da API. W-1 3–6 dias úteis, W-2 3–6 semanas adicionais, W-3 1–2 semanas adicionais, Celular 2–3 semanas, Computador cerca de 1 semana.
+- PWA com correções de validação de origem do cache em preparação. Revisões e testes do SHA final pendentes. Sem push nesta etapa. Próximo passo executar as verificações da fatia e publicar apenas após cumprir a revisão exigida.
+- Site público em Chromium desktop e móvel — 27/28 na primeira rodada. CTA móvel recebeu landmark após falha do Axe. Reteste focal de 5/5 passou. CI no SHA de entrega permanece pendente.
+
+## W-1 passo zero — matriz de aceite
+
+## Estado atual de W-1 — 2026-12-24
+
+- Branch `fase/web`, SHA entregue `47e8b659282d77502d313897779f61537de0fa80`. Alterações posteriores ainda locais, sem SHA de entrega.
+- Indicador oficial no SHA entregue, contando somente PASS e CI_VERIFIED válidos — Web 0/121 (0%), Celular 0/5 (0%), Computador 0/0 (N/A), total de plataformas 0/126 (0%). A linha de base sem as 14 adições de plataforma é 0/112.
+- Matriz de produto separada — 0/62 MUST. Oito MUST de escritório/piloto estão fora do denominador das plataformas.
+- G-WEB-1, G-WEB-2, G-WEB-3, G-MOB e G-DESK permanecem abertos. O último CI de frontend registrado, run 51676723269, reprovou. Nenhum resultado local conta como CI_VERIFIED.
+- A revisão Qwen adversarial e Antigravity identificou autoaprovação indevida da matriz. Uma correção local exige aprovação autenticada vinculada ao diff. A migração inicial ainda requer resolução da referência e revisão independente. O dono autorizou seguir com frentes independentes, preservando o portão pendente.
+- Testes locais da matriz anterior e política de qualidade passaram. A suíte web encontrou oito falhas, em investigação nas frentes de site e autenticação. Lint global terminou com dois avisos de hooks encaminhados para correção. Typecheck mobile passou após recuperação local da dependência existente.
+- Estimativa provisória — W-1 3–6 dias úteis, W-2 mais 3–6 semanas, W-3 mais 1–2 semanas, Celular 2–3 semanas, Computador cerca de 1 semana. W-2 depende da API real e pode chegar à linha de base de 16 semanas. Riscos principais — sessão, API, revisão e CI.
+
+## Registro histórico — base ef18408 (superado pelo estado atual acima)
+
+- Branch fase/web, base ef18408. Matriz frontend reclassificada sem alterar IDs, critérios ou prioridades. Portões iniciais sujeitos à revisão independente e ao aceite do dono para deslocamentos de MUST.
+- F0A-07 pendente. `docs/MATRIZ_ACEITE.csv` ausente neste checkout. O orquestrador master deve criar a matriz RQ/ADV conforme §§12, 30.2 e 31.4, conferir sufixos, prioridades, portões e origem, e revisar independentemente. Sem PASS ou percentual de produto atribuído.
+- CI sem vínculo explícito de execução e SHA foi rebaixado para NOT_VERIFIED. Não houve consulta remota aos runs nesta fatia. Revisar a correspondência de cada evidência com o requisito antes do G-WEB-1.
+
+- Verificação local da matriz: 174 IDs e critérios preservados, 112 MUST e 62 SHOULD. CI_VERIFIED com SHA e link registrados: 20 MUST e 2 SHOULD. Foram reclassificadas 67 linhas para NOT_VERIFIED por falta de vínculo completo. Os portões são uma proposta inicial sujeita a revisão independente.
+- Teste focalizado da matriz: 1/1 passou, exit 0, com Vitest em cache e configuração temporária de resolução. A execução com a configuração normal falhou por ausência de vitest/config no checkout. Não houve revalidação remota dos runs.
+
+
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
@@ -3057,3 +3089,13 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## Checkpoint da fatia PWA e fila de aprovação
+
+- PWA enviada ao PR #5, branch `fatia/w1-pwa-offline`, SHA `8e46296f912c677e24f04245c84dc79d6221ab14`. Não integrada à fase.
+- Testes focados do worker passaram, 24/24. Chromium local confirmou instalação, três recursos públicos e navegação offline 503 no código final do worker.
+- O worker valida hashes SHA-256 dos recursos públicos na instalação, no cache e no fallback, com limites de tamanho. A CI do SHA está em execução no run 51726413459. Backend gates do mesmo SHA passou no run 51726413543.
+- Antigravity aprovou o último diff. Qwen adversarial manteve achados crítico e alto sobre preenchimento do cache e leitura de stream. A instalação grava os recursos, o fallback não grava por política e os limites são de 16 KiB para texto e 256 KiB para PNG. A revisão independente adicional reproduziu três gravações na instalação e refutou o bloqueio significativo alegado sem medição. A leitura é assíncrona e limitada. A limitação de recuperação permanece registrada.
+- Fila de aprovação implementada localmente com contrato proposto. Revisão independente pediu empresa no envelope, versão e hash obrigatórios e correções de acessibilidade. A correção está em andamento na fatia `fatia/w1-fila-aprovacao`.
+- Indicador no SHA da fase `47e8b65`, pela matriz local reclassificada, Web 0/121, Celular 0/5, Computador N/A, total 0/126. Histórico anterior Web 69/85 (81,2%). As verificações locais e a CI do PR ainda não promovem requisitos no SHA da fase.
+- Previsão provisória do conjunto 8–14 semanas, com risco principal na integração do backend e nos portões de revisão e isolamento.

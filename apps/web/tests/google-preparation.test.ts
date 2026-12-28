@@ -352,7 +352,8 @@ describe("preparação Google — contratos e fail-closed", () => {
     const callback = source("src/routes/auth/google-callback.tsx");
     expect(callback).toMatch(/googleOAuth[\s\S]*completeCallback/);
     expect(callback).toContain('robots", content: "noindex, nofollow"');
-    expect(callback).toContain("window.location.replace(response.redirect_to)");
+    expect(callback).toContain("destination.origin !== window.location.origin");
+    expect(callback).toContain("navigate({ to: destination.pathname");
     expect(callback).not.toContain("localStorage");
     expect(callback).not.toContain("sessionStorage");
   });

@@ -1,3 +1,4 @@
+import { isPublicRoute } from "@/lib/public-route";
 import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
@@ -19,11 +20,6 @@ const Toaster = lazy(() =>
 );
 const CookieBanner = lazy(() =>
   import("../components/legal/CookieBanner").then(({ CookieBanner: Component }) => ({
-    default: Component,
-  })),
-);
-const OnboardingTour = lazy(() =>
-  import("../components/onboarding/OnboardingTour").then(({ OnboardingTour: Component }) => ({
     default: Component,
   })),
 );
@@ -144,7 +140,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "DZ23 Jurídico.IA" },
       { property: "og:locale", content: "pt_BR" },
-      { property: "og:image", content: "https://www.dz23juridico.com.br/og-image.svg" },
+      { property: "og:image", content: "https://dz23juridico.com.br/og-image.svg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       {
@@ -152,7 +148,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "DZ23 Jurídico.IA — inteligência jurídica com decisão humana",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://www.dz23juridico.com.br/og-image.svg" },
+      { name: "twitter:image", content: "https://dz23juridico.com.br/og-image.svg" },
       { name: "robots", content: "index, follow" },
       { name: "theme-color", content: "#4f46e5" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -175,8 +171,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "DZ23 Jurídico.IA",
-          url: "https://www.dz23juridico.com.br",
-          logo: "https://www.dz23juridico.com.br/dz23-juridico-logo.webp",
+          url: "https://dz23juridico.com.br",
+          logo: "https://dz23juridico.com.br/dz23-juridico-logo.webp",
           sameAs: [],
           description:
             "Plataforma brasileira de inteligência artificial jurídica para escritórios de advocacia.",
@@ -195,12 +191,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isPublic =
-    pathname === "/" ||
-    pathname === "/areas-juridicas" ||
-    pathname === "/planos" ||
-    pathname === "/privacidade" ||
-    pathname === "/termos" ||
-    pathname.startsWith("/auth") ||
+    isPublicRoute(pathname) ||
     (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
 
   useEffect(() => {
@@ -208,22 +199,30 @@ function RootComponent() {
     if (isPublic || !hasSupabaseConfig) return;
 
     let cleanup: (() => void) | undefined;
-    void import("@/integrations/supabase/client").then(({ supabase }) => {
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((event) => {
-        logger.info(`[Auth Event Root] ${event}`);
-        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-        window.setTimeout(() => {
-          queryClient.removeQueries({
-            predicate: ({ queryKey }: Query) => queryKey[0] !== "session",
-          });
-          router.invalidate();
-        }, 0);
-      });
-      cleanup = () => subscription.unsubscribe();
-    });
-    return () => cleanup?.();
+    let disposed = false;
+    void import("@/integrations/supabase/client")
+      .then(({ supabase }) => {
+        if (disposed) return;
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange((event) => {
+          logger.info(`[Auth Event Root] ${event}`);
+          if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+          window.setTimeout(() => {
+            if (disposed) return;
+            queryClient.removeQueries({
+              predicate: ({ queryKey }: Query) => queryKey[0] !== "session",
+            });
+            router.invalidate();
+          }, 0);
+        });
+        cleanup = () => subscription.unsubscribe();
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      cleanup?.();
+    };
   }, [isPublic, router, queryClient]);
 
   useEffect(() => {
@@ -277,7 +276,6 @@ function RootComponent() {
           <Suspense fallback={null}>
             <Toaster position="top-right" richColors />
             <CookieBanner />
-            {!isPublic && <OnboardingTour />}
           </Suspense>
         </QueryClientProvider>
         <Scripts />
