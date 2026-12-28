@@ -33,7 +33,7 @@ Um programa que o advogado instala no Windows dele e usa com a IA dele. Ele envi
 
 ## 4. Fatias
 
-Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para revisar. Dentro da missão, uma fatia livre pode ser adiantada; **o portão só fecha na ordem**. **S** marca fatia sensível, com a revisão reforçada do `GOAL.md` §8.
+Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para revisar. Dentro da missão, uma fatia livre pode ser adiantada; **o portão só fecha na ordem**. **S** marca fatia sensível, com a revisão reforçada do `GOAL.md` §8; se uma fatia sem **S** acabar tocando acesso, banco, migração, dado, concorrência ou segurança, ela passa a ser **S**. Commit de fatia **S** já integrado entra na lista de pareceres do portão.
 
 ### Etapa 0. Guardar e juntar o que existe
 
@@ -59,9 +59,10 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-10** | F0A-07: `docs/MATRIZ_ACEITE.csv`, e `ACEITE.csv` com `portao`, `sha` e `nivel_ci` | Gerada do plano §28 e §29, com o motor de cada linha. Uma linha por requisito de aceite e por portão, com ID único (inclusive os sufixos, como RQ-88a e RQ-88b), seção de origem no plano, portão e prioridade; uma checagem automática compara a matriz com o plano nos dois sentidos; o percentual é recalculado |
+| **PC-10b S** | Segurança do código no CI (NF-13): SAST, dependências, segredos, licenças e lista de componentes (SBOM) em cada PR | NF-13 verde para o G-WEB-1; um exemplo plantado de cada tipo é barrado; o que o CI já faz é aproveitado |
 | **PC-11** | Base visual dos desenhos: menu, cabeçalho, etiqueta da folha dos autos (`fls.`), selos e estados | Os componentes são os mesmos em todas as telas; axe sem violação, WCAG 2.2 AA, foco visível e alvos de pelo menos 44 × 44 px |
 | **PC-12** | Todos os estados da RQ-14 e textos de [Estados](../plano/telas/Estados.html): sem termo de programador; "sem internet" só afeta o que usa internet | Uma lista de termos proibidos, versionada junto do teste (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`), não aparece em nenhum texto visível |
-| **PC-13** | Esconder do menu o que está fora da missão | Endereço direto mostra a tela única "Em planejamento", sem simulação de função |
+| **PC-13 S** | Esconder do menu o que está fora da missão | Endereço direto mostra a tela única "Em planejamento", sem simulação de função |
 | **PC-14** | Casos, novo caso, inventário e autos | Critérios da seção 6, com contrato tipado |
 | **PC-15** | Provas e debate. Ângulos e simulação podem ser adiantados, mas o aceite deles é do G-WEB-2 | Critérios da seção 6; toda visão traz "simulada" |
 | **PC-16** | Peça, citações e aprovações. Busca e pedidos podem ser adiantados (aceite no G-WEB-2), e exportação também (G-WEB-3) | Critérios da seção 6; força do pedido sem percentual e com o nível oculto até a RQ-72b |
@@ -77,9 +78,9 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-20 S** | **LOC-0:** num Windows limpo, sem ferramenta de desenvolvimento, sobem banco com busca vetorial, API, executor de tarefas, leitura de páginas e uma janela de prova | Memória, disco e tempo medidos com 1 mil, 5 mil e 20 mil páginas sintéticas; ADR com a forma de empacotar, a máquina mínima e as licenças. **Se um componente não servir, o dono decide antes de o resto seguir** |
-| **PC-21** | F0A-01 a F0A-06, com G1, ROPA e modelo de ameaças atualizados pelo que a LOC-0 decidir | Em `docs/f0/`: revisão independente das licenças do G1 (F0A-01, por quem não fez o G1), fontes de legislação (F0A-02), custo e qualidade (F0A-03), wireframes (F0A-04, partindo dos desenhos de `docs/plano/telas/`), ROPA e fluxo de dados (F0A-05) e modelo de ameaças (F0A-06). Cada um com revisor, resultado e commit no CHECKPOINT |
+| **PC-21 S** | F0A-01 a F0A-06, com G1, ROPA e modelo de ameaças atualizados pelo que a LOC-0 decidir | Em `docs/f0/`: revisão independente das licenças do G1 (F0A-01, por quem não fez o G1), fontes de legislação (F0A-02), custo e qualidade (F0A-03), wireframes (F0A-04, partindo dos desenhos de `docs/plano/telas/`), ROPA e fluxo de dados (F0A-05) e modelo de ameaças (F0A-06). Cada um com revisor, resultado e commit no CHECKPOINT |
 | **PC-22 S** | Atualizador de banco com versão, uma vez só por migração, e volta para as que não têm | Instala do zero e atualiza uma base antiga sem perder dado, repetindo e interrompendo no meio |
-| **PC-23 S** | LOC-1 e restante da F1: conta, segundo fator, chave de acesso, papéis e troca de senha entre colegas, tudo no próprio computador; a chave de acesso (RQ-68, SHOULD) sai do Supabase; arquivos cifrados e cofre do Windows | Entra sem internet; nada depende do Supabase; isolamento entre escritórios testado em cada camada (RQ-01); banco e serviços só atendem o próprio computador (`127.0.0.1` ou canal local), com teste negativo pelo endereço da rede; NF-09 e NF-15 verdes |
+| **PC-23 S** | LOC-1 e restante da F1: conta, segundo fator, chave de acesso, papéis e troca de senha entre colegas, tudo no próprio computador; a chave de acesso (RQ-68, SHOULD) sai do Supabase; arquivos cifrados e cofre do Windows | Entra sem internet; nada depende do Supabase; isolamento entre escritórios testado em cada camada já construída (a RQ-01 inteira fecha na PC-63); banco e serviços só atendem o próprio computador (`127.0.0.1` ou canal local), com teste negativo pelo endereço da rede; NF-09 e NF-15 verdes |
 | **PC-24 S** | Ligar o cliente de API ao serviço local empacotado, num **navegador de teste** (a janela do programa é da PC-70), liberando só o endereço exato, e abrir Casos de verdade | Casos funciona contra a API real, sem a trava de teste; qualquer outro endereço é recusado; resposta autenticada sai com `Cache-Control: no-store, private` e o build do programa para PC **não inclui** service worker, com teste que falha se houver registro ou Cache Storage na área interna (o código do PWA fica no repositório, para a Nuvem) |
 | **PC-49 S** | Base dos motores: contratos tipados, teste de arquitetura, registro e ficha dos agentes, credencial da IA sem permissão de decidir. | RQ-90 e RQ-91 verdes; um exemplo plantado de cada violação é recusado no CI; NF-12 e NF-14 verdes |
 | **PC-25 S** | Permissão contextual no caso e estado de cobertura no servidor | RQ-125a e RQ-101a verdes: papel, equipe, sigilo, ambiente e reforço de autenticação negam cada um sozinho; IA, rito ou função de área não liberada não responde; área que perdeu a liberação segue em modo manual (plano §17.3) |
@@ -98,10 +99,10 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-40** | Fatos, alegações e provas, cada um ligado à folha | RQ-04 verde; nenhum fato sem fonte passa por confirmado |
+| **PC-40 S** | Fatos, alegações e provas, cada um ligado à folha | RQ-04 verde; nenhum fato sem fonte passa por confirmado |
 | **PC-41 S** | Busca no caso e em todos os casos permitidos | RQ-19 verde, com 10 mil páginas; resultado respeita o acesso de cada pessoa (RQ-69, SHOULD); NF-03 verde |
 | **PC-42 S** | Conferência de citação, com fonte oficial e data | RQ-05, RQ-05b e RQ-06 verdes; ADV-02 fecha na PC-61, com o bloqueio de exportação; citação inexistente nunca aparece como confirmada |
-| **PC-43** | Pesquisa de lei e de jurisprudência dentro do editor e da conferência de citações, sem tela nova, só com fonte licenciada (G4 e G5) | ADV-05 e ADV-06 verdes; mostra link, trecho, data e o que a base **não** cobre |
+| **PC-43 S** | Pesquisa de lei e de jurisprudência dentro do editor e da conferência de citações, sem tela nova, só com fonte licenciada (G4 e G5) | ADV-05 e ADV-06 verdes; mostra link, trecho, data e o que a base **não** cobre |
 
 **IA do cliente (F4):**
 
@@ -109,16 +110,16 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 |---|---|---|
 | **PC-50 S** | Chave própria e modelo local, com guarda no cofre do Windows | RQ-48 verde; a chave completa nunca aparece em tela (só os quatro últimos caracteres), resposta ou registro |
 | **PC-51 S** | Proteção do que sai: troca de nomes por marcadores e inspeção antes do envio | RQ-24 verde; caso proibido de sair não sai, com teste do tráfego |
-| **PC-52** | Escolha automática do modelo mais barato que dá conta, só dentro do provedor autorizado para a tarefa, limite e gasto por caso e pessoa | RQ-89a, RQ-12 e ADV-07a verdes; NF-11 verde |
+| **PC-52 S** | Escolha automática do modelo mais barato que dá conta, só dentro do provedor autorizado para a tarefa, limite e gasto por caso e pessoa | RQ-89a, RQ-12 e ADV-07a verdes; NF-11 verde |
 | **PC-54 S** | Debate e simulação do rito do piloto (TV-01), em esquema de banco isolado | RQ-07, RQ-30a, RQ-126 e ADV-01a verdes; pausa, limite e intervenção do advogado funcionam; a conta de banco da simulação é recusada nas tabelas reais; NF-04 verde |
-| **PC-53** | Ângulos, construtor de pedidos e força do pedido | RQ-70, RQ-71 e RQ-72a verdes; visões rotuladas como simuladas |
+| **PC-53 S** | Ângulos, construtor de pedidos e força do pedido | RQ-70, RQ-71 e RQ-72a verdes; visões rotuladas como simuladas |
 | **PC-55 S** | Sofia: conversa sobre os autos do caso aberto | ADV-04 e RQ-27b completa verdes; toda resposta mostra a página ou diz que não achou; ação sensível é recusada |
 
 **Peça (F5):**
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-60** | Editor com versões, citações ligadas e Word com marca de rascunho | RQ-10 verde; ADV-03 fecha na PC-61, com a aprovação; duas edições não se apagam |
+| **PC-60 S** | Editor com versões, citações ligadas e Word com marca de rascunho | RQ-10 verde; ADV-03 fecha na PC-61, com a aprovação; duas edições não se apagam |
 | **PC-61 S** | Aprovação presa à versão, com segundo fator | RQ-08, RQ-09, RQ-20 (completa), ADV-02 e ADV-03 verdes; mudar uma letra derruba a aprovação; nenhum agente aprova |
 | **PC-62 S** | Pedido do titular dos dados e registro da autorização para uso futuro de caso real na avaliação (aqui, só a função, testada com dado sintético) | RQ-15 e ADV-08a verdes; RQ-124a pronta para o PILOTO; a eliminação fica na PC-74 |
 | **PC-63** | Portão G-WEB-2 | Seção 5 |
@@ -132,10 +133,10 @@ A chave de IA (PC-50 a PC-52) pode ser adiantada se a F3 estiver esperando o don
 | **PC-70 S** | LOC-2: janela que liga, vigia e desliga os serviços e só fala com o serviço local. A mudança de CSP e de permissões, hoje proibida pelos testes do desktop, entra só com ADR revisado e lista exata | RQ-13c verde; `docs/frontend/SEGURANCA_DESKTOP.md` igual à configuração; falham as tentativas de executar comando do sistema, ler fora da pasta permitida e abrir site externo; fechar no meio de uma tarefa não perde trabalho |
 | **PC-70b** | Portão G-DESK | Seção 5 |
 | **PC-71 S** | LOC-3: instalador, reparo e desinstalação. Os testes que hoje proíbem instalador e plugin passam a aceitar **só** o que um ADR revisado antes lista, item por item; o resto continua proibido por teste | CI em Windows instala, usa e desinstala, com chave **de teste**; desinstalar não apaga os casos sem pedir |
-| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, e a âncora opcional de hashes da RQ-50 (plano §10.1), com **todos** os testes negativos do plano §28; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
+| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, e a âncora de hashes da RQ-50 (plano §10.1; ligar é opção do cliente, construir e testar é obrigatório), com **todos** os testes negativos do plano §28; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
 | **PC-73 S** | LOC-5: atualização do programa e da base jurídica | Queda no meio volta para a versão anterior; pacote alterado, antigo ou com chave revogada é recusado |
 | **PC-74 S** | LOC-6: cópia de segurança, restauração, chaves de recuperação e eliminação | RQ-52 e RQ-25b verdes; restaurado em outra máquina |
-| **PC-75** | Primeiro uso completo, avisos do Windows com a janela fechada e portão G-LOCAL-1 | RQ-50 e ADV-11a verdes; seção 5 |
+| **PC-75 S** | Primeiro uso completo, avisos do Windows com a janela fechada e portão G-LOCAL-1 | RQ-50 e ADV-11a verdes; seção 5 |
 
 Hospedagem do serviço de licença, guarda das chaves e certificado são do dono. Construa e teste com chave de teste, sem esperar por eles; o portão só fecha com o que o plano §34.2 exige.
 
@@ -143,7 +144,7 @@ Hospedagem do serviço de licença, guarda das chaves e certificado são do dono
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-80** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
+| **PC-80 S** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
 | **PC-81 S** | Entrada com a conta ChatGPT ou Claude, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta, e a linha sai como "não aplicável", com registro, **sem travar o G-WEB-3** (exceção única, plano §32.4) |
 | **PC-82** | Relatórios de qualidade: debate, força do pedido, simulação e economia do modelo automático | ADV-01b, RQ-72b, RQ-30b e RQ-89b com evidência |
 | **PC-83 S** | Uso por pessoas, leitor de tela, desempenho nas máquinas mínima e recomendada, e teste de invasão | RQ-13, RQ-18a e protocolos do plano §31 verdes; RQ-68 (SHOULD) conferida |
