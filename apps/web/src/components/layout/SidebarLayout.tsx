@@ -403,6 +403,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       return;
     }
 
+    if (loading || hasProfileError || !isAuthenticated) {
+      setSearchFeedback(
+        loading
+          ? "Carregando suas permissões. Tente novamente em instantes."
+          : hasProfileError
+            ? "Não foi possível confirmar seu acesso. Recarregue a página."
+            : "Entre na sua conta para buscar módulos.",
+      );
+      return;
+    }
+
     const targets = menuGroups
       .flatMap((g) => g.items)
       .filter(
@@ -416,11 +427,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     // Prioriza palavras completas. Prefixos curtos não devem capturar palavras como auditoria.
     const matches = targets.flatMap((item) =>
       (item.keywords ?? []).flatMap((keyword) => {
-        const term = searchWords(keyword)[0];
-        if (!term) return [];
-        const exact = words.includes(term);
-        const prefix = term.length >= 4 && words.some((word) => word.startsWith(term));
-        return exact || prefix ? [{ item, score: (exact ? 1000 : 0) + term.length }] : [];
+        return searchWords(keyword).flatMap((term) => {
+          const exact = words.includes(term);
+          const prefix = words.some(
+            (word) =>
+              Math.min(word.length, term.length) >= 4 &&
+              (word.startsWith(term) || term.startsWith(word)),
+          );
+          const position = words.findIndex((word) => word === term ||
+            (Math.min(word.length, term.length) >= 4 && (word.startsWith(term) || term.startsWith(word))));
+          return exact || prefix ? [{ item, score: (exact ? 100000 : 0) + (words.length - position) * 1000 + term.length }] : [];
+        });
       }),
     );
     const match = matches.sort((a, b) => b.score - a.score)[0]?.item;
@@ -667,10 +684,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             <DropdownMenuContent className="w-56" align="end">
               <DropdownMenuLabel>Gestão de acesso</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
+              <PermissionGate permission="settings.view">
+                <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
                 <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                 Meu perfil
               </DropdownMenuItem>
+              </PermissionGate>
               {!isPortal && (
                 <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
                   <Building2 className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -817,10 +836,12 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <PermissionGate permission="settings.view">
                 <DropdownMenuItem onClick={() => navigate({ to: "/perfil" })}>
                   <UserIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                   Meu perfil
                 </DropdownMenuItem>
+              </PermissionGate>
                 {!isPortal && (
                   <DropdownMenuItem onClick={() => navigate({ to: "/minha-empresa" })}>
                     <Building2 className="mr-2 h-4 w-4" aria-hidden="true" />

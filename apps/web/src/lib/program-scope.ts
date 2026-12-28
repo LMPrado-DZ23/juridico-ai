@@ -2,7 +2,8 @@ export type ProductSurface = "web" | "pc";
 
 // Documentos institucionais permanecem públicos em ambas as superfícies.
 export function isPublicLegalPath(pathname: string): boolean {
-  return pathname === "/privacidade" || pathname === "/termos";
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/privacidade" || path === "/termos";
 }
 
 /** Sem configuração, preserva a Web. Valores desconhecidos restringem o escopo. */

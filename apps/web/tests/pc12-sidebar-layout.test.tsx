@@ -7,6 +7,9 @@ const rota = vi.hoisted(() => ({
   pathname: "/processos",
   navigate: vi.fn(),
   admin: true,
+  loading: false,
+  authenticated: true,
+  profileError: false,
   permissions: [] as string[],
 }));
 
@@ -28,9 +31,10 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("../src/hooks/use-auth", () => ({
   useAuth: () => ({
     profile: { id: "usuario-sintetico", full_name: "Usuário de teste", role: { name: "ADMIN" } },
-    isAuthenticated: true,
+    isAuthenticated: rota.authenticated,
+    hasProfileError: rota.profileError,
     permissions: rota.permissions,
-    loading: false,
+    loading: rota.loading,
     isAdmin: rota.admin,
   }),
 }));
@@ -54,6 +58,9 @@ describe("PC-12 montagem do SidebarLayout", () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     rota.pathname = "/processos";
     rota.admin = true;
+    rota.loading = false;
+    rota.authenticated = true;
+    rota.profileError = false;
     rota.permissions = [];
     rota.navigate.mockClear();
     vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
@@ -105,6 +112,8 @@ describe("PC-12 montagem do SidebarLayout", () => {
   });
   it.each([
     ["auditoria", "/auditoria"],
+    ["auditoria de processos", "/auditoria"],
+    ["audit", "/auditoria"],
     ["ia", "/ia"],
     ["visão geral", "/dashboard"],
     ["configurações", "/configuracoes"],
@@ -115,6 +124,20 @@ describe("PC-12 montagem do SidebarLayout", () => {
     fireEvent.change(input, { target: { value: termo } });
     fireEvent.submit(input.closest("form")!);
     expect(rota.navigate).toHaveBeenCalledWith({ to: destino });
+  });
+
+  it.each([
+    [true, false, "Carregando suas permissões"],
+    [false, true, "Não foi possível confirmar seu acesso"],
+  ])("informa quando permissões ainda não estão disponíveis", (loading, error, message) => {
+    rota.loading = loading;
+    rota.profileError = error;
+    render(layout());
+    const input = screen.getByRole("searchbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(input, { target: { value: "processo" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(rota.navigate).not.toHaveBeenCalled();
+    expect(screen.getByText(new RegExp(message))).toBeVisible();
   });
 
   it("preserva foco no link quando a busca atualiza a barra", () => {

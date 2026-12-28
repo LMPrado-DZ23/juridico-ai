@@ -19,7 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
 afterEach(cleanup);
 
 describe("escopo do programa PC", () => {
-  it.each(["/privacidade", "/termos"])("mantém documento institucional público %s", (path) => {
+  it.each(["/privacidade", "/termos", "/privacidade/", "/termos/"])("mantém documento institucional público %s", (path) => {
     expect(isInProgramScope(path, "pc")).toBe(true);
   });
   it("preserva a Web sem configuração e restringe valores desconhecidos", () => {

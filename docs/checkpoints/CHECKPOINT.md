@@ -3119,3 +3119,11 @@ As revisões identificaram mensagens desatualizadas, busca lateral com correspon
 O parecer independente final foi favorável por inspeção. A execução focal passou em 37 testes e o TypeScript passou na cópia de verificação. O CI do novo SHA permanece necessário. G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos.
 
 Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denominador depende da ratificação do plano.
+
+## PC-13 — validação após integração da PC-12
+
+- A PC-12 foi integrada à fase/web e o CI frontend e backend desse SHA passou.
+- A revisão independente encontrou divergências no acesso ao perfil e no ranking da busca. Os dois menus agora aplicam a permissão ao perfil, e a busca prioriza o primeiro termo correspondente. Documentos públicos aceitam barra final.
+- Validação local da integração — 82 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
+- A revisão Qwen e a revisão interna foram realizadas por inspeção. G-WEB-1, G-WEB-2 e G-WEB-3 continuam abertos.
+- Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). A matriz atualizada aguarda ratificação. Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.

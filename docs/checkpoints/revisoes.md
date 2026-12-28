@@ -647,3 +647,7 @@ Qwen qwen3.8-flash revisou o diff da integração. Foram ajustados carregamento,
 - PC-13 — revisão independente identificou dois destinos sem navegação adequada. Correções e 34 testes focados aprovados localmente. CI e revisão da integração pendentes.
 
 - PC-12 — revisões independentes e Qwen identificaram falhas de estado, busca, foco e respostas antigas. Correções aplicadas; parecer final favorável por inspeção. CI do novo SHA pendente.
+
+## PC-13 — revisão após merge
+
+Revisão independente identificou que Segurança e Meu perfil podiam levar a uma rota negada e que buscas com dois módulos podiam priorizar o segundo termo. As guardas foram alinhadas e o ranking passou a respeitar a ordem da consulta. Reteste focal local aprovado; CI do novo SHA pendente. A revisão visual autenticada permanece pendente.
