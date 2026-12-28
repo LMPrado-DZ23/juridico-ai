@@ -299,6 +299,8 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 | 7 | Edição Empresarial | `fase/empresarial` | G-NUVEM, G-ESC-2 e G-CONS | `EMPRESARIAL_10_DE_10` |
 | paralelo | Áreas do Direito, uma por vez | `fase/area-<nome>` | FECHAMENTO_PILOTO | G-AREA de cada uma |
 
+**Missão 2 (piloto, site e primeira venda):** o documento dela nasce antes do fim da missão 1 e dá fatia, evidência e responsável a cada linha PILOTO e FECHAMENTO_PILOTO do plano, no mínimo: RQ-124a, ADV-08b, G-AREA de consumo, simulação de incidente, RIPD, RQ-84, RQ-87, RQ-88b, RQ-101b, ADV-01c, ADV-07b, ADV-21, SITE-1 e LOC-11.
+
 Metas de mesma ordem podem correr juntas, sem tirar capacidade do caminho do piloto. **Nada da Nuvem, do Tribunal Virtual completo, do treinamento ou da Edição Empresarial é construído antes da vez.** O que essas metas exigem agora é só não fechar a porta: contratos tipados (RQ-90), fichas de agente (RQ-91) e esquema isolado da simulação (RQ-126), todos no G-WEB-2.
 
 **Áreas do Direito:** até o piloto, só preparação do pacote trabalhista (contratar especialista, levantar fontes, desenhar a avaliação sintética), sem construir produto nem usar dado de cliente.
