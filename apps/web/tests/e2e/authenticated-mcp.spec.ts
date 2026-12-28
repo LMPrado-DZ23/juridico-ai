@@ -368,7 +368,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("renderiza a lista de casos somente com o caso autorizado do tenant A", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     const casesResponse = page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/v1/casos" &&
@@ -440,7 +440,7 @@ test.describe("Central MCP autenticada", () => {
     page,
   }) => {
     test.setTimeout(90_000);
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     await page.goto("/processos");
     await expect(page.getByRole("heading", { name: "Processos" })).toBeVisible({
       timeout: 15_000,
@@ -471,7 +471,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("preserva o estado 403 e permite repetir a consulta da lista", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     let attempts = 0;
     await page.route("**/api/v1/casos**", async (route) => {
       attempts += 1;
@@ -504,7 +504,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("preserva o estado offline e permite repetir a consulta da lista", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     let attempts = 0;
     await page.route("**/api/v1/casos**", async (route) => {
       attempts += 1;
@@ -528,7 +528,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("distingue endpoint de processos indisponível no ambiente", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     await page.route("**/api/v1/casos**", async (route) => {
       await route.fulfill({
         status: 404,
@@ -556,7 +556,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("mantém a lista vazia sem inventar processos", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     await page.route("**/api/v1/casos**", async (route) => {
       await route.fulfill({
         status: 200,
@@ -577,7 +577,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("rejeita resposta inválida sem renderizar conteúdo não contratado", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     await page.route("**/api/v1/casos**", async (route) => {
       await route.fulfill({
         status: 200,
@@ -600,7 +600,7 @@ test.describe("Central MCP autenticada", () => {
   });
 
   test("mantém loading da ficha até a resposta autorizada chegar", async ({ page }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     let releaseResponse!: () => void;
     let requestStarted = false;
     const responseGate = new Promise<void>((resolve) => {
@@ -659,7 +659,10 @@ test.describe("Central MCP autenticada", () => {
     test(`ficha do processo distingue ${failure.name} e permite tentar novamente`, async ({
       page,
     }) => {
-      await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+      await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, [
+        "settings.view",
+        "process.view",
+      ]);
       let attempts = 0;
       await page.route("**/api/v1/casos/**", async (route) => {
         const pathname = new URL(route.request().url()).pathname;
@@ -711,7 +714,7 @@ test.describe("Central MCP autenticada", () => {
   test("renderiza a ficha do caso com dados autorizados e estados sem contrato explícitos", async ({
     page,
   }) => {
-    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A);
+    await prepareAuthenticatedPage(page, "e2e-user-a", TENANT_A, ["settings.view", "process.view"]);
     const legacyProcessRequests: string[] = [];
     const autosContractRequests: string[] = [];
     const legacyProcessRelations = new Set([
