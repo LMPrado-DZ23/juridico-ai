@@ -3088,3 +3088,11 @@ Revisão independente e Qwen apontaram melhorias de foco, título móvel e ident
 
 ## PC12 — alinhamento à PC11
 Conflitos de navegação, estados e selo resolvidos preservando a configuração de conexão e os componentes visuais. Nova revisão e CI pendentes antes da integração.
+
+## PC12 — integração com PC11
+
+- PC11 integrada em fase/web no SHA 96a0875; PR 15 integrado.
+- Merge da base em PC12 preservou navegação, estados de rede e selos. Correção adicional mantém o título da seção em erros e evita vazio antes do carregamento.
+- Evidência local anterior à correção final: 68 testes e TypeScript aprovados no SHA 4c17b02. Revalidação do SHA candidato em andamento.
+- CI remoto e revisão independente do candidato pendentes. Portões permanecem abertos.
+- Indicador histórico da matriz anterior: Web 69/85 (81,2%), total 70/112 (62,5%). O novo indicador depende da matriz ratificada e da PC10. Estimativa [H] para W1 de 1 a 3 semanas após liberação do PR 12 e dos revisores, sujeita ao CI.

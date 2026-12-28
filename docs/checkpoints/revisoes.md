@@ -636,3 +636,7 @@ Reavaliação Qwen: CardTitle foi confirmado como div no projeto. Os títulos fo
 
 ## Ajuste de validação
 Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Nova execução de CI pendente.
+
+## PC12 — revisão da integração PC11
+
+Qwen qwen3.8-flash revisou o diff da integração. Foram ajustados carregamento, títulos de erro e estado de pesquisa vazia. A origem de serviço já normaliza espaços e o erro de API herda de Error. Revisão independente da integração e CI do candidato pendentes.

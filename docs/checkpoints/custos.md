@@ -96,3 +96,7 @@ Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10).
 ## PC-11 — 28/12/2026
 
 Qwen qwen3.8-flash executado para revisão funcional e acessibilidade. Custo monetário não informado pelo cliente CLI. Não houve contratação ou pagamento efetuado pelo executor.
+
+## PC12 — integração PC11
+
+Revisão Qwen qwen3.8-flash executada. Custo e tokens não mensurados nesta sessão. Testes locais executados sem serviço externo de teste.
