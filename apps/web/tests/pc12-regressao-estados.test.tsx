@@ -113,6 +113,9 @@ describe("PC-12 regressões funcionais", () => {
       montarMatriz();
       const aviso = await screen.findByRole("alert");
       expect(within(aviso).getByText(titulo)).toBeVisible();
+      expect(
+        within(aviso).getByText(status === 403 ? "Acesso não permitido" : "Sessão expirada"),
+      ).toBeVisible();
       expect(within(aviso).getByText(mensagem)).toBeVisible();
     },
   );

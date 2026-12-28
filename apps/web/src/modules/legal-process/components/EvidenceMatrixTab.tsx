@@ -161,6 +161,11 @@ function BlocoIndisponivel({
     >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
+      {(semPermissao || sessaoExpirada) && (
+        <p className="mt-1 font-medium">
+          {semPermissao ? "Acesso não permitido" : "Sessão expirada"}
+        </p>
+      )}
       <p className="mt-1">{mensagem}</p>
       {!mensagemPersonalizada && !semPermissao && !sessaoExpirada && (
         <p className="mt-2 text-xs">
