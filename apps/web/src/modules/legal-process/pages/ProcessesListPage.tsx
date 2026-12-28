@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   useProcessListPage,
   useArchiveProcess,
@@ -58,6 +58,7 @@ export function ProcessesListPage() {
 }
 
 function ProcessesListContent({ scope }: { scope: string }) {
+  const newCaseButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
@@ -234,7 +235,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
             </Button>
           </PermissionGate>
           <PermissionGate permission="process.create">
-            <Button className="w-full sm:w-auto" onClick={handleNew}>
+            <Button ref={newCaseButton} className="w-full sm:w-auto" onClick={handleNew}>
               <Gavel className="mr-2 h-4 w-4" aria-hidden="true" />
               Novo caso
             </Button>
@@ -393,20 +394,15 @@ function ProcessesListContent({ scope }: { scope: string }) {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="h-32 text-center text-muted-foreground"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    Carregando processos...
+                  <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                    <p role="status">Carregando casos...</p>
                   </TableCell>
                 </TableRow>
               ) : isError ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="h-32 text-center text-destructive" role="alert">
+                  <TableCell colSpan={7} className="h-32 text-center text-destructive">
                     <div className="flex flex-col items-center gap-3">
-                      <p>
+                      <p role="alert">
                         {error instanceof ApiClientError && error.kind === "forbidden"
                           ? "Você não tem permissão para consultar esta lista."
                           : error instanceof ApiClientError && error.kind === "offline"
@@ -428,13 +424,9 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 </TableRow>
               ) : processosVisiveis.length === 0 ? (
                 <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="h-32 text-center text-muted-foreground"
-                    role="status"
-                  >
+                  <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
                     <div className="flex flex-col items-center gap-3">
-                      <p>
+                      <p role="status">
                         {hasFilters
                           ? "Nenhum processo corresponde aos filtros selecionados."
                           : "Nenhum processo autorizado foi encontrado."}
@@ -535,9 +527,13 @@ function ProcessesListContent({ scope }: { scope: string }) {
           <ProcessFormDialog open onOpenChange={setIsDialogOpen} process={selectedProcess} />
         </PermissionGate>
       ) : null}
-      {isDialogOpen && !selectedProcess ? (
+      {!selectedProcess ? (
         <PermissionGate permission="process.create" requireAuthenticated>
-          <NewCaseDialog open onOpenChange={setIsDialogOpen} />
+          <NewCaseDialog
+            open={isDialogOpen}
+            onOpenChange={setIsDialogOpen}
+            onReturnFocus={() => newCaseButton.current?.focus()}
+          />
         </PermissionGate>
       ) : null}
     </div>

@@ -3057,3 +3057,7 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## PC14a — cadastro e lista de casos
+
+Revisão funcional identificou confirmação de descarte, foco, rótulos e semântica de tabela. Correções e testes de regressão adicionados. O serviço existente converte textos opcionais vazios em null; o backend aceita null. Testes de navegador e CI ainda pendentes. Sem avanço oficial de portão.

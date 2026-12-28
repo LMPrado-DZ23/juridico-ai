@@ -81,4 +81,37 @@ describe("cadastro acessível de caso", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Informe um título");
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
+
+  it("foca a confirmação e recusa envio enquanto o descarte está aberto", () => {
+    render(<NewCaseDialog open onOpenChange={vi.fn()} />);
+    const title = screen.getByLabelText("Título do caso");
+    fireEvent.change(title, { target: { value: "Rascunho" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByRole("button", { name: "Continuar preenchendo" })).toHaveFocus();
+    fireEvent.submit(title.closest("form")!);
+    expect(mocks.mutate).not.toHaveBeenCalled();
+  });
+
+  it("associa o erro ao título e limpa a mensagem ao editar", () => {
+    render(<NewCaseDialog open onOpenChange={vi.fn()} />);
+    const title = screen.getByLabelText("Título do caso");
+    fireEvent.submit(title.closest("form")!);
+    expect(title).toHaveFocus();
+    expect(title).toHaveAttribute("aria-invalid", "true");
+    expect(title).toHaveAttribute("aria-describedby", "case-error");
+    fireEvent.change(title, { target: { value: "Caso" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("preserva aviso de cadastro incerto ao tentar fechar", async () => {
+    const close = vi.fn();
+    mocks.mutate.mockRejectedValue(new Error("Falha de rede"));
+    render(<NewCaseDialog open onOpenChange={close} />);
+    fireEvent.change(screen.getByLabelText("Título do caso"), { target: { value: "Caso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("evitar duplicidade");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Descartar dados" })).not.toBeInTheDocument();
+  });
 });

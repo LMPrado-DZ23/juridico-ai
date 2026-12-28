@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,9 +32,11 @@ const initialData = (): ProcessFormData => ({
 export function NewCaseDialog({
   open,
   onOpenChange,
+  onReturnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onReturnFocus?: () => void;
 }) {
   const create = useCreateProcess();
   const online = useOnlineStatus();
@@ -43,6 +45,11 @@ export function NewCaseDialog({
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const sending = useRef(false);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmDiscard) continueRef.current?.focus();
+  }, [confirmDiscard]);
   const dirty = JSON.stringify(data) !== JSON.stringify(initialData());
 
   function reset() {
@@ -55,6 +62,7 @@ export function NewCaseDialog({
   function requestClose(next: boolean) {
     if (next) return onOpenChange(true);
     if (sending.current) return;
+    if (uncertain) return;
     if (dirty) return setConfirmDiscard(true);
     reset();
     onOpenChange(false);
@@ -62,9 +70,10 @@ export function NewCaseDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current || !online || uncertain) return;
+    if (sending.current || !online || uncertain || confirmDiscard) return;
     if (!data.title.trim()) {
       setError("Informe um título para o caso.");
+      titleRef.current?.focus();
       return;
     }
     sending.current = true;
@@ -98,11 +107,20 @@ export function NewCaseDialog({
 
   function update<K extends keyof ProcessFormData>(key: K, value: ProcessFormData[K]) {
     setData((previous) => ({ ...previous, [key]: value }));
+    if (key === "title" && !uncertain) setError("");
   }
 
   return (
     <Dialog open={open} onOpenChange={requestClose}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent
+        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          if (onReturnFocus) {
+            event.preventDefault();
+            onReturnFocus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Novo caso</DialogTitle>
           <DialogDescription>
@@ -110,13 +128,16 @@ export function NewCaseDialog({
             autorizada ainda indisponível.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="case-title">Título do caso</Label>
               <Input
                 id="case-title"
-                required
+                ref={titleRef}
+                aria-required="true"
+                aria-invalid={!!error && !data.title.trim()}
+                aria-describedby={error ? "case-error" : undefined}
                 maxLength={240}
                 value={data.title}
                 onChange={(e) => update("title", e.target.value)}
@@ -196,7 +217,11 @@ export function NewCaseDialog({
             </div>
           </div>
           {!online && <p role="status">Sem conexão. Seus dados permanecem neste formulário.</p>}
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <p id="case-error" role="alert">
+              {error}
+            </p>
+          )}
           {uncertain && (
             <Button
               type="button"
@@ -210,10 +235,21 @@ export function NewCaseDialog({
             </Button>
           )}
           {confirmDiscard && (
-            <div role="alert" className="space-y-2 rounded-md border p-3">
-              <p>Descartar os dados preenchidos?</p>
+            <div
+              role="group"
+              aria-labelledby="discard-title"
+              className="space-y-2 rounded-md border p-3"
+            >
+              <p id="discard-title" role="alert">
+                Descartar os dados preenchidos?
+              </p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => setConfirmDiscard(false)}>
+                <Button
+                  ref={continueRef}
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConfirmDiscard(false)}
+                >
                   Continuar preenchendo
                 </Button>
                 <Button
