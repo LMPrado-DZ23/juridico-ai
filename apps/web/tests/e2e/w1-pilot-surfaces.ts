@@ -210,7 +210,9 @@ export function registerW1PilotSurfaces() {
         );
         scenario.caseStatus = 503;
         await navigate(page, "/processos/" + caseId);
-        await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible({
+          timeout: 20000,
+        });
         await expect(
           page.getByText("Não foi possível carregar os dados deste caso."),
         ).toBeVisible();

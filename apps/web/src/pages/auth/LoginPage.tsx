@@ -51,6 +51,8 @@ export function LoginPage() {
   navigateRef.current = navigate;
   const loginNavigation = useRef<{ destination: string; started: boolean } | null>(null);
   const navigateAfterLogin = useCallback(() => {
+    // A rota anterior pode permanecer montada durante a transição do roteador.
+    if (window.location.pathname.replace(/\/+$/, "") !== "/auth/login") return;
     const attempt = loginNavigation.current ?? {
       destination: takeLoginDestination(),
       started: false,

@@ -10,6 +10,14 @@
 
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-01 — retorno ao Portal e espera de falha de serviço
+
+- Corrigida a navegação tardia do login quando a tela anterior ainda está montada. O teste de detalhe aguarda as tentativas de leitura já configuradas.
+- EVIDENCE: Playwright Chromium focal, FE-PORTAL-02 e indisponibilidade em desktop e celular → PASS, 3 testes, exit 0. Execução local com respostas sintéticas. CI completo pendente neste commit.
+- Produto inteiro indisponível até PC-10. G-WEB-1 e revisões exigidas permanecem abertos.
+
+
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
