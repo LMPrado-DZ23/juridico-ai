@@ -1,5 +1,7 @@
+import sys
 import tempfile
 from functools import lru_cache
+from os import environ, name
 from pathlib import Path
 from typing import Literal
 
@@ -14,6 +16,7 @@ class Settings(BaseSettings):
 
     api_name: str = "DZ23 Jurídico AI API"
     api_version: str = "0.1.0"
+    environment: Literal["development", "test", "production"] = "development"
     jwt_secret: str | None = Field(default=None, min_length=32)
     jwt_issuer: str = Field(min_length=1)
     jwt_audience: str = Field(min_length=1)
@@ -72,6 +75,24 @@ class Settings(BaseSettings):
             raise ValueError("A URL JWKS não pode conter credenciais")
         if self.upload_storage_backend == "s3" and not self.upload_s3_bucket.strip():
             raise ValueError("DZ23_UPLOAD_S3_BUCKET é obrigatório quando o storage é s3")
+        if self.environment != "test":
+            if not self.upload_storage_root.strip():
+                raise ValueError(
+                    "DZ23_UPLOAD_STORAGE_ROOT deve indicar a pasta de dados do programa"
+                )
+            root = Path(self.upload_storage_root).expanduser()
+            if not root.is_absolute():
+                raise ValueError("DZ23_UPLOAD_STORAGE_ROOT deve ser um caminho absoluto")
+            resolved = root.resolve()
+            temporary_roots = [Path(tempfile.gettempdir())]
+            if name != "nt":
+                temporary_roots.extend([Path("/tmp"), Path("/var/tmp")])
+            if sys.platform.startswith("linux"):
+                temporary_roots.append(Path("/dev/shm"))
+            if environ.get("SystemRoot"):
+                temporary_roots.append(Path(environ["SystemRoot"]) / "Temp")
+            if any(resolved.is_relative_to(path.resolve()) for path in temporary_roots):
+                raise ValueError("DZ23_UPLOAD_STORAGE_ROOT não pode estar em pasta temporária")
         return self
 
     @property
@@ -85,8 +106,8 @@ class Settings(BaseSettings):
         """Raiz do adaptador local; S3/MinIO será um adaptador posterior."""
 
         return (
-            Path(self.upload_storage_root)
-            if self.upload_storage_root
+            Path(self.upload_storage_root).expanduser()
+            if self.upload_storage_root.strip()
             else Path(tempfile.gettempdir()) / "dz23-juridico-ai-uploads"
         )
 

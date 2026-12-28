@@ -96,6 +96,7 @@ jobs:
       VITE_E2E_AUTHENTICATED: "1"
       E2E_AUTHENTICATED: "1"
       DZ23_E2E_ALLOW_SYNTHETIC: "1"
+      DZ23_ENVIRONMENT: test
       DZ23_JWT_SECRET: e2e-only-secret-that-is-long-enough-123456
       DZ23_JWT_ISSUER: https://issuer.test
       DZ23_JWT_AUDIENCE: juridico-ai-api

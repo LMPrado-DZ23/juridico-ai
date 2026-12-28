@@ -21,9 +21,18 @@ $env:DZ23_JWT_ISSUER='https://issuer.local'
 $env:DZ23_JWT_AUDIENCE='juridico-ai-api'
 $env:DZ23_AUTH_MODE='hmac'
 $env:DZ23_DATABASE_URL='postgresql://<runtime-role>:<password>@<host>:5432/<database>'
+$env:DZ23_UPLOAD_STORAGE_ROOT='C:\ProgramData\DZ23\dados'
 uv sync --project apps/api --group dev
 uv run --project apps/api uvicorn dz23_api.main:app --app-dir apps/api/src --reload
 ```
+
+Configure `DZ23_UPLOAD_STORAGE_ROOT` com um caminho absoluto e persistente,
+com acesso restrito à conta do serviço e incluído na política de backup.
+Fora dos testes, a API recusa uma pasta ausente, relativa ou temporária.
+O ambiente `DZ23_ENVIRONMENT=test` é reservado a testes automatizados.
+A mudança de configuração não move nem apaga arquivos da pasta antiga.
+Se houver autos no local anterior, faça um backup e uma migração controlada
+antes de apontar o serviço para a nova pasta.
 
 Para testar a migração e o isolamento com PostgreSQL real:
 

@@ -75,5 +75,6 @@ jobs:
           uv run --project apps/api pytest
           apps/api/tests/test_api.py
           apps/api/tests/test_mcp_registry_contract.py
+          apps/api/tests/test_upload_data_root.py
       - name: PostgreSQL RLS integration tests
         run: uv run --project apps/api pytest apps/api/tests/integration -m integration
