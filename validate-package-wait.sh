@@ -1,0 +1,1 @@
+for attempt in $(seq 1 120); do if adb shell cmd package list packages 2>&1 | grep -q '^package:'; then break; fi; sleep 2; done; if ! adb shell cmd package list packages 2>&1 | grep -q '^package:'; then adb shell ps -A || true; adb logcat -d -b all -t 500 || true; echo "Android package manager did not become ready after 240 seconds" >&2; exit 1; fi
