@@ -59,6 +59,7 @@ export function ProcessesListPage() {
 
 function ProcessesListContent({ scope }: { scope: string }) {
   const newCaseButton = useRef<HTMLButtonElement>(null);
+  const recoveryButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [recovery, setRecovery] = useState<"complete" | "partial" | null>(null);
@@ -374,10 +375,11 @@ function ProcessesListContent({ scope }: { scope: string }) {
             {recovery === "partial" &&
               " A lista pode estar incompleta. Consulte também outra fonte."}
             <Button
+              ref={recoveryButton}
               type="button"
               variant="outline"
               className="mt-2"
-              onClick={() => setIsDialogOpen(true)}
+              onClick={handleNew}
             >
               Retomar rascunho
             </Button>
@@ -546,27 +548,25 @@ function ProcessesListContent({ scope }: { scope: string }) {
           <ProcessFormDialog open onOpenChange={setIsDialogOpen} process={selectedProcess} />
         </PermissionGate>
       ) : null}
-      {!selectedProcess ? (
-        <PermissionGate permission="process.create" requireAuthenticated>
-          <NewCaseDialog
-            open={isDialogOpen}
-            onOpenChange={setIsDialogOpen}
-            onReturnFocus={() => newCaseButton.current?.focus()}
-            onReset={() => setRecovery(null)}
-            onReviewList={async () => {
-              const result = await base.refetch();
-              if (result.isError || !result.data) return "failed";
-              limparFiltros();
-              const status =
-                result.data.total !== null && result.data.total === result.data.items.length
-                  ? "complete"
-                  : "partial";
-              setRecovery(status);
-              return status;
-            }}
-          />
-        </PermissionGate>
-      ) : null}
+      <PermissionGate permission="process.create" requireAuthenticated>
+        <NewCaseDialog
+          open={isDialogOpen && !selectedProcess}
+          onOpenChange={setIsDialogOpen}
+          onReturnFocus={() => (recoveryButton.current ?? newCaseButton.current)?.focus()}
+          onReset={() => setRecovery(null)}
+          onReviewList={async () => {
+            const result = await base.refetch();
+            if (result.isError || !result.data) return "failed";
+            limparFiltros();
+            const status =
+              result.data.total !== null && result.data.total === result.data.items.length
+                ? "complete"
+                : "partial";
+            setRecovery(status);
+            return status;
+          }}
+        />
+      </PermissionGate>
     </div>
   );
 }

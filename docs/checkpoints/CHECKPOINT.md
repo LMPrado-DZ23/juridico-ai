@@ -3061,3 +3061,7 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## PC14a — cadastro e lista de casos
 
 Revisão funcional identificou confirmação de descarte, foco, rótulos e semântica de tabela. Correções e testes de regressão adicionados. O serviço existente converte textos opcionais vazios em null; o backend aceita null. Testes de navegador e CI ainda pendentes. Sem avanço oficial de portão.
+
+## PC14a — recuperação de cadastro
+
+Correção de retomada após edição de outro caso, preservação do formulário e retorno de foco ao aviso. Teste de regressão de interação adicionado. Revisão independente e CI da correção pendentes. Sem promoção de portão.

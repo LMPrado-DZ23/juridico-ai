@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProcessesListPage } from "../src/modules/legal-process/pages/ProcessesListPage";
 
@@ -22,9 +22,44 @@ vi.mock("@/modules/legal-process/hooks/use-process", () => ({
   useCreateProcess: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/modules/legal-process/components/ProcessFormDialog", () => ({
-  ProcessFormDialog: () => null,
+  ProcessFormDialog: ({ onOpenChange }: { onOpenChange: (open: boolean) => void }) => (
+    <button onClick={() => onOpenChange(false)}>Fechar edição</button>
+  ),
 }));
-vi.mock("@/modules/legal-process/components/NewCaseDialog", () => ({ NewCaseDialog: () => null }));
+vi.mock("@/modules/legal-process/components/NewCaseDialog", async () => {
+  const { useState } = await import("react");
+  return {
+    NewCaseDialog: ({
+      open,
+      onOpenChange,
+      onReviewList,
+    }: {
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      onReviewList: () => Promise<unknown>;
+    }) => {
+      const [draft, setDraft] = useState("");
+      if (!open) return null;
+      return (
+        <div>
+          <input
+            aria-label="Rascunho de teste"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <button
+            onClick={async () => {
+              await onReviewList();
+              onOpenChange(false);
+            }}
+          >
+            Conferir lista
+          </button>
+        </div>
+      );
+    },
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -33,6 +68,36 @@ afterEach(() => {
 });
 
 describe("acesso à lista de casos", () => {
+  it("preserva o rascunho ao editar outro caso e retomá-lo", async () => {
+    mocks.auth.permissions = ["process.view", "process.create", "process.edit"];
+    mocks.list.mockReturnValue({
+      data: {
+        items: [{ id: "caso", title: "Caso existente", status: "active", priority: "medium" }],
+        total: 1,
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: async () => ({ data: { items: [], total: 0 }, isError: false }),
+    });
+    render(<ProcessesListPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Novo caso" }));
+    fireEvent.change(screen.getByLabelText("Rascunho de teste"), { target: { value: "Rascunho" } });
+    fireEvent.click(screen.getByRole("button", { name: "Conferir lista" }));
+    await screen.findByRole("button", { name: "Retomar rascunho" });
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Ações do processo Caso existente" }),
+      {
+        button: 0,
+        ctrlKey: false,
+        pointerType: "mouse",
+      },
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Editar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Fechar edição" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retomar rascunho" }));
+    await waitFor(() => expect(screen.getByLabelText("Rascunho de teste")).toHaveValue("Rascunho"));
+  });
   it("não consulta nem oferece criação sem permissão de leitura", () => {
     render(<ProcessesListPage />);
     expect(screen.getByRole("alert")).toHaveTextContent("não tem permissão");
