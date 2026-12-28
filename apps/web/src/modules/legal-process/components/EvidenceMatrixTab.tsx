@@ -109,7 +109,10 @@ const ESTADOS_CITACAO: {
 function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
   const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
   return (
-    <div role="status" className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div
+      role="status"
+      className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+    >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
       <p className="mt-1">{mensagem}</p>
@@ -279,7 +282,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                 <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="border-b p-2 text-left">Alegação</th>
+                    <th scope="col" className="border-b p-2 text-left">
+                      Alegação
+                    </th>
                     {matriz.data.provas.map((prova) => (
                       <th scope="col" key={prova.id} className="border-b p-2 text-left">
                         {prova.titulo}
