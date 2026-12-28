@@ -5,21 +5,28 @@ import { useId } from "react";
 export type PcProgramConnection = "online" | "offline" | "unknown";
 
 /** Recebe identidade, conectividade e funções reais do chamador, sem buscar dados ou inferir permissões. */
-export function PcProgramHeader({
-  organization,
-  user,
-  connection,
-  backupLabel,
-  onSearch,
-  profile,
-}: {
+type HeaderProps = {
   organization: string;
   user: string;
   connection: PcProgramConnection;
   backupLabel?: string;
   onSearch?: (query: string) => void;
   profile?: ReactNode;
-}) {
+};
+
+export function PcProgramHeader(props: HeaderProps | { children: ReactNode; className: string }) {
+  if ("children" in props) return <header className={props.className}>{props.children}</header>;
+  return <ProgramHeaderContent {...props} />;
+}
+
+function ProgramHeaderContent({
+  organization,
+  user,
+  connection,
+  backupLabel,
+  onSearch,
+  profile,
+}: HeaderProps) {
   const searchId = useId();
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

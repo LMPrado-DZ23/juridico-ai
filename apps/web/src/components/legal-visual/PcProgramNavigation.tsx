@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 
 // Destinos de menu são rotas estáticas registradas. Rotas com parâmetros exigem contexto próprio.
@@ -18,7 +18,22 @@ export type PcProgramNavigationGroup = {
 };
 
 /** Renderiza somente itens entregues pela camada chamadora, já filtrados pela autorização existente. */
-export function PcProgramNavigation({
+export function PcProgramNavigation(
+  props:
+    | { groups: PcProgramNavigationGroup[]; activePath: string }
+    | { children: ReactNode; className: string; busy: boolean },
+) {
+  if ("children" in props) {
+    return (
+      <nav className={props.className} aria-label="Menu principal" aria-busy={props.busy}>
+        {props.children}
+      </nav>
+    );
+  }
+  return <ProgramNavigationContent {...props} />;
+}
+
+function ProgramNavigationContent({
   groups,
   activePath,
 }: {

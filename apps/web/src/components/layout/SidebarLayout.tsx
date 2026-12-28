@@ -52,6 +52,8 @@ import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
 import type { LucideIcon } from "lucide-react";
 import { MainLandmarkContext } from "./main-landmark-context";
+import { PcProgramHeader } from "@/components/legal-visual/PcProgramHeader";
+import { PcProgramNavigation } from "@/components/legal-visual/PcProgramNavigation";
 
 type MenuItem = {
   title: string;
@@ -430,10 +432,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
         )}
       </div>
 
-      <nav
+      <PcProgramNavigation
         className="flex-1 overflow-y-auto py-4 px-2 space-y-1 custom-scrollbar"
-        aria-label="Menu principal"
-        aria-busy={loading}
+        busy={loading}
       >
         {loading && (
           <div
@@ -503,7 +504,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             })}
           </div>
         ))}
-      </nav>
+      </PcProgramNavigation>
 
       {(!collapsed || isMobileView) && isAuthenticated && profile?.id && (
         <div className="p-4 border-t bg-muted/10">
@@ -619,7 +620,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       <div className="flex-1 flex flex-col min-w-0 h-full">
         <OfflineBanner />
 
-        <header className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
+        <PcProgramHeader className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
           <div className="flex items-center gap-4 flex-1">
             {isMobile && (
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -728,7 +729,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </header>
+        </PcProgramHeader>
 
         <main
           id="conteudo-principal"

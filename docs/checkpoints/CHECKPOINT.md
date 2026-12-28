@@ -3071,3 +3071,7 @@ O run 52230092400 indicou falha no passo de lint Web no SHA 4b3ba95946510d022fd1
 ## PC11 — correção de rótulo após CI
 
 O CI Web passou. Os três navegadores falharam porque dois campos tinham o mesmo nome acessível “Fonte”. O campo de validação passa a se chamar “Fonte da citação”, preservando “Fonte” na pesquisa. Nova execução de CI necessária.
+
+## PC11 — integração visual
+
+Cabeçalho e navegação compartilhados conectados ao layout real, preservando seus controles e permissões. CI anterior verde; nova validação e revisão da integração pendentes.
