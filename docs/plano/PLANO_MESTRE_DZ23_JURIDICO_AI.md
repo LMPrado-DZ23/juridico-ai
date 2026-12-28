@@ -3223,7 +3223,7 @@ O CI ganha um trabalho em Windows que instala, usa, atualiza, restaura e desinst
 | Fatia | Entrega |
 |---|---|
 | BASE-1 | Base trazida ao repositório, idêntica ao commit fixado, com licença, créditos e varredura de segredos |
-| BASE-2 | Banco, entrada e API de dados da base rodando no Windows, só na própria máquina. Componentes: PostgreSQL 17 (há pacote pronto para Windows na mesma versão usada no Mac), PostgREST e GoTrue compilado para Windows |
+| BASE-2 | Banco, entrada e API de dados da base rodando no Windows, só na própria máquina. Componentes: PostgreSQL 17 (há pacote pronto para Windows na mesma versão usada no Mac), PostgREST e GoTrue compilado para Windows; arquivos numa pasta de dados local, que a base já aceita |
 | BASE-3 | Saída de dados fechada: telemetria, busca na web, catálogos e conexões desligados, com prova pelo tráfego |
 | BASE-4 | Nome, logotipo, ícone e cores do DZ23 em todos os lugares de §27.1; janela abrindo o programa completo, com instalador de teste sem assinatura, entregue ao dono |
 | BASE-5 | Prova da RQ-136, medições e ADR |

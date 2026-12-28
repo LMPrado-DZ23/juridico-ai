@@ -250,3 +250,8 @@ apps/web/playwright-report/
 apps/web/test-results/
 apps/desktop/src-tauri/target/
 apps/api/.build-artifacts/
+
+# Cópia da base trazida pelo dono, usada só na AP-01
+/mike-main.zip
+.ruff_cache/
+.npm-cache/
