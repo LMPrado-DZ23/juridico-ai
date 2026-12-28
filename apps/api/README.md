@@ -31,6 +31,9 @@ com acesso restrito à conta do serviço e incluído na política de backup.
 Fora dos testes, a API recusa uma pasta ausente, relativa ou temporária.
 O ambiente `DZ23_ENVIRONMENT=test` é reservado a testes automatizados.
 A mudança de configuração não move nem apaga arquivos da pasta antiga.
+A pasta local de dados é obrigatória também com S3. Os fluxos atuais de
+inventário, processamento de páginas e extração ZIP aceitam documentos locais.
+O processamento de objetos S3 ainda exige um leitor remoto seguro.
 Se houver autos no local anterior, faça um backup e uma migração controlada
 antes de apontar o serviço para a nova pasta.
 

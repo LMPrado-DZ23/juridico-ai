@@ -1,5 +1,10 @@
 # Resumo das revisões por lote
 
+## PC-02 — pasta de dados
+
+- Revisão funcional independente e Antigravity apontaram ajustes de CI, portabilidade e documentação. Correções verificadas por inspeção independente e testes locais.
+- Qwen qwen3.8-flash não executou a revisão por recusa do alvo na política de roteamento. Parecer do Claude pendente para o portão.
+
 Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vault (`60-auditorias/`). Regras em GOAL §8.
 
 | Data          | Lote                                                     | Codex                     | Qwen                                         | Gemini                                                                                  | DeepSeek                 | Resultado                       |

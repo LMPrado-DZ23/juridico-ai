@@ -1,5 +1,9 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-02 — pasta de dados dos autos
+
+Objetivo, arquivos e evidências em [PC02_DADOS_LOCAIS.md](PC02_DADOS_LOCAIS.md). Implementação verificada localmente. A revisão Qwen adversarial e o parecer do Claude permanecem pendentes. A PC-01 aguarda a comunicação do proprietário sobre o PR 12. Nenhum portão foi fechado nesta fatia.
+
 ## PC-00 — preservação do trabalho local
 
 Inventário e destinos em [PC00_INVENTARIO.md](PC00_INVENTARIO.md). Cópias reservadas permanecem locais. A etapa seguinte aguarda autorização do proprietário.

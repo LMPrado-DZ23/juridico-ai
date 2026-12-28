@@ -5,7 +5,7 @@ from os import environ, name
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AnyHttpUrl, Field, model_validator
+from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     ocr_min_confidence: float = Field(default=0.70, ge=0, le=1)
     pdf_render_dpi: int = Field(default=200, ge=72, le=600)
     pdf_render_max_pixels: int = Field(default=25_000_000, ge=1_000_000)
+
+    @field_validator("upload_storage_root", mode="before")
+    @classmethod
+    def normalize_upload_storage_root(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
     @model_validator(mode="after")
     def validate_auth_mode(self) -> "Settings":

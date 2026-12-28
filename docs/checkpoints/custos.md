@@ -1,5 +1,9 @@
 # Custo de IA por fatia e por fase
 
+## PC-02
+
+Revisão funcional local e Antigravity executadas. Custo financeiro e consumo de quota não mensurados. O alvo Qwen foi recusado antes da chamada de inferência.
+
 Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10). Custo acima de 3× a estimativa gera aviso ao dono; anomalia (ciclo, 10× ou dobro da média diária acima do piso) para o loop.
 
 | Data | Fase | Fatia | Provedor | Estimado (R$) | Real (R$) | Observação |
