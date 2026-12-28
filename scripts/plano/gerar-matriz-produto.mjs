@@ -105,17 +105,17 @@ export function lerCsv(texto) {
 }
 
 const contrato = r => JSON.stringify([...colunas.slice(0, 5), ...colunas.slice(10)].map(c => r[c]));
-// Referências locais são relativas à raiz e vinculadas ao conteúdo por SHA-256.
+// ReferÃªncias locais sÃ£o relativas Ã  raiz e vinculadas ao conteÃºdo por SHA-256.
 function lerReferencia(evidencia, base = raiz) {
   const p = JSON.parse(evidencia);
   if (typeof p.referencia !== "string" || isAbsolute(p.referencia) ||
-      !/^[a-f0-9]{64}$/i.test(p.sha256 ?? "")) throw Error("Referência local inválida");
+      !/^[a-f0-9]{64}$/i.test(p.sha256 ?? "")) throw Error("ReferÃªncia local invÃ¡lida");
   const destino = realpathSync(resolve(base, p.referencia));
   const rel = relative(realpathSync(base), destino);
-  if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw Error("Referência fora do repositório");
+  if (!rel || rel.startsWith("..") || isAbsolute(rel)) throw Error("ReferÃªncia fora do repositÃ³rio");
   const conteudo = readFileSync(destino);
   if (createHash("sha256").update(conteudo).digest("hex") !== p.sha256.toLowerCase())
-    throw Error("Hash da referência divergente");
+    throw Error("Hash da referÃªncia divergente");
   return JSON.parse(conteudo.toString("utf8"));
 }
 
@@ -150,32 +150,35 @@ export function verificar(esperadas, atuais, { base = raiz } = {}) {
     vistos.add(k);
     if (!e) erros.push("Excedente: " + k);
     else if (contrato(e) !== contrato(r)) erros.push("Contrato alterado: " + k);
-    if (!["NAO_VERIFICADO","LOCAL_VERIFIED","PARTIAL","BLOQUEADO_POR_BACKEND","BLOQUEADO_POR_DONO","CI_VERIFIED","PASS","NAO_APLICAVEL"].includes(r.estado)) erros.push("Estado inválido: " + k);
-    if (r.estado === "PASS" && !provaManualValida(r, base)) erros.push("Prova manual inválida: " + k);
+    if (!["NAO_VERIFICADO","LOCAL_VERIFIED","PARTIAL","BLOQUEADO_POR_BACKEND","BLOQUEADO_POR_DONO","CI_VERIFIED","PASS","NAO_APLICAVEL"].includes(r.estado)) erros.push("Estado invÃ¡lido: " + k);
+    if (r.estado === "PASS" && !provaManualValida(r, base)) erros.push("Prova manual invÃ¡lida: " + k);
     if (r.estado === "CI_VERIFIED" && (!/^[a-f\d]{40}$/i.test(r.sha) || !r.evidencia || !r.nivel_ci))
       erros.push("Prova incompleta: " + k);
     if (r.estado === "NAO_APLICAVEL" && !decisaoNaoAplicavel(r, base))
-      erros.push("Exceção inválida: " + k);
+      erros.push("ExceÃ§Ã£o invÃ¡lida: " + k);
   }
   for (const k of mapa.keys()) if (!vistos.has(k)) erros.push("Ausente: " + k);
   return erros;
 }
 
-// CI só é confirmado por consulta ao run, job e step. Sem consulta, falha fechado.
+// O step identifica a linha independentemente da prova.
+export const nomeTesteCi = r => r.id + "@" + r.portao;
+
+// CI sÃ³ Ã© confirmado por consulta ao run, job e step. Sem consulta, falha fechado.
 export async function verificarComCi(esperadas, atuais, { consultar, verificarAncestralidade, base = raiz } = {}) {
   const erros = verificar(esperadas, atuais, { base });
   for (const r of atuais.filter(r => r.estado === "CI_VERIFIED")) {
     try {
       const prova = JSON.parse(r.evidencia);
       if (r.nivel_ci !== "branch" || !branchesAutorizadas.includes(prova.branch))
-        throw Error("Nível ou branch inválido");
-      await verificarCi({ ...r, teste: prova.teste }, { consultar, verificarAncestralidade, branchEsperada: prova.branch });
-    } catch (e) { erros.push("CI não verificado: " + chave(r) + " — " + e.message); }
+        throw Error("NÃ­vel ou branch invÃ¡lido");
+      await verificarCi({ ...r, teste: nomeTesteCi(r) }, { consultar, verificarAncestralidade, branchEsperada: prova.branch });
+    } catch (e) { erros.push("CI nÃ£o verificado: " + chave(r) + " â€” " + e.message); }
   }
   return erros;
 }
 
-// O denominador conta linhas MUST por portão e exclui apenas a exceção comprovada.
+// O denominador conta linhas MUST por portÃ£o e exclui apenas a exceÃ§Ã£o comprovada.
 export function resumoMust(antes, depois, opcoes = {}) {
   const contar = linhas => linhas.filter(r => r.prioridade === "MUST" &&
     !(r.estado === "NAO_APLICAVEL" && decisaoNaoAplicavel(r, opcoes.base ?? raiz))).length;
@@ -200,21 +203,31 @@ export function reconciliar(esperadas, anteriores) {
   });
 }
 
+export function criarConsultaCi(atuais, { token = process.env.GITHUB_TOKEN, criarCliente = clienteGitHub } = {}) {
+  return atuais.some(r => r.estado === "CI_VERIFIED") ? criarCliente(token) : undefined;
+}
+
+export function interpretarArgumentos(args) {
+  if (args.length === 1 && args[0] === "--write") return "--write";
+  if (args.length === 1 && ["--check", "--check-ci"].includes(args[0])) return "--check";
+  if (args.length === 2 && args[0] === "--check" && args[1] === "--check-ci") return "--check";
+  throw Error("Uso: node gerar-matriz-produto.mjs --check [--check-ci] | --write");
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
-    if (args.length !== 1 || !["--check", "--write"].includes(args[0])) throw Error("Uso: node gerar-matriz-produto.mjs --check|--write");
+    const modo = interpretarArgumentos(args);
     const esperadas = gerar(readFileSync(plano, "utf8"));
     let atuais;
     try { atuais = lerCsv(readFileSync(matriz, "utf8")); }
     catch (e) { if (e.code !== "ENOENT") throw e; atuais = []; }
-    const consultar = args.includes("--check-ci") && atuais.some(r => r.estado === "CI_VERIFIED")
-      ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined;
+    const consultar = criarConsultaCi(atuais);
     const errosProvas = await verificarComCi(atuais, atuais, { consultar });
     if (errosProvas.length) throw Error(errosProvas.join("\n"));
     const resumo = resumoMust(atuais, reconciliar(esperadas, atuais));
     console.log("Denominador MUST: " + JSON.stringify(resumo));
-    if (args[0] === "--write") {
+    if (modo === "--write") {
       for (const antiga of atuais.filter(r => r.prioridade === "MUST")) {
         const nova = esperadas.find(r => chave(r) === chave(antiga));
         if (!nova || contrato(nova) !== contrato(antiga)) {

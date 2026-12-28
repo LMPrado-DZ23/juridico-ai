@@ -1,4 +1,5 @@
 import { gruposPortoes, excecoesPortoes } from "./conferir-matriz-interface.mjs";
+import { clienteGitHub, repositorioEsperado } from "./evidencia-ci.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -62,10 +63,39 @@ export function comparar(antes, depois, { portaoInicial = () => null, aprovacoes
   return { alteracoes, inclusoes: [...new Set(inclusoes)].sort() };
 }
 
-function principal() {
+// A aprovação deve constar na review autenticada do dono no PR deste HEAD.
+// Um registro local sozinho não autoriza nenhuma mudança.
+export async function aprovacoesDoDono(registro, head, consultar) {
+  const aprovadas = new Set();
+  if (typeof consultar !== "function") return aprovadas;
+  const linhas = [...registro.matchAll(/^DENOMINADOR_APROVADO ([\w-]+) ([a-f0-9]{64}) PR (\d+)$/gm)];
+  for (const [, id, resumo, pr] of linhas) {
+    const caminho = "/repos/" + repositorioEsperado + "/pulls/" + pr;
+    const info = await consultar(caminho);
+    if (info.head?.sha !== head || info.head?.repo?.full_name !== repositorioEsperado ||
+        info.base?.repo?.full_name !== repositorioEsperado || info.base?.ref !== "fase/web" ||
+        !info.head?.ref?.startsWith("fatia/")) continue;
+    const reviews = await consultar(caminho + "/reviews?per_page=100");
+    if (!Array.isArray(reviews) || reviews.length >= 100) continue;
+    const doDono = reviews.filter(r => r.user?.login?.toLowerCase() === "lmprado-dz23" &&
+      ["APPROVED","CHANGES_REQUESTED","DISMISSED"].includes(r.state))
+      .sort((a,b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? "") || a.id-b.id);
+    const ultima = doDono.at(-1);
+    const linha = "DENOMINADOR_APROVADO " + id + " " + resumo + " PR " + pr;
+    if (ultima?.state === "APPROVED" && ultima.commit_id === head &&
+        (ultima.body ?? "").split(/\r?\n/).includes(linha)) aprovadas.add(id + ":" + resumo);
+  }
+  return aprovadas;
+}
+
+async function principal() {
   const base = process.argv[process.argv.indexOf("--base") + 1];
   if (!base || !/^[a-f0-9]{40}$/i.test(base)) throw new Error("Informe --base com SHA completo");
   let falhou = false;
+  const registro = readFileSync("docs/checkpoints/CHECKPOINT.md", "utf8");
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding:"utf8" }).trim();
+  const consultar = process.env.GITHUB_TOKEN ? clienteGitHub(process.env.GITHUB_TOKEN) : undefined;
+  const aprovacoesVerificadas = await aprovacoesDoDono(registro, head, consultar);
   for (const arquivo of ["docs/MATRIZ_ACEITE.csv", "docs/frontend/ACEITE.csv"]) {
     const existeNaBase = execFileSync("git", ["ls-tree", "--name-only", base, "--", arquivo], { encoding: "utf8" }).trim();
     if (!existeNaBase) { console.log(arquivo + ": matriz nova"); continue; }
@@ -74,7 +104,7 @@ function principal() {
     const linhasBase = lerCsv(anterior);
     const legados = linhasBase.filter((r) => r.prioridade === "MUST" && r.portao && !portaoValido(r.portao));
     if (legados.length) console.log(arquivo + ": portoes legados invalidos a inicializar: " + legados.map((r) => r.id).join(", "));
-    const resultado = comparar(linhasBase, lerCsv(readFileSync(arquivo, "utf8")), { portaoInicial: arquivo.includes("frontend/") ? (r) => (excecoesPortoes[r.id] ?? gruposPortoes[r.id.match(/^(FE-\d+|F\d+-\d+)/)?.[1]])?.[0] ?? null : () => null });
+    const resultado = comparar(linhasBase, lerCsv(readFileSync(arquivo, "utf8")), { aprovacoesVerificadas, portaoInicial: arquivo.includes("frontend/") ? (r) => (excecoesPortoes[r.id] ?? gruposPortoes[r.id.match(/^(FE-\d+|F\d+-\d+)/)?.[1]])?.[0] ?? null : () => null });
     console.log(arquivo + ": inclusoes MUST " + resultado.inclusoes.join(", "));
     for (const a of resultado.alteracoes) {
       console.log(a.id + " " + a.resumo + (a.aprovado ? " aprovado" : " exige registro do dono e revisao"));
@@ -84,4 +114,4 @@ function principal() {
   if (falhou) process.exitCode = 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal().catch(e => { console.error(e.message); process.exitCode = 1; });

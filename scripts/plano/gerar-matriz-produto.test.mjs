@@ -1,10 +1,11 @@
+import { nomeEtapaCi } from "./evidencia-ci.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { gerar, serializar, lerCsv, verificar, reconciliar, verificarComCi, resumoMust } from "./gerar-matriz-produto.mjs";
+import { gerar, serializar, lerCsv, verificar, reconciliar, verificarComCi, resumoMust, nomeTesteCi, interpretarArgumentos, criarConsultaCi } from "./gerar-matriz-produto.mjs";
 
 const plano = readFileSync(new URL("../../docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md", import.meta.url), "utf8");
 const linhas = gerar(plano);
@@ -50,9 +51,8 @@ test("reconciliaÃ§Ã£o mantÃ©m prova compatÃ­vel e descarta prova de contrato alt
   assert.throws(() => reconciliar(linhas, [antiga, antiga]));
 });
 
-test("matriz versionada corresponde integralmente ao plano", () => {
-  const csv = readFileSync(new URL("../../docs/MATRIZ_ACEITE.csv", import.meta.url), "utf8");
-  assert.deepEqual(verificar(linhas, lerCsv(csv)), []);
+test("matriz gerada faz ida e volta sem acessar CSV", () => {
+  assert.deepEqual(verificar(linhas, lerCsv(serializar(linhas))), []);
 });
 
 function ambiente(t) {
@@ -65,7 +65,7 @@ function ambiente(t) {
   } };
 }
 
-test("PASS exige revisão local existente, íntegra e vinculada", t => {
+test("PASS exige revisÃ£o local existente, Ã­ntegra e vinculada", t => {
   const { base, gravar } = ambiente(t);
   const r = { ...linhas[0], estado: "PASS", sha: "a".repeat(40), data: "2026-12-28" };
   const doc = { id: r.id, portao: r.portao, sha: r.sha, data: r.data, revisor: "revisor de teste", resultado: "aprovado" };
@@ -82,14 +82,14 @@ test("PASS exige revisão local existente, íntegra e vinculada", t => {
 
 test("CI exige consulta de run, job e step e falha sem acesso", async () => {
   const sha = "a".repeat(40);
-  const prova = { run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123", job: "456", teste: "Testes", resultado: "success", branch: "fase/web" };
+  const prova = { run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123", job: "456", teste: nomeTesteCi(linhas[0]), resultado: "success", branch: "fase/web" };
   const r = { ...linhas[0], estado: "CI_VERIFIED", nivel_ci: "branch", sha, data: "2026-12-28", evidencia: JSON.stringify(prova) };
   const run = { id: 123, repository: { full_name: "LMPrado-DZ23/juridico-ai" }, head_sha: sha, head_branch: "fase/web", status: "completed", conclusion: "success" };
-  const job = { id: 456, run_id: 123, head_sha: sha, status: "completed", conclusion: "success", steps: [{ name: "Testes", status: "completed", conclusion: "success" }] };
+  const job = { id: 456, run_id: 123, head_sha: sha, status: "completed", conclusion: "success", steps: [{ name: nomeEtapaCi({ ...linhas[0], teste: nomeTesteCi(linhas[0]) }), status: "completed", conclusion: "success" }] };
   const consultar = async caminho => caminho.includes("/runs/") ? run : job;
   const verificarAncestralidade = async (s, b) => s === sha && b === "fase/web";
   assert.deepEqual(await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade }), []);
-  assert.ok((await verificarComCi([linhas[0]], [r])).length);
+  assert.ok((await verificarComCi([linhas[0]], [r], { verificarAncestralidade })).length);
   job.steps[0].conclusion = "failure";
   assert.ok((await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade })).length);
   job.steps[0].conclusion = "success";
@@ -98,11 +98,11 @@ test("CI exige consulta de run, job e step e falha sem acesso", async () => {
   assert.ok((await verificarComCi([linhas[0]], [r], { verificarAncestralidade, consultar: async () => { throw Error("offline"); } })).length);
 });
 
-test("exceção RQ-53 exige decisão documentada sem registro e altera denominador", t => {
+test("exceÃ§Ã£o RQ-53 exige decisÃ£o documentada sem registro e altera denominador", t => {
   const { base, gravar } = ambiente(t);
   const original = linhas.find(r => r.id === "RQ-53");
   const r = { ...original, estado: "NAO_APLICAVEL", data: "2026-12-28" };
-  const doc = { id: r.id, portao: r.portao, data: r.data, responsavel: "responsável de teste", justificativa: "Decisão G3 de teste", registro_g3: "ausente", opcao_oculta: true, contas: { ChatGPT: "sem_registro", Claude: "sem_registro" } };
+  const doc = { id: r.id, portao: r.portao, data: r.data, responsavel: "responsÃ¡vel de teste", justificativa: "DecisÃ£o G3 de teste", registro_g3: "ausente", opcao_oculta: true, contas: { ChatGPT: "sem_registro", Claude: "sem_registro" } };
   r.evidencia = gravar(doc);
   assert.deepEqual(verificar([original], [r], { base }), []);
   assert.equal(resumoMust([original], [r], { base }).atual, 0);
@@ -117,10 +117,45 @@ test("exceção RQ-53 exige decisão documentada sem registro e altera denominador"
   assert.ok(verificar([{ ...original, id: outro.id }], [outro], { base }).length);
 });
 
-test("relatório identifica inclusão e remoção de MUST por portão", () => {
+test("relatÃ³rio identifica inclusÃ£o e remoÃ§Ã£o de MUST por portÃ£o", () => {
   const novo = { ...linhas[0], id: "RQ-999", prioridade: "MUST" };
   const antigo = { ...linhas[0], prioridade: "MUST" };
   const resumo = resumoMust([antigo], [novo]);
   assert.equal(resumo.removidos.length, 1);
   assert.equal(resumo.incluidos.length, 1);
+});
+
+test("CLI aceita check e alias sem permitir escrita combinada", () => {
+  assert.equal(interpretarArgumentos(["--check"]), "--check");
+  assert.equal(interpretarArgumentos(["--check-ci"]), "--check");
+  assert.equal(interpretarArgumentos(["--check", "--check-ci"]), "--check");
+  assert.throws(() => interpretarArgumentos(["--write", "--check-ci"]));
+});
+
+test("CI rejeita step de outra linha", async () => {
+  const sha = "a".repeat(40);
+  const r = { ...linhas[0], estado: "CI_VERIFIED", nivel_ci: "branch", sha, data: "2026-12-28",
+    evidencia: JSON.stringify({ run: "https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/123",
+      job: "456", teste: nomeTesteCi(linhas[1]), resultado: "success", branch: "fase/web" }) };
+  const run = { id: 123, repository: { full_name: "LMPrado-DZ23/juridico-ai" }, head_sha: sha, head_branch: "fase/web", status: "completed", conclusion: "success" };
+  const job = { id: 456, run_id: 123, head_sha: sha, status: "completed", conclusion: "success",
+    steps: [{ name: nomeEtapaCi({ ...linhas[1], teste: nomeTesteCi(linhas[1]) }), status: "completed", conclusion: "success" }] };
+  const consultar = async caminho => caminho.includes("/runs/") ? run : job;
+  assert.ok((await verificarComCi([linhas[0]], [r], { consultar, verificarAncestralidade: async () => true })).length);
+});
+
+test("check cria consulta somente quando existe CI_VERIFIED", () => {
+  let chamadas = 0;
+  const consulta = async () => ({});
+  const criarCliente = token => {
+    chamadas++;
+    assert.equal(token, "token sintÃ©tico");
+    return consulta;
+  };
+  const opcoes = { token: "token sintÃ©tico", criarCliente };
+  assert.equal(criarConsultaCi(linhas, opcoes), undefined);
+  assert.equal(chamadas, 0);
+  assert.equal(criarConsultaCi([{ ...linhas[0], estado: "CI_VERIFIED" }], opcoes), consulta);
+  assert.equal(chamadas, 1);
+  assert.throws(() => criarConsultaCi([{ estado: "CI_VERIFIED" }], { token: "" }));
 });

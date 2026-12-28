@@ -1,5 +1,7 @@
 import { lerProvaCi, verificarPassManual, verificarCi, clienteGitHub } from "./evidencia-ci.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { resolve, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const colunas = ["id","requisito","motor","prioridade","portao","estado","nivel_ci","sha","evidencia","data","teste","persona","ambiente","resultado_esperado","bloqueio"];
@@ -31,7 +33,23 @@ export function lerCsv(texto) {
   return linhas;
 }
 
-export function conferir(texto) {
+export function provaManualInterface(r, base = process.cwd()) {
+  try {
+    if (!verificarPassManual(r) || !/^[a-f0-9]{40}$/i.test(r.sha ?? "")) return false;
+    const p = JSON.parse(r.evidencia);
+    if (isAbsolute(p.referencia) || !/^[a-f0-9]{64}$/i.test(p.sha256 ?? "")) return false;
+    const raiz = realpathSync(base), arquivo = realpathSync(resolve(raiz, p.referencia));
+    const caminho = relative(raiz, arquivo);
+    if (!caminho || caminho.startsWith("..") || isAbsolute(caminho)) return false;
+    const bytes = readFileSync(arquivo);
+    if (createHash("sha256").update(bytes).digest("hex") !== p.sha256.toLowerCase()) return false;
+    const doc = JSON.parse(bytes.toString("utf8"));
+    return doc.id === r.id && doc.portao === r.portao && doc.sha === r.sha &&
+      doc.data === r.data && doc.revisor === p.revisor && doc.resultado === "aprovado";
+  } catch { return false; }
+}
+
+export function conferir(texto, { base = process.cwd() } = {}) {
   const [cabecalho, ...linhas] = lerCsv(texto);
   const erros = [], ids = new Set(), porPortao = new Map();
   if (!cabecalho || colunas.some(c => !cabecalho.includes(c)) ||
@@ -55,7 +73,7 @@ export function conferir(texto) {
       try { lerProvaCi(r); } catch (erro) { falha(erro.message); }
       if (!["branch","portao"].includes(r.nivel_ci)) falha("CI exige nível");
     } else if (r.nivel_ci) falha("nível CI indevido");
-    if (r.estado === "PASS" && !verificarPassManual(r)) falha("PASS exige data, revisor identific�vel e refer�ncia de revis�o manual");
+    if (r.estado === "PASS" && !provaManualInterface(r, base)) falha("PASS exige data, revisor identific�vel e refer�ncia de revis�o manual");
     if (r.portao && r.prioridade === "MUST") {
       const n = porPortao.get(r.portao) ?? { total: 0, verificados: 0 };
       n.total++;

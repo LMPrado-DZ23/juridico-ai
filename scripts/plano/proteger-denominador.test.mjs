@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { comparar, lerCsv } from "./proteger-denominador.mjs";
+import { comparar, lerCsv, aprovacoesDoDono } from "./proteger-denominador.mjs";
 
 const original = { id: "RQ-1", prioridade: "MUST", requisito: "Texto", portao: "G-WEB-1" };
 test("CSV preserva virgulas e aspas", () => {
@@ -31,4 +31,17 @@ test("protege criterios e testes existentes", () => {
   for (const campo of ["criterio_aceite", "resultado_esperado", "teste", "motor", "persona"]) {
     assert.equal(comparar([a], [{ ...a, [campo]: "alterado" }]).alteracoes.length, 1);
   }
+});
+
+test("aprovacao exige review autenticada do dono no HEAD exato", async () => {
+  const head = "a".repeat(40), hash = "b".repeat(64);
+  const linha = "DENOMINADOR_APROVADO RQ-1 " + hash + " PR 4";
+  const info = { head:{sha:head, ref:"fatia/teste", repo:{full_name:"LMPrado-DZ23/juridico-ai"}},
+    base:{ref:"fase/web", repo:{full_name:"LMPrado-DZ23/juridico-ai"}} };
+  const review = { id:1, state:"APPROVED", commit_id:head, user:{login:"LMPrado-DZ23"}, body:linha };
+  const consulta = (i, r) => async caminho => caminho.includes("/reviews?") ? [r] : i;
+  assert.equal((await aprovacoesDoDono(linha, head, consulta(info, review))).size, 1);
+  assert.equal((await aprovacoesDoDono(linha, head, consulta(info, {...review, user:{login:"outro"}}))).size, 0);
+  assert.equal((await aprovacoesDoDono(linha, head, consulta(info, {...review, commit_id:"c".repeat(40)}))).size, 0);
+  assert.equal((await aprovacoesDoDono(linha, head, undefined)).size, 0);
 });

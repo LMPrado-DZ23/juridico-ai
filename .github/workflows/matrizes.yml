@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 jobs:
   matrizes:
     runs-on: ubuntu-latest
@@ -14,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
@@ -28,6 +30,7 @@ jobs:
           npm run check:matrizes
       - name: Conferir denominador contra a base
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [[ "$BASE" =~ ^[a-f0-9]{40}$ && "$BASE" != "0000000000000000000000000000000000000000" ]]; then
