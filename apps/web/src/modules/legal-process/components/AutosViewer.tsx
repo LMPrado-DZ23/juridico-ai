@@ -42,7 +42,7 @@ export type AutosLeitura = {
 const ReferenciaSchema = z.object({
   id: z.string().min(1),
   versao: z.string().min(1),
-  pagina: z.number().int().positive(),
+  pagina: z.number(),
   inicio: z.number().int().nonnegative(),
   fim: z.number().int().positive(),
   trecho: z.string(),
@@ -78,11 +78,15 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
   const [pagina, setPagina] = useState<AutosPagina | null>(null);
   const [numero, setNumero] = useState(1);
   const [referencia, setReferencia] = useState<AutosReferencia | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [tentativa, setTentativa] = useState(0);
+  const [erroIndice, setErroIndice] = useState<string | null>(null);
+  const [erroPagina, setErroPagina] = useState<string | null>(null);
+  const [tentativaIndice, setTentativaIndice] = useState(0);
+  const [tentativaPagina, setTentativaPagina] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [aberturas, setAberturas] = useState(0);
   const trechoRef = useRef<HTMLElement>(null);
+  const paginaRef = useRef<HTMLParagraphElement>(null);
+  const focarPagina = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,7 +94,8 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
     setPagina(null);
     setReferencia(null);
     setNumero(1);
-    setErro(null);
+    setErroIndice(null);
+    setErroPagina(null);
     setCarregando(true);
     leitura
       .indice(processId, controller.signal)
@@ -102,18 +107,18 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setErro(mensagemErro(error));
+          setErroIndice(mensagemErro(error));
           setCarregando(false);
         }
       });
     return () => controller.abort();
-  }, [processId, leitura, tentativa]);
+  }, [processId, leitura, tentativaIndice]);
 
   useEffect(() => {
     if (!indice || indice.totalPaginas === 0) return;
     const controller = new AbortController();
     setPagina(null);
-    setErro(null);
+    setErroPagina(null);
     setCarregando(true);
     leitura
       .pagina(processId, indice.versao, numero, controller.signal)
@@ -130,12 +135,12 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setErro(mensagemErro(error));
+          setErroPagina(mensagemErro(error));
           setCarregando(false);
         }
       });
     return () => controller.abort();
-  }, [processId, leitura, indice, numero]);
+  }, [processId, leitura, indice, numero, tentativaPagina]);
 
   function abrirReferencia(ref: AutosReferencia) {
     if (
@@ -146,6 +151,7 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
       ref.pagina > indice.totalPaginas
     )
       return;
+    focarPagina.current = false;
     setReferencia(ref);
     setAberturas((n) => n + 1);
     setNumero(ref.pagina);
@@ -168,111 +174,178 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
     if (destaque && referencia && aberturas > 0) trechoRef.current?.focus();
   }, [destaque, referencia, aberturas]);
 
+  useEffect(() => {
+    if (!carregando && focarPagina.current && indice) {
+      focarPagina.current = false;
+      paginaRef.current?.focus();
+    }
+  }, [carregando, indice, pagina, erroPagina]);
+
   function navegar(n: number) {
+    focarPagina.current = true;
     setReferencia(null);
     setNumero(n);
+  }
+
+  function motivoReferencia(ref: AutosReferencia) {
+    if (!indice || ref.versao !== indice.versao) return "Referência de outra versão.";
+    if (!Number.isSafeInteger(ref.pagina) || ref.pagina < 1 || ref.pagina > indice.totalPaginas)
+      return "Página fora do intervalo disponível.";
+    return null;
   }
 
   return (
     <div className="space-y-4">
       <p role="status" className="sr-only">
-        {destaque && referencia
-          ? `Referência ${referencia.id}, página ${referencia.pagina}, trecho localizado.`
-          : ""}
+        {carregando
+          ? "Carregando autos…"
+          : destaque && referencia
+            ? `Referência ${referencia.id}, página ${referencia.pagina}, trecho localizado.`
+            : pagina?.ocrConfianca != null && pagina.ocrConfianca < 0.8
+              ? "Confira o texto desta página com o documento original."
+              : indice?.totalPaginas === 0
+                ? "Nenhuma página disponível."
+                : referencia && pagina
+                  ? "O trecho da referência não corresponde ao texto disponível."
+                  : indice?.incompletos
+                    ? "Autos incompletos. Há conteúdo pendente de revisão."
+                    : ""}
       </p>
-      {carregando && <p role="status">Carregando autos…</p>}
-      {erro && (
-        <div role="alert" className="space-y-2 rounded-md border p-3">
-          <p>{erro}</p>
-          <Button variant="outline" onClick={() => setTentativa((n) => n + 1)}>
+      <p role="alert" className="sr-only">
+        {erroIndice || erroPagina || ""}
+      </p>
+      {carregando && <p>Carregando autos…</p>}
+      {erroIndice && (
+        <div className="space-y-2 rounded-md border p-3">
+          <p>{erroIndice}</p>
+          <Button type="button" variant="outline" onClick={() => setTentativaIndice((n) => n + 1)}>
             Tentar novamente
           </Button>
         </div>
       )}
-      {indice && !erro && (
+      {indice && !erroIndice && (
         <>
           {indice.incompletos && (
-            <p role="status" className="rounded-md border p-3">
+            <p className="rounded-md border p-3">
               Autos incompletos. Há conteúdo pendente de processamento ou revisão.
             </p>
           )}
           {indice.totalPaginas === 0 ? (
-            <p role="status">Nenhuma página disponível.</p>
+            <p>Nenhuma página disponível.</p>
           ) : (
             <nav aria-label="Navegação dos autos" className="flex flex-wrap items-center gap-2">
-              <Button variant="outline" disabled={numero <= 1} onClick={() => navegar(numero - 1)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={carregando || numero <= 1}
+                onClick={() => navegar(numero - 1)}
+              >
                 Anterior
               </Button>
               <span aria-live="polite">
                 Página {numero} de {indice.totalPaginas}
               </span>
               <Button
+                type="button"
                 variant="outline"
-                disabled={numero >= indice.totalPaginas}
+                disabled={carregando || numero >= indice.totalPaginas}
                 onClick={() => navegar(numero + 1)}
               >
                 Próxima
               </Button>
             </nav>
           )}
-          {pagina && pagina.pagina === numero && pagina.versao === indice.versao && (
-            <section
-              aria-label={`Texto da página ${pagina.pagina}`}
-              className="space-y-2 rounded-md border p-3"
-            >
-              <p className="text-xs text-muted-foreground">Versão {pagina.versao}</p>
-              {pagina.ocrConfianca !== null && pagina.ocrConfianca < 0.8 && (
-                <p role="status">
-                  OCR de baixa confiança. Confira o texto com o documento original.
-                </p>
-              )}
-              {pagina.texto === null ? (
-                <p>Texto desta página ainda indisponível.</p>
-              ) : (
-                <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                  {destaque && referencia ? (
-                    <>
-                      {pagina.texto.slice(0, referencia.inicio)}
-                      <mark ref={trechoRef} tabIndex={-1}>
-                        {referencia.trecho}
-                      </mark>
-                      {pagina.texto.slice(referencia.fim)}
-                    </>
-                  ) : (
-                    pagina.texto
-                  )}
-                </div>
-              )}
-              {referencia && !destaque && (
-                <p role="status">
-                  O trecho da referência não corresponde ao texto disponível. Confira a fonte.
-                </p>
-              )}
-            </section>
-          )}
+          <div aria-busy={carregando} className="space-y-2">
+            {indice.totalPaginas > 0 && (
+              <p
+                ref={paginaRef}
+                tabIndex={-1}
+                className="font-medium focus:outline-2 focus:outline-offset-2"
+              >
+                Página {numero}
+              </p>
+            )}
+            {erroPagina && (
+              <div className="space-y-2 rounded-md border p-3">
+                <p>{erroPagina}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    focarPagina.current = true;
+                    setTentativaPagina((n) => n + 1);
+                  }}
+                >
+                  Tentar novamente
+                </Button>
+              </div>
+            )}
+            {pagina && pagina.pagina === numero && pagina.versao === indice.versao && (
+              <section
+                aria-label={`Texto da página ${pagina.pagina}`}
+                aria-busy={carregando}
+                className="space-y-2 rounded-md border p-3"
+              >
+                <p className="text-xs text-muted-foreground">Versão {pagina.versao}</p>
+                {pagina.ocrConfianca !== null && pagina.ocrConfianca < 0.8 && (
+                  <p>OCR de baixa confiança. Confira o texto com o documento original.</p>
+                )}
+                {pagina.texto === null ? (
+                  <p>Texto desta página ainda indisponível.</p>
+                ) : (
+                  <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                    {destaque && referencia ? (
+                      <>
+                        {pagina.texto.slice(0, referencia.inicio)}
+                        <mark
+                          ref={trechoRef}
+                          tabIndex={-1}
+                          className="focus:outline-2 focus:outline-offset-2"
+                        >
+                          {referencia.trecho}
+                        </mark>
+                        {pagina.texto.slice(referencia.fim)}
+                      </>
+                    ) : (
+                      pagina.texto
+                    )}
+                  </div>
+                )}
+                {referencia && !destaque && (
+                  <p>
+                    O trecho da referência não corresponde ao texto disponível. Confira a fonte.
+                  </p>
+                )}
+              </section>
+            )}
+          </div>
           <section aria-label="Referências" className="space-y-2">
             <h2 className="text-sm font-semibold">Referências</h2>
             {indice.referencias.length === 0 ? (
               <p className="text-xs text-muted-foreground">Nenhuma referência disponível.</p>
             ) : (
               <ul className="space-y-1">
-                {indice.referencias.map((ref) => (
-                  <li key={ref.id}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={
-                        ref.versao !== indice.versao ||
-                        ref.pagina < 1 ||
-                        ref.pagina > indice.totalPaginas ||
-                        !Number.isSafeInteger(ref.pagina)
-                      }
-                      onClick={() => abrirReferencia(ref)}
-                    >
-                      Página {ref.pagina} · {ref.id}
-                    </Button>
-                  </li>
-                ))}
+                {indice.referencias.map((ref) => {
+                  const motivo = motivoReferencia(ref);
+                  return (
+                    <li key={ref.id}>
+                      {motivo ? (
+                        <p>
+                          Página {ref.pagina} · {ref.id} — {motivo}
+                        </p>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => abrirReferencia(ref)}
+                        >
+                          Página {ref.pagina} · {ref.id}
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
