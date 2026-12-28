@@ -61,6 +61,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
   const newCaseButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [recovery, setRecovery] = useState<"complete" | "partial" | null>(null);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
   const [assunto, setAssunto] = useState("");
   const [assuntoLabel, setAssuntoLabel] = useState("");
@@ -365,6 +366,24 @@ function ProcessesListContent({ scope }: { scope: string }) {
           </AlertDescription>
         </Alert>
       )}
+      {recovery && (
+        <Alert role="status">
+          <AlertTitle>Cadastro anterior sem confirmação</AlertTitle>
+          <AlertDescription>
+            Confira se o caso já existe antes de retomar o rascunho.
+            {recovery === "partial" &&
+              " A lista pode estar incompleta. Consulte também outra fonte."}
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2"
+              onClick={() => setIsDialogOpen(true)}
+            >
+              Retomar rascunho
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
       <Alert role="status" aria-live="polite">
         <AlertTitle>Completude dos autos não é determinada nesta lista</AlertTitle>
         <AlertDescription>
@@ -533,6 +552,18 @@ function ProcessesListContent({ scope }: { scope: string }) {
             open={isDialogOpen}
             onOpenChange={setIsDialogOpen}
             onReturnFocus={() => newCaseButton.current?.focus()}
+            onReset={() => setRecovery(null)}
+            onReviewList={async () => {
+              const result = await base.refetch();
+              if (result.isError || !result.data) return "failed";
+              limparFiltros();
+              const status =
+                result.data.total !== null && result.data.total === result.data.items.length
+                  ? "complete"
+                  : "partial";
+              setRecovery(status);
+              return status;
+            }}
           />
         </PermissionGate>
       ) : null}

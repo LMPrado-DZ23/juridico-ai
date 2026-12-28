@@ -33,20 +33,29 @@ export function NewCaseDialog({
   open,
   onOpenChange,
   onReturnFocus,
+  onReviewList,
+  onReset,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onReturnFocus?: () => void;
+  onReviewList?: () => Promise<"complete" | "partial" | "failed">;
+  onReset?: () => void;
 }) {
   const create = useCreateProcess();
   const online = useOnlineStatus();
   const [data, setData] = useState(initialData);
   const [error, setError] = useState("");
+  const [titleError, setTitleError] = useState("");
+  const [checkingList, setCheckingList] = useState(false);
+  const [reviewResult, setReviewResult] = useState<"complete" | "partial" | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const sending = useRef(false);
+  const checking = useRef(false);
   const titleRef = useRef<HTMLInputElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (confirmDiscard) continueRef.current?.focus();
   }, [confirmDiscard]);
@@ -55,8 +64,11 @@ export function NewCaseDialog({
   function reset() {
     setData(initialData());
     setError("");
+    setTitleError("");
     setConfirmDiscard(false);
     setUncertain(false);
+    setReviewResult(null);
+    onReset?.();
   }
 
   function requestClose(next: boolean) {
@@ -70,14 +82,15 @@ export function NewCaseDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current || !online || uncertain || confirmDiscard) return;
+    if (sending.current || checking.current || !online || uncertain || confirmDiscard) return;
     if (!data.title.trim()) {
-      setError("Informe um título para o caso.");
+      setTitleError("Informe um título para o caso.");
       titleRef.current?.focus();
       return;
     }
     sending.current = true;
     setError("");
+    setTitleError("");
     try {
       await create.mutateAsync({ ...data, title: data.title.trim() });
       reset();
@@ -95,6 +108,7 @@ export function NewCaseDialog({
           "payload_too_large",
         ].includes(cause.kind);
       setUncertain(!definitive);
+      setReviewResult(null);
       setError(
         definitive
           ? "Não foi possível cadastrar o caso. Confira os dados e sua permissão antes de tentar novamente."
@@ -107,7 +121,28 @@ export function NewCaseDialog({
 
   function update<K extends keyof ProcessFormData>(key: K, value: ProcessFormData[K]) {
     setData((previous) => ({ ...previous, [key]: value }));
-    if (key === "title" && !uncertain) setError("");
+    if (key === "title") setTitleError("");
+  }
+
+  async function reviewList() {
+    if (!onReviewList || checking.current || sending.current) return;
+    checking.current = true;
+    setReviewResult(null);
+    setCheckingList(true);
+    try {
+      const result = await onReviewList();
+      if (result === "failed") {
+        setError("Não foi possível atualizar a lista. Confira novamente antes de reenviar.");
+      } else {
+        setReviewResult(result);
+        onOpenChange(false);
+      }
+    } catch {
+      setError("Não foi possível atualizar a lista. Confira novamente antes de reenviar.");
+    } finally {
+      checking.current = false;
+      setCheckingList(false);
+    }
   }
 
   return (
@@ -136,8 +171,8 @@ export function NewCaseDialog({
                 id="case-title"
                 ref={titleRef}
                 aria-required="true"
-                aria-invalid={!!error && !data.title.trim()}
-                aria-describedby={error ? "case-error" : undefined}
+                aria-invalid={!!titleError}
+                aria-describedby={titleError ? "case-title-error" : undefined}
                 maxLength={240}
                 value={data.title}
                 onChange={(e) => update("title", e.target.value)}
@@ -217,16 +252,49 @@ export function NewCaseDialog({
             </div>
           </div>
           {!online && <p role="status">Sem conexão. Seus dados permanecem neste formulário.</p>}
-          {error && (
-            <p id="case-error" role="alert">
-              {error}
+          {titleError && (
+            <p id="case-title-error" role="alert">
+              {titleError}
             </p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {uncertain && onReviewList && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={checkingList}
+              onClick={() => void reviewList()}
+            >
+              {checkingList ? "Atualizando lista…" : "Atualizar e conferir a lista"}
+            </Button>
+          )}
+          {uncertain && reviewResult === "partial" && (
+            <p role="status">
+              A lista pode estar incompleta. Confirme o cadastro também por outra fonte antes de
+              reenviar.
+            </p>
+          )}
+          {uncertain && reviewResult && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={checkingList}
+              onClick={() => {
+                if (checking.current) return;
+                reset();
+                onOpenChange(false);
+              }}
+            >
+              Caso já criado, encerrar rascunho
+            </Button>
           )}
           {uncertain && (
             <Button
               type="button"
               variant="outline"
+              disabled={checkingList || !reviewResult}
               onClick={() => {
+                if (checking.current || !reviewResult) return;
                 setUncertain(false);
                 setError("");
               }}
@@ -248,7 +316,10 @@ export function NewCaseDialog({
                   ref={continueRef}
                   type="button"
                   variant="outline"
-                  onClick={() => setConfirmDiscard(false)}
+                  onClick={() => {
+                    setConfirmDiscard(false);
+                    cancelRef.current?.focus();
+                  }}
                 >
                   Continuar preenchendo
                 </Button>
@@ -267,6 +338,7 @@ export function NewCaseDialog({
           )}
           <DialogFooter>
             <Button
+              ref={cancelRef}
               type="button"
               variant="outline"
               disabled={create.isPending}

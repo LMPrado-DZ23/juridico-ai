@@ -44,12 +44,18 @@ describe("cadastro acessível de caso", () => {
 
   it("bloqueia repetição quando não há confirmação do servidor", async () => {
     mocks.mutate.mockRejectedValue(new Error("Falha de rede"));
-    render(<NewCaseDialog open onOpenChange={vi.fn()} />);
+    render(<NewCaseDialog open onOpenChange={vi.fn()} onReviewList={async () => "complete"} />);
     fireEvent.change(screen.getByLabelText("Título do caso"), { target: { value: "Rascunho" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("evitar duplicidade");
     expect(screen.getByRole("button", { name: "Salvar caso" })).toBeDisabled();
     expect(screen.getByLabelText("Título do caso")).toHaveValue("Rascunho");
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar e conferir a lista" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Conferi a lista e posso tentar novamente" }),
+      ).toBeEnabled(),
+    );
     fireEvent.click(
       screen.getByRole("button", { name: "Conferi a lista e posso tentar novamente" }),
     );
@@ -98,7 +104,7 @@ describe("cadastro acessível de caso", () => {
     fireEvent.submit(title.closest("form")!);
     expect(title).toHaveFocus();
     expect(title).toHaveAttribute("aria-invalid", "true");
-    expect(title).toHaveAttribute("aria-describedby", "case-error");
+    expect(title).toHaveAttribute("aria-describedby", "case-title-error");
     fireEvent.change(title, { target: { value: "Caso" } });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -113,5 +119,78 @@ describe("cadastro acessível de caso", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(close).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Descartar dados" })).not.toBeInTheDocument();
+  });
+
+  it("atualiza a lista antes de fechar sem liberar um novo envio", async () => {
+    const close = vi.fn();
+    const review = vi.fn().mockResolvedValue("partial");
+    mocks.mutate.mockRejectedValue(new Error("Falha de rede"));
+    render(<NewCaseDialog open onOpenChange={close} onReviewList={review} />);
+    fireEvent.change(screen.getByLabelText("Título do caso"), { target: { value: "Caso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
+    await screen.findByText(/Não foi possível confirmar o cadastro/);
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar e conferir a lista" }));
+    await waitFor(() => expect(close).toHaveBeenCalledWith(false));
+    expect(review).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Salvar caso" })).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("lista pode estar incompleta");
+  });
+
+  it("mantém erro geral separado da validação do título", async () => {
+    mocks.mutate.mockRejectedValue(new ApiClientError("forbidden", "Sem permissão"));
+    render(<NewCaseDialog open onOpenChange={vi.fn()} />);
+    const title = screen.getByLabelText("Título do caso");
+    fireEvent.change(title, { target: { value: "Caso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
+    await screen.findByRole("alert");
+    expect(title).not.toHaveAttribute("aria-describedby");
+    fireEvent.change(title, { target: { value: "Outro título" } });
+    expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível cadastrar");
+  });
+
+  it("não libera confirmação durante a consulta e permite encerrar o rascunho", async () => {
+    let finish!: (value: "partial") => void;
+    const review = vi.fn(
+      () =>
+        new Promise<"partial">((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const close = vi.fn();
+    mocks.mutate.mockRejectedValue(new Error("Falha de rede"));
+    const { rerender } = render(<NewCaseDialog open onOpenChange={close} onReviewList={review} />);
+    fireEvent.change(screen.getByLabelText("Título do caso"), { target: { value: "Caso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
+    await screen.findByText(/Não foi possível confirmar o cadastro/);
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar e conferir a lista" }));
+    expect(
+      screen.getByRole("button", { name: "Conferi a lista e posso tentar novamente" }),
+    ).toBeDisabled();
+    finish("partial");
+    await waitFor(() => expect(close).toHaveBeenCalledWith(false));
+    rerender(<NewCaseDialog open onOpenChange={close} onReviewList={review} />);
+    fireEvent.click(screen.getByRole("button", { name: "Caso já criado, encerrar rascunho" }));
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(mocks.mutate).toHaveBeenCalledOnce();
+  });
+
+  it("invalida a consulta anterior quando a atualização falha", async () => {
+    const review = vi.fn().mockResolvedValueOnce("complete").mockResolvedValueOnce("failed");
+    mocks.mutate.mockRejectedValue(new Error("Falha de rede"));
+    render(<NewCaseDialog open onOpenChange={vi.fn()} onReviewList={review} />);
+    fireEvent.change(screen.getByLabelText("Título do caso"), { target: { value: "Caso" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar caso" }));
+    await screen.findByText(/Não foi possível confirmar o cadastro/);
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar e conferir a lista" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Conferi a lista e posso tentar novamente" }),
+      ).toBeEnabled(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Atualizar e conferir a lista" }));
+    await screen.findByText(/Não foi possível atualizar a lista/);
+    expect(
+      screen.getByRole("button", { name: "Conferi a lista e posso tentar novamente" }),
+    ).toBeDisabled();
   });
 });
