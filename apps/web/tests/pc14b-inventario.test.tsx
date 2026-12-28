@@ -56,6 +56,17 @@ function mostrar(estado: Record<string, unknown>) {
 afterEach(cleanup);
 
 describe("PC14B inventário", () => {
+  it("não anuncia 100% enquanto houver páginas pendentes", () => {
+    mostrar({
+      data: {
+        ...parcial,
+        paginas: { pendente: 1, processando: 0, pronta: 199, falhou: 0, ilegivel: 0 },
+        completude: { ...parcial.completude, paginas_contabilizadas: 199, paginas_total: 200 },
+      },
+    });
+    const progresso = screen.getByRole("progressbar", { name: "Completude de páginas" });
+    expect(progresso.getAttribute("aria-valuetext")).toBe("99%");
+  });
   it("recusa contagens incompatíveis com os totais", () => {
     expect(InventarioSchema.safeParse(parcial).success).toBe(true);
     expect(

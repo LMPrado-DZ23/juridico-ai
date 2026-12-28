@@ -134,7 +134,7 @@ function ContagemCard({
   contabilizados: number;
   total: number;
 }) {
-  const percentual = total > 0 ? Math.min(100, Math.round((contabilizados / total) * 100)) : null;
+  const percentual = total > 0 ? Math.min(100, Math.floor((contabilizados / total) * 100)) : null;
 
   return (
     <div
@@ -380,9 +380,7 @@ export function InventoryTab({ processId }: { processId: string }) {
                               className="h-4 w-4 shrink-0 text-muted-foreground"
                               aria-hidden="true"
                             />
-                            <span className="truncate" title={arquivo.nome}>
-                              {arquivo.nome}
-                            </span>
+                            <span className="break-words">{arquivo.nome}</span>
                           </div>
                         </TableHead>
                         <TableCell>{arquivo.aceito}</TableCell>
