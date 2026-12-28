@@ -47,6 +47,7 @@ describe("escopo do programa PC", () => {
     "/aprovacoes",
     "/auditoria",
     "/ajuda",
+    "/notificacoes",
   ])("mantém rota existente de lançamento %s", (path) =>
     expect(isInProgramScope(path, "pc")).toBe(true),
   );

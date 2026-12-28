@@ -4,6 +4,7 @@ import { PushSettings } from "@/modules/notifications/PushSettings";
 import { NotificationInbox } from "@/modules/notifications/NotificationInbox";
 import { createInboxPort, INBOX_BACKEND_HOMOLOGADO } from "@/modules/notifications/inbox-service";
 import { useMemo } from "react";
+import { resolveProductSurface } from "@/lib/program-scope";
 import { rememberLoginDestination } from "@/services/auth/login-destination";
 
 export const Route = createFileRoute("/notificacoes")({
@@ -47,7 +48,13 @@ function NotificationsPage() {
     <main className="mx-auto max-w-4xl space-y-6 px-5 py-8">
       <h1 className="text-3xl font-semibold">Notificações</h1>
       <NotificationInbox key={`${userId ?? ""}:${companyId ?? ""}`} port={port} />
-      <PushSettings />
+      {resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE) === "pc" ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          Os avisos do Windows com o programa fechado dependem da instalação do programa.
+        </p>
+      ) : (
+        <PushSettings />
+      )}
     </main>
   );
 }

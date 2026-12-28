@@ -222,6 +222,12 @@ const PILOT_MENU: MenuGroup[] = [
     group: "Suporte",
     items: [
       {
+        title: "Avisos",
+        icon: Bell,
+        path: "/notificacoes",
+        keywords: ["avisos", "notificacoes"],
+      },
+      {
         title: "Ajuda",
         icon: CircleHelp,
         path: "/ajuda",

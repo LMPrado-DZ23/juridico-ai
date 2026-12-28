@@ -3180,3 +3180,7 @@ O run 52368013933 voltou a falhar no Chromium autenticado, embora API e guardiã
 ## PC-17 — ajuda no programa
 
 A rota autenticada de ajuda e o menu do programa agora abrem a busca local de orientações na superfície PC. A superfície Web preserva a página existente. Testes focados de ajuda e escopo 41/41 aprovados, TypeScript e ESLint dos arquivos alterados aprovados. Homologação visual e revisão exigida continuam pendentes. Demais telas da PC-17 ainda precisam de homologação integral.
+
+## PC-17 — avisos na superfície do programa
+
+A navegação inclui Avisos e a tela deixa de oferecer push do navegador no programa para PC. Avisos com o Windows fechado dependem da instalação nativa. TypeScript e ESLint passaram. EVIDENCE: escopo e ajuda, 42 testes, PASS, exit 0. Homologação visual e revisões independentes continuam pendentes.

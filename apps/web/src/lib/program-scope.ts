@@ -24,6 +24,7 @@ const pcRoutes = new Set([
   "/minha-empresa",
   "/auditoria",
   "/perfil",
+  "/notificacoes",
   "/ajuda",
 ]);
 

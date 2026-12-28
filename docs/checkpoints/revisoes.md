@@ -672,3 +672,7 @@ PC-01: revisao funcional independente confirmou a correcao do componente raiz e 
 ## PC-17 — navegação de ajuda
 
 Verificação local de ajuda e escopo aprovada. Revisores de interface, acessibilidade, Qwen e Antigravity ainda devem avaliar a integração.
+
+## PC-17 — avisos na superfície do programa
+
+Revisão de código e acessibilidade independente pendente para esta alteração. Testes locais não substituem os pareceres exigidos.
