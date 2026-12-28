@@ -137,7 +137,9 @@ export function registerW1PilotSurfaces() {
         });
         await test.step("Fila de aprovação", async () => {
           await navigate(page, "/aprovacoes");
-          await expect(page.getByRole("heading", { name: "Fila de aprovação" })).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Fila de aprovação", level: 1, exact: true }),
+          ).toBeVisible();
           await expect(page.getByText("Critérios da fila")).toBeVisible();
         });
         await test.step("Administração", async () => {

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, errors, type Page } from "@playwright/test";
 
 type SessionFixture = {
   subject: string;
@@ -96,22 +96,19 @@ export async function gotoAuthenticated(page: Page, path: string) {
   }, path);
 }
 
-const overlayHandlers = new WeakSet<Page>();
-
+// O tour aparece depois da validacao do perfil. Aguarde sua abertura antes
+// de interagir com outros dialogos. O marcador existe apenas neste documento.
 export async function dismissFirstRunOverlays(page: Page) {
-  const overlays = [
-    page.getByRole("button", { name: "Pular tour", exact: true }),
-    page.getByRole("button", { name: "Rejeitar", exact: true }),
-  ];
-  if (!overlayHandlers.has(page)) {
-    for (const overlay of overlays) {
-      // Um aviso pode abrir depois da navegacao. O Playwright o fecha antes
-      // da proxima acao, usando o controle disponivel na propria interface.
-      await page.addLocatorHandler(overlay, async () => {
-        await overlay.click();
-      });
-    }
-    overlayHandlers.add(page);
+  if (await page.evaluate(() => Reflect.get(window, "__e2eTourHandled") === true)) return;
+  const tour = page.getByRole("button", { name: "Pular tour", exact: true });
+  try {
+    await tour.waitFor({ state: "visible", timeout: 5000 });
+    await tour.click();
+    await expect(tour).toBeHidden();
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+    // Algumas rotas, como o portal, nao montam o tour.
+    if (await tour.isVisible()) throw error;
   }
-  for (const overlay of overlays) await expect(overlay).toBeHidden();
+  await page.evaluate(() => Reflect.set(window, "__e2eTourHandled", true));
 }

@@ -379,6 +379,7 @@ test.describe("Central MCP autenticada", () => {
     await page.getByLabel("Senha", { exact: true }).fill("synthetic-e2e-password");
     await page.getByRole("button", { name: "Entrar com senha" }).click();
     await expect(page).toHaveURL(/\/portal-cliente\/processos\/?$/, { timeout: 20_000 });
+    await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
       timeout: 45_000,
     });
@@ -538,7 +539,10 @@ test.describe("Central MCP autenticada", () => {
       return url.pathname === "/api/v1/casos/busca" && item.request().method() === "POST";
     });
     await search.fill("Caso E2E");
-    expect((await response).status()).toBe(200);
+    const searchResponse = await response;
+    expect(searchResponse.status()).toBe(200);
+    const searchPayload = await searchResponse.json();
+    expect(searchPayload.items.map((item: { id: string }) => item.id)).toContain(CASE_A);
     const results = page.getByRole("region", { name: "Processos encontrados" });
     await expect(results.getByRole("button", { name: /Caso E2E A/ })).toBeVisible();
     await expect(results.getByRole("button", { name: /Caso E2E B/ })).toHaveCount(0);
