@@ -1,6 +1,6 @@
 # Mapa do produto DZ23 Jurídico AI
 
-Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**. O que já existe está no `GOAL.md` §2. O programa é aberto e gratuito; só pede, uma vez, a chave de ativação que o dono envia.
+Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**. O que já existe está no `GOAL.md` §2. O programa é gratuito, e o código será aberto quando o dono publicar a licença; só pede, uma vez, a chave de ativação que o dono envia.
 
 > Conta pessoal de IA vale nos casos do programa da própria pessoa. No PC central, em casos compartilhados, usa-se a chave da empresa ou o modelo local (plano §15.7).
 

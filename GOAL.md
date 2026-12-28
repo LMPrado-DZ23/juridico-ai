@@ -272,7 +272,7 @@ Resumo; a lista completa está no plano §34.2. Peça cada item no início da et
 - Programa para Windows primeiro, e só ele; sem site.
 - Base Mike; todas as funções planejadas mantidas, mais os ganhos da base (plano §5.6).
 - Nome e logotipo do DZ23 em tudo.
-- Código aberto, sem venda, com chave de ativação gratuita enviada pelo dono.
+- Gratuito e sem venda; código aberto depois que o dono publicar a licença; com chave de ativação gratuita enviada pelo dono.
 - IA da pessoa, por conta, chave ou modelo local; integrações pelo plano §11.15.
 - Executor Codex; revisores Qwen, Antigravity e Claude.
 - Repositório público; push e PR automáticos de fatia e fase; `main` só do dono.
