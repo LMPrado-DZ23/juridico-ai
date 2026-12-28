@@ -1,3 +1,11 @@
+## PC-10 — uso observado
+
+Codex e revisores internos em leitura. Qwen recusado pelo roteamento antes de execução; Antigravity encerrou por tempo limite. Custos externos não mensurados.
+
+## PC-10 — preservação da matriz
+
+Verificações locais sem cobrança externa identificada. Revisões internas solicitadas. Qwen e Antigravity não tiveram parecer contabilizado nesta rodada. Custo externo não mensurado.
+
 # Custo de IA por fatia e por fase
 
 Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10). Custo acima de 3× a estimativa gera aviso ao dono; anomalia (ciclo, 10× ou dobro da média diária acima do piso) para o loop.

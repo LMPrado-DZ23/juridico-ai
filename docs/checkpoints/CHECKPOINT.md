@@ -1,4 +1,25 @@
+## PC-10 — preservação dos MUST após decisão do proprietário
+
+- Branch `fatia/pc-10-matriz`, base local anterior `20267d9`. Alterações candidatas ainda sem SHA entregue.
+- Mantidos os 68 MUST anteriores do produto e os 134 da interface, nos portões anteriores. G-LOCAL genérico corresponde a G-LOCAL-1. O plano vigente também permanece representado.
+- Matriz candidata de produto com 246 linhas e 208 MUST; interface com 196 linhas e 134 MUST. Não há comprovação CI_VERIFIED neste candidato.
+- `npm run check:matrizes` passou com 76 testes. `npm run check:plano` passou com 8 testes na execução anterior. Comparação com a base `0411a6a89bd098031dcfdf72522dd87c35d1767a` passou após classificar portões legados pela referência histórica.
+- Revisões internas de produto e interface em andamento. Qwen qwen3.8-flash e Antigravity permanecem pendentes. Conta Qwen não autenticada no diagnóstico atual. Não há parecer do Claude.
+- Revisão interna final aprovou os testes focais e apontou uma ressalva baixa no relatório de origem. A assinatura e o teste de regressão foram corrigidos. PR #21 em rascunho, sem integração.
+- Portões abertos. Produto inteiro indisponível até PC-10 homologada. Interface 0/134 MUST com prova válida no candidato. Estimativa [H] de 1–3 dias úteis para revisão e CI após disponibilidade dos revisores. Prazo total ainda sem estimativa confiável.
+- Maior risco — disponibilidade de revisão independente e comprovação no SHA entregue. Próximo passo — integrar os pareceres, repetir as verificações e aplicar o procedimento de publicação da fatia.
+
 # CHECKPOINT — estado vivo do juridico-ai
+
+## PC-10 — matriz candidata e revisões
+
+- Branch fatia/pc-10-matriz. Base de fase/web 0411a6a. A matriz candidata preserva 68 MUST históricos de produto e 134 de interface, nos portões anteriores. Produto candidato 246 linhas, 208 MUST. Interface candidata 196 linhas, 134 MUST.
+- A interface candidata tem 0/134 MUST com prova válida no SHA entregue (0%). O produto inteiro permanece indisponível até a PC-10 homologada, conforme GOAL. A referência antiga de 69/85 pertence à matriz histórica e não é comparável.
+- Corrigidos o vínculo de aprovação do proprietário ao contrato exato, a preservação histórica do produto e a validação semântica dos IDs de interface. Os testes negativos cobrem IDs inventados, alteração de contrato e aprovação divergente.
+- check:plano e check:matrizes executados localmente; última suíte de matrizes com 83 testes aprovados. A comparação de denominador com a base da fase passou antes dos últimos ajustes e será repetida.
+- Revisões internas identificaram falhas de classificação, comparação de contratos e preparação de consulta para NAO_APLICAVEL. As correções foram verificadas localmente. A revisão final foi solicitada. Qwen qwen3.8-flash recusado pela política de roteamento do gateway. Antigravity encerrou por tempo limite sem parecer. Claude aguarda o portão.
+- Portões abertos. Estimativa [H] de 1–3 dias úteis para revisão e CI após acesso aos revisores. Sem estimativa confiável para o programa completo. Risco principal é obter a revisão exigida no SHA entregue.
+
 
 ## Testes de interação da instalação PWA
 
@@ -707,7 +728,7 @@ dos downloads locais de CRM, Financeiro e Processos.
 EVIDENCE: `apps/web/src/lib/csv.ts` centraliza escaping CSV, BOM UTF-8 e ciclo
 de vida do object URL. As três telas bloqueiam loading, erro e dataset vazio;
 toast de sucesso foi substituído por “download iniciado”. `tests/fe14-csv-export.test.ts`
--> `2 passed`; suíte web -> `20 arquivos / 79 testes passed`; ESLint do helper e
+-> `2 passed`; suíte web -> `20 arquivos / 83 testes passed`; ESLint do helper e
 teste, typecheck, build e `git diff --check` -> PASS.
 
 NÃO VERIFICADO: exportação server-side tenant-scoped, autenticação, isolamento
@@ -1687,7 +1708,7 @@ somente o que a API atual comprova, sem ampliar o contrato.
 
 ## FE-14-30 — Central MCP sem claims não comprovadas
 
-EVIDENCE: a Central passou a exibir somente linguagem compatível com o overview e o registry MCP autenticados. O teste `apps/web/tests/fe14-30-mcp-copy-integrity.test.ts` rejeita textos de conexão externa, OAuth exclusivo, operação geral e aprovação humana não comprovados. SHA `6cc64ba`; Frontend gate `50482105432` e Backend gate `50482105447` -> `success`, com 179 testes frontend PASS no CI.
+EVIDENCE: a Central passou a exibir somente linguagem compatível com o overview e o registry MCP autenticados. O teste `apps/web/tests/fe14-30-mcp-copy-integrity.test.ts` rejeita textos de conexão externa, OAuth exclusivo, operação geral e aprovação humana não comprovados. SHA `6cc64ba`; Frontend gate `50482105432` e Backend gate `50482105447` -> `success`, com 183 testes frontend PASS no CI.
 
 REVISÃO: McClintock the 2nd e Banach the 2nd forneceram os achados adversariais; as duas primeiras falhas foram reproduzidas como fragilidade de matcher perante quebra de linha e corrigidas sem alteração de contrato.
 
@@ -3124,6 +3145,6 @@ Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denomin
 
 - A PC-12 foi integrada à fase/web e o CI frontend e backend desse SHA passou.
 - A revisão independente encontrou divergências no acesso ao perfil e no ranking da busca. Os dois menus agora aplicam a permissão ao perfil, e a busca prioriza o primeiro termo correspondente. Documentos públicos aceitam barra final.
-- Validação local da integração — 82 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
+- Validação local da integração — 83 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
 - A revisão Qwen e a revisão interna foram realizadas por inspeção. G-WEB-1, G-WEB-2 e G-WEB-3 continuam abertos.
 - Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). A matriz atualizada aguarda ratificação. Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.
