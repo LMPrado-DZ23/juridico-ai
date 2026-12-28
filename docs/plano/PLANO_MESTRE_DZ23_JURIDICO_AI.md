@@ -178,7 +178,7 @@ Todo critério de aceite é escrito como "Dado que sou P_, quando _, então _".
 
 ### 4.1 Modelo [D]
 
-- **Gratuito, e feito para ter o código aberto [D].** A abertura vale a partir do dia em que o dono escolher e publicar a licença (§4.4); até lá, nenhum texto público a anuncia. O DZ23 não vende licença, assinatura, plano, IA nem hospedagem. Qualquer pessoa pode baixar, estudar, mudar e distribuir, nos termos da licença escolhida.
+- **Gratuito, e feito para ter o código aberto [D].** A abertura vale a partir do dia em que o dono escolher e publicar a licença (§4.4); até lá, nenhum texto público a anuncia. O DZ23 não vende licença, assinatura, plano, IA nem hospedagem. Depois de publicada a licença, qualquer pessoa poderá estudar, mudar e distribuir, nos termos dela.
 - **Chave de ativação [D]:** o instalador oficial pede, uma única vez, uma chave gratuita que o dono envia a quem baixar e quiser usar (§4.3). É a única condição de uso.
 - **Edição Local (programa para PC):** a primeira entrega. O advogado instala no computador dele e usa a **IA dele**.
 - **IA de quem usa:** por chave de API (§15.6), por entrada com a conta da pessoa no provedor, onde o provedor autorizar (§15.7), ou por modelo na própria máquina. O uso é pago por ela direto ao provedor. O programa avisa **antes de começar** que a IA é paga à parte, que a assinatura comum do ChatGPT ou do Claude não inclui uso por API, que **debate, simulação e ângulos precisam de IA de dois desenvolvedores diferentes** e quanto custa, em estimativa, um processo típico. No primeiro uso, um guia ajuda a criar e testar as chaves e diz se a máquina aguenta modelo local.
