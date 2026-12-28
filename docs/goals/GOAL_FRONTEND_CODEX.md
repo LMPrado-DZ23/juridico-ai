@@ -82,7 +82,7 @@ codex --enable multi_agent_v2
 
 (ou `codex features enable multi_agent_v2` para deixar ligado no `config.toml`). Se o recurso não estiver disponível, usar uma sessão `codex exec` por fatia, cada uma no seu `git worktree`.
 
-Até o G-WEB-3, o texto para iniciar é o da §9 do [`GOAL_PROGRAMA_PC.md`](GOAL_PROGRAMA_PC.md). O texto abaixo fica como registro da missão só de frontend.
+Até o G-WEB-3, o texto para iniciar é o da §10 do [`GOAL_PROGRAMA_PC.md`](GOAL_PROGRAMA_PC.md). O texto abaixo fica como registro da missão só de frontend.
 
 Prompt inicial para o Codex:
 
