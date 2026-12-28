@@ -20,14 +20,14 @@
 
 | Pasta | O que é | O que fazer |
 |---|---|---|
-| `apps/api` | Motor jurídico: casos, isolamento por escritório (RLS), trilha, envio em partes, ZIP seguro, inventário por página, leitura de PDF e de imagem, filas no banco, MCP básico. Testes com PostgreSQL | Aproveitar e completar. MCP e portal ficam **desligados** |
+| `apps/api` | Motor jurídico: casos, isolamento por escritório (RLS), trilha, envio em partes, ZIP seguro, inventário por página, leitura de PDF e de imagem, filas no banco, MCP básico. Testes com PostgreSQL | Aproveitar e completar. MCP e portal ficam **desligados** no programa, sem código novo; os testes que já existem continuam verdes, para nada apodrecer |
 | `packages/contracts` | Contratos entre as partes | Ampliar (plano §7) |
 | `programa/` | Ainda não existe | Nasce na AP-01 |
 | `marca/` | Logotipo e ícone do DZ23, nas cores novas | Usar na AP-04 |
 | `docs/plano` | Plano, mapa e desenhos das telas (`telas/`) | Seguir; só muda pelo processo do plano §32.3 |
 | `docs/adr` | Decisões técnicas do motor | Valem, salvo ADR novo |
 
-**O que ficou para trás de propósito:** o site, a interface web antiga, a janela Tauri, o aplicativo de celular e os documentos antigos estão guardados na branch `fase/web`, no GitHub, e na cópia da pasta antiga, no computador do dono. **Não traga nada de lá por conta própria.** Se uma peça pontual ajudar (por exemplo, o editor com versões, a consulta ao DataJud ou as chaves de acesso), a fatia diz o arquivo, o motivo e o teste, e só ele entra. PRs e branches antigos ficam como estão.
+**O que ficou para trás de propósito:** o site, a interface web antiga, a janela Tauri, o aplicativo de celular e os documentos antigos estão guardados na branch `fase/web`, no GitHub, e na cópia da pasta antiga, no computador do dono. **Não traga nada de lá por conta própria.** Se uma peça pontual ajudar (por exemplo, o editor com versões, a consulta ao DataJud ou as chaves de acesso), a fatia diz o arquivo, o motivo e o teste, e só ele entra. Duas peças já servem ao motor e devem ser olhadas primeiro: `fatia/pc-02-persistencia` (pasta de dados fora da área temporária, para a AP-20) e `fatia/pc-10b-seguranca-ci` (checagens de segurança do CI, para a AP-10b). PRs e branches antigos ficam como estão.
 
 **Existir não é estar pronto.** Só conta o que está `CI_VERIFIED` ou `PASS` na matriz de aceite. **O percentual recomeça na AP-10**; até lá, escreva "indisponível até a AP-10". Números antigos, como 62,5%, não valem mais.
 
@@ -75,7 +75,7 @@ Prazo: 10 dias de trabalho **[H]**.
 | **AP-10b S** | Segurança do código no CI (NF-13): SAST, dependências, segredos, licenças e lista de componentes (SBOM) em cada PR | NF-13 verde para o G-APP-1; um exemplo plantado de cada tipo é barrado; cobre `programa/` e `apps/api` |
 | **AP-11** | Programa inteiro em **português do Brasil**: menus, telas, mensagens, avisos, datas, moeda, textos da Sofia e do Word. Textos num arquivo próprio, para as correções da base continuarem entrando | Varredura no CI não acha texto em inglês visível, fora nome próprio; acentos conferidos; crítica de texto por quem não escreveu |
 | **AP-11b** | Base visual do DZ23 nos componentes da base: menu, três colunas (casos, conversa, documento), etiqueta da folha dos autos (`fls.`), selos e estados | Os componentes são os mesmos em todas as telas; axe sem violação, WCAG 2.2 AA, foco visível e alvos de pelo menos 44 × 44 px |
-| **AP-12** | Todos os estados da RQ-14 e textos de [Estados](../plano/telas/Estados.html): sem termo de programador; "sem internet" só afeta o que usa internet | Uma lista de termos proibidos, versionada junto do teste (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`), não aparece em nenhum texto visível; NF-17 verde |
+| **AP-12** | Todos os estados da RQ-14 e textos de [Estados](docs/plano/telas/Estados.html): sem termo de programador; "sem internet" só afeta o que usa internet | Uma lista de termos proibidos, versionada junto do teste (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`), não aparece em nenhum texto visível; NF-17 verde |
 | **AP-13 S** | Esconder do menu o que está fora da missão, inclusive o que a base traz e o plano não liberou | Endereço direto mostra a tela única "Em planejamento", sem simulação de função |
 | **AP-14** | Casos, novo caso, inventário e autos | Critérios da seção 7, com contrato tipado |
 | **AP-15** | Provas e debate. Ângulos e simulação podem ser adiantados, mas o aceite deles é do G-APP-2 | Critérios da seção 7; toda visão traz "simulada" |
@@ -157,7 +157,7 @@ Guarda das chaves e assinatura do instalador são do dono. Construa e teste com 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **AP-80 S** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
-| **AP-81 S** | Entrada com a conta ChatGPT (Codex), Claude (Claude Code) ou OpenRouter, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta, e a linha sai como `NAO_APLICAVEL`, com registro, **sem travar o G-APP-3** (exceção única, plano §32.4) |
+| **AP-81 S** | Entrada com a conta ChatGPT (Codex), Claude (Claude Code) ou OpenRouter, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 (e RQ-53b, SHOULD) verde para o provedor registrado; sem registro, fica oculta, e a linha sai como `NAO_APLICAVEL`, com registro, **sem travar o G-APP-3** (exceção única, plano §32.4) |
 | **AP-81b S** | Central de integrações, Google Drive e os demais provedores de IA do plano §11.15 | RQ-138 e RQ-46 (Google Drive) verdes; só os arquivos escolhidos entram; as ferramentas de escrita da base ficam desligadas |
 | **AP-81c S** | Ganhos da base: memória do caso, auxiliares da Sofia em paralelo, revisão em tabela, Word, planilha e apresentação dentro do programa | RQ-128, RQ-129 (SHOULD), RQ-131 e RQ-133 verdes |
 | **AP-82** | Relatórios de qualidade: debate, força do pedido, simulação e economia do modelo automático | ADV-01b, RQ-72b, RQ-30b e RQ-89b com evidência |
@@ -261,7 +261,7 @@ Resumo; a lista completa está no plano §34.2. Peça cada item no início da et
 | Dois advogados para validar as telas; escritório piloto (estado e município); fontes de lei e jurisprudência (G4 e G5) | G-APP-2 |
 | Provedores de IA aprovados e duas chaves para homologação (G3) | G-APP-2 |
 | Autorização dos provedores para a entrada com conta (G3) | Só a AP-81 |
-| Projeto no Google para a permissão restrita do Drive | AP-81b |
+| Projeto gratuito no Google, em modo de teste, para o Drive | AP-81b |
 | Máquinas Windows de teste, uma simples e uma recomendada | AP-20 e G-LOCAL-1 |
 | Assinatura do instalador, guarda das chaves e contato para pedir a chave de ativação | G-LOCAL-1 |
 | Pessoas para o teste de uso e especialista para o teste de invasão | G-LOCAL-1 e G-APP-3 |
@@ -281,7 +281,7 @@ Resumo; a lista completa está no plano §34.2. Peça cada item no início da et
 ## 14. Texto para iniciar
 
 ```
-Você é o orquestrador do DZ23 Jurídico.IA. Mudou o projeto: agora é um programa instalado no Windows, de código aberto, com a base Mike. Não é site. Esqueça o plano e o GOAL anteriores.
+Você é o orquestrador do DZ23 Jurídico.IA. Mudou o projeto: agora é um programa instalado no Windows, de código aberto, com a base Mike. Não é site. Desconsidere as versões antigas do plano e do GOAL; valem só as desta pasta.
 
 Leia inteiro o GOAL.md da raiz e o que a seção 3 manda ler. Confirme que está na branch fase/app, limpa e igual ao GitHub. Comece pela AP-00 e siga as fatias na ordem, com vários agentes nas que não têm arquivo em comum. Primeiro alvo: G-BASE, com o programa abrindo no Windows com o nome e o logotipo do DZ23.
 
