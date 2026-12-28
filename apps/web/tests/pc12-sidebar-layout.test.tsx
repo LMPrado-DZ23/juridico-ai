@@ -1,9 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarLayout } from "../src/components/layout/SidebarLayout";
 
-const rota = vi.hoisted(() => ({ pathname: "/processos", navigate: vi.fn() }));
+const rota = vi.hoisted(() => ({
+  pathname: "/processos",
+  navigate: vi.fn(),
+  admin: true,
+  permissions: [] as string[],
+}));
 
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: rota.pathname }),
@@ -24,9 +29,9 @@ vi.mock("../src/hooks/use-auth", () => ({
   useAuth: () => ({
     profile: { id: "usuario-sintetico", full_name: "Usuário de teste", role: { name: "ADMIN" } },
     isAuthenticated: true,
-    permissions: [],
+    permissions: rota.permissions,
     loading: false,
-    isAdmin: true,
+    isAdmin: rota.admin,
   }),
 }));
 vi.mock("../src/hooks/use-feature-flags", () => ({ useFeatureFlags: () => ({ data: {} }) }));
@@ -48,6 +53,9 @@ describe("PC-12 montagem do SidebarLayout", () => {
   beforeEach(() => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     rota.pathname = "/processos";
+    rota.admin = true;
+    rota.permissions = [];
+    rota.navigate.mockClear();
     vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
   });
 
@@ -81,5 +89,41 @@ describe("PC-12 montagem do SidebarLayout", () => {
       expect(screen.queryByText("Você está sem conexão de rede.")).not.toBeInTheDocument(),
     );
     expect(screen.getByText("Conteúdo de teste")).toBeVisible();
+  });
+  it("não navega para módulo sem permissão e informa busca sem resultado", () => {
+    rota.admin = false;
+    rota.permissions = ["process.view"];
+    render(layout());
+    const input = screen.getByRole("searchbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(input, { target: { value: "config" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(rota.navigate).not.toHaveBeenCalled();
+    expect(screen.getByText(/Nenhum módulo disponível corresponde à busca/)).toBeVisible();
+    fireEvent.change(input, { target: { value: "processo" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(rota.navigate).toHaveBeenCalledWith({ to: "/processos" });
+  });
+  it.each([
+    ["auditoria", "/auditoria"],
+    ["ia", "/ia"],
+    ["visão geral", "/dashboard"],
+    ["configurações", "/configuracoes"],
+    ["petições", "/pecas-juridicas"],
+  ])("busca por palavras e acentos: %s", (termo, destino) => {
+    render(layout());
+    const input = screen.getByRole("searchbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(input, { target: { value: termo } });
+    fireEvent.submit(input.closest("form")!);
+    expect(rota.navigate).toHaveBeenCalledWith({ to: destino });
+  });
+
+  it("preserva foco no link quando a busca atualiza a barra", () => {
+    render(layout());
+    const link = screen.getByRole("link", { name: "Processos" });
+    link.focus();
+    const input = screen.getByRole("searchbox", { name: "Buscar nos módulos disponíveis" });
+    fireEvent.change(input, { target: { value: "auditoria" } });
+    expect(link).toHaveFocus();
+    expect(screen.getByRole("link", { name: "Processos" })).toBe(link);
   });
 });

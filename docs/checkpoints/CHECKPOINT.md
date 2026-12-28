@@ -3096,3 +3096,11 @@ Conflitos de navegação, estados e selo resolvidos preservando a configuração
 - Evidência local anterior à correção final: 68 testes e TypeScript aprovados no SHA 4c17b02. Revalidação do SHA candidato em andamento.
 - CI remoto e revisão independente do candidato pendentes. Portões permanecem abertos.
 - Indicador histórico da matriz anterior: Web 69/85 (81,2%), total 70/112 (62,5%). O novo indicador depende da matriz ratificada e da PC10. Estimativa [H] para W1 de 1 a 3 semanas após liberação do PR 12 e dos revisores, sujeita ao CI.
+
+## PC-12 — Estados claros, revisão final
+
+As revisões identificaram mensagens desatualizadas, busca lateral com correspondência incorreta, perda de foco e respostas assíncronas antigas. As correções distinguem ausência de resposta, coleção vazia e dados confirmados, preservam o foco e invalidam operações antigas.
+
+O parecer independente final foi favorável por inspeção. A execução focal passou em 37 testes e o TypeScript passou na cópia de verificação. O CI do novo SHA permanece necessário. G-WEB-1, G-WEB-2 e G-WEB-3 seguem abertos.
+
+Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denominador depende da ratificação do plano.

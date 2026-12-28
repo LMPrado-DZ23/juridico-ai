@@ -74,6 +74,22 @@ type MenuItem = {
 
 type MenuGroup = { group: string; items: MenuItem[] };
 
+function searchWords(value: string): string[] {
+  const words =
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? [];
+  return words.map((word) =>
+    word.length > 4 && word.endsWith("oes")
+      ? word.slice(0, -3) + "ao"
+      : word.length > 4 && word.endsWith("s")
+        ? word.slice(0, -1)
+        : word,
+  );
+}
+
 const LEGACY_FLAG = "modulos_legados";
 
 // Menu do piloto: contencioso cível de consumo / JEC.
@@ -339,7 +355,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const previousCollapsed = useRef(collapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const [searchFeedback, setSearchFeedback] = useState("");
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -365,18 +382,43 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
+    const words = searchWords(searchQuery);
+    if (!words.length) {
+      setSearchFeedback("Informe um termo para buscar nos módulos disponíveis.");
+      return;
+    }
 
-    const targets = menuGroups.flatMap((g) => g.items);
-    const match = targets.find((item) => item.keywords?.some((k) => query.includes(k)));
+    const targets = menuGroups
+      .flatMap((g) => g.items)
+      .filter(
+        (item) =>
+          !loading &&
+          !hasProfileError &&
+          isAuthenticated &&
+          (isAdmin ||
+            !item.permissions?.length ||
+            item.permissions.some((p) => permissions.includes(p))),
+      );
+    // Prioriza palavras completas. Prefixos curtos não devem capturar palavras como auditoria.
+    const matches = targets.flatMap((item) =>
+      (item.keywords ?? []).flatMap((keyword) => {
+        const term = searchWords(keyword)[0];
+        if (!term) return [];
+        const exact = words.includes(term);
+        const prefix = term.length >= 4 && words.some((word) => word.startsWith(term));
+        return exact || prefix ? [{ item, score: (exact ? 1000 : 0) + term.length }] : [];
+      }),
+    );
+    const match = matches.sort((a, b) => b.score - a.score)[0]?.item;
 
     // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
     if (match) {
+      setSearchFeedback("");
       navigate({ to: match.path as never });
+      setSearchQuery("");
+    } else {
+      setSearchFeedback("Nenhum módulo disponível corresponde à busca. Tente outro termo.");
     }
-
-    setSearchQuery("");
   };
 
   const handleLogout = async () => {
@@ -418,7 +460,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     );
   }
 
-  const SidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
+  const renderSidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
       <div
         className={cn(
@@ -648,7 +690,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             collapsed ? "w-16" : "w-64",
           )}
         >
-          <SidebarContent />
+          {renderSidebarContent({})}
         </aside>
       )}
 
@@ -678,7 +720,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                   <SheetDescription className="sr-only">
                     Acesse as áreas disponíveis para sua conta.
                   </SheetDescription>
-                  <SidebarContent isMobileView />
+                  {renderSidebarContent({ isMobileView: true })}
                 </SheetContent>
               </Sheet>
             )}
@@ -692,12 +734,21 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 aria-hidden="true"
               />
               <input
+                type="search"
                 placeholder="Buscar processos, documentos, peças…"
                 aria-label="Buscar nos módulos disponíveis"
                 className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchFeedback("");
+                }}
               />
+              {searchFeedback && (
+                <p role="status" className="mt-1 text-xs">
+                  {searchFeedback}
+                </p>
+              )}
             </form>
           </div>
 
