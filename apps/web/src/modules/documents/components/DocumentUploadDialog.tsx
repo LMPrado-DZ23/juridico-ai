@@ -1,12 +1,9 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useDocumentCategories } from "../hooks/use-documents";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -25,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Upload, File, X, Pause, Play, AlertTriangle, Info } from "lucide-react";
-import { useClients } from "@/modules/crm/hooks/use-crm";
 import { useProcesses } from "@/modules/legal-process/hooks/use-process";
 import {
   createUploadController,
@@ -71,13 +67,8 @@ const PHASE_LABEL: Record<UploadSnapshot["phase"], string> = {
   done: "Concluído",
 };
 
-// O contrato de sessão multipart assinada ainda não foi implementado/verificado.
-const UPLOAD_CONTRACT_AVAILABLE = false;
-
 export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialogProps) {
   const queryClient = useQueryClient();
-  const { data: categories } = useDocumentCategories();
-  const { data: clients } = useClients();
   const { data: processes } = useProcesses();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -85,11 +76,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
-    name: "",
-    category_id: "",
-    client_id: "",
     process_id: "",
-    description: "",
   });
   const [snapshot, setSnapshot] = useState<UploadSnapshot | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -111,20 +98,14 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!UPLOAD_CONTRACT_AVAILABLE) {
-      setErrorMessage(
-        "Upload indisponível: o serviço de ingestão segura ainda não forneceu uma sessão multipart assinada. Nenhum arquivo foi enviado.",
-      );
-      return;
-    }
     if (!selectedFile) {
       toast.error("Nenhum arquivo selecionado", {
         description: "Selecione um documento para enviar.",
       });
       return;
     }
-    if (!formData.name.trim()) {
-      toast.error("Campo obrigatório", { description: "Informe um nome para o documento." });
+    if (!formData.process_id) {
+      toast.error("Campo obrigatório", { description: "Selecione o processo de destino." });
       return;
     }
     if (validation) {
@@ -140,14 +121,14 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
     try {
       await uploadDocumentWithProgress(
-        { ...formData, file: selectedFile },
+        { ...formData, file: selectedFile, name: selectedFile.name },
         controller,
         setSnapshot,
       );
       setFinished(true);
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       toast.success("Arquivo enviado", {
-        description: "O inventário por página ainda não é informado pelo servidor.",
+        description: "O servidor registrou o documento e calculará o inventário em seguida.",
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Falha ao enviar o documento.";
@@ -168,11 +149,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
     setFinished(false);
     setRunning(false);
     setFormData({
-      name: "",
-      category_id: "",
-      client_id: "",
       process_id: "",
-      description: "",
     });
     onOpenChange(false);
   };
@@ -201,11 +178,10 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
           <Alert role="status">
             <Info className="h-4 w-4" />
-            <AlertTitle>Upload indisponível</AlertTitle>
+            <AlertTitle>Upload seguro por partes</AlertTitle>
             <AlertDescription>
-              A API de ingestão multipart tenant-scoped ainda não está disponível. A seleção local
-              de arquivo é permitida, mas nenhum envio, progresso, pausa, retomada ou conclusão será
-              simulado.
+              A sessão, as cotas e o tenant são determinados pelo servidor autenticado. O navegador
+              envia somente as partes para a API e pode retomar uma parte idempotente.
             </AlertDescription>
           </Alert>
 
@@ -274,64 +250,14 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2 col-span-2">
-              <Label htmlFor="doc-name">Nome do Documento</Label>
-              <Input
-                id="doc-name"
-                required
-                value={formData.name}
-                disabled={running}
-                onChange={(event) => setFormData((prev) => ({ ...prev, name: event.target.value }))}
-              />
-            </div>
-
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
-              <Label>Categoria</Label>
-              <Select
-                value={formData.category_id}
-                disabled={running}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories?.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Cliente</Label>
-              <Select
-                value={formData.client_id}
-                disabled={running}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, client_id: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {clients?.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2 col-span-2">
               <Label>Processo Vinculado</Label>
               <Select
+                required
                 value={formData.process_id}
                 disabled={running}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, process_id: value }))}
+                onValueChange={(value) => setFormData({ process_id: value })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione um processo (opcional)" />
@@ -344,18 +270,6 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-
-            <div className="space-y-2 col-span-2">
-              <Label htmlFor="doc-description">Descrição</Label>
-              <Textarea
-                id="doc-description"
-                value={formData.description}
-                disabled={running}
-                onChange={(event) =>
-                  setFormData((prev) => ({ ...prev, description: event.target.value }))
-                }
-              />
             </div>
           </div>
 
@@ -431,10 +345,9 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
             </Button>
             <Button
               type="submit"
-              disabled={!UPLOAD_CONTRACT_AVAILABLE || !selectedFile || running || !!validation}
-              title="API de ingestão multipart ainda não disponível"
+              disabled={!selectedFile || !formData.process_id || running || !!validation}
             >
-              {running ? "Enviando..." : "Upload indisponível"}
+              {running ? "Enviando..." : "Enviar documento"}
             </Button>
           </DialogFooter>
         </form>
