@@ -110,3 +110,5 @@ Revisão Qwen qwen3.8-flash executada. Custo e tokens não mensurados nesta sess
 | 28/12/2026 | Programa para PC | PC-13 | Codex, revisores locais e Qwen | não mensurado | não mensurado | Valor financeiro não disponível nesta sessão. |
 
 | 28/12/2026 | Programa para PC | PC-12 | Codex, revisores locais e Qwen | não mensurado | não mensurado | Valor financeiro não disponível nesta sessão. |
+
+| 28/12/2026 | Programa para PC | PC-01 a PC-17 | Execução local e CI | não mensurado | não mensurado | Nenhum pagamento foi efetuado nesta rodada. Pareceres externos pendentes. |

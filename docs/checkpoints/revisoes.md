@@ -664,6 +664,11 @@ Revisão independente das correções em andamento. O parecer Qwen e o parecer A
 
 PC-01: revisao funcional independente confirmou a correcao do componente raiz e a leitura do plano historico. Correspondencia integral com o plano vigente segue na PC-10. Revisao visual, Qwen e Antigravity permanecem pendentes.
 
+## Programa PC — 28/12/2026
+
+- PC-01 e PC-02 aguardam os pareceres previstos no GOAL. A confirmação do proprietário de que a configuração JWT sinalizada é exclusiva de teste foi recebida. O filtro de falso positivo é restrito ao teste.
+- PC-14, PC-16 e PC-17 receberam verificações funcionais focais. A revisão visual, de acessibilidade e os pareceres externos exigidos ainda estão pendentes.
+
 ## PC-17 — navegação de ajuda
 
 Verificação local de ajuda e escopo aprovada. Revisores de interface, acessibilidade, Qwen e Antigravity ainda devem avaliar a integração.

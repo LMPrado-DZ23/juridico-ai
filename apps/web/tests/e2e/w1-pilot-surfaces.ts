@@ -173,15 +173,24 @@ export function registerW1PilotSurfaces() {
         scenario.empty = false;
         await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
         await expect(page.getByRole("heading", { name: sample.title })).toBeVisible();
+        // Abra o painel enquanto a rede está disponível para exercitar
+        // a transição de conectividade com o componente já montado.
+        await page.getByRole("tab", { name: "Debate" }).click();
+        await expect(page.getByText("Debate planejado, ainda não homologado")).toBeVisible();
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+        );
         await context.setOffline(true);
         try {
-          await page.getByRole("tab", { name: "Debate" }).click();
-          // Alguns navegadores de CI não propagam o evento de rede ao documento.
-          // Exercita a notificação usada pelo hook após montar a aba.
+          await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
           await page.evaluate(() => window.dispatchEvent(new Event("offline")));
           await expect(page.getByText("Debate indisponível sem conexão")).toBeVisible();
         } finally {
           await context.setOffline(false);
+          await page.evaluate(() => window.dispatchEvent(new Event("online")));
         }
       });
       test("distingue recusa de acesso e falha de serviço", async ({ page }) => {
