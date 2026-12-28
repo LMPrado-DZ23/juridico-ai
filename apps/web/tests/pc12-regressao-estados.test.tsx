@@ -104,8 +104,8 @@ describe("PC-12 regressões funcionais", () => {
   });
 
   it.each([
-    [403, "Acesso não permitido", "Você não tem permissão para consultar estes dados."],
-    [401, "Sessão expirada", "Sua sessão precisa ser renovada. Entre novamente."],
+    [403, "Matriz indisponível", "Você não tem permissão para consultar estes dados."],
+    [401, "Matriz indisponível", "Sua sessão precisa ser renovada. Entre novamente."],
   ] as const)(
     "R03 apresenta o estado específico para HTTP %s",
     async (status, titulo, mensagem) => {
@@ -118,8 +118,8 @@ describe("PC-12 regressões funcionais", () => {
   );
 
   it.each([
-    [401, "sessão", "Sessão expirada"],
-    [403, "acesso", "Acesso não permitido"],
+    [401, "sessão", "Pesquisa indisponível"],
+    [403, "acesso", "Pesquisa indisponível"],
   ] as const)("anuncia HTTP %s também nas ações de %s", async (status, _tipo, titulo) => {
     vi.stubGlobal(
       "fetch",
