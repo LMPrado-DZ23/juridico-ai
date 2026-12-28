@@ -5,6 +5,7 @@
 - Branch fatia/pc-10b-seguranca-ci, baseada em fase/web 0411a6a.
 - Inventário dos lockfiles e exportação CycloneDX 1.5 vinculada ao SHA no CI. Validação local pelo schema oficial passou para 1.869 componentes.
 - 24 testes locais passaram. O avaliador recusa relatórios incompletos ou vinculados a outro SHA, mas a origem e o conteúdo das evidências exigem integração real.
+- Correções da revisão aplicadas para identidade Git, lista de licenças e associação de fontes. O workflow verifica o checkout e gera manifesto dos digests.
 - NF-13 permanece aberta. SAST, SCA, segredos e política de licenças ainda precisam dos resultados reais e da verificação dos exemplos exigidos. Há 425 ocorrências sem licença declarada nos lockfiles uv e Cargo.
 - Produto inteiro indisponível até PC-10 homologada. Interface 0/134 MUST com prova válida no candidato PC-10. Nenhum portão encerrado nesta fatia.
 - Estimativa [H] sem prazo confiável para o portão enquanto faltarem a revisão Qwen/Antigravity e as provas de CI. Risco principal é a integração das evidências reais.

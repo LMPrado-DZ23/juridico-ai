@@ -35,7 +35,9 @@ test('estrutura CycloneDX 1.5, referências únicas e licenças textuais', () =>
   assert.equal(lib.licenses, undefined);
   assert.ok(lib.properties.some(p => p.value === 'CONFLITANTE'));
   assert.equal(lib.properties.filter(p => p.name === 'dz23:licenca:declaracao').length, 2);
-  assert.deepEqual(lib.properties.filter(p => p.name === 'dz23:lockfile:sha256').map(p => p.value), ['a'.repeat(64), 'b'.repeat(64)]);
+  assert.deepEqual(lib.properties.filter(p => p.name === 'dz23:lockfile:fonte').map(p => JSON.parse(p.value)), [
+    { id: 'npm-raiz', sha256: 'a'.repeat(64) }, { id: 'npm-web', sha256: 'b'.repeat(64) },
+  ]);
   for (const c of bom.components.filter(c => c.name === 'sem')) {
     assert.equal(c.licenses, undefined);
     assert.ok(c.properties.some(p => p.value === 'DESCONHECIDA'));
@@ -110,4 +112,24 @@ test("origens distintas ou desconhecidas permanecem separadas", () => {
   assert.equal(gerarCycloneDx(a).components.filter(c => c.name === "@a/lib").length, 2);
   a.fontes[1].componentes[0].origemSha256 = "invalida";
   assert.throws(() => gerarCycloneDx(a));
+});
+
+test('commit separa revisões e rejeita valores não hexadecimais', () => {
+  const a = inventario();
+  a.fontes[0].componentes[0].commitGit = 'a'.repeat(40);
+  const bom = gerarCycloneDx(a);
+  assert.equal(bom.components.filter(c => c.name === '@a/lib').length, 2);
+  assert.ok(bom.components.some(c => c.properties.some(p => p.name === 'dz23:git:commit' && p.value === 'a'.repeat(40))));
+  a.fontes[0].componentes[0].commitGit = 'main';
+  assert.throws(() => gerarCycloneDx(a));
+});
+
+test('exportador revalida licença e não ecoa texto arbitrário', () => {
+  const a = inventario();
+  a.fontes[0].componentes[0].licenca = conhecido('segredo interno');
+  const json = JSON.stringify(gerarCycloneDx(a));
+  assert.doesNotMatch(json, /segredo interno/);
+  a.fontes[0].componentes[0].licenca = conhecido('MIT OR Apache-2.0');
+  const lib = gerarCycloneDx(a).components.find(c => c.name === '@a/lib');
+  assert.ok(lib.properties.some(p => p.value.includes('MIT OR Apache-2.0')));
 });

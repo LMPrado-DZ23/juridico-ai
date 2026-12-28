@@ -19,3 +19,7 @@ A referência da especificação está em [CycloneDX 1.5](https://cyclonedx.org/
 Os 425 registros dos lockfiles uv e Cargo não declaram licença nos campos disponíveis. É necessária revisão antes de qualquer aprovação de licenças.
 
 A origem é um hash da URL sanitizada e não comprova a autenticidade do pacote. Há 213 ocorrências sem origem nos lockfiles. Licenças textuais permanecem sem validação SPDX.
+
+A revisão funcional identificou perda de revisão Git, texto arbitrário no campo de licença e associação incompleta entre fontes e digests. As correções preservam hashes de revisões Git reconhecidas, limitam declarações a uma lista explícita de identificadores SPDX e registram fonte e digest juntos. A lista cobre apenas parte dos identificadores e expressões. Outros valores permanecem desconhecidos.
+
+O workflow confere o SHA do checkout e gera um manifesto dos digests dos dois artefatos. Essa vinculação comprova a associação dos bytes na execução local. A NF-13 completa ainda exige os resultados reais e a integração do avaliador ao portão.
