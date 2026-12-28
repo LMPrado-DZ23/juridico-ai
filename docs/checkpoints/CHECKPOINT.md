@@ -3173,6 +3173,10 @@ Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produt
 - Produto inteiro indisponível até PC-10. Prévia de interface 0/112 MUST verificados. Os testes locais não contam no indicador oficial. G-WEB-1 aberto. Estimativa [H] PC-01 de 1–3 dias úteis após disponibilidade dos pareceres e CI verde, confiança baixa.
 - Risco principal: revisões exigidas ainda indisponíveis e os pareceres exigidos. A comparação de histórico foi concluída por leitura de metadados Git da referência privada, sem coincidências de commits ou patch-id nas cinco branches verificadas. As branches de rascunho enviadas não constituem integração nem aceite.
 
+## PC-01 — nova tentativa do E2E offline
+
+O run 52368013933 voltou a falhar no Chromium autenticado, embora API e guardião tenham passado. O trace confirmou ausência do aviso após abrir a aba durante a desconexão. O cenário agora abre o debate com rede e testa a transição para offline com o painel montado. Novo CI e pareceres pendentes.
+
 ## PC-15 — visões simuladas
 
 Componente de apresentação de ângulos com rótulo de simulação, navegação e estados vazios. Sem chamada de serviço ou geração de análise. Teste focal 3/3 e ESLint focal aprovados. Integração ao fluxo e homologação visual pendentes. G-WEB-1 aberto; prévia de interface 0/112 MUST verificados. Estimativa [H] depende de revisão e CI.
