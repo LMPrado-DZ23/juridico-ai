@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -64,7 +65,7 @@ const ROOM_STATUS = [
  * de debates seja publicado e homologado. Nenhuma chamada, seleção ou custo é
  * apresentado como operacional enquanto o backend não existir neste ambiente.
  */
-export function DebateRoomTab({
+function DebateRoomContent({
   processId,
   connection,
 }: {
@@ -180,6 +181,58 @@ export function DebateRoomTab({
           </div>
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+export function DebateRoomTab(props: {
+  processId: string;
+  connection?: DebateWorkspaceConnection;
+}) {
+  const [mode, setMode] = useState<"debate" | "simulacao">("debate");
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" aria-label="Modo da sala">
+        <button
+          type="button"
+          className="rounded border px-3 py-2"
+          aria-pressed={mode === "debate"}
+          onClick={() => setMode("debate")}
+        >
+          Debate
+        </button>
+        <button
+          type="button"
+          className="rounded border px-3 py-2"
+          aria-pressed={mode === "simulacao"}
+          onClick={() => setMode("simulacao")}
+        >
+          Simulação do processo
+        </button>
+      </div>
+      {mode === "debate" ? (
+        <DebateRoomContent {...props} />
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Simulação do processo</CardTitle>
+            <CardDescription>Visão simulada para revisão humana.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Alert>
+              <AlertTitle>Simulação indisponível</AlertTitle>
+              <AlertDescription>
+                A execução exige autos completos, provedores distintos, limites autorizados e um
+                contrato de simulação homologado. Nenhuma execução ou custo foi gerado.
+              </AlertDescription>
+            </Alert>
+            <p className="text-sm text-muted-foreground">
+              A simulação organiza argumentos, lacunas de prova e alternativas com riscos. Não prevê
+              sentença nem escolhe a estratégia do advogado.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

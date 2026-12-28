@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EvidenceViews, type MatrixSnapshot } from "./EvidenceViews";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -138,12 +139,24 @@ function BlocoIndisponivel({
   );
 }
 
-export function EvidenceMatrixTab({ processId }: { processId: string }) {
+export function EvidenceMatrixTab({
+  processId,
+  snapshot,
+}: {
+  processId: string;
+  snapshot?: MatrixSnapshot;
+}) {
+  if (snapshot) return <EvidenceViews processId={processId} snapshot={snapshot} />;
+  return <EvidenceMatrixIntegration processId={processId} />;
+}
+
+function EvidenceMatrixIntegration({ processId }: { processId: string }) {
   const online = useOnlineStatus();
+  const [showAngles, setShowAngles] = useState(false);
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
     queryFn: () =>
-      apiRequest(`/api/v1/processos/${encodeURIComponent(processId)}/matriz-provas`, {
+      apiRequest(`/api/v1/casos/${encodeURIComponent(processId)}/matriz-provas`, {
         schema: MatrizPayloadSchema,
       }),
     retry: false,
@@ -261,6 +274,22 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           {matriz.data.autos_incompletos}
         </div>
       ) : null}
+
+      {matriz.data && online && (
+        <div className="space-y-3">
+          <Button
+            variant="outline"
+            type="button"
+            aria-expanded={showAngles}
+            onClick={() => setShowAngles(!showAngles)}
+          >
+            Explorar ângulos simulados
+          </Button>
+          {showAngles && (
+            <EvidenceViews processId={processId} snapshot={{ processId, matrix: matriz.data }} />
+          )}
+        </div>
+      )}
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
