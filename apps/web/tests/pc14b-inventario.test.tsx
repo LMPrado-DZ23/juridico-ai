@@ -72,6 +72,28 @@ describe("PC14B inventário", () => {
     ).toBe(false);
   });
 
+  it("recusa estados contraditórios de arquivo e contagem impossível", () => {
+    expect(
+      InventarioSchema.safeParse({
+        ...parcial,
+        arquivos: [{ nome: "documento.pdf", aceito: 1, enumerado: 1, falhou: 0, ilegivel: 0 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      InventarioSchema.safeParse({
+        ...parcial,
+        arquivos: [{ nome: "documento.pdf", aceito: 1, enumerado: 0, falhou: 0, ilegivel: 0 }],
+        completude: { ...parcial.completude, arquivos_contabilizados: 1 },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("não mostra dados anteriores durante revalidação", () => {
+    mostrar({ data: parcial, isFetching: true });
+    expect(screen.queryByText("documento.pdf")).toBeNull();
+    expect(screen.getByText(/Consultando inventário/)).toBeTruthy();
+  });
+
   it("distingue carregamento e inventário vazio", () => {
     const tela = mostrar({ isLoading: true, isFetching: true });
     expect(screen.getByRole("status").textContent).toContain("Consultando inventário");

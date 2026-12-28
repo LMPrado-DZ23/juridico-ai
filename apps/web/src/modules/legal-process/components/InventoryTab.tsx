@@ -55,7 +55,18 @@ export const InventarioSchema = z
       (soma, quantidade) => soma + quantidade,
       0,
     );
+    const arquivosInvalidos = arquivos.some(
+      (arquivo) => arquivo.aceito + arquivo.enumerado + arquivo.falhou + arquivo.ilegivel !== 1,
+    );
+    const arquivosComFalha = arquivos.reduce(
+      (soma, arquivo) => soma + arquivo.falhou + arquivo.ilegivel,
+      0,
+    );
+    const arquivosEnumerados = arquivos.reduce((soma, arquivo) => soma + arquivo.enumerado, 0);
     if (
+      arquivosInvalidos ||
+      completude.arquivos_contabilizados < arquivosComFalha ||
+      completude.arquivos_contabilizados > arquivosComFalha + arquivosEnumerados ||
       completude.arquivos_contabilizados > completude.arquivos_total ||
       completude.paginas_contabilizadas > completude.paginas_total ||
       arquivos.length !== completude.arquivos_total ||
@@ -186,10 +197,13 @@ export function InventoryTab({ processId }: { processId: string }) {
     queryKey: ["inventario", processId],
     queryFn: () => buscarInventario(processId),
     retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
   });
 
   // Uma nova consulta recusada invalida a exibição de dados em cache.
-  const data = isError ? undefined : resposta;
+  const data = isError || isFetching ? undefined : resposta;
   const erro = isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
@@ -227,7 +241,7 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {isLoading && (
+      {(isLoading || isFetching) && (
         <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
           Consultando inventário…
         </p>
