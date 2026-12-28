@@ -3,14 +3,6 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ApiClientError, apiRequest } from "@/services/api-client";
 import { tenantPrecondition } from "@/services/tenant-precondition";
 import { FileText, Lock, RefreshCw } from "lucide-react";
@@ -180,7 +172,7 @@ function ContagemCard({
         />
       </div>
       <span className="mt-2 block text-xs text-muted-foreground">
-        {percentual === null ? "Total não informado pelo servidor" : "contabilizado pelo servidor"}
+        {percentual === null ? "Sem itens para contabilizar" : "contabilizado pelo servidor"}
       </span>
     </div>
   );
@@ -415,82 +407,62 @@ export function InventoryTab({
             />
           </div>
 
-          <div className="min-w-0 rounded-md border bg-card">
-            <Table className="min-w-[36rem]">
-              <TableHeader className="bg-muted/30">
-                <TableRow>
-                  <TableHead className="w-[42%]">Arquivo</TableHead>
-                  <TableHead>Aceito</TableHead>
-                  <TableHead>Enumerado</TableHead>
-                  <TableHead>Falhou</TableHead>
-                  <TableHead>Ilegível</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.arquivos.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="h-24 text-center text-sm text-muted-foreground"
+          <section aria-label="Arquivos do inventário" className="min-w-0 space-y-2">
+            <h3 className="font-semibold">Arquivos recebidos</h3>
+            {data.arquivos.length === 0 ? (
+              <p className="rounded-md border bg-card p-4 text-sm text-muted-foreground">
+                Nenhum arquivo retornado pelo inventário.
+              </p>
+            ) : (
+              <ul className="divide-y rounded-md border bg-card">
+                {data.arquivos.map((arquivo, indice) => {
+                  const estado = arquivo.falhou
+                    ? "Falhou"
+                    : arquivo.ilegivel
+                      ? "Ilegível"
+                      : arquivo.enumerado
+                        ? "Enumerado"
+                        : "Aceito";
+                  return (
+                    <li
+                      key={`${indice}:${arquivo.nome}`}
+                      className="flex flex-wrap items-start justify-between gap-2 p-4"
                     >
-                      Nenhum arquivo retornado pelo inventário.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  data.arquivos.map((arquivo, indice) => (
-                    <TableRow key={`${indice}:${arquivo.nome}`}>
-                      <TableCell className="font-medium">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <FileText
-                            className="h-4 w-4 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate" title={arquivo.nome}>
-                            {arquivo.nome}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell aria-label={`${arquivo.aceito} aceito`}>
-                        {arquivo.aceito}
-                      </TableCell>
-                      <TableCell aria-label={`${arquivo.enumerado} enumerado`}>
-                        {arquivo.enumerado}
-                      </TableCell>
-                      <TableCell aria-label={`${arquivo.falhou} com falha`}>
-                        {arquivo.falhou}
-                      </TableCell>
-                      <TableCell aria-label={`${arquivo.ilegivel} ilegível`}>
-                        {arquivo.ilegivel}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                      <div className="flex min-w-0 items-start gap-2">
+                        <FileText
+                          className="h-4 w-4 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <span className="break-all font-medium">{arquivo.nome}</span>
+                      </div>
+                      <span className="rounded border px-2 py-1 text-sm">{estado}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
-          <div className="min-w-0 rounded-md border bg-card">
-            <Table className="min-w-[36rem]">
-              <TableHeader className="bg-muted/30">
-                <TableRow>
-                  <TableHead>Páginas pendentes</TableHead>
-                  <TableHead>Em processamento</TableHead>
-                  <TableHead>Prontas</TableHead>
-                  <TableHead>Com falha</TableHead>
-                  <TableHead>Ilegíveis</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>{data.paginas.pendente}</TableCell>
-                  <TableCell>{data.paginas.processando}</TableCell>
-                  <TableCell>{data.paginas.pronta}</TableCell>
-                  <TableCell>{data.paginas.falhou}</TableCell>
-                  <TableCell>{data.paginas.ilegivel}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
+          <section aria-label="Estados das páginas" className="space-y-2">
+            <h3 className="font-semibold">Páginas por estado</h3>
+            <p className="text-sm text-muted-foreground">
+              Contagens totais do inventário, sem associação de páginas a arquivos.
+            </p>
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                ["Pendentes", data.paginas.pendente],
+                ["Em processamento", data.paginas.processando],
+                ["Prontas", data.paginas.pronta],
+                ["Com falha", data.paginas.falhou],
+                ["Ilegíveis", data.paginas.ilegivel],
+              ].map(([label, quantidade]) => (
+                <div key={label} className="rounded-md border bg-card p-3">
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="text-lg font-semibold">{quantidade}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </>
       )}
     </div>

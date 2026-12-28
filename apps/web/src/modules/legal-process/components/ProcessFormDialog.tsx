@@ -82,6 +82,8 @@ export function ProcessFormDialog({
   const submitting = useRef(false);
   const [submitError, setSubmitError] = useState("");
   const [uncertain, setUncertain] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const continueEditing = useRef<HTMLButtonElement>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const lastReconciliation = useRef(reconciliationVersion);
   const lastFormContext = useRef({ open, process, uncertain });
@@ -107,6 +109,7 @@ export function ProcessFormDialog({
     if (open && !uncertain) {
       setSubmitError("");
       setFieldErrors({});
+      setConfirmDiscard(false);
       setFormData(processFormValues(process));
     }
   }, [open, process, uncertain]);
@@ -119,9 +122,13 @@ export function ProcessFormDialog({
     else document.getElementById(`${first}-error`)?.focus();
   }, [fieldErrors]);
 
+  useEffect(() => {
+    if (confirmDiscard) continueEditing.current?.focus();
+  }, [confirmDiscard]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting.current || uncertain) return;
+    if (submitting.current || uncertain || confirmDiscard) return;
 
     const errors: Record<string, string> = {};
     if (!formData.title?.trim()) errors["process-title"] = "Informe um título para o processo.";
@@ -192,6 +199,15 @@ export function ProcessFormDialog({
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  const requestOpenChange = (next: boolean) => {
+    if (submitting.current) return;
+    if (!next && JSON.stringify(formData) !== JSON.stringify(processFormValues(process))) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onOpenChange(next);
+  };
+
   if (uncertain) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -211,12 +227,7 @@ export function ProcessFormDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!submitting.current) onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={requestOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{process ? "Editar processo" : "Novo processo"}</DialogTitle>
@@ -521,29 +532,56 @@ export function ProcessFormDialog({
           </div>
 
           {submitError && <p role="alert">{submitError}</p>}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={createProcess.isPending || updateProcess.isPending}
-              onClick={() => onOpenChange(false)}
-            >
-              {uncertain ? "Fechar e verificar" : "Cancelar"}
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                uncertain ||
-                createProcess.isPending ||
-                updateProcess.isPending ||
-                (!process && (!clients.isSuccess || clients.isError || !clients.data?.length))
-              }
-            >
-              {createProcess.isPending || updateProcess.isPending
-                ? "Salvando..."
-                : "Salvar processo"}
-            </Button>
-          </DialogFooter>
+          {confirmDiscard ? (
+            <div role="alert" className="space-y-3 rounded-md border p-4">
+              <p>Existem alterações não salvas. Deseja descartá-las?</p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  ref={continueEditing}
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConfirmDiscard(false)}
+                >
+                  Continuar editando
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => {
+                    setFormData(processFormValues(process));
+                    setConfirmDiscard(false);
+                    onOpenChange(false);
+                  }}
+                >
+                  Descartar alterações
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={createProcess.isPending || updateProcess.isPending}
+                onClick={() => requestOpenChange(false)}
+              >
+                {uncertain ? "Fechar e verificar" : "Cancelar"}
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  uncertain ||
+                  createProcess.isPending ||
+                  updateProcess.isPending ||
+                  (!process && (!clients.isSuccess || clients.isError || !clients.data?.length))
+                }
+              >
+                {createProcess.isPending || updateProcess.isPending
+                  ? "Salvando..."
+                  : "Salvar processo"}
+              </Button>
+            </DialogFooter>
+          )}
         </form>
       </DialogContent>
     </Dialog>

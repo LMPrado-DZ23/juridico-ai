@@ -46,6 +46,21 @@ describe("formulário de processo", () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 
+  it("confirma o descarte e permite continuar editando", async () => {
+    const close = vi.fn();
+    render(<ProcessFormDialog open onOpenChange={close} process={existing} />);
+    const title = await screen.findByLabelText("Título do processo");
+    fireEvent.change(title, { target: { value: "Título alterado" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("alterações não salvas");
+    fireEvent.click(screen.getByRole("button", { name: "Continuar editando" }));
+    expect(title).toHaveValue("Título alterado");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Descartar alterações" }));
+    expect(close).toHaveBeenCalledWith(false);
+  });
+
   it("envia a remoção explícita do valor ao editar", async () => {
     mocks.update.mockResolvedValue({});
     const close = vi.fn();
