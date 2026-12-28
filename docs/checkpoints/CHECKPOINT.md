@@ -3162,3 +3162,13 @@ PC-01: CI da API, guardiao e build desktop aprovados no SHA 11c2e1c. E2E autenti
 Base 784f9cc. Corrigidos seletores ambiguos de repeticao e a fixture JWT sintetica do cenario W-1. O decodificador do SDK exige tres segmentos Base64URL validos. O teste usa assinatura sintetica exclusiva. `git diff --check`: PASS. Typecheck local: NOT_VERIFIED, instalacao interrompida por arquivos incompletos no Windows. CI e pareceres no novo SHA permanecem pendentes.
 
 Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produto 0/194 MUST, interface 0/112 MUST. Estimativa [H] PC-01 1-3 dias uteis condicionada ao CI e pareceres, confianca baixa. Risco principal: revisores exigidos e E2E remoto.
+
+## Programa PC — checkpoint de 28/12/2026
+
+- PC-01, branch fatia/pc-01-integracao, correção local 6fc8f46. O CI de 14c4a13 aprovou API e guardião, mas o E2E Chromium falhou na indicação offline. O contexto de erro mostrou a aba aberta com navegador ainda online. O teste agora fixa o estado de rede durante a montagem e restaura o estado ao terminar. Novo CI pendente.
+- PC-02, branch fatia/pc-02-persistencia, SHA 3cced620858afa279a809aa3a8880ffe0ea5cb0e. CI de API e Web verde. Não integrada à fase por falta dos pareceres exigidos.
+- PC-14, branch fatia/pc-14-rascunho, SHA d671b0c. Inventário e descarte de formulário melhorados. Testes focais aprovados, homologação visual e restante do fluxo pendentes.
+- PC-16, branch fatia/pc-16-comparacao, SHA 7caf771. Comparação de versões isolada, 4 testes aprovados e TypeScript aprovado após correção dos índices. Integração à tela pendente.
+- PC-17, branch fatia/pc-17-ajuda, SHA 043f0ce. Ajuda pesquisável isolada, 4 testes aprovados. Integração à navegação pendente.
+- Produto inteiro indisponível até PC-10. Prévia de interface 0/112 MUST verificados. Os testes locais não contam no indicador oficial. G-WEB-1 aberto. Estimativa [H] PC-01 de 1–3 dias úteis após disponibilidade dos pareceres e CI verde, confiança baixa.
+- Risco principal: revisões exigidas ainda indisponíveis e comparação com a referência privada de histórico não reproduzida nesta cópia isolada. Não enviar novos commits até verificar a referência. As branches de rascunho enviadas não constituem integração nem aceite.
