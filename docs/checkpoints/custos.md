@@ -1,6 +1,6 @@
 ## PC-01 — execução
 
-- Ferramentas locais e revisões internas utilizadas. Tentativas de revisão externa pelo Qwen e Antigravity sem custo financeiro mensurado nesta sessão. O gateway recusou o alvo Qwen solicitado, e o Antigravity encerrou por prazo.
+- Ferramentas locais e revisões internas utilizadas. Tentativas de revisão externa pelo Qwen e Antigravity sem custo financeiro mensurado nesta sessão. O gateway recusou o alvo Qwen solicitado. A CLI do mesmo modelo e o Antigravity encerraram por prazo.
 
 # Custo de IA por fatia e por fase
 
