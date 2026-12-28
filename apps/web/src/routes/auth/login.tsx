@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import { useOnlineStatus } from "../../hooks/use-online-status";
 import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -47,9 +48,11 @@ function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const online = useOnlineStatus();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!online || loading || googleLoading) return;
     setLoading(true);
     setSubmitError(null);
 
@@ -78,6 +81,7 @@ function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
+    if (!online || loading || googleLoading) return;
     setGoogleLoading(true);
     setGoogleError(null);
     try {
@@ -104,6 +108,11 @@ function LoginPage() {
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
+            {!online && (
+              <p role="status" className="text-sm text-muted-foreground">
+                Sem conexão. Reconecte-se para entrar.
+              </p>
+            )}
             {submitError ? (
               <p
                 role="alert"
@@ -127,6 +136,7 @@ function LoginPage() {
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="seu@email.com"
                   required
                   value={email}
@@ -146,6 +156,7 @@ function LoginPage() {
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
@@ -173,7 +184,7 @@ function LoginPage() {
               className="w-full h-11"
               type="button"
               variant="outline"
-              disabled={loading || googleLoading}
+              disabled={!online || loading || googleLoading}
               onClick={() => void handleGoogleLogin()}
             >
               {googleLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -187,7 +198,11 @@ function LoginPage() {
               <span>ou use e-mail e senha</span>
               <span className="h-px flex-1 bg-border" />
             </div>
-            <Button className="w-full font-bold h-11" type="submit" disabled={loading}>
+            <Button
+              className="w-full font-bold h-11"
+              type="submit"
+              disabled={!online || loading || googleLoading}
+            >
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
