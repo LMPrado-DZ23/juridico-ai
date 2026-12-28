@@ -197,6 +197,30 @@ describe("leitura dos autos PC14c", () => {
     fireEvent.click(screen.getByRole("button", { name: /Página 2 · valida/ }));
     await waitFor(() => expect(container.querySelector("mark")).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
-    await waitFor(() => expect(screen.getByText("Página 3", { selector: "p" })).toHaveFocus());
+    await waitFor(() =>
+      expect(screen.getByText("Página atual: 3 de 3", { selector: "p" })).toHaveFocus(),
+    );
+  });
+
+  it("isola uma referência com número inválido sem perder as páginas", async () => {
+    const leitura = criarLeitura();
+    leitura.indice = async () => ({
+      versao: "v1",
+      totalPaginas: 2,
+      incompletos: false,
+      referencias: [
+        {
+          id: "invalida",
+          versao: "v1",
+          pagina: null as unknown as number,
+          inicio: 0,
+          fim: 5,
+          trecho: "Texto",
+        },
+      ],
+    });
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    expect(await screen.findByText(/invalida — Página fora do intervalo/)).toBeVisible();
+    expect(screen.getByRole("region", { name: "Texto da página 1" })).toBeVisible();
   });
 });

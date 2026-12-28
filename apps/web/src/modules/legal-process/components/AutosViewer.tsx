@@ -42,9 +42,9 @@ export type AutosLeitura = {
 const ReferenciaSchema = z.object({
   id: z.string().min(1),
   versao: z.string().min(1),
-  pagina: z.number(),
-  inicio: z.number().int().nonnegative(),
-  fim: z.number().int().positive(),
+  pagina: z.number().catch(-1),
+  inicio: z.number().catch(-1),
+  fim: z.number().catch(-1),
   trecho: z.string(),
 });
 const IndiceSchema = z.object({
@@ -101,9 +101,10 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
       .indice(processId, controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
-        if (!IndiceSchema.safeParse(data).success) throw new Error("Índice inválido");
-        setIndice(data);
-        if (data.totalPaginas === 0) setCarregando(false);
+        const parsed = IndiceSchema.safeParse(data);
+        if (!parsed.success) throw new Error("Índice inválido");
+        setIndice(parsed.data);
+        if (parsed.data.totalPaginas === 0) setCarregando(false);
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
@@ -181,6 +182,25 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
     }
   }, [carregando, indice, pagina, erroPagina]);
 
+  const paginaAtual =
+    pagina && indice && pagina.pagina === numero && pagina.versao === indice.versao ? pagina : null;
+  const anuncios = [
+    carregando ? "Carregando autos…" : "",
+    destaque && referencia
+      ? `Referência ${referencia.id}, página ${referencia.pagina}, trecho localizado.`
+      : "",
+    paginaAtual?.ocrConfianca != null && paginaAtual.ocrConfianca < 0.8
+      ? "Confira o texto desta página com o documento original."
+      : "",
+    indice?.totalPaginas === 0 ? "Nenhuma página disponível." : "",
+    referencia && paginaAtual && !destaque
+      ? "O trecho da referência não corresponde ao texto disponível."
+      : "",
+    indice?.incompletos ? "Autos incompletos. Há conteúdo pendente de revisão." : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   function navegar(n: number) {
     focarPagina.current = true;
     setReferencia(null);
@@ -197,19 +217,7 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
   return (
     <div className="space-y-4">
       <p role="status" className="sr-only">
-        {carregando
-          ? "Carregando autos…"
-          : destaque && referencia
-            ? `Referência ${referencia.id}, página ${referencia.pagina}, trecho localizado.`
-            : pagina?.ocrConfianca != null && pagina.ocrConfianca < 0.8
-              ? "Confira o texto desta página com o documento original."
-              : indice?.totalPaginas === 0
-                ? "Nenhuma página disponível."
-                : referencia && pagina
-                  ? "O trecho da referência não corresponde ao texto disponível."
-                  : indice?.incompletos
-                    ? "Autos incompletos. Há conteúdo pendente de revisão."
-                    : ""}
+        {anuncios}
       </p>
       <p role="alert" className="sr-only">
         {erroIndice || erroPagina || ""}
@@ -242,7 +250,7 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
               >
                 Anterior
               </Button>
-              <span aria-live="polite">
+              <span>
                 Página {numero} de {indice.totalPaginas}
               </span>
               <Button
@@ -260,9 +268,9 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
               <p
                 ref={paginaRef}
                 tabIndex={-1}
-                className="font-medium focus:outline-2 focus:outline-offset-2"
+                className="font-medium focus:outline-2 focus:outline-offset-2 focus:outline-primary"
               >
-                Página {numero}
+                Página atual: {numero} de {indice.totalPaginas}
               </p>
             )}
             {erroPagina && (
@@ -300,7 +308,7 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
                         <mark
                           ref={trechoRef}
                           tabIndex={-1}
-                          className="focus:outline-2 focus:outline-offset-2"
+                          className="focus:outline-2 focus:outline-offset-2 focus:outline-primary"
                         >
                           {referencia.trecho}
                         </mark>
