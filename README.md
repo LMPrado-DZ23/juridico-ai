@@ -1,29 +1,27 @@
-# juridico-ai
+# DZ23 Jurídico.IA
 
-**Escopo planejado** (ainda não implementado): copiloto jurídico multi-agente auditável da DZ23 para contencioso de massa, com ingestão de autos grandes, matriz alegação × prova, base legal verificada com vigência temporal, debate entre provedores de IA distintos e minutas DOCX com trilha de decisão humana. Multiempresa com RLS, LGPD e revisão humana obrigatória. Não protocola, não assina e não decide estratégia.
+![DZ23 Jurídico.IA](marca/logo-fundo-claro.png)
 
-## Documentos
+Programa para Windows, feito para advogados: lê autos grandes, organiza provas, mostra o caso pelos dois lados, ajuda a escrever a peça com a página de cada fato e só conclui com a aprovação do advogado. Os autos ficam no computador, e a IA é a da própria pessoa.
+
+> **Em construção.** Ainda não há versão para uso. Não protocola, não assina, não decide estratégia e não promete resultado.
 
 | Documento | Para quê |
 |---|---|
-| [`GOAL.md`](GOAL.md) | **Como executar**: documento único com papéis, ciclo, revisões, Git, checkpoints, fases e decisões |
-| [`docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md`](docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md) | **O que construir**: plano mestre único, conferido por `npm run check:plano` |
-| [`docs/checkpoints/CHECKPOINT.md`](docs/checkpoints/CHECKPOINT.md) | Estado atual |
+| [`GOAL.md`](GOAL.md) | Como o trabalho é feito e em que ordem |
+| [Plano Mestre](docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md) | O que está sendo construído |
+| [Mapa do produto](docs/plano/MAPA_DO_PRODUTO.md) | Tudo o que o programa vai ter, em árvore |
+| [Telas](docs/plano/telas/README.md) | Desenhos de referência |
+| [CHECKPOINT](docs/checkpoints/CHECKPOINT.md) | Estado atual |
 
-## Estado
-
-Fase **F0-A** (descoberta local). Nenhum código de produto ainda; começa na F1.
+**Base:** o programa parte do [Mike](https://github.com/open-legal-products/mike), projeto aberto com licença MIT. **Licença do nosso código:** ainda não escolhida; até lá, todos os direitos reservados. O nome e o logotipo DZ23 são reservados.
 
 ## Comandos
 
 ```powershell
-npm test
+npm run check:plano
 ```
-
-Simulação do revisor externo (sai com código 4), no PowerShell:
 
 ```powershell
-$env:REVISOR_EXTRA_DRY_RUN='1'; node scripts/revisao/revisor-extra.mjs --lote teste; Remove-Item Env:REVISOR_EXTRA_DRY_RUN
+uv run --project apps/api pytest apps/api/tests/test_api.py apps/api/tests/test_mcp_registry_contract.py
 ```
-
-Para iniciar a execução, siga [`GOAL.md` §4 e §5](GOAL.md).

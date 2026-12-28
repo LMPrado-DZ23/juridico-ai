@@ -61,7 +61,7 @@ jobs:
             python apps/api/scripts/generate_mcp_registry_contract.py \
             --output "$generated_contract"
           cmp --silent "$generated_contract" \
-            apps/web/src/contracts/mcp-registry.generated.ts
+            packages/contracts/src/mcp-registry.generated.ts
       - name: Install PostgreSQL client for backup/restore verification
         run: |
           sudo apt-get update
@@ -77,3 +77,12 @@ jobs:
           apps/api/tests/test_mcp_registry_contract.py
       - name: PostgreSQL RLS integration tests
         run: uv run --project apps/api pytest apps/api/tests/integration -m integration
+  documentos:
+    name: Plano e GOAL
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Conferir o plano
+        run: npm run check:plano

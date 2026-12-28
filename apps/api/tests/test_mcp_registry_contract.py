@@ -56,10 +56,9 @@ def test_mcp_registry_exposure_is_derived_only_from_registered_tools():
 def test_generated_frontend_contract_matches_backend_registry():
     generated_path = (
         Path(__file__).resolve().parents[3]
-        / "apps"
-        / "web"
-        / "src"
+        / "packages"
         / "contracts"
+        / "src"
         / "mcp-registry.generated.ts"
     )
 

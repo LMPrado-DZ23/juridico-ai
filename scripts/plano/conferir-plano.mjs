@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const PORTOES = [
-  "G-WEB-1", "G-WEB-2", "G-WEB-3", "G-DESK", "G-LOCAL-1", "G-LOCAL-2", "PILOTO",
+  "G-BASE", "G-APP-1", "G-APP-2", "G-APP-3", "G-DESK", "G-LOCAL-1", "G-LOCAL-2", "PILOTO",
   "FECHAMENTO_PILOTO", "G-NUVEM", "G-MOB", "G-ESC-1", "G-ESC-2", "G-TV", "G-AREA",
   "G-CONS", "G-TREINO", "G-EMP", "POS_PILOTO",
 ];
@@ -93,7 +93,7 @@ export function conferir(texto) {
   for (const [id] of semCodigo.matchAll(/\b(?:RQ|ADV|NF)-\d+[a-c]?\b/g)) {
     if (!existe(id)) erros.push(`identificador sem definição: ${id}`);
   }
-  for (const [p] of semCodigo.matchAll(/\bG-(?:(?:WEB|ESC|LOCAL)-\d|[A-Z]{3,}\b(?!-)|TV\b)/g)) {
+  for (const [p] of semCodigo.matchAll(/\bG-(?:(?:APP|WEB|ESC|LOCAL)-\d|[A-Z]{3,}\b(?!-)|TV\b)/g)) {
     if (!PORTOES.includes(p)) erros.push(`portão desconhecido: ${p}`);
   }
 

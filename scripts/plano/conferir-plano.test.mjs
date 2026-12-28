@@ -33,7 +33,7 @@ test("recusa rito sem testes próprios", () => {
   assert.match(trocar("| Testes próprios |", "| Outra coisa |"), /TV-01 sem "Testes próprios"/);
 });
 test("recusa portão desconhecido", () => {
-  assert.match(trocar("## 40. ", "Fecha no G-WEB-9.\n\n## 40. "), /portão desconhecido: G-WEB-9/);
+  assert.match(trocar("## 40. ", "Fecha no G-APP-9.\n\n## 40. "), /portão desconhecido: G-APP-9/);
 });
 test("recusa contagem declarada diferente da real", () => {
   assert.match(trocar("| Áreas do Direito | 41 ", "| Áreas do Direito | 34 "), /declara "Áreas do Direito" = 34/);
