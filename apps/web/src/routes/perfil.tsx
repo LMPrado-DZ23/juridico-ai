@@ -12,7 +12,8 @@ function ProfilePage() {
   const { loading, isAuthenticated, hasProfileError } = useAuth();
   if (loading) return <p role="status">Validando acesso ao perfil…</p>;
   if (!isAuthenticated) return <p role="alert">Entre para consultar seu perfil.</p>;
-  if (hasProfileError) return <p role="alert">Não foi possível confirmar a identidade do perfil.</p>;
+  if (hasProfileError)
+    return <p role="alert">Não foi possível confirmar a identidade do perfil.</p>;
   return <ProfileContent />;
 }
 
