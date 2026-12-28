@@ -46,12 +46,13 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 **Procedimento da PC-00:**
 
 1. `git fetch`, `git worktree list`, `git status` e `git stash list` em cada pasta. Só leitura.
-2. Pasta com mudança: criar uma branch `fatia/*` a partir do ponto em que ela está, inclusive quando estiver sem branch (*detached HEAD*). Adicionar os arquivos **pelo nome**, nunca `git add -A`. Ficam de fora `.env`, chaves, logs, `.revisoes/`, dados e arquivos gerados, listados no CHECKPOINT só pelo nome.
-3. Antes de cada push, varredura automática de segredo e de dado pessoal em todo o histórico que será enviado. Achado bloqueia aquele envio e chama o dono na hora.
-4. **Falha de segurança ainda aberta não vai para o repositório público**, nem em branch, PR ou CHECKPOINT com detalhe. Vale para `seguranca/auditoria-13` e parecidas. Guardar com `git bundle` numa pasta privada fora do repositório, conferir com `git bundle verify` e marcar `BLOQUEADO_POR_DONO`.
-5. O resto vai para o GitHub em `fatia/*`. Branch local com outro nome ganha uma cópia `fatia/*` da mesma ponta, porque o hook só aceita `fatia/*` e `fase/*`.
-6. Só então atualizar a `fase/web` local, com `git merge --ff-only`. Se ela tiver commit próprio, guardá-lo antes numa `fatia/*` e registrar.
-7. `reset --hard`, `clean`, `checkout` ou `restore` por cima de mudança, `stash drop`, remoção de worktree e de branch continuam proibidos **depois** da PC-00, salvo ordem do dono.
+2. **Cópia privada primeiro.** Antes de qualquer mudança, copiar para uma pasta privada, fora do repositório, os arquivos alterados e os não rastreados de cada pasta, e um `git bundle` de todas as branches e *stashes*. Conferir os arquivos por soma de verificação e o pacote com `git bundle verify`, que só cobre commits. `.env` e chaves não são copiados: ficam onde estão, listados só pelo nome.
+3. Pasta com mudança: criar uma branch `fatia/*` a partir do ponto em que ela está, inclusive quando estiver sem branch (*detached HEAD*). Adicionar os arquivos **pelo nome**, nunca `git add -A`. Ficam de fora `.env`, chaves, logs, `.revisoes/`, dados e arquivos gerados, listados no CHECKPOINT só pelo nome. **Fazer o commit** e conferir com `git status` que nada ficou de fora sem registro.
+4. Antes de cada push, varredura automática de segredo e de dado pessoal em todo o histórico que será enviado. Achado bloqueia aquele envio e chama o dono na hora.
+5. **Falha de segurança ainda aberta não vai para o repositório público**, nem em branch, PR ou CHECKPOINT com detalhe. Vale para `seguranca/auditoria-13` e parecidas, e para mudança sem commit do mesmo assunto. O commit fica só na branch local, entra num `git bundle` novo na pasta privada, conferido, e a linha fica `BLOQUEADO_POR_DONO`.
+6. O resto vai para o GitHub em `fatia/*`. Branch local com outro nome ganha uma cópia `fatia/*` da mesma ponta, porque o hook só aceita `fatia/*` e `fase/*`.
+7. Só então atualizar a `fase/web` local, com `git merge --ff-only`. Se ela tiver commit próprio, guardá-lo antes numa `fatia/*` e registrar.
+8. `reset --hard`, `clean`, `checkout` ou `restore` por cima de mudança, `stash drop`, remoção de worktree e de branch continuam proibidos **depois** da PC-00, salvo ordem do dono.
 
 ### Etapa 1. Interface completa → G-WEB-1
 
@@ -159,8 +160,8 @@ Nenhum portão fecha só com o trabalho do executor. **Em todos:**
 
 | Portão | Além disso (plano §29.3, §29.3.4 e §29.5) |
 |---|---|
-| **G-WEB-1** | E2E em Chromium, Firefox e WebKit; axe sem violação em todas as rotas do programa; nenhuma linha `PARTIAL` (o dono decide as pendentes, como FE-04-02) |
-| **G-WEB-2** | Jornada inteira, do envio à aprovação, no Windows limpo, sem servidor da DZ23; contrato frontend × API; empresa A × B; Lighthouse das telas do piloto ≥ 90 em desempenho e ≥ 95 em acessibilidade; resposta à interação p75 ≤ 200 ms; nenhuma linha bloqueada; ADV do portão verdes |
+| **G-WEB-1** | E2E em Chromium, Firefox e WebKit; axe sem violação em todas as rotas do programa; nenhuma linha `PARTIAL`. Decisão do dono só resolve uma delas, como a FE-04-02, se mudar o texto do requisito pelo processo do plano §29.2 |
+| **G-WEB-2** | Jornada inteira, do envio à aprovação, no Windows limpo, sem servidor da DZ23; contrato frontend × API; empresa A × B; Lighthouse das telas do piloto ≥ 90 em desempenho e ≥ 95 em acessibilidade; resposta à interação p75 ≤ 200 ms; nenhuma linha **MUST** do G-WEB-1 ou do G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO` (SHOULD e COULD nunca travam); ADV do portão verdes |
 | **G-DESK** | Teste de fumaça autenticado em Windows no CI; critérios da PC-70 |
 | **G-LOCAL-1** | Pelo menos 5 pessoas sem formação técnica **[H]**, sem ajuda, com roteiro escrito antes: 4 de 5 instalam, copiam e restauram, e ninguém perde dado; hospedagem da licença e certificado contratados pelo dono |
 | **G-WEB-3** | Medições nas máquinas mínima e recomendada; leitor de tela NVDA; teste de invasão por especialista; teste de uso; relatórios da PC-82; homologação independente; assinatura do dono |
@@ -183,7 +184,7 @@ Uma tela só conta como pronta quando:
 3. Rode `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` e os E2E da área. Para a API, os testes de `apps/api`, com PostgreSQL real quando tocar banco ou acesso. Fatia só de documento roda as checagens de documento.
 4. Confira o diff: só o necessário, sem debug, código morto, dado inventado fora de teste ou dependência sem uso.
 5. Revise conforme o `GOAL.md` §8: Qwen e, em backend, documento ou fatia **S**, também Antigravity; em fatia **S**, os dois em modo adversarial. Interface passa ainda pelos revisores interno e de acessibilidade. **O Codex não revisa o próprio trabalho.** Falha de revisor não é aprovação.
-6. **Só o orquestrador** faz push, PR e integração. Commit em português, push da `fatia/*` e PR para `fase/web`. Com CI verde e sem achado crítico ou alto: `git merge --ff-only` na `fase/web`, push e PR fechado como integrado. Se não for fast-forward, traga a fase para dentro da fatia por merge e rode tudo de novo.
+6. **Só o orquestrador** faz push, PR e integração. Commit em português, push da `fatia/*` e PR para `fase/web`. **Antes de todo push**, varredura automática de segredo e dado pessoal no que será enviado; achado bloqueia o envio. Com CI verde e sem achado crítico ou alto: `git merge --ff-only` na `fase/web`, push e PR fechado como integrado. Se não for fast-forward, traga a fase para dentro da fatia por merge e rode tudo de novo.
 7. Atualize no mesmo passo CHECKPOINT, `revisoes.md`, `custos.md`, matrizes, memória e handoff (`GOAL.md` §10), e peça ao dono a tag do checkpoint, sem esperar por ela.
 8. Informe: % pelo indicador oficial (plano §29.2), portões, estimativa marcada **[H]**, o que mudou e o maior risco. **Siga para a próxima fatia.**
 
@@ -210,7 +211,7 @@ Resumo; a lista completa está no plano §29.6. Peça cada item no início da et
 | Dois advogados para validar os wireframes; escritório piloto definido (estado e município); fontes de lei e jurisprudência (G4 e G5) | G-WEB-2 |
 | Provedor de e-mail para os avisos de licença | G-LOCAL-1 |
 | Lista de provedores de IA aprovados e duas chaves para homologação (G3) | G-WEB-2 |
-| Encerrar ou corrigir o projeto Supabase antigo | G-WEB-2 e publicação das branches de segurança |
+| Encerrar ou corrigir o projeto Supabase antigo | G-WEB-2. Branch de segurança só pode ser publicada depois que a falha estiver fechada e o dono autorizar |
 | Máquinas Windows de teste, uma simples e uma recomendada | LOC-0 e G-LOCAL-1 |
 | Pessoas para o teste de uso e especialista para o teste de invasão | G-LOCAL-1 e G-WEB-3 |
 | Autorização escrita dos provedores para entrada com conta (G3) | Só a PC-81 |
