@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,6 +19,7 @@ type Props = {
   content: string;
   references: Reference[];
   canEdit: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
   onSave: (content: string, baseVersion: number) => Promise<void>;
   /** Libera a operação pendente no consumidor após confirmação explícita do usuário. */
   onAbandonPending?: () => boolean;
@@ -30,6 +31,7 @@ export function DraftVersionEditor({
   content,
   references,
   canEdit,
+  onDirtyChange,
   onSave,
   onAbandonPending,
 }: Props) {
@@ -42,6 +44,12 @@ export function DraftVersionEditor({
   const [message, setMessage] = useState("");
   const inFlight = useRef(false);
   const dirty = value !== content;
+  const dirtyCallback = useRef(onDirtyChange);
+  dirtyCallback.current = onDirtyChange;
+  useEffect(() => {
+    dirtyCallback.current?.(dirty && !confirmed);
+  }, [dirty, confirmed]);
+  useEffect(() => () => dirtyCallback.current?.(false), []);
 
   async function save() {
     if (!canEdit || !dirty || !value.trim() || confirmed || inFlight.current) return;
