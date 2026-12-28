@@ -176,7 +176,7 @@ export function registerW1PilotSurfaces() {
         await context.setOffline(true);
         try {
           await page.getByRole("tab", { name: "Debate" }).click();
-          await expect(page.getByText("Debate indisponível offline")).toBeVisible();
+          await expect(page.getByText("Debate indisponível sem conexão")).toBeVisible();
         } finally {
           await context.setOffline(false);
         }
