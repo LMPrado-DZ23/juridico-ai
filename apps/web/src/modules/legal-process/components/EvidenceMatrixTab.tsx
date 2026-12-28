@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SemanticSeal } from "@/components/legal-visual/SemanticSeal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +17,6 @@ import {
   type ResultadoPesquisa,
 } from "../contracts/evidence-matrix";
 import {
-  efeitoExportacao,
   evaluateEvidenceExportGate,
   resolveInventoryStatus,
   type EfeitoExportacao,
@@ -104,15 +104,6 @@ const ESTADOS_CITACAO: {
     descricao: "Em dúvida o validador marca NÃO CONFIRMADA com motivo; exige liberação humana.",
   },
 ];
-
-function varianteDoEfeito(
-  efeito: EfeitoExportacao,
-): "default" | "secondary" | "destructive" | "outline" {
-  if (efeito === "permite") return "default";
-  if (efeito === "alerta") return "secondary";
-  if (efeito === "bloqueia") return "destructive";
-  return "outline";
-}
 
 function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
   const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
@@ -368,7 +359,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           <div className="grid gap-2 sm:grid-cols-2">
             {ESTADOS_CITACAO.map((item) => (
               <div key={item.valor} className="rounded-md border p-2">
-                <Badge variant={varianteDoEfeito(item.efeito)}>{item.rotulo}</Badge>
+                <SemanticSeal state={item.valor} />
                 <p className="mt-1 text-xs text-muted-foreground">{item.descricao}</p>
               </div>
             ))}
@@ -379,9 +370,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               {citacoes.map((item) => (
                 <div key={item.id} className="rounded-md border p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={varianteDoEfeito(efeitoExportacao(item.estado))}>
-                      {item.estado}
-                    </Badge>
+                    <SemanticSeal state={item.estado} />
                     <span className="text-xs text-muted-foreground">
                       {item.fonte ?? "Fonte não informada"}
                       {item.pagina != null ? ` · p. ${item.pagina}` : ""}
@@ -478,9 +467,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           ) : null}
           {validacao ? (
             <div className="rounded-md border p-3 text-sm" role="status">
-              <Badge variant={varianteDoEfeito(efeitoExportacao(validacao.estado))}>
-                {validacao.estado}
-              </Badge>
+              <SemanticSeal state={validacao.estado} />
               {validacao.motivo ? <p className="mt-1">Motivo: {validacao.motivo}</p> : null}
               {validacao.checks ? (
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
