@@ -210,3 +210,17 @@ describe("regressões de navegação acessível W1", () => {
     expect(state.navigate).toHaveBeenCalledWith({ to: "/pecas-juridicas" });
   });
 });
+
+it("nao devolve o foco ao acionador depois de navegar pela busca", async () => {
+  render(<SidebarLayout>Conteudo</SidebarLayout>);
+  const trigger = screen.getByRole("button", { name: /Buscar páginas/ });
+  trigger.focus();
+  fireEvent.click(trigger);
+  fireEvent.change(screen.getByRole("searchbox", { name: "Buscar páginas e processos" }), {
+    target: { value: "processos" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Processos" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(state.navigate).toHaveBeenCalledWith({ to: "/processos" });
+  expect(document.activeElement).not.toBe(trigger);
+});

@@ -1,3 +1,7 @@
+## PC-01 — execução
+
+- Ferramentas locais e revisões internas utilizadas. Tentativas de revisão externa pelo Qwen e Antigravity sem custo financeiro mensurado nesta sessão. O gateway recusou o alvo Qwen solicitado, e o Antigravity encerrou por prazo.
+
 # Custo de IA por fatia e por fase
 
 Sem teto na construção (G-A5). Registro obrigatório a cada fatia (GOAL §10). Custo acima de 3× a estimativa gera aviso ao dono; anomalia (ciclo, 10× ou dobro da média diária acima do piso) para o loop.

@@ -78,7 +78,7 @@ export function ErrorComponent({ error, reset }: ErrorComponentProps) {
       <div className="max-w-2xl w-full text-center">
         <h1 className="text-xl font-semibold tracking-tight">A página não pôde ser carregada</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Tente novamente ou volte para o in�cio.
+          Tente novamente ou volte para o início.
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-2">

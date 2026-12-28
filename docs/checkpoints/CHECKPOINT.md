@@ -1,3 +1,13 @@
+## PC-01 — integração em revisão
+
+- Integração da referência de passkeys por merge, preservando o plano vigente. Correções locais de apresentação de erro, retorno ao login e isolamento de tentativas de prazo.
+- O proprietário confirmou que o valor sinalizado no teste JWT é exclusivo de teste. A exceção do scanner se limita ao fingerprint da ocorrência em `.gitleaksignore`. Nenhum valor foi reproduzido neste registro.
+- Revisão independente inicial reprovada por dois achados altos e dois médios. Correções implementadas, aguardando reteste e revisão independente da correção.
+- EVIDENCE: pytest de passkeys e step-up → PASS, exit 0. `npm run lint`, `typecheck`, `test` e `build` → FAIL local por dependências incompletas; `tsc` indisponível. Instalação npm interrompida após demora sem conclusão. E2E não executado.
+- Revisões internas independentes identificaram e reavaliaram a sanitização, busca, foco e recuperação de prazos. Ajustes finais aguardam teste em navegador.
+- Qwen pelo gateway recusou o modelo solicitado pela política de rotação. Antigravity encerrou por prazo sem parecer completo. Revisão externa permanece pendente. Não fechar o portão nem integrar na fase antes das evidências e revisões exigidas.
+- Produto inteiro indisponível até PC-10. Indicador histórico da interface não representa aprovação do SHA desta fatia.
+
 # CHECKPOINT — estado vivo do juridico-ai
 
 ## Testes de interação da instalação PWA

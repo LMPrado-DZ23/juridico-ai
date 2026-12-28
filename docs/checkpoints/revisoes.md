@@ -1,3 +1,9 @@
+## PC-01 — revisão da integração
+
+- Revisão interna independente inicial: dois achados altos no tratamento de erros e dois médios em busca e contexto de prazos. Correções implementadas.
+- Reavaliações independentes encontraram falha no acionamento da busca, recuperação incompleta de tentativa e ressalva no foco após navegação. Ajustes aplicados. Última inspeção não identificou achado alto concreto.
+- Acessibilidade e comportamento dinâmico continuam sem homologação. Qwen e Antigravity ainda sem parecer completo. Os testes locais de passkeys passaram, mas os comandos web falharam por instalação incompleta de dependências.
+
 # Resumo das revisões por lote
 
 Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vault (`60-auditorias/`). Regras em GOAL §8.

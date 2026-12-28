@@ -87,22 +87,6 @@ type MenuItem = {
 
 type MenuGroup = { group: string; items: MenuItem[] };
 
-function searchWords(value: string): string[] {
-  const words =
-    value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .match(/[a-z0-9]+/g) ?? [];
-  return words.map((word) =>
-    word.length > 4 && word.endsWith("oes")
-      ? word.slice(0, -3) + "ao"
-      : word.length > 4 && word.endsWith("s")
-        ? word.slice(0, -1)
-        : word,
-  );
-}
-
 const LEGACY_FLAG = "modulos_legados";
 
 // Menu do piloto: contencioso cível de consumo / JEC.
@@ -368,8 +352,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const previousCollapsed = useRef(collapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchFeedback, setSearchFeedback] = useState("");
   const [searchOwner, setSearchOwner] = useState<string | null>(null);
+  const searchOrigin = useRef<HTMLElement | null>(null);
+  const searchNavigated = useRef(false);
   const { user, profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
@@ -394,7 +379,6 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     setSearchOwner(null);
     setSearchQuery("");
-    setSearchFeedback("");
   }, [searchIdentity]);
 
   const showPlan = !isPortal && isInProgramScope("/configuracoes/planos", surface);
@@ -408,73 +392,35 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     setMobileOpen(false);
   }, [location.pathname]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const words = searchWords(searchQuery);
-    if (!words.length) {
-      setSearchFeedback("Informe um termo para buscar nos módulos disponíveis.");
-      return;
-    }
-
-    if (loading || hasProfileError || !isAuthenticated) {
-      setSearchFeedback(
-        loading
-          ? "Carregando suas permissões. Tente novamente em instantes."
-          : hasProfileError
-            ? "Não foi possível confirmar seu acesso. Recarregue a página."
-            : "Entre na sua conta para buscar módulos.",
-      );
-      return;
-    }
-
-    const targets = menuGroups
-      .flatMap((g) => g.items)
-      .filter(
-        (item) =>
-          !loading &&
-          !hasProfileError &&
-          isAuthenticated &&
-          (!item.permissions?.length ||
-            hasRequiredPermission(permissions, isAdmin, item.permissions)),
-      );
-    // Prioriza palavras completas. Prefixos curtos não devem capturar palavras como auditoria.
-    const matches = targets.flatMap((item) =>
-      (item.keywords ?? []).flatMap((keyword) => {
-        return searchWords(keyword).flatMap((term) => {
-          const exact = words.includes(term);
-          const prefix = words.some(
-            (word) =>
-              Math.min(word.length, term.length) >= 4 &&
-              (word.startsWith(term) || term.startsWith(word)),
-          );
-          const position = words.findIndex(
-            (word) =>
-              word === term ||
-              (Math.min(word.length, term.length) >= 4 &&
-                (word.startsWith(term) || term.startsWith(word))),
-          );
-          return exact || prefix
-            ? [
-                {
-                  item,
-                  score: (exact ? 100000 : 0) + (words.length - position) * 1000 + term.length,
-                },
-              ]
-            : [];
-        });
-      }),
-    );
-    const match = matches.sort((a, b) => b.score - a.score)[0]?.item;
-
-    // Só navega para módulos habilitados e autorizados: sem destino válido, não redireciona.
-    if (match) {
-      setSearchFeedback("");
-      navigate({ to: match.path });
-      setSearchQuery("");
-    } else {
-      setSearchFeedback("Nenhum módulo disponível corresponde à busca. Tente outro termo.");
-    }
+  const currentSearch = searchOwner === searchIdentity ? searchQuery : "";
+  const commandTargets = menuGroups.flatMap((group) => group.items).filter((item) =>
+    (!item.permissions?.length || hasRequiredPermission(permissions, isAdmin, item.permissions)) &&
+    [item.title, ...(item.keywords ?? [])].some((term) =>
+      term.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(
+        currentSearch.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      )
+    )
+  );
+  const openTarget = (path: string) => {
+    searchNavigated.current = true;
+    setSearchOwner(null);
+    setSearchQuery("");
+    void navigate({ to: path as never });
   };
+  useEffect(() => {
+    if (!isAuthenticated || loading || hasProfileError) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (document.activeElement instanceof HTMLElement && searchOwner !== searchIdentity)
+          searchOrigin.current = document.activeElement;
+        searchNavigated.current = false;
+        setSearchOwner(searchIdentity);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isAuthenticated, loading, hasProfileError, searchOwner, searchIdentity]);
 
   const handleLogout = async () => {
     const revoked = await logoutLegacySession();
@@ -792,47 +738,88 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 </SheetContent>
               </Sheet>
             )}
-            <form
-              onSubmit={handleSearch}
-              className="relative w-full max-w-md hidden md:block"
-              role="search"
+            <button
+              type="button"
+              onClick={(event) => {
+                searchOrigin.current = event.currentTarget;
+                searchNavigated.current = false;
+                setSearchOwner(searchIdentity);
+              }}
+              className="relative w-full text-left md:max-w-md"
             >
               <Search
                 className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground"
                 aria-hidden="true"
               />
-              <input
-                type="search"
-                placeholder="Buscar processos, documentos, peças…"
-                aria-label="Buscar nos módulos disponíveis"
-                className="w-full rounded-md border bg-muted/50 py-2 pl-10 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setSearchFeedback("");
+              <span className="flex min-h-11 items-center justify-between rounded-md border bg-muted/50 pl-10 pr-3 text-sm text-muted-foreground">
+                Buscar páginas e processos{" "}
+                <kbd className="hidden text-xs md:inline">Ctrl / Cmd + K</kbd>
+              </span>
+            </button>
+            <Dialog
+              open={searchOwner === searchIdentity && isAuthenticated && !loading && !hasProfileError}
+              onOpenChange={(open) => {
+                if (!open) setSearchOwner(null);
+                if (!open) setSearchQuery("");
+              }}
+            >
+              <DialogContent
+                className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto"
+                onCloseAutoFocus={(event) => {
+                  event.preventDefault();
+                  if (searchNavigated.current) {
+                    searchNavigated.current = false;
+                    return;
+                  }
+                  const origin = searchOrigin.current;
+                  if (origin?.isConnected) origin.focus();
                 }}
-              />
-              {searchFeedback && (
-                <p role="status" className="mt-1 text-xs">
-                  {searchFeedback}
-                </p>
-              )}
-            </form>
-            <Dialog open={searchOwner === searchIdentity && processSearchAllowed} onOpenChange={(open) => {
-              if (!open) { setSearchOwner(null); setSearchQuery(""); }
-            }}>
-              <DialogContent className="max-h-[85dvh] overflow-y-auto">
+              >
                 <DialogHeader>
-                  <DialogTitle>Busca de processos</DialogTitle>
-                  <DialogDescription>Consulte processos dispon�veis para sua conta.</DialogDescription>
+                  <DialogTitle>Busca global</DialogTitle>
+                  <DialogDescription>
+                    Acesse páginas e procure processos disponíveis para sua conta.
+                  </DialogDescription>
                 </DialogHeader>
-                {searchOwner === searchIdentity && processSearchAllowed && (
-                  <GlobalProcessSearchResults query={searchQuery} onSelect={(id) => {
-                    setSearchOwner(null);
-                    setSearchQuery("");
-                    void navigate({ to: "/processos/$processId", params: { processId: id } });
-                  }} />
-                )}
+                <input
+                  autoFocus
+                  type="search"
+                  aria-label="Buscar páginas e processos"
+                  maxLength={120}
+                  value={currentSearch}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  className="min-h-11 rounded-md border bg-background px-3"
+                />
+                <div className="space-y-1">
+                  <h3 className="px-3 text-sm font-semibold">Páginas</h3>
+                  {commandTargets.length === 0 && <p role="status">Nenhuma página encontrada.</p>}
+                  {commandTargets.map((item) => (
+                    <button
+                      key={item.path}
+                      type="button"
+                      onClick={() => openTarget(item.path)}
+                      className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-muted focus-visible:bg-muted"
+                    >
+                      <item.icon size={18} aria-hidden="true" />
+                      {item.title}
+                    </button>
+                  ))}
+                </div>
+                {searchOwner === searchIdentity &&
+                  isAuthenticated &&
+                  !isPortal &&
+                  processSearchAllowed && (
+                    <GlobalProcessSearchResults
+                      key={searchIdentity}
+                      query={currentSearch}
+                      onSelect={(id) => {
+                        searchNavigated.current = true;
+                        setSearchOwner(null);
+                        setSearchQuery("");
+                        void navigate({ to: "/processos/$processId", params: { processId: id } });
+                      }}
+                    />
+                  )}
               </DialogContent>
             </Dialog>
           </div>

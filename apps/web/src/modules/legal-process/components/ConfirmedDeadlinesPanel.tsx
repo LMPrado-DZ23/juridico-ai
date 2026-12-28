@@ -66,6 +66,10 @@ function DeadlinePanel({ caseId, storageKey }: { caseId: string; storageKey: str
   );
   function submit() {
     if (!date || !confirmed || action.isPending) return;
+    if (pending.current && !pending.current.date) {
+      setNotice("Confira os registros e encerre a tentativa recuperada antes de criar outra.");
+      return;
+    }
     if (pending.current?.date && pending.current.date !== date) {
       setNotice("Confira e encerre a tentativa anterior antes de alterar a data.");
       return;
