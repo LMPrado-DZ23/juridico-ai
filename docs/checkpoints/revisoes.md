@@ -621,3 +621,9 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+## PC-11 — 28/12/2026
+
+Revisor de acessibilidade independente confirmou por inspeção A01 a A06 após correção. Qwen qwen3.8-flash foi executado em modo de leitura e apontou retorno inesperado no selo e nome acessível da referência. Correções aplicadas com testes escritos. CardTitle foi confirmado como div, portanto a hipótese de títulos aninhados não se aplica. Verificação dinâmica e revisão visual permanecem pendentes.
+
+Reavaliação Qwen: CardTitle foi confirmado como div no projeto. Os títulos foram simplificados para h3, o cabeçalho passou a quebrar linhas e a região rolável recebeu nome distinto. O revisor de acessibilidade não encontrou bloqueio funcional por inspeção. Zoom, foco e leitor de tela ainda exigem execução em navegador.

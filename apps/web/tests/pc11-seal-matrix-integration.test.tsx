@@ -26,6 +26,18 @@ function renderMatrix() {
 }
 
 describe("selos na matriz com resposta sintética", () => {
+  it("associa os rótulos aos campos de citação e expõe os títulos de seção", () => {
+    request.mockReturnValue(new Promise(() => {}));
+    renderMatrix();
+    for (const label of ["Fonte", "Página", "Versão", "Trecho", "Data de referência", "Natureza do direito"]) {
+      const element = screen.getByText(label, { selector: "label" }) as HTMLLabelElement;
+      expect(element.control).toBeInTheDocument();
+      expect((element.control as HTMLInputElement | HTMLTextAreaElement).labels).toContain(element);
+    }
+    for (const name of ["Matriz alegação × prova", "Validar citação (RQ-05)", "Pesquisa autorizada"]) {
+      expect(screen.getByRole("heading", { name })).toBeVisible();
+    }
+  });
   it("exibe a citação bloqueante sem liberar exportação ou criar navegação de folha", async () => {
     request.mockResolvedValue({
       alegacoes: [],

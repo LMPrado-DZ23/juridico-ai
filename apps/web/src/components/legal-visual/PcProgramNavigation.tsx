@@ -35,12 +35,12 @@ export function PcProgramNavigation({
     .sort((a, b) => b.to.length - a.to.length)[0];
   return (
     <nav aria-label="Navegação do programa" className="min-w-0">
-      <div className="flex min-w-0 gap-4 overflow-x-auto border-b px-2 py-2 md:flex-col md:overflow-visible md:border-b-0 md:border-r md:px-3">
+      <div className="flex min-w-0 flex-col gap-4 border-b px-2 py-2 md:border-b-0 md:border-r md:px-3">
         {visibleGroups.map((group) => (
           <section
             key={group.id}
             aria-labelledby={`${navigationId}-${group.id}`}
-            className="shrink-0 md:shrink"
+            className="min-w-0"
           >
             <h2
               id={`${navigationId}-${group.id}`}
@@ -48,15 +48,16 @@ export function PcProgramNavigation({
             >
               {group.label}
             </h2>
-            <ul className="flex gap-1 md:flex-col">
+            <ul className="flex flex-wrap gap-1 md:flex-col">
               {group.items.map((item) => {
                 const active = item === activeItem;
                 return (
                   <li key={item.id}>
                     <Link
                       to={item.to}
-                      aria-current={active ? "page" : undefined}
-                      className="inline-flex min-h-11 min-w-11 items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-accent aria-[current=page]:font-semibold"
+                      activeOptions={{ exact: true }}
+                      aria-current={activePath === item.to ? "page" : undefined}
+                      className={`inline-flex min-h-11 min-w-11 items-center rounded-md px-3 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active ? "bg-accent font-semibold" : ""}`}
                     >
                       {item.label}
                     </Link>

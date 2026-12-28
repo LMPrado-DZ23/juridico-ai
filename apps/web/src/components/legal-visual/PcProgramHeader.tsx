@@ -40,8 +40,8 @@ export function PcProgramHeader({
   return (
     <header className="flex min-h-16 flex-wrap items-center gap-3 border-b px-4 py-2 md:px-6">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{organization}</p>
-        <p className="truncate text-xs text-muted-foreground">{user}</p>
+        <p className="break-words text-sm font-semibold">{organization}</p>
+        <p className="break-words text-xs text-muted-foreground">{user}</p>
       </div>
       <p className="inline-flex items-center gap-2 text-sm" aria-label={connectionText}>
         <ConnectionIcon size={18} aria-hidden="true" />

@@ -22,13 +22,14 @@ const citationTones = {
 
 /** Apresentação visual de um estado recebido. Não valida citações nem libera exportação. */
 export function SemanticSeal({ state }: { state: EstadoCitacao }) {
-  const { icon: Icon, color } = appearance[citationTones[state]];
+  const known = Object.hasOwn(citationTones, state);
+  const { icon: Icon, color } = appearance[known ? citationTones[state] : "neutral"];
   return (
     <span
       className={`inline-flex items-center gap-1 rounded px-2 py-1 text-sm font-semibold ${color}`}
     >
       <Icon size={16} aria-hidden="true" />
-      {state}
+      {known ? state : "Estado indisponível"}
     </span>
   );
 }

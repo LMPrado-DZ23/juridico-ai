@@ -5,8 +5,9 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
     children,
+    activeOptions: _activeOptions,
     ...props
-  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string; activeOptions?: unknown }) => (
     <a href={to} {...props}>
       {children}
     </a>
@@ -14,6 +15,8 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 import { PcProgramHeader } from "../src/components/legal-visual/PcProgramHeader";
+import { MainLandmarkContext } from "../src/components/layout/main-landmark-context";
+import { PcProgramShell } from "../src/components/legal-visual/PcProgramShell";
 import {
   PcProgramNavigation,
   type PcProgramNavigationGroup,
@@ -34,13 +37,18 @@ describe("navegação recebida já autorizada", () => {
     { id: "vazio", label: "Grupo sem itens permitidos", items: [] },
   ] satisfies PcProgramNavigationGroup[];
 
-  it("marca somente rota ativa, esconde grupos vazios e preserva os destinos recebidos", () => {
+  it("destaca o ancestral sem anunciar uma página diferente como atual", () => {
     render(<PcProgramNavigation groups={groups} activePath="/processos/123" />);
     expect(screen.getByRole("navigation", { name: "Navegação do programa" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Processos" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Processos" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Processos" })).toHaveClass("bg-accent");
     expect(screen.getByRole("link", { name: "Processos" })).toHaveAttribute("href", "/processos");
     expect(screen.getByRole("link", { name: "Documentos" })).not.toHaveAttribute("aria-current");
     expect(screen.queryByText("Grupo sem itens permitidos")).not.toBeInTheDocument();
+  });
+  it("marca a página exata", () => {
+    render(<PcProgramNavigation groups={groups} activePath="/processos" />);
+    expect(screen.getByRole("link", { name: "Processos" })).toHaveAttribute("aria-current", "page");
   });
 
   it("não cria opções ausentes no conjunto recebido", () => {
@@ -64,9 +72,36 @@ describe("navegação recebida já autorizada", () => {
         activePath="/configuracoes/mcp/detalhe"
       />,
     );
-    expect(screen.getByRole("link", { name: "MCP" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "MCP" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "MCP" })).toHaveClass("bg-accent");
     expect(screen.getByRole("link", { name: "Configurações" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("link", { name: "Processos" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("landmark da composição", () => {
+  const shell = (
+    <PcProgramShell
+      header={{ organization: "Escritório", user: "Advogada", connection: "unknown" }}
+      navigation={{ groups: [], activePath: "/" }}
+    >
+      <h1>Programa</h1>
+    </PcProgramShell>
+  );
+
+  it("fornece um único conteúdo principal quando usado sozinho", () => {
+    render(shell);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { name: "Programa" }));
+  });
+
+  it("reutiliza o conteúdo principal do layout externo", () => {
+    render(
+      <main>
+        <MainLandmarkContext.Provider value>{shell}</MainLandmarkContext.Provider>
+      </main>,
+    );
+    expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 });
 

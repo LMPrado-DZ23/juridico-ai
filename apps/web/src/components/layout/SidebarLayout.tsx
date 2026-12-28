@@ -51,6 +51,7 @@ import {
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
 import type { LucideIcon } from "lucide-react";
+import { MainLandmarkContext } from "./main-landmark-context";
 
 type MenuItem = {
   title: string;
@@ -460,15 +461,17 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </div>
             )}
             {group.items.map((item) => {
+              const isCurrent = location.pathname === item.path;
               const isActive =
-                location.pathname === item.path ||
-                (item.path !== "/" && location.pathname.startsWith(item.path));
+                isCurrent ||
+                (item.path !== "/" && location.pathname.startsWith(`${item.path}/`));
 
               const content = (
                 <Link
                   key={item.title}
                   to={item.path}
-                  aria-current={isActive ? "page" : undefined}
+                  activeOptions={{ exact: true }}
+                  aria-current={isCurrent ? "page" : undefined}
                   title={collapsed && !isMobileView ? item.title : undefined}
                   className={cn(
                     "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all hover:bg-accent group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -733,7 +736,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           tabIndex={0}
           className="flex-1 overflow-y-auto p-4 md:p-8 bg-muted/10 custom-scrollbar outline-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px]"
         >
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <MainLandmarkContext.Provider value>
+            <div className="mx-auto max-w-7xl">{children}</div>
+          </MainLandmarkContext.Provider>
         </main>
       </div>
     </div>

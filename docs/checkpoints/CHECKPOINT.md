@@ -3057,3 +3057,9 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## PC-11 — correções da base visual (28/12/2026)
+
+Branch fatia/pc11-base-visual. Base 6037464659ede5ef4f09b03ff8e1b9eda677d240. Ajustados rótulos de campos, navegação, região principal, anúncios e estados visuais. A revisão independente de acessibilidade confirmou por inspeção as seis correções iniciais. O Qwen qwen3.8-flash apontou casos de borda no selo e no nome acessível da referência, tratados neste diff. Revalidação dinâmica pendente.
+
+Evidência local: git diff --check PASS (0); typecheck e Vitest NOT_VERIFIED (exit 1, tsc/vitest ausentes). Instalação npm ci e tentativa offline interrompidas após demora sem conclusão. Navegador e axe pendentes. Nenhum portão fechado. Próximo passo executar CI da fatia e validar navegação real, foco e zoom antes de integrar.

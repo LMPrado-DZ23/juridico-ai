@@ -48,7 +48,7 @@ describe("etiqueta de folha", () => {
   it("abre a referência exata apenas com acesso fornecido", () => {
     const open = vi.fn();
     render(<FolioReference reference={reference} access={{ kind: "authorized", open }} />);
-    const button = screen.getByRole("button", { name: "Abrir folha 41 dos autos" });
+    const button = screen.getByRole("button", { name: "Abrir fls. 41 dos autos" });
     expect(button).toHaveTextContent("fls. 41");
     fireEvent.click(button);
     expect(open).toHaveBeenCalledExactlyOnceWith(reference);
@@ -77,6 +77,10 @@ describe("etiqueta de folha", () => {
 });
 
 describe("selo e estado de página", () => {
+  it("mostra estado indisponível para resposta inesperada", () => {
+    render(<SemanticSeal state={"ESTADO DESCONHECIDO" as never} />);
+    expect(screen.getByText("Estado indisponível")).toBeVisible();
+  });
   it.each(CitationStateSchema.options)("apresenta %s em texto", (state) => {
     const { container } = render(<SemanticSeal state={state} />);
     expect(screen.getByText(state)).toBeVisible();
@@ -101,6 +105,7 @@ describe("selo e estado de página", () => {
     const region = screen.getByRole(kind === "error" || kind === "expired" ? "alert" : "status");
     expect(region).toHaveTextContent("Mensagem");
     expect(region.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(region.querySelector("button")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(run).toHaveBeenCalledOnce();
   });

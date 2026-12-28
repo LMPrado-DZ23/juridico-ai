@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SemanticSeal } from "@/components/legal-visual/SemanticSeal";
 import { PageState } from "@/components/legal-visual/PageState";
@@ -125,6 +125,7 @@ function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) 
 }
 
 export function EvidenceMatrixTab({ processId }: { processId: string }) {
+  const fieldId = useId();
   const online = useOnlineStatus();
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
@@ -224,9 +225,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   return (
     <div className="space-y-6">
       <div className="border-b border-border pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
           Evidência / fundamentação
-        </p>
+        </h2>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
           Relação revisável entre alegações, provas e citações. O servidor define os estados; a tela
           não transforma ausência de fonte em confirmação.
@@ -249,9 +250,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
-          </CardTitle>
+          <h3 className="flex items-center gap-2 text-sm">
+              <Scale className="h-4 w-4 text-primary" aria-hidden="true" /> Matriz alegação × prova
+            </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -277,7 +278,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
               Nenhuma alegação ou prova classificada para este processo.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Área rolável da matriz de alegações e provas">
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
@@ -347,10 +348,10 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
-            exportação
-          </CardTitle>
+          <h3 className="flex items-center gap-2 text-sm">
+              <ShieldAlert className="h-4 w-4 text-primary" aria-hidden="true" /> Citações e portão de
+              exportação
+            </h3>
         </CardHeader>
         <CardContent className="space-y-4 pt-4">
           <p className="text-xs text-muted-foreground">
@@ -415,47 +416,79 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="text-sm">Validar citação (RQ-05)</CardTitle>
+          <h3 className="text-sm">Validar citação (RQ-05)</h3>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              placeholder="Fonte (ex.: acórdão, artigo, página dos autos)"
-              value={citacao.fonte}
-              onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
-            />
-            <Input
-              placeholder="Página"
-              inputMode="numeric"
-              value={citacao.pagina}
-              onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
-            />
-            <Input
-              placeholder="Versão"
-              value={citacao.versao}
-              onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
-            />
-            <Input
-              type="date"
-              aria-label="Data de referência"
-              value={citacao.dataReferencia}
-              onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
-            />
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-fonte`} className="text-sm font-medium">
+                Fonte
+              </label>
+              <Input
+                id={`${fieldId}-fonte`}
+                placeholder="Ex.: acórdão, artigo, página dos autos"
+                value={citacao.fonte}
+                onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-pagina`} className="text-sm font-medium">
+                Página
+              </label>
+              <Input
+                id={`${fieldId}-pagina`}
+                inputMode="numeric"
+                value={citacao.pagina}
+                onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-versao`} className="text-sm font-medium">
+                Versão
+              </label>
+              <Input
+                id={`${fieldId}-versao`}
+                value={citacao.versao}
+                onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor={`${fieldId}-data`} className="text-sm font-medium">
+                Data de referência
+              </label>
+              <Input
+                id={`${fieldId}-data`}
+                type="date"
+                value={citacao.dataReferencia}
+                onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
+              />
+            </div>
           </div>
+          <div className="space-y-1">
+          <label htmlFor={`${fieldId}-natureza`} className="text-sm font-medium">
+            Natureza do direito
+          </label>
           <select
-            aria-label="Natureza do direito"
+            id={`${fieldId}-natureza`}
             value={citacao.natureza}
             onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+            className="min-h-11 w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
             <option value="material">Direito material — data dos fatos</option>
             <option value="processual">Direito processual — data do ato</option>
           </select>
-          <Textarea
-            placeholder="Trecho citado"
-            value={citacao.trecho}
-            onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
-          />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${fieldId}-trecho`} className="text-sm font-medium">
+              Trecho
+            </label>
+            <Textarea
+              id={`${fieldId}-trecho`}
+              placeholder="Trecho citado"
+              value={citacao.trecho}
+              onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
+            />
+          </div>
           <Button
             size="sm"
             className="rounded-md"
@@ -487,9 +520,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
 
       <Card className="rounded-md shadow-none">
         <CardHeader className="border-b bg-muted/10 pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
-          </CardTitle>
+          <h3 className="flex items-center gap-2 text-sm">
+              <FileSearch className="h-4 w-4 text-primary" aria-hidden="true" /> Pesquisa autorizada
+            </h3>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
           <div className="grid gap-3 sm:grid-cols-2">

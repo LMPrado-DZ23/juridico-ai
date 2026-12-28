@@ -29,16 +29,14 @@ export function PageState({
   const ActionIcon = action?.icon;
   const urgent = kind === "error" || kind === "expired";
   return (
-    <section
-      aria-label={title}
-      role={urgent ? "alert" : "status"}
-      className="space-y-2 rounded-md border p-4 text-foreground"
-    >
-      <div className="flex items-center gap-2 font-semibold">
-        <Icon size={20} aria-hidden="true" />
-        {title}
+    <div className="space-y-2 rounded-md border p-4 text-foreground">
+      <div role={urgent ? "alert" : "status"} className="space-y-2">
+        <div className="flex items-center gap-2 font-semibold">
+          <Icon size={20} aria-hidden="true" />
+          {title}
+        </div>
+        {children && <div className="text-sm">{children}</div>}
       </div>
-      {children && <div className="text-sm">{children}</div>}
       {action && (
         <button
           type="button"
@@ -49,6 +47,6 @@ export function PageState({
           {action.label}
         </button>
       )}
-    </section>
+    </div>
   );
 }

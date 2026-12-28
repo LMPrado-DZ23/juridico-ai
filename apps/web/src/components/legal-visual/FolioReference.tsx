@@ -46,8 +46,8 @@ export function FolioReference({ reference, access }: { reference: unknown; acce
     <button
       type="button"
       onClick={() => access.open(reference)}
-      aria-label={`Abrir folha ${reference.pagina} dos autos`}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded border border-current px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      aria-label={`Abrir ${label} dos autos`}
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded border border-border px-2 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <FileText size={16} aria-hidden="true" />
       {label}
