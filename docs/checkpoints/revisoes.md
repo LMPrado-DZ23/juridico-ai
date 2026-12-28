@@ -624,3 +624,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 
 ## PC12 — revisão funcional e acessível
 Revisão independente apontou anúncios ausentes para 401/403 e divergência na classificação de origens. Correções e testes adicionados; homologação assistiva e CI pendentes. Qwen qwen3.8-flash revisou a fatia funcional, com correções verificadas por inspeção.
+
+## PC12 — registro de revisão
+Revisões funcionais e de acessibilidade por agente independente e Qwen qwen3.8-flash. Correções dos achados incorporadas. CI anterior no SHA d226e604 verde em Web e API. Homologação visual manual e parecer do Claude no portão permanecem pendentes.

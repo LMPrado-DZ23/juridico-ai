@@ -3061,3 +3061,6 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## PC12 — estados claros da ficha
 
 Correções locais para mensagens de sessão, permissão, configuração e estados parciais. Revisão funcional e acessível encontrou e orientou correções dos anúncios assíncronos. Verificação sintática e 11 verificações diretas de origem passaram. Vitest local indisponível; CI e homologação visual ainda necessários. Sem avanço oficial de portão ou percentual até evidência CI no SHA entregue. Referência histórica Web 69/85 (81,2%), global 70/112 (62,5%), antes da reclassificação do programa PC. Estimativa atual do programa depende da matriz PC10 e dos portões.
+
+## PC12 — preparação de integração
+CI Web e API verde em d226e604. Revisão funcional e acessível registrada em revisoes.md. A nova execução deve validar o commit deste registro. Portão permanece aberto até aceite formal.
