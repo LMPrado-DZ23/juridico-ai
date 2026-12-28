@@ -177,9 +177,12 @@ export function registerW1PilotSurfaces() {
         // a transição de conectividade com o componente já montado.
         await page.getByRole("tab", { name: "Debate" }).click();
         await expect(page.getByText("Debate planejado, ainda não homologado")).toBeVisible();
-        await page.evaluate(() => new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        }));
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+        );
         await context.setOffline(true);
         try {
           await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
