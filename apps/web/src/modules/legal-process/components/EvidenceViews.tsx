@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,6 +19,8 @@ const labels = {
   ausente: "Ausente",
 } as const;
 type State = keyof typeof labels;
+const viewButtonClass =
+  "rounded border px-3 py-2 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** O consumidor autorizado fornece o retorno validado. Sem integração, não há dados de autos. */
 export function EvidenceViews({
@@ -37,6 +39,13 @@ export function EvidenceViews({
   const [filter, setFilter] = useState<State | "todos">("todos");
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<"matriz" | "angulos">(initialView);
+  const panelId = useId();
+  const validCells =
+    matrix?.celulas.filter(
+      (cell) =>
+        matrix.alegacoes.some((claim) => claim.id === cell.alegacao_id) &&
+        matrix.provas.some((proof) => proof.id === cell.prova_id),
+    ) ?? [];
 
   return (
     <Card>
@@ -56,14 +65,13 @@ export function EvidenceViews({
         ) : (
           <>
             {matrix.autos_incompletos && <p role="status">{matrix.autos_incompletos}</p>}
-            <div className="flex flex-wrap gap-2" aria-label="Visão da matriz">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Visão da matriz">
               <button
                 type="button"
                 aria-pressed={view === "matriz"}
-                className="rounded border px-3 py-2"
+                className={viewButtonClass}
                 onClick={() => {
                   setView("matriz");
-                  setSelected(null);
                 }}
               >
                 Matriz
@@ -71,13 +79,12 @@ export function EvidenceViews({
               <button
                 type="button"
                 aria-pressed={view === "angulos"}
-                className="rounded border px-3 py-2"
+                className={viewButtonClass}
                 onClick={() => {
                   setView("angulos");
-                  setSelected(null);
                 }}
               >
-                Ângulos simulados
+                Relações por estado
               </button>
             </div>
             {view === "matriz" ? (
@@ -99,14 +106,14 @@ export function EvidenceViews({
                 </label>
                 {!matrix.alegacoes.length || !matrix.provas.length ? (
                   <p role="status">Nenhuma alegação ou prova disponível para esta matriz.</p>
+                ) : !validCells.length ? (
+                  <p role="status">Nenhuma relação válida registrada nesta matriz.</p>
                 ) : (
                   <div className="space-y-3">
                     {matrix.alegacoes.map((claim) => {
-                      const cells = matrix.celulas.filter(
+                      const cells = validCells.filter(
                         (c) =>
-                          c.alegacao_id === claim.id &&
-                          matrix.provas.some((p) => p.id === c.prova_id) &&
-                          (filter === "todos" || c.estado === filter),
+                          c.alegacao_id === claim.id && (filter === "todos" || c.estado === filter),
                       );
                       if (!cells.length) return null;
                       return (
@@ -129,50 +136,50 @@ export function EvidenceViews({
                         </section>
                       );
                     })}
-                    {!matrix.celulas.some(
-                      (c) =>
-                        (filter === "todos" || c.estado === filter) &&
-                        matrix.alegacoes.some((a) => a.id === c.alegacao_id) &&
-                        matrix.provas.some((p) => p.id === c.prova_id),
-                    ) && <p role="status">Nenhuma relação encontrada para este filtro.</p>}
+                    {!validCells.some((c) => filter === "todos" || c.estado === filter) && (
+                      <p role="status">Nenhuma relação encontrada para este filtro.</p>
+                    )}
                   </div>
                 )}
               </>
             ) : (
               <section className="space-y-3">
-                <h3 className="font-medium">Ângulos simulados</h3>
+                <h3 className="font-medium">Relações por estado</h3>
                 <p className="text-sm">
-                  Visão simulada para revisão humana. Explore as relações registradas sem atribuir
-                  uma conclusão ao julgador.
+                  Agrupamento das relações registradas para revisão humana. Os estados não
+                  representam uma conclusão do julgador.
                 </p>
                 {(["documentado", "contraditorio", "ausente", "inferido", "alegado"] as const).map(
                   (state) => {
-                    const cells = matrix.celulas.filter((c) => c.estado === state);
+                    const cells = validCells.filter((c) => c.estado === state);
+                    const id = `${panelId}-${state}`;
                     return (
                       <div key={state} className="rounded border p-3">
                         <button
                           type="button"
-                          className="font-medium underline"
+                          className="rounded font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           aria-expanded={selected === state}
+                          aria-controls={id}
                           onClick={() => setSelected(selected === state ? null : state)}
                         >
-                          {labels[state]} — visão simulada
+                          {labels[state]} — relações
                         </button>
-                        {selected === state &&
-                          (cells.length ? (
-                            cells.map((cell, i) => (
-                              <p key={i} className="text-sm">
-                                {matrix.alegacoes.find((a) => a.id === cell.alegacao_id)?.texto ||
-                                  "Alegação não localizada"}{" "}
-                                · {cell.fonte || "Fonte não informada"} ·{" "}
-                                {cell.pagina == null
-                                  ? "Página não informada"
-                                  : `Página ${cell.pagina}`}
-                              </p>
-                            ))
-                          ) : (
-                            <p>Sem relações registradas neste estado.</p>
-                          ))}
+                        <div id={id} hidden={selected !== state}>
+                          {selected === state &&
+                            (cells.length ? (
+                              cells.map((cell, i) => (
+                                <p key={i} className="text-sm">
+                                  {matrix.alegacoes.find((a) => a.id === cell.alegacao_id)?.texto} ·{" "}
+                                  {cell.fonte || "Fonte não informada"} ·{" "}
+                                  {cell.pagina == null
+                                    ? "Página não informada"
+                                    : `Página ${cell.pagina}`}
+                                </p>
+                              ))
+                            ) : (
+                              <p>Sem relações registradas neste estado.</p>
+                            ))}
+                        </div>
                       </div>
                     );
                   },

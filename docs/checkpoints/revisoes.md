@@ -621,3 +621,5 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+- PC-15 — revisão independente de interface e acessibilidade e Qwen qwen3.8-flash identificaram falhas de estado, rótulos e mensagens. Correções aplicadas, com 14 testes focados e TypeScript aprovados localmente. Homologação visual pendente.

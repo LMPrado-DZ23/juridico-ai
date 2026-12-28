@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -190,33 +190,37 @@ export function DebateRoomTab(props: {
   connection?: DebateWorkspaceConnection;
 }) {
   const [mode, setMode] = useState<"debate" | "simulacao">("debate");
+  const panelId = useId();
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" aria-label="Modo da sala">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Modo da sala">
         <button
           type="button"
-          className="rounded border px-3 py-2"
+          className="rounded border px-3 py-2 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-pressed={mode === "debate"}
+          aria-controls={`${panelId}-debate`}
           onClick={() => setMode("debate")}
         >
           Debate
         </button>
         <button
           type="button"
-          className="rounded border px-3 py-2"
+          className="rounded border px-3 py-2 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-pressed={mode === "simulacao"}
+          aria-controls={`${panelId}-simulacao`}
           onClick={() => setMode("simulacao")}
         >
-          Simulação do processo
+          Simulação do processo — indisponível
         </button>
       </div>
-      {mode === "debate" ? (
+      <div id={`${panelId}-debate`} hidden={mode !== "debate"}>
         <DebateRoomContent {...props} />
-      ) : (
+      </div>
+      <div id={`${panelId}-simulacao`} hidden={mode !== "simulacao"}>
         <Card>
           <CardHeader>
             <CardTitle>Simulação do processo</CardTitle>
-            <CardDescription>Visão simulada para revisão humana.</CardDescription>
+            <CardDescription>Funcionalidade planejada para revisão humana.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <Alert>
@@ -227,12 +231,12 @@ export function DebateRoomTab(props: {
               </AlertDescription>
             </Alert>
             <p className="text-sm text-muted-foreground">
-              A simulação organiza argumentos, lacunas de prova e alternativas com riscos. Não prevê
-              sentença nem escolhe a estratégia do advogado.
+              Quando disponível, a simulação organizará argumentos, lacunas de prova e alternativas
+              com riscos. Não prevê sentença nem escolhe a estratégia do advogado.
             </p>
           </CardContent>
         </Card>
-      )}
+      </div>
     </div>
   );
 }

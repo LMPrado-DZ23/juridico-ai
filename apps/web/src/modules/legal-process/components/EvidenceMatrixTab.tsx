@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { EvidenceViews, type MatrixSnapshot } from "./EvidenceViews";
+import { useEffect, useId, useRef, useState } from "react";
+import { ZodError } from "zod";
+import { ApiClientError } from "@/services/api-client";
+import { EvidenceViews } from "./EvidenceViews";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,15 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
-import { apiRequest } from "@/services/api-client";
-import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
-  MatrizPayloadSchema,
-  PesquisaResponseSchema,
-  ValidatorResultSchema,
-  type EstadoCitacao,
-  type ResultadoPesquisa,
-} from "../contracts/evidence-matrix";
+  parseEvidenceMatrix,
+  parseEvidenceSearch,
+  parseEvidenceValidation,
+  type EvidenceConnection,
+} from "../contracts/evidence-connection";
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { type EstadoCitacao, type ResultadoPesquisa } from "../contracts/evidence-matrix";
 import {
   efeitoExportacao,
   evaluateEvidenceExportGate,
@@ -115,13 +116,37 @@ function varianteDoEfeito(
   return "outline";
 }
 
-function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
-  const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
+function mensagemDoErro(erro: unknown): string {
+  if (erro instanceof ZodError)
+    return "O serviço retornou uma resposta inválida. Tente novamente mais tarde.";
+  if (erro instanceof ApiClientError) {
+    if (erro.kind === "forbidden") return "Você não tem permissão para consultar estes dados.";
+    if (erro.kind === "unauthorized" || erro.kind === "expired")
+      return "Sua sessão expirou. Entre novamente.";
+    if (erro.kind === "offline")
+      return "Sem conexão com o serviço. Tente novamente quando estiver online.";
+    if (erro.kind === "not_found") return "O recurso solicitado não está disponível.";
+  }
+  return "Não foi possível concluir a consulta. Tente novamente mais tarde.";
+}
+
+function BlocoIndisponivel({
+  titulo,
+  erro,
+  mensagem,
+}: {
+  titulo: string;
+  erro?: unknown;
+  mensagem?: string;
+}) {
   return (
-    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div
+      role="status"
+      className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+    >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
-      <p className="mt-1">{mensagem}</p>
+      <p className="mt-1">{mensagem ?? mensagemDoErro(erro)}</p>
       <p className="mt-2 text-xs">
         Nenhum dado é exibido sem retorno do servidor. Contrato esperado em
         docs/BACKEND_PENDENCIAS.md.
@@ -130,26 +155,72 @@ function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) 
   );
 }
 
-export function EvidenceMatrixTab({
-  processId,
-  snapshot,
-}: {
-  processId: string;
-  snapshot?: MatrixSnapshot;
-}) {
-  if (snapshot) return <EvidenceViews processId={processId} snapshot={snapshot} />;
-  return <EvidenceMatrixIntegration processId={processId} />;
+function EvidenceHeading() {
+  return (
+    <div className="border-b border-border pb-4">
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+        Evidência / fundamentação
+      </h2>
+      <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+        Relação revisável entre alegações, provas e citações. O servidor define os estados; a tela
+        não transforma ausência de fonte em confirmação.
+      </p>
+    </div>
+  );
 }
 
-function EvidenceMatrixIntegration({ processId }: { processId: string }) {
+export function EvidenceMatrixTab({
+  processId,
+  connection,
+}: {
+  processId: string;
+  connection?: EvidenceConnection;
+}) {
+  return (
+    <div className="space-y-6">
+      <EvidenceHeading />
+      {!connection ? (
+        <BlocoIndisponivel
+          titulo="Matriz indisponível"
+          mensagem="A integração ainda não está disponível. Nenhuma consulta foi iniciada."
+        />
+      ) : connection.processId !== processId || !connection.scopeKey.trim() ? (
+        <BlocoIndisponivel
+          titulo="Escopo divergente"
+          mensagem="A conexão não corresponde ao caso ou à sessão autorizada. Nenhuma consulta foi iniciada."
+        />
+      ) : (
+        <EvidenceMatrixIntegration
+          key={`${connection.scopeKey}:${processId}`}
+          processId={processId}
+          connection={connection}
+        />
+      )}
+    </div>
+  );
+}
+
+function EvidenceMatrixIntegration({
+  processId,
+  connection,
+}: {
+  processId: string;
+  connection: EvidenceConnection;
+}) {
   const online = useOnlineStatus();
+  const hadFocus = useRef(false);
+  const offlineStatus = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!online && hadFocus.current && document.activeElement === document.body) {
+      offlineStatus.current?.focus();
+    }
+  }, [online]);
   const [showAngles, setShowAngles] = useState(false);
+  const [visitedAngles, setVisitedAngles] = useState(false);
+  const viewsId = useId();
   const matriz = useQuery({
-    queryKey: ["matriz-provas", processId],
-    queryFn: () =>
-      apiRequest(`/api/v1/casos/${encodeURIComponent(processId)}/matriz-provas`, {
-        schema: MatrizPayloadSchema,
-      }),
+    queryKey: ["matriz-provas", connection.scopeKey, processId],
+    queryFn: async () => parseEvidenceMatrix(await connection.load(processId)),
     retry: false,
     enabled: online,
   });
@@ -168,6 +239,7 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
     checks?: Record<string, string>;
   } | null>(null);
   const [validando, setValidando] = useState(false);
+  const validationVersion = useRef(0);
   const [erroValidacao, setErroValidacao] = useState<string | null>(null);
 
   const [filtros, setFiltros] = useState({
@@ -181,49 +253,63 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
   const [pesquisando, setPesquisando] = useState(false);
   const [erroPesquisa, setErroPesquisa] = useState<string | null>(null);
 
+  useEffect(
+    () => () => {
+      validationVersion.current += 1;
+    },
+    [],
+  );
+
+  function updateCitacao(field: keyof typeof citacao, value: string) {
+    validationVersion.current += 1;
+    setCitacao((previous) => ({ ...previous, [field]: value }));
+    setValidacao(null);
+    setErroValidacao(null);
+    setValidando(false);
+  }
+
   const validarCitacao = async () => {
+    if (
+      !online ||
+      !connection.validate ||
+      validando ||
+      !citacao.fonte.trim() ||
+      !citacao.trecho.trim()
+    )
+      return;
     setValidando(true);
+    const version = ++validationVersion.current;
     setErroValidacao(null);
     setValidacao(null);
     try {
-      const resultado = await apiRequest("/api/v1/citacoes/validar", {
-        method: "POST",
-        schema: ValidatorResultSchema,
-        body: {
-          process_id: processId,
+      const resultado = parseEvidenceValidation(
+        await connection.validate(processId, {
           fonte: citacao.fonte,
           pagina: citacao.pagina ? Number(citacao.pagina) : null,
           versao: citacao.versao || null,
           trecho: citacao.trecho,
           natureza: citacao.natureza,
           data_referencia: citacao.dataReferencia || null,
-        },
-      });
-      setValidacao(resultado);
+        }),
+      );
+      if (version === validationVersion.current) setValidacao(resultado);
     } catch (erro) {
-      setErroValidacao(erro instanceof Error ? erro.message : "Validador indisponível.");
+      if (version === validationVersion.current) setErroValidacao(mensagemDoErro(erro));
     } finally {
-      setValidando(false);
+      if (version === validationVersion.current) setValidando(false);
     }
   };
 
   const pesquisar = async () => {
+    if (!online || !connection.search || pesquisando) return;
     setPesquisando(true);
     setErroPesquisa(null);
     setPesquisa(null);
     try {
-      const params = new URLSearchParams({ process_id: processId });
-      if (filtros.q) params.set("q", filtros.q);
-      if (filtros.tribunal) params.set("tribunal", filtros.tribunal);
-      if (filtros.data) params.set("data", filtros.data);
-      if (filtros.vigencia) params.set("vigencia", filtros.vigencia);
-      if (filtros.fonte) params.set("fonte", filtros.fonte);
-      const resultado = await apiRequest(`/api/v1/pesquisa?${params.toString()}`, {
-        schema: PesquisaResponseSchema,
-      });
+      const resultado = parseEvidenceSearch(await connection.search(processId, filtros));
       setPesquisa(resultado.resultados ?? []);
     } catch (erro) {
-      setErroPesquisa(erro instanceof Error ? erro.message : "Pesquisa indisponível.");
+      setErroPesquisa(mensagemDoErro(erro));
     } finally {
       setPesquisando(false);
     }
@@ -242,24 +328,30 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
   // Não exponha dados em cache quando a conexão cair, mesmo após uma consulta bem-sucedida.
   if (!online) {
     return (
-      <BlocoIndisponivel
-        titulo="Matriz indisponível offline"
-        erro={new Error("Sem conexão. Novas consultas e validações estão indisponíveis.")}
-      />
+      <div
+        ref={offlineStatus}
+        tabIndex={-1}
+        className="focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <BlocoIndisponivel
+          titulo="Matriz indisponível offline"
+          mensagem="Sem conexão. Novas consultas e validações estão indisponíveis."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-border pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-          Evidência / fundamentação
-        </p>
-        <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Relação revisável entre alegações, provas e citações. O servidor define os estados; a tela
-          não transforma ausência de fonte em confirmação.
-        </p>
-      </div>
+    <div
+      className="space-y-6"
+      onFocusCapture={() => {
+        hadFocus.current = true;
+      }}
+      onBlurCapture={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))
+          hadFocus.current = false;
+      }}
+    >
       {matriz.data?.autos_incompletos ? (
         <div
           className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
@@ -275,17 +367,23 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
             variant="outline"
             type="button"
             aria-expanded={showAngles}
-            onClick={() => setShowAngles(!showAngles)}
+            aria-controls={viewsId}
+            onClick={() => {
+              setVisitedAngles(true);
+              setShowAngles((previous) => !previous);
+            }}
           >
-            Explorar ângulos simulados
+            Explorar relações por estado
           </Button>
-          {showAngles && (
-            <EvidenceViews
-              processId={processId}
-              snapshot={{ processId, matrix: matriz.data }}
-              initialView="angulos"
-            />
-          )}
+          <div id={viewsId} hidden={!showAngles}>
+            {visitedAngles && (
+              <EvidenceViews
+                processId={processId}
+                snapshot={{ processId, matrix: matriz.data }}
+                initialView="angulos"
+              />
+            )}
+          </div>
         </div>
       )}
 
@@ -464,72 +562,94 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
           <CardTitle className="text-sm">Validar citação (RQ-05)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              placeholder="Fonte (ex.: acórdão, artigo, página dos autos)"
-              value={citacao.fonte}
-              onChange={(e) => setCitacao((p) => ({ ...p, fonte: e.target.value }))}
-            />
-            <Input
-              placeholder="Página"
-              inputMode="numeric"
-              value={citacao.pagina}
-              onChange={(e) => setCitacao((p) => ({ ...p, pagina: e.target.value }))}
-            />
-            <Input
-              placeholder="Versão"
-              value={citacao.versao}
-              onChange={(e) => setCitacao((p) => ({ ...p, versao: e.target.value }))}
-            />
-            <Input
-              type="date"
-              aria-label="Data de referência"
-              value={citacao.dataReferencia}
-              onChange={(e) => setCitacao((p) => ({ ...p, dataReferencia: e.target.value }))}
-            />
-          </div>
-          <select
-            aria-label="Natureza do direito"
-            value={citacao.natureza}
-            onChange={(e) => setCitacao((p) => ({ ...p, natureza: e.target.value }))}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-          >
-            <option value="material">Direito material — data dos fatos</option>
-            <option value="processual">Direito processual — data do ato</option>
-          </select>
-          <Textarea
-            placeholder="Trecho citado"
-            value={citacao.trecho}
-            onChange={(e) => setCitacao((p) => ({ ...p, trecho: e.target.value }))}
-          />
-          <Button
-            size="sm"
-            className="rounded-md"
-            onClick={validarCitacao}
-            disabled={!online || validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
-          >
-            {validando ? "Validando…" : "Enviar ao validador"}
-          </Button>
-          {erroValidacao ? (
-            <BlocoIndisponivel titulo="Validador indisponível" erro={new Error(erroValidacao)} />
-          ) : null}
-          {validacao ? (
-            <div className="rounded-md border p-3 text-sm" role="status">
-              <Badge variant={varianteDoEfeito(efeitoExportacao(validacao.estado))}>
-                {validacao.estado}
-              </Badge>
-              {validacao.motivo ? <p className="mt-1">Motivo: {validacao.motivo}</p> : null}
-              {validacao.checks ? (
-                <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                  {Object.entries(validacao.checks).map(([chave, valor]) => (
-                    <li key={chave}>
-                      {chave}: {valor}
-                    </li>
-                  ))}
-                </ul>
+          {!connection.validate ? (
+            <p role="status">Validação de citações indisponível. Nenhuma validação foi iniciada.</p>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="grid gap-1 text-sm font-medium">
+                  Fonte da citação
+                  <Input
+                    placeholder="Fonte (ex.: acórdão, artigo, página dos autos)"
+                    value={citacao.fonte}
+                    onChange={(e) => updateCitacao("fonte", e.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Página
+                  <Input
+                    placeholder="Página"
+                    inputMode="numeric"
+                    value={citacao.pagina}
+                    onChange={(e) => updateCitacao("pagina", e.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Versão
+                  <Input
+                    placeholder="Versão"
+                    value={citacao.versao}
+                    onChange={(e) => updateCitacao("versao", e.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Data de referência
+                  <Input
+                    type="date"
+                    value={citacao.dataReferencia}
+                    onChange={(e) => updateCitacao("dataReferencia", e.target.value)}
+                  />
+                </label>
+              </div>
+              <label className="grid gap-1 text-sm font-medium">
+                Natureza do direito
+                <select
+                  value={citacao.natureza}
+                  onChange={(e) => updateCitacao("natureza", e.target.value)}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="material">Direito material — data dos fatos</option>
+                  <option value="processual">Direito processual — data do ato</option>
+                </select>
+              </label>
+              <label className="grid gap-1 text-sm font-medium">
+                Trecho citado
+                <Textarea
+                  placeholder="Trecho citado"
+                  value={citacao.trecho}
+                  onChange={(e) => updateCitacao("trecho", e.target.value)}
+                />
+              </label>
+              <Button
+                size="sm"
+                className="rounded-md"
+                onClick={validarCitacao}
+                disabled={!online || validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
+              >
+                {validando ? "Validando…" : "Enviar ao validador"}
+              </Button>
+              {erroValidacao ? (
+                <BlocoIndisponivel titulo="Validador indisponível" mensagem={erroValidacao} />
               ) : null}
-            </div>
-          ) : null}
+              {validacao ? (
+                <div className="rounded-md border p-3 text-sm" role="status">
+                  <Badge variant={varianteDoEfeito(efeitoExportacao(validacao.estado))}>
+                    {validacao.estado}
+                  </Badge>
+                  {validacao.motivo ? <p className="mt-1">Motivo: {validacao.motivo}</p> : null}
+                  {validacao.checks ? (
+                    <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                      {Object.entries(validacao.checks).map(([chave, valor]) => (
+                        <li key={chave}>
+                          {chave}: {valor}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
         </CardContent>
       </Card>
 
@@ -540,74 +660,90 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 pt-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              aria-label="Termo de busca"
-              placeholder="Termo de busca"
-              value={filtros.q}
-              onChange={(e) => setFiltros((p) => ({ ...p, q: e.target.value }))}
-            />
-            <Input
-              aria-label="Tribunal"
-              placeholder="Tribunal"
-              value={filtros.tribunal}
-              onChange={(e) => setFiltros((p) => ({ ...p, tribunal: e.target.value }))}
-            />
-            <Input
-              type="date"
-              aria-label="Data"
-              value={filtros.data}
-              onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
-            />
-            <Input
-              aria-label="Vigência"
-              placeholder="Vigência"
-              value={filtros.vigencia}
-              onChange={(e) => setFiltros((p) => ({ ...p, vigencia: e.target.value }))}
-            />
-            <Input
-              aria-label="Fonte"
-              placeholder="Fonte"
-              value={filtros.fonte}
-              onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))}
-            />
-          </div>
-          <Button
-            size="sm"
-            className="rounded-md"
-            onClick={pesquisar}
-            disabled={!online || pesquisando}
-          >
-            {pesquisando ? "Buscando…" : "Buscar"}
-          </Button>
-          <p className="text-xs text-muted-foreground">
-            O DataJud público fornece metadados, sem garantia de inteiro teor.
-          </p>
-          {erroPesquisa ? (
-            <BlocoIndisponivel titulo="Pesquisa indisponível" erro={new Error(erroPesquisa)} />
-          ) : null}
-          {pesquisa && pesquisa.length === 0 ? (
-            <p className="py-4 text-center text-sm text-muted-foreground">
-              Nenhum resultado para os filtros informados.
-            </p>
-          ) : null}
-          {pesquisa?.map((item) => (
-            <div key={item.id} className="rounded-md border p-3 text-sm">
-              <p className="font-medium">{item.titulo}</p>
+          {!connection.search ? (
+            <p role="status">Pesquisa indisponível. Nenhuma busca foi iniciada.</p>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="grid gap-1 text-sm font-medium">
+                  Termo de busca
+                  <Input
+                    placeholder="Termo de busca"
+                    value={filtros.q}
+                    onChange={(e) => setFiltros((p) => ({ ...p, q: e.target.value }))}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Tribunal
+                  <Input
+                    placeholder="Tribunal"
+                    value={filtros.tribunal}
+                    onChange={(e) => setFiltros((p) => ({ ...p, tribunal: e.target.value }))}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Data da busca
+                  <Input
+                    type="date"
+                    value={filtros.data}
+                    onChange={(e) => setFiltros((p) => ({ ...p, data: e.target.value }))}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Vigência
+                  <Input
+                    placeholder="Vigência"
+                    value={filtros.vigencia}
+                    onChange={(e) => setFiltros((p) => ({ ...p, vigencia: e.target.value }))}
+                  />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Fonte da pesquisa
+                  <Input
+                    placeholder="Fonte"
+                    value={filtros.fonte}
+                    onChange={(e) => setFiltros((p) => ({ ...p, fonte: e.target.value }))}
+                  />
+                </label>
+              </div>
+              <Button
+                size="sm"
+                className="rounded-md"
+                onClick={pesquisar}
+                disabled={!online || pesquisando}
+              >
+                {pesquisando ? "Buscando…" : "Buscar"}
+              </Button>
               <p className="text-xs text-muted-foreground">
-                {item.tribunal ?? "Tribunal não informado"}
-                {item.data ? ` · ${item.data}` : ""}
-                {item.vigencia ? ` · vigência: ${item.vigencia}` : ""}
-                {item.fonte ? ` · fonte: ${item.fonte}` : ""}
+                O DataJud público fornece metadados, sem garantia de inteiro teor.
               </p>
-              {item.trecho ? <p className="mt-1 text-xs">{item.trecho}</p> : null}
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Cobertura: {item.cobertura ?? "não informada"} · Licença:{" "}
-                {item.licenca ?? "não informada"} · Atualização:{" "}
-                {item.atualizacao ?? "não informada"}
-              </p>
-            </div>
-          ))}
+              {erroPesquisa ? (
+                <BlocoIndisponivel titulo="Pesquisa indisponível" mensagem={erroPesquisa} />
+              ) : null}
+              {pesquisa && pesquisa.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">
+                  Nenhum resultado para os filtros informados.
+                </p>
+              ) : null}
+              {pesquisa?.map((item) => (
+                <div key={item.id} className="rounded-md border p-3 text-sm">
+                  <p className="font-medium">{item.titulo}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.tribunal ?? "Tribunal não informado"}
+                    {item.data ? ` · ${item.data}` : ""}
+                    {item.vigencia ? ` · vigência: ${item.vigencia}` : ""}
+                    {item.fonte ? ` · fonte: ${item.fonte}` : ""}
+                  </p>
+                  {item.trecho ? <p className="mt-1 text-xs">{item.trecho}</p> : null}
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Cobertura: {item.cobertura ?? "não informada"} · Licença:{" "}
+                    {item.licenca ?? "não informada"} · Atualização:{" "}
+                    {item.atualizacao ?? "não informada"}
+                  </p>
+                </div>
+              ))}
+            </>
+          )}
         </CardContent>
       </Card>
     </div>
