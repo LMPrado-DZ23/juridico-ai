@@ -3162,3 +3162,7 @@ PC-01: CI da API, guardiao e build desktop aprovados no SHA 11c2e1c. E2E autenti
 Base 784f9cc. Corrigidos seletores ambiguos de repeticao e a fixture JWT sintetica do cenario W-1. O decodificador do SDK exige tres segmentos Base64URL validos. O teste usa assinatura sintetica exclusiva. `git diff --check`: PASS. Typecheck local: NOT_VERIFIED, instalacao interrompida por arquivos incompletos no Windows. CI e pareceres no novo SHA permanecem pendentes.
 
 Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produto 0/194 MUST, interface 0/112 MUST. Estimativa [H] PC-01 1-3 dias uteis condicionada ao CI e pareceres, confianca baixa. Risco principal: revisores exigidos e E2E remoto.
+
+## PC-17 — ajuda no programa
+
+A rota autenticada de ajuda e o menu do programa agora abrem a busca local de orientações na superfície PC. A superfície Web preserva a página existente. Testes focados de ajuda e escopo 41/41 aprovados, TypeScript e ESLint dos arquivos alterados aprovados. Homologação visual e revisão exigida continuam pendentes. Demais telas da PC-17 ainda precisam de homologação integral.

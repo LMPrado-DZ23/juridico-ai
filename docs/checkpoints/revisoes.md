@@ -663,3 +663,7 @@ Revisão independente identificou que Segurança e Meu perfil podiam levar a uma
 Revisão independente das correções em andamento. O parecer Qwen e o parecer Antigravity exigidos pelo GOAL ainda não foram obtidos nesta rodada. Não há aprovação integral da fatia.
 
 PC-01: revisao funcional independente confirmou a correcao do componente raiz e a leitura do plano historico. Correspondencia integral com o plano vigente segue na PC-10. Revisao visual, Qwen e Antigravity permanecem pendentes.
+
+## PC-17 — navegação de ajuda
+
+Verificação local de ajuda e escopo aprovada. Revisores de interface, acessibilidade, Qwen e Antigravity ainda devem avaliar a integração.

@@ -139,7 +139,10 @@ const sections: { title: string; topics: HelpTopic[] }[] = [
 ];
 
 function normalize(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
 export function ProgramHelp() {
@@ -148,34 +151,53 @@ export function ProgramHelp() {
   const [openTopic, setOpenTopic] = useState<string | null>(null);
   const [showSupport, setShowSupport] = useState(false);
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-  const matches = sections.map((section) => ({
-    ...section,
-    topics: section.topics.filter((topic) => {
-      const text = normalize([section.title, topic.title, topic.keywords, ...topic.steps].join(" "));
-      return terms.every((term) => text.includes(term));
-    }),
-  })).filter((section) => section.topics.length > 0);
+  const matches = sections
+    .map((section) => ({
+      ...section,
+      topics: section.topics.filter((topic) => {
+        const text = normalize(
+          [section.title, topic.title, topic.keywords, ...topic.steps].join(" "),
+        );
+        return terms.every((term) => text.includes(term));
+      }),
+    }))
+    .filter((section) => section.topics.length > 0);
   const count = matches.reduce((total, section) => total + section.topics.length, 0);
 
   return (
     <section className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6" aria-labelledby={baseId + "-title"}>
       <header className="space-y-2 border-b border-border pb-5">
-        <h1 id={baseId + "-title"} className="font-serif text-3xl font-semibold">Como podemos ajudar?</h1>
-        <p className="text-sm text-muted-foreground">Consulte orientações locais, disponíveis sem conexão.</p>
+        <h1 id={baseId + "-title"} className="font-serif text-3xl font-semibold">
+          Como podemos ajudar?
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Consulte orientações locais, disponíveis sem conexão.
+        </p>
       </header>
       <div className="space-y-2">
-        <label htmlFor={baseId + "-search"} className="block font-medium">Buscar na ajuda</label>
+        <label htmlFor={baseId + "-search"} className="block font-medium">
+          Buscar na ajuda
+        </label>
         <div className="flex flex-wrap gap-2">
           <input
             id={baseId + "-search"}
             type="search"
             value={query}
-            onChange={(event) => { setQuery(event.target.value); setOpenTopic(null); }}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpenTopic(null);
+            }}
             className="min-h-11 min-w-0 flex-1 rounded-md border border-input bg-background px-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           />
           {query && (
-            <button type="button" onClick={() => { setQuery(""); setOpenTopic(null); }}
-              className="min-h-11 rounded-md border border-border px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setOpenTopic(null);
+              }}
+              className="min-h-11 rounded-md border border-border px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
               Limpar busca
             </button>
           )}
@@ -187,7 +209,10 @@ export function ProgramHelp() {
       {count === 0 && <p>Nenhum tópico encontrado. Tente outros termos ou limpe a busca.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {matches.map((section) => (
-          <section key={section.title} className="space-y-2 rounded-md border border-border bg-card p-4">
+          <section
+            key={section.title}
+            className="space-y-2 rounded-md border border-border bg-card p-4"
+          >
             <h2 className="font-serif text-xl font-semibold">{section.title}</h2>
             <ul>
               {section.topics.map((topic) => {
@@ -195,13 +220,23 @@ export function ProgramHelp() {
                 const panelId = baseId + "-" + topic.id;
                 return (
                   <li key={topic.id} className="border-b border-border last:border-b-0">
-                    <button type="button" aria-expanded={expanded} aria-controls={panelId}
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
                       onClick={() => setOpenTopic(expanded ? null : topic.id)}
-                      className="min-h-11 w-full rounded-sm text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                      className="min-h-11 w-full rounded-sm text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                    >
                       {topic.title}
                     </button>
-                    <ol id={panelId} hidden={!expanded} className="list-decimal space-y-2 pb-4 pl-6 text-sm">
-                      {topic.steps.map((step) => <li key={step}>{step}</li>)}
+                    <ol
+                      id={panelId}
+                      hidden={!expanded}
+                      className="list-decimal space-y-2 pb-4 pl-6 text-sm"
+                    >
+                      {topic.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
                     </ol>
                   </li>
                 );
@@ -212,15 +247,27 @@ export function ProgramHelp() {
       </div>
       <section className="space-y-3 rounded-md border border-border p-4">
         <h2 className="font-serif text-xl font-semibold">Suporte</h2>
-        <p className="text-sm text-muted-foreground">Confira quais informações técnicas podem ser solicitadas ao suporte.</p>
-        <button type="button" aria-expanded={showSupport} aria-controls={baseId + "-support"}
+        <p className="text-sm text-muted-foreground">
+          Confira quais informações técnicas podem ser solicitadas ao suporte.
+        </p>
+        <button
+          type="button"
+          aria-expanded={showSupport}
+          aria-controls={baseId + "-support"}
           onClick={() => setShowSupport(!showSupport)}
-          className="min-h-11 rounded-md border border-border px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          className="min-h-11 rounded-md border border-border px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        >
           Ver orientações de suporte
         </button>
         <div id={baseId + "-support"} hidden={!showSupport} className="space-y-2 text-sm">
-          <p>Se precisar de ajuda, anote a versão do programa, a mensagem de erro sem dados pessoais e o espaço livre em disco.</p>
-          <p>Revise as informações antes de compartilhá-las pelo canal autorizado do escritório. Esta tela não envia dados.</p>
+          <p>
+            Se precisar de ajuda, anote a versão do programa, a mensagem de erro sem dados pessoais
+            e o espaço livre em disco.
+          </p>
+          <p>
+            Revise as informações antes de compartilhá-las pelo canal autorizado do escritório. Esta
+            tela não envia dados.
+          </p>
         </div>
       </section>
     </section>

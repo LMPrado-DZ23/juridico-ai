@@ -24,6 +24,7 @@ const pcRoutes = new Set([
   "/minha-empresa",
   "/auditoria",
   "/perfil",
+  "/ajuda",
 ]);
 
 export function isInProgramScope(pathname: string, surface: ProductSurface): boolean {

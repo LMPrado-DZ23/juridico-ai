@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Shield,
   Plug,
+  CircleHelp,
 } from "lucide-react";
 import { useState, useMemo, memo, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
@@ -217,6 +218,17 @@ const PILOT_MENU: MenuGroup[] = [
       },
     ],
   },
+  {
+    group: "Suporte",
+    items: [
+      {
+        title: "Ajuda",
+        icon: CircleHelp,
+        path: "/ajuda",
+        keywords: ["ajuda", "suporte", "orientacoes"],
+      },
+    ],
+  },
 ];
 
 // Rotas preservadas e fora do menu principal enquanto a feature flag não estiver ligada.
@@ -355,7 +367,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [searchOwner, setSearchOwner] = useState<string | null>(null);
   const searchOrigin = useRef<HTMLElement | null>(null);
   const searchNavigated = useRef(false);
-  const { user, profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
+  const { user, profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } =
+    useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -373,9 +386,20 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
   const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
-  const searchIdentity = JSON.stringify([user?.id, profile?.company_id, isAuthenticated, loading, hasProfileError]);
-  const processSearchAllowed = isAuthenticated && !loading && !hasProfileError && !isPortal &&
-    isInProgramScope("/processos", surface) && hasRequiredPermission(permissions, isAdmin, ["process.view"]);
+  const searchIdentity = JSON.stringify([
+    user?.id,
+    profile?.company_id,
+    isAuthenticated,
+    loading,
+    hasProfileError,
+  ]);
+  const processSearchAllowed =
+    isAuthenticated &&
+    !loading &&
+    !hasProfileError &&
+    !isPortal &&
+    isInProgramScope("/processos", surface) &&
+    hasRequiredPermission(permissions, isAdmin, ["process.view"]);
   useEffect(() => {
     setSearchOwner(null);
     setSearchQuery("");
@@ -393,14 +417,26 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   }, [location.pathname]);
 
   const currentSearch = searchOwner === searchIdentity ? searchQuery : "";
-  const commandTargets = menuGroups.flatMap((group) => group.items).filter((item) =>
-    (!item.permissions?.length || hasRequiredPermission(permissions, isAdmin, item.permissions)) &&
-    [item.title, ...(item.keywords ?? [])].some((term) =>
-      term.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(
-        currentSearch.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      )
-    )
-  );
+  const commandTargets = menuGroups
+    .flatMap((group) => group.items)
+    .filter(
+      (item) =>
+        (!item.permissions?.length ||
+          hasRequiredPermission(permissions, isAdmin, item.permissions)) &&
+        [item.title, ...(item.keywords ?? [])].some((term) =>
+          term
+            .toLocaleLowerCase("pt-BR")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .includes(
+              currentSearch
+                .trim()
+                .toLocaleLowerCase("pt-BR")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, ""),
+            ),
+        ),
+    );
   const openTarget = (path: string) => {
     searchNavigated.current = true;
     setSearchOwner(null);
@@ -456,7 +492,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             Entre com uma identidade autorizada para acessar a aplicação jurídica.
           </p>
           <Button asChild className="w-full">
-            <Link to="/auth/login" onClick={() => rememberLoginDestination(location.pathname)}>Ir para o login</Link>
+            <Link to="/auth/login" onClick={() => rememberLoginDestination(location.pathname)}>
+              Ir para o login
+            </Link>
           </Button>
         </div>
       </main>
@@ -757,7 +795,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
               </span>
             </button>
             <Dialog
-              open={searchOwner === searchIdentity && isAuthenticated && !loading && !hasProfileError}
+              open={
+                searchOwner === searchIdentity && isAuthenticated && !loading && !hasProfileError
+              }
               onOpenChange={(open) => {
                 if (!open) setSearchOwner(null);
                 if (!open) setSearchQuery("");
