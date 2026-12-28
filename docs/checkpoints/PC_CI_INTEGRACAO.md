@@ -14,6 +14,7 @@ Branch `fatia/pc-preview-integracao`. A execução parte de `72cbc7f`, que reuni
 - O PR #12 permanece aberto na última consulta. A matriz oficial e seus denominadores devem ser reconciliados após a integração autorizada. Nenhum portão é aprovado por este checkpoint.
 - A revisão funcional identificou a necessidade de vincular a confirmação humana à versão e às fontes. A interface invalida a confirmação quando o contexto muda e conserva a chave de uma operação incerta durante a sessão da aba. Se a operação não puder ser repetida com segurança, apresenta a referência e o contato de suporte. A reconciliação definitiva e a deduplicação dependem de contrato do servidor ainda não verificado.
 - Typecheck e lint web passaram localmente, com um aviso preexistente de Fast Refresh. Testes focais de minutas e matriz de estados passaram. O teste integral local não concluiu no ambiente Windows. O E2E autenticado atualizado ainda precisa executar na CI. A matriz visual usa uma resposta sintética explícita para a listagem de minutas enquanto a rota não estiver disponível.
+- No SHA `9c628d5`, o backend e o job web passaram. A matriz visual dos três navegadores falhou por ausência de `ai.view` na sessão da tela de IA. A correção explicita as permissões de cada rota visual. O novo SHA precisa repetir a matriz completa.
 
 ## Próximo passo
 

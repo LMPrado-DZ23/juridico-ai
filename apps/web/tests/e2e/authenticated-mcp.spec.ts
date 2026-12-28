@@ -159,7 +159,7 @@ type PilotVisualRoute = {
   path: string;
   heading: string;
   readyText: string | RegExp;
-  permissions?: string[];
+  permissions: string[];
 };
 
 const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
@@ -182,6 +182,7 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     path: "/documentos",
     heading: "Central Documental",
     readyText: "Central Documental indisponível",
+    permissions: ["settings.view"],
   },
   {
     name: "sala-debate",
@@ -209,42 +210,49 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     path: "/auditoria",
     heading: "Auditoria e privacidade",
     readyText: "Indisponível",
+    permissions: ["settings.view"],
   },
   {
     name: "configuracoes",
     path: "/configuracoes",
     heading: "Configurações",
     readyText: "Administração indisponível neste ambiente",
+    permissions: ["settings.view"],
   },
   {
     name: "central-mcp",
     path: "/configuracoes/mcp",
     heading: "Central MCP",
     readyText: "confirmado pelo contrato da API",
+    permissions: ["settings.view"],
   },
   {
     name: "central-comunicacao",
     path: "/ia",
     heading: "Central de comunicação",
     readyText: "Serviço indisponível neste ambiente",
+    permissions: ["ai.view"],
   },
   {
     name: "jurisprudencia",
     path: "/jurisprudencia",
     heading: "Biblioteca e jurisprudência",
     readyText: "Pesquisa jurídica indisponível neste ambiente",
+    permissions: ["settings.view"],
   },
   {
     name: "marketplace",
     path: "/marketplace",
     heading: "Modelos jurídicos",
     readyText: "Marketplace indisponível neste ambiente",
+    permissions: ["settings.view"],
   },
   {
     name: "biblioteca-juridica",
     path: "/biblioteca-juridica",
     heading: "Biblioteca Jurídica",
     readyText: "Biblioteca indisponível neste ambiente",
+    permissions: ["settings.view"],
   },
   {
     name: "agenda",
@@ -279,6 +287,7 @@ const PILOT_VISUAL_ROUTES: PilotVisualRoute[] = [
     path: "/bi",
     heading: "Indicadores do negócio",
     readyText: "dashboard de BI está temporariamente indisponível",
+    permissions: ["settings.view"],
   },
   {
     name: "contratos",
@@ -1111,12 +1120,7 @@ test.describe("Central MCP autenticada", () => {
           try {
             await visualPage.setViewportSize({ width: viewport.width, height: viewport.height });
             const runtimeErrors = await installVisualRuntimeMonitors(visualPage);
-            await prepareAuthenticatedPage(
-              visualPage,
-              "e2e-user-a",
-              TENANT_A,
-              route.permissions ?? ["settings.view"],
-            );
+            await prepareAuthenticatedPage(visualPage, "e2e-user-a", TENANT_A, route.permissions);
             if (route.name === "minutas" || route.name === "fila-aprovacao") {
               await installVisualDraftsFixture(visualPage);
             }
