@@ -173,21 +173,21 @@ export function registerW1PilotSurfaces() {
         scenario.empty = false;
         await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
         await expect(page.getByRole("heading", { name: sample.title })).toBeVisible();
+        // Abra o painel enquanto a rede está disponível para exercitar
+        // a transição de conectividade com o componente já montado.
+        await page.getByRole("tab", { name: "Debate" }).click();
+        await expect(page.getByText("Debate planejado, ainda não homologado")).toBeVisible();
+        await page.evaluate(() => new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }));
         await context.setOffline(true);
         try {
-          // O estado deve estar offline também durante a montagem do painel.
-          await page.evaluate(() => {
-            Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-            window.dispatchEvent(new Event("offline"));
-          });
-          await page.getByRole("tab", { name: "Debate" }).click();
+          await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+          await page.evaluate(() => window.dispatchEvent(new Event("offline")));
           await expect(page.getByText("Debate indisponível sem conexão")).toBeVisible();
         } finally {
-          await page.evaluate(() => {
-            Reflect.deleteProperty(navigator, "onLine");
-            window.dispatchEvent(new Event("online"));
-          });
           await context.setOffline(false);
+          await page.evaluate(() => window.dispatchEvent(new Event("online")));
         }
       });
       test("distingue recusa de acesso e falha de serviço", async ({ page }) => {
