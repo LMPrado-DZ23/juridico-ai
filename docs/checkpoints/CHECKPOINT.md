@@ -3057,3 +3057,13 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Frontend CI passou scripts raiz de typecheck, testes, lint e build, Web E2E público/axe/teclado/Lighthouse, MCP autenticado Chromium/Firefox/WebKit, Mobile estrutural, E2E Android Maestro, E2E iOS Simulator e Desktop. Backend gates passaram no mesmo SHA.
 - FE-01-07 foi promovido para `CI_VERIFIED`: o aceite inclui a orquestração raiz dos apps e os jobs E2E nativos foram executados. Percentuais atualizados: global `62/112 = 55,4%`, Web completo `61/85 = 71,8%`, Web piloto `48/66 = 72,7%`.
 - Nenhuma homologação remota de identidade, serviços jurídicos ou experiência assistiva manual decorre desses gates.
+
+## PC14b — precisão do inventário
+
+Percentual só chega a 100% quando todos os itens são contabilizados. Nomes de arquivos podem quebrar linha. Teste para 199 de 200 páginas adicionado. Revisão independente e CI da correção pendentes. Sem promoção de portão.
+
+## PC14b — correção de validação
+Revisão independente identificou arredondamento de ponto flutuante. Cálculo corrigido e casos 29/100, 57/100, 58/100 adicionados aos testes. CI do novo SHA pendente. Sem promoção de portão.
+
+## Correção após revisão e CI
+CI passou os testes e apontou formatação no teste de percentuais. Formatação corrigida. Portão permanece aberto.

@@ -23,7 +23,7 @@ const inventarioVazio = {
 describe("F2-01 inventário frontend", () => {
   it("valida exatamente o contrato FastAPI atual com os contadores separados", () => {
     const resposta = InventarioSchema.parse({
-      arquivos: [{ nome: "peticao.pdf", aceito: 1, enumerado: 1, falhou: 0, ilegivel: 0 }],
+      arquivos: [{ nome: "peticao.pdf", aceito: 0, enumerado: 1, falhou: 0, ilegivel: 0 }],
       paginas: { pendente: 0, processando: 1, pronta: 2, falhou: 0, ilegivel: 0 },
       completude: {
         arquivos_contabilizados: 1,
