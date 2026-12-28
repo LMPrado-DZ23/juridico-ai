@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import io
 import os
+import tempfile
 import zipfile
 from pathlib import Path
 from uuid import UUID
@@ -44,13 +45,27 @@ pytestmark = pytest.mark.integration
 
 
 @pytest.fixture(scope="module")
-def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactory) -> None:  # noqa: F811
+def upload_database(f102_database: None, request: pytest.FixtureRequest) -> None:  # noqa: F811
     migration_root = Path(__file__).parents[2] / "migrations"
-    storage_root = tmp_path_factory.mktemp("f2-02-upload")
-    os.environ["DZ23_UPLOAD_STORAGE_ROOT"] = str(storage_root)
-    os.environ["DZ23_UPLOAD_MAX_PART_BYTES"] = "1024"
-    from dz23_api.config import get_settings
+    workspace = Path(__file__).resolve().parents[4]
+    storage_root = tempfile.TemporaryDirectory(prefix="dz23-f2-02-upload-", dir=workspace)
+    anteriores = {
+        chave: os.environ.get(chave)
+        for chave in ("DZ23_UPLOAD_STORAGE_ROOT", "DZ23_UPLOAD_MAX_PART_BYTES")
+    }
 
+    def restaurar_configuracao() -> None:
+        for chave, valor in anteriores.items():
+            if valor is None:
+                os.environ.pop(chave, None)
+            else:
+                os.environ[chave] = valor
+        get_settings.cache_clear()
+        storage_root.cleanup()
+
+    request.addfinalizer(restaurar_configuracao)
+    os.environ["DZ23_UPLOAD_STORAGE_ROOT"] = storage_root.name
+    os.environ["DZ23_UPLOAD_MAX_PART_BYTES"] = "1024"
     get_settings.cache_clear()
     with psycopg.connect(_admin_url(), autocommit=True) as conn:
         conn.execute((migration_root / "006_f2_01_documents_inventory.up.sql").read_text())
@@ -88,9 +103,6 @@ def upload_database(f102_database: None, tmp_path_factory: pytest.TempPathFactor
         conn.execute("DROP TABLE IF EXISTS f202_upload_sessions CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_document_pages CASCADE")
         conn.execute("DROP TABLE IF EXISTS f201_documents CASCADE")
-    os.environ.pop("DZ23_UPLOAD_STORAGE_ROOT", None)
-    os.environ.pop("DZ23_UPLOAD_MAX_PART_BYTES", None)
-    get_settings.cache_clear()
 
 
 def _case_id(tenant_id):

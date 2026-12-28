@@ -70,6 +70,19 @@ class Settings(BaseSettings):
             and (self.jwt_jwks_url.username is not None or self.jwt_jwks_url.password is not None)
         ):
             raise ValueError("A URL JWKS não pode conter credenciais")
+        if not self.upload_storage_root.strip():
+            raise ValueError("DZ23_UPLOAD_STORAGE_ROOT deve indicar uma pasta de dados persistente")
+        raiz = Path(self.upload_storage_root.strip())
+        if not raiz.is_absolute():
+            raise ValueError("DZ23_UPLOAD_STORAGE_ROOT deve ser um caminho absoluto persistente")
+        try:
+            resolvida = raiz.resolve()
+            temporaria = Path(tempfile.gettempdir()).resolve()
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ValueError("Não foi possível resolver DZ23_UPLOAD_STORAGE_ROOT") from exc
+        if resolvida == temporaria or temporaria in resolvida.parents:
+            raise ValueError("DZ23_UPLOAD_STORAGE_ROOT não pode ficar na pasta temporária")
+        self.upload_storage_root = str(resolvida)
         if self.upload_storage_backend == "s3" and not self.upload_s3_bucket.strip():
             raise ValueError("DZ23_UPLOAD_S3_BUCKET é obrigatório quando o storage é s3")
         return self
@@ -84,11 +97,7 @@ class Settings(BaseSettings):
     def upload_root(self) -> Path:
         """Raiz do adaptador local; S3/MinIO será um adaptador posterior."""
 
-        return (
-            Path(self.upload_storage_root)
-            if self.upload_storage_root
-            else Path(tempfile.gettempdir()) / "dz23-juridico-ai-uploads"
-        )
+        return Path(self.upload_storage_root)
 
 
 @lru_cache

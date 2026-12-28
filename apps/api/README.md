@@ -20,6 +20,7 @@ $env:DZ23_JWT_SECRET='segredo-local-com-mais-de-32-caracteres'
 $env:DZ23_JWT_ISSUER='https://issuer.local'
 $env:DZ23_JWT_AUDIENCE='juridico-ai-api'
 $env:DZ23_AUTH_MODE='hmac'
+$env:DZ23_UPLOAD_STORAGE_ROOT='C:\Dados\DZ23'
 $env:DZ23_DATABASE_URL='postgresql://<runtime-role>:<password>@<host>:5432/<database>'
 uv sync --project apps/api --group dev
 uv run --project apps/api uvicorn dz23_api.main:app --app-dir apps/api/src --reload
@@ -32,6 +33,8 @@ $env:DZ23_TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:55432/post
 $env:DZ23_TEST_ADMIN_DATABASE_URL=$env:DZ23_TEST_DATABASE_URL
 uv run --project apps/api pytest apps/api/tests/integration -m integration
 ```
+
+A pasta indicada por `DZ23_UPLOAD_STORAGE_ROOT` deve ser absoluta e ficar fora da pasta temporaria do sistema. Configure um volume persistente com permissao restrita ao usuario da API e backup apropriado. A API recusa a inicializacao quando a pasta nao e informada ou aponta para o temporario. Arquivos existentes nao sao movidos automaticamente.
 
 ## Estado desta fatia
 

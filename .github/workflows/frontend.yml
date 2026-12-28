@@ -170,7 +170,7 @@ jobs:
           npm install --ignore-scripts --no-save --no-audit --no-fund @oxc-parser/binding-linux-x64-gnu@0.120.0
       - name: Run authenticated MCP E2E
         env:
-          DZ23_UPLOAD_STORAGE_ROOT: ${{ runner.temp }}/dz23-upload-storage
+          DZ23_UPLOAD_STORAGE_ROOT: ${{ github.workspace }}/.e2e-data/dz23-upload-storage
         run: >-
           npm --workspace apps/web run test:e2e -- --project=${{ matrix.browser }}
           authenticated-mcp.spec.ts portal-pagination-authenticated.spec.ts

@@ -3127,3 +3127,12 @@ Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denomin
 - Validação local da integração — 82 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
 - A revisão Qwen e a revisão interna foram realizadas por inspeção. G-WEB-1, G-WEB-2 e G-WEB-3 continuam abertos.
 - Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). A matriz atualizada aguarda ratificação. Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.
+
+
+### PC-02 - dados persistentes, candidato local
+
+Base fase/web 0411a6a. A API exige DZ23_UPLOAD_STORAGE_ROOT absoluto e fora do temporario do sistema. Nao move nem apaga arquivos existentes. Imagens intermediarias de OCR ficam junto ao documento e sao removidas ao sair do processamento. Fixtures sinteticas usam diretorios isolados no workspace e restauram o ambiente.
+
+Validacao local: Ruff check e format PASS; API unitarios 51 PASS; typecheck e lint npm PASS. Teste npm completo interrompido apos demora sem conclusao no Vitest; build em verificacao. PostgreSQL e OCR real NOT_VERIFIED. Revisao independente e revisores externos pendentes.
+
+Produto inteiro indisponivel ate PC-10. Previa nao integrada: produto 0/194 MUST e interface 0/112 MUST. Estimativa [H] 1-3 dias uteis para integrar PC-01/02 se CI e revisores estiverem disponiveis, confianca baixa. Risco principal: pareceres obrigatorios e CI.
