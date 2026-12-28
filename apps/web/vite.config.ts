@@ -1,5 +1,6 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import tailwindcss from "@tailwindcss/vite";
+import { resolve } from "node:path";
 import paginasEstaticas from "./ssg-pages.json";
 
 export default defineConfig({
@@ -22,6 +23,7 @@ export default defineConfig({
     sitemap: { enabled: false },
   },
   vite: {
+    resolve: { alias: { "@dz23/contracts": resolve(process.cwd(), "../../packages/contracts/src/index.ts") } },
     plugins: [tailwindcss()],
     css: {
       transformer: "lightningcss",
