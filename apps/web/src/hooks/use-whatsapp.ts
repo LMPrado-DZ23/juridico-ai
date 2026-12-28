@@ -1,38 +1,43 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { whatsappService } from "../services/whatsapp/whatsapp-service";
-import { toast } from "sonner";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  type WhatsAppMessageFilters,
+  type WhatsAppSendPayload,
+  whatsappService,
+} from "../services/whatsapp/whatsapp-service";
+
+const FAIL_CLOSED_QUERY_OPTIONS = {
+  retry: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+} as const;
 
 export function useWhatsAppInstances() {
   return useQuery({
-    queryKey: ['whatsapp-instances'],
+    ...FAIL_CLOSED_QUERY_OPTIONS,
+    queryKey: ["whatsapp-instances"],
     queryFn: () => whatsappService.listInstances(),
   });
 }
 
-export function useWhatsAppMessages(filters?: { client_id?: string; process_id?: string; contract_id?: string }) {
+export function useWhatsAppMessages(filters?: WhatsAppMessageFilters) {
   return useQuery({
-    queryKey: ['whatsapp-messages', filters],
+    ...FAIL_CLOSED_QUERY_OPTIONS,
+    queryKey: ["whatsapp-messages", filters],
     queryFn: () => whatsappService.listMessages(filters),
   });
 }
 
 export function useWhatsAppTemplates() {
   return useQuery({
-    queryKey: ['whatsapp-templates'],
+    ...FAIL_CLOSED_QUERY_OPTIONS,
+    queryKey: ["whatsapp-templates"],
     queryFn: () => whatsappService.listTemplates(),
   });
 }
 
 export function useSendWhatsApp() {
-  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: any) => whatsappService.sendMessage(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['whatsapp-messages'] });
-      toast.success("Mensagem enviada com sucesso");
-    },
-    onError: (err: any) => {
-      toast.error("Erro ao enviar mensagem", { description: err.message });
-    }
+    mutationFn: (payload: WhatsAppSendPayload) => whatsappService.sendMessage(payload),
+    retry: false,
   });
 }

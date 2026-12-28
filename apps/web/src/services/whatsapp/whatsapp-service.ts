@@ -1,56 +1,72 @@
-import { supabase } from "@/integrations/supabase/client";
-import { getLogger } from "@/services/logger";
+export const WHATSAPP_UNAVAILABLE_MESSAGE =
+  "A Central WhatsApp está temporariamente indisponível: o contrato tenant-scoped de comunicação ainda não foi disponibilizado.";
 
-const logger = getLogger("WhatsAppService");
+export class WhatsAppUnavailableError extends Error {
+  readonly type = "unavailable" as const;
+
+  constructor() {
+    super(WHATSAPP_UNAVAILABLE_MESSAGE);
+    this.name = "WhatsAppUnavailableError";
+  }
+}
+
+export type WhatsAppInstanceStatus = "connected" | "disconnected" | "error" | "unavailable";
+
+export interface WhatsAppInstance {
+  id: string;
+  name: string;
+  provider: string;
+  status: WhatsAppInstanceStatus;
+}
+
+export interface WhatsAppMessage {
+  id: string;
+  direction: "inbound" | "outbound";
+  from_number: string;
+  to_number: string;
+  content: string;
+  status: string;
+  created_at: string;
+}
+
+export interface WhatsAppTemplate {
+  id: string;
+  name: string;
+  content: string;
+}
+
+export interface WhatsAppMessageFilters {
+  client_id?: string;
+  process_id?: string;
+  contract_id?: string;
+}
+
+export interface WhatsAppSendPayload {
+  instanceId: string;
+  toNumber: string;
+  content: string;
+  type?: string;
+  metadata?: Record<string, unknown>;
+}
+
+function unavailable<T>(): Promise<T> {
+  return Promise.reject(new WhatsAppUnavailableError());
+}
 
 export const whatsappService = {
-  async listInstances() {
-    const { data, error } = await supabase
-      .from('whatsapp_instances')
-      .select('*')
-      .order('name');
-    if (error) throw error;
-    return data;
+  listInstances(): Promise<WhatsAppInstance[]> {
+    return unavailable();
   },
 
-  async listMessages(filters: { client_id?: string; process_id?: string; contract_id?: string } = {}) {
-    let query = supabase.from('whatsapp_messages').select('*, client:clients(name)');
-    if (filters.client_id) query = query.eq('client_id', filters.client_id);
-    if (filters.process_id) query = query.eq('process_id', filters.process_id);
-    if (filters.contract_id) query = query.eq('contract_id', filters.contract_id);
-    const { data, error } = await query.order('created_at', { ascending: false });
-    if (error) throw error;
-    return data;
+  listMessages(_filters: WhatsAppMessageFilters = {}): Promise<WhatsAppMessage[]> {
+    return unavailable();
   },
 
-  async listTemplates() {
-    const { data, error } = await supabase
-      .from('whatsapp_templates')
-      .select('*')
-      .order('name');
-    if (error) throw error;
-    return data;
+  listTemplates(): Promise<WhatsAppTemplate[]> {
+    return unavailable();
   },
 
-  async sendMessage({
-    instanceId,
-    toNumber,
-  }: {
-    instanceId: string;
-    toNumber: string;
-    content: string;
-    type?: string;
-    metadata?: any;
-  }) {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error("Unauthorized");
-
-    const { data: profile } = await supabase.from('users').select('company_id').eq('id', user.id).single();
-    if (!profile) throw new Error("Company not found");
-
-    logger.info(`Iniciando envio de WhatsApp`, { toNumber, instanceId });
-
-    // Integração WhatsApp em fase final de configuração — Edge Function ainda não publicada.
-    throw new Error("Integração WhatsApp em configuração. Envio temporariamente indisponível.");
-  }
+  sendMessage(_payload: WhatsAppSendPayload): Promise<never> {
+    return unavailable();
+  },
 };
