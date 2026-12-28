@@ -3064,3 +3064,9 @@ Correções aplicadas após revisão funcional e análise do parecer Qwen. Verif
 
 ## PC14c — correção de validação
 CI encontrou consulta síncrona ao texto de página ainda carregando. Teste passou a aguardar a região, preservando a verificação. Nova execução pendente. CI do novo SHA pendente. Sem promoção de portão.
+
+## PC-14c — leitura dos autos
+
+A revisão identificou ausência de escopo obrigatório para o transporte. O leitor agora exige escopo não vazio, descarta estado ao mudar processo, transporte ou escopo e ignora respostas antigas. Os testes focados passaram. O contrato HTTP de leitura real ainda não existe no repositório.
+
+Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.

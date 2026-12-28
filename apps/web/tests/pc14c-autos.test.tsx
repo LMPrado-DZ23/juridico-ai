@@ -26,6 +26,87 @@ function criarLeitura(): AutosLeitura {
 }
 
 describe("leitura dos autos PC14c", () => {
+  it("recarrega o índice quando o escopo muda mesmo com o mesmo transporte", async () => {
+    const leitura = criarLeitura();
+    const view = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="a" />,
+    );
+    await screen.findByText("Versão v1");
+    view.rerender(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="b" />);
+    await waitFor(() => expect(leitura.indice).toHaveBeenCalledTimes(2));
+    await screen.findByText("Versão v1");
+    expect(leitura.pagina).toHaveBeenCalledTimes(2);
+  });
+
+  it("ignora índice tardio após mudar o escopo do mesmo transporte", async () => {
+    const leitura = criarLeitura();
+    let concluir!: (value: Awaited<ReturnType<AutosLeitura["indice"]>>) => void;
+    const antigo = new Promise<Awaited<ReturnType<AutosLeitura["indice"]>>>((resolve) => {
+      concluir = resolve;
+    });
+    leitura.indice = vi
+      .fn()
+      .mockImplementationOnce(() => antigo)
+      .mockResolvedValueOnce({
+        versao: "v2",
+        totalPaginas: 1,
+        referencias: [],
+        incompletos: false,
+      });
+    const view = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="a" />,
+    );
+    await waitFor(() => expect(leitura.indice).toHaveBeenCalledTimes(1));
+    view.rerender(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="b" />);
+    await screen.findByText("Versão v2");
+    await act(async () => {
+      concluir({ versao: "v1", totalPaginas: 1, referencias: [], incompletos: false });
+    });
+    expect(screen.queryByText("Versão v1")).not.toBeInTheDocument();
+    expect(screen.getByText("Versão v2")).toBeVisible();
+  });
+
+  it("recusa transporte sem escopo válido", () => {
+    const leitura = criarLeitura();
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="" />);
+    expect(screen.getByText(/Visualizador de autos indisponível/)).toBeVisible();
+    expect(leitura.indice).not.toHaveBeenCalled();
+  });
+
+  it("descarta índice e respostas pendentes ao trocar transporte no mesmo processo", async () => {
+    const antiga = criarLeitura();
+    let concluirPagina!: (pagina: Awaited<ReturnType<AutosLeitura["pagina"]>>) => void;
+    const pendente = new Promise<Awaited<ReturnType<AutosLeitura["pagina"]>>>((resolve) => {
+      concluirPagina = resolve;
+    });
+    antiga.pagina = vi.fn(() => pendente);
+    const nova = criarLeitura();
+    let concluirIndice!: (indice: Awaited<ReturnType<AutosLeitura["indice"]>>) => void;
+    nova.indice = vi.fn(
+      () =>
+        new Promise<Awaited<ReturnType<AutosLeitura["indice"]>>>((resolve) => {
+          concluirIndice = resolve;
+        }),
+    );
+    const view = render(
+      <AutosViewer processId="caso-sintetico" leitura={antiga} escopoLeitura="a" />,
+    );
+    await waitFor(() => expect(antiga.pagina).toHaveBeenCalledTimes(1));
+    const signal = vi.mocked(antiga.pagina).mock.calls[0]![3];
+    view.rerender(<AutosViewer processId="caso-sintetico" leitura={nova} escopoLeitura="b" />);
+    expect(signal.aborted).toBe(true);
+    expect(nova.pagina).not.toHaveBeenCalled();
+    await act(async () => {
+      concluirPagina({ versao: "v1", pagina: 1, texto: "Texto antigo", ocrConfianca: null });
+    });
+    expect(screen.queryByText("Texto antigo")).not.toBeInTheDocument();
+    await act(async () => {
+      concluirIndice({ versao: "v2", totalPaginas: 1, referencias: [], incompletos: false });
+    });
+    await screen.findByText("Versão v2");
+    expect(nova.pagina).toHaveBeenCalledWith("caso-sintetico", "v2", 1, expect.any(AbortSignal));
+  });
+
   it("mantém a indisponibilidade sem transporte autorizado", () => {
     render(<AutosViewer processId="caso-sintetico" />);
     expect(screen.getByText(/Visualizador de autos indisponível/)).toBeVisible();
@@ -34,7 +115,9 @@ describe("leitura dos autos PC14c", () => {
 
   it("carrega uma página por vez e destaca a referência correspondente", async () => {
     const leitura = criarLeitura();
-    const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    const { container } = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />,
+    );
     await screen.findByText(/OCR de baixa confiança/);
     expect(leitura.pagina).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Autos incompletos/, { selector: "p:not(.sr-only)" })).toBeVisible();
@@ -59,7 +142,9 @@ describe("leitura dos autos PC14c", () => {
       incompletos: false,
       referencias: [{ id: "r2", versao: "v1", pagina: 2, inicio: 0, fim: 5, trecho: "Outro" }],
     });
-    const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    const { container } = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />,
+    );
     await screen.findByRole("button", { name: /Página 2 · r2/ });
     const botao = screen.getByRole("button", { name: /Página 2 · r2/ });
     botao.focus();
@@ -79,7 +164,7 @@ describe("leitura dos autos PC14c", () => {
     leitura.indice = vi.fn(async () => {
       throw new ApiClientError(kind, "Falha");
     });
-    render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(mensagem));
     expect(leitura.pagina).not.toHaveBeenCalled();
   });
@@ -92,7 +177,7 @@ describe("leitura dos autos PC14c", () => {
       referencias: [],
       incompletos: false,
     });
-    render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />);
     await screen.findByText("Nenhuma página disponível.", { selector: "p:not(.sr-only)" });
     expect(leitura.pagina).not.toHaveBeenCalled();
   });
@@ -105,7 +190,7 @@ describe("leitura dos autos PC14c", () => {
       texto: "Não exibir",
       ocrConfianca: null,
     });
-    render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Não foi possível/));
     expect(screen.queryByText("Não exibir")).not.toBeInTheDocument();
   });
@@ -123,7 +208,9 @@ describe("leitura dos autos PC14c", () => {
         return paginaOriginal(id, versao, numero, signal);
       },
     );
-    const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    const { container } = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />,
+    );
     const referencia = await screen.findByRole("button", { name: /Página 2 · r1/ });
     fireEvent.click(referencia);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/não foi encontrada/));
@@ -159,7 +246,9 @@ describe("leitura dos autos PC14c", () => {
     leitura.pagina = vi.fn(async (_id: string, versao: string, pagina: number) =>
       pagina === 2 ? antiga : { versao, pagina, texto: "Texto da página", ocrConfianca: null },
     );
-    const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    const { container } = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />,
+    );
     fireEvent.click(await screen.findByRole("button", { name: /Página 2 · r2/ }));
     await waitFor(() =>
       expect(leitura.pagina).toHaveBeenCalledWith(
@@ -191,7 +280,9 @@ describe("leitura dos autos PC14c", () => {
         { id: "valida", versao: "v1", pagina: 2, inicio: 0, fim: 5, trecho: "Texto" },
       ],
     });
-    const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    const { container } = render(
+      <AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />,
+    );
     expect(await screen.findByText(/antiga — Referência de outra versão/)).toBeVisible();
     expect(screen.getByText(/fora — Página fora do intervalo/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Página 2 · valida/ }));
@@ -219,7 +310,7 @@ describe("leitura dos autos PC14c", () => {
         },
       ],
     });
-    render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
+    render(<AutosViewer processId="caso-sintetico" leitura={leitura} escopoLeitura="teste" />);
     expect(await screen.findByText(/invalida — Página fora do intervalo/)).toBeVisible();
     expect(await screen.findByRole("region", { name: "Texto da página 1" })).toBeVisible();
   });

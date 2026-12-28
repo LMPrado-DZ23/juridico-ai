@@ -363,7 +363,21 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
   );
 }
 
-export function AutosViewer({ processId, leitura }: { processId: string; leitura?: AutosLeitura }) {
+type AutosViewerProps = { processId: string } & (
+  { leitura?: undefined; escopoLeitura?: never } | { leitura: AutosLeitura; escopoLeitura: string }
+);
+
+// O escopo deve ser não secreto e estável durante a mesma autorização.
+export function AutosViewer({ processId, leitura, escopoLeitura }: AutosViewerProps) {
+  // Descarta o leitor ao trocar processo ou transporte, antes de renderizar dados anteriores.
+  const [escopo, setEscopo] = useState({ processId, leitura, escopoLeitura, revisao: 0 });
+  if (
+    escopo.processId !== processId ||
+    escopo.leitura !== leitura ||
+    escopo.escopoLeitura !== escopoLeitura
+  ) {
+    setEscopo({ processId, leitura, escopoLeitura, revisao: escopo.revisao + 1 });
+  }
   return (
     <Card className="shadow-sm" data-process-id={processId}>
       <CardHeader className="border-b bg-muted/20 pb-3">
@@ -372,8 +386,8 @@ export function AutosViewer({ processId, leitura }: { processId: string; leitura
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
-        {leitura ? (
-          <Leitor key={processId} processId={processId} leitura={leitura} />
+        {leitura && escopoLeitura?.trim() ? (
+          <Leitor key={escopo.revisao} processId={processId} leitura={leitura} />
         ) : (
           <>
             <div className="rounded-lg border border-dashed p-6" role="status" aria-live="polite">
