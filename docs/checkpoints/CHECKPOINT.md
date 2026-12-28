@@ -1,5 +1,15 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-10b — inventário e política do CI em preparação
+
+- Branch fatia/pc-10b-seguranca-ci, baseada em fase/web 0411a6a.
+- Inventário dos lockfiles e exportação CycloneDX 1.5 vinculada ao SHA no CI. Validação local pelo schema oficial passou para 1.869 componentes.
+- 24 testes locais passaram. O avaliador recusa relatórios incompletos ou vinculados a outro SHA, mas a origem e o conteúdo das evidências exigem integração real.
+- NF-13 permanece aberta. SAST, SCA, segredos e política de licenças ainda precisam dos resultados reais e da verificação dos exemplos exigidos. Há 425 ocorrências sem licença declarada nos lockfiles uv e Cargo.
+- Produto inteiro indisponível até PC-10 homologada. Interface 0/134 MUST com prova válida no candidato PC-10. Nenhum portão encerrado nesta fatia.
+- Estimativa [H] sem prazo confiável para o portão enquanto faltarem a revisão Qwen/Antigravity e as provas de CI. Risco principal é a integração das evidências reais.
+
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
@@ -1812,7 +1822,7 @@ casos inválidos; o backend valida os mesmos `apiInput` com Pydantic. A resposta
 Pydantic exige hashes SHA-256 e `result.case`. O executor aplica `maxBytes` e
 persiste a versão de schema do descriptor.
 
-EVIDENCE: typecheck web, 12 testes frontend focados, Ruff check/format, 23 testes
+EVIDENCE: typecheck web, 12 testes frontend focados, Ruff check/format, 24 testes
 backend focados, Prettier e `git diff --check` -> PASS. SHA `77f5053`; Backend
 gate `50490725731` e Frontend gate `50490725725` -> `success`, incluindo RLS,
 E2E autenticado MCP A/B, E2E público, axe, Lighthouse, Web, Desktop e Mobile.
