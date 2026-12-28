@@ -1,6 +1,6 @@
 # GOAL: Programa para PC (missão vigente)
 
-**Executor:** Codex, com vários agentes · **Pedido do dono:** 27/12/2026 · **Branch de fase:** `fase/web`
+**Executor:** Codex, com vários agentes · **Branch de fase:** `fase/web` · **O que já existe:** `GOAL.md` §2
 **Promessa:** `PROGRAMA_PC_10_DE_10`, emitida com G-DESK, G-LOCAL-1 e G-WEB-3 aprovados.
 
 > Este é o roteiro da missão: o que fazer, em que ordem e como saber que ficou pronto. Ele não cria requisito nem muda portão. Em divergência, vale esta ordem: **Plano Mestre** → **`GOAL.md`** (segurança, Git, revisão, checkpoints) → **este documento** (sequência das fatias) → **`GOAL_FRONTEND_CODEX.md`** (padrão de interface).
@@ -14,8 +14,8 @@ Um programa que o advogado instala no Windows dele e usa com a IA dele. Ele envi
 ## 2. O que ler
 
 1. Este documento, inteiro.
-2. `GOAL.md`: §6 a §10 e §13 a §15.
-3. Plano: §4 a §10, §12, §13, §18, §27.4, §29, §30.2, §31.3 a §31.7 e §32.
+2. `GOAL.md`: §2, §6 a §11 e §13 a §15.
+3. Plano: §2, §4 a §7, §10, §12 a §16, §22 a §24, §26, §28 a §32 e §34.
 4. `GOAL_FRONTEND_CODEX.md`: §1, §1.1, §3.3, §5, §6, §10, §12 e §14.
 5. [`docs/plano/telas/README.md`](../plano/telas/README.md): desenho de cada tela, o que se aproveita e os achados.
 6. `docs/checkpoints/CHECKPOINT.md` e `docs/frontend/PROGRESSO.md`.
@@ -40,7 +40,7 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-00 S** | Guardar o trabalho que só existe no computador do executor. Em 27/12/2026 eram 17 branches com commits fora do GitHub e 12 pastas de trabalho com mudanças sem commit, inclusive a pasta principal, `dz23-orquestracao` e a consulta ao DataJud em `dz23-datajud-consulta`. Siga o **procedimento da PC-00**, abaixo da tabela | O CHECKPOINT lista **todas** as branches, pastas de trabalho, arquivos não rastreados e *stashes*, cada um com o commit, onde está guardado e o destino: integrar, já integrado, guardar ou cópia privada. As branches de segurança seguem a regra do passo 5. Nada foi apagado |
-| **PC-01 S** | Integrar em `fase/web` a `fatia/passkeys-webauthn`, que já descende da `fase/web` remota e contém a `fatia/site-composicao-visual` (plano §29.7.1). Revisar em blocos por assunto (`PC-01a`, `PC-01b`), cada um dentro do limite dos revisores. Preservar o plano §33 e o ADR-022 dessa branch, que tratam de nota fiscal. Depois, comparar cada branch restante com o resultado e registrar o que ela tem a mais | CI verde em `fase/web`; integração por merge, sem rebase; nenhum teste removido ou enfraquecido; cada branch restante tem no CHECKPOINT a lista do que falta e a decisão, com motivo. DataJud fica guardado e desligado: a tela é do Bloco Escritório |
+| **PC-01 S** | Integrar em `fase/web` a `fatia/passkeys-webauthn`, que já descende da `fase/web` remota e contém a `fatia/site-composicao-visual` (`GOAL.md` §9). Revisar em blocos por assunto (`PC-01a`, `PC-01b`), cada um dentro do limite dos revisores. Preservar o ADR-022 dessa branch, que trata de nota fiscal; a seção que ela acrescenta ao plano antigo não é copiada para o plano novo (`GOAL.md` §2.4). Depois, comparar cada branch restante com o resultado e registrar o que ela tem a mais | CI verde em `fase/web`; integração por merge, sem rebase; nenhum teste removido ou enfraquecido; cada branch restante tem no CHECKPOINT a lista do que falta e a decisão, com motivo. DataJud fica guardado e desligado: a tela é do Bloco Escritório |
 | **PC-02 S** | Tirar os autos da pasta temporária: pasta de dados do programa, obrigatória fora dos testes | Sem pasta definida, ou com pasta temporária, a API não inicia e explica o motivo; teste negativo. Arquivo já existente não é apagado nem movido em silêncio |
 
 **Procedimento da PC-00:**
@@ -58,7 +58,7 @@ Uma fatia pode ser dividida (`PC-31a`, `PC-31b`) quando o diff ficar grande para
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **PC-10** | F0A-07: `docs/MATRIZ_ACEITE.csv`, e `ACEITE.csv` com `portao`, `sha` e `nivel_ci` | Uma linha por requisito de aceite, com ID único (inclusive os sufixos, como RQ-88a e RQ-88b), seção de origem no plano, portão e prioridade; uma checagem automática compara a matriz com o plano nos dois sentidos; o percentual é recalculado |
+| **PC-10** | F0A-07: `docs/MATRIZ_ACEITE.csv`, e `ACEITE.csv` com `portao`, `sha` e `nivel_ci` | Gerada do plano §28 e §29, com o motor de cada linha. Uma linha por requisito de aceite e por portão, com ID único (inclusive os sufixos, como RQ-88a e RQ-88b), seção de origem no plano, portão e prioridade; uma checagem automática compara a matriz com o plano nos dois sentidos; o percentual é recalculado |
 | **PC-11** | Base visual dos desenhos: menu, cabeçalho, etiqueta da folha dos autos (`fls.`), selos e estados | Os componentes são os mesmos em todas as telas; axe sem violação, WCAG 2.2 AA, foco visível e alvos de pelo menos 44 × 44 px |
 | **PC-12** | Todos os estados da RQ-14 e textos de [Estados](../plano/telas/Estados.html): sem termo de programador; "sem internet" só afeta o que usa internet | Uma lista de termos proibidos, versionada junto do teste (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`), não aparece em nenhum texto visível |
 | **PC-13** | Esconder do menu o que está fora da missão | Endereço direto mostra a tela única "Em planejamento", sem simulação de função |
@@ -87,12 +87,12 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-30 S** | Executor das filas de ZIP, página e leitura | Sobrevive a queda no meio, repete sem duplicar, avisa o que falhou e não perde página |
-| **PC-31** | Leitura de página escaneada em português, dentro do programa | Funciona no Windows limpo; página abaixo do limite de confiança definido no plano §5 ou no ADR da LOC-0 aparece para conferência e nunca conta como lida |
-| **PC-32 S** | Visualizador: rota que serve a página, busca e ida direta à folha | Limites da RQ-18 no plano §29.3.4, com 10 mil páginas; autos de 20 mil abrem na máquina recomendada; quem não tem acesso ao caso recebe recusa; RQ-03 e RQ-18a verdes no nível do G-WEB-2 |
+| **PC-31** | Leitura de página escaneada em português, dentro do programa | Funciona no Windows limpo; página abaixo do limite de confiança definido no plano §12 ou no ADR da LOC-0 aparece para conferência e nunca conta como lida |
+| **PC-32 S** | Visualizador: rota que serve a página, busca e ida direta à folha | Limites da RQ-18 no plano §31, com 10 mil páginas; autos de 20 mil abrem na máquina recomendada; quem não tem acesso ao caso recebe recusa; RQ-03 e RQ-18a verdes no nível do G-WEB-2 |
 | **PC-33** | Inventário, classificação das peças e documento citado que não veio | RQ-02 e RQ-16 a RQ-23 verdes, inclusive 20 mil páginas, 500 arquivos e 20 GB, PDF com senha sem vazar a senha, ZIP malicioso recusado e disputa de cota |
 | **PC-34 S** | Defesa contra ordem escondida nos autos | RQ-27b verde |
 
-**Provas e citações (F3; o plano §29.6 pede G7 e G8 antes; sem eles, `BLOQUEADO_POR_DONO`):**
+**Provas e citações (F3; o plano §34.2 pede G7 e G8 antes; sem eles, `BLOQUEADO_POR_DONO`):**
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
@@ -109,7 +109,8 @@ As telas de primeiro uso, licença, cópia e atualização podem ser construída
 | **PC-51 S** | Proteção do que sai: troca de nomes por marcadores e inspeção antes do envio | RQ-24 verde; caso proibido de sair não sai, com teste do tráfego |
 | **PC-52** | Escolha automática do modelo mais barato que dá conta, limite e gasto por caso e pessoa | RQ-89a, RQ-12 e ADV-07a verdes |
 | **PC-53** | Ângulos, construtor de pedidos e força do pedido | RQ-70, RQ-71 e RQ-72a verdes; visões rotuladas como simuladas |
-| **PC-54** | Debate e simulação do processo | RQ-07, RQ-30a e ADV-01a verdes; pausa, limite e intervenção do advogado funcionam |
+| **PC-54 S** | Debate e simulação do rito do piloto (TV-01), em esquema de banco isolado | RQ-07, RQ-30a, RQ-126 e ADV-01a verdes; pausa, limite e intervenção do advogado funcionam; a conta de banco da simulação é recusada nas tabelas reais |
+| **PC-49 S** | Base dos motores: contratos tipados, teste de arquitetura, registro e ficha dos agentes, credencial da IA sem permissão de decidir. **Vem antes da PC-50** | RQ-90 e RQ-91 verdes; um exemplo plantado de cada violação é recusado no CI |
 | **PC-55** | Sofia: conversa sobre os autos do caso aberto | ADV-04 verde; toda resposta mostra a página ou diz que não achou; ação sensível é recusada |
 
 **Peça (F5):**
@@ -130,21 +131,21 @@ A chave de IA (PC-50 a PC-52) pode ser adiantada se a F3 estiver esperando o don
 | **PC-70 S** | LOC-2: janela que liga, vigia e desliga os serviços e só fala com o serviço local. A mudança de CSP e de permissões, hoje proibida pelos testes do desktop, entra só com ADR revisado e lista exata | RQ-13c verde; `docs/frontend/SEGURANCA_DESKTOP.md` igual à configuração; falham as tentativas de executar comando do sistema, ler fora da pasta permitida e abrir site externo; fechar no meio de uma tarefa não perde trabalho |
 | **PC-70b** | Portão G-DESK | Seção 5 |
 | **PC-71 S** | LOC-3: instalador, reparo e desinstalação. Os testes que hoje proíbem instalador e plugin passam a aceitar **só** o que um ADR revisado antes lista, item por item; o resto continua proibido por teste | CI em Windows instala, usa e desinstala, com chave **de teste**; desinstalar não apaga os casos sem pedir |
-| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, com **todos** os testes negativos do plano §32.5; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
+| **PC-72 S** | LOC-4: licença por cadastro e serviço de licença mínimo | RQ-51 e RQ-86 verdes, com **todos** os testes negativos do plano §28; cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (MC7), e as proteções de sigilo, citação e aprovação continuam; nenhum dado de caso sai |
 | **PC-73 S** | LOC-5: atualização do programa e da base jurídica | Queda no meio volta para a versão anterior; pacote alterado, antigo ou com chave revogada é recusado |
 | **PC-74 S** | LOC-6: cópia de segurança, restauração, chaves de recuperação e eliminação | RQ-52 e RQ-25b verdes; restaurado em outra máquina |
 | **PC-75** | Primeiro uso completo, avisos do Windows com a janela fechada e portão G-LOCAL-1 | RQ-50 e ADV-11a verdes; seção 5 |
 
-Hospedagem do serviço de licença, guarda das chaves e certificado são do dono. Construa e teste com chave de teste, sem esperar por eles; o portão só fecha com o que o plano §29.6 exige.
+Hospedagem do serviço de licença, guarda das chaves e certificado são do dono. Construa e teste com chave de teste, sem esperar por eles; o portão só fecha com o que o plano §34.2 exige.
 
 ### Etapa 4. Homologação → G-WEB-3
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **PC-80** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
-| **PC-81 S** | Entrada com a conta ChatGPT ou Claude, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta e `BLOQUEADO_POR_DONO`, **sem travar o G-WEB-3** (plano §32.5) |
+| **PC-81 S** | Entrada com a conta ChatGPT ou Claude, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 verde para o provedor registrado; sem registro, fica oculta e `BLOQUEADO_POR_DONO`, **sem travar o G-WEB-3** (plano §28) |
 | **PC-82** | Relatórios de qualidade: debate, força do pedido, simulação e economia do modelo automático | ADV-01b, RQ-72b, RQ-30b e RQ-89b com evidência |
-| **PC-83 S** | Uso por pessoas, leitor de tela, desempenho nas máquinas mínima e recomendada, e teste de invasão | RQ-13, RQ-18a e protocolos do plano §29.3.4 verdes; RQ-68 (SHOULD) conferida |
+| **PC-83 S** | Uso por pessoas, leitor de tela, desempenho nas máquinas mínima e recomendada, e teste de invasão | RQ-13, RQ-18a e protocolos do plano §31 verdes; RQ-68 (SHOULD) conferida |
 | **PC-84** | Portão G-WEB-3, com homologação por quem não construiu e assinatura do dono | Seção 5 → `PROGRAMA_PC_10_DE_10` |
 
 **Depois:** `PRONTO_PARA_PILOTO`, pela lista do `GOAL.md` §14 (inclui RIPD, G7 a G9, simulação de incidente, SBOM e relatório por pessoa); piloto; site (SITE-1) e PCs conectados em paralelo; primeira venda só depois do FECHAMENTO_PILOTO.
@@ -158,9 +159,9 @@ Nenhum portão fecha só com o trabalho do executor. **Em todos:**
 - parecer do Claude para **cada commit sensível** da etapa, um por um. Fatia **S** integra marcada como "aguarda revisão do Claude"; sem o parecer, o portão fica aberto;
 - onde houver teste com provedor real, execução no *environment* `homologacao`, aprovada pelo dono.
 
-| Portão | Além disso (plano §29.3, §29.3.4 e §29.5) |
+| Portão | Além disso (plano §32.4, §31 e §32.5) |
 |---|---|
-| **G-WEB-1** | E2E em Chromium, Firefox e WebKit; axe sem violação em todas as rotas do programa; nenhuma linha `PARTIAL` do G-WEB-1. Decisão do dono só resolve uma delas, como a FE-04-02, se mudar o texto do requisito pelo processo do plano §29.2 |
+| **G-WEB-1** | E2E em Chromium, Firefox e WebKit; axe sem violação em todas as rotas do programa; nenhuma linha `PARTIAL` do G-WEB-1. Decisão do dono só resolve uma delas, como a FE-04-02, se mudar o texto do requisito pelo processo do plano §32.3 |
 | **G-WEB-2** | Jornada inteira, do envio à aprovação, no Windows limpo, sem servidor da DZ23; contrato frontend × API; empresa A × B; Lighthouse das telas do piloto ≥ 90 em desempenho e ≥ 95 em acessibilidade; resposta à interação p75 ≤ 200 ms; nenhuma linha **MUST** do G-WEB-1 ou do G-WEB-2 em `BLOQUEADO_POR_BACKEND` ou `BLOQUEADO_POR_DONO` (SHOULD e COULD nunca travam); ADV do portão verdes |
 | **G-DESK** | Teste de fumaça autenticado em Windows no CI; critérios da PC-70 |
 | **G-LOCAL-1** | Pelo menos 5 pessoas sem formação técnica **[H]**, sem ajuda, com roteiro escrito antes: 4 de 5 instalam, copiam e restauram, e ninguém perde dado; hospedagem da licença e certificado contratados pelo dono |
@@ -170,7 +171,7 @@ Nenhum portão fecha só com o trabalho do executor. **Em todos:**
 
 Uma tela só conta como pronta quando:
 
-- segue o desenho em estrutura, textos e estados, reescrita com os componentes do projeto, com crítica de design e comparação de imagem em 1440 × 900 e 390 × 844 (plano §29.3.2);
+- segue o desenho em estrutura, textos e estados, reescrita com os componentes do projeto, com crítica de design e comparação de imagem em 1440 × 900 e 390 × 844 (plano §27.1);
 - usa dado real da API ou diz, em português claro, que ainda não está disponível;
 - mostra carregando, vazio, erro, sem permissão e, onde houver internet, sem conexão;
 - funciona por teclado, com zoom de 200% e janela estreita, e passa no axe (o teste manual com leitor de tela é do G-WEB-3);
@@ -186,7 +187,7 @@ Uma tela só conta como pronta quando:
 5. Revise conforme o `GOAL.md` §8: Qwen e, em backend, documento ou fatia **S**, também Antigravity; em fatia **S**, os dois em modo adversarial. Interface passa ainda pelos revisores interno e de acessibilidade. **O Codex não revisa o próprio trabalho.** Falha de revisor não é aprovação.
 6. Atualize na própria branch da fatia, antes do PR, CHECKPOINT, `revisoes.md`, `custos.md`, matrizes, memória e handoff (`GOAL.md` §10), e peça ao dono a tag do checkpoint, sem esperar por ela.
 7. **Só o orquestrador** faz push, PR e integração. Commit em português, push da `fatia/*` e PR para `fase/web`. **Antes de todo push**, varredura automática de segredo e dado pessoal e conferência de que a fatia não partiu de branch de segurança parada nem copiou nada dela; achado bloqueia o envio. Com CI verde e sem achado crítico ou alto: `git merge --ff-only` na `fase/web`, push e PR fechado como integrado. Se não for fast-forward, traga a fase para dentro da fatia por merge e rode tudo de novo.
-8. Informe: % pelo indicador oficial (plano §29.2), portões, estimativa marcada **[H]**, o que mudou e o maior risco. **Siga para a próxima fatia.**
+8. Informe: % pelo indicador oficial (plano §32.3), portões, estimativa marcada **[H]**, o que mudou e o maior risco. **Siga para a próxima fatia.**
 
 ## 8. O que nunca fazer
 
@@ -200,7 +201,7 @@ Uma tela só conta como pronta quando:
 
 ## 9. O que depende do dono
 
-Resumo; a lista completa está no plano §29.6. Peça cada item no início da etapa afetada, com custo, recomendação, alternativa e risco.
+Resumo; a lista completa está no plano §34.2. Peça cada item no início da etapa afetada, com custo, recomendação, alternativa e risco.
 
 | Item | Trava |
 |---|---|
@@ -211,7 +212,7 @@ Resumo; a lista completa está no plano §29.6. Peça cada item no início da et
 | Dois advogados para validar os wireframes; escritório piloto definido (estado e município); fontes de lei e jurisprudência (G4 e G5) | G-WEB-2 |
 | Provedor de e-mail para os avisos de licença | G-LOCAL-1 |
 | Lista de provedores de IA aprovados e duas chaves para homologação (G3) | G-WEB-2 |
-| Encerrar o projeto Supabase antigo (plano §29.6) | G-WEB-2 |
+| Encerrar o projeto Supabase antigo (plano §34.2) | G-WEB-2 |
 | Autorizar por escrito a publicação de branch de segurança bloqueada, só depois de a falha estar fechada e a correção valendo no sistema em uso | Publicação dela |
 | Máquinas Windows de teste, uma simples e uma recomendada | LOC-0 e G-LOCAL-1 |
 | Pessoas para o teste de uso e especialista para o teste de invasão | G-LOCAL-1 e G-WEB-3 |

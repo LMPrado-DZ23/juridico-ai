@@ -1,10 +1,10 @@
 # Mapa do produto DZ23 Jurídico AI
 
-**Data:** 27/12/2026. Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**, não o que já está pronto; o estado real fica nas matrizes de aceite.
+Vista derivada do Plano Mestre: em divergência, vale o plano. Quem muda o plano atualiza este mapa no mesmo PR. O mapa mostra **o que queremos**. O que já existe está no `GOAL.md` §2.
 
-> Conta pessoal de IA vale nos casos do programa da própria pessoa. No PC central, em casos compartilhados, usa-se a chave da empresa ou o modelo local (plano §32.2.1).
+> Conta pessoal de IA vale nos casos do programa da própria pessoa. No PC central, em casos compartilhados, usa-se a chave da empresa ou o modelo local (plano §15.7).
 
-> Os desenhos de cada tela e o que se aproveita do código atual estão em [telas/README.md](telas/README.md).
+> Os desenhos de cada tela estão em [telas/README.md](telas/README.md).
 
 ## Etapas
 
@@ -14,11 +14,15 @@
 | Programas conectados | Logo depois, junto do piloto (G-LOCAL-2) |
 | Escritório básico | Chega por atualização (G-ESC-1) |
 | Escritório completo | Chega por atualização (G-ESC-2) |
+| Tribunal Virtual | Depois da homologação do programa (G-TV) |
 | Por área do Direito | Quando a área é validada (G-AREA) |
+| Consultivo | Contratos e pareceres (G-CONS) |
 | Primeira venda | Fecha durante o piloto, antes de vender (FECHAMENTO_PILOTO) |
 | Site | Depois do programa aprovado, antes da primeira venda |
 | Nuvem | Depois do piloto (G-NUVEM) |
 | Celular | Depois da Nuvem (G-MOB) |
+| Treinamento | Produto separado, depois do Tribunal Virtual (G-TREINO) |
+| Empresarial | Edição separada, depois da Nuvem (G-EMP) |
 
 ## PROGRAMA NO PC DO ADVOGADO
 
@@ -29,9 +33,9 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Conferência da máquina: memória, disco e modelo local  [Lançamento]  · RQ-50
 │  ├─ Conta do administrador com segundo fator de acesso  [Lançamento]  · LOC-1
 │  ├─ Duas chaves de recuperação: acesso e cópia de segurança  [Lançamento]  · RQ-52
-│  └─ Guia para ligar e testar a IA  [Lançamento]  · §32.4
+│  └─ Guia para ligar e testar a IA  [Lançamento]  · §10.1
 ├─ Casos e autos  [Lançamento]
-│  ├─ Lista de casos com filtros, prazo, situação e responsável  [Lançamento]  · §18
+│  ├─ Lista de casos com filtros, prazo, situação e responsável  [Lançamento]  · §26
 │  ├─ Envio de autos com pausa e retomada, até 20 mil páginas  [Lançamento]  · RQ-16, RQ-17
 │  ├─ Inventário: o que chegou, o que falta e o que está repetido  [Lançamento]  · RQ-21, RQ-22
 │  ├─ Leitura de documento escaneado, com aviso de página duvidosa  [Lançamento]  · RQ-03
@@ -49,6 +53,19 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Matriz de provas: alegação, prova e situação  [Lançamento]  · RQ-04
 │  ├─ Mapa do que foi e do que não foi contestado  [Escritório básico]  · RQ-75
 │  └─ Radar de nulidades a cada movimentação  [Escritório completo]  · RQ-78
+├─ Quadro estratégico do caso  [Tribunal Virtual]  · RQ-92
+│  ├─ Pontos controvertidos, contradições, lacunas e nulidades a examinar  [Tribunal Virtual]  · §13.2
+│  └─ Origem em cada linha, com fato separado de inferência  [Tribunal Virtual]  · RQ-92
+├─ DZ23 Tribunal Virtual  [Tribunal Virtual]
+│  ├─ Escolha do rito, elenco e limites de cada papel  [Tribunal Virtual]  · RQ-93, RQ-94
+│  ├─ Sessão com pausa, retomada, achados e ata simulada  [Tribunal Virtual]  · RQ-95
+│  ├─ Juizado, conciliação, perguntas e laudo pericial  [Tribunal Virtual]  · TV-01, TV-02, TV-16, TV-17
+│  ├─ Instrução, criminal, júri, trabalhista, tributário e demais ritos  [Por área do Direito]  · §16.6
+│  └─ Cadeia de custódia das provas  [Tribunal Virtual]  · RQ-123
+├─ Contratos e pareceres  [Consultivo]
+│  ├─ Análise de contrato, cláusulas e comparação de versões  [Consultivo]  · RQ-102
+│  ├─ Parecer com premissas e posições contrárias  [Consultivo]  · RQ-103
+│  └─ Vigência, renovação e obrigações  [Consultivo]  · RQ-104
 ├─ Sala de debate  [Lançamento]
 │  ├─ IAs de origens diferentes defendendo e atacando a tese  [Lançamento]  · RQ-07
 │  ├─ O advogado entra, pausa, corrige e retoma  [Lançamento]  · RQ-07
@@ -71,7 +88,7 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Conta Claude de cada advogado, com a autorização registrada  [Lançamento]  · RQ-53
 │  ├─ Chave de API, inclusive a da empresa nos casos compartilhados  [Lançamento]  · RQ-48
 │  ├─ OpenRouter  [Lançamento]  · RQ-53, desejável
-│  ├─ Modelo no próprio computador  [Lançamento]  · §32.4
+│  ├─ Modelo no próprio computador  [Lançamento]  · §10.1
 │  └─ Escolha automática do modelo mais barato que dá conta  [Lançamento]  · RQ-89a, RQ-89b
 ├─ Rotina do escritório  [Escritório básico]
 │  ├─ Prazos com memória de cálculo  [Escritório básico]  · ADV-12
@@ -85,6 +102,10 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Financeiro básico  [Escritório básico]  · RQ-33
 │  ├─ Dossiê pronto para protocolo  [Escritório básico]  · RQ-57
 │  ├─ Agenda, contatos e arquivos do Google e da Microsoft  [Escritório básico]  · RQ-44 a RQ-46
+│  ├─ Capa do processo, instâncias e apensos  [Escritório básico]  · RQ-105
+│  ├─ Procurações, diligências e correspondentes  [Escritório básico]  · RQ-106, RQ-107
+│  ├─ Documentos do escritório, com guarda e descarte  [Escritório básico]  · RQ-108
+│  ├─ Equipes, substituição e atendimento  [Escritório básico]  · RQ-109, RQ-110
 │  ├─ Execução, custas, acordos e encerramento do caso  [Escritório completo]  · RQ-62 a RQ-65
 │  ├─ Financeiro completo, atendimento e painéis de gestão  [Escritório completo]  · RQ-37, RQ-38, RQ-40
 │  └─ Modo audiência e sustentação oral  [Escritório completo]  · RQ-79, RQ-80
@@ -92,28 +113,29 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ PC central e outros computadores na rede do escritório  [Programas conectados]  · RQ-85
 │  ├─ Liberar casos escolhidos ou o escritório inteiro  [Programas conectados]  · RQ-85
 │  ├─ Ver quem tem acesso e retirar na hora  [Programas conectados]  · RQ-85
-│  └─ Conexão entre escritórios diferentes, só com checagem de conflito  [Escritório básico]  · RQ-31, §32.4
+│  └─ Conexão entre escritórios diferentes, só com checagem de conflito  [Escritório básico]  · RQ-31, §10.1
 ├─ Administração e segurança  [Lançamento]
-│  ├─ Pessoas, papéis e permissões  [Lançamento]  · §18
+│  ├─ Pessoas, papéis e permissões  [Lançamento]  · §26
 │  ├─ Licença por cadastro, em mais de um computador da pessoa  [Lançamento]  · RQ-51, RQ-86
 │  ├─ Regra pagou, usou  [Primeira venda]  · RQ-84
 │  ├─ Renovação pela internet, por arquivo ou pelo código do recibo  [Lançamento]  · RQ-51
 │  ├─ Cópia de segurança a cada 4 horas e restauração guiada  [Lançamento]  · RQ-52
 │  ├─ Atualização do programa e da base jurídica  [Lançamento]  · LOC-5
 │  ├─ Troca de nomes e documentos por marcadores antes da IA  [Lançamento]  · RQ-24
-│  ├─ Travas para criança, vítima protegida e segredo de justiça  [Lançamento]  · §10.1
+│  ├─ Travas para criança, vítima protegida e segredo de justiça  [Lançamento]  · §24.1
 │  ├─ Proteção contra roubo do computador  [Lançamento]  · RQ-86
-│  ├─ Registro de tudo o que foi feito  [Lançamento]  · §18
+│  ├─ Registro de tudo o que foi feito  [Lançamento]  · §26
 │  ├─ Eliminar um caso ou tudo, com segurança  [Lançamento]  · RQ-25b
 │  └─ Exportar todos os casos de uma vez  [Primeira venda]  · RQ-88b
 └─ Áreas do Direito  [Lançamento]
-   ├─ Piloto: consumidor e juizado  [Lançamento]  · Decisão E4
-   ├─ 1ª onda: trabalhista, civil, bancário e securitário  [Por área do Direito]  · §27.6
-   ├─ 2ª onda: previdenciário, saúde suplementar, imobiliário e trânsito  [Por área do Direito]  · §27.6
-   ├─ 3ª onda: tributário, administrativo, recuperação judicial e médico  [Por área do Direito]  · §27.6
-   ├─ 4ª onda: família e sucessões, digital, ambiental, educacional e outras  [Por área do Direito]  · §27.6
-   ├─ 5ª onda: penal, eleitoral, militar, direitos humanos e outras  [Por área do Direito]  · §27.6
-   └─ 6ª onda: áreas consultivas, como contratos e compliance  [Por área do Direito]  · §27.7
+   ├─ Estado de cada área: planejada, implementada, testada, homologada ou liberada  [Primeira venda]  · RQ-101
+   ├─ Piloto: consumidor e juizado  [Lançamento]  · §17.5
+   ├─ 1ª onda: trabalhista, civil, bancário e securitário  [Por área do Direito]  · §17.5
+   ├─ 2ª onda: previdenciário, saúde suplementar, imobiliário e trânsito  [Por área do Direito]  · §17.5
+   ├─ 3ª onda: tributário, administrativo, recuperação judicial e médico  [Por área do Direito]  · §17.5
+   ├─ 4ª onda: família e sucessões, digital, ambiental, educacional e outras  [Por área do Direito]  · §17.5
+   ├─ 5ª onda: penal, eleitoral, militar, direitos humanos e outras  [Por área do Direito]  · §17.5
+   └─ 6ª onda: áreas consultivas, como contratos e compliance  [Por área do Direito]  · §18
 ```
 
 ## SITE
@@ -121,17 +143,17 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 ```text
 SITE  [Site]
 ├─ Página inicial  [Site]
-│  ├─ O problema e como o programa resolve  [Site]  · §14.3
-│  ├─ Como funciona, em quatro passos  [Site]  · §14.3
-│  ├─ Demonstração com caso inventado, sem cadastro  [Site]  · §29.3.3
-│  ├─ O que já funciona e o que está planejado  [Site]  · §14.3
-│  └─ Perguntas frequentes  [Site]  · §14.3
+│  ├─ O problema e como o programa resolve  [Site]  · §27.3
+│  ├─ Como funciona, em quatro passos  [Site]  · §27.3
+│  ├─ Demonstração com caso inventado, sem cadastro  [Site]  · §27.3
+│  ├─ O que já funciona e o que está planejado  [Site]  · §27.3
+│  └─ Perguntas frequentes  [Site]  · §27.3
 ├─ Páginas de apoio  [Site]
-│  ├─ Segurança e LGPD em linguagem simples  [Site]  · §29.3.3
-│  ├─ Áreas do Direito liberadas  [Site]  · §29.3.3
+│  ├─ Segurança e LGPD em linguagem simples  [Site]  · §27.3
+│  ├─ Áreas do Direito liberadas  [Site]  · §27.3
 │  ├─ Preços mensal e anual por cadastro  [Site]  · ADV-07b
 │  ├─ Central de ajuda com busca  [Site]  · ADV-21
-│  └─ Privacidade, termos e canal do titular dos dados  [Site]  · §29.3.3
+│  └─ Privacidade, termos e canal do titular dos dados  [Site]  · §27.3
 ├─ Conta do cliente  [Site]
 │  ├─ Comprar, renovar e cancelar  [Site]  · RQ-87
 │  ├─ Acrescentar, retirar ou passar cadastro  [Site]  · RQ-87
@@ -139,7 +161,7 @@ SITE  [Site]
 │  ├─ Pedir reembolso  [Site]  · RQ-87
 │  └─ Avisos antes da compra: IA paga à parte e cópia por conta do cliente  [Site]  · RQ-87
 └─ Qualidade  [Site]
-   └─ Rápido, acessível e encontrado no Google  [Site]  · §29.3.4
+   └─ Rápido, acessível e encontrado no Google  [Site]  · §31
 ```
 
 ## DEPOIS
@@ -150,12 +172,31 @@ DEPOIS  [Nuvem]
 │  ├─ Usar de qualquer lugar, sem instalar  [Nuvem]  · G-NUVEM
 │  ├─ Portal do cliente do escritório  [Nuvem]  · RQ-32
 │  ├─ Entrada com Google, Microsoft e Apple  [Nuvem]  · RQ-43a, RQ-43c
-│  ├─ Conexão com outros assistentes de IA (MCP)  [Nuvem]  · RQ-11, §28
+│  ├─ Conexão com outros assistentes de IA (MCP)  [Nuvem]  · RQ-11, §11
 │  └─ IA contratada junto com o programa  [Nuvem]  · RQ-49, desejável
 └─ Aplicativo de celular  [Celular]
    ├─ Aprovar peças com segundo fator de acesso  [Celular]  · ADV-10c
    ├─ Ver ficha do caso e páginas citadas  [Celular]  · RQ-18b
-   └─ Avisos no celular  [Celular]  · §29.4
+   └─ Avisos no celular  [Celular]  · §32.6
+```
+
+## EDIÇÕES SEPARADAS
+
+```text
+EDIÇÃO EMPRESARIAL  [Empresarial]
+├─ Carteira e contencioso de massa  · RQ-111
+├─ Contratos com fluxo e alçada  · RQ-112
+├─ Provisões e contingências  · RQ-113
+├─ Riscos, compliance, governança e auditorias  · RQ-114
+├─ Escritórios terceirizados  · RQ-115
+├─ Indicadores executivos  · RQ-116
+└─ Aprovações e alçadas  · RQ-117
+
+CENTRO DE TREINAMENTO  [Treinamento]
+├─ Ambiente separado, só com casos inventados  · RQ-118, RQ-119
+├─ Oito trilhas, com exercícios e sala simulada  · RQ-120
+├─ Avaliação por critérios, revista pelo instrutor  · RQ-121
+└─ Marca de exercício em tudo  · RQ-122
 ```
 
 ## O que fecha o 10/10
@@ -168,3 +209,8 @@ DEPOIS  [Nuvem]
 | Programas conectados | `EDICAO_LOCAL_10_DE_10` | G-LOCAL-2 |
 | Nuvem | `WEB_10_DE_10` | G-NUVEM |
 | Celular | `MOBILE_10_DE_10` | G-MOB |
+| Escritório básico | `ESCRITORIO_MINIMO_10_DE_10` | G-ESC-1 |
+| Tribunal Virtual | `TRIBUNAL_VIRTUAL_10_DE_10` | G-TV |
+| Treinamento | `TREINAMENTO_10_DE_10` | G-TREINO |
+| Edição Empresarial | `EMPRESARIAL_10_DE_10` | G-EMP |
+| Tudo | `SISTEMA_COMPLETO_10_DE_10` | plano §37.3 |

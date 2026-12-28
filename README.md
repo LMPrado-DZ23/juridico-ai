@@ -7,7 +7,7 @@
 | Documento | Para quê |
 |---|---|
 | [`GOAL.md`](GOAL.md) | **Como executar**: documento único com papéis, ciclo, revisões, Git, checkpoints, fases e decisões |
-| [`docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md`](docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md) | **O que construir**: plano mestre único, aprovado por consenso multi-IA |
+| [`docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md`](docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md) | **O que construir**: plano mestre único, conferido por `npm run check:plano` |
 | [`docs/checkpoints/CHECKPOINT.md`](docs/checkpoints/CHECKPOINT.md) | Estado atual |
 
 ## Estado

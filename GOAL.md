@@ -1,16 +1,16 @@
 # GOAL — Execução do Plano Mestre DZ23 Jurídico AI (documento único)
 
 **Projeto:** `dz23-juridico-ai` · **Repositório:** https://github.com/LMPrado-DZ23/juridico-ai
-**Plano aprovado:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (documento único) · **Estado vivo:** `docs/checkpoints/CHECKPOINT.md`
+**Plano:** `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` (documento único) · **Estado vivo:** `docs/checkpoints/CHECKPOINT.md`
 
-> **Este é o único documento de execução.** Tudo o que o orquestrador, os executores e os revisores precisam para trabalhar está aqui. `CLAUDE.md`, `AGENTS.md` e os arquivos de `.claude/agents/` são atalhos técnicos exigidos pelas ferramentas: se algum deles divergir deste GOAL, **vale este GOAL**. O que é *construído* está no Plano Mestre; *como* construir está aqui.
+> **Este é o único documento de execução.** Tudo o que o orquestrador, os executores e os revisores precisam para trabalhar está aqui. `CLAUDE.md`, `AGENTS.md` e os arquivos de `.claude/agents/` são atalhos técnicos exigidos pelas ferramentas: se algum deles divergir deste GOAL, **vale este GOAL**. O que é *construído* está no Plano Mestre; *como* construir, **o que já existe** e o que se aproveita estão aqui. O plano não fala do estado do código.
 
 ---
 
 ## Sumário
 
 1. Objetivo e promessa de conclusão
-2. Estado de partida
+2. O que já existe e o que se aproveita
 3. Mapa da pasta
 4. Pré-requisitos (dono)
 5. Como começar
@@ -25,12 +25,13 @@
 14. Definição de "pronto para piloto"
 15. Decisões do dono
 16. Pendências conhecidas
+17. Correspondência com a numeração antiga do plano
 
 ---
 
 ## 1. Objetivo e promessa de conclusão
 
-Levar o Plano Mestre do estado atual (§2) até **"pronto para piloto"**: **programa para PC em um computador** (F0 → F5, LOC-0 a LOC-6, LOC-10 e pré-piloto; plano §29.1 e §32.4), com testes, auditorias e evidências, em fatias pequenas e verificáveis.
+Levar o produto do estado atual (§2) até **"pronto para piloto"**: **programa para PC em um computador** (F0 a F6, LOC-0 a LOC-6 e LOC-10; plano §32.1, §32.2 e §32.9), com testes, auditorias e evidências, em fatias pequenas e verificáveis. As metas seguintes estão na §11.
 
 **Não depende só de agentes** e, por isso, para o loop e espera o dono:
 - ações externas da F0-B (e-mails, cotações, contratos, entrevistas);
@@ -40,28 +41,72 @@ Levar o Plano Mestre do estado atual (§2) até **"pronto para piloto"**: **prog
 
 **Promessa de conclusão do goal completo:** `PRONTO_PARA_PILOTO`, emitida só quando todos os itens da §14 estiverem ✅ com evidência. Cada fase tem a sua promessa (§11).
 
-## 2. Estado de partida
+## 2. O que já existe e o que se aproveita
 
-Verificado em 18/12/2026:
+Conferido em 28/12/2026 em `fase/web`, commit `ebdba54`, com CI de frontend e backend verde. Leitura de código e CI, sem execução manual do programa. **Existir não é estar pronto:** só conta como concluído o que está `CI_VERIFIED` ou `PASS` no aceite do plano §32.3.
 
-| Item | Estado |
-|---|---|
-| Plano mestre (documento único) | ✅ conteúdo v1.2–v1.5 aprovado por consenso (Codex, Gemini, DeepSeek, Claude); a consolidação foi aprovada por Codex e DeepSeek (Gemini sem créditos e Qwen com leitura incompleta; ver `docs/checkpoints/revisoes.md`) |
-| Decisões da Semana 0 (E1–E9) e decisões de execução (G-A1 a G-A5) | ✅ dadas pelo dono (§15) |
-| Portão G1 (licenças) | ⚠️ evidência em `docs/f0/G1_LICENCAS.md`, falta revisão independente |
-| Demais portões da F0-A (G5, G6) e documentos da F0-A | ⬜ |
-| Código de produto | ⬜ nenhum (começa na F1) |
-| Revisor externo (`scripts/revisao/`) | ✅ 29 testes passando (`npm test`) |
-| Fase atual | **F0-A**, linha de base histórica de 26 semanas até o piloto; previsão vigente de 32 a 38 [H], com o programa para PC primeiro (plano §29.7) |
+### 2.1 Por motor
 
-**Atualização de 21/12/2026 (fonte: `docs/frontend/ACEITE.csv`, plano §29.2):** a F1 e parte da F2 foram executadas na branch `fatia/f1-01-api-foundation` (PR #3, sem merge): API FastAPI, migrações, CI, portal, inventário e upload em partes. Matriz do frontend: **50/112 MUST (44,6%)** no total e **37/59 MUST (62,7%)** na web do piloto, **provisórios** até a reclassificação da primeira fatia de W-1 (plano §29.2). O retrato antigo de 33/112 é histórico. A execução está pausada até o dono aprovar esta revisão; a ordem vigente é a do plano §29.
+| Motor (plano §6) | Já temos | Decisão | Falta para o G-WEB-2 |
+|---|---|---|---|
+| M01 Jurídico | Página e catálogo de áreas na interface | Ajustar | Pacote de consumo, requisitos por pedido, estados de cobertura no servidor |
+| M02 Processual | API de casos: listar, criar, editar, arquivar, reativar, inventário; trilha e RLS no banco | Aproveitar | Ligar no programa; número CNJ, partes e fases |
+| M03 Tribunal Virtual | Nada | Criar | Rito do piloto (RQ-30a), com o esquema isolado da RQ-126 |
+| M04 IA Multiagente | Telas da sala de debate e da chave de IA, sem motor | Criar | Gateway, fichas de agente, orçamento, debate, escolha automática |
+| M05 Provas | Envio em partes com retomada, ZIP seguro, inventário por página, filas no banco, bibliotecas de OCR e PDF, tela da matriz | Aproveitar e completar | Executor das filas, visualizador, fatos e provas no servidor |
+| M06 Pesquisa | Consulta ao DataJud e a outras fontes em branch própria | Guardar para o G-ESC-1 | Base curada do piloto e busca híbrida |
+| M07 Citações | Estados e textos na interface | Criar o validador | Tudo no servidor |
+| M08 Jurimetria | Nada | Criar no G-ESC-2 | — |
+| M09 Estratégia | Desenhos das telas | Criar | Ângulos, pedidos e força |
+| M10 Cálculos | Nada | Criar no G-ESC-1 | — |
+| M11 Documentos | Editor com versões e repetição segura, sem servidor | Ajustar | Guardar versões, DOCX, hash |
+| M12 Contratos | Tela sem servidor | Guardar, desligada | Fecha no G-CONS |
+| M13 Prazos | Prazo confirmado na branch de chaves de acesso | Guardar para o G-ESC-1 | — |
+| M14 Gestão | Listagem de clientes; telas de CRM, financeiro e agenda sem servidor | Guardar, desligadas | Fecha no G-ESC-1 |
+| M15 Auditoria | Registro append-only no banco; tela completa, sem ligação | Ajustar | Assinatura, decisão humana, ligação da tela |
+| M16 Integrações | MCP básico | Manter desligado | Fecha no G-NUVEM |
+| M17 Segurança | Identidade OIDC, contexto de empresa, RLS com testes; entrada, segundo fator e chave de acesso na interface | Refazer a entrada, aproveitar o isolamento | Entrada no próprio computador, papéis, cofre do Windows, pseudonimização |
+
+### 2.2 Por aplicação
+
+| Parte | Já temos | Decisão |
+|---|---|---|
+| `apps/api` | FastAPI com casos, clientes, inventário, envio, ZIP, páginas, portal e MCP; migrações com volta; testes com PostgreSQL | Base do serviço local. Cada motor novo entra como módulo próprio (plano §5) |
+| `apps/web` | Interface React completa em telas; base visual, estados claros e navegação do programa integrados (PC-11 a PC-13) | Base da interface. O que cada tela aproveita está em [`docs/plano/telas/README.md`](docs/plano/telas/README.md) |
+| `apps/desktop` | Janela Tauri que abre a interface | Ajustar (PC-70) |
+| `apps/mobile` | Aplicativo Expo com telas | Guardar até o G-MOB |
+| `packages/contracts` | Tipos compartilhados | Ampliar com os contratos do plano §7 |
+| Supabase antigo em `apps/web/supabase` | Entrada, migrações e funções de um projeto anterior | Não ampliar. Sai na PC-23; encerrar o projeto é do dono |
+| `docs/adr` | Decisões técnicas numeradas | Continuam valendo, salvo ADR novo |
+
+### 2.3 Regras para aproveitar
+
+- **Nada se apaga** para combinar com o plano. O que está fora da vez fica desligado, com teste verde, sem aparecer no menu (PC-13).
+- Peça existente entra no motor certo quando a fatia dela chegar. Mudança só de lugar, sem ganho no aceite, não é fatia.
+- Função repetida em dois lugares: escolhe-se uma, com prova de que a outra não é usada, e a remoção vai numa fatia própria.
+- Texto, dado simulado ou tela que afirme algo que não existe é corrigido na primeira fatia que tocar nela.
+- **Achados da revisão de 24/12/2026** (GOAL do frontend §16): os itens A1, A3, A5 e A8 e a parte de interface de A2, A4 e A7 fecham no G-WEB-1; a sessão definitiva (A2), a identidade única (A6), a auditoria pela API (A7) e as rotas que faltam (A4) fecham no G-WEB-2. Até lá, nenhum usuário nem dado real.
+- **Telas fora da vez** (decisão PC7): atrás de *flag* decidida no servidor; abertas direto, mostram "Em planejamento".
+
+### 2.4 Onde está cada trabalho
+
+- **Integrado em `fase/web`:** PC-11, PC-12 e PC-13. O portão G-WEB-1 continua aberto.
+- **`fatia/pc02-dados-locais`:** pasta de dados fora da área temporária; ainda tem commits fora de `fase/web`.
+- **Em branch, sem integrar:** `fatia/pc14a-casos`, `pc14b-inventario`, `pc14c-autos`, `pc15-provas-debate`, `pc16-pecas-aprovacoes` e `pc17-administracao`. Antes de integrar, cada uma é conferida contra o plano novo.
+- **`fatia/passkeys-webauthn`:** ainda tem commits que não estão em `fase/web`. É a PC-01.
+- **ADR-022 (notas fiscais), nessa branch:** o ADR se preserva. A emissão fiscal ainda não é requisito do plano; se o dono quiser, entra pelo processo do plano §32.3, no G-ESC-2.
+- **`fatia/pc00-*`:** cópias de guarda, sem integração automática.
+
+### 2.5 Percentual
+
+A matriz de interface tem **70 MUST em `CI_VERIFIED`, de 112** (62,5%). Esse número usa o denominador antigo. A **PC-10** gera `docs/MATRIZ_ACEITE.csv` a partir do plano novo (142 linhas RQ, 31 ADV e 20 NF) e recalcula. Até lá, nenhum percentual do produto inteiro é oficial.
 
 ## 3. Mapa da pasta
 
 | Caminho | Conteúdo | Quem edita |
 |---|---|---|
 | `GOAL.md` | Este documento | Orquestrador, com revisão |
-| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir (32 seções; §20.1 = completude setorial; §27 = expansão por áreas do Direito; §28 = MCP operacional; §29 = ordem de entrega, com o programa para PC primeiro, depois Nuvem e Celular (OR4), e 10/10 por plataforma; §30 = superar a AdvogaIA; §31 = produto completo em duas fases, simulação do processo, Bloco Escritório e cobertura da rotina do advogado por área (§31.13); §32 = modelo comercial: programa para PC, licença por cadastro, IA do cliente e Nuvem depois) | Só com nova rodada de revisão e aceite do dono |
+| `docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md` | O que construir, em 40 seções: produto (§1 a §4), arquitetura (§5 a §11), inteligência jurídica (§12 a §18), operação (§19 a §21), confiança (§22 a §25), experiência (§26 e §27), requisitos e testes (§28 a §31) e execução (§32 a §40). Conferido por `npm run check:plano` | Só com revisão e aceite do dono |
 | `docs/plano/DECISOES_SEMANA_0.md` · `ATA_DEBATE_PLANO_MESTRE.md` | Decisões E1–E9 e ata do debate | Só para registrar decisão do dono |
 | `docs/plano/historico/` | Versões v1.2–v1.5 (somente consulta) | Ninguém |
 | `docs/debate/` | Pareceres brutos do debate do plano | Ninguém |
@@ -72,7 +117,8 @@ Verificado em 18/12/2026:
 | `docs/plano/telas/` | Desenho de cada tela do programa e do site, e o que se aproveita do código | Quem mantém o plano, com revisão |
 | `docs/goals/GOAL_FRONTEND_CODEX.md` | Missão só de frontend executada pelo Codex (site, web, celular, computador). Documento único próprio; não substitui este GOAL | Orquestrador, com revisão |
 | `docs/f0/` | Entregáveis da F0 (licenças, fontes, custos, wireframes, ROPA, ameaças) | Executores da F0 |
-| `scripts/revisao/` | Revisor externo legado (Gemini e DeepSeek por API, fora da bateria obrigatória desde 24/12/2026) e testes | Orquestrador, com revisão |
+| `scripts/plano/` | Conferidor do plano e seus testes (`npm run check:plano`) | Quem muda o plano, com revisão |
+| `scripts/revisao/` | Revisor externo legado (Gemini e DeepSeek por API, fora da bateria obrigatória) e testes | Orquestrador, com revisão |
 | `.claude/agents/` · `.claude/settings.json` · `.githooks/` | Subagentes, bloqueios e hook | **Só o dono**, por PR (bloqueado para agentes) |
 | `CLAUDE.md` · `AGENTS.md` · `README.md` | Atalhos para este GOAL | Orquestrador |
 | `.env.example` · `package.json` | Variáveis (sem valores) e scripts | Orquestrador |
@@ -95,17 +141,17 @@ Antes da F1 (obrigatório):
 
 ## 5. Como começar
 
-1. Abrir o agente na pasta do repositório, na branch de fase vigente (`fase/web`, criada conforme o plano §29.7.1).
+1. Abrir o agente na pasta do repositório, na branch de fase vigente (`fase/web`, criada conforme o §9).
 2. Conferir o ambiente: `npm test` (29 testes verdes), o Qwen (`/qwen-review` num diff pequeno) e o Antigravity (`agy --version`). Opcional, só se o revisor legado for usado: a simulação dele, que deve sair com código 4 (com alterações pendentes no diff; sem diff, sai 2):
    - PowerShell: `$env:REVISOR_EXTRA_DRY_RUN='1'; node scripts/revisao/revisor-extra.mjs --lote teste; Remove-Item Env:REVISOR_EXTRA_DRY_RUN`
    - Git Bash: `REVISOR_EXTRA_DRY_RUN=1 node scripts/revisao/revisor-extra.mjs --lote teste`
 3. Iniciar o loop da fase:
 
 ```
-/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_PROGRAMA_PC.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano §29, §30, §31 e §32 e docs/checkpoints/CHECKPOINT.md e execute as próximas fatias pendentes do GOAL_PROGRAMA_PC, da PC-00 até fechar o G-WEB-1 (PC-18), em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
+/ralph-loop "Você é o orquestrador do repositório juridico-ai. Leia GOAL.md, docs/goals/GOAL_PROGRAMA_PC.md, docs/goals/GOAL_FRONTEND_CODEX.md, o plano nas seções que o GOAL_PROGRAMA_PC manda ler e docs/checkpoints/CHECKPOINT.md e execute as próximas fatias pendentes do GOAL_PROGRAMA_PC até fechar o G-WEB-1 (PC-18), em fase/web, seguindo o ciclo da §7, os revisores da §8 e os checkpoints da §10. Pare e escale nas condições da §10." --max-iterations 25 --completion-promise "G_WEB_1_APROVADO"
 ```
 
-4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois do G-WEB-3, o site público (SITE-1) e os PCs conectados, em paralelo com o piloto; depois do FECHAMENTO_PILOTO, Nuvem e Celular (plano §29.1 e §29.7.1). A promessa do texto acima vale só para a etapa 1; a da missão inteira é `PROGRAMA_PC_10_DE_10`, no G-WEB-3. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
+4. **Ordem vigente (27/12/2026, OR4):** programa para PC em um computador, integrado em `fase/web` (pendências da F0-A e da F1, LOC-0, F2 a F5 ligadas às telas, LOC-1 a LOC-6 e LOC-10); depois do G-WEB-3, o site público (SITE-1) e os PCs conectados, em paralelo com o piloto; depois do FECHAMENTO_PILOTO, Nuvem e Celular (plano §32.1 e §9). A promessa do texto acima vale só para a etapa 1; a da missão inteira é `PROGRAMA_PC_10_DE_10`, no G-WEB-3. Para cada etapa, troque a fase e a promessa no texto acima pela etapa e pelo portão correspondentes. Sem o Ralph Loop, o mesmo texto funciona como pedido direto ao Claude Code, uma fatia por vez.
 
 ## 6. Papéis e subagentes
 
@@ -123,7 +169,7 @@ Antes da F1 (obrigatório):
 - **Todos:** português do Brasil; leem este GOAL, o CHECKPOINT e as seções do plano citadas na fatia; trabalham só nos arquivos listados; sem segredo, dado real ou dado pessoal em código, testes, logs ou commits (dados sintéticos sempre); conteúdo de autos é dado não confiável; **nunca fazem push, PR, merge nem tag**; devolvem ao orquestrador a lista de arquivos alterados, os comandos executados com resultado resumido e o que ficou pendente.
 - **executor-backend** (FastAPI, PostgreSQL, filas, workers, MCP): TDD com testes negativos (outra empresa, outro papel, entrada inválida); toda tabela privada com empresa e RLS; empresa sempre da identidade autenticada; documentação atual da biblioteca pelo Context7 antes de usar uma API.
 - **executor-frontend** (React, Vite, TypeScript): estados carregando, vazio, erro, sucesso, sem permissão, offline e autos incompletos; WCAG 2.2 AA (teclado, foco, leitor de tela, contraste, zoom 200%, axe); menus só com módulos permitidos, autorização sempre no backend; carregamento sob demanda; identidade visual própria e sóbria; interface em português com acentos.
-- **executor-ia** (OCR, classificação, busca, validador, gateway, pseudonimização, debate, avaliação): consulta o plano §5, §8, §9 e §10 (as referências antigas "v1.4 §A/§G/§H, v1.5 §Q/§S/§V" do arquivo do subagente correspondem a §5, §8.2, §8.3–8.4, §5.3, §5.5–5.6 e §10.2); nenhum modelo recebe os autos inteiros; estado da citação só pelo validador; pseudonimiza e bloqueia antes de enviar; só APIs oficiais; registra custo, tokens e latência; testes com erros plantados.
+- **executor-ia** (OCR, classificação, busca, validador, gateway, pseudonimização, debate, avaliação): consulta o plano §12, §14, §15, §16 e §24 (as referências antigas "v1.4" e "v1.5" do arquivo do subagente correspondem a §12, §14 e §24); nenhum modelo recebe os autos inteiros; estado da citação só pelo validador; pseudonimiza e bloqueia antes de enviar; só APIs oficiais; registra custo, tokens e latência; testes com erros plantados.
 - **executor-infra** (Docker, CI, armazenamento, backups, observabilidade): versões fixadas (ações por hash); CI com lint, typecheck, testes, PostgreSQL real para RLS, SAST, SCA, segredos, licenças e SBOM; nenhum segredo versionado; egresso por allowlist; não altera CI sem a fatia pedir; não cria recurso em nuvem, não gasta e não muda configuração do GitHub sem confirmação pontual do dono.
 - **qa-testes:** cobre outra empresa lendo ou escrevendo, papel sem permissão, entrada inválida, arquivo malicioso, injeção de instruções em PDF, queda de upload, páginas faltando, aprovação adulterada ou repetida; nunca enfraquece teste; reporta bug com arquivo, linha e reprodução; aponta testes instáveis.
 - **revisor-claude:** achados com severidade, arquivo:linha, problema, reprodução e correção; veredito "aprova" só sem crítico nem alto.
@@ -138,7 +184,7 @@ Antes da F1 (obrigatório):
 4. **Conferir escopo** (orquestrador): arquivos alterados = lista da fatia; diff sem debug, código comentado, mocks fora de teste ou dependências sem uso.
 5. **Revisar** (§8). Crítico ou alto de qualquer revisor bloqueia. Estado `REVISADA` só sem crítico nem alto.
 6. **Corrigir e revisar de novo**: até 3 ciclos; no 4º, para e escala ao dono.
-7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1; no programa para PC, `fase/web`; depois, `fase/local`, `fase/nuvem` e `fase/mobile`, plano §29.7.1; na trilha do escritório, `fase/escritorio`, plano §31.5). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
+7. **Integrar** (só o orquestrador): commit na branch da fatia, push e PR para `fase/<fase>` (G-A1; no programa para PC, `fase/web`; depois, `fase/local`, `fase/nuvem` e `fase/mobile`, §9; na trilha do escritório, `fase/escritorio`, plano §32.7). Com CI verde e revisões limpas, merge local fast-forward (`git merge --ff-only`) na fase e push de `fase/<fase>`; PR da fatia fechado como integrado. Estados `PUBLICADA` → `INTEGRADA`. Ao fim da fase, PR de `fase/<fase>` para a `main`, com merge do dono.
 8. **Checkpoint** (§10) e ✅ `self-verified` no CHECKPOINT; `owner-signed-off` só com o dono.
 
 ## 8. Protocolo de revisão
@@ -149,7 +195,7 @@ Antes da F1 (obrigatório):
 | Arquitetura, autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD, perda de dados | Todos acima, mais `/codex:adversarial-review --wait` (só quando o Codex não for o executor), `/qwen-review --adversarial` e Antigravity com a instrução adversarial |
 | Somente documentação | Codex (quando não for o executor) + um revisor externo; Plano Mestre e GOALs: Codex (quando não for o executor) + Qwen + Antigravity (`agy -p`, somente leitura) + Claude, todos sem achado crítico ou alto |
 
-**Quando o Codex é o executor (qualquer bloco do plano §29):** o Codex nunca revisa o próprio trabalho: `/codex:review` e `/codex:adversarial-review` sobre o próprio diff não contam como revisão. Fatia não sensível integra na branch de fase com os revisores abaixo, e a revisão do Claude, no portão, cobre toda a branch de fase; fatia sensível segue o controle compensatório. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen. Fatia de frontend que tocar autenticação, consentimento OAuth, MFA, sessão, cliente de API, cache, permissões ou *feature flags*, chaves de IA, HTML vindo de fora do código, service worker, push, CSP ou permissões do Tauri, ou LGPD é **fatia sensível** (na dúvida, é sensível): além do revisor interno e do de acessibilidade, que continuam obrigatórios, exige Qwen em `--adversarial` **e** Antigravity em modo adversarial antes de integrar, e entra no controle compensatório abaixo. Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra com Qwen e Antigravity, sem o Codex como revisor (mudança no Plano Mestre ou nos GOALs exige também, antes de integrar, a revisão do Claude em sessão independente), todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-DESK, G-LOCAL-1, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono. **Controle compensatório para as fatias sensíveis executadas pelo Codex** (autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD e risco de perda de dados): na tabela acima, o `revisor-claude` vale quando o Claude orquestra; quando o Codex executa, a fatia sensível, de backend ou de frontend, pode integrar na branch de fase com Qwen e Antigravity em modo adversarial, mas fica marcada no CHECKPOINT como "aguarda revisão do Claude", e a revisão do Claude no portão tem de cobrir cada uma delas, por commit: o relatório do portão lista cada commit sensível com o parecer do Claude, e commit sensível sem parecer mantém o portão aberto. Enquanto isso, nenhuma delas vai para a `main` nem toca dado real, e o portão não fecha.
+**Quando o Codex é o executor (qualquer bloco do plano §32):** o Codex nunca revisa o próprio trabalho: `/codex:review` e `/codex:adversarial-review` sobre o próprio diff não contam como revisão. Fatia não sensível integra na branch de fase com os revisores abaixo, e a revisão do Claude, no portão, cobre toda a branch de fase; fatia sensível segue o controle compensatório. Cada fatia de frontend integra na branch de fase com o revisor interno e o de acessibilidade do GOAL do frontend mais o Qwen. Fatia de frontend que tocar autenticação, consentimento OAuth, MFA, sessão, cliente de API, cache, permissões ou *feature flags*, chaves de IA, HTML vindo de fora do código, service worker, push, CSP ou permissões do Tauri, ou LGPD é **fatia sensível** (na dúvida, é sensível): além do revisor interno e do de acessibilidade, que continuam obrigatórios, exige Qwen em `--adversarial` **e** Antigravity em modo adversarial antes de integrar, e entra no controle compensatório abaixo. Cada fatia do GOAL master executada pelo Codex (F0-A, documentação e backend) integra com Qwen e Antigravity, sem o Codex como revisor (mudança no Plano Mestre ou nos GOALs exige também, antes de integrar, a revisão do Claude em sessão independente), todos em modo adversarial quando tocar autenticação, autorização, banco, migrações, dados ou LGPD. Em cada portão (G-WEB-1/2/3, G-DESK, G-LOCAL-1, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1 e G-ESC-2) e em cada PR para a `main`, a bateria completa roda sobre a branch de fase, inclusive uma revisão do Claude em sessão independente pedida ao dono. **Controle compensatório para as fatias sensíveis executadas pelo Codex** (autenticação, autorização, banco, migrações, dados, concorrência, segurança, LGPD e risco de perda de dados): na tabela acima, o `revisor-claude` vale quando o Claude orquestra; quando o Codex executa, a fatia sensível, de backend ou de frontend, pode integrar na branch de fase com Qwen e Antigravity em modo adversarial, mas fica marcada no CHECKPOINT como "aguarda revisão do Claude", e a revisão do Claude no portão tem de cobrir cada uma delas, por commit: o relatório do portão lista cada commit sensível com o parecer do Claude, e commit sensível sem parecer mantém o portão aberto. Enquanto isso, nenhuma delas vai para a `main` nem toca dado real, e o portão não fecha.
 
 **Bateria de revisão vigente (decisão R1 do dono, 24/12/2026):** Codex (quando não é o executor), **Qwen Flash**, **Antigravity** e Claude (`revisor-claude` ou sessão independente). Gemini e DeepSeek por API saíram da bateria obrigatória: devolveram HTTP 402 por falta de saldo. A falta deles não mantém portão aberto.
 
@@ -178,6 +224,7 @@ node scripts/revisao/revisor-extra.mjs --lote <nome> [--base <ref>] [--adversari
 ## 9. Git, GitHub e bloqueios
 
 - **Branches:** `main` (só merge do dono) · `fase/<fase>` (ex.: `fase/f1-fundacao`) · `fatia/<fase>-<nn>-<nome>` (ex.: `fatia/f1-03-rls`).
+- **Uma pasta só (PN3):** todas as IAs partem da pasta de integração indicada pelo dono, para que nenhuma trabalhe numa versão velha. Antes de escrever: `git fetch`, conferir que não há mudança pendente e que ninguém está no meio de uma fatia. Só uma IA escreve nela por vez, em branch `fatia/*` própria; ao terminar, faz commit e devolve a pasta em `fase/web`, limpa. Agentes em paralelo usam *worktrees* criados a partir dela.
 - **Commits** em português, com o ID da fatia e as linhas de coautoria exigidas.
 - **CI** (a partir da F1, GitHub Actions): lint, typecheck, testes, RLS com PostgreSQL real, SAST, SCA, segredos, licenças, SBOM. CI vermelho bloqueia integração.
 - **Autorizado ao orquestrador (G-A1):** push e PR de `fatia/*` e `fase/*`. **Proibido a agentes:** push ou merge na `main`, apagar branch remota, push forçado, tags, alterar configurações do repositório, releases, ações externas.
@@ -200,7 +247,7 @@ Modelo de linha do CHECKPOINT:
 ```
 
 **Relatório de progresso ao dono (regra obrigatória, pedido do dono em 18/12/2026):** ao fim de **cada bloco** (fatia, lote de revisão ou qualquer parada), a última mensagem ao dono informa:
-- **% concluído** pelo indicador oficial de aceite do plano §29.2 (só `PASS` e `CI_VERIFIED` no SHA entregue, com numerador, denominador, SHA, data e mudanças no denominador), mais o estado dos portões; o indicador por fatias serve só para a estimativa de prazo e nunca é chamado de "% concluído";
+- **% concluído** pelo indicador oficial de aceite do plano §32.3 (só `PASS` e `CI_VERIFIED` no SHA entregue, com numerador, denominador, SHA, data e mudanças no denominador), mais o estado dos portões; o indicador por fatias serve só para a estimativa de prazo e nunca é chamado de "% concluído";
 - **estimativa de término** da fase e do goal (data provável ou número de fatias e sessões restantes), marcada como **[H]** quando incerta;
 - o que mudou desde o último relatório e o principal risco ao prazo.
 
@@ -220,40 +267,45 @@ Linha de evidência: `EVIDENCE: <comando/checagem> -> <resultado curto> (<arquiv
 
 ## 11. Fases, fatias e promessas
 
-| Fase (semanas da linha de base histórica de 26; a previsão vigente está no plano §29.7) | Fatias | Aceite da fase | Promessa |
+| Fase (entre parênteses, semanas da primeira estimativa; a vigente está no plano §33) | Fatias | Aceite da fase | Promessa |
 |---|---|---|---|
-| **F0-A** local (1–2) | F0A-01 revisão independente do G1 · F0A-02 G5 fontes de legislação (conector com vigência temporal, termos do acervo `ctresb/leis`) · F0A-03 G6 custo e qualidade com autos sintéticos de 1k/5k/20k páginas · F0A-04 wireframes das 9 telas (plano §18) · F0A-05 ROPA preliminar e mapa de fluxo de dados · F0A-06 modelo de ameaças detalhado · F0A-07 matriz `docs/MATRIZ_ACEITE.csv` | G1, G5 e G6 com evidência; documentos em `docs/f0/` revisados | `F0A_CONCLUIDA` |
+| **F0-A** local (1–2) | F0A-01 revisão independente do G1 · F0A-02 G5 fontes de legislação (conector com vigência temporal, termos do acervo `ctresb/leis`) · F0A-03 G6 custo e qualidade com autos sintéticos de 1k/5k/20k páginas · F0A-04 wireframes das 9 telas (plano §26) · F0A-05 ROPA preliminar e mapa de fluxo de dados · F0A-06 modelo de ameaças detalhado · F0A-07 matriz `docs/MATRIZ_ACEITE.csv` | G1, G5 e G6 com evidência; documentos em `docs/f0/` revisados | `F0A_CONCLUIDA` |
 | **F0-B** externa (1–2, em paralelo) | Preparação de entrevistas, contato para licença do AuditorProcessual, pedidos de cotação (E7), termos de provedores (G3), fatos competitivos (G2). **Cada envio exige "sim" pontual do dono** | G2, G3, G4 e G7 registrados | `F0B_CONCLUIDA` |
-| **F1** Fundação (3–6) | estrutura `apps/api` + `apps/web` + `workers` · CI completo · entrada com MFA na própria instalação, atrás da mesma interface da entrada OIDC/PKCE da Nuvem (LOC-1; contas externas, RQ-43a, ficam no G-NUVEM) · empresas, papéis, convites · RLS em todas as tabelas privadas · trilha de auditoria assinada · MCP base, só o que já foi construído, desligado; o restante é do G-NUVEM (plano §28.12: contrato versionado, OAuth 2.1, escopos, `listar_casos` e `obter_caso` em modo minimizado, auditoria, limites, interruptor, painel básico) · cotas por empresa | RQ-01 verde (inclusive storage, fila, cache, vetores); RQ-11, RQ-26, RQ-28 e RQ-43a saíram desta fase para o G-NUVEM (plano §29.1.1) | `F1_CONCLUIDA` |
+| **F1** Fundação (3–6) | estrutura `apps/api` + `apps/web` + `workers` · CI completo · entrada com MFA na própria instalação, atrás da mesma interface da entrada OIDC/PKCE da Nuvem (LOC-1; contas externas, RQ-43a, ficam no G-NUVEM) · empresas, papéis, convites · RLS em todas as tabelas privadas · trilha de auditoria assinada · MCP base, só o que já foi construído, desligado; o restante é do G-NUVEM (plano §11.12: contrato versionado, OAuth 2.1, escopos, `listar_casos` e `obter_caso` em modo minimizado, auditoria, limites, interruptor, painel básico) · cotas por empresa | RQ-01 verde (inclusive storage, fila, cache, vetores); RQ-11, RQ-26, RQ-28 e RQ-43a saíram desta fase para o G-NUVEM (§11) | `F1_CONCLUIDA` |
 | **F2** Autos grandes (7–11) | upload multipart retomável · inventário por arquivo e página · OCR seletivo · classificação de peças · visualizador sob demanda · ZIP seguro com reserva atômica de cotas · deduplicação por empresa · fila justa | RQ-02, RQ-03, RQ-16 a RQ-23 verdes; RQ-27b (instruções escondidas nos autos); autos e texto extraído cifrados no disco; RQ-24 medido no conjunto rotulado; teste de 20 mil páginas, 500 arquivos e 20 GB registrado na máquina Windows recomendada da LOC-0 | `F2_CONCLUIDA` |
 | Folga (12) | — | — | — |
 | **F3** Provas e pesquisa (13–15), G8 antes | Grafo do Caso · matriz Alegação × Prova · busca híbrida · validador de citações com as 3 regras temporais | RQ-04, RQ-05, RQ-05b, RQ-06; detecção ≥ 95% | `F3_CONCLUIDA` |
-| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §31.3) · chave própria de IA por empresa (RQ-48, plano §32.2) | RQ-07, RQ-24 no gateway, regressão da RQ-27b, RQ-30a, RQ-48, RQ-89a (escolha automática e econômica do modelo, plano §9.1; a RQ-89b, economia e qualidade, é do G-WEB-3), RQ-70, RQ-71 e **RQ-72a** no rito do piloto (plano §31.3.1; a RQ-72b, avaliação e liberação do nível, é do G-WEB-3), relatório debate × modelo único | `F4_CONCLUIDA` |
+| **F4** Debate (16–18) | gateway multiprovedor · pseudonimização e inspeção de payload · papéis em provedores distintos · orçamento e cancelamento · intervenção humana · simulação do processo (plano §16) · chave própria de IA por empresa (RQ-48, plano §15.6) | RQ-07, RQ-24 no gateway, regressão da RQ-27b, RQ-30a, RQ-48, RQ-89a (escolha automática e econômica do modelo, plano §15.5; a RQ-89b, economia e qualidade, é do G-WEB-3), RQ-70, RQ-71 e **RQ-72a** no rito do piloto (plano §13.3; a RQ-72b, avaliação e liberação do nível, é do G-WEB-3), RQ-90, RQ-91, RQ-126, relatório debate × modelo único | `F4_CONCLUIDA` |
 | **F5** Minutas e aprovação (19–22) | editor · exportação por estado · hash canônico · MFA com janela presa à sessão · manifesto · DOCX · atendimento ao titular (RQ-15) | RQ-08, RQ-09, RQ-10, RQ-15 (a RQ-25 foi para o G-NUVEM; a RQ-25b fecha no G-LOCAL-1); testes de adulteração e replay | `F5_CONCLUIDA` |
-| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | G-DESK e G-LOCAL-1 fechados (LOC-2 a LOC-6, plano §32.4.4); peça pronta para protocolo (LOC-10, RQ-88a); pentest leve do programa instalado, restauração testada em outra máquina, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
+| **Pré-piloto** (23–24), folga (25) e início do piloto (26) | G-DESK e G-LOCAL-1 fechados (LOC-2 a LOC-6, plano §32.9); peça pronta para protocolo (LOC-10, RQ-88a); pentest leve do programa instalado, restauração testada em outra máquina, simulação de incidente, acessibilidade WCAG 2.2 AA, matriz de aceite fechada para as linhas MUST com portão até G-WEB-3 ou PILOTO (linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO contadas à parte) | G9 com evidência + G7 e G8 assinados | `PRONTO_PARA_PILOTO` |
 
-O trilho completo (F6–F10, plano §20) ganha um GOAL próprio depois do piloto.
+**Missão vigente:** [`docs/goals/GOAL_PROGRAMA_PC.md`](docs/goals/GOAL_PROGRAMA_PC.md), com a sequência das fatias (PC-00 a PC-84) até o G-WEB-3 e o texto para iniciar o executor. Não cria requisito nem muda portão: em divergência, valem o plano e este GOAL.
 
-**Expansão para outras áreas do Direito (plano §27):** fora do escopo deste GOAL. O piloto continua só em consumo/JEC (X1). Até o piloto, a única atividade permitida é a preparação limitada do pacote trabalhista (X4): contratar o especialista, levantar fontes e licenças e desenhar o conjunto de avaliação sintético, sem construir produto, sem dados de cliente e sem tirar capacidade do caminho crítico. A construção de qualquer área nova só começa depois do piloto e de um novo GOAL (ou decisão formal do dono registrada), como diz o plano §27.9, com o pacote de área e o portão G-AREA do plano §27.4.
+**Metas seguintes.** Cada uma ganha documento de missão próprio **antes** de começar, com fatias, aceite e checagem:
 
-**Missão vigente:** `docs/goals/GOAL_PROGRAMA_PC.md` traz a sequência de fatias do programa para PC (PC-00 a PC-84), do estado atual até o G-WEB-3, com o texto para iniciar o executor. É a sequência destas fases, não cria requisito nem muda portão: em divergência, valem o plano e este GOAL.
+| Ordem | Meta | Branch | Começa depois de | Promessa |
+|---|---|---|---|---|
+| 1 | Programa para PC | `fase/web` | já em andamento | `PROGRAMA_PC_10_DE_10` |
+| 2 | Piloto, site e primeira venda | `fase/web` | G-WEB-3 e portões humanos | `FECHAMENTO_PILOTO` |
+| 3 | Programas conectados em rede | `fase/local` | G-LOCAL-1 | `EDICAO_LOCAL_10_DE_10` |
+| 3 | Escritório mínimo | `fase/escritorio` | G-WEB-2 | `ESCRITORIO_MINIMO_10_DE_10` |
+| 3 | Tribunal Virtual | `fase/tribunal` | G-WEB-3 | `TRIBUNAL_VIRTUAL_10_DE_10` |
+| 4 | Nuvem | `fase/nuvem` | FECHAMENTO_PILOTO | `WEB_10_DE_10` |
+| 5 | Celular | `fase/mobile` | G-NUVEM | `MOBILE_10_DE_10` |
+| 6 | Escritório completo e contratos e pareceres | `fase/escritorio` | FECHAMENTO_PILOTO | G-ESC-2 e G-CONS |
+| 6 | Centro de Treinamento | `fase/treinamento` | G-TV | `TREINAMENTO_10_DE_10` |
+| 7 | Edição Empresarial | `fase/empresarial` | G-NUVEM, G-ESC-2 e G-CONS | `EMPRESARIAL_10_DE_10` |
+| paralelo | Áreas do Direito, uma por vez | `fase/area-<nome>` | FECHAMENTO_PILOTO | G-AREA de cada uma |
 
-**Mapa do produto:** `docs/plano/MAPA_DO_PRODUTO.md` mostra a árvore do programa e do site, com o portão de cada item. É vista derivada do plano: em divergência, vale o plano, e quem muda o plano atualiza o mapa no mesmo PR.
+Metas de mesma ordem podem correr juntas, sem tirar capacidade do caminho do piloto. **Nada da Nuvem, do Tribunal Virtual completo, do treinamento ou da Edição Empresarial é construído antes da vez.** O que essas metas exigem agora é só não fechar a porta: contratos tipados (RQ-90), fichas de agente (RQ-91) e esquema isolado da simulação (RQ-126), todos no G-WEB-2.
 
-**Frontend:** a missão de frontend do Codex segue `docs/goals/GOAL_FRONTEND_CODEX.md`, com as mesmas regras de segurança, Git e revisão deste GOAL. O que ela entregar só conta para os portões deste GOAL depois de revisado e integrado.
+**Áreas do Direito:** até o piloto, só preparação do pacote trabalhista (contratar especialista, levantar fontes, desenhar a avaliação sintética), sem construir produto nem usar dado de cliente.
 
-**Ordem de execução vigente (27/12/2026, plano §29.1, decisão OR4):**
+**Mapa do produto:** `docs/plano/MAPA_DO_PRODUTO.md` é vista derivada do plano: quem muda o plano atualiza o mapa no mesmo PR.
 
-1. **Programa para PC, um computador:** **W-1** interface completa (G-WEB-1) → **W-2** ponta a ponta com o backend real rodando no Windows, começando pela **LOC-0**, a prova de empacotamento (G-WEB-2) → janela do programa (G-DESK) → instalador, licença, atualização e backup (G-LOCAL-1) → **W-3** homologação do programa instalado (G-WEB-3) → piloto → FECHAMENTO_PILOTO. Inclui as pendências da F0-A, a conclusão da F1, as F2 a F5, e o processo de design (plano §29.3.2). **O site público vem depois (OR5):** começa após o G-WEB-3, durante o piloto, com SEO, conversão, conta, pagamento e licença (SITE-1), e fecha no FECHAMENTO_PILOTO. Até lá, só correção de segurança ou de informação errada. Tudo converge em `fase/web` (plano §29.7.1).
-2. **Programas conectados por código** (PC central e PCs conectados), em `fase/local`, depois do G-LOCAL-1 e em paralelo com o piloto, até o G-LOCAL-2. Em conflito de capacidade, vencem W-3 e as correções do piloto.
-3. **Nuvem**, em `fase/nuvem`, depois do FECHAMENTO_PILOTO, até o G-NUVEM: hospedagem, PWA e push, contas externas, MCP, portal do cliente, KMS e trilha com armazenamento contra exclusão. **Nada novo da Nuvem é construído antes disso.**
-4. **Celular**, em `fase/mobile`, depois do G-NUVEM, até o G-MOB.
+**Frontend:** `docs/goals/GOAL_FRONTEND_CODEX.md` traz o padrão de interface, com as regras de segurança, Git e revisão deste GOAL.
 
-Em trilha própria, que não bloqueia o piloto: **Bloco Escritório mínimo** (plano §31.5), em `fase/escritorio`, depois do G-WEB-2, até o G-ESC-1, com a mesma regra de capacidade; o completo (G-ESC-2) ganha GOAL próprio depois do piloto.
-
-A tabela do plano §29.1.1 diz quais requisitos mudaram de portão. Onde outro trecho deste GOAL ainda citar o portão antigo, vale aquela tabela.
-
-Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria linha; itens marcados "GOAL pós-piloto" estão fora do escopo atual; V1 a V4 esperam decisão do dono. Dependências do dono que bloqueiam etapas estão no plano §29.6: o orquestrador as pede com custo, alternativa e risco e, enquanto isso, segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
+**Dependências do dono:** plano §34.2. O orquestrador as pede com custo, alternativa e risco e segue com o que não depende delas, marcando o resto como `BLOQUEADO_POR_DONO`.
 
 ## 12. Ferramentas
 
@@ -262,7 +314,7 @@ Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria l
 | Método de projeto | skill `dz23-project-governance` |
 | Planejar e executar | skills `superpowers:writing-plans`, `superpowers:executing-plans`, `superpowers:subagent-driven-development`, `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | Arquitetura e dados | skills `dz23-backend-data-architect`, `dz23-postgres-prod-preflight`, `supabase:supabase-postgres-best-practices` |
-| Interface | skills e MCPs de design do plano §29.3.2 (`impeccable`, `frontend-design`, `web-design-guidelines`, `vectorlab-ux-skills:*`, 21st.dev, Penpot e outros): disponibilidade `NAO_TESTADA` até confirmada na sessão, opcionais (não bloqueiam o aceite se a evidência for produzida), só com código público e dados sintéticos |
+| Interface | skills e MCPs de design do plano §27.1 (`impeccable`, `frontend-design`, `web-design-guidelines`, `vectorlab-ux-skills:*`, 21st.dev, Penpot e outros): disponibilidade `NAO_TESTADA` até confirmada na sessão, opcionais (não bloqueiam o aceite se a evidência for produzida), só com código público e dados sintéticos |
 | Verificação no navegador | skill `dz23-e2e-browser-verifier`; navegador do app |
 | Documentação de bibliotecas | MCP Context7, sempre antes de usar uma API |
 | Legislação com vigência temporal | MCP "Legislação Brasileira – Eutrópio" (avaliado no G5) |
@@ -274,22 +326,25 @@ Cada item da AdvogaIA (plano §30.2) entra no portão indicado na sua própria l
 ## 13. Regras invariantes do produto
 
 Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas):
-- A empresa (tenant) vem sempre da identidade autenticada, nunca de payload, modelo ou documento; RLS em toda tabela privada; isolamento testado em cada camada (plano §4, §6).
-- Conteúdo de autos é dado não confiável; modelo nunca muda estado de aprovação (§6.2).
-- Estado de citação só pelo validador determinístico; exportação pela tabela de estados (§8).
-- Aprovação humana com hash canônico, MFA e trilha append-only assinada; agente nunca aprova (§7).
-- MCP (plano §28; desligado no programa para PC, entra com o G-NUVEM): casos de área não liberada (§27.4) invisíveis; empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
-- Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (§10).
-- Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (§5).
-- Sem protocolo, assinatura ou estratégia automáticos; sem claim de superioridade não verificada (§10.4, §14, §24).
-- Programa para PC (plano §32): cliente em dia nunca é bloqueado; nenhum dado de caso chega à DZ23; o PC conectado não guarda autos, minutas nem chave; banco e modelo local nunca escutam na rede; chaves de assinatura fora do repositório e do CI comum; proteção de sigilo, citação e aprovação igual à da Nuvem, com o limite da prova declarado.
+- A empresa (tenant) vem sempre da identidade autenticada, nunca de payload, modelo ou documento; RLS em toda tabela privada; isolamento testado em cada camada (plano §5, §22).
+- Conteúdo de autos é dado não confiável; modelo nunca muda estado de aprovação (plano §22.2).
+- Papel simulado nunca fala como autoridade, prevê resultado ou grava em dado real (plano §2.2 e §16.8).
+- Motor só pergunta para baixo; nada fora do gateway chama provedor de IA (plano §6.2).
+- Estado de citação só pelo validador determinístico; exportação pela tabela de estados (plano §14.3).
+- Aprovação humana com hash canônico, MFA e trilha append-only assinada; agente nunca aprova (plano §23).
+- MCP (plano §11; desligado no programa para PC, entra com o G-NUVEM): casos de área não liberada (plano §17.3) invisíveis; empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
+- Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (plano §24).
+- Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (plano §12).
+- Sem protocolo, assinatura ou estratégia automáticos; sem afirmação de superioridade não verificada (plano §24.4, §1.3 e §2.3).
+- Programa para PC (plano §4): cliente em dia nunca é bloqueado; nenhum dado de caso chega à DZ23; o PC conectado não guarda autos, minutas nem chave; banco e modelo local nunca escutam na rede; chaves de assinatura fora do repositório e do CI comum; proteção de sigilo, citação e aprovação igual à da Nuvem, com o limite da prova declarado.
 - Não enfraquecer testes, autorização ou validação para ficar verde.
 
 ## 14. Definição de "pronto para piloto"
 
-- [ ] Todos os RQ P0 e P1 do plano §12 e os MUST do plano §31.4 e §32.5 com teste verde e evidência, na parte exigida para o piloto (linhas com portão até G-WEB-3 ou PILOTO, o que inclui RQ-30a, RQ-30b, RQ-48, RQ-50 a RQ-52, RQ-27b, RQ-86, RQ-88a, RQ-89a, RQ-89b e, no rito do piloto, RQ-70, RQ-71, RQ-72a e RQ-72b; RQ-13c é do G-DESK, que vem antes; RQ-13b, RQ-18b e RQ-43b são do G-MOB; RQ-11, RQ-18c, RQ-25, RQ-26 a RQ-29 (menos a RQ-27b), RQ-32, RQ-43a, RQ-43c, RQ-49 e RQ-56b são do G-NUVEM; RQ-85 é do G-LOCAL-2; as demais de RQ-31 a RQ-42, RQ-44 a RQ-47, RQ-54 a RQ-67 e RQ-74 a RQ-83 são da trilha do escritório; RQ-84, RQ-87 e RQ-88b são do FECHAMENTO_PILOTO, antes da primeira venda; RQ-53 é MUST só para a conta (ChatGPT ou Claude) com autorização registrada no G3; sem o registro, fica `BLOQUEADO_POR_DONO` e não conta como pendência; RQ-68 e RQ-69 são SHOULD e não bloqueiam; RQ-70, RQ-71 e RQ-72a nas demais áreas fecham no G-AREA, e a RQ-73 no G-ESC-2; plano §12, §29, §31 e §32).
-- [ ] Linhas MUST com portão até G-WEB-3 ou PILOTO fechadas nas duas matrizes (plano §29.2); linhas FECHAMENTO_PILOTO, G-LOCAL-2, G-NUVEM, G-MOB, G-ESC-1, G-ESC-2 e POS_PILOTO não bloqueiam.
-- [ ] Portões **G-DESK**, **G-LOCAL-1** e **G-WEB-3** aprovados (plano §29.1 e §29.3; o G-LOCAL-1 depende da hospedagem mínima e da guarda de chaves contratadas pelo dono, §29.6): o programa instala; sem internet, faz tudo o que não depende dela, com o modelo local respondendo quando o cliente o escolheu; atualiza, faz cópia e restaura em outra máquina. G-LOCAL-2, G-NUVEM e G-MOB não são pré-requisitos do piloto (decisão OR4).
+- [ ] Toda linha **MUST** de `docs/MATRIZ_ACEITE.csv` com portão G-WEB-1, G-WEB-2, G-DESK, G-LOCAL-1, G-WEB-3 ou PILOTO em `CI_VERIFIED` ou `PASS` (plano §28 e §32.4). Os demais portões são contados à parte e não bloqueiam. SHOULD e COULD nunca bloqueiam.
+- [ ] RQ-53: exigida só para a conta (ChatGPT ou Claude) com autorização registrada no G3. Sem o registro, fica `BLOQUEADO_POR_DONO`, oculta, e não conta como pendência.
+- [ ] Matriz de interface (`docs/frontend/ACEITE.csv`) com as linhas MUST dos mesmos portões fechadas.
+- [ ] Portões **G-DESK**, **G-LOCAL-1** e **G-WEB-3** aprovados (plano §32.1 e §32.4; o G-LOCAL-1 depende da hospedagem mínima e da guarda de chaves contratadas pelo dono, plano §34.2): o programa instala; sem internet, faz tudo o que não depende dela, com o modelo local respondendo quando o cliente o escolheu; atualiza, faz cópia e restaura em outra máquina. G-LOCAL-2, G-NUVEM e G-MOB não são pré-requisitos do piloto (decisão OR4).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
 - [ ] CI verde na branch de integração; SBOM gerado.
 - [ ] Portões G1 a G9 fechados (G7, G8 e G9 com assinatura humana).
@@ -312,17 +367,19 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - **G-A5** sem teto de gasto com IA na construção; custo registrado por fatia e por fase, aviso em 3× e parada só por anomalia (§10). Substitui o teto provisório de R$ 300 da E4.
 - **Frontend antecipado (18/12/2026, histórico; ordem substituída por OR1 a OR3):** o dono pediu que o Codex leve todos os frontends (site, web, celular e computador) ao padrão profissional já agora; registrado em `docs/goals/GOAL_FRONTEND_CODEX.md`. Antecipa só o frontend de celular e computador; o backend e os portões continuam neste GOAL.
 
-**MCP operacional (18/12/2026, plano §28):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
+**MCP operacional (18/12/2026, plano §11):** M1 a M4, incorporados ao plano a pedido do dono; ratificação pelo merge do PR.
 
-**Expansão por áreas (18/12/2026, plano §27):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
+**Expansão por áreas (18/12/2026, plano §17):** X1 a X6, incorporados ao plano a pedido do dono; ratificação pelo merge do PR que os introduz, como as demais decisões.
 
-**Modelo comercial (25 e 27/12/2026, plano §32):** **MC8 programa para PC primeiro, Nuvem depois · MC9 licença por cadastro de advogado, mensal ou anual; computador e rede não são plano nem preço · MC10 programas que conversam entre si por código, com autorização, para casos escolhidos ou o escritório inteiro · MC11 o advogado instala nos computadores dele e troca de máquina sozinho, sem custo · MC12 modelo de IA escolhido no automático, o mais barato que dá conta (plano §9.1) · OR5 primeiro o programa, depois o site (plano §29.1)** · MC2 IA DZ23 futura, fora do primeiro lançamento · MC3 edições Nuvem e Local, com a ordem da MC8 · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 preços só depois da medição e da aprovação do dono, fora do repositório · MC6 a IA é do cliente: chave, conta autorizada pelo provedor ou modelo local · MC7 "pagou, usou": cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (§32.1.1). Ratificação pelo merge do PR que introduz a mudança.
+**Modelo comercial (25 e 27/12/2026, plano §4):** **MC8 programa para PC primeiro, Nuvem depois · MC9 licença por cadastro de advogado, mensal ou anual; computador e rede não são plano nem preço · MC10 programas que conversam entre si por código, com autorização, para casos escolhidos ou o escritório inteiro · MC11 o advogado instala nos computadores dele e troca de máquina sozinho, sem custo · MC12 modelo de IA escolhido no automático, o mais barato que dá conta (plano §15.5) · OR5 primeiro o programa, depois o site (plano §32.1)** · MC2 IA DZ23 futura, fora do primeiro lançamento · MC3 edições Nuvem e Local, com a ordem da MC8 · MC4 chave própria (RQ-48) MUST do G-WEB-2 · MC5 preços só depois da medição e da aprovação do dono, fora do repositório · MC6 a IA é do cliente: chave, conta autorizada pelo provedor ou modelo local · MC7 "pagou, usou": cliente em dia nunca é bloqueado por motivo comercial ou técnico nosso (plano §4.2). Ratificação pelo merge do PR que introduz a mudança.
 
 **Revisão (24/12/2026):** R1 bateria de revisão = Codex (quando não executa), Qwen Flash (`qwen3.8-flash`), Antigravity e Claude; Gemini e DeepSeek por API ficam opcionais (§8).
 
-**Produto completo (24/12/2026, plano §31):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo: RQ-30a MUST do G-WEB-2 e RQ-30b MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo · PC8 entrada com conta externa: federação pronta no G-NUVEM, desde a OR4 (RQ-43a), Apple no app no G-MOB (RQ-43b) e ativação real quando o dono fornecer os registros (RQ-43c, não bloqueia); conexões com agenda, contatos e arquivos no G-ESC-1, desligadas por padrão e sem bloquear. Ratificação pelo merge do PR que introduz a §31.
+**Produto completo (24/12/2026, plano §32):** PC1 híbrido no piloto e sistema completo depois · PC2 G-ESC-1 em trilha própria, sem bloquear o piloto · PC3 simulação do processo: RQ-30a MUST do G-WEB-2 e RQ-30b MUST do G-WEB-3 · PC4 ADV-12, ADV-13a, ADV-14, ADV-15a e ADV-17 no G-ESC-1 · PC5 identidade visual azul · PC6 componentes só após o G1 · PC7 telas herdadas ocultas até o portão do módulo · PC8 entrada com conta externa: federação pronta no G-NUVEM, desde a OR4 (RQ-43a), Apple no app no G-MOB (RQ-43b) e ativação real quando o dono fornecer os registros (RQ-43c, não bloqueia); conexões com agenda, contatos e arquivos no G-ESC-1, desligadas por padrão e sem bloquear. Ratificação pelo merge do PR que as introduz.
 
-**Ordem de entrega e concorrente de referência (21 e 27/12/2026, plano §29 e §30):** **OR4 programa para PC primeiro, depois PCs conectados, Nuvem e Celular (dono, 27/12/2026); substitui OR1 e OR3 no que for diferente** · OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §30.3). Ratificação pelo merge do PR.
+**Ordem de entrega e concorrente de referência (21 e 27/12/2026, plano §32 e §28.3):** **OR4 programa para PC primeiro, depois PCs conectados, Nuvem e Celular (dono, 27/12/2026); substitui OR1 e OR3 no que for diferente** · OR1 ordem Web → Celular → Computador, com PWA e notificações no Bloco Web; piloto exige G-WEB-3; apps nativos não são pré-requisito do piloto (atualiza E3) · OR2 progresso conta só `PASS` e `CI_VERIFIED` · OR3 Celular após G-WEB-3 e Computador após G-MOB. Pendentes: V1 a V4 (plano §40). Ratificação pelo merge do PR.
+
+**Plano novo (28/12/2026):** **PN1** o Plano Mestre passa a ser tratado como projeto novo, sem histórico; o que já existe fica só neste GOAL · **PN2** missão enterprise: 17 motores, Tribunal Virtual por rito, 15 itens por área, cinco estados de cobertura, Edição Empresarial e Centro de Treinamento separados, e rastreabilidade · **PN3** todas as IAs trabalham na mesma pasta de integração (§9). Ratificação pelo merge do PR que os introduz.
 
 ## 16. Pendências conhecidas
 
@@ -333,3 +390,28 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 | Ajustes nos arquivos bloqueados aos agentes: testes automatizados do hook, `--force-with-lease` e `git push origin <ref>:refs/heads/main` nas negações, texto de push dos 4 subagentes alinhado à §6, referências antigas do plano em `executor-ia.md` | Dono, por PR | Antes da F1 (até lá, vale a §6 deste GOAL) |
 | Revisão independente do G1 | Orquestrador | F0A-01 |
 | Detector de dados pessoais do revisor externo mais amplo (CPF com espaços, RG, telefone sem DDD) e registro do commit revisado em cada parecer | Orquestrador | F1 |
+
+## 17. Correspondência com a numeração antiga do plano
+
+Atas, revisões, ADRs e checkpoints antigos citam o plano pela numeração anterior e **não são reescritos**. Para ler um deles:
+
+| Antes | Agora | Antes | Agora |
+|---|---|---|---|
+| §2 | §3 | §20 | §32 e §33 |
+| §3 | §13.1 | §20.1 | §17 |
+| §4 | §5 | §21 | §34.1 |
+| §5 | §12 | §22 | §25 |
+| §6 | §22 | §23 | §34.3 |
+| §7 | §23 | §24 | §2.3 |
+| §8 | §14 | §25 | §40 e GOAL §15 |
+| §9 | §15.4 e §15.5 | §26 | §37 |
+| §10 | §24 | §27 | §17 e §18 |
+| §11 | §7.4 | §28 | §11 |
+| §12 | §28 | §29 | §27, §31, §32 e §34.2 |
+| §13 | §30 | §30 | §1.3 e §28.3 |
+| §14 | §1.3 | §31 | §13, §16, §19, §28 e §32.7 |
+| §15 a §17 | §35 | §32 | §4, §10 e §15 |
+| §18 | §26 | §33 (só na branch de chaves de acesso) | ADR-022 |
+| §19 | §5.4 | | |
+
+Os identificadores `RQ`, `ADV`, `R`, `G` e `LOC` não mudaram. A versão antiga continua no histórico do Git.

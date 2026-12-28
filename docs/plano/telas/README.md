@@ -1,6 +1,6 @@
 # Telas do programa e do site: desenhos de referência
 
-**Data:** 27/12/2026. Pedido do dono: ver o que já existe, desenhar todas as páginas e dizer o que se aproveita. Em divergência, vale o Plano Mestre.
+Este arquivo complementa o `GOAL.md` §2: mostra, tela a tela, o que se aproveita do código. As telas a desenhar estão no plano §26. Em divergência, vale o Plano Mestre.
 
 Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de uma tela a outra. Comece por [Main.html](Main.html) (programa) e [Inicio.html](Inicio.html) (site).
 
@@ -18,7 +18,7 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 
 ## O que se aproveita
 
-Levantamento por leitura de código em `fatia/passkeys-webauthn` (`3cace46`), sem executar testes. De 61 telas, sem contar a versão de celular da página inicial: 5 se aproveitam quase prontas, 27 precisam de ajuste, 5 têm de ser refeitas e 24 são novas.
+Levantamento de 27/12/2026 por leitura de código em `fatia/passkeys-webauthn` (`3cace46`), sem executar testes. O que mudou depois está no CHECKPOINT. De 61 telas, sem contar a versão de celular da página inicial: 5 se aproveitam quase prontas, 27 precisam de ajuste, 5 têm de ser refeitas e 24 são novas.
 
 ### Primeiro uso
 
