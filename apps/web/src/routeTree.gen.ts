@@ -9,110 +9,69 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AprovacoesRouteImport } from './routes/aprovacoes'
-import { Route as AreasJuridicasRouteImport } from './routes/areas-juridicas'
-import { Route as AuthRouteRouteImport } from './routes/auth/route'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DebateRouteImport } from './routes/debate'
-import { Route as ImobiliariaRouteImport } from './routes/imobiliaria'
-import { Route as MinhaEmpresaRouteImport } from './routes/minha-empresa'
-import { Route as PerfilRouteImport } from './routes/perfil'
-import { Route as PlanosRouteImport } from './routes/planos'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as TermosRouteImport } from './routes/termos'
-import { Route as AgendaIndexRouteImport } from './routes/agenda/index'
-import { Route as AssinaturasIndexRouteImport } from './routes/assinaturas/index'
-import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
-import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
-import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google-callback'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as AuthRegisterRouteImport } from './routes/auth/register'
-import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
-import { Route as BiIndexRouteImport } from './routes/bi/index'
-import { Route as BibliotecaJuridicaIndexRouteImport } from './routes/biblioteca-juridica/index'
-import { Route as ConfiguracoesIndexRouteImport } from './routes/configuracoes/index'
-import { Route as ConfiguracoesDiagnosticoRouteImport } from './routes/configuracoes/diagnostico'
-import { Route as ConfiguracoesMasterRouteImport } from './routes/configuracoes/master'
-import { Route as ConfiguracoesMcpRouteImport } from './routes/configuracoes/mcp'
-import { Route as ContratosIndexRouteImport } from './routes/contratos/index'
-import { Route as ContratosContractIdRouteImport } from './routes/contratos/$contractId'
-import { Route as ContratosNovoRouteImport } from './routes/contratos/novo'
-import { Route as CrmIndexRouteImport } from './routes/crm/index'
-import { Route as CrmClientIdRouteImport } from './routes/crm/$clientId'
-import { Route as DocumentosIndexRouteImport } from './routes/documentos/index'
-import { Route as E2eMcpRouteImport } from './routes/e2e/mcp'
-import { Route as FinanceiroIndexRouteImport } from './routes/financeiro/index'
-import { Route as IaIndexRouteImport } from './routes/ia/index'
-import { Route as JurisprudenciaIndexRouteImport } from './routes/jurisprudencia/index'
-import { Route as MarketplaceIndexRouteImport } from './routes/marketplace/index'
-import { Route as OcrIndexRouteImport } from './routes/ocr/index'
-import { Route as PecasJuridicasIndexRouteImport } from './routes/pecas-juridicas/index'
-import { Route as PortalClienteIndexRouteImport } from './routes/portal-cliente/index'
-import { Route as PortalClienteContratosRouteImport } from './routes/portal-cliente/contratos'
-import { Route as PortalClienteDocumentosRouteImport } from './routes/portal-cliente/documentos'
-import { Route as PortalClienteFinanceiroRouteImport } from './routes/portal-cliente/financeiro'
-import { Route as PortalClienteNotificacoesRouteImport } from './routes/portal-cliente/notificacoes'
-import { Route as PortalClienteProcessosRouteImport } from './routes/portal-cliente/processos'
-import { Route as PortalClienteSolicitacoesRouteImport } from './routes/portal-cliente/solicitacoes'
-import { Route as ProcessosIndexRouteImport } from './routes/processos/index'
-import { Route as ProcessosProcessIdRouteImport } from './routes/processos/$processId'
-import { Route as RelatoriosIndexRouteImport } from './routes/relatorios/index'
-import { Route as WhatsappIndexRouteImport } from './routes/whatsapp/index'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as PrecosRouteImport } from './routes/precos'
+import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PilotoRouteImport } from './routes/piloto'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as MinhaEmpresaRouteImport } from './routes/minha-empresa'
+import { Route as ImobiliariaRouteImport } from './routes/imobiliaria'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as DebateRouteImport } from './routes/debate'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as AreasJuridicasRouteImport } from './routes/areas-juridicas'
+import { Route as AprovacoesRouteImport } from './routes/aprovacoes'
+import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as AuthRouteRouteImport } from './routes/auth/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkflowIndexRouteImport } from './routes/workflow/index'
-import { Route as ConfiguracoesGoogleWorkspaceIndexRouteImport } from './routes/configuracoes/google-workspace/index'
-import { Route as ConfiguracoesPlanosIndexRouteImport } from './routes/configuracoes/planos/index'
-import { Route as ConfiguracoesProjurisAdvIndexRouteImport } from './routes/configuracoes/projuris-adv/index'
+import { Route as WhatsappIndexRouteImport } from './routes/whatsapp/index'
+import { Route as RelatoriosIndexRouteImport } from './routes/relatorios/index'
+import { Route as ProcessosIndexRouteImport } from './routes/processos/index'
+import { Route as PortalClienteIndexRouteImport } from './routes/portal-cliente/index'
+import { Route as PecasJuridicasIndexRouteImport } from './routes/pecas-juridicas/index'
+import { Route as OcrIndexRouteImport } from './routes/ocr/index'
+import { Route as MarketplaceIndexRouteImport } from './routes/marketplace/index'
+import { Route as JurisprudenciaIndexRouteImport } from './routes/jurisprudencia/index'
+import { Route as IaIndexRouteImport } from './routes/ia/index'
+import { Route as FinanceiroIndexRouteImport } from './routes/financeiro/index'
+import { Route as DocumentosIndexRouteImport } from './routes/documentos/index'
+import { Route as CrmIndexRouteImport } from './routes/crm/index'
+import { Route as ContratosIndexRouteImport } from './routes/contratos/index'
+import { Route as ConfiguracoesIndexRouteImport } from './routes/configuracoes/index'
+import { Route as BibliotecaJuridicaIndexRouteImport } from './routes/biblioteca-juridica/index'
+import { Route as BiIndexRouteImport } from './routes/bi/index'
+import { Route as AuditoriaIndexRouteImport } from './routes/auditoria/index'
+import { Route as AssinaturasIndexRouteImport } from './routes/assinaturas/index'
+import { Route as AgendaIndexRouteImport } from './routes/agenda/index'
+import { Route as ProcessosProcessIdRouteImport } from './routes/processos/$processId'
+import { Route as PortalClienteSolicitacoesRouteImport } from './routes/portal-cliente/solicitacoes'
+import { Route as PortalClienteProcessosRouteImport } from './routes/portal-cliente/processos'
+import { Route as PortalClienteNotificacoesRouteImport } from './routes/portal-cliente/notificacoes'
+import { Route as PortalClienteFinanceiroRouteImport } from './routes/portal-cliente/financeiro'
+import { Route as PortalClienteDocumentosRouteImport } from './routes/portal-cliente/documentos'
+import { Route as PortalClienteContratosRouteImport } from './routes/portal-cliente/contratos'
+import { Route as E2eMcpRouteImport } from './routes/e2e/mcp'
+import { Route as CrmClientIdRouteImport } from './routes/crm/$clientId'
+import { Route as ContratosNovoRouteImport } from './routes/contratos/novo'
+import { Route as ContratosContractIdRouteImport } from './routes/contratos/$contractId'
+import { Route as ConfiguracoesMcpRouteImport } from './routes/configuracoes/mcp'
+import { Route as ConfiguracoesMasterRouteImport } from './routes/configuracoes/master'
+import { Route as ConfiguracoesDiagnosticoRouteImport } from './routes/configuracoes/diagnostico'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as AuthRegisterRouteImport } from './routes/auth/register'
+import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google-callback'
+import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as IaGestoraIndexRouteImport } from './routes/ia/gestora/index'
+import { Route as ConfiguracoesProjurisAdvIndexRouteImport } from './routes/configuracoes/projuris-adv/index'
+import { Route as ConfiguracoesPlanosIndexRouteImport } from './routes/configuracoes/planos/index'
+import { Route as ConfiguracoesGoogleWorkspaceIndexRouteImport } from './routes/configuracoes/google-workspace/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AprovacoesRoute = AprovacoesRouteImport.update({
-  id: '/aprovacoes',
-  path: '/aprovacoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AreasJuridicasRoute = AreasJuridicasRouteImport.update({
-  id: '/areas-juridicas',
-  path: '/areas-juridicas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRouteRoute = AuthRouteRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DebateRoute = DebateRouteImport.update({
-  id: '/debate',
-  path: '/debate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ImobiliariaRoute = ImobiliariaRouteImport.update({
-  id: '/imobiliaria',
-  path: '/imobiliaria',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MinhaEmpresaRoute = MinhaEmpresaRouteImport.update({
-  id: '/minha-empresa',
-  path: '/minha-empresa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PerfilRoute = PerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlanosRoute = PlanosRouteImport.update({
-  id: '/planos',
-  path: '/planos',
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -120,145 +79,94 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermosRoute = TermosRouteImport.update({
-  id: '/termos',
-  path: '/termos',
+const PrecosRoute = PrecosRouteImport.update({
+  id: '/precos',
+  path: '/precos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AgendaIndexRoute = AgendaIndexRouteImport.update({
-  id: '/agenda/',
-  path: '/agenda/',
+const PlanosRoute = PlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AssinaturasIndexRoute = AssinaturasIndexRouteImport.update({
-  id: '/assinaturas/',
-  path: '/assinaturas/',
+const PilotoRoute = PilotoRouteImport.update({
+  id: '/piloto',
+  path: '/piloto',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuditoriaIndexRoute = AuditoriaIndexRouteImport.update({
-  id: '/auditoria/',
-  path: '/auditoria/',
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
-  id: '/google-callback',
-  path: '/google-callback',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-const BiIndexRoute = BiIndexRouteImport.update({
-  id: '/bi/',
-  path: '/bi/',
+const MinhaEmpresaRoute = MinhaEmpresaRouteImport.update({
+  id: '/minha-empresa',
+  path: '/minha-empresa',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BibliotecaJuridicaIndexRoute = BibliotecaJuridicaIndexRouteImport.update({
-  id: '/biblioteca-juridica/',
-  path: '/biblioteca-juridica/',
+const ImobiliariaRoute = ImobiliariaRouteImport.update({
+  id: '/imobiliaria',
+  path: '/imobiliaria',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfiguracoesIndexRoute = ConfiguracoesIndexRouteImport.update({
-  id: '/configuracoes/',
-  path: '/configuracoes/',
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfiguracoesDiagnosticoRoute =
-  ConfiguracoesDiagnosticoRouteImport.update({
-    id: '/configuracoes/diagnostico',
-    path: '/configuracoes/diagnostico',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ConfiguracoesMasterRoute = ConfiguracoesMasterRouteImport.update({
-  id: '/configuracoes/master',
-  path: '/configuracoes/master',
+const DebateRoute = DebateRouteImport.update({
+  id: '/debate',
+  path: '/debate',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfiguracoesMcpRoute = ConfiguracoesMcpRouteImport.update({
-  id: '/configuracoes/mcp',
-  path: '/configuracoes/mcp',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContratosIndexRoute = ContratosIndexRouteImport.update({
-  id: '/contratos/',
-  path: '/contratos/',
+const AreasJuridicasRoute = AreasJuridicasRouteImport.update({
+  id: '/areas-juridicas',
+  path: '/areas-juridicas',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContratosContractIdRoute = ContratosContractIdRouteImport.update({
-  id: '/contratos/$contractId',
-  path: '/contratos/$contractId',
+const AprovacoesRoute = AprovacoesRouteImport.update({
+  id: '/aprovacoes',
+  path: '/aprovacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ContratosNovoRoute = ContratosNovoRouteImport.update({
-  id: '/contratos/novo',
-  path: '/contratos/novo',
+const AjudaRoute = AjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CrmIndexRoute = CrmIndexRouteImport.update({
-  id: '/crm/',
-  path: '/crm/',
+const AuthRouteRoute = AuthRouteRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CrmClientIdRoute = CrmClientIdRouteImport.update({
-  id: '/crm/$clientId',
-  path: '/crm/$clientId',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocumentosIndexRoute = DocumentosIndexRouteImport.update({
-  id: '/documentos/',
-  path: '/documentos/',
+const WorkflowIndexRoute = WorkflowIndexRouteImport.update({
+  id: '/workflow/',
+  path: '/workflow/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const E2eMcpRoute = E2eMcpRouteImport.update({
-  id: '/e2e/mcp',
-  path: '/e2e/mcp',
+const WhatsappIndexRoute = WhatsappIndexRouteImport.update({
+  id: '/whatsapp/',
+  path: '/whatsapp/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const FinanceiroIndexRoute = FinanceiroIndexRouteImport.update({
-  id: '/financeiro/',
-  path: '/financeiro/',
+const RelatoriosIndexRoute = RelatoriosIndexRouteImport.update({
+  id: '/relatorios/',
+  path: '/relatorios/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IaIndexRoute = IaIndexRouteImport.update({
-  id: '/ia/',
-  path: '/ia/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JurisprudenciaIndexRoute = JurisprudenciaIndexRouteImport.update({
-  id: '/jurisprudencia/',
-  path: '/jurisprudencia/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
-  id: '/marketplace/',
-  path: '/marketplace/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OcrIndexRoute = OcrIndexRouteImport.update({
-  id: '/ocr/',
-  path: '/ocr/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PecasJuridicasIndexRoute = PecasJuridicasIndexRouteImport.update({
-  id: '/pecas-juridicas/',
-  path: '/pecas-juridicas/',
+const ProcessosIndexRoute = ProcessosIndexRouteImport.update({
+  id: '/processos/',
+  path: '/processos/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalClienteIndexRoute = PortalClienteIndexRouteImport.update({
@@ -266,30 +174,84 @@ const PortalClienteIndexRoute = PortalClienteIndexRouteImport.update({
   path: '/portal-cliente/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalClienteContratosRoute = PortalClienteContratosRouteImport.update({
-  id: '/portal-cliente/contratos',
-  path: '/portal-cliente/contratos',
+const PecasJuridicasIndexRoute = PecasJuridicasIndexRouteImport.update({
+  id: '/pecas-juridicas/',
+  path: '/pecas-juridicas/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalClienteDocumentosRoute = PortalClienteDocumentosRouteImport.update({
-  id: '/portal-cliente/documentos',
-  path: '/portal-cliente/documentos',
+const OcrIndexRoute = OcrIndexRouteImport.update({
+  id: '/ocr/',
+  path: '/ocr/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalClienteFinanceiroRoute = PortalClienteFinanceiroRouteImport.update({
-  id: '/portal-cliente/financeiro',
-  path: '/portal-cliente/financeiro',
+const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
+  id: '/marketplace/',
+  path: '/marketplace/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PortalClienteNotificacoesRoute =
-  PortalClienteNotificacoesRouteImport.update({
-    id: '/portal-cliente/notificacoes',
-    path: '/portal-cliente/notificacoes',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PortalClienteProcessosRoute = PortalClienteProcessosRouteImport.update({
-  id: '/portal-cliente/processos',
-  path: '/portal-cliente/processos',
+const JurisprudenciaIndexRoute = JurisprudenciaIndexRouteImport.update({
+  id: '/jurisprudencia/',
+  path: '/jurisprudencia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IaIndexRoute = IaIndexRouteImport.update({
+  id: '/ia/',
+  path: '/ia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroIndexRoute = FinanceiroIndexRouteImport.update({
+  id: '/financeiro/',
+  path: '/financeiro/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentosIndexRoute = DocumentosIndexRouteImport.update({
+  id: '/documentos/',
+  path: '/documentos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrmIndexRoute = CrmIndexRouteImport.update({
+  id: '/crm/',
+  path: '/crm/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratosIndexRoute = ContratosIndexRouteImport.update({
+  id: '/contratos/',
+  path: '/contratos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesIndexRoute = ConfiguracoesIndexRouteImport.update({
+  id: '/configuracoes/',
+  path: '/configuracoes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibliotecaJuridicaIndexRoute = BibliotecaJuridicaIndexRouteImport.update({
+  id: '/biblioteca-juridica/',
+  path: '/biblioteca-juridica/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BiIndexRoute = BiIndexRouteImport.update({
+  id: '/bi/',
+  path: '/bi/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditoriaIndexRoute = AuditoriaIndexRouteImport.update({
+  id: '/auditoria/',
+  path: '/auditoria/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssinaturasIndexRoute = AssinaturasIndexRouteImport.update({
+  id: '/assinaturas/',
+  path: '/assinaturas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendaIndexRoute = AgendaIndexRouteImport.update({
+  id: '/agenda/',
+  path: '/agenda/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcessosProcessIdRoute = ProcessosProcessIdRouteImport.update({
+  id: '/processos/$processId',
+  path: '/processos/$processId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalClienteSolicitacoesRoute =
@@ -298,35 +260,102 @@ const PortalClienteSolicitacoesRoute =
     path: '/portal-cliente/solicitacoes',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ProcessosIndexRoute = ProcessosIndexRouteImport.update({
-  id: '/processos/',
-  path: '/processos/',
+const PortalClienteProcessosRoute = PortalClienteProcessosRouteImport.update({
+  id: '/portal-cliente/processos',
+  path: '/portal-cliente/processos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProcessosProcessIdRoute = ProcessosProcessIdRouteImport.update({
-  id: '/processos/$processId',
-  path: '/processos/$processId',
+const PortalClienteNotificacoesRoute =
+  PortalClienteNotificacoesRouteImport.update({
+    id: '/portal-cliente/notificacoes',
+    path: '/portal-cliente/notificacoes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PortalClienteFinanceiroRoute = PortalClienteFinanceiroRouteImport.update({
+  id: '/portal-cliente/financeiro',
+  path: '/portal-cliente/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RelatoriosIndexRoute = RelatoriosIndexRouteImport.update({
-  id: '/relatorios/',
-  path: '/relatorios/',
+const PortalClienteDocumentosRoute = PortalClienteDocumentosRouteImport.update({
+  id: '/portal-cliente/documentos',
+  path: '/portal-cliente/documentos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WhatsappIndexRoute = WhatsappIndexRouteImport.update({
-  id: '/whatsapp/',
-  path: '/whatsapp/',
+const PortalClienteContratosRoute = PortalClienteContratosRouteImport.update({
+  id: '/portal-cliente/contratos',
+  path: '/portal-cliente/contratos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorkflowIndexRoute = WorkflowIndexRouteImport.update({
-  id: '/workflow/',
-  path: '/workflow/',
+const E2eMcpRoute = E2eMcpRouteImport.update({
+  id: '/e2e/mcp',
+  path: '/e2e/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfiguracoesGoogleWorkspaceIndexRoute =
-  ConfiguracoesGoogleWorkspaceIndexRouteImport.update({
-    id: '/configuracoes/google-workspace/',
-    path: '/configuracoes/google-workspace/',
+const CrmClientIdRoute = CrmClientIdRouteImport.update({
+  id: '/crm/$clientId',
+  path: '/crm/$clientId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratosNovoRoute = ContratosNovoRouteImport.update({
+  id: '/contratos/novo',
+  path: '/contratos/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratosContractIdRoute = ContratosContractIdRouteImport.update({
+  id: '/contratos/$contractId',
+  path: '/contratos/$contractId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesMcpRoute = ConfiguracoesMcpRouteImport.update({
+  id: '/configuracoes/mcp',
+  path: '/configuracoes/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesMasterRoute = ConfiguracoesMasterRouteImport.update({
+  id: '/configuracoes/master',
+  path: '/configuracoes/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesDiagnosticoRoute =
+  ConfiguracoesDiagnosticoRouteImport.update({
+    id: '/configuracoes/diagnostico',
+    path: '/configuracoes/diagnostico',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthRegisterRoute = AuthRegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
+  id: '/google-callback',
+  path: '/google-callback',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const IaGestoraIndexRoute = IaGestoraIndexRouteImport.update({
+  id: '/ia/gestora/',
+  path: '/ia/gestora/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesProjurisAdvIndexRoute =
+  ConfiguracoesProjurisAdvIndexRouteImport.update({
+    id: '/configuracoes/projuris-adv/',
+    path: '/configuracoes/projuris-adv/',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ConfiguracoesPlanosIndexRoute =
@@ -335,29 +364,28 @@ const ConfiguracoesPlanosIndexRoute =
     path: '/configuracoes/planos/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ConfiguracoesProjurisAdvIndexRoute =
-  ConfiguracoesProjurisAdvIndexRouteImport.update({
-    id: '/configuracoes/projuris-adv/',
-    path: '/configuracoes/projuris-adv/',
+const ConfiguracoesGoogleWorkspaceIndexRoute =
+  ConfiguracoesGoogleWorkspaceIndexRouteImport.update({
+    id: '/configuracoes/google-workspace/',
+    path: '/configuracoes/google-workspace/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const IaGestoraIndexRoute = IaGestoraIndexRouteImport.update({
-  id: '/ia/gestora/',
-  path: '/ia/gestora/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -407,14 +435,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -465,14 +497,18 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -524,14 +560,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -581,14 +621,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -638,14 +682,18 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -696,14 +744,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  AjudaRoute: typeof AjudaRoute
   AprovacoesRoute: typeof AprovacoesRoute
   AreasJuridicasRoute: typeof AreasJuridicasRoute
   DashboardRoute: typeof DashboardRoute
   DebateRoute: typeof DebateRoute
+  DemoRoute: typeof DemoRoute
   ImobiliariaRoute: typeof ImobiliariaRoute
   MinhaEmpresaRoute: typeof MinhaEmpresaRoute
   PerfilRoute: typeof PerfilRoute
+  PilotoRoute: typeof PilotoRoute
   PlanosRoute: typeof PlanosRoute
+  PrecosRoute: typeof PrecosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
   ConfiguracoesDiagnosticoRoute: typeof ConfiguracoesDiagnosticoRoute
@@ -748,74 +800,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/aprovacoes': {
-      id: '/aprovacoes'
-      path: '/aprovacoes'
-      fullPath: '/aprovacoes'
-      preLoaderRoute: typeof AprovacoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/areas-juridicas': {
-      id: '/areas-juridicas'
-      path: '/areas-juridicas'
-      fullPath: '/areas-juridicas'
-      preLoaderRoute: typeof AreasJuridicasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/debate': {
-      id: '/debate'
-      path: '/debate'
-      fullPath: '/debate'
-      preLoaderRoute: typeof DebateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/imobiliaria': {
-      id: '/imobiliaria'
-      path: '/imobiliaria'
-      fullPath: '/imobiliaria'
-      preLoaderRoute: typeof ImobiliariaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/minha-empresa': {
-      id: '/minha-empresa'
-      path: '/minha-empresa'
-      fullPath: '/minha-empresa'
-      preLoaderRoute: typeof MinhaEmpresaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/perfil': {
-      id: '/perfil'
-      path: '/perfil'
-      fullPath: '/perfil'
-      preLoaderRoute: typeof PerfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/planos': {
-      id: '/planos'
-      path: '/planos'
-      fullPath: '/planos'
-      preLoaderRoute: typeof PlanosRouteImport
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -825,277 +814,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/termos': {
-      id: '/termos'
-      path: '/termos'
-      fullPath: '/termos'
-      preLoaderRoute: typeof TermosRouteImport
+    '/precos': {
+      id: '/precos'
+      path: '/precos'
+      fullPath: '/precos'
+      preLoaderRoute: typeof PrecosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/agenda/': {
-      id: '/agenda/'
-      path: '/agenda'
-      fullPath: '/agenda/'
-      preLoaderRoute: typeof AgendaIndexRouteImport
+    '/planos': {
+      id: '/planos'
+      path: '/planos'
+      fullPath: '/planos'
+      preLoaderRoute: typeof PlanosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/assinaturas/': {
-      id: '/assinaturas/'
-      path: '/assinaturas'
-      fullPath: '/assinaturas/'
-      preLoaderRoute: typeof AssinaturasIndexRouteImport
+    '/piloto': {
+      id: '/piloto'
+      path: '/piloto'
+      fullPath: '/piloto'
+      preLoaderRoute: typeof PilotoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auditoria/': {
-      id: '/auditoria/'
-      path: '/auditoria'
-      fullPath: '/auditoria/'
-      preLoaderRoute: typeof AuditoriaIndexRouteImport
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/forgot-password': {
-      id: '/auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/auth/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/auth/google-callback': {
-      id: '/auth/google-callback'
-      path: '/google-callback'
-      fullPath: '/auth/google-callback'
-      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/auth/register': {
-      id: '/auth/register'
-      path: '/register'
-      fullPath: '/auth/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/auth/reset-password': {
-      id: '/auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/auth/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof AuthRouteRoute
-    }
-    '/bi/': {
-      id: '/bi/'
-      path: '/bi'
-      fullPath: '/bi/'
-      preLoaderRoute: typeof BiIndexRouteImport
+    '/minha-empresa': {
+      id: '/minha-empresa'
+      path: '/minha-empresa'
+      fullPath: '/minha-empresa'
+      preLoaderRoute: typeof MinhaEmpresaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/biblioteca-juridica/': {
-      id: '/biblioteca-juridica/'
-      path: '/biblioteca-juridica'
-      fullPath: '/biblioteca-juridica/'
-      preLoaderRoute: typeof BibliotecaJuridicaIndexRouteImport
+    '/imobiliaria': {
+      id: '/imobiliaria'
+      path: '/imobiliaria'
+      fullPath: '/imobiliaria'
+      preLoaderRoute: typeof ImobiliariaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/': {
-      id: '/configuracoes/'
-      path: '/configuracoes'
-      fullPath: '/configuracoes/'
-      preLoaderRoute: typeof ConfiguracoesIndexRouteImport
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/diagnostico': {
-      id: '/configuracoes/diagnostico'
-      path: '/configuracoes/diagnostico'
-      fullPath: '/configuracoes/diagnostico'
-      preLoaderRoute: typeof ConfiguracoesDiagnosticoRouteImport
+    '/debate': {
+      id: '/debate'
+      path: '/debate'
+      fullPath: '/debate'
+      preLoaderRoute: typeof DebateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/master': {
-      id: '/configuracoes/master'
-      path: '/configuracoes/master'
-      fullPath: '/configuracoes/master'
-      preLoaderRoute: typeof ConfiguracoesMasterRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/mcp': {
-      id: '/configuracoes/mcp'
-      path: '/configuracoes/mcp'
-      fullPath: '/configuracoes/mcp'
-      preLoaderRoute: typeof ConfiguracoesMcpRouteImport
+    '/areas-juridicas': {
+      id: '/areas-juridicas'
+      path: '/areas-juridicas'
+      fullPath: '/areas-juridicas'
+      preLoaderRoute: typeof AreasJuridicasRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/contratos/': {
-      id: '/contratos/'
-      path: '/contratos'
-      fullPath: '/contratos/'
-      preLoaderRoute: typeof ContratosIndexRouteImport
+    '/aprovacoes': {
+      id: '/aprovacoes'
+      path: '/aprovacoes'
+      fullPath: '/aprovacoes'
+      preLoaderRoute: typeof AprovacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/contratos/$contractId': {
-      id: '/contratos/$contractId'
-      path: '/contratos/$contractId'
-      fullPath: '/contratos/$contractId'
-      preLoaderRoute: typeof ContratosContractIdRouteImport
+    '/ajuda': {
+      id: '/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AjudaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/contratos/novo': {
-      id: '/contratos/novo'
-      path: '/contratos/novo'
-      fullPath: '/contratos/novo'
-      preLoaderRoute: typeof ContratosNovoRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/crm/': {
-      id: '/crm/'
-      path: '/crm'
-      fullPath: '/crm/'
-      preLoaderRoute: typeof CrmIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/crm/$clientId': {
-      id: '/crm/$clientId'
-      path: '/crm/$clientId'
-      fullPath: '/crm/$clientId'
-      preLoaderRoute: typeof CrmClientIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/documentos/': {
-      id: '/documentos/'
-      path: '/documentos'
-      fullPath: '/documentos/'
-      preLoaderRoute: typeof DocumentosIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/e2e/mcp': {
-      id: '/e2e/mcp'
-      path: '/e2e/mcp'
-      fullPath: '/e2e/mcp'
-      preLoaderRoute: typeof E2eMcpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/financeiro/': {
-      id: '/financeiro/'
-      path: '/financeiro'
-      fullPath: '/financeiro/'
-      preLoaderRoute: typeof FinanceiroIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ia/': {
-      id: '/ia/'
-      path: '/ia'
-      fullPath: '/ia/'
-      preLoaderRoute: typeof IaIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jurisprudencia/': {
-      id: '/jurisprudencia/'
-      path: '/jurisprudencia'
-      fullPath: '/jurisprudencia/'
-      preLoaderRoute: typeof JurisprudenciaIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/marketplace/': {
-      id: '/marketplace/'
-      path: '/marketplace'
-      fullPath: '/marketplace/'
-      preLoaderRoute: typeof MarketplaceIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ocr/': {
-      id: '/ocr/'
-      path: '/ocr'
-      fullPath: '/ocr/'
-      preLoaderRoute: typeof OcrIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pecas-juridicas/': {
-      id: '/pecas-juridicas/'
-      path: '/pecas-juridicas'
-      fullPath: '/pecas-juridicas/'
-      preLoaderRoute: typeof PecasJuridicasIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/': {
-      id: '/portal-cliente/'
-      path: '/portal-cliente'
-      fullPath: '/portal-cliente/'
-      preLoaderRoute: typeof PortalClienteIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/contratos': {
-      id: '/portal-cliente/contratos'
-      path: '/portal-cliente/contratos'
-      fullPath: '/portal-cliente/contratos'
-      preLoaderRoute: typeof PortalClienteContratosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/documentos': {
-      id: '/portal-cliente/documentos'
-      path: '/portal-cliente/documentos'
-      fullPath: '/portal-cliente/documentos'
-      preLoaderRoute: typeof PortalClienteDocumentosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/financeiro': {
-      id: '/portal-cliente/financeiro'
-      path: '/portal-cliente/financeiro'
-      fullPath: '/portal-cliente/financeiro'
-      preLoaderRoute: typeof PortalClienteFinanceiroRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/notificacoes': {
-      id: '/portal-cliente/notificacoes'
-      path: '/portal-cliente/notificacoes'
-      fullPath: '/portal-cliente/notificacoes'
-      preLoaderRoute: typeof PortalClienteNotificacoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/processos': {
-      id: '/portal-cliente/processos'
-      path: '/portal-cliente/processos'
-      fullPath: '/portal-cliente/processos'
-      preLoaderRoute: typeof PortalClienteProcessosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal-cliente/solicitacoes': {
-      id: '/portal-cliente/solicitacoes'
-      path: '/portal-cliente/solicitacoes'
-      fullPath: '/portal-cliente/solicitacoes'
-      preLoaderRoute: typeof PortalClienteSolicitacoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/processos/': {
-      id: '/processos/'
-      path: '/processos'
-      fullPath: '/processos/'
-      preLoaderRoute: typeof ProcessosIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/processos/$processId': {
-      id: '/processos/$processId'
-      path: '/processos/$processId'
-      fullPath: '/processos/$processId'
-      preLoaderRoute: typeof ProcessosProcessIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/relatorios/': {
-      id: '/relatorios/'
-      path: '/relatorios'
-      fullPath: '/relatorios/'
-      preLoaderRoute: typeof RelatoriosIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/whatsapp/': {
-      id: '/whatsapp/'
-      path: '/whatsapp'
-      fullPath: '/whatsapp/'
-      preLoaderRoute: typeof WhatsappIndexRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workflow/': {
@@ -1105,18 +919,277 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkflowIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/google-workspace/': {
-      id: '/configuracoes/google-workspace/'
-      path: '/configuracoes/google-workspace'
-      fullPath: '/configuracoes/google-workspace/'
-      preLoaderRoute: typeof ConfiguracoesGoogleWorkspaceIndexRouteImport
+    '/whatsapp/': {
+      id: '/whatsapp/'
+      path: '/whatsapp'
+      fullPath: '/whatsapp/'
+      preLoaderRoute: typeof WhatsappIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracoes/planos/': {
-      id: '/configuracoes/planos/'
-      path: '/configuracoes/planos'
-      fullPath: '/configuracoes/planos/'
-      preLoaderRoute: typeof ConfiguracoesPlanosIndexRouteImport
+    '/relatorios/': {
+      id: '/relatorios/'
+      path: '/relatorios'
+      fullPath: '/relatorios/'
+      preLoaderRoute: typeof RelatoriosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/processos/': {
+      id: '/processos/'
+      path: '/processos'
+      fullPath: '/processos/'
+      preLoaderRoute: typeof ProcessosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/': {
+      id: '/portal-cliente/'
+      path: '/portal-cliente'
+      fullPath: '/portal-cliente/'
+      preLoaderRoute: typeof PortalClienteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pecas-juridicas/': {
+      id: '/pecas-juridicas/'
+      path: '/pecas-juridicas'
+      fullPath: '/pecas-juridicas/'
+      preLoaderRoute: typeof PecasJuridicasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ocr/': {
+      id: '/ocr/'
+      path: '/ocr'
+      fullPath: '/ocr/'
+      preLoaderRoute: typeof OcrIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace/': {
+      id: '/marketplace/'
+      path: '/marketplace'
+      fullPath: '/marketplace/'
+      preLoaderRoute: typeof MarketplaceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jurisprudencia/': {
+      id: '/jurisprudencia/'
+      path: '/jurisprudencia'
+      fullPath: '/jurisprudencia/'
+      preLoaderRoute: typeof JurisprudenciaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ia/': {
+      id: '/ia/'
+      path: '/ia'
+      fullPath: '/ia/'
+      preLoaderRoute: typeof IaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro/': {
+      id: '/financeiro/'
+      path: '/financeiro'
+      fullPath: '/financeiro/'
+      preLoaderRoute: typeof FinanceiroIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documentos/': {
+      id: '/documentos/'
+      path: '/documentos'
+      fullPath: '/documentos/'
+      preLoaderRoute: typeof DocumentosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm/': {
+      id: '/crm/'
+      path: '/crm'
+      fullPath: '/crm/'
+      preLoaderRoute: typeof CrmIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contratos/': {
+      id: '/contratos/'
+      path: '/contratos'
+      fullPath: '/contratos/'
+      preLoaderRoute: typeof ContratosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/': {
+      id: '/configuracoes/'
+      path: '/configuracoes'
+      fullPath: '/configuracoes/'
+      preLoaderRoute: typeof ConfiguracoesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/biblioteca-juridica/': {
+      id: '/biblioteca-juridica/'
+      path: '/biblioteca-juridica'
+      fullPath: '/biblioteca-juridica/'
+      preLoaderRoute: typeof BibliotecaJuridicaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bi/': {
+      id: '/bi/'
+      path: '/bi'
+      fullPath: '/bi/'
+      preLoaderRoute: typeof BiIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auditoria/': {
+      id: '/auditoria/'
+      path: '/auditoria'
+      fullPath: '/auditoria/'
+      preLoaderRoute: typeof AuditoriaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assinaturas/': {
+      id: '/assinaturas/'
+      path: '/assinaturas'
+      fullPath: '/assinaturas/'
+      preLoaderRoute: typeof AssinaturasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agenda/': {
+      id: '/agenda/'
+      path: '/agenda'
+      fullPath: '/agenda/'
+      preLoaderRoute: typeof AgendaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/processos/$processId': {
+      id: '/processos/$processId'
+      path: '/processos/$processId'
+      fullPath: '/processos/$processId'
+      preLoaderRoute: typeof ProcessosProcessIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/solicitacoes': {
+      id: '/portal-cliente/solicitacoes'
+      path: '/portal-cliente/solicitacoes'
+      fullPath: '/portal-cliente/solicitacoes'
+      preLoaderRoute: typeof PortalClienteSolicitacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/processos': {
+      id: '/portal-cliente/processos'
+      path: '/portal-cliente/processos'
+      fullPath: '/portal-cliente/processos'
+      preLoaderRoute: typeof PortalClienteProcessosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/notificacoes': {
+      id: '/portal-cliente/notificacoes'
+      path: '/portal-cliente/notificacoes'
+      fullPath: '/portal-cliente/notificacoes'
+      preLoaderRoute: typeof PortalClienteNotificacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/financeiro': {
+      id: '/portal-cliente/financeiro'
+      path: '/portal-cliente/financeiro'
+      fullPath: '/portal-cliente/financeiro'
+      preLoaderRoute: typeof PortalClienteFinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/documentos': {
+      id: '/portal-cliente/documentos'
+      path: '/portal-cliente/documentos'
+      fullPath: '/portal-cliente/documentos'
+      preLoaderRoute: typeof PortalClienteDocumentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal-cliente/contratos': {
+      id: '/portal-cliente/contratos'
+      path: '/portal-cliente/contratos'
+      fullPath: '/portal-cliente/contratos'
+      preLoaderRoute: typeof PortalClienteContratosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/e2e/mcp': {
+      id: '/e2e/mcp'
+      path: '/e2e/mcp'
+      fullPath: '/e2e/mcp'
+      preLoaderRoute: typeof E2eMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm/$clientId': {
+      id: '/crm/$clientId'
+      path: '/crm/$clientId'
+      fullPath: '/crm/$clientId'
+      preLoaderRoute: typeof CrmClientIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contratos/novo': {
+      id: '/contratos/novo'
+      path: '/contratos/novo'
+      fullPath: '/contratos/novo'
+      preLoaderRoute: typeof ContratosNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contratos/$contractId': {
+      id: '/contratos/$contractId'
+      path: '/contratos/$contractId'
+      fullPath: '/contratos/$contractId'
+      preLoaderRoute: typeof ContratosContractIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/mcp': {
+      id: '/configuracoes/mcp'
+      path: '/configuracoes/mcp'
+      fullPath: '/configuracoes/mcp'
+      preLoaderRoute: typeof ConfiguracoesMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/master': {
+      id: '/configuracoes/master'
+      path: '/configuracoes/master'
+      fullPath: '/configuracoes/master'
+      preLoaderRoute: typeof ConfiguracoesMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/diagnostico': {
+      id: '/configuracoes/diagnostico'
+      path: '/configuracoes/diagnostico'
+      fullPath: '/configuracoes/diagnostico'
+      preLoaderRoute: typeof ConfiguracoesDiagnosticoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/google-callback': {
+      id: '/auth/google-callback'
+      path: '/google-callback'
+      fullPath: '/auth/google-callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/ia/gestora/': {
+      id: '/ia/gestora/'
+      path: '/ia/gestora'
+      fullPath: '/ia/gestora/'
+      preLoaderRoute: typeof IaGestoraIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuracoes/projuris-adv/': {
@@ -1126,11 +1199,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesProjurisAdvIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ia/gestora/': {
-      id: '/ia/gestora/'
-      path: '/ia/gestora'
-      fullPath: '/ia/gestora/'
-      preLoaderRoute: typeof IaGestoraIndexRouteImport
+    '/configuracoes/planos/': {
+      id: '/configuracoes/planos/'
+      path: '/configuracoes/planos'
+      fullPath: '/configuracoes/planos/'
+      preLoaderRoute: typeof ConfiguracoesPlanosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes/google-workspace/': {
+      id: '/configuracoes/google-workspace/'
+      path: '/configuracoes/google-workspace'
+      fullPath: '/configuracoes/google-workspace/'
+      preLoaderRoute: typeof ConfiguracoesGoogleWorkspaceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1159,14 +1239,18 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  AjudaRoute: AjudaRoute,
   AprovacoesRoute: AprovacoesRoute,
   AreasJuridicasRoute: AreasJuridicasRoute,
   DashboardRoute: DashboardRoute,
   DebateRoute: DebateRoute,
+  DemoRoute: DemoRoute,
   ImobiliariaRoute: ImobiliariaRoute,
   MinhaEmpresaRoute: MinhaEmpresaRoute,
   PerfilRoute: PerfilRoute,
+  PilotoRoute: PilotoRoute,
   PlanosRoute: PlanosRoute,
+  PrecosRoute: PrecosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
   ConfiguracoesDiagnosticoRoute: ConfiguracoesDiagnosticoRoute,

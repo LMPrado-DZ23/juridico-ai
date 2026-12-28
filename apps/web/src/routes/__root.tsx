@@ -1,3 +1,4 @@
+import { isPublicRoute } from "@/lib/public-route";
 import { QueryClient, QueryClientProvider, type Query } from "@tanstack/react-query";
 import {
   Outlet,
@@ -195,12 +196,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const isPublic =
-    pathname === "/" ||
-    pathname === "/areas-juridicas" ||
-    pathname === "/planos" ||
-    pathname === "/privacidade" ||
-    pathname === "/termos" ||
-    pathname.startsWith("/auth") ||
+    isPublicRoute(pathname) ||
     (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"));
 
   useEffect(() => {

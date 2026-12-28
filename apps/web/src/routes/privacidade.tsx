@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-const SITE_URL = "https://www.dz23juridico.com.br";
+const SITE_URL = "https://dz23juridico.com.br";
 
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
@@ -78,10 +78,10 @@ function PrivacyPage() {
           Você pode solicitar os direitos previstos no art. 18 da LGPD, observadas as hipóteses
           legais de retenção e as limitações aplicáveis, pelo canal{" "}
           <a
-            href="mailto:dpo@dz23juridico.com.br"
+            href="mailto:suporte@dz23juridico.com.br"
             className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
           >
-            dpo@dz23juridico.com.br
+            suporte@dz23juridico.com.br
           </a>
           .
         </p>
@@ -108,14 +108,14 @@ function PrivacyPage() {
           escolhas aplicáveis ao usuário.
         </p>
 
-        <h2 className="text-xl font-semibold">9. Encarregado (DPO)</h2>
+        <h2 className="text-xl font-semibold">9. Contato para privacidade</h2>
         <p>
-          Contato do Encarregado pelo Tratamento de Dados:{" "}
+          Para questões sobre privacidade, entre em contato pelo canal de suporte:{" "}
           <a
-            href="mailto:dpo@dz23juridico.com.br"
+            href="mailto:suporte@dz23juridico.com.br"
             className="text-violet-700 underline decoration-1 underline-offset-4 hover:text-violet-800"
           >
-            dpo@dz23juridico.com.br
+            suporte@dz23juridico.com.br
           </a>
           .
         </p>
