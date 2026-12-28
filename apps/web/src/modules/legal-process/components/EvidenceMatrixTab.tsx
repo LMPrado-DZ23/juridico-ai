@@ -7,7 +7,7 @@ import { PageState } from "@/components/legal-visual/PageState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
+import { AlertTriangle, FileSearch, Scale, ShieldAlert } from "lucide-react";
 import { ApiClientError, apiRequest } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
@@ -105,15 +105,6 @@ const ESTADOS_CITACAO: {
     descricao: "Em dúvida o validador marca NÃO CONFIRMADA com motivo; exige liberação humana.",
   },
 ];
-
-function varianteDoEfeito(
-  efeito: EfeitoExportacao,
-): "default" | "secondary" | "destructive" | "outline" {
-  if (efeito === "permite") return "default";
-  if (efeito === "alerta") return "secondary";
-  if (efeito === "bloqueia") return "destructive";
-  return "outline";
-}
 
 function BlocoIndisponivel({
   titulo,
