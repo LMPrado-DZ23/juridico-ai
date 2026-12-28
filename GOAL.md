@@ -337,7 +337,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 - Estado de citação só pelo validador determinístico; exportação pela tabela de estados (plano §14.3).
 - Aprovação humana com hash canônico, MFA e trilha append-only assinada; agente nunca aprova (plano §23).
 - MCP (plano §11; desligado no programa para PC, entra com o G-NUVEM): casos de área não liberada (plano §17.3) invisíveis; empresa só do token, escopos ∩ papel ∩ política da empresa ∩ acesso ao caso, desligado por padrão, respostas pseudonimizadas por padrão, dados sensíveis e de crianças e adolescentes nunca saem, escrita só em rascunho separado (nunca altera versão em revisão ou aprovada), revogação alcança tarefas em andamento, sem nenhuma ferramenta de aprovar, exportar, liberar citação ou aceitar inventário, toda chamada auditada.
-- Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados (plano §24).
+- Pseudonimização e inspeção de payload antes de qualquer provedor externo; dados sensíveis e de crianças marcados e bloqueados até o fim do piloto; no MCP, bloqueados sempre; depois do piloto, só pelas regras do plano §24.1.
 - Nenhuma chamada de modelo recebe os autos inteiros; completude de autos antes de fechar Grafo, debate, minuta, aprovação ou exportação (plano §12).
 - Sem protocolo, assinatura ou estratégia automáticos; sem afirmação de superioridade não verificada (plano §24.4, §1.3 e §2.3).
 - Programa para PC (plano §4): cliente em dia nunca é bloqueado; nenhum dado de caso chega à DZ23; o PC conectado não guarda autos, minutas nem chave (só o temporário cifrado do texto ainda não salvo, plano §10.1); banco e modelo local nunca escutam na rede; chaves de assinatura fora do repositório e do CI comum; proteção de sigilo, citação e aprovação igual à da Nuvem, com o limite da prova declarado.
@@ -346,7 +346,7 @@ Resumo do plano que nenhuma fatia pode quebrar (detalhes nas seções indicadas)
 ## 14. Definição de "pronto para piloto"
 
 - [ ] Toda linha **MUST** de `docs/MATRIZ_ACEITE.csv` com portão G-WEB-1, G-WEB-2, G-DESK, G-LOCAL-1, G-WEB-3 ou PILOTO em `CI_VERIFIED` ou `PASS` (plano §28 e §32.4). Linha com portão PILOTO é o que se prova **antes** de o piloto começar; o resultado do piloto é do FECHAMENTO_PILOTO. Os demais portões são contados à parte e não bloqueiam. SHOULD e COULD nunca bloqueiam.
-- [ ] RQ-53: exigida só para a conta (ChatGPT ou Claude) com autorização registrada no G3. Sem o registro, a função fica oculta e a linha sai como "não aplicável", com registro. É a única exceção (plano §32.4).
+- [ ] RQ-53: exigida só para a conta (ChatGPT ou Claude) com autorização registrada no G3. Sem o registro, a função fica oculta e a linha sai como `NAO_APLICAVEL`, com registro. É a única exceção (plano §32.4).
 - [ ] Matriz de interface (`docs/frontend/ACEITE.csv`) com as linhas MUST dos mesmos portões fechadas.
 - [ ] Portões **G-DESK**, **G-LOCAL-1** e **G-WEB-3** aprovados (plano §32.1 e §32.4; o G-LOCAL-1 depende da hospedagem mínima e da guarda de chaves contratadas pelo dono, plano §34.2): o programa instala; sem internet, faz tudo o que não depende dela, com o modelo local respondendo quando o cliente o escolheu; atualiza, faz cópia e restaura em outra máquina. G-LOCAL-2, G-NUVEM e G-MOB não são pré-requisitos do piloto (decisão OR4).
 - [ ] Zero achado crítico ou alto aberto nos revisores da §8 que não executaram o trabalho (Codex quando não for o executor, Qwen, Antigravity e Claude, este por `revisor-claude` ou sessão independente).
