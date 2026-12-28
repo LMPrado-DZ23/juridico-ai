@@ -99,8 +99,9 @@ export async function gotoAuthenticated(page: Page, path: string) {
 // O tour aparece depois da validacao do perfil. Aguarde sua abertura antes
 // de interagir com outros dialogos. O marcador existe apenas neste documento.
 export async function dismissFirstRunOverlays(page: Page) {
-  if (await page.evaluate(() => Reflect.get(window, "__e2eTourHandled") === true)) return;
   const tour = page.getByRole("button", { name: "Pular tour", exact: true });
+  const handled = await page.evaluate(() => Reflect.get(window, "__e2eTourHandled") === true);
+  if (handled && !(await tour.isVisible())) return;
   try {
     await tour.waitFor({ state: "visible", timeout: 5000 });
     await tour.click();

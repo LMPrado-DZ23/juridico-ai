@@ -10,6 +10,11 @@
 
 # CHECKPOINT — estado vivo do juridico-ai
 
+## PC-01 — tour tardio nos testes autenticados
+
+A evidência do navegador mostrou o tour interceptando cliques após auditoria ou recarga. Os testes voltam a verificar o tour nesses pontos. O emulador Android também perdeu conexão com o Maestro em uma execução, sem alteração no módulo móvel. CI novo pendente.
+
+
 ## PC-01 — navegação dos testes entre telas
 
 O CI ainda falhou na sessão do cenário W-1 após navegação sintética. O teste deixa de disparar um evento de histórico adicional. O cenário de paginação com auditoria de acessibilidade recebe um limite maior após exceder 60 segundos no CI. As verificações continuam obrigatórias. Novo CI pendente.

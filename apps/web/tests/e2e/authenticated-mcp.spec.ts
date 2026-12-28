@@ -1154,6 +1154,7 @@ test.describe("Central MCP autenticada", () => {
     );
 
     await reloadAuthenticated(page);
+    await dismissFirstRunOverlays(page);
     await expect(page.getByText("Carregando permissões…", { exact: true })).toHaveCount(0, {
       timeout: 15_000,
     });

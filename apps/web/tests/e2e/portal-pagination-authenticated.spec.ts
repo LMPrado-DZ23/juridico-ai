@@ -232,6 +232,7 @@ test.describe("Portal autenticado — navegação paginada", () => {
     await expect(page.getByText("Página 1 de 2")).toBeVisible();
     const axeResults = await new AxeBuilder({ page }).analyze();
     expect(axeResults.violations).toEqual([]);
+    await dismissFirstRunOverlays(page);
 
     await page.getByRole("button", { name: "Ir para a próxima página" }).click();
     await expect(page.getByText("Processo sintético 21")).toBeVisible();
