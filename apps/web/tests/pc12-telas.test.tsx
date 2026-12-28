@@ -31,15 +31,13 @@ describe("PC-12 nas telas", () => {
     mocks.online.mockReturnValue(true);
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockImplementation(
-          async () =>
-            new Response(JSON.stringify({ detail: "backend: falha interna" }), {
-              status: 500,
-              headers: { "content-type": "application/json" },
-            }),
-        ),
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(JSON.stringify({ detail: "backend: falha interna" }), {
+            status: 500,
+            headers: { "content-type": "application/json" },
+          }),
+      ),
     );
   });
 
