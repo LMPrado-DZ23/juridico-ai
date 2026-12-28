@@ -3162,3 +3162,9 @@ PC-01: CI da API, guardiao e build desktop aprovados no SHA 11c2e1c. E2E autenti
 Base 784f9cc. Corrigidos seletores ambiguos de repeticao e a fixture JWT sintetica do cenario W-1. O decodificador do SDK exige tres segmentos Base64URL validos. O teste usa assinatura sintetica exclusiva. `git diff --check`: PASS. Typecheck local: NOT_VERIFIED, instalacao interrompida por arquivos incompletos no Windows. CI e pareceres no novo SHA permanecem pendentes.
 
 Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produto 0/194 MUST, interface 0/112 MUST. Estimativa [H] PC-01 1-3 dias uteis condicionada ao CI e pareceres, confianca baixa. Risco principal: revisores exigidos e E2E remoto.
+
+## PC-16 — comparação na área de minutas
+
+O seletor compara duas versões retornadas pelo contrato existente para a empresa e a minuta atuais. Não compara texto local ainda não salvo. A consulta permanece paginada e a comparação fica limitada às versões da página disponível.
+
+Evidências locais — 16/16 testes focados aprovados, TypeScript aprovado e ESLint focal aprovado. A primeira execução do teste falhou por um seletor ambíguo; o teste foi corrigido e repetido. Homologação visual, CI e pareceres exigidos ainda pendentes. G-WEB-1 aberto. Indicador oficial indisponível até PC-10, prévia de interface 0/112 MUST verificados. Estimativa [H] baixa confiança, condicionada aos portões e revisões.

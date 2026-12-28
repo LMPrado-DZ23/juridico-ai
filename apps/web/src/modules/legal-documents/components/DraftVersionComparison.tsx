@@ -1,8 +1,11 @@
 import { useId } from "react";
-import type { z } from "zod";
-import type { DraftVersionSchema } from "../contracts/draft";
 
-export type ComparedDraftVersion = Readonly<z.infer<typeof DraftVersionSchema>>;
+export type ComparedDraftVersion = Readonly<{
+  id?: string;
+  draft_id: string;
+  version: number;
+  content: string;
+}>;
 
 type Props = {
   previous: ComparedDraftVersion;
@@ -15,8 +18,9 @@ const MAX_COMPARISON_CELLS = 40_000;
 
 // A comparação por linhas preserva a ordem e as linhas vazias dos textos recebidos.
 function compareLines(before: string[], after: string[]): Change[] {
-  const lengths = Array.from({ length: before.length + 1 }, () =>
-    new Uint32Array(after.length + 1),
+  const lengths = Array.from(
+    { length: before.length + 1 },
+    () => new Uint32Array(after.length + 1),
   );
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
@@ -24,9 +28,7 @@ function compareLines(before: string[], after: string[]): Change[] {
       const next = lengths[i + 1];
       if (!row || !next) throw new Error("Invalid comparison dimensions");
       row[j] =
-        before[i] === after[j]
-          ? 1 + (next[j + 1] ?? 0)
-          : Math.max(next[j] ?? 0, row[j + 1] ?? 0);
+        before[i] === after[j] ? 1 + (next[j + 1] ?? 0) : Math.max(next[j] ?? 0, row[j + 1] ?? 0);
     }
   }
 
@@ -53,11 +55,9 @@ export function DraftVersionComparison({ previous, current }: Props) {
   const headingId = useId();
 
   if (
-    !previous.id ||
-    !current.id ||
     !previous.draft_id ||
     previous.draft_id !== current.draft_id ||
-    previous.id === current.id ||
+    (Boolean(previous.id) && previous.id === current.id) ||
     previous.version === current.version
   ) {
     return (
@@ -93,7 +93,7 @@ export function DraftVersionComparison({ previous, current }: Props) {
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {[previous, current].map((version) => (
-              <section key={version.id} className="min-w-0 space-y-2">
+              <section key={version.version} className="min-w-0 space-y-2">
                 <h3 className="font-medium">Versão {version.version}</h3>
                 <pre className="whitespace-pre-wrap break-words text-sm">{version.content}</pre>
               </section>

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DraftVersionComparison } from "./DraftVersionComparison";
 import { DraftVersionEditor, DraftValidationError } from "./DraftVersionEditor";
 import { draftWorkspaceService } from "../services/draftWorkspaceService";
 import { ApiClientError } from "@/services/api-client";
@@ -45,6 +46,7 @@ export function DraftWorkspace({
   const [history, setHistory] = useState<(string | null)[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [version, setVersion] = useState<number | null>(null);
+  const [comparison, setComparison] = useState<{ draftId: string; version: number } | null>(null);
   const [pinned, setPinned] = useState<DraftWorkspaceVersion | null>(null);
   const [versionCursor, setVersionCursor] = useState<string | null>(null);
   const [versionHistory, setVersionHistory] = useState<(string | null)[]>([]);
@@ -125,6 +127,18 @@ export function DraftWorkspace({
   const current = versions.isError
     ? undefined
     : versions.data?.items.find((item) => version === null || item.version === version);
+  const comparisonVersions =
+    !versions.isError && online
+      ? (versions.data?.items ?? []).filter(
+          (item) => item.draft_id === selected && item.company_id === companyId,
+        )
+      : [];
+  const comparisonVersion =
+    comparison?.draftId === selected
+      ? comparisonVersions.find(
+          (item) => item.version === comparison.version && item.version !== current?.version,
+        )
+      : undefined;
   const confirmed = confirmedVersion?.draft_id === selected ? confirmedVersion : null;
   const editorVersion = pinned?.draft_id === selected ? pinned : (confirmed ?? current);
   const remoteCurrent = versions.data?.current_version;
@@ -254,6 +268,7 @@ export function DraftWorkspace({
     if (locked || selected === id || !mayNavigate()) return;
     navigationEpoch.current += 1;
     setSelected(id);
+    setComparison(null);
     setMinimumVersion(null);
     setConfirmedVersion(null);
     setConflict(false);
@@ -476,6 +491,35 @@ export function DraftWorkspace({
                   </Button>
                 </nav>
               </>
+            )}
+            {current && comparisonVersions.length > 1 && (
+              <section aria-label="Comparação de versões" className="space-y-3">
+                <Label htmlFor="compare-draft-version">Comparar a versão aberta com</Label>
+                <select
+                  id="compare-draft-version"
+                  className="block rounded-md border bg-background p-2"
+                  value={comparisonVersion?.version ?? ""}
+                  disabled={locked}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setComparison(
+                      value === "" ? null : { draftId: current.draft_id, version: Number(value) },
+                    );
+                  }}
+                >
+                  <option value="">Selecione uma versão</option>
+                  {comparisonVersions
+                    .filter((item) => item.version !== current.version)
+                    .map((item) => (
+                      <option key={item.version} value={item.version}>
+                        Versão {item.version}
+                      </option>
+                    ))}
+                </select>
+                {comparisonVersion && comparisonVersion.version !== current.version && (
+                  <DraftVersionComparison previous={comparisonVersion} current={current} />
+                )}
+              </section>
             )}
             {editorVersion && (
               <DraftVersionEditor

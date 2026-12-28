@@ -281,3 +281,24 @@ describe("área proposta de minutas", () => {
     expect(screen.queryByRole("button", { name: "Repetir mesma operação" })).toBeNull();
   });
 });
+
+it("compara somente versões retornadas para a minuta selecionada", async () => {
+  const service = setup();
+  service.versions.mockResolvedValue({
+    company_id: "empresa-a",
+    draft_id: "minuta-a",
+    current_version: 2,
+    items: [version, { ...version, version: 1, content: "Texto anterior" }],
+    next_cursor: null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: /Contestação/ }));
+  const selector = await screen.findByLabelText("Comparar a versão aberta com");
+  fireEvent.change(selector, { target: { value: "1" } });
+  expect(await screen.findByRole("heading", { name: "Comparar versões" })).toBeVisible();
+  expect(screen.getByText("Texto anterior")).toBeVisible();
+  expect(screen.getByLabelText("Comparação de versões").querySelector("ins")).toHaveTextContent(
+    "Texto autorizado",
+  );
+  fireEvent.change(selector, { target: { value: "" } });
+  expect(screen.queryByRole("heading", { name: "Comparar versões" })).toBeNull();
+});
