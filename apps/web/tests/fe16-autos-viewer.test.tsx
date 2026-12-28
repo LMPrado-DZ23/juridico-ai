@@ -11,7 +11,9 @@ describe("FE-16-02 visualizador de autos", () => {
   it("expõe explicitamente a indisponibilidade do contrato sem inventar páginas ou referências", () => {
     render(<AutosViewer processId="processo-sintetico" />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Ainda não é possível abrir as páginas dos autos");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Ainda não é possível abrir as páginas dos autos",
+    );
     expect(screen.getByRole("status")).toHaveTextContent(
       "Nenhuma página ou referência foi carregada",
     );

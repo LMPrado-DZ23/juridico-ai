@@ -29,10 +29,18 @@ describe("PC-12 nas telas", () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     mocks.session.mockResolvedValue({ data: { session: null }, error: null });
     mocks.online.mockReturnValue(true);
-    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response(
-      JSON.stringify({ detail: "backend: falha interna" }),
-      { status: 500, headers: { "content-type": "application/json" } },
-    )));
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementation(
+          async () =>
+            new Response(JSON.stringify({ detail: "backend: falha interna" }), {
+              status: 500,
+              headers: { "content-type": "application/json" },
+            }),
+        ),
+    );
   });
 
   afterEach(() => {
@@ -54,25 +62,35 @@ describe("PC-12 nas telas", () => {
   it("apresenta falta de conexão na matriz sem mensagem genérica", () => {
     mocks.online.mockReturnValue(false);
     const { container } = render(
-      <QueryClientProvider client={client}><EvidenceMatrixTab processId="caso-sintetico" /></QueryClientProvider>,
+      <QueryClientProvider client={client}>
+        <EvidenceMatrixTab processId="caso-sintetico" />
+      </QueryClientProvider>,
     );
     expect(screen.getByText("Matriz indisponível sem conexão")).toBeVisible();
-    expect(screen.getByText("A conexão está indisponível. Nenhuma consulta foi iniciada.")).toBeVisible();
+    expect(
+      screen.getByText("A conexão está indisponível. Nenhuma consulta foi iniciada."),
+    ).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
   it("distingue falha de conexão do serviço na matriz", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Falha interna")));
     const { container } = render(
-      <QueryClientProvider client={client}><EvidenceMatrixTab processId="caso-sintetico" /></QueryClientProvider>,
+      <QueryClientProvider client={client}>
+        <EvidenceMatrixTab processId="caso-sintetico" />
+      </QueryClientProvider>,
     );
-    expect(await screen.findByText("Não foi possível conectar ao serviço. Tente novamente.")).toBeVisible();
+    expect(
+      await screen.findByText("Não foi possível conectar ao serviço. Tente novamente."),
+    ).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
   it("protege a mensagem de falha do inventário", async () => {
     const { container } = render(
-      <QueryClientProvider client={client}><InventoryTab processId="caso-sintetico" /></QueryClientProvider>,
+      <QueryClientProvider client={client}>
+        <InventoryTab processId="caso-sintetico" />
+      </QueryClientProvider>,
     );
     await screen.findByRole("alert");
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
@@ -80,7 +98,9 @@ describe("PC-12 nas telas", () => {
 
   it("protege a mensagem de falha da ficha do caso", async () => {
     const { container } = render(
-      <QueryClientProvider client={client}><ProcessDetailsPage /></QueryClientProvider>,
+      <QueryClientProvider client={client}>
+        <ProcessDetailsPage />
+      </QueryClientProvider>,
     );
     await screen.findByRole("heading", { name: "Detalhes indisponíveis" });
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);

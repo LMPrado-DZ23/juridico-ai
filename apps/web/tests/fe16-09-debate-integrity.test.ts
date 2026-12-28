@@ -11,7 +11,9 @@ describe("FE-16-09 integridade da sala de debate", () => {
   it("não apresenta o motor de debate como operacional sem contrato homologado", () => {
     expect(source).toContain("Debate planejado, ainda não homologado");
     expect(source).toContain("Nenhuma rodada foi executada");
-    expect(source).toContain("Acesso autorizado por escritório para criar, consultar e controlar sessões.");
+    expect(source).toContain(
+      "Acesso autorizado por escritório para criar, consultar e controlar sessões.",
+    );
     expect(source).not.toContain("api/v1/debates");
     expect(source).not.toContain("useMutation");
     expect(source).not.toContain("provedoresQuery");

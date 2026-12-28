@@ -47,7 +47,8 @@ export function AutosViewer({ processId }: { processId: string }) {
             Referências
           </h2>
           <p className="text-xs text-muted-foreground">
-            As referências com versão, página e posição do trecho aparecerão após a validação das citações.
+            As referências com versão, página e posição do trecho aparecerão após a validação das
+            citações.
           </p>
         </div>
       </CardContent>

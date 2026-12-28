@@ -88,8 +88,7 @@ function mensagemDoErro(error: unknown): { titulo: string; descricao: string } {
 
   return {
     titulo: "Não foi possível consultar o inventário",
-    descricao:
-      "O serviço não retornou uma resposta válida. Tente novamente.",
+    descricao: "O serviço não retornou uma resposta válida. Tente novamente.",
   };
 }
 

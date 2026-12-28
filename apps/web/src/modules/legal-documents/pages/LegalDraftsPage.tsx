@@ -126,7 +126,9 @@ export default function LegalDraftsPage({
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p>
-                  A edição e a aprovação dependem de acesso autorizado, controle de versões e registro das ações. Em caso de falha, confira o estado da operação antes de tentar novamente.
+                  A edição e a aprovação dependem de acesso autorizado, controle de versões e
+                  registro das ações. Em caso de falha, confira o estado da operação antes de tentar
+                  novamente.
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
                   {isQueue ? (

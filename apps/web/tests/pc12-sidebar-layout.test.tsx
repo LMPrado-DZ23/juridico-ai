@@ -8,9 +8,17 @@ const rota = vi.hoisted(() => ({ pathname: "/processos", navigate: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: rota.pathname }),
   useNavigate: () => rota.navigate,
-  Link: ({ to, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  Link: ({
+    to,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & {
     to: string;
-  }) => <a href={to} {...props}>{children}</a>,
+  }) => (
+    <a href={to} {...props}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock("../src/hooks/use-auth", () => ({
   useAuth: () => ({
@@ -31,7 +39,9 @@ describe("PC-12 montagem do SidebarLayout", () => {
   let client: QueryClient;
   const layout = () => (
     <QueryClientProvider client={client}>
-      <SidebarLayout><main id="conteudo-principal">Conteúdo de teste</main></SidebarLayout>
+      <SidebarLayout>
+        <main id="conteudo-principal">Conteúdo de teste</main>
+      </SidebarLayout>
     </QueryClientProvider>
   );
 
@@ -67,7 +77,9 @@ describe("PC-12 montagem do SidebarLayout", () => {
     expect(await screen.findByText("Você está sem conexão de rede.")).toBeVisible();
     rota.pathname = "/processos/caso-sintetico";
     view.rerender(layout());
-    await waitFor(() => expect(screen.queryByText("Você está sem conexão de rede.")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText("Você está sem conexão de rede.")).not.toBeInTheDocument(),
+    );
     expect(screen.getByText("Conteúdo de teste")).toBeVisible();
   });
 });

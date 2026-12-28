@@ -114,19 +114,30 @@ function varianteDoEfeito(
   return "outline";
 }
 
-function BlocoIndisponivel({ titulo, erro, mensagemPersonalizada }: { titulo: string; erro: unknown; mensagemPersonalizada?: string }) {
-  const mensagem = mensagemPersonalizada ?? (
-    erro instanceof ApiClientError && erro.kind === "offline"
+function BlocoIndisponivel({
+  titulo,
+  erro,
+  mensagemPersonalizada,
+}: {
+  titulo: string;
+  erro: unknown;
+  mensagemPersonalizada?: string;
+}) {
+  const mensagem =
+    mensagemPersonalizada ??
+    (erro instanceof ApiClientError && erro.kind === "offline"
       ? "Não foi possível conectar ao serviço. Tente novamente."
-      : erro ? "Não foi possível consultar os dados. Tente novamente." : "Sem resposta do servidor."
-  );
+      : erro
+        ? "Não foi possível consultar os dados. Tente novamente."
+        : "Sem resposta do servidor.");
   return (
     <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
       <p className="mt-1">{mensagem}</p>
       <p className="mt-2 text-xs">
-        Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver disponível.
+        Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
+        disponível.
       </p>
     </div>
   );

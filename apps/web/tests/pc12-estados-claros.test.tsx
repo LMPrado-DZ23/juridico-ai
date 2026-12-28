@@ -19,7 +19,11 @@ describe("PC-12 — estados em português claro", () => {
   });
 
   it("não confunde identificadores internos com texto da interface", () => {
-    const { container } = render(<div data-testid="backend"><span hidden>mock</span>Sem conexão</div>);
+    const { container } = render(
+      <div data-testid="backend">
+        <span hidden>mock</span>Sem conexão
+      </div>,
+    );
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
@@ -27,11 +31,18 @@ describe("PC-12 — estados em português claro", () => {
     const { container, rerender } = render(<LoadingState />);
     expect(screen.getByText("Carregando...")).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
-    rerender(<EmptyState title="Nenhum arquivo encontrado" description="Os arquivos deste caso aparecerão aqui." />);
+    rerender(
+      <EmptyState
+        title="Nenhum arquivo encontrado"
+        description="Os arquivos deste caso aparecerão aqui."
+      />,
+    );
     expect(screen.getByText("Nenhum arquivo encontrado")).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
     rerender(<AutosViewer processId="caso-sintetico" />);
-    expect(screen.getByRole("status")).toHaveTextContent("Nenhuma página ou referência foi carregada");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Nenhuma página ou referência foi carregada",
+    );
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
   });
 
@@ -42,9 +53,10 @@ describe("PC-12 — estados em português claro", () => {
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
     rede.mockReturnValue(true);
     fireEvent(window, new Event("online"));
-    await waitFor(() => expect(screen.queryByText("Debate indisponível sem conexão")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText("Debate indisponível sem conexão")).not.toBeInTheDocument(),
+    );
     expect(screen.getByText("Debate planejado, ainda não homologado")).toBeVisible();
     expect(termosProibidosNoTexto(textoDaInterface(container))).toEqual([]);
-
   });
 });

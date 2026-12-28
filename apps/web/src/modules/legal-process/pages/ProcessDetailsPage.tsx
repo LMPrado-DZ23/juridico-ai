@@ -46,8 +46,7 @@ import { ApiClientError } from "@/services/api-client";
 function RelatedUnavailable({ resource }: { resource: string }) {
   return (
     <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
-      {resource} indisponíveis neste momento. Nenhum dado foi
-      carregado.
+      {resource} indisponíveis neste momento. Nenhum dado foi carregado.
     </div>
   );
 }
@@ -540,8 +539,7 @@ export function ProcessDetailsPage() {
                         className="mb-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
                         role="status"
                       >
-                        Tarefas indisponíveis no momento. Nenhuma
-                        tarefa foi carregada.
+                        Tarefas indisponíveis no momento. Nenhuma tarefa foi carregada.
                       </div>
                     ) : null}
                     <div className="flex gap-3 flex-wrap">
@@ -685,8 +683,7 @@ export function ProcessDetailsPage() {
                       className="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
                       role="status"
                     >
-                      Anotações indisponíveis no momento. Nenhuma
-                      anotação foi carregada.
+                      Anotações indisponíveis no momento. Nenhuma anotação foi carregada.
                     </div>
                   ) : annotations.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground italic">

@@ -30,7 +30,12 @@ describe("PC-12 origem da conexão", () => {
   });
 
   it("inclui casos e peças quando a API é remota", () => {
-    for (const caminho of ["/processos", "/processos/caso-sintetico", "/pecas-juridicas", "/aprovacoes"]) {
+    for (const caminho of [
+      "/processos",
+      "/processos/caso-sintetico",
+      "/pecas-juridicas",
+      "/aprovacoes",
+    ]) {
       expect(usaInternet(caminho, "https://api.exemplo.test")).toBe(true);
       expect(usaInternet(caminho, "http://127.0.0.1:8000")).toBe(false);
       expect(usaInternet(caminho, undefined, undefined)).toBe(true);
@@ -41,7 +46,12 @@ describe("PC-12 origem da conexão", () => {
   it("atualiza o aviso ao navegar e ao reconectar, sem bloquear a página", async () => {
     const rede = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
     function Pagina({ caminho, base }: { caminho: string; base: string }) {
-      return <>{usaInternet(caminho, base) && <OfflineBanner />}<main>{caminho}</main></>;
+      return (
+        <>
+          {usaInternet(caminho, base) && <OfflineBanner />}
+          <main>{caminho}</main>
+        </>
+      );
     }
     const { rerender } = render(<Pagina caminho="/processos" base="https://api.exemplo.test" />);
     await screen.findByRole("status");

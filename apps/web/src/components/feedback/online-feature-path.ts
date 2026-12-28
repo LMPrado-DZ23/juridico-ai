@@ -22,13 +22,14 @@ export function origemDoServico(
 }
 
 // Serviços externos podem exigir internet mesmo quando a API principal usa loopback.
-const caminhosExternos = ["/jurisprudencia", "/integracoes", "/configuracoes/integracoes", "/whatsapp"];
+const caminhosExternos = [
+  "/jurisprudencia",
+  "/integracoes",
+  "/configuracoes/integracoes",
+  "/whatsapp",
+];
 
-export function usaInternet(
-  caminho: string,
-  baseConfigurada?: string,
-  origemPagina?: string,
-) {
+export function usaInternet(caminho: string, baseConfigurada?: string, origemPagina?: string) {
   if (caminhosExternos.some((base) => caminho === base || caminho.startsWith(base + "/"))) {
     return true;
   }
