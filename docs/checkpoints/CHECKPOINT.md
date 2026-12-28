@@ -3176,3 +3176,7 @@ Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produt
 ## PC-01 — nova tentativa do E2E offline
 
 O run 52368013933 voltou a falhar no Chromium autenticado, embora API e guardião tenham passado. O trace confirmou ausência do aviso após abrir a aba durante a desconexão. O cenário agora abre o debate com rede e testa a transição para offline com o painel montado. Novo CI e pareceres pendentes.
+
+## PC-14 — validação local do inventário
+
+Inventário e descarte de formulário passaram em 8/8 testes focados, TypeScript e ESLint focal. A tentativa de build gerou os bundles e prerenderizou 8 páginas, mas o processo Vite permaneceu ativo após a saída de prerenderização. Foi encerrado somente o processo desta execução. Build completo sem código de saída aprovado: NOT_VERIFIED. CI do SHA entregue, revisão independente e comparação visual pendentes.

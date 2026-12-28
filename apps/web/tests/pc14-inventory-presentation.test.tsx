@@ -16,7 +16,11 @@ function renderInventario() {
   clientes.push(client);
   return render(
     <QueryClientProvider client={client}>
-      <InventoryTab processId="caso-sintetico" userId="usuario-sintetico" companyId="empresa-sintetica" />
+      <InventoryTab
+        processId="caso-sintetico"
+        userId="usuario-sintetico"
+        companyId="empresa-sintetica"
+      />
     </QueryClientProvider>,
   );
 }
