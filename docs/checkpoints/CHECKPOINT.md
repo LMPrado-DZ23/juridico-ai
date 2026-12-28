@@ -3067,3 +3067,7 @@ Evidência local: git diff --check PASS (0); typecheck e Vitest NOT_VERIFIED (ex
 ### PC-11 — correção de formatação do CI
 
 O run 52230092400 indicou falha no passo de lint Web no SHA 4b3ba95946510d022fd1409f0ef4b8a844a98d45. A checagem local de Prettier identificou quatro arquivos e a formatação foi aplicada. Prettier --check dos arquivos da fatia passou, exit 0. Novo CI necessário.
+
+## PC11 — correção de rótulo após CI
+
+O CI Web passou. Os três navegadores falharam porque dois campos tinham o mesmo nome acessível “Fonte”. O campo de validação passa a se chamar “Fonte da citação”, preservando “Fonte” na pesquisa. Nova execução de CI necessária.

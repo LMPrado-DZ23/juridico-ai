@@ -427,7 +427,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <label htmlFor={`${fieldId}-fonte`} className="text-sm font-medium">
-                Fonte
+                Fonte da citação
               </label>
               <Input
                 id={`${fieldId}-fonte`}
