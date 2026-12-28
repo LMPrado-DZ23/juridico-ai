@@ -3143,3 +3143,13 @@ Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denomin
 Merge de passkeys iniciado sobre a fase atualizada pelo PR 20. O Plano Mestre da fase foi preservado e o ADR-022 veio da branch integrada. A ficha de processo e seus testes foram alinhados à versão de origem. O encerramento de sessão mantém a tentativa de revogação e limpa a consulta local.
 
 Validação local do plano: 8 testes aprovados. A instalação de dependências Web não terminou e foi interrompida após mais de dez minutos sem saída. Testes Web e revisão independente da integração seguem pendentes. Não promover o aceite até verificar o CI do novo SHA e os pareceres exigidos. G-WEB-1 permanece aberto.
+
+## PC-01 — correção do CI de 28/12/2026
+
+Branch fatia/pc-01-integracao, base 555a386. O CI apontou formatação Python, importação de componente inexistente na raiz Web e incompatibilidade entre o guardião legado e as seções do plano novo. A raiz deixou de renderizar o componente inexistente. As preferências permanecem disponíveis no rodapé e nas configurações.
+
+O guardião legado consulta o plano histórico por SHA fixo apenas para validar sua referência histórica. O plano vigente é verificado separadamente por check:plano. A PC-10 fará a reconciliação da matriz nova com o plano vigente. Nenhum requisito foi dispensado.
+
+Validação local — 22 testes do guardião, check:plano com 8 testes e ruff dos dois arquivos da API aprovados. Testes Web e build aguardam CI do novo SHA. Qwen e Antigravity ainda sem parecer válido nesta rodada. O portão G-WEB-1 permanece aberto.
+
+A matriz de produto ainda não está integrada à fase. Indicador oficial do produto inteiro indisponível até PC-10. Prévia da matriz de interface em preparação na PC-10 — 0/112 MUST verificados. Estimativa [H] de 1–3 dias úteis para concluir a integração PC-01 após disponibilidade dos revisores e CI, com baixa confiança. Maior risco é a indisponibilidade dos pareceres exigidos.

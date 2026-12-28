@@ -515,6 +515,21 @@ def bootstrap_projection(name, before, reference, plan, candidate=False):
     return result
 
 
+LEGACY_PLAN_SHA = '3cace461728eab635ce80094bacacdbb06964cef'
+PLAN_PATH = 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md'
+
+
+def legacy_plan(plan, head):
+    """O guard legado valida seu contrato histórico contra o plano imutável.
+    O plano novo é conferido pelo verificador próprio da PC-10.
+    """
+    if '### 32.5 Janela do programa' not in plan:
+        return plan
+    if not git_ancestor(LEGACY_PLAN_SHA, head):
+        raise ValueError('Plano histórico fora do histórico autorizado')
+    return git('show', f'{LEGACY_PLAN_SHA}:{PLAN_PATH}').decode('utf-8-sig')
+
+
 def secure_main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--ci', action='store_true')
@@ -554,6 +569,7 @@ def secure_main():
         plan = base_file(base, 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md')
         if plan is None:
             raise ValueError('Plano ausente na base')
+        plan = legacy_plan(plan, head)
         # A ausência de um arquivo no evento não determina o bootstrap.
         # A referência inicial e o plano pertencem à base fixa da fase.
         reference = trusted_reference()

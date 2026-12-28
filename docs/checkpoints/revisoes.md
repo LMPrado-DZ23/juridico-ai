@@ -657,3 +657,7 @@ Qwen qwen3.8-flash revisou o diff da integração. Foram ajustados carregamento,
 ## PC-13 — revisão após merge
 
 Revisão independente identificou que Segurança e Meu perfil podiam levar a uma rota negada e que buscas com dois módulos podiam priorizar o segundo termo. As guardas foram alinhadas e o ranking passou a respeitar a ordem da consulta. Reteste focal local aprovado; CI do novo SHA pendente. A revisão visual autenticada permanece pendente.
+
+## PC-01 — correções do CI, 28/12/2026
+
+Revisão independente das correções em andamento. O parecer Qwen e o parecer Antigravity exigidos pelo GOAL ainda não foram obtidos nesta rodada. Não há aprovação integral da fatia.

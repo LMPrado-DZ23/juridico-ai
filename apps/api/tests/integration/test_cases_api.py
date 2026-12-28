@@ -221,7 +221,8 @@ def test_deadline_filter_lists_only_own_case_when_both_tenants_have_matching_dea
             path = f"/api/v1/casos/{case_id}/prazos-confirmados"
             deadline_id = str(uuid4())
             response = client.post(
-                path, headers=headers,
+                path,
+                headers=headers,
                 json={"id": deadline_id, "due_date": "2097-06-15", "confirmed": True},
             )
             assert response.status_code == 200
@@ -229,7 +230,8 @@ def test_deadline_filter_lists_only_own_case_when_both_tenants_have_matching_dea
 
         for index, (case_id, headers) in enumerate(contexts):
             response = client.get(
-                "/api/v1/casos", headers=headers,
+                "/api/v1/casos",
+                headers=headers,
                 params={"prazo_confirmado_de": "2097-06-15", "prazo_confirmado_ate": "2097-06-15"},
             )
             assert response.status_code == 200

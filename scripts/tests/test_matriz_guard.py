@@ -89,7 +89,7 @@ class MatrixGuardTests(unittest.TestCase):
             guard.parse('id,prioridade\nA,MUST\nA,SHOULD\n')
 
     def test_bootstrap_preserves_protected_fields(self):
-        plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
+        plan = guard.legacy_plan((guard.ROOT / guard.PLAN_PATH).read_text(encoding='utf8'), guard.git('rev-parse', 'HEAD').decode().strip())
         reference = guard.trusted_reference()
         before = guard.baseline()
         # A matriz de produto ainda pode não existir no checkout da fase.
@@ -230,6 +230,7 @@ class MatrixGuardTests(unittest.TestCase):
             for path in [plan_path, guard.FILES['frontend'], 'scripts/matriz-guard-reference.json']:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes((guard.ROOT / path).read_bytes())
+            (root / plan_path).write_bytes(guard.git('show', f'{guard.LEGACY_PLAN_SHA}:{plan_path}'))
             fixture = (guard.ROOT / 'scripts/tests/fixtures/plan-325-candidato.md').read_text(encoding='utf8')
             original = (root / plan_path).read_text(encoding='utf8').split('\n## 32. ', 1)[0]
             front = root / guard.FILES['frontend']
@@ -455,7 +456,7 @@ class MatrixGuardTests(unittest.TestCase):
                 self.assertEqual(row['estado'], 'NOT_VERIFIED')
                 self.assertTrue(guard.official_addition(key, row, fixture))
                 self.assertFalse(guard.official_addition(key, {**row, 'origem_plano': 'origem falsa'}, fixture))
-        plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
+        plan = guard.legacy_plan((guard.ROOT / guard.PLAN_PATH).read_text(encoding='utf8'), guard.git('rev-parse', 'HEAD').decode().strip())
         reference = guard.trusted_reference()
         plan = plan.split('\n## 32. ', 1)[0] + '\n' + fixture
         self.assertEqual(guard.bootstrap_errors(reference['produto'], plan), [])
@@ -472,8 +473,20 @@ class MatrixGuardTests(unittest.TestCase):
             with self.subTest(invalid=invalid[-80:]), self.assertRaises(ValueError):
                 guard.plan_table_325(invalid)
 
+    def test_legacy_plan_requires_pinned_history(self):
+        from unittest.mock import patch
+        plan = (guard.ROOT / guard.PLAN_PATH).read_text(encoding='utf8')
+        if '### 32.5 Janela do programa' not in plan:
+            self.skipTest('Plano histórico já ativo')
+        with patch.object(guard, 'git_ancestor', return_value=False):
+            with self.assertRaises(ValueError):
+                guard.legacy_plan(plan, guard.BASE)
+        historic = guard.legacy_plan(plan, guard.git('rev-parse', 'HEAD').decode().strip())
+        self.assertTrue(guard.plan_table_325(historic))
+        self.assertFalse('### 32.5 Janela do programa' in historic)
+
     def test_plan_tables_are_authoritative(self):
-        plan = (guard.ROOT / 'docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md').read_text(encoding='utf8')
+        plan = guard.legacy_plan((guard.ROOT / guard.PLAN_PATH).read_text(encoding='utf8'), guard.git('rev-parse', 'HEAD').decode().strip())
         ref = guard.trusted_reference()
         self.assertEqual(guard.plan_errors(ref, plan), [])
         import copy

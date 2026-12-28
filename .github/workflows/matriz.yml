@@ -20,6 +20,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - name: Conferir plano vigente
+        run: npm run check:plano
       - name: Testes do guard
         run: python3 -m unittest discover -s scripts/tests -p 'test_matriz_guard.py'
       - name: Verificar matriz

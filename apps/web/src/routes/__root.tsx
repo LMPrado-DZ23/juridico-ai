@@ -19,11 +19,6 @@ import { isPublicLegalPath, resolveProductSurface } from "@/lib/program-scope";
 const Toaster = lazy(() =>
   import("@/components/ui/sonner").then(({ Toaster: Component }) => ({ default: Component })),
 );
-const CookieBanner = lazy(() =>
-  import("../components/legal/CookieBanner").then(({ CookieBanner: Component }) => ({
-    default: Component,
-  })),
-);
 const OnboardingTour = lazy(() =>
   import("../components/onboarding/OnboardingTour").then(({ OnboardingTour: Component }) => ({
     default: Component,
@@ -253,7 +248,6 @@ function RootComponent() {
           </ErrorBoundary>
           <Suspense fallback={null}>
             <Toaster position="top-right" richColors />
-            <CookieBanner />
             {!isPublic && <OnboardingTour />}
           </Suspense>
         </QueryClientProvider>
