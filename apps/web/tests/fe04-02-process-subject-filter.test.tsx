@@ -12,6 +12,7 @@ vi.mock("@/modules/legal-process/hooks/use-process", () => ({
   useProcessListPage: mocks.list,
   useProcessResponsibles: () => ({ data: [] }),
   useArchiveProcess: () => ({ mutateAsync: vi.fn() }),
+  useCreateProcess: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/lib/csv", () => ({ downloadCsv: mocks.download }));
 vi.mock("@/modules/legal-process/components/ProcessFormDialog", () => ({
