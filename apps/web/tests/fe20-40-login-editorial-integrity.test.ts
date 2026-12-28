@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(resolve(process.cwd(), "src/routes/auth/login.tsx"), "utf8");
+const source = readFileSync(resolve(process.cwd(), "src/pages/auth/LoginPage.tsx"), "utf8");
 
 describe("FE-20-40 login: hierarquia editorial e marca", () => {
   it("mantém um h1 visível e evita a tipografia SaaS superpesada", () => {
@@ -14,7 +14,7 @@ describe("FE-20-40 login: hierarquia editorial e marca", () => {
   });
 
   it("preserva o asset oficial em um contêiner de autenticação discreto", () => {
-    expect(source).toContain('src="/dz23-juridico-logo.webp"');
+    expect(source).toContain('src="/dz23-brand.svg"');
     expect(source).toContain("border-slate-200 shadow-sm");
     expect(source).not.toContain("shadow-xl border-none");
   });

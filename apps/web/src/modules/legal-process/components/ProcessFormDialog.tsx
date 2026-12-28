@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Gavel } from "lucide-react";
+import { useRef, useState } from "react";
 import { useCreateProcess } from "../hooks/use-process";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,106 +19,204 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useClients } from "@/modules/crm/hooks/use-crm";
 import { ProcessFormData, Process, ProcessResponsible } from "../types";
 import {
   useUpdateProcess,
   useProcessClasses,
   useProcessSubjects,
   useProcessResponsibles,
+  useProcessClients,
 } from "../hooks/use-process";
 import { useEffect } from "react";
-import { useProcessLookup } from "@/hooks/external/use-external-api";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { isUncertainProcessMutation, processQueryMessage } from "../pages/process-presentation";
 
 interface ProcessFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   process?: Process;
+  reconciliationVersion?: number;
 }
 
-export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDialogProps) {
+function processFormValues(process?: Process): Partial<ProcessFormData> {
+  if (!process) return { status: "active", priority: "medium" };
+  return {
+    title: process.title,
+    process_number: process.process_number || "",
+    client_id: process.client_id || undefined,
+    court: process.court || "",
+    court_branch: process.court_branch || "",
+    status: process.status,
+    priority: process.priority || "medium",
+    value: process.value == null ? undefined : Number(process.value),
+    area: process.area || "",
+    description: process.description || "",
+    class_id: process.class_id || undefined,
+    subject_id: process.subject_id || undefined,
+    responsible_user_id: process.responsible_user_id || undefined,
+  };
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={`${id}-error`} role="alert" tabIndex={-1} className="text-sm text-destructive">
+      {message}
+    </p>
+  ) : null;
+}
+
+export function ProcessFormDialog({
+  open,
+  onOpenChange,
+  process,
+  reconciliationVersion = 0,
+}: ProcessFormDialogProps) {
   const createProcess = useCreateProcess();
   const updateProcess = useUpdateProcess();
-  const { data: clients } = useClients();
-  const { data: classes } = useProcessClasses();
-  const { data: subjects } = useProcessSubjects();
-  const { data: responsibles } = useProcessResponsibles();
-  const [formData, setFormData] = useState<Partial<ProcessFormData>>({});
-  const { data: processData, isFetching: isFetchingProcess } = useProcessLookup(
-    formData.process_number || "",
+  const clients = useProcessClients();
+  const classes = useProcessClasses();
+  const subjects = useProcessSubjects();
+  const responsibles = useProcessResponsibles();
+  const [formData, setFormData] = useState<Partial<ProcessFormData>>(() =>
+    processFormValues(process),
   );
+  const submitting = useRef(false);
+  const [submitError, setSubmitError] = useState("");
+  const [uncertain, setUncertain] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const lastReconciliation = useRef(reconciliationVersion);
+  const lastFormContext = useRef({ open, process, uncertain });
 
   useEffect(() => {
-    if (processData) {
-      setFormData((prev) => ({
-        ...prev,
-        title: processData.title || prev.title,
-        court: processData.court || prev.court,
-        court_branch: processData.court_branch || prev.court_branch,
-        area: processData.area || prev.area,
-        value: processData.value || prev.value,
-        description: `Dados importados da consulta pública em ${new Date().toLocaleDateString()}\n\n${processData.summary || ""}`,
-      }));
-      toast.success("Dados do processo importados com sucesso");
+    if (lastReconciliation.current !== reconciliationVersion) {
+      lastReconciliation.current = reconciliationVersion;
+      setUncertain(false);
+      setSubmitError("");
     }
-  }, [processData]);
+  }, [reconciliationVersion]);
 
   useEffect(() => {
-    if (open) {
-      if (process) {
-        setFormData({
-          title: process.title,
-          process_number: process.process_number || "",
-          client_id: process.client_id || undefined,
-          court: process.court || "",
-          court_branch: process.court_branch || "",
-          status: process.status,
-          priority: process.priority || "medium",
-          value: process.value ? Number(process.value) : undefined,
-          area: process.area || "",
-          description: process.description || "",
-          class_id: process.class_id || undefined,
-          subject_id: process.subject_id || undefined,
-          responsible_user_id: process.responsible_user_id || undefined,
-        });
-      } else {
-        setFormData({
-          status: "active",
-          priority: "medium",
-        });
-      }
+    const previous = lastFormContext.current;
+    lastFormContext.current = { open, process, uncertain };
+    if (
+      previous.open === open &&
+      previous.process === process &&
+      previous.uncertain === uncertain
+    ) {
+      return;
     }
-  }, [open, process]);
+    if (open && !uncertain) {
+      setSubmitError("");
+      setFieldErrors({});
+      setFormData(processFormValues(process));
+    }
+  }, [open, process, uncertain]);
+
+  useEffect(() => {
+    const first = Object.keys(fieldErrors)[0];
+    if (!first) return;
+    const field = document.getElementById(first);
+    if (field && !field.hasAttribute("disabled")) field.focus();
+    else document.getElementById(`${first}-error`)?.focus();
+  }, [fieldErrors]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current || uncertain) return;
 
-    if (!formData.title?.trim()) {
-      toast.error("Campo obrigatório", { description: "Informe um título para o processo" });
+    const errors: Record<string, string> = {};
+    if (!formData.title?.trim()) errors["process-title"] = "Informe um título para o processo.";
+    if (!formData.process_number?.trim())
+      errors["process-number"] = "Informe o número do processo.";
+    const existingClient = Boolean(process?.client_id && process.client_id === formData.client_id);
+    if (
+      !formData.client_id ||
+      (!existingClient &&
+        (!clients.isSuccess ||
+          clients.isError ||
+          !clients.data?.some((item) => item.id === formData.client_id)))
+    ) {
+      errors["process-client"] = "Selecione um cliente disponível no catálogo autorizado.";
+    }
+    for (const [field, id, catalog, previous] of [
+      ["process-class", formData.class_id, classes, process?.class_id],
+      ["process-subject", formData.subject_id, subjects, process?.subject_id],
+      [
+        "process-responsible",
+        formData.responsible_user_id,
+        responsibles,
+        process?.responsible_user_id,
+      ],
+    ] as const) {
+      if (
+        id &&
+        id !== previous &&
+        (!catalog.isSuccess || catalog.isError || !catalog.data?.some((item) => item.id === id))
+      ) {
+        errors[field] = "A seleção não está disponível no catálogo autorizado.";
+      }
+    }
+    setFieldErrors(errors);
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
       return;
     }
 
-    if (!formData.client_id) {
-      toast.error("Campo obrigatório", { description: "Selecione um cliente para este processo" });
-      return;
+    submitting.current = true;
+    setSubmitError("");
+    try {
+      if (process) {
+        const previous = processFormValues(process);
+        const changes = Object.fromEntries(
+          Object.entries(formData).filter(
+            ([field, value]) => !Object.is(value, previous[field as keyof ProcessFormData]),
+          ),
+        ) as Partial<ProcessFormData>;
+        await updateProcess.mutateAsync({ id: process.id, data: changes });
+      } else {
+        await createProcess.mutateAsync(formData as ProcessFormData);
+      }
+      onOpenChange(false);
+    } catch (error) {
+      if (isUncertainProcessMutation(error)) setUncertain(true);
+      setSubmitError(
+        isUncertainProcessMutation(error)
+          ? "O resultado do envio é incerto. Verifique o resultado na lista de processos antes de repetir."
+          : processQueryMessage(error, "o processo"),
+      );
+    } finally {
+      submitting.current = false;
     }
-
-    if (process) {
-      await updateProcess.mutateAsync({ id: process.id, data: formData });
-    } else {
-      await createProcess.mutateAsync(formData as ProcessFormData);
-    }
-    onOpenChange(false);
   };
 
   const updateField = <K extends keyof ProcessFormData>(field: K, value: ProcessFormData[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  if (uncertain) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Resultado do envio incerto</DialogTitle>
+            <DialogDescription role="alert">{submitError}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => onOpenChange(false)}>
+              Fechar e verificar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!submitting.current) onOpenChange(next);
+      }}
+    >
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{process ? "Editar processo" : "Novo processo"}</DialogTitle>
@@ -130,58 +227,80 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2 col-span-2">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4 py-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="process-title">Título do processo</Label>
               <Input
                 id="process-title"
                 required
+                aria-invalid={Boolean(fieldErrors["process-title"])}
+                aria-describedby={fieldErrors["process-title"] ? "process-title-error" : undefined}
                 placeholder="Ex: Ação de Cobrança - [Nome do Cliente]"
                 value={formData.title || ""}
                 onChange={(e) => updateField("title", e.target.value)}
               />
+              <FieldError id="process-title" message={fieldErrors["process-title"]} />
             </div>
 
             <div className="space-y-2">
-              <Label
-                htmlFor="process-number"
-                className="flex items-center gap-2 text-primary font-bold"
-              >
-                <Gavel className="h-4 w-4" />
-                Número do Processo{" "}
-                {isFetchingProcess && <Loader2 className="h-3 w-3 animate-spin" />}
-              </Label>
+              <Label htmlFor="process-number">Número do processo</Label>
               <Input
                 id="process-number"
                 required
+                aria-invalid={Boolean(fieldErrors["process-number"])}
+                aria-describedby={
+                  fieldErrors["process-number"] ? "process-number-error" : undefined
+                }
                 placeholder="0000000-00.0000.0.00.0000"
                 className="rounded-xl border-primary/20 bg-primary/5 focus-visible:ring-primary shadow-inner"
                 value={formData.process_number || ""}
                 onChange={(e) => updateField("process_number", e.target.value)}
               />
-              <p className="text-[10px] text-muted-foreground italic px-2">
-                Preenchimento automático via APIs públicas ativado.
-              </p>
+              <FieldError id="process-number" message={fieldErrors["process-number"]} />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="process-client">Cliente</Label>
               <Select
-                value={formData.client_id}
+                value={formData.client_id || ""}
+                disabled={!clients.isSuccess || clients.isError}
                 onValueChange={(val) => updateField("client_id", val)}
               >
-                <SelectTrigger id="process-client">
-                  <SelectValue placeholder="Selecione um cliente" />
+                <SelectTrigger
+                  id="process-client"
+                  aria-invalid={Boolean(fieldErrors["process-client"])}
+                  aria-describedby={
+                    fieldErrors["process-client"] ? "process-client-error" : undefined
+                  }
+                >
+                  <SelectValue placeholder={process?.client?.name || "Selecione um cliente"} />
                 </SelectTrigger>
                 <SelectContent>
-                  {clients?.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.name}
-                    </SelectItem>
-                  ))}
+                  {process?.client_id === formData.client_id &&
+                    formData.client_id &&
+                    (clients.isError ||
+                      !clients.data?.some((client) => client.id === formData.client_id)) && (
+                      <SelectItem value={formData.client_id}>
+                        {process?.client?.name || "Cliente já vinculado"}
+                      </SelectItem>
+                    )}
+                  {!clients.isError &&
+                    clients.data?.map((client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              <FieldError id="process-client" message={fieldErrors["process-client"]} />
+              {clients.isLoading ? (
+                <p role="status">Carregando clientes.</p>
+              ) : clients.isError ? (
+                <p role="status">Catálogo de clientes indisponível até a homologação.</p>
+              ) : clients.data?.length === 0 ? (
+                <p role="status">Nenhum cliente autorizado disponível.</p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -244,8 +363,10 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
                 type="number"
                 step="0.01"
                 placeholder="0,00"
-                value={formData.value || ""}
-                onChange={(e) => updateField("value", parseFloat(e.target.value))}
+                value={formData.value ?? ""}
+                onChange={(e) =>
+                  updateField("value", e.target.value === "" ? null : Number(e.target.value))
+                }
               />
             </div>
 
@@ -263,65 +384,133 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
               <Label htmlFor="process-class">Classe processual</Label>
               <Select
                 value={formData.class_id || "none"}
-                onValueChange={(val) => updateField("class_id", val === "none" ? undefined : val)}
+                disabled={!classes.isSuccess || classes.isError}
+                onValueChange={(val) => updateField("class_id", val === "none" ? "" : val)}
               >
-                <SelectTrigger id="process-class">
+                <SelectTrigger
+                  id="process-class"
+                  aria-invalid={Boolean(fieldErrors["process-class"])}
+                  aria-describedby={
+                    fieldErrors["process-class"] ? "process-class-error" : undefined
+                  }
+                >
                   <SelectValue placeholder="Selecione uma classe" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Nenhuma</SelectItem>
-                  {classes?.map((c: { id: string; name: string }) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
+                  {process?.class_id === formData.class_id &&
+                    formData.class_id &&
+                    (classes.isError ||
+                      !classes.data?.some((item) => item.id === formData.class_id)) && (
+                      <SelectItem value={formData.class_id}>
+                        {process?.class?.name || "Classe já vinculada"}
+                      </SelectItem>
+                    )}
+                  {!classes.isError &&
+                    classes.data?.map((c: { id: string; name: string }) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              <FieldError id="process-class" message={fieldErrors["process-class"]} />
+              {classes.isLoading ? (
+                <p role="status">Carregando classes.</p>
+              ) : classes.isError ? (
+                <p role="status">Catálogo de classes indisponível até a homologação.</p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="process-subject">Assunto</Label>
               <Select
                 value={formData.subject_id || "none"}
-                onValueChange={(val) => updateField("subject_id", val === "none" ? undefined : val)}
+                disabled={!subjects.isSuccess || subjects.isError}
+                onValueChange={(val) => updateField("subject_id", val === "none" ? "" : val)}
               >
-                <SelectTrigger id="process-subject">
+                <SelectTrigger
+                  id="process-subject"
+                  aria-invalid={Boolean(fieldErrors["process-subject"])}
+                  aria-describedby={
+                    fieldErrors["process-subject"] ? "process-subject-error" : undefined
+                  }
+                >
                   <SelectValue placeholder="Selecione um assunto" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Nenhum</SelectItem>
-                  {subjects?.map((s: { id: string; name: string }) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
+                  {process?.subject_id === formData.subject_id &&
+                    formData.subject_id &&
+                    (subjects.isError ||
+                      !subjects.data?.some((item) => item.id === formData.subject_id)) && (
+                      <SelectItem value={formData.subject_id}>
+                        {process?.subject?.name || "Assunto já vinculado"}
+                      </SelectItem>
+                    )}
+                  {!subjects.isError &&
+                    subjects.data?.map((s: { id: string; name: string }) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              <FieldError id="process-subject" message={fieldErrors["process-subject"]} />
+              {subjects.isLoading ? (
+                <p role="status">Carregando assuntos.</p>
+              ) : subjects.isError ? (
+                <p role="status">Catálogo de assuntos indisponível até a homologação.</p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="process-responsible">Responsável</Label>
               <Select
                 value={formData.responsible_user_id || "none"}
+                disabled={!responsibles.isSuccess || responsibles.isError}
                 onValueChange={(val) =>
-                  updateField("responsible_user_id", val === "none" ? undefined : val)
+                  updateField("responsible_user_id", val === "none" ? "" : val)
                 }
               >
-                <SelectTrigger id="process-responsible">
+                <SelectTrigger
+                  id="process-responsible"
+                  aria-invalid={Boolean(fieldErrors["process-responsible"])}
+                  aria-describedby={
+                    fieldErrors["process-responsible"] ? "process-responsible-error" : undefined
+                  }
+                >
                   <SelectValue placeholder="Selecione um responsável" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Não atribuído</SelectItem>
-                  {responsibles?.map((r: ProcessResponsible) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.full_name}
-                    </SelectItem>
-                  ))}
+                  {process?.responsible_user_id === formData.responsible_user_id &&
+                    formData.responsible_user_id &&
+                    (responsibles.isError ||
+                      !responsibles.data?.some(
+                        (item) => item.id === formData.responsible_user_id,
+                      )) && (
+                      <SelectItem value={formData.responsible_user_id}>
+                        {process?.responsible?.full_name || "Responsável já vinculado"}
+                      </SelectItem>
+                    )}
+                  {!responsibles.isError &&
+                    responsibles.data?.map((r: ProcessResponsible) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.full_name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
+              <FieldError id="process-responsible" message={fieldErrors["process-responsible"]} />
+              {responsibles.isLoading ? (
+                <p role="status">Carregando responsáveis.</p>
+              ) : responsibles.isError ? (
+                <p role="status">Lista de responsáveis indisponível.</p>
+              ) : null}
             </div>
 
-            <div className="space-y-2 col-span-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="process-description">Descrição / observações</Label>
               <Textarea
                 id="process-description"
@@ -331,11 +520,25 @@ export function ProcessFormDialog({ open, onOpenChange, process }: ProcessFormDi
             </div>
           </div>
 
+          {submitError && <p role="alert">{submitError}</p>}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
+            <Button
+              type="button"
+              variant="outline"
+              disabled={createProcess.isPending || updateProcess.isPending}
+              onClick={() => onOpenChange(false)}
+            >
+              {uncertain ? "Fechar e verificar" : "Cancelar"}
             </Button>
-            <Button type="submit" disabled={createProcess.isPending || updateProcess.isPending}>
+            <Button
+              type="submit"
+              disabled={
+                uncertain ||
+                createProcess.isPending ||
+                updateProcess.isPending ||
+                (!process && (!clients.isSuccess || clients.isError || !clients.data?.length))
+              }
+            >
               {createProcess.isPending || updateProcess.isPending
                 ? "Salvando..."
                 : "Salvar processo"}

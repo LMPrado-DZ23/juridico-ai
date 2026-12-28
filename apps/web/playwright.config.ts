@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const rawWebPort = process.env.E2E_WEB_PORT ?? "3000";
+if (!/^[0-9]+$/.test(rawWebPort) || Number(rawWebPort) < 1 || Number(rawWebPort) > 65535) {
+  throw new Error("E2E_WEB_PORT deve ser um número inteiro entre 1 e 65535.");
+}
+const webPort = String(Number(rawWebPort));
+
 export default defineConfig({
   testDir: "./tests/e2e",
   // A única instância do servidor SSR local evita respostas cruzadas entre
@@ -10,7 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${webPort}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -31,16 +37,16 @@ export default defineConfig({
             timeout: 240_000,
           },
           {
-            command: "npm run dev -- --host 127.0.0.1 --port 3000",
-            url: "http://127.0.0.1:3000",
+            command: `npm run dev -- --host 127.0.0.1 --port ${webPort} --strictPort`,
+            url: `http://127.0.0.1:${webPort}`,
             reuseExistingServer: false,
             timeout: 240_000,
           },
         ]
       : process.env.E2E_START_SERVER === "1"
         ? {
-            command: "npm run dev -- --host 127.0.0.1 --port 3000",
-            url: "http://127.0.0.1:3000",
+            command: `npm run dev -- --host 127.0.0.1 --port ${webPort} --strictPort`,
+            url: `http://127.0.0.1:${webPort}`,
             reuseExistingServer: !process.env.CI,
             timeout: 240_000,
           }

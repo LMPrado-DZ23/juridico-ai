@@ -82,9 +82,11 @@ describe("editor de versao de minuta", () => {
         ]}
       />,
     );
-    expect(screen.getByRole("link", { name: "Fonte interna" }).getAttribute("href")).toBe(
-      "/autos/2",
-    );
+    expect(
+      screen
+        .getByRole("link", { name: /Fonte interna .* Autos .* p\u00e1gina 2/ })
+        .getAttribute("href"),
+    ).toBe("/autos/2");
     expect(screen.queryByRole("link", { name: "Fonte externa" })).toBeNull();
     expect((screen.getByLabelText("Texto da minuta") as HTMLTextAreaElement).readOnly).toBe(true);
     expect(screen.queryByRole("button", { name: "Salvar nova versão" })).toBeNull();

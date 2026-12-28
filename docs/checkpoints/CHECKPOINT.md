@@ -3127,3 +3127,9 @@ Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). O novo denomin
 - Validação local da integração — 82 testes focados e TypeScript aprovados. Após a última correção, 13 testes de navegação aprovados. TypeScript final aprovado. CI do SHA entregue ainda precisa ser confirmado.
 - A revisão Qwen e a revisão interna foram realizadas por inspeção. G-WEB-1, G-WEB-2 e G-WEB-3 continuam abertos.
 - Indicador histórico — Web 69/85 (81,2%), total 70/112 (62,5%). A matriz atualizada aguarda ratificação. Previsão [H] de 5–15 dias úteis para Web após ratificação e 90–180 dias úteis para o programa, com baixa confiança.
+
+## PC-01 — integração em validação
+
+Merge de passkeys iniciado sobre a fase atualizada pelo PR 20. O Plano Mestre da fase foi preservado e o ADR-022 veio da branch integrada. A ficha de processo e seus testes foram alinhados à versão de origem. O encerramento de sessão mantém a tentativa de revogação e limpa a consulta local.
+
+Validação local do plano: 8 testes aprovados. A instalação de dependências Web não terminou e foi interrompida após mais de dez minutos sem saída. Testes Web e revisão independente da integração seguem pendentes. Não promover o aceite até verificar o CI do novo SHA e os pareceres exigidos. G-WEB-1 permanece aberto.

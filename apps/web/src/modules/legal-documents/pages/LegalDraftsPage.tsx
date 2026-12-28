@@ -4,7 +4,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { DraftVersionEditor } from "../components/DraftVersionEditor";
+import { DraftWorkspaceRoute } from "../components/DraftWorkspaceRoute";
+import { DRAFT_WORKSPACE_CONTRACT_VERIFIED } from "../services/draftWorkspaceService";
+import { ApprovalQueueView } from "../components/ApprovalQueueView";
+import { useAuth } from "@/hooks/use-auth";
 import type { ComponentProps } from "react";
+
+// A rota de fila ainda nao existe no FastAPI desta versao.
+const APPROVAL_QUEUE_CONTRACT_VERIFIED = false;
 
 export default function LegalDraftsPage({
   initialTab = "pecas",
@@ -15,12 +22,29 @@ export default function LegalDraftsPage({
   editor?: ComponentProps<typeof DraftVersionEditor> & { draftId: string };
 }) {
   const online = useOnlineStatus();
+  const { user, profile, loading, hasProfileError, permissions, isAdmin } = useAuth();
   const isQueue = initialTab === "fila";
   const surface = isQueue ? "Fila de aprovação" : "Minutas jurídicas";
+
+  if (isQueue && user && (hasProfileError || (!loading && !profile?.company_id))) {
+    return (
+      <div role="alert">
+        <p>Não foi possível validar seu perfil e suas permissões para consultar a fila.</p>
+        <button
+          type="button"
+          className="underline focus-visible:outline-2"
+          onClick={() => window.location.reload()}
+        >
+          Recarregar perfil
+        </button>
+      </div>
+    );
+  }
 
   return (
     <PermissionGate
       permission="draft.view"
+      requireAuthenticated
       loadingFallback={
         <div className="py-8" role="status" aria-live="polite">
           Validando permissão para Minutas e Aprovações…
@@ -56,7 +80,25 @@ export default function LegalDraftsPage({
           </div>
         </header>
 
-        {editor && !isQueue ? (
+        {isQueue &&
+        APPROVAL_QUEUE_CONTRACT_VERIFIED &&
+        user &&
+        profile?.company_id &&
+        profile.id === user.id ? (
+          <ApprovalQueueView userId={user?.id ?? ""} companyId={profile?.company_id ?? ""} />
+        ) : !isQueue &&
+          DRAFT_WORKSPACE_CONTRACT_VERIFIED &&
+          user &&
+          profile?.company_id &&
+          profile.id === user.id ? (
+          <DraftWorkspaceRoute
+            key={user.id + ":" + profile.company_id}
+            userId={user.id}
+            companyId={profile.company_id}
+            canCreate={isAdmin || permissions.includes("draft.create")}
+            canEdit={isAdmin || permissions.includes("draft.edit")}
+          />
+        ) : !isQueue && editor ? (
           <>
             {!online && (
               <Alert role="status">

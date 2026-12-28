@@ -9,9 +9,20 @@ import {
 import { ProcessesListPage } from "@/modules/legal-process/pages/ProcessesListPage";
 
 const mocks = vi.hoisted(() => ({
-  identity: { user: { id: "a" }, profile: { company_id: "empresa-a" }, loading: false },
+  identity: {
+    user: { id: "a" },
+    profile: { id: "a", company_id: "empresa-a" },
+    loading: false,
+    isAuthenticated: true,
+    hasProfileError: false,
+  },
   request: vi.fn(),
 }));
+vi.mock("@/modules/legal-process/services/process-service", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../src/modules/legal-process/services/process-service")>();
+  return { ...actual, processService: actual.createProcessService({ contractApproved: true }) };
+});
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => mocks.identity }));
 vi.mock("@/services/api-client", () => ({
   apiRequest: mocks.request,
@@ -43,7 +54,9 @@ afterEach(() => {
   mocks.request.mockReset();
   mocks.identity = {
     user: { id: "a" },
-    profile: { company_id: "empresa-a" },
+    profile: { id: "a", company_id: "empresa-a" },
+    isAuthenticated: true,
+    hasProfileError: false,
     loading: false,
   };
 });
@@ -73,7 +86,13 @@ describe("cache de processos por identidade", () => {
       expect(result.current.list.data?.items[0]?.id).toBe("empresa-a");
       expect(result.current.owners.data?.[0]?.id).toBe("empresa-a");
     });
-    mocks.identity = { user: { id: "b" }, profile: { company_id: "empresa-b" }, loading: false };
+    mocks.identity = {
+      user: { id: "b" },
+      profile: { id: "b", company_id: "empresa-b" },
+      loading: false,
+      isAuthenticated: true,
+      hasProfileError: false,
+    };
     rerender();
     expect(result.current.list.data).toBeUndefined();
     expect(result.current.owners.data).toBeUndefined();
@@ -87,13 +106,50 @@ describe("cache de processos por identidade", () => {
     client.clear();
   });
 
-  it.each([null, 101])("avisa quando o total da base é %s", async (total) => {
-    mocks.request.mockImplementation(async (path: string) =>
-      path.includes("responsaveis") ? [] : { items: [{ id: "p", subject_id: "s" }], total },
-    );
+  it.each([null, 101])(
+    "bloqueia exportação quando o total da lista é %s",
+    async (total) => {
+      mocks.request.mockImplementation(async (path: string) => {
+        if (path.includes("responsaveis")) return [];
+        if (path.includes("catalogos")) {
+          return { usuario_id: "a", empresa_id: "empresa-a", completo: true, items: [] };
+        }
+        return {
+          items: [
+            {
+              id: "p",
+              title: "Processo",
+              status: "ativo",
+              created_at: "2026-01-01",
+              subject_id: "s",
+            },
+          ],
+          total,
+        };
+      });
+      const { client, wrapper } = clientWrapper();
+      render(<ProcessesListPage />, { wrapper });
+      expect(
+        await screen.findByText("Lista possivelmente incompleta", {}, { timeout: 10_000 }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          total === null
+            ? "O servidor não informou o total. Exportação bloqueada."
+            : "A lista foi truncada. A exportação está bloqueada para evitar um arquivo incompleto.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /exportar/i })).toBeDisabled();
+      client.clear();
+    },
+    20_000,
+  );
+  it("não consulta lista quando o perfil pertence a outro usuário", () => {
+    mocks.identity.profile.id = "outro";
     const { client, wrapper } = clientWrapper();
     render(<ProcessesListPage />, { wrapper });
-    expect(await screen.findByText("Catálogo de assuntos parcial")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/indisponível/);
+    expect(mocks.request).not.toHaveBeenCalled();
     client.clear();
   });
 });

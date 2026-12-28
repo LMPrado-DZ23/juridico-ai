@@ -46,7 +46,7 @@ describe("FE-14-16 — planos e checkout fail-closed sem contrato", () => {
 
   it("não mantém superfícies adjacentes de assinatura com dados ou status fictícios", () => {
     const companyPage = source("src/routes/minha-empresa.tsx");
-    const settingsPage = source("src/routes/configuracoes/index.tsx");
+    const settingsPage = source("src/modules/settings/pages/SettingsPage.tsx");
 
     expect(companyPage).not.toContain("subscription_usage_stats");
     expect(companyPage).not.toContain("Assinatura Verificada");

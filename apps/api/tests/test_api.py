@@ -1,11 +1,13 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from uuid import UUID
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from starlette.requests import Request
 
 import dz23_api.main as main_module
 from dz23_api import auth
@@ -119,7 +121,9 @@ def test_cors_allows_multipart_put_and_idempotency_key_only_for_allowlisted_orig
         headers={
             "Origin": "https://app.example",
             "Access-Control-Request-Method": "PUT",
-            "Access-Control-Request-Headers": "authorization,content-type,idempotency-key",
+            "Access-Control-Request-Headers": (
+                "authorization,content-type,idempotency-key,x-expected-company-id"
+            ),
         },
     )
 
@@ -128,6 +132,44 @@ def test_cors_allows_multipart_put_and_idempotency_key_only_for_allowlisted_orig
     allowed_headers = response.headers["access-control-allow-headers"].lower()
     assert "idempotency-key" in allowed_headers
     assert "authorization" in allowed_headers
+    assert "x-expected-company-id" in allowed_headers
+
+    denied = cors_client.options(
+        "/api/v1/casos",
+        headers={
+            "Origin": "https://other.example",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization,x-expected-company-id",
+        },
+    )
+    assert denied.status_code == 400
+    assert "access-control-allow-origin" not in denied.headers
+
+
+def test_company_precondition_accepts_only_the_resolved_company():
+    from dz23_api.errors import ProblemHTTPError
+    from dz23_api.tenant_context import _check_expected_company
+
+    company = UUID("00000000-0000-4000-8000-000000000001")
+
+    def request(values: list[str]) -> Request:
+        return Request(
+            {
+                "type": "http",
+                "headers": [(b"x-expected-company-id", value.encode()) for value in values],
+            }
+        )
+
+    _check_expected_company(request([]), company)
+    _check_expected_company(request([str(company)]), company)
+    for values, status in [
+        (["invalid"], 400),
+        ([str(company), str(company)], 400),
+        (["00000000-0000-4000-8000-000000000002"], 409),
+    ]:
+        with pytest.raises(ProblemHTTPError) as error:
+            _check_expected_company(request(values), company)
+        assert error.value.response.status_code == status
 
 
 def test_wrong_issuer_is_rejected():

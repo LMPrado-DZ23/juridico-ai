@@ -44,7 +44,7 @@ import {
   SheetTrigger,
 } from "../../components/ui/sheet";
 
-import { supabase } from "../../integrations/supabase/client";
+import { logoutLegacySession } from "@/services/auth/legacy-logout";
 
 import {
   DropdownMenu,
@@ -464,9 +464,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    const revoked = await logoutLegacySession();
     queryClient.clear();
-    window.location.href = "/";
+    window.location.href = revoked ? "/" : "/auth/login?saida=local";
   };
 
   const isPublic =

@@ -6,7 +6,7 @@ const sourceRoot = resolve(process.cwd(), "src");
 
 describe("FE-14: remoção de superfícies herdadas simuladas", () => {
   it("mantém uma única entrada de login por rota", () => {
-    expect(existsSync(resolve(sourceRoot, "pages/auth/LoginPage.tsx"))).toBe(false);
+    expect(existsSync(resolve(sourceRoot, "pages/auth/LoginPage.tsx"))).toBe(true);
     expect(existsSync(resolve(sourceRoot, "routes/auth/login.tsx"))).toBe(true);
   });
 

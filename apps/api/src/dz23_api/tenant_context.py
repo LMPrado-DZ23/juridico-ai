@@ -42,6 +42,35 @@ def _set_transaction_context(
         connection.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
 
 
+def _check_expected_company(request: Request, tenant_id: UUID) -> None:
+    """O cabeçalho é uma precondição de concorrência, nunca uma seleção de empresa."""
+    values = request.headers.getlist("x-expected-company-id")
+    if not values:
+        return  # Clientes anteriores não enviam a precondição.
+    try:
+        expected = UUID(values[0])
+        valid = len(values) == 1 and str(expected) == values[0].lower()
+    except ValueError:
+        valid = False
+        expected = None
+    if not valid:
+        _context_error(
+            request,
+            status=400,
+            code="invalid_company_precondition",
+            title="Precondição de empresa inválida",
+            detail="Informe um identificador de empresa válido.",
+        )
+    if expected != tenant_id:
+        _context_error(
+            request,
+            status=409,
+            code="tenant_context_changed",
+            title="Contexto de empresa alterado",
+            detail="A empresa ativa mudou. Atualize a sessão antes de continuar.",
+        )
+
+
 def get_tenant_context(
     request: Request,
     security_scopes: SecurityScopes,
@@ -112,6 +141,7 @@ def get_tenant_context(
             detail="O papel associado à identidade não permite esta operação.",
         )
 
+    _check_expected_company(request, tenant_id)
     _set_transaction_context(connection, subject=principal.subject, tenant_id=tenant_id)
     connection.execute("SELECT set_config('app.role', %s, true)", (role,))
     return TenantContext(

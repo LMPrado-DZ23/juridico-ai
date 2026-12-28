@@ -1,3 +1,4 @@
+import { gotoAuthenticated, installAuthenticatedSession } from "./authenticated-session-harness";
 import { createHmac } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
@@ -7,7 +8,6 @@ test.skip(
   "Executado somente com o harness autenticado e dados sintéticos do E2E.",
 );
 
-const SUPABASE_STORAGE_KEY = "sb-example-auth-token";
 const JWT_SECRET = process.env.DZ23_JWT_SECRET ?? "e2e-only-secret-that-is-long-enough-123456";
 const ISSUER = process.env.DZ23_JWT_ISSUER ?? "https://issuer.test";
 const AUDIENCE = process.env.DZ23_JWT_AUDIENCE ?? "juridico-ai-api";
@@ -115,35 +115,14 @@ async function prepareAuthenticatedPage(page: Page) {
     await route.continue();
   });
 
-  await page.addInitScript(
-    ({ key, accessToken: sessionToken, subject }) => {
-      const expiresAt = Math.floor(Date.now() / 1000) + 900;
-      // O teste avalia a rota Portal, não o primeiro acesso. Remova overlays
-      // opcionais do caminho para que eles não interceptem os controles da
-      // paginação nem alterem a evidência visual do estado testado.
-      localStorage.setItem("dz23_onboarding_done_v1", "1");
-      localStorage.setItem("dz23_cookie_consent_v1", "rejected");
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          access_token: sessionToken,
-          token_type: "bearer",
-          expires_in: 900,
-          expires_at: expiresAt,
-          refresh_token: `e2e-refresh-${subject}`,
-          user: {
-            id: subject,
-            aud: "authenticated",
-            role: "authenticated",
-            email: `${subject}@e2e.invalid`,
-            app_metadata: {},
-            user_metadata: {},
-          },
-        }),
-      );
-    },
-    { key: SUPABASE_STORAGE_KEY, accessToken, subject: USER_A },
-  );
+  await page.addInitScript(() => localStorage.setItem("dz23_onboarding_done_v1", "1"));
+  await installAuthenticatedSession(page, {
+    subject: USER_A,
+    tenantId: TENANT_A,
+    accessToken,
+    permissions: ["settings.view"],
+    role: "CLIENTE_PORTAL",
+  });
 }
 
 async function dismissFirstRunOverlays(page: Page) {
@@ -242,7 +221,7 @@ test.describe("Portal autenticado — navegação paginada", () => {
       await route.fulfill({ status: 400, contentType: "application/json", body: "{}" });
     });
 
-    await page.goto("/portal-cliente/processos");
+    await gotoAuthenticated(page, "/portal-cliente/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
       timeout: 15_000,
@@ -312,7 +291,7 @@ test.describe("Portal autenticado — navegação paginada", () => {
       await route.fulfill({ status: 400, contentType: "application/json", body: "{}" });
     });
 
-    await page.goto("/portal-cliente/processos");
+    await gotoAuthenticated(page, "/portal-cliente/processos");
     await dismissFirstRunOverlays(page);
     await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
       timeout: 15_000,
@@ -369,7 +348,7 @@ for (const viewport of AUTHENTICATED_VIEWPORTS) {
         await fulfillPortalProcesses(route, items, items.length);
       });
 
-      await page.goto("/portal-cliente/processos");
+      await gotoAuthenticated(page, "/portal-cliente/processos");
       await dismissFirstRunOverlays(page);
       await expect(page.getByRole("heading", { name: "Meus Processos" })).toBeVisible({
         timeout: 15_000,

@@ -1,6 +1,5 @@
-import "./lib/error-capture";
+import { applyRobotsHeader } from "./lib/seo-policy";
 
-import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
 type ServerEntry = {
@@ -26,7 +25,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
   // If it's a 500 error but not JSON, it's likely a serious crash
   if (!contentType.includes("application/json")) {
-    console.error("NON_JSON_500_ERROR:", response.status, await response.text());
+    console.error("NON_JSON_500_ERROR", { status: response.status });
     return new Response(renderErrorPage(), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
@@ -38,8 +37,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return response;
   }
 
-  const capturedError = consumeLastCapturedError();
-  console.error("SSR_FATAL_ERROR:", capturedError ?? new Error(`h3 swallowed SSR error: ${body}`));
+  console.error("SSR_FATAL_ERROR");
 
   return new Response(renderErrorPage(), {
     status: 500,
@@ -52,13 +50,16 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
-    } catch (error) {
-      console.error("SERVER_FETCH_CRASH:", error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return applyRobotsHeader(request, await normalizeCatastrophicSsrResponse(response));
+    } catch {
+      console.error("SERVER_FETCH_CRASH");
+      return applyRobotsHeader(
+        request,
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };

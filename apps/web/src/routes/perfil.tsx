@@ -1,14 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Lock, User } from "lucide-react";
-import { PermissionGate } from "../components/auth/PermissionGate";
+import { useAuth } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { RecoverySupportSettings } from "@/components/auth/RecoverySupportSettings";
+import { TotpSettings } from "@/components/auth/TotpSettings";
+import { PasskeySecurity } from "@/components/auth/PasskeySecurity";
+import { PushSettings } from "@/modules/notifications/PushSettings";
+import { ConnectedProfileEditor } from "@/modules/profile/ConnectedProfileEditor";
 
 export const Route = createFileRoute("/perfil")({
   component: ProfilePage,
 });
 
-function ProfileUnavailable() {
+function ProfileUnavailable({
+  name,
+  email,
+  identity,
+}: {
+  name?: string | null;
+  email?: string | null;
+  identity: { userId: string; companyId: string };
+}) {
   return (
     <div className="container mx-auto max-w-4xl space-y-6 py-8">
       <header className="space-y-2 border-b border-border pb-6">
@@ -21,11 +34,9 @@ function ProfileUnavailable() {
 
       <Alert role="status" aria-live="polite">
         <Lock className="h-4 w-4" aria-hidden="true" />
-        <AlertTitle>Perfil indisponível neste ambiente</AlertTitle>
+        <AlertTitle>Alterações de conta</AlertTitle>
         <AlertDescription>
-          A leitura e a alteração de perfil, avatar e senha aguardam o contrato oficial de
-          identidade. Nenhum dado pessoal, URL pública de avatar ou confirmação de alteração é
-          fabricado pelo frontend.
+          Alterações de avatar e senha aguardam o contrato oficial de identidade.
         </AlertDescription>
       </Alert>
 
@@ -42,26 +53,37 @@ function ProfileUnavailable() {
           offline.
         </CardContent>
       </Card>
+      <ConnectedProfileEditor
+        key={JSON.stringify(identity)}
+        identity={identity}
+        fullName={name}
+        email={email}
+      />
+      <TotpSettings />
+      <RecoverySupportSettings userId={identity.userId} />
+      <PasskeySecurity />
+      <PushSettings />
     </div>
   );
 }
 
 function ProfilePage() {
+  const { loading, isAuthenticated, hasProfileError, profile, user } = useAuth();
+  if (loading) return <p role="status">Validando sua sessão…</p>;
+  if (
+    !isAuthenticated ||
+    hasProfileError ||
+    !user?.id ||
+    !profile?.company_id ||
+    profile.id !== user.id
+  ) {
+    return <p role="alert">Entre com uma sessão válida para consultar seu perfil.</p>;
+  }
   return (
-    <PermissionGate
-      permission="settings.view"
-      loadingFallback={
-        <div className="container mx-auto py-8" role="status" aria-live="polite">
-          Validando permissão do perfil…
-        </div>
-      }
-      fallback={
-        <div className="container mx-auto py-8" role="alert">
-          Você não possui permissão para acessar este perfil.
-        </div>
-      }
-    >
-      <ProfileUnavailable />
-    </PermissionGate>
+    <ProfileUnavailable
+      name={profile?.full_name}
+      email={profile?.email}
+      identity={{ userId: user.id, companyId: profile.company_id }}
+    />
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DraftReferencePathSchema } from "@dz23/contracts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,10 +38,13 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
   } | null>(null);
   const busy = useRef(false);
   const [submitted, setSubmitted] = useState<string | null>(null);
+  const submittedType = useRef<DebateCommand["type"] | null>(null);
   const awaitingConfirmation =
     submitted !== null && !snapshot.acknowledgedOperationKeys.includes(submitted);
   useEffect(() => {
     if (submitted && snapshot.acknowledgedOperationKeys.includes(submitted)) {
+      if (submittedType.current === "intervene") setInstruction("");
+      submittedType.current = null;
       setSubmitted(null);
     }
   }, [submitted, snapshot.acknowledgedOperationKeys]);
@@ -64,6 +68,7 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
     setFailed(false);
     try {
       await current.execute(current.command, current.key);
+      submittedType.current = current.command.type;
       setSubmitted(current.key);
       attempt.current = null;
     } catch {
@@ -219,7 +224,7 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
                 {(
                   [
                     ["Argumentos", message.argumentos],
-                    ["Obje��es", message.objecoes],
+                    ["Objeções", message.objecoes],
                     ["Respostas", message.respostas],
                   ] as const
                 ).map(([title, items]) =>
@@ -240,25 +245,44 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
                     ? "Não informado"
                     : `R$ ${message.custoReais.toFixed(2)}`}
                 </p>
-                {message.referencias?.map((reference) => (
-                  <p key={reference.id}>
-                    {reference.descricao} {reference.fonte} {reference.versao}
-                  </p>
-                ))}
+                {!!message.referencias?.length && (
+                  <ul aria-label="Referências da mensagem" className="space-y-2 text-sm">
+                    {message.referencias.map((reference) => {
+                      // O contrato aceita campos adicionais. Só navegue quando o caminho
+                      // interno fornecido for válido.
+                      const path = DraftReferencePathSchema.safeParse(reference.pagina_url);
+                      return (
+                        <li key={reference.id}>
+                          {path.success ? (
+                            <a className="text-primary underline" href={path.data}>
+                              {reference.descricao}
+                            </a>
+                          ) : (
+                            <span>{reference.descricao}</span>
+                          )}
+                          <p>Fonte · {reference.fonte || "Não informada"}</p>
+                          <p>Página · {reference.pagina ?? "Não informada"}</p>
+                          <p>Versão · {reference.versao || "Não informada"}</p>
+                          <p>Estado do validador · {reference.estadoValidador || "Não informado"}</p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             ))}
             {!!session.intervencoes?.length && (
               <div className="space-y-2">
-                <h4 className="font-medium">Interven��es registradas</h4>
+                <h4 className="font-medium">Intervenções registradas</h4>
                 {session.intervencoes.map((item) => (
                   <div className="rounded-md border p-3" key={item.id}>
                     <p>{item.instrucao}</p>
-                    {item.autor != null && <p>Autor � {item.autor}</p>}
-                    {item.versao != null && <p>Vers�o � {item.versao}</p>}
-                    {item.criadoEm && <p>Data � {item.criadoEm}</p>}
-                    {item.teseDescartada && <p>Tese descartada � {item.teseDescartada}</p>}
+                    {item.autor != null && <p>Autor · {item.autor}</p>}
+                    {item.versao != null && <p>Versão · {item.versao}</p>}
+                    {item.criadoEm && <p>Data · {item.criadoEm}</p>}
+                    {item.teseDescartada && <p>Tese descartada · {item.teseDescartada}</p>}
                     {item.justificativaDescarte && (
-                      <p>Justificativa � {item.justificativaDescarte}</p>
+                      <p>Justificativa · {item.justificativaDescarte}</p>
                     )}
                   </div>
                 ))}
@@ -336,6 +360,7 @@ export function DebateWorkspace({ connection }: { connection: DebateWorkspaceCon
                   variant="outline"
                   disabled={pending}
                   onClick={() => {
+                    if (attempt.current?.command.type === "intervene") setInstruction("");
                     attempt.current = null;
                     setFailed(false);
                     setErrors([]);

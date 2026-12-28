@@ -69,6 +69,15 @@ function validateFile(file: File): string | null {
   return null;
 }
 
+function validateDocumentName(name: string): string | null {
+  const trimmed = name.trim();
+  const suffix = /^.+\.([^.\\/]+)$/.exec(trimmed)?.[1]?.toLowerCase();
+  if (!suffix || /[\\/]/.test(trimmed) || !PILOT_EXTENSIONS.includes(suffix)) {
+    return "Mantenha uma extensão permitida no nome do documento, como .pdf ou .png.";
+  }
+  return null;
+}
+
 const PHASE_LABEL: Record<UploadSnapshot["phase"], string> = {
   preparing: "Preparando envio",
   uploading: "Enviando",
@@ -86,6 +95,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
   const { user, profile } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const filePickerRef = useRef<HTMLButtonElement>(null);
   const controllerRef = useRef<ReturnType<typeof createUploadController> | null>(null);
   const activeUploadIdRef = useRef<string | null>(null);
 
@@ -103,6 +113,25 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
   const [resumeCheckUnavailable, setResumeCheckUnavailable] = useState(false);
   const [resumeUploadId, setResumeUploadId] = useState<string | null>(null);
   const [persistenceWarning, setPersistenceWarning] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setSelectedFile(null);
+      setSnapshot(null);
+      setErrorMessage(null);
+      setFinished(false);
+      setRunning(false);
+      setResumeUploadId(null);
+      setPersistenceWarning(false);
+      setFormData({ name: "", process_id: "" });
+      return;
+    }
+    return () => {
+      controllerRef.current?.cancel();
+      controllerRef.current = null;
+      activeUploadIdRef.current = null;
+    };
+  }, [open]);
 
   const resumeStorageKey =
     user?.id && profile?.company_id ? uploadResumeStorageKey(user.id, profile.company_id) : null;
@@ -156,6 +185,7 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
   }, [open, resumeStorageKey]);
 
   const validation = selectedFile ? validateFile(selectedFile) : null;
+  const nameValidation = formData.name.trim() ? validateDocumentName(formData.name) : null;
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -180,6 +210,9 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
       toast.error("Campo obrigatório", { description: "Informe um nome para o documento." });
       return;
     }
+    if (nameValidation) {
+      return;
+    }
     if (!formData.process_id) {
       setErrorMessage("Selecione um processo autorizado antes de enviar o documento.");
       return;
@@ -192,6 +225,8 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
     const controller = createUploadController();
     controllerRef.current = controller;
     activeUploadIdRef.current = resumeUploadId;
+    let uploadId = resumeUploadId;
+    const isCurrent = () => controllerRef.current === controller;
     setRunning(true);
     setFinished(false);
     setErrorMessage(null);
@@ -200,10 +235,14 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
       await uploadDocumentWithProgress(
         { ...formData, file: selectedFile },
         controller,
-        setSnapshot,
+        (next) => {
+          if (isCurrent()) setSnapshot(next);
+        },
         {
           resumeUploadId: resumeUploadId ?? undefined,
           onSession: (session) => {
+            uploadId = session.id;
+            if (!isCurrent()) return;
             activeUploadIdRef.current = session.id;
             if (
               !resumeStorageKey ||
@@ -214,36 +253,48 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
           },
         },
       );
+      // O servidor confirmou A mesmo que o usuário já tenha aberto o envio B.
+      // A atualização do cache usa o processo capturado nesta tentativa.
+      void queryClient.invalidateQueries({ queryKey: ["documents"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["inventario"],
+        predicate: (query) =>
+          query.queryKey[1] === user?.id &&
+          query.queryKey[2] === profile?.company_id &&
+          query.queryKey[3] === formData.process_id,
+      });
+      if (resumeStorageKey && uploadId) forgetPendingUpload(resumeStorageKey, uploadId);
+      if (!isCurrent()) return;
       setFinished(true);
       const completedUploadId = activeUploadIdRef.current;
-      if (resumeStorageKey && completedUploadId) {
-        forgetPendingUpload(resumeStorageKey, completedUploadId);
-      }
       setResumeCandidates((current) =>
         current.filter((candidate) => candidate.id !== completedUploadId),
       );
       activeUploadIdRef.current = null;
       setResumeUploadId(null);
-      queryClient.invalidateQueries({ queryKey: ["documents"] });
-      queryClient.invalidateQueries({ queryKey: ["inventario", formData.process_id] });
       toast.success("Arquivo enviado", {
         description: "Consulte o inventário do processo para acompanhar a enumeração das páginas.",
       });
     } catch (error) {
-      const cancelledUploadId = activeUploadIdRef.current;
+      const cancelledUploadId = uploadId;
       if (controller.isCancelled && resumeStorageKey && cancelledUploadId) {
         forgetPendingUpload(resumeStorageKey, cancelledUploadId);
-        setResumeCandidates((current) =>
-          current.filter((candidate) => candidate.id !== cancelledUploadId),
-        );
+        if (isCurrent()) {
+          setResumeCandidates((current) =>
+            current.filter((candidate) => candidate.id !== cancelledUploadId),
+          );
+        }
       }
+      if (!isCurrent()) return;
       const message = error instanceof Error ? error.message : "Falha ao enviar o documento.";
       setErrorMessage(message);
       toast.error("Erro ao enviar documento", { description: message });
     } finally {
-      setRunning(false);
-      controllerRef.current = null;
-      activeUploadIdRef.current = null;
+      if (isCurrent()) {
+        setRunning(false);
+        controllerRef.current = null;
+        activeUploadIdRef.current = null;
+      }
     }
   };
 
@@ -391,65 +442,64 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
 
           <div className="space-y-2">
             <Label htmlFor="document-file">Arquivo</Label>
-            <div
-              role="button"
-              tabIndex={running ? -1 : 0}
-              aria-disabled={running}
-              aria-describedby="document-file-help"
-              onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(event) => {
-                if (running) return;
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-muted/50 transition-colors"
-            >
+            <div className="flex items-center gap-2 rounded-lg border-2 border-dashed p-3">
               <input
                 id="document-file"
                 type="file"
-                className="sr-only"
+                hidden
                 ref={fileInputRef}
                 accept=".pdf,.pdfa,.tif,.tiff,.jpg,.jpeg,.png,.zip"
                 onChange={handleFileSelect}
                 disabled={running}
                 aria-describedby="document-file-help"
               />
-              {selectedFile ? (
-                <div className="flex items-center gap-2">
-                  <File className="h-8 w-8 text-primary" />
-                  <div className="text-left">
-                    <p className="text-sm font-medium">{selectedFile.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatBytes(selectedFile.size)}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="ml-2"
-                    disabled={running}
-                    aria-label="Remover arquivo selecionado"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setSelectedFile(null);
-                      setSnapshot(null);
-                    }}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground text-center">
-                    Clique para selecionar um arquivo
-                    <br />
-                    PDF, PDF-A, TIFF, JPEG, PNG ou ZIP
-                  </p>
-                </>
+              <button
+                ref={filePickerRef}
+                type="button"
+                disabled={running}
+                aria-label={selectedFile ? "Alterar arquivo selecionado" : "Selecionar arquivo"}
+                aria-describedby="document-file-help"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-md p-3 hover:bg-muted/50 focus-visible:outline-2"
+              >
+                {selectedFile ? (
+                  <span className="flex items-center gap-2">
+                    <File className="h-8 w-8 text-primary" />
+                    <span className="text-left">
+                      <span className="block text-sm font-medium">{selectedFile.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {formatBytes(selectedFile.size)}
+                      </span>
+                    </span>
+                  </span>
+                ) : (
+                  <>
+                    <Upload className="h-8 w-8 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground text-center">
+                      Clique para selecionar um arquivo
+                      <br />
+                      PDF, PDF-A, TIFF, JPEG, PNG ou ZIP
+                    </span>
+                  </>
+                )}
+              </button>
+              {selectedFile && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="ml-2"
+                  disabled={running}
+                  aria-label="Remover arquivo selecionado"
+                  onClick={() => {
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                    setSelectedFile(null);
+                    setSnapshot(null);
+                    filePickerRef.current?.focus();
+                  }}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
               )}
             </div>
             <p id="document-file-help" className="text-xs text-muted-foreground">
@@ -471,8 +521,15 @@ export function DocumentUploadDialog({ open, onOpenChange }: DocumentUploadDialo
                 required
                 value={formData.name}
                 disabled={running}
+                aria-invalid={!!nameValidation}
+                aria-describedby={nameValidation ? "document-name-error" : undefined}
                 onChange={(event) => setFormData((prev) => ({ ...prev, name: event.target.value }))}
               />
+              {nameValidation && (
+                <p id="document-name-error" role="alert" className="text-sm text-destructive">
+                  {nameValidation}
+                </p>
+              )}
             </div>
             <div className="space-y-2 col-span-2">
               <Label htmlFor="document-process">Processo vinculado</Label>

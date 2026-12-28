@@ -1,10 +1,15 @@
-import { useMemo, useState } from "react";
+import { ProcessReconciliationNotice } from "./ProcessReconciliationNotice";
+import type { ProcessConfirmedDeadlineFilter } from "@dz23/contracts";
+import { ProcessDeadlineFilterNotice } from "./ProcessDeadlineFilterNotice";
+import { useEffect, useMemo, useState } from "react";
 import {
+  useProcessIdentity,
   useProcessListPage,
   useArchiveProcess,
   useProcessResponsibles,
+  useProcessSubjects,
 } from "../hooks/use-process";
-import { useAuth } from "@/hooks/use-auth";
+import { ApiClientError } from "@/services/api-client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,36 +41,100 @@ import { toast } from "sonner";
 import { ProcessFormDialog } from "../components/ProcessFormDialog";
 import { cn } from "@/lib/utils";
 import { Process } from "../types";
-import { ApiClientError } from "@/services/api-client";
+import {
+  isUncertainProcessMutation,
+  processListMessage,
+  processQueryMessage,
+} from "./process-presentation";
 import { downloadCsv } from "@/lib/csv";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import {
+  discardProcessListContextUnless,
+  readProcessListContext,
+  saveProcessListContext,
+  updateProcessListContext,
+} from "./process-list-context";
 
 export function ProcessesListPage() {
-  const { user, profile, loading } = useAuth();
-  if (loading) return <p role="status">Carregando identidade...</p>;
-  if (!user || !profile?.company_id) return <p role="alert">Acesso aos processos indisponível.</p>;
-  const scope = `${user.id}:${profile.company_id}`;
-  return <ProcessesListContent key={scope} scope={scope} />;
+  const { userId, companyId, ready } = useProcessIdentity();
+  const scope = ready && userId && companyId ? `${userId}:${companyId}` : null;
+  useEffect(() => discardProcessListContextUnless(scope), [scope]);
+  if (!ready || !userId || !companyId) {
+    return <p role="alert">Acesso aos processos indisponível. Valide sua sessão e empresa.</p>;
+  }
+  return <ProcessesListContent key={scope!} scope={scope!} />;
 }
 
 function ProcessesListContent({ scope }: { scope: string }) {
-  const [search, setSearch] = useState("");
+  const [initial] = useState(() => readProcessListContext(scope));
+  const [search, setSearch] = useState(initial?.search ?? "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [reconciliationVersion, setReconciliationVersion] = useState(0);
   const [selectedProcess, setSelectedProcess] = useState<Process | undefined>();
-  const [assunto, setAssunto] = useState("");
-  const [assuntoLabel, setAssuntoLabel] = useState("");
-  const [filters, setFilters] = useState({
+  const [deadline, setDeadline] = useState<ProcessConfirmedDeadlineFilter | undefined>(initial?.deadline);
+  const [deadlineReset, setDeadlineReset] = useState(0);
+  const [assuntoSelecionado, setAssuntoSelecionado] = useState<{ id: string; name: string } | undefined>(initial?.assunto);
+  const [responsavelSelecionado, setResponsavelSelecionado] = useState<{
+    id: string;
+    full_name: string;
+  } | undefined>(initial?.responsavel);
+  const responsiblesQuery = useProcessResponsibles();
+  const responsiblesAvailable =
+    responsiblesQuery.isSuccess &&
+    !responsiblesQuery.isError &&
+    !responsiblesQuery.isLoading &&
+    Array.isArray(responsiblesQuery.data);
+  const responsibles = responsiblesAvailable ? responsiblesQuery.data : undefined;
+  // O endpoint retorna no máximo 100 registros, sem total ou paginação.
+  const responsavelRemovido = Boolean(
+    responsavelSelecionado &&
+    responsibles &&
+    !responsiblesQuery.isFetching &&
+    responsibles.length < 100 &&
+    !responsibles.some((item) => item.id === responsavelSelecionado.id),
+  );
+  const responsavel = responsavelRemovido ? "" : (responsavelSelecionado?.id ?? "");
+  const responsavelForaDoCatalogo = Boolean(
+    responsavel && responsavelSelecionado && !responsibles?.some((item) => item.id === responsavel),
+  );
+  useEffect(() => {
+    if (responsavelRemovido) setResponsavelSelecionado(undefined);
+  }, [responsavelRemovido]);
+  const subjects = useProcessSubjects();
+  const catalogoDisponivel = subjects.isSuccess && !subjects.isError && !subjects.isLoading;
+  const assuntos = catalogoDisponivel ? (subjects.data ?? []) : [];
+  const selecaoRemovida =
+    catalogoDisponivel &&
+    Boolean(assuntoSelecionado && !assuntos.some((item) => item.id === assuntoSelecionado.id));
+  const assunto = selecaoRemovida ? "" : (assuntoSelecionado?.id ?? "");
+  useEffect(() => {
+    if (selecaoRemovida) setAssuntoSelecionado(undefined);
+  }, [selecaoRemovida]);
+  const [filters, setFilters] = useState(initial?.filters ?? {
     status: "",
     priority: "",
-    responsible_id: "",
     court: "",
   });
 
+  useEffect(() => {
+    updateProcessListContext(scope, {
+      search, filters, deadline, assunto: assuntoSelecionado, responsavel: responsavelSelecionado,
+    });
+  }, [scope, search, filters, deadline, assuntoSelecionado, responsavelSelecionado]);
+
+  const rememberList = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    saveProcessListContext(scope, {
+      search, filters, deadline, assunto: assuntoSelecionado, responsavel: responsavelSelecionado,
+    });
+  };
+
   const {
-    data: page,
+    data: rawPage,
     isLoading,
     isError,
     isFetching,
+    fetchStatus,
     error,
     refetch,
   } = useProcessListPage(
@@ -73,38 +142,19 @@ function ProcessesListContent({ scope }: { scope: string }) {
       search: search.trim() || undefined,
       status: filters.status && filters.status !== "all" ? filters.status : undefined,
       priority: filters.priority && filters.priority !== "all" ? filters.priority : undefined,
-      responsible_id:
-        filters.responsible_id && filters.responsible_id !== "all"
-          ? filters.responsible_id
-          : undefined,
+      responsible_id: responsavel || undefined,
       court: filters.court.trim() ? filters.court.trim() : undefined,
       subject: assunto && assunto !== "all" ? assunto : undefined,
+      deadline,
     },
     scope,
   );
 
-  // A mesma chave da lista é reutilizada quando não há filtros.
-  const base = useProcessListPage({}, scope);
+  const page = isError ? undefined : rawPage;
+  const [archiveNotice, setArchiveNotice] = useState("");
+  const [uncertainArchives, setUncertainArchives] = useState<string[]>([]);
   const processes = page?.items;
-  const { data: responsibles } = useProcessResponsibles();
   const archiveProcess = useArchiveProcess();
-
-  const assuntos = useMemo(() => {
-    const valores = (base.isError ? [] : base.data?.items || [])
-      .map((p) => ({
-        value: p.subject_id ?? p.subject?.id,
-        label: p.subject?.name ?? p.subject_id,
-      }))
-      .filter(
-        (assunto): assunto is { value: string; label: string } =>
-          !!assunto.value && !!assunto.label,
-      );
-    const options = new Map(valores.map((item) => [item.value, item]));
-    if (assunto && assunto !== "all" && assuntoLabel && !options.has(assunto)) {
-      options.set(assunto, { value: assunto, label: assuntoLabel });
-    }
-    return Array.from(options.values()).sort((a, b) => a.label.localeCompare(b.label));
-  }, [base.data, base.isError, assunto, assuntoLabel]);
 
   const processosVisiveis = useMemo(() => {
     const lista = processes || [];
@@ -155,8 +205,22 @@ function ProcessesListContent({ scope }: { scope: string }) {
   };
 
   const handleArchive = async (id: string) => {
-    if (confirm("Deseja realmente arquivar este processo?")) {
+    if (uncertainArchives.includes(id) || !confirm("Deseja realmente arquivar este processo?"))
+      return;
+    setArchiveNotice("");
+    try {
       await archiveProcess.mutateAsync(id);
+    } catch (error) {
+      if (isUncertainProcessMutation(error)) {
+        setUncertainArchives((previous) => [...previous, id]);
+        setArchiveNotice(
+          "Resultado do arquivamento incerto. Consulte os detalhes e confirme o estado antes de repetir.",
+        );
+      } else {
+        setArchiveNotice(
+          "O arquivamento não foi autorizado ou está indisponível. Verifique a sessão e o serviço.",
+        );
+      }
     }
   };
 
@@ -167,17 +231,20 @@ function ProcessesListContent({ scope }: { scope: string }) {
 
   const limparFiltros = () => {
     setSearch("");
-    setAssunto("");
-    setAssuntoLabel("");
-    setFilters({ status: "", priority: "", responsible_id: "", court: "" });
+    setDeadline(undefined);
+    setDeadlineReset((n) => n + 1);
+    setAssuntoSelecionado(undefined);
+    setResponsavelSelecionado(undefined);
+    setFilters({ status: "", priority: "", court: "" });
   };
 
   const hasFilters = Boolean(
     search.trim() ||
+    deadline ||
     assunto ||
-    filters.status ||
-    filters.priority ||
-    filters.responsible_id ||
+    (filters.status && filters.status !== "all") ||
+    (filters.priority && filters.priority !== "all") ||
+    responsavel ||
     filters.court.trim(),
   );
 
@@ -280,11 +347,21 @@ function ProcessesListContent({ scope }: { scope: string }) {
         </Select>
 
         <Select
-          value={filters.responsible_id}
-          onValueChange={(val) => setFilters((prev) => ({ ...prev, responsible_id: val }))}
+          value={responsavel}
+          disabled={!responsiblesAvailable}
+          onValueChange={(val) => {
+            if (val === "all") {
+              setResponsavelSelecionado(undefined);
+              return;
+            }
+            const selecionado = responsibles?.find((item) => item.id === val);
+            if (selecionado) setResponsavelSelecionado(selecionado);
+          }}
         >
           <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por responsável">
-            <SelectValue placeholder="Responsável" />
+            <SelectValue placeholder="Responsável">
+              {responsavelSelecionado && responsavel ? responsavelSelecionado.full_name : undefined}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
@@ -293,14 +370,63 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 {r.full_name}
               </SelectItem>
             ))}
+            {responsavelForaDoCatalogo && responsavelSelecionado && (
+              <SelectItem value={responsavelSelecionado.id}>
+                {responsavelSelecionado.full_name} (selecionado)
+              </SelectItem>
+            )}
           </SelectContent>
         </Select>
 
+        {responsiblesQuery.isLoading ? (
+          <p role="status">Carregando responsáveis.</p>
+        ) : responsiblesQuery.isError ? (
+          <div>
+            <p role="alert">
+              Catálogo de responsáveis indisponível.{" "}
+              {processQueryMessage(responsiblesQuery.error, "Catálogo de responsáveis")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={responsiblesQuery.isFetching}
+              onClick={() => void responsiblesQuery.refetch()}
+            >
+              {responsiblesQuery.isFetching
+                ? "Tentando novamente…"
+                : "Tentar novamente responsáveis"}
+            </Button>
+          </div>
+        ) : !responsiblesAvailable ? (
+          <p role="status">Catálogo de responsáveis indisponível.</p>
+        ) : !responsibles?.length ? (
+          <p role="status">Nenhum responsável disponível no catálogo.</p>
+        ) : null}
+        {responsavelForaDoCatalogo && responsavelSelecionado && (
+          <div>
+            <p role="status">
+              Filtro de responsável ainda aplicado — {responsavelSelecionado.full_name}.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setResponsavelSelecionado(undefined)}
+            >
+              Remover filtro de responsável
+            </Button>
+          </div>
+        )}
+
         <Select
           value={assunto}
+          disabled={!catalogoDisponivel}
           onValueChange={(value) => {
-            setAssuntoLabel(assuntos.find((item) => item.value === value)?.label ?? "");
-            setAssunto(value);
+            if (value === "all") {
+              setAssuntoSelecionado(undefined);
+              return;
+            }
+            const selecionado = assuntos.find((item) => item.id === value);
+            if (selecionado) setAssuntoSelecionado(selecionado);
           }}
         >
           <SelectTrigger className="w-[180px] rounded-md" aria-label="Filtrar por assunto">
@@ -309,12 +435,47 @@ function ProcessesListContent({ scope }: { scope: string }) {
           <SelectContent>
             <SelectItem value="all">Todos os assuntos</SelectItem>
             {assuntos.map((item) => (
-              <SelectItem key={item.value} value={item.value}>
-                {item.label}
+              <SelectItem key={item.id} value={item.id}>
+                {item.name}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {subjects.isLoading ? (
+          <p role="status">Carregando assuntos.</p>
+        ) : subjects.isError ? (
+          <div>
+            <p role="alert">
+              {subjects.error instanceof ApiClientError && subjects.error.kind === "unavailable"
+                ? "Catálogo de assuntos indisponível."
+                : processQueryMessage(subjects.error, "Catálogo de assuntos")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={subjects.isFetching}
+              onClick={() => void subjects.refetch()}
+            >
+              {subjects.isFetching ? "Tentando novamente…" : "Tentar novamente assuntos"}
+            </Button>
+          </div>
+        ) : !catalogoDisponivel ? (
+          <p role="status">Catálogo de assuntos indisponível.</p>
+        ) : assuntos.length === 0 ? (
+          <p role="status">Nenhum assunto disponível no catálogo.</p>
+        ) : null}
+        {!catalogoDisponivel && assuntoSelecionado && (
+          <div>
+            <p role="status">Filtro de assunto ainda aplicado — {assuntoSelecionado.name}.</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAssuntoSelecionado(undefined)}
+            >
+              Remover filtro de assunto
+            </Button>
+          </div>
+        )}
 
         <Input
           placeholder="Tribunal"
@@ -324,22 +485,13 @@ function ProcessesListContent({ scope }: { scope: string }) {
           onChange={(e) => setFilters((prev) => ({ ...prev, court: e.target.value }))}
         />
 
+        <ProcessDeadlineFilterNotice key={deadlineReset} value={deadline} onChange={setDeadline} />
+
         <Button variant="outline" className="rounded-md" onClick={limparFiltros}>
           Limpar
         </Button>
       </div>
 
-      {base.data &&
-        !base.isError &&
-        (base.data.total == null || base.data.total > base.data.items.length) && (
-          <Alert role="status">
-            <AlertTitle>Catálogo de assuntos parcial</AlertTitle>
-            <AlertDescription>
-              As opções refletem apenas os processos retornados na consulta base autorizada. Alguns
-              assuntos podem não aparecer.
-            </AlertDescription>
-          </Alert>
-        )}
       <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
         {processosVisiveis.length} processo(s) exibido(s).
         {page?.total != null && ` Total informado — ${page.total}.`}
@@ -364,6 +516,10 @@ function ProcessesListContent({ scope }: { scope: string }) {
         </AlertDescription>
       </Alert>
 
+      {archiveNotice && <p role="alert">{archiveNotice}</p>}
+      <ProcessReconciliationNotice
+        onAcknowledged={() => setReconciliationVersion((version) => version + 1)}
+      />
       <div className="overflow-hidden rounded-lg border border-primary/10 bg-card shadow-sm">
         <div className="overflow-x-auto" tabIndex={0} aria-label="Tabela de processos">
           <Table className="min-w-[760px]">
@@ -380,7 +536,18 @@ function ProcessesListContent({ scope }: { scope: string }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
+              {fetchStatus === "paused" && !rawPage ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-muted-foreground"
+                    role="status"
+                  >
+                    Sem conexão com o serviço. Conecte-se à rede para carregar os processos. A
+                    consulta será retomada ao reconectar.
+                  </TableCell>
+                </TableRow>
+              ) : isLoading ? (
                 <TableRow>
                   <TableCell
                     colSpan={6}
@@ -395,15 +562,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                 <TableRow>
                   <TableCell colSpan={6} className="h-32 text-center text-destructive" role="alert">
                     <div className="flex flex-col items-center gap-3">
-                      <p>
-                        {error instanceof ApiClientError && error.kind === "forbidden"
-                          ? "Você não tem permissão para consultar esta lista."
-                          : error instanceof ApiClientError && error.kind === "offline"
-                            ? "Não foi possível conectar ao serviço. Verifique a rede e tente novamente."
-                            : error instanceof ApiClientError && error.kind === "not_found"
-                              ? "A API de processos ainda não está disponível neste ambiente."
-                              : "Não foi possível carregar os processos. Tente novamente."}
-                      </p>
+                      <p>{processListMessage(error)}</p>
                       <Button
                         type="button"
                         variant="outline"
@@ -439,6 +598,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                       <Link
                         to="/processos/$processId"
                         params={{ processId: process.id }}
+                        onClick={rememberList}
                         className="block max-w-[250px] truncate font-semibold text-primary hover:underline"
                       >
                         {process.title}
@@ -482,7 +642,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem asChild>
-                            <Link to="/processos/$processId" params={{ processId: process.id }}>
+                            <Link to="/processos/$processId" params={{ processId: process.id }} onClick={rememberList}>
                               Acessar Detalhes
                             </Link>
                           </DropdownMenuItem>
@@ -493,6 +653,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
                           </PermissionGate>
                           <PermissionGate permission="process.delete">
                             <DropdownMenuItem
+                              disabled={uncertainArchives.includes(process.id)}
                               className="text-destructive"
                               onClick={() => handleArchive(process.id)}
                             >
@@ -514,6 +675,7 @@ function ProcessesListContent({ scope }: { scope: string }) {
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         process={selectedProcess}
+        reconciliationVersion={reconciliationVersion}
       />
     </div>
   );

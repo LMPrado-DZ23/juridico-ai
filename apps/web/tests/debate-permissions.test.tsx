@@ -19,7 +19,13 @@ import { DebateListPage } from "../src/modules/legal-process/pages/DebateListPag
 describe("permissões da sala de debate", () => {
   it("não consulta processos antes da identidade nem sem permissão", async () => {
     listProcessesMock.mockReset().mockResolvedValue([]);
-    authMock.mockReturnValue({ loading: true, isAdmin: false, permissions: [] });
+    const identity = {
+      user: { id: "usuario-sintetico" },
+      profile: { id: "usuario-sintetico", company_id: "empresa-sintetica" },
+      isAuthenticated: true,
+      hasProfileError: false,
+    };
+    authMock.mockReturnValue({ ...identity, loading: true, isAdmin: false, permissions: [] });
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = () => (
       <QueryClientProvider client={client}>
@@ -29,11 +35,16 @@ describe("permissões da sala de debate", () => {
     const view = render(page());
     expect(screen.getByRole("status")).toHaveTextContent("Verificando permissão");
     expect(listProcessesMock).not.toHaveBeenCalled();
-    authMock.mockReturnValue({ loading: false, isAdmin: false, permissions: [] });
+    authMock.mockReturnValue({ ...identity, loading: false, isAdmin: false, permissions: [] });
     view.rerender(page());
     expect(screen.getByText("Sem permissão")).toBeVisible();
     expect(listProcessesMock).not.toHaveBeenCalled();
-    authMock.mockReturnValue({ loading: false, isAdmin: false, permissions: ["process.view"] });
+    authMock.mockReturnValue({
+      ...identity,
+      loading: false,
+      isAdmin: false,
+      permissions: ["process.view"],
+    });
     view.rerender(page());
     await waitFor(() => expect(listProcessesMock).toHaveBeenCalledTimes(1));
     view.unmount();

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SettingsPage } from "@/routes/configuracoes/index";
+import { SettingsPage } from "@/modules/settings/pages/SettingsPage";
 
 afterEach(cleanup);
 

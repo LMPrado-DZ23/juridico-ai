@@ -2,18 +2,45 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-function read(relativePath: string): string {
-  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
+function read(file: string): string {
+  return readFileSync(resolve(process.cwd(), file), "utf8");
 }
 
 describe("FE-04-15 landing pública responsiva", () => {
   it("mantém navegação desktop somente em telas largas", () => {
-    const landing = read("src/routes/index.tsx");
+    const landing = read("src/components/public/PublicHeader.tsx");
+    expect(read("src/routes/index.tsx")).toContain("<PublicHeader />");
+    expect(landing).toMatch(
+      /<nav[^>]*aria-label="Navegação principal"[^>]*className="hidden[^"]*xl:flex"/,
+    );
+    expect(landing).toMatch(/className="hidden[^"]*xl:flex"/);
+    expect(landing).toMatch(/xl:hidden"\s+aria-label="Abrir menu"/);
+    expect(landing).toContain('aria-label="Navegação principal móvel"');
+    expect(landing).toContain("menu.current?.showModal()");
+    expect(landing).toContain("menu.current?.close()");
+    expect(read("src/routes/index.tsx")).toMatch(
+      /aria-label="Acesso ao piloto no celular"[\s\S]*?lg:hidden/,
+    );
+  });
 
-    expect(landing).toContain('className="hidden items-center gap-7 lg:flex"');
-    expect(landing).toContain('className="hidden items-center gap-3 lg:flex"');
-    expect(landing).toMatch(/className="[^"]*rounded-md p-2 text-\[#10263a\][^"]*lg:hidden/);
-    expect(landing).toMatch(/className="[^"]*border-t border-\[#d9dee5\] px-5 py-4 lg:hidden/);
-    expect(landing).not.toContain("gap-7 md:flex");
+  it("oferece navegação pública compartilhada com menu acessível", () => {
+    const shell = read("src/components/public/PublicPageShell.tsx");
+    const header = read("src/components/public/PublicHeader.tsx");
+    expect(shell).toContain("<PublicHeader />");
+    expect(header).toContain('aria-label="Menu do site"');
+    expect(header).toContain("menu.current?.showModal()");
+    expect(header).toContain("desktopStart.current?.focus()");
+    expect(header).toContain("to={to}");
+    for (const route of [
+      "/#plataforma",
+      "/#como-funciona",
+      "/#governanca",
+      "/#areas-juridicas",
+      "/precos",
+      "/ajuda",
+      "/piloto",
+    ]) {
+      expect(header).toContain(route);
+    }
   });
 });

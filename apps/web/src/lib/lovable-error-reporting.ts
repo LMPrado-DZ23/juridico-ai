@@ -18,19 +18,19 @@ declare global {
   }
 }
 
-export function reportLovableError(error: unknown, context: Record<string, unknown> = {}) {
+export function reportLovableError(_error: unknown, context: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
-  window.__lovableEvents?.captureException?.(
-    error,
-    {
-      source: "react_error_boundary",
-      route: window.location.pathname,
-      ...context,
-    },
-    {
-      mechanism: "react_error_boundary",
-      handled: false,
-      severity: "error",
-    },
-  );
+  // Apenas valores constantes entram na telemetria. Nunca serializar o erro ou o contexto recebido.
+  let boundary = "custom_error_boundary";
+  try {
+    const candidate = context.boundary;
+    if (candidate === "tanstack_root_error_component") boundary = candidate;
+    window.__lovableEvents?.captureException?.(
+      "Application boundary error",
+      { source: "react_error_boundary", boundary },
+      { mechanism: "react_error_boundary", handled: false, severity: "error" },
+    );
+  } catch {
+    // Falhas de telemetria não devem interromper o fallback.
+  }
 }

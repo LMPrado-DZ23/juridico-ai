@@ -8,7 +8,7 @@ function read(relativePath: string): string {
 
 describe("FE-04-09 painel administrativo e matriz com identidade editorial", () => {
   it("retira a linguagem de dashboard genérico das configurações", () => {
-    const page = read("src/routes/configuracoes/index.tsx");
+    const page = read("src/modules/settings/pages/SettingsPage.tsx");
 
     expect(page).toContain("Controles / Administração");
     expect(page).toContain("font-serif text-3xl");
@@ -34,7 +34,7 @@ describe("FE-04-09 painel administrativo e matriz com identidade editorial", () 
   });
 
   it("não confunde limites administrativos com completude dos autos", () => {
-    const page = read("src/routes/configuracoes/index.tsx");
+    const page = read("src/modules/settings/pages/SettingsPage.tsx");
 
     expect(page).toContain("Completude dos autos não se aplica a este painel");
     expect(page).toContain("não recebe arquivos nem páginas dos autos");

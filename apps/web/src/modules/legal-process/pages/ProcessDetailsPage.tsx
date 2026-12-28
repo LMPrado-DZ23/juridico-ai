@@ -1,8 +1,10 @@
+import { ApiClientError } from "@/services/api-client";
+import { ProcessReconciliationNotice } from "./ProcessReconciliationNotice";
+import { ConfirmedDeadlinesPanel } from "../components/ConfirmedDeadlinesPanel";
 import { useParams } from "@tanstack/react-router";
 import {
   useProcess,
   useProcessEvents,
-  useProcessReminders,
   useProcessParties,
   useProcessFees,
 } from "../hooks/use-process";
@@ -13,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Gavel,
   History,
-  Calendar,
   Users,
   ChevronLeft,
   Scale,
@@ -31,27 +32,56 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ProcessAgentWidget } from "@/modules/ai/agents/process/components/ProcessAgentWidget";
-import { useState } from "react";
-import { useSearch } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { discardProcessListContextUnless } from "./process-list-context";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AutosViewer } from "../components/AutosViewer";
 import { EvidenceMatrixTab } from "../components/EvidenceMatrixTab";
 import { DebateRoomTab } from "../components/DebateRoomTab";
 import { InventoryTab } from "../components/InventoryTab";
+import { useAuth } from "@/hooks/use-auth";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { ApiClientError } from "@/services/api-client";
+import { processDetailMessage, processQueryMessage } from "./process-presentation";
 
-function RelatedUnavailable({ resource }: { resource: string }) {
+const processTabs = [
+  { id: "events", label: "Movimentações", icon: History },
+  { id: "reminders", label: "Prazos", icon: AlertCircle },
+  { id: "fees", label: "Honorários", icon: Wallet },
+  { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
+  { id: "provas", label: "Provas", icon: Scale },
+  { id: "debate", label: "Debate", icon: MessageSquare },
+  { id: "inventario", label: "Inventário", icon: FolderOpen },
+  { id: "annotations", label: "Anotações", icon: MessageSquare },
+  { id: "history", label: "Histórico", icon: History },
+];
+
+function initialProcessTab(value: unknown): string {
+  return typeof value === "string" && processTabs.some((tab) => tab.id === value)
+    ? value
+    : "events";
+}
+
+function RelatedUnavailable({ resource, error }: { resource: string; error: unknown }) {
   return (
     <div className="border border-dashed p-4 text-sm text-muted-foreground" role="status">
-      {resource} indisponíveis neste momento. Nenhum dado foi carregado.
+      {error instanceof ApiClientError && error.kind === "unavailable"
+        ? `${resource} indisponíveis até existir contrato FastAPI tenant-scoped. Nenhum dado foi exibido.`
+        : `${resource} — ${processQueryMessage(error, "estes dados")} Nenhum dado foi exibido.`}
     </div>
   );
 }
 
 export function ProcessDetailsPage() {
+  const { user, profile, loading, hasProfileError, isAuthenticated } = useAuth();
+  const listScope =
+    !loading && isAuthenticated && !hasProfileError && user?.id && profile?.company_id &&
+    profile.id === user.id
+      ? `${user.id}:${profile.company_id}`
+      : null;
+  useEffect(() => discardProcessListContextUnless(listScope), [listScope]);
   const { processId } = useParams({ from: "/processos/$processId" });
   const {
     data: process,
@@ -60,19 +90,31 @@ export function ProcessDetailsPage() {
     error,
     refetch: refetchProcess,
   } = useProcess(processId);
-  const { data: events, isError: eventsUnavailable } = useProcessEvents(processId);
-  const { data: reminders, isError: remindersUnavailable } = useProcessReminders(processId);
-  const { data: parties, isError: partiesUnavailable } = useProcessParties(processId);
-  const { data: fees, isError: feesUnavailable } = useProcessFees(processId);
-  const searchParams = useSearch({ strict: false }) as Record<string, string | undefined>;
-  const [aba, setAba] = useState<string>(searchParams?.aba ?? "events");
+  const {
+    data: events,
+    isError: eventsUnavailable,
+    error: eventsError,
+  } = useProcessEvents(processId);
+  const {
+    data: parties,
+    isError: partiesUnavailable,
+    error: partiesError,
+  } = useProcessParties(processId);
+  const { data: fees, isError: feesUnavailable, error: feesError } = useProcessFees(processId);
+  const searchParams = useSearch({ strict: false }) as Record<string, unknown>;
+  const navigate = useNavigate({ from: "/processos/$processId" });
+  const aba = initialProcessTab(searchParams?.aba);
 
   // A aba ativa vai para a URL apenas como identificador; nenhum conteúdo sigiloso é escrito nela.
   const trocarAba = (nova: string) => {
-    setAba(nova);
-    const params = new URLSearchParams(window.location.search);
-    params.set("aba", nova);
-    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, aba: nova }),
+      hash: true,
+      state: true,
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   type ProcessTask = {
@@ -96,13 +138,27 @@ export function ProcessDetailsPage() {
   const [newTask, setNewTask] = useState({ title: "", priority: "medium", due_date: "" });
 
   const handleSaveAnnotation = () => {
-    toast.info("Não foi possível salvar as anotações. Nenhum dado foi salvo.");
+    toast.info("Anotações aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
   };
 
   const handleCreateTask = () => {
-    toast.info("Não foi possível criar a tarefa. Nenhum dado foi salvo.");
+    toast.info("Tarefas aguardam o contrato de escrita da API. Nenhum dado foi salvo.");
   };
 
+  if (loading) return <p role="status">Validando sessão...</p>;
+  if (
+    !isAuthenticated ||
+    hasProfileError ||
+    !user?.id ||
+    !profile?.company_id ||
+    profile.id !== user.id
+  ) {
+    return (
+      <p role="alert">
+        Sua sessão ou empresa está indisponível. Entre novamente para consultar o processo.
+      </p>
+    );
+  }
   if (isLoading) {
     return (
       <div
@@ -115,14 +171,7 @@ export function ProcessDetailsPage() {
     );
   }
   if (isError) {
-    const message =
-      error instanceof ApiClientError && error.kind === "forbidden"
-        ? "Você não tem permissão para consultar este caso."
-        : error instanceof ApiClientError && error.kind === "offline"
-          ? "Não foi possível conectar ao serviço. Verifique sua rede e tente novamente."
-          : error instanceof ApiClientError && error.kind === "not_found"
-            ? "Este caso não foi encontrado na empresa da sessão autenticada."
-            : "Não foi possível carregar os dados deste caso.";
+    const message = processDetailMessage(error);
     return (
       <div className="mx-auto max-w-2xl space-y-4 p-8 text-center" role="alert">
         <AlertCircle className="mx-auto h-10 w-10 text-destructive" aria-hidden="true" />
@@ -147,6 +196,7 @@ export function ProcessDetailsPage() {
 
   return (
     <div className="space-y-6">
+      <ProcessReconciliationNotice />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <Button variant="outline" size="icon" asChild className="h-10 w-10 rounded-md">
@@ -173,12 +223,11 @@ export function ProcessDetailsPage() {
           <Button
             variant="outline"
             className="rounded-md"
-            disabled
-            title="Ação indisponível no momento"
+            onClick={() => trocarAba("inventario")}
           >
             Documentos
           </Button>
-          <Button className="rounded-md" disabled title="Ação indisponível no momento">
+          <Button className="rounded-md" disabled title="Ação aguardando contrato do backend">
             Nova Movimentação
           </Button>
         </div>
@@ -285,7 +334,7 @@ export function ProcessDetailsPage() {
                 size="icon"
                 className="h-6 w-6"
                 disabled
-                title="Ações das partes indisponíveis no momento"
+                title="Ações das partes aguardam contrato do backend"
                 aria-label="Ações das partes indisponíveis"
               >
                 <MoreVertical className="h-4 w-4" />
@@ -293,7 +342,7 @@ export function ProcessDetailsPage() {
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {partiesUnavailable ? (
-                <RelatedUnavailable resource="Partes" />
+                <RelatedUnavailable resource="Partes" error={partiesError} />
               ) : parties?.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic text-center py-4">
                   Nenhuma parte cadastrada.
@@ -318,7 +367,7 @@ export function ProcessDetailsPage() {
                 size="sm"
                 className="h-8 w-full rounded-md text-xs"
                 disabled
-                title="Gerenciamento de partes indisponível no momento"
+                title="Gerenciamento de partes aguarda contrato do backend"
               >
                 Gerenciar Partes
               </Button>
@@ -333,27 +382,7 @@ export function ProcessDetailsPage() {
               aria-label="Seções do processo"
               className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent gap-8 mb-6 overflow-x-auto"
             >
-              {[
-                { id: "events", label: "Movimentações", icon: History },
-                {
-                  id: "reminders",
-                  label: "Prazos",
-                  icon: AlertCircle,
-                  count: remindersUnavailable ? undefined : reminders?.length,
-                },
-                { id: "fees", label: "Honorários", icon: Wallet },
-                { id: "tasks", label: "Tarefas", icon: CheckCircle2 },
-                { id: "provas", label: "Provas", icon: Scale },
-                { id: "debate", label: "Debate", icon: MessageSquare },
-                { id: "inventario", label: "Inventário", icon: FolderOpen },
-                {
-                  id: "annotations",
-                  label: "Anotações",
-                  icon: MessageSquare,
-                  count: annotations?.length,
-                },
-                { id: "history", label: "Histórico", icon: History },
-              ].map((tab) => (
+              {processTabs.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
@@ -361,12 +390,12 @@ export function ProcessDetailsPage() {
                 >
                   <tab.icon className="h-4 w-4 mr-2" />
                   {tab.label}
-                  {tab.count !== undefined && (
+                  {tab.id === "annotations" && (
                     <Badge
                       variant="secondary"
                       className="ml-2 h-5 w-5 p-0 flex items-center justify-center rounded-full text-[10px]"
                     >
-                      {tab.count}
+                      {annotations.length}
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -376,7 +405,7 @@ export function ProcessDetailsPage() {
             <TabsContent value="events" className="mt-0">
               <div className="bg-card rounded-xl border shadow-sm p-6">
                 {eventsUnavailable ? (
-                  <RelatedUnavailable resource="Movimentações" />
+                  <RelatedUnavailable resource="Movimentações" error={eventsError} />
                 ) : events?.length === 0 ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <History className="h-10 w-10 mx-auto mb-3 opacity-20" />
@@ -410,54 +439,7 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="reminders" className="mt-0">
-              <div className="grid gap-4">
-                {remindersUnavailable ? (
-                  <RelatedUnavailable resource="Prazos" />
-                ) : reminders?.length === 0 ? (
-                  <div className="text-center py-12 border-2 border-dashed rounded-xl bg-card text-muted-foreground">
-                    <Calendar className="h-10 w-10 mx-auto mb-3 opacity-20" />
-                    <p>Nenhum prazo cadastrado.</p>
-                  </div>
-                ) : (
-                  reminders?.map((reminder) => (
-                    <Card
-                      key={reminder.id}
-                      className="overflow-hidden border border-primary/15 shadow-sm"
-                    >
-                      <CardContent className="p-5">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/5">
-                              <Calendar className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-foreground">{reminder.title}</p>
-                              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                                <Clock className="h-3 w-3" /> Vence em:{" "}
-                                {format(new Date(reminder.due_date), "dd/MM/yyyy")}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            variant={reminder.status === "completed" ? "secondary" : "default"}
-                            className="rounded-md"
-                          >
-                            {reminder.status}
-                          </Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-                <Button
-                  className="w-full rounded-md border-dashed"
-                  variant="outline"
-                  disabled
-                  title="Criação de prazos indisponível no momento"
-                >
-                  Adicionar Prazo
-                </Button>
-              </div>
+              <ConfirmedDeadlinesPanel caseId={processId} />
             </TabsContent>
 
             <TabsContent value="fees" className="mt-0">
@@ -475,7 +457,7 @@ export function ProcessDetailsPage() {
                   {feesUnavailable ? (
                     <TableRow>
                       <TableCell colSpan={5}>
-                        <RelatedUnavailable resource="Honorários" />
+                        <RelatedUnavailable resource="Honorários" error={feesError} />
                       </TableCell>
                     </TableRow>
                   ) : fees?.length === 0 ? (
@@ -512,7 +494,7 @@ export function ProcessDetailsPage() {
                             variant="ghost"
                             size="icon"
                             disabled
-                            title="Ações de honorários indisponíveis no momento"
+                            title="Ações de honorários aguardam contrato do backend"
                             aria-label="Ações de honorários indisponíveis"
                           >
                             <MoreVertical className="h-4 w-4" />
@@ -539,7 +521,8 @@ export function ProcessDetailsPage() {
                         className="mb-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground"
                         role="status"
                       >
-                        Tarefas indisponíveis no momento. Nenhuma tarefa foi carregada.
+                        Tarefas indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                        tarefa foi carregada.
                       </div>
                     ) : null}
                     <div className="flex gap-3 flex-wrap">
@@ -661,7 +644,7 @@ export function ProcessDetailsPage() {
                     <div className="flex justify-between items-center">
                       <p className="text-xs text-muted-foreground">
                         {annotationsUnavailable
-                          ? "A escrita está indisponível no momento."
+                          ? "A escrita aguarda contrato FastAPI tenant-scoped."
                           : "Visível para todos os usuários do escritório"}
                       </p>
                       <Button
@@ -683,7 +666,8 @@ export function ProcessDetailsPage() {
                       className="rounded-md border border-dashed p-4 text-sm text-muted-foreground"
                       role="status"
                     >
-                      Anotações indisponíveis no momento. Nenhuma anotação foi carregada.
+                      Anotações indisponíveis até existir contrato FastAPI tenant-scoped. Nenhuma
+                      anotação foi carregada.
                     </div>
                   ) : annotations.length === 0 ? (
                     <div className="text-center py-12 text-muted-foreground italic">
@@ -730,7 +714,11 @@ export function ProcessDetailsPage() {
             </TabsContent>
 
             <TabsContent value="inventario" className="mt-0">
-              <InventoryTab processId={processId} />
+              <InventoryTab
+                processId={processId}
+                userId={!loading && !hasProfileError ? (user?.id ?? null) : null}
+                companyId={!loading && !hasProfileError ? (profile?.company_id ?? null) : null}
+              />
             </TabsContent>
 
             <TabsContent value="history" className="mt-0">

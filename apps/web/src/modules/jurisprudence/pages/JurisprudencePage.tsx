@@ -1,3 +1,5 @@
+import { DiligenceEntry } from "../components/DiligenceEntry";
+import { DILIGENCIA_CONTRACT_VERIFIED } from "../contracts/diligencia";
 import { BadgeCheck, Library, Lock, Search } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,33 +32,40 @@ export default function JurisprudencePage() {
         </div>
       </header>
 
-      <Alert role="status" aria-live="polite">
-        <Lock className="h-4 w-4" aria-hidden="true" />
-        <AlertTitle>Pesquisa jurídica indisponível neste ambiente</AlertTitle>
-        <AlertDescription>
-          A pesquisa só será habilitada quando o contrato FastAPI tenant-scoped, o conector de
-          fontes com vigência temporal, a validação determinística de citações e as permissões da
-          sessão forem homologados.
-        </AlertDescription>
-      </Alert>
+      {DILIGENCIA_CONTRACT_VERIFIED ? (
+        <DiligenceEntry />
+      ) : (
+        <>
+          <Alert role="status" aria-live="polite">
+            <Lock className="h-4 w-4" aria-hidden="true" />
+            <AlertTitle>Pesquisa jurídica indisponível neste ambiente</AlertTitle>
+            <AlertDescription>
+              A pesquisa só será habilitada quando o contrato FastAPI tenant-scoped, o conector de
+              fontes com vigência temporal, a validação determinística de citações e as permissões
+              da sessão forem homologados.
+            </AlertDescription>
+          </Alert>
 
-      <Card className="rounded-md border-border bg-card shadow-none">
-        <CardHeader className="border-b border-border">
-          <CardTitle className="flex items-center gap-2 font-serif font-normal">
-            <Search className="h-5 w-5 text-primary" aria-hidden="true" />
-            Pesquisa e validação de citações
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 pt-6 text-sm text-muted-foreground">
-          <p>
-            Nenhuma consulta, histórico, favorito, fonte ou análise foi carregada pela interface.
-          </p>
-          <p className="text-xs leading-5">
-            Resultados, datas, relevância e fundamentação não são apresentados como dados reais sem
-            resposta verificável do serviço autorizado.
-          </p>
-        </CardContent>
-      </Card>
+          <Card className="rounded-md border-border bg-card shadow-none">
+            <CardHeader className="border-b border-border">
+              <CardTitle className="flex items-center gap-2 font-serif font-normal">
+                <Search className="h-5 w-5 text-primary" aria-hidden="true" />
+                Pesquisa e validação de citações
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-6 text-sm text-muted-foreground">
+              <p>
+                Nenhuma consulta, histórico, favorito, fonte ou análise foi carregada pela
+                interface.
+              </p>
+              <p className="text-xs leading-5">
+                Resultados, datas, relevância e fundamentação não são apresentados como dados reais
+                sem resposta verificável do serviço autorizado.
+              </p>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

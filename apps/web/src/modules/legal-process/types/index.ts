@@ -1,3 +1,4 @@
+import type { ProcessConfirmedDeadlineFilter } from "@dz23/contracts";
 import { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 
@@ -17,6 +18,7 @@ export interface ProcessFilters {
   responsible_id?: string;
   court?: string;
   subject?: string;
+  deadline?: ProcessConfirmedDeadlineFilter;
 }
 
 const ProcessRelationSchema = z
@@ -64,7 +66,7 @@ export const ProcessListResponseSchema = z.union([
   z
     .object({
       items: z.array(ProcessListItemSchema),
-      total: z.number().int().nonnegative().optional(),
+      total: z.number().int().nonnegative().nullable().optional(),
     })
     .passthrough(),
 ]);
@@ -86,6 +88,24 @@ export interface ProcessFormData {
   priority: string;
   responsible_user_id?: string;
   area?: string;
-  value?: number;
+  value?: number | null;
   description?: string;
 }
+
+/** Catálogo proposto para seleção no formulário de processos. */
+export const ProcessLookupOptionSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  name: z.string().trim().min(1).max(200),
+});
+export type ProcessLookupOption = z.infer<typeof ProcessLookupOptionSchema>;
+
+export const ProcessLookupResponseSchema = z
+  .object({
+    usuario_id: z.string().min(1),
+    empresa_id: z.string().min(1),
+    completo: z.literal(true),
+    items: z.array(ProcessLookupOptionSchema).max(5000),
+  })
+  .refine((value) => new Set(value.items.map((item) => item.id)).size === value.items.length, {
+    message: "Identificadores duplicados no catálogo.",
+  });

@@ -55,7 +55,7 @@ export const externalApiService = {
       const data = await response.json();
 
       if (data.erro) {
-        logger.warn("CEP não encontrado", { cep: cleanCep });
+        logger.warn("CEP não encontrado");
         return null;
       }
 
@@ -67,8 +67,8 @@ export const externalApiService = {
       });
 
       return data;
-    } catch (error) {
-      logger.error("Erro ao buscar ViaCEP", { error, cep: cleanCep });
+    } catch {
+      logger.error("Erro ao buscar ViaCEP");
       return null;
     }
   },
@@ -78,8 +78,8 @@ export const externalApiService = {
       const response = await fetch(`https://brasilapi.com.br/api/${type}/v1/${value}`);
       if (!response.ok) return null;
       return await response.json();
-    } catch (error) {
-      logger.error(`Erro BrasilAPI ${type}`, { error, value });
+    } catch {
+      logger.error(`Erro BrasilAPI ${type}`);
       return null;
     }
   },
@@ -93,7 +93,7 @@ export const externalApiService = {
   },
 
   async fetchProcessData(processNumber: string) {
-    logger.info("Buscando dados do processo", { processNumber });
+    logger.info("Buscando dados do processo");
     const { data, error } = await supabase.functions.invoke("legal-data-ingestion", {
       body: { action: "lookup_process", number: processNumber },
     });

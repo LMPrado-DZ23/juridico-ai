@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiClientError, apiRequest } from "@/services/api-client";
+import { tenantPrecondition } from "@/services/tenant-precondition";
 import { FileText, Lock, RefreshCw } from "lucide-react";
 import { inventarioTemEvidencia } from "./inventory-integrity";
 
@@ -38,22 +40,65 @@ const PaginasInventarioSchema = z.object({
   ilegivel: Contagem,
 });
 
-export const InventarioSchema = z.object({
-  arquivos: z.array(ArquivoInventarioSchema),
-  paginas: PaginasInventarioSchema,
-  completude: z.object({
-    arquivos_contabilizados: Contagem,
-    arquivos_total: Contagem,
-    paginas_contabilizadas: Contagem,
-    paginas_total: Contagem,
-  }),
-});
+export const InventarioSchema = z
+  .object({
+    arquivos: z.array(ArquivoInventarioSchema),
+    paginas: PaginasInventarioSchema,
+    completude: z.object({
+      arquivos_contabilizados: Contagem,
+      arquivos_total: Contagem,
+      paginas_contabilizadas: Contagem,
+      paginas_total: Contagem,
+    }),
+  })
+  .superRefine((inventario, ctx) => {
+    const { arquivos, paginas, completude } = inventario;
+    const estadosArquivoValidos = arquivos.every(
+      (arquivo) => arquivo.aceito + arquivo.enumerado + arquivo.falhou + arquivo.ilegivel === 1,
+    );
+    const totalPaginas = Object.values(paginas).reduce(
+      (total, quantidade) => total + quantidade,
+      0,
+    );
+    const paginasContabilizadas = paginas.pronta + paginas.falhou + paginas.ilegivel;
+    const arquivosTerminais = arquivos.reduce(
+      (total, arquivo) => total + arquivo.falhou + arquivo.ilegivel,
+      0,
+    );
+    const arquivosEnumerados = arquivos.reduce((total, arquivo) => total + arquivo.enumerado, 0);
+    const enumeradosContabilizados = completude.arquivos_contabilizados - arquivosTerminais;
+
+    // O servidor conta arquivos falhos/ilegíveis e enumerados com páginas todas terminais.
+    // A resposta não associa páginas a arquivos, portanto só é possível validar limites.
+    if (
+      !estadosArquivoValidos ||
+      completude.arquivos_total !== arquivos.length ||
+      completude.paginas_total !== totalPaginas ||
+      completude.paginas_contabilizadas !== paginasContabilizadas ||
+      (arquivos.length === 0 && totalPaginas > 0) ||
+      enumeradosContabilizados < 0 ||
+      enumeradosContabilizados > arquivosEnumerados ||
+      enumeradosContabilizados > paginasContabilizadas
+    ) {
+      ctx.addIssue({ code: "custom", message: "Contagens de inventário incompatíveis." });
+    }
+  });
 
 type Inventario = z.infer<typeof InventarioSchema>;
 
-async function buscarInventario(processId: string): Promise<Inventario> {
+async function buscarInventario(
+  processId: string,
+  userId: string | null,
+  companyId: string | null,
+  signal: AbortSignal,
+): Promise<Inventario> {
+  if (!userId || !companyId) throw new ApiClientError("unauthorized", "Sessão indisponível.");
   return apiRequest(`/api/v1/casos/${processId}/inventario`, {
     schema: InventarioSchema,
+    signal,
+    sensitive: true,
+    expectedUserId: userId,
+    headers: tenantPrecondition(companyId),
   });
 }
 
@@ -141,17 +186,65 @@ function ContagemCard({
   );
 }
 
-export function InventoryTab({ processId }: { processId: string }) {
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ["inventario", processId],
-    queryFn: () => buscarInventario(processId),
+function assinarConexao(notificar: () => void) {
+  window.addEventListener("online", notificar);
+  window.addEventListener("offline", notificar);
+  return () => {
+    window.removeEventListener("online", notificar);
+    window.removeEventListener("offline", notificar);
+  };
+}
+
+export function InventoryTab({
+  processId,
+  userId,
+  companyId,
+}: {
+  processId: string;
+  userId: string | null;
+  companyId: string | null;
+}) {
+  const conectado = useSyncExternalStore(
+    assinarConexao,
+    () => navigator.onLine,
+    () => false,
+  );
+  const {
+    data: resposta,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+    isFetchedAfterMount,
+    fetchStatus,
+  } = useQuery({
+    queryKey: ["inventario", userId, companyId, processId],
+    enabled: Boolean(userId && companyId && conectado),
+    queryFn: ({ signal }) => buscarInventario(processId, userId, companyId, signal),
     retry: false,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
-  const erro = isError ? mensagemDoErro(error) : null;
+  // Uma atualização pode falhar mantendo a última resposta no cache da consulta.
+  // Não exiba essa resposta após uma falha ou enquanto a consulta estiver pausada.
+  const pausado = !conectado || fetchStatus === "paused";
+  const autorizado = Boolean(userId && companyId);
+  // O cache pode sobreviver ao logout e ao retorno com a mesma identidade.
+  // Só apresente a resposta após uma consulta desta montagem ter sido concluída.
+  const data = !autorizado || !isFetchedAfterMount || isError || pausado ? undefined : resposta;
+
+  const erro = autorizado && !pausado && isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
     ? data.paginas.pendente + data.paginas.processando + data.paginas.falhou + data.paginas.ilegivel
+    : 0;
+  const arquivosComFalha = data
+    ? data.arquivos.reduce((total, arquivo) => total + arquivo.falhou, 0)
+    : 0;
+  const arquivosIlegiveis = data
+    ? data.arquivos.reduce((total, arquivo) => total + arquivo.ilegivel, 0)
     : 0;
   const arquivosSemContabilizar = data
     ? Math.max(0, data.completude.arquivos_total - data.completude.arquivos_contabilizados)
@@ -174,7 +267,7 @@ export function InventoryTab({ processId }: { processId: string }) {
         <Button
           variant="outline"
           onClick={() => void refetch()}
-          disabled={isFetching}
+          disabled={isFetching || !autorizado || pausado}
           aria-label="Atualizar inventário"
         >
           <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -182,10 +275,31 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {isLoading && (
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          Consultando inventário…
-        </p>
+      {!autorizado && (
+        <Alert role="status">
+          <AlertTitle>Identidade indisponível</AlertTitle>
+          <AlertDescription>Entre na empresa para consultar o inventário.</AlertDescription>
+        </Alert>
+      )}
+
+      {autorizado && (isPending || !isFetchedAfterMount) && !pausado && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="space-y-3"
+          aria-label="Consultando inventário"
+        >
+          <span className="sr-only">Consultando inventário…</span>
+          <div aria-hidden="true" className="h-20 rounded-md bg-muted" />
+          <div aria-hidden="true" className="h-32 rounded-md bg-muted" />
+        </div>
+      )}
+
+      {autorizado && pausado && (
+        <Alert role="status">
+          <AlertTitle>Sem conexão com o serviço de inventário</AlertTitle>
+          <AlertDescription>Verifique a conexão para consultar o inventário.</AlertDescription>
+        </Alert>
       )}
 
       {erro && (
@@ -193,7 +307,18 @@ export function InventoryTab({ processId }: { processId: string }) {
           <Lock className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>{erro.titulo}</AlertTitle>
           <AlertDescription>
-            {erro.descricao} Nenhuma contagem fictícia foi exibida.
+            {erro.descricao} Os dados anteriores foram ocultados.
+            {!(error instanceof ApiClientError && error.kind === "forbidden") && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 block"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+              >
+                Tentar novamente
+              </Button>
+            )}
           </AlertDescription>
         </Alert>
       )}
@@ -210,10 +335,16 @@ export function InventoryTab({ processId }: { processId: string }) {
 
       {data &&
         !inventarioVazio &&
-        (paginasIncompletas > 0 || arquivosSemContabilizar > 0 || paginasSemContabilizar > 0) && (
+        (paginasIncompletas > 0 ||
+          arquivosSemContabilizar > 0 ||
+          paginasSemContabilizar > 0 ||
+          arquivosComFalha > 0 ||
+          arquivosIlegiveis > 0) && (
           <Alert variant="destructive">
             <AlertTitle>Autos incompletos</AlertTitle>
             <AlertDescription>
+              {arquivosComFalha > 0 && <span>{arquivosComFalha} arquivo(s) com falha. </span>}
+              {arquivosIlegiveis > 0 && <span>{arquivosIlegiveis} arquivo(s) ilegível(is). </span>}
               {arquivosSemContabilizar > 0 && (
                 <span>
                   {arquivosSemContabilizar} de {data.completude.arquivos_total} arquivo(s) ainda não
@@ -239,6 +370,8 @@ export function InventoryTab({ processId }: { processId: string }) {
       {data &&
         !inventarioVazio &&
         temEvidencia &&
+        arquivosComFalha === 0 &&
+        arquivosIlegiveis === 0 &&
         arquivosSemContabilizar === 0 &&
         paginasSemContabilizar === 0 &&
         data.completude.arquivos_contabilizados === data.completude.arquivos_total &&
@@ -282,8 +415,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             />
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead className="w-[42%]">Arquivo</TableHead>
@@ -304,8 +437,8 @@ export function InventoryTab({ processId }: { processId: string }) {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  data.arquivos.map((arquivo) => (
-                    <TableRow key={arquivo.nome}>
+                  data.arquivos.map((arquivo, indice) => (
+                    <TableRow key={`${indice}:${arquivo.nome}`}>
                       <TableCell className="font-medium">
                         <div className="flex min-w-0 items-center gap-2">
                           <FileText
@@ -336,8 +469,8 @@ export function InventoryTab({ processId }: { processId: string }) {
             </Table>
           </div>
 
-          <div className="overflow-hidden rounded-md border bg-card">
-            <Table>
+          <div className="min-w-0 rounded-md border bg-card">
+            <Table className="min-w-[36rem]">
               <TableHeader className="bg-muted/30">
                 <TableRow>
                   <TableHead>Páginas pendentes</TableHead>

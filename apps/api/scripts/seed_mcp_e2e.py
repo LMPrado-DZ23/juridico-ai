@@ -55,6 +55,7 @@ def setup() -> None:
             )
         )
         for table in (
+            "f017_case_confirmed_deadlines",
             "f102_cases",
             "f102_case_audit_events",
             "f102_mcp_operation_results",
@@ -65,6 +66,7 @@ def setup() -> None:
         conn.execute(migration("001_f1_02_tenants_memberships_cases.up.sql"))
         conn.execute(migration("002_f1_04_case_fields_audit.up.sql"))
         conn.execute(migration("003_f1_05_mcp_operations.up.sql"))
+        conn.execute(migration("017_case_confirmed_deadlines.up.sql"))
         conn.execute(SQL("GRANT USAGE ON SCHEMA public TO {}").format(Identifier(APP_ROLE)))
         conn.execute(
             SQL(
@@ -75,6 +77,11 @@ def setup() -> None:
             SQL(
                 "GRANT SELECT, INSERT ON f102_case_audit_events, f102_mcp_operation_results TO {}"
             ).format(Identifier(APP_ROLE))
+        )
+        conn.execute(
+            SQL("GRANT SELECT, INSERT, UPDATE ON f017_case_confirmed_deadlines TO {}").format(
+                Identifier(APP_ROLE)
+            )
         )
         conn.execute(
             "INSERT INTO f102_tenants (id, name) VALUES (%s, %s), (%s, %s)",

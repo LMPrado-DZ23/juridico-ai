@@ -1,5 +1,160 @@
 # Progresso do frontend
 
+## Checkpoint — prazo confirmado e navegação
+
+- Filtro de prazo confirmado com limites civis inclusivos, navegação com restauração de filtros, abertura de inventário e tour com criação autorizada. Referências do debate exibem dados disponíveis de fonte.
+- Typecheck e testes focais passaram. O navegador local não concluiu a inicialização do Vite. A suíte autenticada foi incluída no CI e ainda requer execução bem-sucedida.
+- Novo código aguarda CI no SHA entregue. Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada.
+
+## Checkpoint — inventário, PWA e foco do menu
+
+- Inventário com validação de contagens, falhas e contexto de identidade. Registro PWA com recuperação após falha e foco preservado no menu desktop.
+- Testes focais passaram. A suíte completa local foi interrompida após demora e será comprovada no CI.
+- Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) para o novo código antes do CI. G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+## Checkpoint — upload, abas, aprovações e instalação
+
+- Corrigidos o ciclo de instalação PWA, o nome e o encerramento de upload, a navegação das abas e a leitura paginada de versões aprovadas.
+- Typecheck, lint, build, testes focais e dois E2E públicos passaram localmente. A primeira execução E2E na porta padrão retornou 404; a execução em porta dedicada passou.
+- A API real de versões canônicas permanece sem homologação. O novo SHA precisa do CI para promover as linhas elegíveis.
+- Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%) nesta fatia. Portões G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+## Checkpoint — acessibilidade da ajuda, instalação e menu
+
+- Corrigidos o alerta de busca inválida após busca válida, a comunicação e o foco após instalação PWA e a semântica do menu móvel.
+- O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52133779603) passou no SHA 2fb9c09. As três linhas de build, lint e tipos precisam ser revalidadas no SHA desta fatia. A guarda exige equivalência dos insumos executáveis.
+- Indicador formal da nova fatia Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão exigida pelo plano.
+
+## Checkpoint — filtro de prazos confirmados FE-04-02
+
+- Com autorização do proprietário, o advogado pode confirmar e revogar prazos por processo. O filtro usa limites inclusivos por data civil e somente registros ativos da empresa. Atos distintos podem vencer na mesma data.
+- A API identifica a intenção por UUID, registra autoria e auditoria e aplica RLS. A paginação usa uma única consulta para itens e total. A interface reconcilia a página após revogação e oculta ações quando a consulta falha.
+- A migração 017 e os testes PostgreSQL e E2E precisam de CI no SHA entregue. A revisão estática independente identificou ajustes de autoria e paginação incorporados. A homologação permanece pendente.
+- O [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524212), [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524256) e [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52125524209) do SHA a9df3d0 passaram. A promoção formal das três linhas elegíveis aguarda SHA equivalente à nova entrega.
+- Indicador formal Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). A proposta de três linhas representa Web 3/121 (2,5%) e total 3/134 (2,2%). Portões G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Risco principal é a homologação integrada e a revisão independente exigida pelo plano.
+
+## Checkpoint — evidência de build, lint e tipos
+
+- O [CI Web do SHA 994fddf](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758281), o [backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758306) e a [guarda](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52122758319) passaram.
+- FE-01-02, FE-01-03 e FE-01-04 têm passos de CI elegíveis para a proposta de promoção pelo guard. A promoção ainda requer evidência no SHA equivalente e CI da matriz.
+- Indicador formal antes da promoção Web 0/121 (0%), celular 0/5 (0%), computador sem MUST, total 0/134 (0%). A proposta elevaria Web a 3/121 (2,5%) e total a 3/134 (2,2%).
+- G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
+## Checkpoint — contrato compartilhado de busca
+
+- A operação de busca e os schemas de entrada e saída agora são exportados por packages/contracts. O serviço web usa o contrato compartilhado e valida o limite de oito resultados da interface.
+- Typecheck e sete testes focais de serviço e transporte passaram. O lint focal passou. O CI da integração anterior permanece em andamento nos navegadores.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
+## Checkpoint — busca autenticada por POST
+
+- Busca em todos os casos autorizados via POST, sem termo na URL. Resposta limitada a oito itens, com total consistente. Estados de sessão, permissão e empresa tratados.
+- Typecheck, lint focal e testes locais passaram. PostgreSQL e E2E autenticado aguardam CI do novo SHA. Desempenho em grandes volumes ainda não medido.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
+## Checkpoint — privacidade da busca global
+
+- A busca filtra os registros já autorizados no navegador. O texto digitado não segue na URL. O contrato existente retorna até 100 casos recentes e a interface informa a limitação quando há mais registros.
+- Busca completa em todas as páginas requer contrato de backend que receba o termo fora da URL. Não foi implementado nesta fatia.
+- Três testes focais, typecheck e lint passaram. O E2E atualizado aguarda CI deste SHA.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
+## Checkpoint — busca global de processos
+
+- Busca global por páginas e processos autorizados integrada ao menu. A troca de identidade encerra a busca e a interface informa estados de rede, erro e resultados.
+- Typecheck, lint focal e 13 testes locais passaram. E2E autenticado aguarda CI desta fatia. O [CI anterior](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52113592365) aprovou a Web, incluindo navegadores autenticados.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+
+## Checkpoint — integração de empresa no navegador
+
+- Correção específica de CORS e precondição autorizada pelo proprietário. 136 testes locais e Ruff passaram. Revisão independente estática concluída. PostgreSQL e E2E autenticado aguardam CI.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+## Checkpoint — orientação e foco das chaves de acesso
+
+- Login, onboarding e segurança da conta usam comandos em português e guia para cadastro local ou por celular. Foco e recuperação de erros foram ajustados após revisão independente.
+- Typecheck, lint focal e 53 testes locais passaram. A integração WebAuthn real continua sem homologação nesta fatia. CI do novo SHA pendente.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+## Checkpoint — identidade visual na autenticação
+
+- Marca oficial aplicada às telas de autenticação e ao metadado institucional. E2E local passou em 20 casos Chromium/Firefox, em 390 e 1440 px.
+- CI desta fatia pendente após envio. O preflight autenticado em Firefox/WebKit e as revisões externas seguem pendentes.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas.
+
+## Checkpoint — homologação local da prévia PWA
+
+- A prévia foi conferida em navegador real nas larguras de 320, 390, 768 e 1440 px. Não houve transbordamento horizontal na seção nem violações axe no escopo examinado.
+- O teste de reflow e axe em 320 px passou em Chromium e Firefox. O CI repetirá o teste nos navegadores públicos.
+- No SHA `92c1018`, [Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52098854917) aprovou typecheck, testes e build. E2E público e Chromium autenticado passaram. Firefox e WebKit autenticados falharam no preflight já registrado.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão externa.
+
+
+## Checkpoint — instalação PWA na página inicial
+
+- A seção de instalação agora aparece na home, com prévia ilustrativa e instruções para Safari, Android e computador. O diálogo nativo tem prevenção de duplicidade, mensagem de andamento, cancelamento e recuperação de falha.
+- O botão aguarda hidratação. A mudança de modo de exibição é acompanhada e o evento de instalação encerra a seção. A instalação real em aparelhos permanece sem homologação.
+- Typecheck, lint focal e quatro testes unitários passaram antes do ajuste final de hidratação. E2E focal passou em Chromium e Firefox após o ajuste. A revisão independente apontou melhorias de comunicação e modo de exibição, incorporadas.
+- No SHA anterior `92c46aa`, [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52093912160) aprovou Web, E2E público e Chromium autenticado. Firefox e WebKit autenticados continuam falhando no preflight. O novo SHA ainda requer CI.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente externa.
+
+
+## Checkpoint — foco e rolagem do site público
+
+- A falha de foco móvel em Firefox foi reproduzida. O painel da demonstração agora limita a altura em telas estreitas e permite rolagem por teclado. O foco considera o cabeçalho, a ação fixa e contêineres roláveis.
+- A revisão independente apontou riscos em telas baixas e no alvo do CTA. Em alturas muito baixas, cabeçalho e CTA acompanham o fluxo. O CTA tem alvo de 44 px e o destino do link de salto mostra foco.
+- Chromium e Firefox passaram nos seis percursos focais antes dos ajustes finais da revisão. Os dois testes adicionais de rolagem em tela baixa passaram após os ajustes. Typecheck e lint focal passaram antes do ajuste final, com lint focal repetido após ele. CI do novo SHA pendente.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativas condicionais W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão externa.
+
+
+## Checkpoint — CI Web e acesso direto ao 404
+
+- SHA avaliado `4db197a`. [Backend](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628195) e [guard](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628209) passaram. No [CI Web](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52088628214), typecheck, testes, build, E2E público nos quatro navegadores e Chromium autenticado passaram. Firefox e WebKit autenticados falharam no preflight do cabeçalho de empresa.
+- O acesso direto ao 404 agora renderiza a página pública no servidor. A verificação HTTP local confirmou 404 com título correto e dashboard separado. A mensagem de sessão invalidada foi restaurada sem aceitar respostas tardias. Os 36 testes focais e lint passaram.
+- A alteração de backend para preflight depende da autorização específica já solicitada. Revisões externas das mudanças sensíveis seguem pendentes. Não há promoção de linhas.
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente.
+
+
+## Checkpoint — navegação, retorno ao portal e CI público
+
+- Base `7f2a531`. A execução pública anterior atingiu o limite de 25 minutos. O workflow agora distribui a mesma cobertura por navegador, mantendo a verificação agregada. A autenticação em Firefox e WebKit ainda depende da correção do preflight no backend para o cabeçalho de empresa.
+- O login consome o destino interno uma vez por tentativa e permite repetir navegação rejeitada. Os testes locais focais passaram com provedores simulados. O teste do portal usa origem explícita e credenciais no mock. Revisões locais focais passaram. Qwen adversarial e Antigravity continuam pendentes para alterações sensíveis, que aguardam revisão do Claude.
+- Ajuda e configurações tiveram componentes separados dos módulos de rota. Typecheck e lint focal passaram. O E2E FE-PORTAL-02 passou em Chromium com API e provedor sintéticos em origens distintas (1/1). Build e testes completos devem ser confirmados no CI do novo SHA.
+- Indicador oficial Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Produto 0/66 em matriz separada. G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisão independente.
+
+## Checkpoint — sessão do portal e metadados de ajuda
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Denominadores inalterados.
+- O retorno ao portal após expiração passou em Chromium com serviços sintéticos. Testes locais de sessão e SEO passaram. A revisão externa da mudança de sessão e a integração real permanecem pendentes.
+- G-WEB-1 a G-WEB-3 abertos. Estimativa condicional W-1 de 3 a 6 dias úteis e Web de 8 a 14 semanas. Riscos principais são integração autenticada e revisões exigidas.
+
+## Checkpoint — filtros e correção de typecheck
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST e total 0/134 (0%). Produto mantém matriz separada de 0/66. Denominadores inalterados.
+- A correção de tipagem da página 404 e os filtros de processos passaram no typecheck e lint locais. Testes locais cobrem teclado, catálogo parcial e remoção do responsável. A integração real continua pendente.
+- G-WEB-1 a G-WEB-3 abertos. Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para Web. Riscos principais são integração autenticada e revisão independente.
+
+## Checkpoint W-1 — validação em andamento
+
+- Web 0/121 MUST (0%), celular 0/5 (0%), computador sem MUST nesta matriz e total dos três 0/126 (0%). Os oito MUST de piloto e Escritório são separados. A matriz completa de frontend soma 0/134. A matriz de produto tem contagem independente de 0/66. O código local avançou, mas ainda não há SHA entregue com evidência CI válida para promover linhas.
+- Build, typecheck e pré-renderização das oito páginas passaram localmente. A última bateria E2E pública em Chromium desktop e móvel teve 75 aprovados e 1 ignorado. A suíte unitária integral ainda apresenta timeouts de workers neste ambiente.
+- A terceira revisão adversarial Qwen reprovou a fatia de chaves por um achado alto. O cenário de compartilhamento de `sessionStorage` entre abas independentes foi confrontado com teste local e documentação do navegador. A exclusão mútua entre operações concorrentes continua sendo obrigação do servidor. Há também achados médios pendentes. A rodada adicional aguarda decisão do proprietário conforme o limite do GOAL.
+- G-WEB-1, G-WEB-2 e G-WEB-3 permanecem abertos. O PR #6 ainda aguardava merge do proprietário na última consulta. Nenhum push foi feito neste checkpoint.
+- Estimativa condicional de 3 a 6 dias úteis para W-1 após desbloqueio e 8 a 14 semanas para homologação Web, sujeita ao backend, revisões e CI. Celular e computador seguem depois do G-WEB-3, sem data comprometida. O principal risco é a validação independente e integrada ainda pendente.
+- As variáveis bibliográficas foram incluídas no exemplo de ambiente sem valores secretos. Os conectores reais não foram homologados nesta fatia de frontend.
+
+## Reconciliação com o §32 — candidato W-1, 25/12/2026
+
+- O candidato local usa a classificação dos portões do plano atualizado. Na matriz frontend, Web tem 0/121 MUST com PASS ou CI_VERIFIED válido no SHA entregue, celular 0/5 e computador sem MUST classificado nesta matriz. Total frontend 0/134. Os oito MUST restantes pertencem ao piloto e ao Escritório.
+- Na matriz de produto, separada da matriz frontend, Web tem 0/46, celular 0/3 e computador 0/1. Total 0/66. Estes números são provisórios e refletem a ausência de evidência no SHA candidato sob o novo critério.
+- O histórico abaixo usa outro denominador e outra classificação. Seus percentuais não são diretamente comparáveis ao indicador atual.
+- O PR #6 permanecia aberto na última consulta. A promoção depende da integração do plano na base, da CI no SHA entregue e das revisões exigidas. Nenhum portão foi aprovado neste checkpoint.
+
 ## Testes de interação da instalação PWA
 
 - Dois testes passaram para instruções alternativas, diálogo nativo e evento de instalação. O isolamento dos testes foi corrigido com cleanup.
@@ -2494,3 +2649,25 @@ apps/api/tests/integration -m integration` -> `13 passed`; Ruff, format,
 - Frontend gates [51377758780](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758780), SHA `cacc7dc96e43b4078bdb40da3f960715832e6306`, `completed/success`; Backend gates [51377758649](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/51377758649), mesmo SHA, `completed/success`.
 - `frontend.yml` executou na raiz `npm run typecheck`, `npm test -- --run`, `npm run lint` e `npm run build`. Jobs nativos Android Maestro e iOS Simulator concluíram com sucesso, além dos testes estruturais Mobile, Desktop, Web e E2E autenticado nos três browsers.
 - FE-01-07 promovido de `LOCAL_VERIFIED` a `CI_VERIFIED`. Atualização formal: global `62/112 MUST = 55,4%`; cobertura da matriz `80/174 = 46,0%`; Web completo `61/85 = 71,8%`; Web piloto `48/66 = 72,7%`.
+## Reconciliação local W-1 — referência atual
+
+- Matriz atual com 121 requisitos MUST de Web, 5 de celular e nenhum de desktop. A contagem formal para esta referência é Web 0/121, celular 0/5 e desktop sem denominador. Há ainda 3 MUST de piloto/fechamento e 5 de escritório, registrados separadamente.
+- O percentual histórico de 69/85 refere-se a uma matriz anterior. Não deve ser transferido para a nova referência sem vincular cada evidência ao SHA entregue e ao portão correspondente.
+- A preparação de RQ-48 está implementada localmente com o acesso às operações desligado. A habilitação depende de validação do backend e revisão sensível conforme o GOAL.
+- Estimativa condicional de 3 a 6 dias úteis para W-1 e 8 a 14 semanas para homologação Web. Risco principal é a disponibilidade das revisões e da integração real do backend.
+
+### Verificações locais adicionais
+
+- Typecheck, lint e build Web passaram. O build verificou oito páginas estáticas. A suíte integral de testes foi interrompida sem resultado final.
+- Seis arquivos focados de piloto, PWA e filtro de processos passaram com 42 testes. E2E de PWA passou em desenvolvimento e no build local. Acessibilidade automática das oito páginas públicas passou em 390 e 1440 px.
+- O filtro de prazo continua parcial. A proposta de evolução Visual Law está em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md` e aguarda revisão para inclusão no plano aprovado.
+- Sem novo SHA entregue ou CI verificada. Os indicadores e portões formais permanecem inalterados.
+### Reconciliação de processos e site público
+
+- O filtro de prazo confirmado possui contrato proposto com datas civis válidas e limites inclusivos. A interface e o cliente respeitam o estado de homologação da API.
+- A recuperação de mutações preserva recibos terminais até reconhecimento explícito no contexto atual. A consulta é manual. O protocolo de idempotência, isolamento e reconciliação segue desligado até implementação e homologação no servidor.
+- A terceira medição local de Lighthouse atingiu a meta nas cinco rotas públicas. Ver `docs/frontend/LIGHTHOUSE_W1_LOCAL.md` para resultados e limites.
+- A revisão independente local confirmou as correções de reconhecimento e registrou que uma repetição deliberada após reconhecimento ainda exige proteção de negócio no servidor.
+- A proposta Visual Law permanece em `docs/concorrencia/IRIS_VISUAL_LAW_PROPOSTA.md`. O Plano Mestre protegido permanece intacto.
+- Indicador formal inalterado, Web 0/121, celular 0/5, computador sem denominador e total 0/134 MUST. A referência histórica 69/85 usa outra matriz. Nenhum portão foi aprovado.
+- Estimativa condicional de W-1 de 3 a 6 dias úteis e de homologação Web de 8 a 14 semanas. O risco principal é a integração real e a disponibilidade de revisão independente e CI no SHA entregue.
