@@ -85,7 +85,7 @@ export const LEGAL_AREA_CATALOG: readonly LegalAreaDefinition[] = [
   },
   {
     id: "criminal",
-    name: "Criminal",
+    name: "Criminal e atuação criminalista",
     family: "Contencioso especializado",
     summary: "Cobertura planejada para inquéritos, processos criminais, provas e atos processuais.",
     status: "planejada",
@@ -157,4 +157,4 @@ export const PILOT_LEGAL_AREA_ID: LegalAreaId = "civel-consumo-jec";
 export const getLegalArea = (id: LegalAreaId) => LEGAL_AREA_CATALOG.find((area) => area.id === id);
 
 export const getLegalAreaStatusLabel = (status: LegalAreaStatus) =>
-  status === "piloto" ? "Piloto validado" : "Planejada";
+  status === "piloto" ? "Área do piloto" : "Planejada";

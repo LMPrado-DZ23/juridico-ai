@@ -1,0 +1,129 @@
+import { useEffect, useId, useRef, useState } from "react";
+
+const features = [
+  {
+    name: "Autos", heading: "Autos organizados", subtitle: "Processo ilustrativo · 024",
+    rows: [["Petição inicial", "Documento recebido"], ["Contestação", "Versão 2"], ["Despacho", "Referência registrada"]],
+    left: ["Documentos reunidos", "Versões identificadas"],
+    right: ["Referências rastreáveis", "Revisão humana"],
+  },
+  {
+    name: "Evidências", heading: "Matriz de evidências", subtitle: "Análise ilustrativa · 018",
+    rows: [["Documento A", "Fonte vinculada"], ["Documento B", "Em revisão"], ["Trecho C", "Página identificada"]],
+    left: ["Fontes vinculadas", "Trechos organizados"],
+    right: ["Validação registrada", "Divergências visíveis"],
+  },
+  {
+    name: "Debate", heading: "Sala de debate", subtitle: "Sessão ilustrativa · 003",
+    rows: [["Defesa", "Argumento registrado"], ["Crítico", "Objeção registrada"], ["Avaliador", "Análise pendente"]],
+    left: ["Papéis definidos", "Argumentos organizados"],
+    right: ["Objeções disponíveis", " Decisão humana"],
+  },
+  {
+    name: "Minutas", heading: "Revisão de minutas", subtitle: "Minuta ilustrativa · 012",
+    rows: [["Estrutura", "Versão 1"], ["Fundamentação", "Em revisão"], ["Aprovação", "Pendente"]],
+    left: ["Versões preservadas", "Estrutura organizada"],
+    right: ["Fontes conferidas", "Aprovação humana"],
+  },
+  {
+    name: "Governança", heading: "Registro de governança", subtitle: "Ambiente ilustrativo",
+    rows: [["Acesso", "Permissão registrada"], ["Auditoria", "Evento registrado"], ["Revisão", "Responsável definido"]],
+    left: ["Acessos controlados", "Eventos organizados"],
+    right: ["Trilha de auditoria", "Responsáveis visíveis"],
+  },
+];
+
+export function PlatformShowcase() {
+  const id = useId();
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const rotating = playing && !reduced && !hovered && !focused;
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = window.setInterval(() => setActive((n) => (n + 1) % features.length), 6000);
+    return () => window.clearInterval(timer);
+  }, [rotating, active]);
+  const feature = features[active]!;
+  function move(step: number) {
+    setActive((n) => (n + step + features.length) % features.length);
+  }
+  return (
+    <section aria-label="Funcionalidades da plataforma" aria-roledescription="carrossel"
+      className="space-y-6 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-8"
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
+      <style>{`
+        @keyframes showcase-flow { to { stroke-dashoffset: -48; } }
+        .showcase-flow { stroke-dasharray: 5 11; animation: showcase-flow 1.5s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .showcase-flow { animation: none; } }
+      `}</style>
+      <div className="space-y-2">
+        <p className="text-sm font-medium text-primary">Conheça a plataforma</p>
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Da organização à revisão</h2>
+        <p className="text-sm text-muted-foreground">Demonstração com dados exclusivamente ilustrativos.</p>
+      </div>
+      <div role="tablist" aria-label="Funcionalidades" className="flex flex-wrap gap-2">
+        {features.map((item, index) => <button key={item.name} type="button" role="tab"
+          id={`${id}-tab-${index}`} aria-selected={active === index}
+          aria-controls={`${id}-panel`} tabIndex={active === index ? 0 : -1}
+          ref={(el) => { tabs.current[index] = el; }}
+          onClick={() => setActive(index)}
+          onKeyDown={(e) => {
+            const next = e.key === "ArrowRight" ? (index + 1) % features.length
+              : e.key === "ArrowLeft" ? (index + features.length - 1) % features.length
+              : e.key === "Home" ? 0 : e.key === "End" ? features.length - 1 : null;
+            if (next !== null) { e.preventDefault(); setActive(next); tabs.current[next]?.focus(); }
+          }}
+          className={`rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${active === index ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+          {item.name}
+        </button>)}
+      </div>
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} tabIndex={0}
+        className="relative grid items-center gap-4 rounded-xl bg-muted/40 p-4 lg:grid-cols-[1fr_1.65fr_1fr] lg:gap-12 lg:p-6">
+        <svg aria-hidden="true" viewBox="0 0 800 280" preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full text-primary lg:block">
+          {["M 125 85 C 205 85 205 105 320 105", "M 125 195 C 220 195 205 165 320 165",
+            "M 480 105 C 595 105 595 85 675 85", "M 480 165 C 595 165 580 195 675 195"].map((d) => <g key={d}>
+            <path d={d} fill="none" stroke="currentColor" strokeWidth="2" opacity=".3" />
+            <path d={d} fill="none" stroke="currentColor" strokeWidth="3" className="showcase-flow" />
+          </g>)}
+        </svg>
+        <div className="relative order-2 space-y-3 lg:order-1">
+          {feature.left.map((note) => <p key={note} className="rounded-lg border border-primary/30 bg-card p-3 text-sm">{note}</p>)}
+        </div>
+        <div className="relative order-1 space-y-3 rounded-xl border border-border bg-card p-5 shadow-sm lg:order-2">
+          <p className="text-xs text-muted-foreground">{feature.subtitle}</p>
+          <h3 className="text-xl font-semibold">{feature.heading}</h3>
+          <dl className="divide-y divide-border">
+            {feature.rows.map(([label, value]) => <div key={label} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
+              <dt className="font-medium">{label}</dt><dd className="text-muted-foreground">{value}</dd>
+            </div>)}
+          </dl>
+        </div>
+        <div className="relative order-3 space-y-3">
+          {feature.right.map((note) => <p key={note} className="rounded-lg border border-primary/30 bg-card p-3 text-sm">{note.trim()}</p>)}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => move(-1)} className="rounded-md border px-3 py-2 text-sm">Anterior</button>
+        <button type="button" onClick={() => move(1)} className="rounded-md border px-3 py-2 text-sm">Próxima</button>
+        <button type="button" disabled={reduced} onClick={() => setPlaying((p) => !p)}
+          className="rounded-md border px-3 py-2 text-sm disabled:opacity-60">{playing ? "Pausar" : "Retomar"}</button>
+        {reduced && <span className="text-xs text-muted-foreground">Movimento reduzido ativo</span>}
+        <span className="text-sm text-muted-foreground" aria-live="off">{active + 1} de {features.length}</span>
+      </div>
+    </section>
+  );
+}

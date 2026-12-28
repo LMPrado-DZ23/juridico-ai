@@ -20,8 +20,15 @@ describe("catálogo multiespecialidade", () => {
     const pilot = getLegalArea(PILOT_LEGAL_AREA_ID);
 
     expect(pilot?.name).toBe("Cível, consumo e JEC");
-    expect(getLegalAreaStatusLabel("piloto")).toBe("Piloto validado");
+    expect(getLegalAreaStatusLabel("piloto")).toBe("Área do piloto");
     expect(getLegalAreaStatusLabel("planejada")).toBe("Planejada");
     expect(pilot?.capabilities.length).toBeGreaterThan(0);
+  });
+
+  it("inclui a atuação criminalista no catálogo multiespecialidade", () => {
+    const criminal = LEGAL_AREA_CATALOG.find((area) => area.id === "criminal");
+
+    expect(criminal?.name).toBe("Criminal e atuação criminalista");
+    expect(criminal?.status).toBe("planejada");
   });
 });

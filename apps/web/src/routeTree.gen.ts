@@ -11,14 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as PrecosRouteImport } from './routes/precos'
 import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PilotoRouteImport } from './routes/piloto'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as MinhaEmpresaRouteImport } from './routes/minha-empresa'
 import { Route as ImobiliariaRouteImport } from './routes/imobiliaria'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DebateRouteImport } from './routes/debate'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AreasJuridicasRouteImport } from './routes/areas-juridicas'
 import { Route as AprovacoesRouteImport } from './routes/aprovacoes'
+import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WorkflowIndexRouteImport } from './routes/workflow/index'
@@ -75,9 +79,19 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrecosRoute = PrecosRouteImport.update({
+  id: '/precos',
+  path: '/precos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanosRoute = PlanosRouteImport.update({
   id: '/planos',
   path: '/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PilotoRoute = PilotoRouteImport.update({
+  id: '/piloto',
+  path: '/piloto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PerfilRoute = PerfilRouteImport.update({
@@ -93,6 +107,11 @@ const MinhaEmpresaRoute = MinhaEmpresaRouteImport.update({
 const ImobiliariaRoute = ImobiliariaRouteImport.update({
   id: '/imobiliaria',
   path: '/imobiliaria',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DebateRoute = DebateRouteImport.update({
@@ -113,6 +132,11 @@ const AreasJuridicasRoute = AreasJuridicasRouteImport.update({
 const AprovacoesRoute = AprovacoesRouteImport.update({
   id: '/aprovacoes',
   path: '/aprovacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AjudaRoute = AjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
@@ -350,14 +374,18 @@ const ConfiguracoesGoogleWorkspaceIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -407,14 +435,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -465,14 +497,18 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
+  '/ajuda': typeof AjudaRoute
   '/aprovacoes': typeof AprovacoesRoute
   '/areas-juridicas': typeof AreasJuridicasRoute
   '/dashboard': typeof DashboardRoute
   '/debate': typeof DebateRoute
+  '/demo': typeof DemoRoute
   '/imobiliaria': typeof ImobiliariaRoute
   '/minha-empresa': typeof MinhaEmpresaRoute
   '/perfil': typeof PerfilRoute
+  '/piloto': typeof PilotoRoute
   '/planos': typeof PlanosRoute
+  '/precos': typeof PrecosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/termos': typeof TermosRoute
   '/auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -524,14 +560,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -581,14 +621,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -638,14 +682,18 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/auth'
+    | '/ajuda'
     | '/aprovacoes'
     | '/areas-juridicas'
     | '/dashboard'
     | '/debate'
+    | '/demo'
     | '/imobiliaria'
     | '/minha-empresa'
     | '/perfil'
+    | '/piloto'
     | '/planos'
+    | '/precos'
     | '/privacidade'
     | '/termos'
     | '/auth/forgot-password'
@@ -696,14 +744,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  AjudaRoute: typeof AjudaRoute
   AprovacoesRoute: typeof AprovacoesRoute
   AreasJuridicasRoute: typeof AreasJuridicasRoute
   DashboardRoute: typeof DashboardRoute
   DebateRoute: typeof DebateRoute
+  DemoRoute: typeof DemoRoute
   ImobiliariaRoute: typeof ImobiliariaRoute
   MinhaEmpresaRoute: typeof MinhaEmpresaRoute
   PerfilRoute: typeof PerfilRoute
+  PilotoRoute: typeof PilotoRoute
   PlanosRoute: typeof PlanosRoute
+  PrecosRoute: typeof PrecosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   TermosRoute: typeof TermosRoute
   ConfiguracoesDiagnosticoRoute: typeof ConfiguracoesDiagnosticoRoute
@@ -762,11 +814,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/precos': {
+      id: '/precos'
+      path: '/precos'
+      fullPath: '/precos'
+      preLoaderRoute: typeof PrecosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/planos': {
       id: '/planos'
       path: '/planos'
       fullPath: '/planos'
       preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/piloto': {
+      id: '/piloto'
+      path: '/piloto'
+      fullPath: '/piloto'
+      preLoaderRoute: typeof PilotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -788,6 +854,13 @@ declare module '@tanstack/react-router' {
       path: '/imobiliaria'
       fullPath: '/imobiliaria'
       preLoaderRoute: typeof ImobiliariaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/debate': {
@@ -816,6 +889,13 @@ declare module '@tanstack/react-router' {
       path: '/aprovacoes'
       fullPath: '/aprovacoes'
       preLoaderRoute: typeof AprovacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ajuda': {
+      id: '/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AjudaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1159,14 +1239,18 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  AjudaRoute: AjudaRoute,
   AprovacoesRoute: AprovacoesRoute,
   AreasJuridicasRoute: AreasJuridicasRoute,
   DashboardRoute: DashboardRoute,
   DebateRoute: DebateRoute,
+  DemoRoute: DemoRoute,
   ImobiliariaRoute: ImobiliariaRoute,
   MinhaEmpresaRoute: MinhaEmpresaRoute,
   PerfilRoute: PerfilRoute,
+  PilotoRoute: PilotoRoute,
   PlanosRoute: PlanosRoute,
+  PrecosRoute: PrecosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   TermosRoute: TermosRoute,
   ConfiguracoesDiagnosticoRoute: ConfiguracoesDiagnosticoRoute,

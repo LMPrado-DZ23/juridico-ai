@@ -1,5 +1,29 @@
 # CHECKPOINT — estado vivo do juridico-ai
 
+## Estado atual — 22/12/2026
+
+- Branch `fase/web`, SHA base `47e8b659282d77502d313897779f61537de0fa80`. Há trabalho local não commitado em autenticação, sessão, cache de histórico, testes e matrizes. As alterações existentes foram preservadas.
+- `docs/frontend/ACEITE.csv` contém 112 MUST. Destes, 55 estão `CI_VERIFIED` em SHAs históricos (49,1% do total da matriz), 45 `LOCAL_VERIFIED` e 12 `PARTIAL`. Em G-WEB-1 são 22/29 com CI histórica, 6 locais e 1 parcial. Nenhum dos 55 registros tem SHA igual ao HEAD atual. O histórico não comprova CI para este SHA nem para o trabalho local.
+- F0A-07: `docs/MATRIZ_ACEITE.csv` existe, com 62 linhas `PENDENTE`. A matriz permanece sem aprovação. Sua existência e testes estruturais locais não aprovam a fatia.
+- Preferência do dono para revisão registrada sem alterar o GOAL: Qwen com `DZ23_QWEN_REVIEW_MODEL=qwen3.7-flash` e Antigravity. Qwen Flash retornou HTTP 404 no endpoint configurado. Antigravity forneceu apenas revisão estrutural parcial. Gemini e DeepSeek permanecem bloqueados por decisão do dono. Nenhum desses resultados constitui aprovação.
+- Nenhum portão foi aprovado nesta rodada. CI no SHA atual e revisões exigidas continuam pendentes. Sem push, PR, merge ou publicação.
+
+## CI iOS: diagnóstico e ajuste de startup — 22/12/2026
+
+- Evidência remota consultada: Frontend gates run `50942540211`, SHA `ced34f8eedd4323fe620ef80862393a09afd7806`. Web, E2E autenticado (Chromium/Firefox/WebKit), Android Maestro, Mobile estrutural e Desktop passaram; o job iOS `157277178792` falhou antes do smoke flow ao inicializar XCTest.
+- Log: simulador permaneceu migrando contas por ~6m50 e aguardando System App até ~7m38; Maestro reportou `iOS driver not ready in time`. O limite configurado era `360000` ms.
+- Alteração local somente em `.github/workflows/frontend.yml`: timeout do job iOS para `900000` ms, sem alteração no job Android. O job tem limite de 35 minutos. Parse YAML com PyYAML, `git diff --check` e teste da matriz frontend (`2/2`) passaram; `actionlint` não instalado; reteste remoto pendente.
+- FE-01-07 segue `LOCAL_VERIFIED`; não promover enquanto o job iOS atualizado não passar. Sem push/reexecução remota pelo executor, conforme instruções do repositório. Próxima ação autorizada: revisão do workflow alterado e registrar CI quando o dono integrar a mudança.
+
+## E2E público multiprojeto — 22/12/2026
+
+- Branch `fatia/f1-01-api-foundation`; SHA base local `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree contém mudanças concorrentes/preexistentes, preservadas.
+- `npm run test:e2e -- --workers=1 tests/e2e/public-site.spec.ts` (cwd `apps/web`) passou **48/48**, exit 0, em 11,2 min: Chromium 12, Firefox 12, WebKit 12, mobile Chromium 12. Evidência e limitação autenticada registradas no topo de `docs/frontend/PROGRESSO.md`.
+- Dependências Playwright locais foram recuperadas para os navegadores da versão existente no lockfile; nenhum manifest/lockfile foi editado. A tentativa completa incluiu 116 testes autenticados ignorados por falta de ambiente autenticado; não são PASS.
+- Progresso oficial permanece frontend `55/112 MUST = 49,1%`; W-1 `22/29 MUST = 75,9%`. Evidência local não promove estado de CI.
+- Pendência principal: executar gates CI autorizados no SHA integrado para F0A-07 e os requisitos Web locais; depois avançar somente pela ordem W-1 → W-2 → W-3. Mobile/Desktop não iniciados nesta etapa.
+- Nenhum push, PR, merge, publicação ou alteração de backend foi feito.
+
 **Atualizado:** 22/12/2026 por Codex (orquestrador) · **Fase atual:** F0-A · **Linha de base:** 26 semanas até o piloto (E8)
 
 Legenda: ⬜ não iniciado · 🌗 em andamento · ✅ concluído · ⚠️ com ressalva · ❌ falhou · ➡️ adiado · 🟣 aguardando o dono
@@ -2778,3 +2802,342 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 - Evidência local do seletor de prioridade passou; o requisito composto FE-04-02 está `PARTIAL` porque origem e semântica do prazo não foram definidas no contrato/decisão de produto, e segue sem CI no diff atual. Percentuais: global `33/112 MUST = 29,5%`; Web piloto `20/59 MUST = 33,9%`.
 - Próxima ação: prosseguir na auditoria dos MUST Web, sem iniciar Mobile/Desktop e sem push/PR/merge pelo executor.
 - Achado de contrato no mesmo FE-04-02: `apps/api/src/dz23_api/cases.py` lista q/status/priority/responsible_id/court/subject; `CaseItem` não tem campo de prazo. Frontend não filtrará no navegador dados potencialmente incompletos; estado ajustado para `PARTIAL` até decisão de produto e definição da fonte/semântica de prazo. Isso não altera o numerador formal.
+
+## Checkpoint — interação acessível da Sala de Debate (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree contém várias alterações anteriores alheias a esta fatia; foram preservadas.
+- Alteração desta fatia: `apps/web/src/routes/index.tsx` torna as quatro perspectivas demonstrativas abas interativas, com referências sintéticas e navegação por teclado; `apps/web/tests/e2e/public-site.spec.ts` cobre seleção, conteúdo, teclado e Axe.
+- EVIDENCE: E2E focado `Sala de Debate troca` — Chromium, Firefox, WebKit e Chromium mobile `4/4 PASS`, exit 0; 4 testes autenticados ignorados por filtro. Typecheck, lint e build de produção passaram (exit 0 cada); build apresenta avisos de bundler/dependências existentes/visíveis.
+- A CI GitHub consultada anteriormente continua `failure` somente no job iOS, que expira ao iniciar o driver/XCTest antes do smoke. A mudança local de timeout iOS para 900000 ms não tem run CI posterior; workflow não foi enviado nem acionado pelo executor.
+- Percentuais formais sem alteração: frontend `55/112 MUST = 49,1%`; W-1 `22/29 = 75,9%`; W-2 `33/79 = 41,8%`. O teste local não muda o denominador nem promove `CI_VERIFIED`.
+- Próximo passo exato: obter do dono integração/CI autorizada da branch; diagnosticar e validar o runner iOS; então continuar os MUST Web W-1 pendentes. Não começar trabalho funcional Mobile/Desktop antes de G-WEB-3.
+- Revisão independente identificou lacuna apenas na cobertura (faltavam assertions de `ArrowRight`, `End` e `aria-labelledby`). O teste foi ampliado e executado novamente: 4/4 PASS; typecheck e lint repetidos também PASS. Outro revisor recusou a tarefa por classificação não relacionada ao projeto; não contado como revisão.
+- Verificação de causa iOS: documentação oficial Maestro confirma a variável `MAESTRO_DRIVER_STARTUP_TIMEOUT` e valores em ms; o workflow local usa 900000 ms sob limite de job de 35 min. EVIDENCE documental: https://docs.maestro.dev/maestro-cli/environment-variables e https://docs.maestro.dev/maestro-cli/run-your-first-test-with-the-maestro-cli. Isso valida configuração, não execução no runner. FE-01-07 segue `LOCAL_VERIFIED` até CI no SHA que contém a alteração.
+
+## Checkpoint — landing editorial e E2E público local (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado continua com alterações pré-existentes preservadas.
+- `apps/web/src/routes/index.tsx`: seção de plataforma agora usa hierarquia editorial, linhas divisórias e CTA “Solicitar acesso”; conteúdo mantém o estágio do produto sem promessas operacionais.
+- Validação local: Playwright visual desktop 1440, tablet 768 e mobile 390 sem overflow observado; Impeccable layout detect `[]`; lint, typecheck e build executados com sucesso. Build tem warnings visíveis de bundler/dependências.
+- E2E público: 52/52 testes passaram em Chromium, Firefox, WebKit e Chromium mobile (13 por projeto); o teste de rotas protegidas que falhou na execução anterior passou agora. O wrapper reportou erro ao encerrar Vite após os testes, portanto registrar como resultado local funcional com ressalva de cleanup e não como CI verde.
+- Não houve promoção na `docs/frontend/ACEITE.csv`. CI não foi acionada. Não foi realizada revisão independente válida nesta fatia (um agente recusou por classificação incorreta).
+- Percentuais formais: global 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%. Mobile e Desktop seguem depois de G-WEB-3.
+- Próxima ação: confirmar o exit code real do wrapper/cleanup do webServer, repetir a suíte com encerramento limpo e obter CI para o SHA com as alterações antes de qualquer promoção. Depois, continuar os MUST Web pendentes e a homologação G-WEB-3.
+
+## Checkpoint — FE-13-05 Lighthouse reprovado localmente (2026-12-22)
+
+- `@lhci/cli@0.15.1` oficial, com cache npm isolado e configuração vigente do projeto, executou 15 relatórios. Exit 1: performance mediana home 0,88 e `/areas-juridicas` 0,88 (< 0,95); planos 0,95, privacidade 1,00 e termos 0,97. Acessibilidade, boas práticas e SEO = 1,00 nas cinco rotas.
+- Home: FCP mediano 2,73 s, LCP 3,18 s; LCP detectado na imagem hero. Áreas: FCP 2,59 s, LCP 3,31 s; LCP detectado no texto introdutório. TTFB <100 ms, TBT <80 ms e CLS 0 nesses relatórios; não prova causa raiz da pintura tardia. Relatórios completos estão em `apps/web/.lighthouseci/manifest.json` e arquivos adjacentes.
+- Host observado após o run com 518 processos Node, ~28,84 GiB em working set agregado e 5,79 GiB de memória livre. É possível interferência, não comprovada; não encerrar processos que não foram identificados como pertencentes ao projeto. Não há listeners nos ports 8081–8084.
+- Uma tentativa anterior usou incorretamente `npx --no-install lhci`, que no npm 11 resolveu o pacote homônimo `lhci@4.1.2` (placeholder que só imprime saudação). Nenhuma medição foi inferida dessa tentativa; o pacote foi inspecionado. A limpeza do cache criado em `%LOCALAPPDATA%\npm-cache\_npx\66ee498b3edc4cb1` foi rejeitada pela revisão automática. O correto, já verificado no workflow, é `npm --cache "$env:TEMP\dz23-lhci-npm-cache" exec --yes --package=@lhci/cli@0.15.1 -- lhci ...`.
+- FE-13-05 foi rebaixado para `PARTIAL` na matriz devido ao gate local reprovado; nenhum requisito foi promovido. Distribuição atual: 55 `CI_VERIFIED`, 44 `LOCAL_VERIFIED`, 13 `PARTIAL`; percentuais oficiais continuam frontend 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%).
+- Próxima ação: revisar recomendação do revisor independente; fazer uma mudança orientada por causa no asset/rota ou comprovar interferência com uma nova medição comparável, depois repetir LHCI sem mudar o gate e obter evidência CI no SHA autorizado pelo dono.
+
+## Checkpoint — bloco F-B visual (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD base `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree já tinha outras alterações; foram preservadas.
+- `DESIGN.md`, `.impeccable/design.json`, fontes OFL auto-hospedadas, hero AVIF responsivo, preload de imagem/fontes e banner de cookies compacto. Screenshots mobile em `apps/web/artifacts/f-b-cookie-final.png` e `apps/web/artifacts/f-b-home-390-final.png`.
+- EVIDENCE: E2E focado 4/4 (Chromium, Firefox, WebKit, mobile Chromium), typecheck, lint e build PASS, exit 0. Impeccable detect PASS sem achados. Build mantém avisos de import misto Supabase e `use client` de dependências.
+- Lighthouse mobile local, 1 execução: FAIL gate performance 0,95, resultado 0,88; acessibilidade, boas práticas e SEO 1,00; FCP/LCP 2,9 s, TBT 30 ms, CLS 0,016. O título H1 foi o LCP observado. Relatório em `apps/web/.lighthouseci/f-b/`.
+- Revisão independente NOT_VERIFIED; MCP não forneceu retorno utilizável. Sem CI/push. Percentuais oficiais permanecem frontend 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). O AVIF 1920 é upscale e necessita fonte original maior para detalhe nativo.
+- Próximo passo exato: iniciar F-C da landing (hierarquia/conteúdo) preservando honestidade de disponibilidade; investigar LCP/FCP com comparativo repetível sem afrouxar o gate.
+## Checkpoint — bloco F-C landing (2026-12-22)
+
+- Projeto dz23-juridico-ai; branch fatia/f1-01-api-foundation; HEAD base ced34f8eedd4323fe620ef80862393a09afd7806. Preservadas alterações alheias já presentes no worktree.
+- Home atualizada com fluxo em quatro etapas, seção Sofia IA sintética, governança com linguagem pública sem jargão de tenant, conexões Claude/Codex planejadas, FAQ e status de área sem alegar validação. Capturas 360/390/768/1280/1440 em apps/web/artifacts/f-c-home-*.png.
+- EVIDENCE: E2E narrativa + Axe 4/4 PASS nos quatro projetos; E2E cookies 4/4 PASS. Catálogo unitário 3/3 PASS. Typecheck, lint, build PASS, exit 0. Sem overflow nas cinco larguras observadas. Lighthouse mobile previamente medido continua abaixo do gate: performance 0,88, LCP/FCP 2,9 s, TBT 30 ms, CLS 0,016.
+- F-C 6/8 (75%) local: ainda falta ligar CTAs a /demo e ao formulário do piloto, que pertencem à fatia F-D. Revisão independente não ocorreu por limite de threads dos agentes; MCP externo sem parecer utilizável.
+- Percentuais formais: frontend 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%. Nenhum ACEITE promovido e sem CI/push.
+- Próximo passo: F-D criar rota de demonstração com dados sintéticos, página de preços em definição, ajuda pública e fluxo de solicitação de piloto com estado de indisponibilidade honesto até integração real.
+
+## Checkpoint — bloco F-D público (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD/base `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado com alterações pré-existentes, preservadas.
+- Implementadas `/precos`, `/ajuda`, `/demo`, `/piloto` e shell público comum. `__root.tsx` permite renderização pública dessas rotas. Home direciona as ações principais para demonstração e piloto.
+- Demonstração tem papéis Defesa/Crítico/Avaliador/Auditor, dados e referências fictícios rotulados e sem execução de IA/busca. Piloto não transmite nem persiste; botão de envio fica desativado até existir integração homologada.
+- EVIDENCE: E2E das rotas com Axe: Chromium, WebKit e Chromium mobile passaram na rodada multibrowser; Firefox passou em repetição individual após troca da navegação entre rotas para `waitUntil: commit`, evitando o aborto de carregamento observado. Axe reportou zero violações em `/demo` e `/piloto` após correção de contraste.
+- EVIDENCE: lint PASS, typecheck PASS, build PASS, `git diff --check` exit 0. Build mantém avisos de dependências/bundler já observados.
+- F-D: 4/4 = 100% localmente implementado/verificado. Ainda não homologado com backend real. CI remota não executada, sem push, e revisão independente não disponível (limite de threads dos agentes).
+- Percentuais oficiais sem mudança: frontend 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%. Nenhum item de ACEITE promovido.
+- Próxima ação exata: iniciar F-E SEO técnico e consistência de rotas públicas. Preservar a ordem web → mobile → desktop. Lighthouse continua sendo pendência separada: 0,88 em performance frente ao gate 0,95.
+
+## Checkpoint — F-E SEO e indexação (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD base `ced34f8eedd4323fe620ef80862393a09afd7806`; alterações anteriores do worktree preservadas.
+- Nove rotas públicas listadas; sitemap/robots, headers noindex para rotas privadas/desconhecidas/erros, metadados OG/Twitter/canonical/JSON-LD e busca de ajuda com 17 tópicos implementados.
+- EVIDENCE local: E2E Chromium validou sitemap e rotas públicas/Axe, diretivas robots, ausência de pedidos de terceiros e pesquisa da ajuda (3 casos passaram na rodada original; busca passou em rerun focado, 1/1). Wrangler no Worker Cloudflare compilado: nove rotas indexáveis 200 com title/canonical/robots/h1; login, processos e caminho desconhecido com `X-Robots-Tag: noindex, nofollow`. `npm run build` sem ativar prerender PASS, exit 0. Lint e typecheck haviam passado antes do ajuste de build.
+- SSG NOT_VERIFIED: prerender explícito e descoberta automática retornaram 404 no Vite Preview interno do TanStack, embora o Worker Cloudflare compilado sirva todas as rotas públicas com 200. A falha está na etapa Vite Preview usada pelo prerender; nenhum HTML pré-renderizado foi produzido. Prerender não está ativo. Build apresenta avisos visíveis de bundler/dependências. Não houve CI remoto, push ou revisão independente válida.
+- F-E permanece PARTIAL; gate SSG aberto. Não há denominador próprio aprovado para publicar percentual da fatia. Percentuais oficiais continuam frontend `55/112 MUST = 49,1%`, W-1 `22/29 = 75,9%`, W-2 `33/79 = 41,8%`; nenhum item formal promovido.
+- Próximo passo: corrigir inconsistência rota/SSR em build e validar pré-render nas nove rotas antes de fechar F-E. Mobile/Desktop somente depois de G-WEB-3.
+
+## Continuidade — F-E / prerender (2026-12-22)
+
+- Tentativa experimental de ativar prerender explícito falhou porque o preview do TanStack importou `apps/web/.nitro/vite/services/ssr/server.js`, ausente; o bundle emitido naquela pasta foi `index.js`. Removida a configuração exploratória e o script de checagem dependente dela para preservar o build padrão.
+- `npm run build` (apps/web, configuração padrão) PASS, exit 0. `git diff --check` PASS, exit 0 (avisos LF/CRLF). Avisos Vite de import Supabase misto e diretivas `use client` em dependências permanecem. Lint, typecheck, E2E, CI e revisão independente não foram repetidos nesta continuidade.
+- SSG NOT_VERIFIED; F-E PARTIAL. Percentuais formais inalterados: frontend `55/112 MUST = 49,1%`; W-1 `22/29 = 75,9%`; W-2 `33/79 = 41,8%`. Sem CI remota, push ou promoção de aceite.
+- Próxima ação: confirmar um caminho suportado entre o adapter Nitro e o entry SSR consumido pelo prerender; gerar e verificar as nove páginas públicas, além de comprovar que páginas privadas ficam fora do artefato. Manter Mobile/Desktop aguardando G-WEB-3.
+
+## Checkpoint — diagnóstico de prerender F-E (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree compartilhado preservado.
+- Prerender TanStack com os nove caminhos públicos explícitos falha em `/areas-juridicas` com 404. Wrangler no Worker do mesmo ciclo responde 200 para a URL canônica sem barra e 307 para a forma com barra. O middleware temporário do Vite Preview confirmou a reescrita para a rota canônica, mas o 404 permaneceu; não é causa de barra final comprovada. Código de diagnóstico removido.
+- `vite.config.ts` está igual ao HEAD. Build padrão Web passou, exit 0, e substituiu a saída parcial; `.output/public` tem zero `index.html`, portanto SSG continua NOT_VERIFIED. Avisos de bundler/dependências permanecem visíveis.
+- Percentuais oficiais sem alteração: `55/112 MUST = 49,1%`, W-1 `22/29 = 75,9%`, W-2 `33/79 = 41,8%`. Sem promoção de aceite, CI, push ou revisão independente.
+- Próximo passo exato: obter evidência do status/corpo das respostas no Vite Preview SSR sem rebuild integral e comparar com o Worker Nitro; corrigir apenas com integração suportada, preservar URLs canônicas e manter rotas privadas fora do prerender. Mobile/Desktop aguardam G-WEB-3.
+- Resultado da reprodução isolada: Vite Preview serve `/`, `/planos`, `/privacidade` e `/termos` com 200, mas devolve o `NotFoundComponent` do app nas rotas `/areas-juridicas`, `/precos`, `/ajuda`, `/demo` e `/piloto`. Todas constam em `routeTree.gen.ts`, `rootRouteChildren` e no manifesto SSR; os arquivos não têm loader nem chamada explícita a `notFound()`. Próximo diagnóstico: comparar `router.matchRoutes` e a URL normalizada no server-entry com um caminho que serve, sob o mesmo Vite Preview. Não reativar prerender no build até esse teste passar.
+
+## Correção de checkpoint — saída de preview F-E (2026-12-22)
+
+- Corrige a hipótese registrada acima: o 404 era do `vite preview` apontado para `dist/client`/`dist/server`, artefatos antigos de 18/12, não da saída compilada atual. `npm --workspace apps/web run build` PASS, exit 0, gerou `.output`; importando o router SSR compilado, `getMatchedRoutes()` encontrou todas as nove URLs.
+- `npx wrangler dev --config .output/server/wrangler.json --local --ip 127.0.0.1 --port 4400` serviu as nove rotas públicas com 200 e conteúdo atual. A verificação em `vite preview` não é válida para julgar a saída Nitro atual sem selecionar o diretório/runtime correto.
+- SSG permanece NOT_VERIFIED: `.output/public` não contém HTML de rota. Próximo passo é validar um mecanismo suportado de prerender contra a saída Nitro atual e provar as nove páginas públicas, preservando exclusão de privadas. Percentuais oficiais inalterados; sem promoção de aceite, CI, push, revisão independente ou publicação.
+- E2E adicional no Worker de `.output`: teste Chromium `--grep=catálogo` PASS 1/1 e `--grep=sitemap` PASS 1/1. Uma tentativa anterior com regex contendo `|` encerrou em erro de quoting de `cmd.exe` (exit 255); os dois filtros simples seguintes passaram. Isso é validação local focal, não CI nem cobertura multibrowser.
+
+## Continuidade — FAQ WebKit e hidratação (2026-12-22)
+
+- Projeto `dz23-juridico-ai`, branch `fatia/f1-01-api-foundation`, HEAD-base `ced34f8eedd4323fe620ef80862393a09afd7806`; alterações pré-existentes preservadas.
+- Reprodução no Worker `.output`: primeiro clique no resumo da FAQ após `goto` foi perdido no WebKit durante hidratação; atraso de 500 ms fazia o clique funcionar. Corrigida a causa de UX: região FAQ sinaliza `aria-busy` e fica `inert` até hidratar. Teste aguarda a região ficar pronta.
+- EVIDENCE: typecheck PASS (exit 0); ESLint dos dois arquivos tocados PASS (exit 0); build Vite/Nitro Cloudflare PASS (exit 0); E2E “explica o fluxo...” PASS 4/4 (Chromium, Firefox, WebKit e Chromium mobile; 1,9 min, inclui Axe). Avisos de bundler/dependências permanecem.
+- Worker local interrompido após o teste. `git diff --check` PASS, exit 0. Nenhuma alteração em `ACEITE.csv`, sem CI remota, push, publicação ou revisão independente.
+- Percentuais oficiais inalterados: frontend `55/112 MUST = 49,1%`, W-1 `22/29 = 75,9%`, W-2 `33/79 = 41,8%`.
+- Próximo passo: `git diff --check` e inventário contínuo dos MUSTs Web ainda sem CI; ordem Web → Mobile → Desktop mantida.
+
+## Continuidade — Lighthouse e listener local (2026-12-22)
+
+- Identificado e encerrado o servidor Vite do workspace em `127.0.0.1:8082` (`vite dev --host 127.0.0.1`), conforme autorização histórica do dono para gerenciar os listeners 8081–8084. Verificação posterior: nenhum listener nesses quatro ports. Nenhum outro processo foi encerrado.
+- Ambiente ainda reporta 651 processos Node; sem inferir causalidade.
+- Lighthouse focal da home, três runs mobile simulados na saída `.output`, com cache oficial existente do `@lhci/cli@0.15.1`, escrita temporária fora do repositório: scores `0,79 / 0,82 / 0,96`, mediana `0,82`, exit 1 frente a 0,95. LCP = H1 (2,58–4,12 s), render delay = 80–87%, TBT = 14,5–47,5 ms; o AVIF móvel transferiu 20.363 bytes; oportunidade `unused-javascript` estimou 167 KiB/750 ms em dois runs. Causa raiz ainda não provada.
+- Sem mudança de código de performance nem atualização de `ACEITE.csv`. Percentuais: 55/112 (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%).
+- E2E público completo no Worker Wrangler da saída `.output`: `npx playwright test tests/e2e/public-site.spec.ts --reporter=line` — 80/80 PASS, exit 0, 8,8 min; 20 casos em cada Chromium, Firefox, WebKit e Chromium mobile; nenhum skip. Worker local encerrado depois.
+- Próximo passo: investigar JS/hidratação da home com hipótese testável e medir contra baseline; depois repetir Lighthouse nas rotas públicas, sem afrouxar limite.
+
+## Checkpoint — bundle público e regressão (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree contém alterações compartilhadas e não relacionadas, preservadas.
+- `src/routes/__root.tsx`: QueryClientProvider carregado lazy na fronteira privada. Build Web PASS (exit 0); avisos conhecidos de bundler permanecem.
+- Worker Wrangler local do build: GET `/` 200; coleta de requests no Chromium encontrou 22 scripts e zero chunks com `query`/`tanstack`. React Query não foi carregado na home pública.
+- E2E público completo PASS 80/80, exit 0, Chromium/Firefox/WebKit/mobile Chromium, 5,1 min. Worker local encerrado.
+- Não foi feito Lighthouse após a alteração; ganho em performance/scores permanece NOT_VERIFIED. Sem CI remota, ACEITE promovido, revisão independente, push ou publicação.
+- Percentuais formais preservados: frontend `55/112 = 49,1%`; W-1 `22/29 = 75,9%`; W-2 `33/79 = 41,8%`.
+- Próxima ação: Lighthouse A/B focal no build atual, depois otimizar só causa medida; investigar solução suportada para SSG e validar nove páginas públicas. Mobile/Desktop seguem aguardando G-WEB-3.
+
+## Checkpoint — Lighthouse e refinamento de bundle Web (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree compartilhado preservado.
+- E2E público completo no Worker do artefato atual: `npx playwright test tests/e2e/public-site.spec.ts --reporter=line` — 80/80 PASS, exit 0, Chromium/Firefox/WebKit/mobile Chromium. Build final `npm run build` PASS, exit 0; warnings Vite conhecidos de imports mistos e diretivas `use client` em dependências permanecem.
+- Lighthouse CLI `0.15.1`: 27 coletas (3 x 9 rotas), saída em `%TEMP%\dz23-lhci-codex-current`; gates acessibilidade e boas práticas ≥0,95 e SEO 1,00 passaram em todas. Performance mediana: home 0,78; áreas 0,84; planos 0,85 (reprovaram); ajuda, demo, piloto e preços 0,99; privacidade e termos 1,00.
+- Home: LCP 4,33 s; TBT 21 ms; CLS 0; LCP element H1; atraso de renderização do elemento ~729 ms; estimativa de JS não usado 171 KB, concentrada em `index-*.js`; transferência do bundle principal ~269,5 KB. Resultado não demonstra causalidade do split anterior. Tentativa experimental de lazy-load do toast Sonner mediu 0,94/0,80/0,77 e não reduziu bundle principal (703,9 KB bruto); foi revertida. Provider React Query permanece lazy na fronteira privada; verificação Chromium anterior para o mesmo código constatou zero scripts query/tanstack na home.
+- `npm run typecheck` e ESLint focal de `src/services/query-client.ts` passaram antes da reversão do experimento de toast; a fonte voltou exatamente ao import estático previamente compilado/testado. Não há mudança funcional remanescente nesse serviço.
+- Percentuais oficiais ainda `55/112 MUST = 49,1%`, W-1 `22/29 = 75,9%`, W-2 `33/79 = 41,8%`; nenhum item promovido. Site público não cumpre gate Lighthouse integral. Estimativa Web `5–9 semanas` permanece hipótese dependente de backend, CI e homologação, não uma previsão recalculada.
+- EVIDENCE: `npm run build` | PASS | exit 0 | Worker `.output` atual. `npx playwright test tests/e2e/public-site.spec.ts --reporter=line` | PASS 80/80 | exit 0. CLI LHCI | FAIL no limiar de performance | exit 1; relatórios JSON preservados fora do repositório.
+- Próximo passo exato: perfilar em conjunto o bundle compartilhado (source map/treemap somente temporário) e o atraso de renderização da H1, escolher uma divisão que remova código público comprovadamente não usado sem mudar autenticação/SSR, depois medir home e páginas em mediana comparável. Em paralelo dentro do Web, resolver bloqueio de CI e dependências de backend/homologação que impedem G-WEB-1/2/3; não abrir Mobile ou Desktop ainda.
+
+## Checkpoint — redução do bundle público e gate Lighthouse (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree compartilhado preservado.
+- `routes/auth/login.tsx` e `routes/auth/register.tsx` agora fazem import dinâmico do SDK Supabase somente quando a autenticação configurada é consultada ou quando o usuário envia credenciais. `services/query-client.ts` traz Sonner dinamicamente só ao mostrar falha de mutation, com falha de chunk registrada em console. Fluxos de autenticação configurados não foram exercitados por falta de ambiente real; nenhum contrato/segredo foi alterado.
+- Source map temporário revelou Supabase (`230,21 KB`) como um chunk separado; bundle de entrada caiu de `703,91 KB` para `473,75 KB` bruto. Build final normal não tem source maps. Network check Chromium da home HTTP 200 requisitou 18 scripts e nenhum `client-*`, Supabase, Sonner ou QueryProvider.
+- `npm run typecheck` PASS, ESLint focal de produção PASS; build normal PASS. E2E público completo após o split: `npx playwright test tests/e2e/public-site.spec.ts --reporter=line` PASS 80/80, Chromium/Firefox/WebKit/mobile Chromium (4,5 min). Uma primeira rodada 79/80 expôs condição de rolagem/hidratação no teste da FAQ; o WebKit focal falhou reproduzivelmente, após esperar a rolagem para o resumo e dois `requestAnimationFrame` passou; a rodada integral subsequente ficou verde.
+- Lighthouse 27 runs/9 rotas pós-split (antes do experimento de preload): home 0,80; áreas 0,92; planos 0,92; piloto 0,93; ajuda/demo/preços 0,99; privacidade/termos 1,00. Acessibilidade, boas práticas e SEO 1,00 nas nove. Gate geral FAIL por quatro rotas. Home focal, após remover preload explícito do AVIF (a imagem continua no `picture` responsivo): 0,97/0,83/0,96, mediana 0,96, LCP 2,58 s, FCP 2,00 s, TBT 3 ms, CLS 0 e JS não usado ~83 KB. A mediana passa, mas a variabilidade e os outros três gates mantêm FE-13-05 PARTIAL.
+- `ACEITE.csv` FE-13-05 continua PARTIAL, atualizado com dados do build atual; teste `npm test -- --run tests/frontend-acceptance-csv.test.ts` PASS 2/2; `git diff --check` PASS exit 0 após a atualização (Git emitiu somente avisos de conversão LF/CRLF). Depois de corrigir tipos do helper de frames, `npm run typecheck` PASS, ESLint focal PASS e WebKit FAQ focal PASS 1/1 contra o build final. E2E focal contra o build pós-preload: mobile Chromium hero 1/1 PASS. Percentuais oficiais confirmados: global 55/112=49,1%; W-1 22/29=75,9%; W-2 33/79=41,8%; nenhum item promovido.
+- Próxima ação exata: repetir três medições da home para avaliar a estabilidade da mediana atual; depois investigar LCP/JS de `/areas-juridicas`, `/planos` e `/piloto`. Em paralelo no Web: resolver os MUSTs do CI e dependências de backend/homologação. Não iniciar Mobile/Desktop até G-WEB-3.
+
+### Continuidade Web — regressão final do bundle e E2E (2026-12-22)
+
+- Estado conferido: branch `fatia/f1-01-api-foundation`, HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado contém alterações de múltiplas frentes, preservadas.
+- `npm run build` em `apps/web` PASS, exit 0. `npm run typecheck` PASS, exit 0. Permanecem avisos do bundler sobre imports dinâmicos/estáticos de Supabase, diretivas `use client` ignoradas em dependências e configuração Nitro `platform`; esses avisos não foram ocultados nem usados para promover gates.
+- `E2E_START_SERVER=1 npm run test:e2e -- tests/e2e/public-site.spec.ts --reporter=line` PASS 80/80, exit 0, 9,6 min, em Chromium, Firefox, WebKit e Chromium mobile, 20 casos por projeto. A tentativa inicial de Playwright sem `E2E_START_SERVER` falhou por `ERR_CONNECTION_REFUSED` em `127.0.0.1:3000`; foi encerrada e substituída pela execução com o runner oficial iniciando o servidor. Não conta como falha de produto.
+- O preload do AVIF da home está restaurado. Duas séries sem preload tiveram resultados instáveis (0,97/0,83/0,96; depois 0,84/0,79/0,96); não há evidência de ganho estável. O baseline das nove rotas permanece reprovado em performance em home (0,80), áreas (0,92), planos (0,92) e piloto (0,93). Acessibilidade, boas práticas e SEO passaram nas nove rotas nas medições registradas. FE-13-05 permanece PARTIAL.
+- `git diff --check` PASS, exit 0, com avisos Git de conversão LF/CRLF no worktree. Nenhum item foi promovido em `ACEITE.csv`; sem CI remota, revisão independente, push, PR, merge ou publicação.
+- Percentuais oficiais mantidos pela matriz: frontend `55/112 MUST = 49,1%`; W-1 `22/29 = 75,9%`; W-2 `33/79 = 41,8%`. Mobile e Desktop seguem aguardando G-WEB-3.
+- Próximo passo: corrigir as rotas públicas abaixo do gate de performance com medições repetíveis e verificar a saída de build/prerender; paralelamente, avançar os MUSTs de backend/CI e homologação exigidos por W-2/W-3. Não abrir Mobile antes de G-WEB-3.
+
+## Checkpoint — isolamento de queries e Lighthouse Web (2026-12-22)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree compartilhado e alterações alheias preservados.
+- Mudanças desta fatia: QueryClient e provider migrados para componente `PrivateArea` carregado lazy; a raiz pública não recebe query context. Listener de auth preservado dentro da área privada. Teste E2E novo comprova ausência dos scripts privados no público e carregamento ao abrir `/processos` sem sessão.
+- Gates locais: typecheck PASS exit 0; ESLint focal PASS exit 0; `git diff --check` PASS exit 0; build produção PASS exit 0; E2E focal PASS 4/4 (Chromium/Firefox/WebKit/mobile Chromium), exit 0. Processo Vite reportou falha durante teardown após os passes. Auth real/backend não testados.
+- Artefato final: entrada JS 446.577 bytes; chunk `PrivateArea` 28.845 bytes; nenhum `.map` em `.output/public/assets`.
+- Lighthouse oficial: 27 runs/9 rotas. Performance mediana home 0,88, áreas 0,92, planos 0,88, preços 0,93, ajuda/demo/piloto 0,99, privacidade 0,93 e termos 0,94; gate 0,95 FAIL (exit 1). Acessibilidade, best practices e SEO 1,00 em todas. LCP mediano home 2.581 ms, áreas 2.844 ms, planos 3.508 ms, preços 2.855 ms, privacidade 2.809 ms; CLS 0. Home variou 0,88/0,99/0,79. JSONs em `%TEMP%\dz23-lhci-web-current-20261222-final`.
+- ACEITE e progresso formal permanecem 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). FE-13-05/G-WEB-3 não promovidos. Sem CI, revisão independente válida, push ou publicação.
+- Observação de ferramenta: um binário cacheado homônimo `lhci@4.1.2` foi executado durante descoberta e, após inspeção, apenas imprime uma saudação; a coleta usou o `@lhci/cli@0.15.1` oficial. Tentativa multiagente não entregou revisão válida: sete respostas de marcador, um só provedor após failover, `deadline_exceeded`, custo não confirmado.
+- Próxima ação: medir/corrigir render delay e CSS bloqueante das páginas reprovadas sem afrouxar o gate; executar E2E público amplo; revisar os gates de backend/CI/homologação antes de qualquer início de Mobile. Nenhuma decisão de release solicitada ou executada.
+
+## Checkpoint — diagnóstico de performance e próxima verificação (2026-12-23)
+
+- Projeto `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree amplamente compartilhado e dirty, preservado. Nenhum push/PR/merge/deploy.
+- A página pública está com LCP text-based nas nove rotas. LHCI móvel simulado 27/27 concluiu e reprova performance nas rotas `/`, `/areas-juridicas`, `/planos`, `/precos`, `/privacidade`. Acessibilidade, boas práticas e SEO 1,00. Consulte `docs/frontend/perf/diagnosis-report.md` e comparativo para números por rota.
+- Evidência de `/planos`: 171,5 KB de entry JS transferido, 24,4 KB CSS, fontes ~97 KB; um run teve 461 ms script evaluation e 1.194 ms element render delay, com outros runs de 485–528 ms. CSS global é 108,4 KB raw; audit reportou oportunidade 681 ms numa amostra. Variabilidade alta. A página já possui chunk de rota separado; o request log não mostra scripts privados. Nenhuma alteração adicional de performance foi feita.
+- Tentativa diagnóstica com JavaScript bloqueado não foi válida: scripts ainda foram requisitados; LHCI encerrou exit 1 por ausência de assertions. Não conta como prova. Source map temporário gerado para inspecionar composição do entry, sem editar produto; executar build normal e confirmar zero `.map` antes de finalizar esta fatia.
+- Revisão independente via agentes não ocorreu: ferramenta recusou novas threads pelo limite da sessão. E2E focal do `PrivateArea` 4/4 e typecheck/lint/build anteriores passaram; a suíte pública completa depois dessa alteração ainda falta.
+- Percentuais inalterados: global 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%; G-WEB-3 não passou. `5–9 semanas` é hipótese anterior, não previsão confiável atual. Mobile/desktop não iniciados.
+- Próximo passo: build normal, confirmar maps removidos, `npm test -- --run`, typecheck/lint e E2E público completo contra o runner oficial. Em seguida, coletar trace e Coverage real em `/planos` e `/areas-juridicas` para decidir uma alteração de renderização com evidência.
+
+## Checkpoint — revalidação E2E WebKit (2026-12-23)
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`. Worktree compartilhado e dirty; preservado.
+- Matriz pública E2E integral: 83/84 PASS; um teste de sitemap + Axe sobre nove rotas excedeu 60 s apenas no WebKit. Aumentado o timeout específico para 120 s sem remover/ver reduzir assertions. Reexecução focal WebKit 1/1 PASS, exit 0, em 2,8 min. A suíte integral subsequente passou 84/84, exit 0, em 15,4 min (21 casos por projeto).
+- Vitest 122 arquivos/346 testes PASS; typecheck PASS; build PASS (entry 446.577 bytes, chunk privado 28.845 bytes, zero `.map` público). LHCI 27 medições reprova performance em cinco rotas; as demais categorias passam.
+- Percentuais sem alteração: frontend 55/112 (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). Sem G-WEB-3, CI remota ou revisão independente. Sem push/PR/merge/deploy.
+- Próxima ação: investigar LCP nas rotas reprovadas sem relaxar gate e conferir diff/whitespace final. Não iniciar Mobile/Desktop antes do G-WEB-3.
+
+## Checkpoint — análise de preload, LCP e trace (2026-12-23)
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado e amplamente dirty preservado.
+- Experimento removeu temporariamente o preload Source Serif, rodou LHCI 27 vezes e o restaurou. A fonte ainda é requisitada por `h1/h2/h3` globais; resultados comparativos não causais e sem benefício consistente. Decisão: manter preload.
+- Trace CDP real contra build Worker: `/planos` LCP de texto em 504 ms nesta amostra sem throttling; CSS encerrou 430 ms, fontes ~396–399 ms, entry JS 513 ms. Trace JSON em `%TEMP%\dz23-planos-lcp-trace.json`; spec temporária de coleta removida. O dado não substitui trace sob throttling.
+- `npm run build` e `npm run typecheck` PASS exit 0 após restaurar preload. `git diff --check` PASS exit 0. Lighthouse no experimento sem preload: gate performance FAIL em home (0,80), áreas (0,86), planos (0,87), privacidade (0,94); não promover FE-13-05.
+- Progresso oficial inalterado: global 55/112 MUST (49,1%); W-1 22/29 (75,9%); W-2 33/79 (41,8%). Sem CI remoto, revisão independente, push/PR/merge/deploy.
+- Próximo: trace comparável sob throttling e teste focal de CSS crítico/fontes; só depois alteração isolada e repetição do gate completo. Mobile/Desktop continuam dependentes de G-WEB-3.
+
+## Checkpoint — rollback do experimento `content-visibility` (2026-12-23)
+
+- Branch `fatia/f1-01-api-foundation`, SHA `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado e dirty, preservado.
+- Experimento de sete seções com `content-visibility:auto` removido após sinais conflitantes: E2E candidata 88/88, CLS <0,1; LHCI 27 runs, performance abaixo de 0,95 em oito rotas; trace throttled mostrou LCP melhor na home, pior em planos e Layout mais alto nas duas. Não há causalidade demonstrada. Fonte final volta ao estado da E2E 84/84.
+- `npm run build` PASS (CSS 108,44 KB raw), typecheck PASS, lint PASS, `git diff --check` PASS exit 0. Testes temporários removidos e nenhum sourcemap público. Lighthouse final correspondente ao rollback não foi repetido; as 27 medições citadas são da candidata rejeitada.
+- MCP multiagente: três papéis tentados; respostas não utilizáveis de um caractere e só um provedor observado. Sem revisão independente. Provider indicou custo em dinheiro desconhecido.
+- Percentuais formais sem promoção: 55/112 MUST global (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). Próximo: parear trace Lighthouse e examinar CSS/fonts sem mudar threshold; G-WEB-3 permanece pendente.
+
+
+## Atualização do checkpoint — rebaseline Web (2026-12-23)
+
+- Build de produção local recompilado após rollback das regras content-visibility; branch fatia/f1-01-api-foundation, HEAD ced34f8eedd4323fe620ef80862393a09afd7806, worktree compartilhado e dirty. Lighthouse @lhci/cli 0.15.1 sobre Worker do .output, 27 runs (3x9), exit 1 por performance minScore 0,95. Medianas: / 0,81/LCP 4.267 ms; /areas-juridicas 0,86/3.687 ms; /planos 0,87/3.644 ms; /precos 0,99/1.866 ms; /ajuda 0,93/2.892 ms; /demo 0,92/2.963 ms; /piloto 0,99/1.891 ms; /privacidade 0,99/1.845 ms; /termos 0,94/2.708 ms. Só 8/27 amostras individuais atingiram performance >=0,95; 3/9 medianas de rota passaram. Acessibilidade, boas práticas e SEO passaram em todas as rotas. Relatórios em apps/web/.lighthouseci/lhr-*.json.
+- Baseline renovado no build após rollback. Build, typecheck, lint e whitespace gate passaram; LHCI falhou no requisito de performance, não por indisponibilidade da ferramenta. Sem mudança de código nesta coleta.
+- ACEITE.csv inalterado: frontend 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). G-WEB-3 continua reprovado. Web permanece ativo; Mobile/Desktop não iniciados conforme ordem do GOAL.
+- Próximo passo: trace/coverage pareado da home e /planos, isolar atraso de renderização e bundle inicial, aplicar uma alteração mensurável por vez e repetir gates públicos. Nenhum push/PR/merge/deploy.
+
+
+## Trace CDP complementar (2026-12-23)
+
+- Trace local Chromium/CDP do build final, mobile viewport 390x844, CPU 4x, RTT 150 ms, download 1,6 Mbps, três navegações em cada rota. Home LCP = H1: 1.584/1.504/1.564 ms, mediana 1.564 ms; FCP igual ao LCP nas três. /planos LCP = parágrafo: 1.300/1.320/1.380 ms, mediana 1.320 ms; FCP igual ao LCP nas três. Home teve 5–6 long tasks por run, 50–224 ms; /planos 3–4, 53–127 ms. São medições CDP e não equivalem aos scores LHCI simulados; não usar a diferença entre instrumentos como ganho ou regressão. A leitura de cobertura V8 não produziu bytes usados válidos (ranges incluem módulo inteiro), por isso foi descartada.
+- Extração V8 de bytes usados descartada: ranges em nível de módulo não permitem uma soma válida. Lighthouse continua o gate, CDP é diagnóstico complementar; métricas entre instrumentos não são comparáveis.
+- O Worker local na porta 3302 foi encerrado após a coleta. Nenhuma alteração de produto. Progresso e G-WEB-3 inalterados.
+
+## Candidato de logos responsivas e gate E2E (2026-12-23)
+
+- Branch `fatia/f1-01-api-foundation`; HEAD `ced34f8eedd4323fe620ef80862393a09afd7806`; worktree compartilhado e amplamente dirty, preservado.
+- Variantes WebP transparentes 160×51, 320×101 e 480×152 adicionadas e usadas em dez `<img>` em nove arquivos. Build, typecheck e lint passaram (exit 0). Playwright confirmou `srcset` responsivo e inspeção visual em 390px/mobile e desktop. Lighthouse transferiu 8.232 bytes para variante 320px vs 25.372 bytes da marca original no baseline; ganho comprovado restrito a esse recurso.
+- LHCI 27 amostras completadas, exit 1; quatro medianas de rota falharam performance (home .80, áreas .92, ajuda .93, privacidade .94). Amostras inconsistentes não demonstram causalidade nem melhora geral. A11y, boas práticas e SEO passaram nas rotas medidas.
+- E2E público candidato inicialmente 83/84; falha isolada reproduzida em Firefox ao navegar para `/processos` no teste de carregamento do cliente privado. Inspeção do snapshot mostrou erro de import dinâmico no HMR; o H1 SSR aparecia antes da hidratação e a próxima navegação abortava o carregamento. O teste agora aguarda `networkidle` antes de recolher os scripts públicos e iniciar a navegação privada; nenhuma assertion foi removida. Teste focal Firefox 1/1 PASS e suíte integral seguinte 84/84 PASS (exit 0) em 6 min.
+- Progresso oficial sem mudança: global 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). Sem CI remota, revisão independente ou aprovação G-WEB-3. Nenhum push/PR/merge/deploy.
+- Próximo passo: continuar investigação de performance Lighthouse, pois quatro rotas ainda não atendem ao mínimo. Mobile/Desktop aguardam G-WEB-3.
+
+## Revalidação após sincronização de hidratação (2026-12-23)
+
+- `node scripts/run-e2e.mjs tests/e2e/public-site.spec.ts --project=firefox --grep "carrega o cliente de consultas" --reporter=line`: 1/1 PASS, exit 0.
+- `node scripts/run-e2e.mjs tests/e2e/public-site.spec.ts --reporter=line`: 84/84 PASS, exit 0, 6,0 min, cobrindo Chromium, Firefox, WebKit e Chromium mobile. Mudança de teste: aguardar estado networkidle depois do H1 SSR para garantir que os módulos de hidratação terminem antes de outra navegação.
+- Isso remove a falha de teste desta candidata, mas não altera o resultado Lighthouse: quatro rotas seguem abaixo do gate de performance. Logo reduz bytes do próprio recurso; não existe evidência de ganho sistêmico de Lighthouse. Revisão independente/CI remota/G-WEB-3 seguem ausentes.
+
+## Triagem de prioridade da imagem e gate completo (2026-12-23)
+
+- Hipótese testada: imagem principal com preload/fetchPriority high compete com CSS/JS apesar de LCP móvel textual. Preload e prioridade alta removidos temporariamente. Triagem home 3x variou 0,81–0,98 (mediana .96; LCP mediano 2.555 ms), sem estabilidade.
+- Gate LHCI completo do build candidato logo responsiva + alteração de prioridade: 27/27 coleta, assertions exit 1. Medianas perf/LCP (ms): `/` .81/4.139; `/areas-juridicas` .93/2.863; `/planos` .87/3.635; `/precos` .99/1.899; `/ajuda` .94/2.776; `/demo` .92/2.970; `/piloto` .94/2.734; `/privacidade` .94/2.721; `/termos` .94/2.742. Só `/precos` passou a meta. Baseline tinha .80/4.253 ms na home e três rotas de performance aprovadas; esta comparação não comprova causalidade.
+- Preload e `fetchPriority="high"` restaurados. No estado final: build PASS (exit 0; entry 446,58 KB; zero sourcemaps públicos), lint PASS (exit 0), typecheck PASS (exit 0) e `git diff --check` PASS (exit 0, com avisos de normalização CRLF em arquivos tracked). A E2E pública 84/84 PASS foi executada antes da alteração temporária, com o estado de produto restaurado; a única mudança depois foi corrigir a sincronização de hidratação do teste.
+- Próximo: investigar bundle/layout e repetibilidade Lighthouse sem relaxar o gate. G-WEB-3 e os MUSTs pendentes continuam impedindo avançar Mobile/Desktop.
+
+## Candidato hero `fetchPriority=low` (2026-12-23)
+
+- Chromium aplicava `High` à imagem mesmo sem preload explícito; por isso o teste isolado anterior era inconclusivo. Novo candidato remove preload do hero e usa `fetchPriority="low"`, sem mudar dimensões, source set ou conteúdo visual. LHCI confirmou prioridade `Low`, 20.363 transfer bytes por run.
+- Home Lighthouse triagem 3x: scores .80/.89/.83, mediana .83; LCP mediano 3.729 s. Gate integral: 27/27 runs, exit 1. Medianas performance/LCP (ms): `/` .86/3.628; `/areas-juridicas` .89/3.390; `/planos` .89/3.411; `/precos` .94/2.729; `/ajuda` .93/2.816; `/demo` .92/2.968; `/piloto` .94/2.776; `/privacidade` .95/2.683; `/termos` 1,00/1.710. Duas rotas passaram; sete abaixo da meta. Frente ao build anterior sem prioridade explícita, home subiu .81→.86/LCP 4.139→3.628 s, planos .87→.89 e áreas caíram .93→.89; os demais scores oscilaram. Não promove FE-13-05.
+- `node scripts/run-e2e.mjs tests/e2e/public-site.spec.ts --reporter=line`: 84/84 PASS, exit 0, 6,2 min, quatro projetos. E2E focal confirmou priority low, nenhum preload para `hero-office` e imagem carregada com largura natural >0. Logo responsiva permanece e é verificada.
+- `npm run build`, `npm run lint`, `npm run typecheck` passaram; `npm test -- --run` passou com 122 arquivos/346 testes, exit 0; E2E pública passou 84/84, exit 0. `git diff --check` passou, exit 0; warnings apenas de conversão LF→CRLF de arquivos existentes no working copy. LHCI exit 1 continua impedindo G-WEB-3; manter progresso oficial sem promoção de requisito. Sem CI remota, push, PR ou deploy.
+- Próximo: seguir work items Web pendentes e medir performance/LCP com variação controlada; não iniciar Mobile/Desktop antes de G-WEB-3.
+
+## Experimento tipográfico rejeitado e trace atualizado (2026-12-23)
+
+- `text-wrap: pretty` foi removido e restaurado. CDP mediano mudou só 24–60 ms nas rotas mobile avaliadas; Lighthouse home scores .81/.81/.86 (LCP 4.283/4.259/3.622 s; TBT 33/4,5/10 ms; CLS 0). Screenshots quase iguais; sem ganho, preservado acabamento original.
+- Trace controlado candidato hero low (3 execuções/rota, viewport 390×844, CPU 4x, RTT 150 ms, download 1,6 Mbps, cache desabilitado): LCP/FCP mediano `/` 1.392 ms (H1), `/planos` 1.228 ms (P), `/areas-juridicas` 1.236 ms (P). Home CSS acaba ~767 ms; fontes ~1.993 ms; entry JS ~2.212 ms; imagem hero baixa prioridade termina ~1,55 s.
+- Worker da porta 3304 parado. Depois da restauração, `npm run build`, `npm run lint` e `npm run typecheck` passaram (exit 0). Sem mudar `ACEITE.csv`; progresso oficial 49,1% global, W-1 75,9%, W-2 41,8%. Próximo: localizar o render delay Lighthouse com profiling antes de nova otimização; G-WEB-3 ainda falha.
+
+## 2026-12-23 — triagem da discrepância Lighthouse/LCP
+- Inspecionados os três JSONs LHR recentes da home (hero low, tipografia original, porta 3000). LCP clássico 3,204/3,628/4,303 ms; render delay do audit element 2,577/3,117/3,813 ms, mas `lcp-phases-insight` registra 923/680/749 ms. Main-thread work total 1,927/1,849/1,469 ms; maior tarefa 261/288/152 ms.
+- Os dados sumarizados divergem e não provam a causa raiz. Não foi feita alteração de produto nem promoção de aceite. Próximo passo: trace bruto de uma execução controlada para conciliar eventos. Gate Lighthouse continua FAIL; progresso global 49,1%, W-1 75,9%, W-2 41,8%. ETA não confiável.
+
+- Trace bruto de uma amostra Lighthouse isolada (home, mobile, simulate) executado e coletado com `--save-assets`: CLI exit 0, score 0,96, LCP Lighthouse 2.313 ms; evento Chromium `largestContentfulPaint::Candidate` para H1 a 1.155,5 ms; fontes carregadas a 1.350,7/1.450,2 ms. Hipótese de espera por fonte não é sustentada nesta amostra. Divergência entre métrica Lighthouse transformada e evento do trace permanece; uma amostra não permite aceitar o gate. Trace temporário extraído e removido; Worker encerrado.
+
+## 2026-12-23 — candidato `content-visibility` abaixo do hero
+- Branch/HEAD não alterados por esta fatia. Mudança apenas em `apps/web/src/styles.css` para conteúdo principal inferior ao hero, dentro de suporte do navegador. Baseline trace mostrou Layout 432,9 ms com 515 dirty objects/772 elementos.
+- `npm run build`, `npm run lint`, `npm run typecheck`: PASS, exit 0; E2E `npm run test:e2e -- tests/e2e/public-site.spec.ts --reporter=line`: 84/84 PASS, exit 0 em 5 min; screenshots e navegação inspecionados em desktop/mobile, sem overflow.
+- Triagem DevTools 3x: score 0,95/0,96/0,95; LCP 2.155/2.334/2.252 ms; TBT 103/89/101 ms; style/layout 391/561/574 ms; baseline 0,87/0,87/0,88; LCP 2.640/2.380/2.442 ms; TBT 272/335/286 ms; style/layout 1.054/911/904 ms.
+- LHCI full `simulate`: 27 runs, exit 1. Medianas perf/LCP: home 0,81/4.274 ms, áreas 0,92/2.832, planos 0,88/3.562, preços 0,94/2.732, ajuda 0,93/2.782, demo 0,92/2.896, piloto 0,93/2.774, privacidade 0,95/2.655, termos 1,00/1.766. Performance 2/9, accessibility/best practices/SEO 9/9. FE-13-05 continua PARTIAL; G-WEB-1/G-WEB-3 sem aprovação. Aceite, percentagem e ordem de plataforma permanecem sem promoção.
+- Servidores de diagnóstico encerrados; sem push/PR/merge/deploy. Agente revisor independente não executado, pois a sessão informou limite de threads de agentes alcançado. Próximo: medir scroll/placeholder área em viewport estreita e continuar causa de discrepância entre trace paint e métrica Lighthouse.
+
+## 2026-12-23 — placeholder responsivo
+- `apps/web/src/styles.css`: reserva intrínseca da seção jurídica agora tem valores por breakpoint, com objetivo de aproximar a altura provisória da seção ativada.
+- Build/lint/typecheck PASS, exit 0; E2E público repetido após a alteração: 84/84 PASS, quatro projetos de browser, exit 0 (4,2 min). `git diff --check` PASS, exit 0, avisos LF/CRLF.
+- Medida exploratória de scrollHeight em 320/390/768/1024px variou durante ativação de conteúdo lazy em todo o documento e não isolou a seção. Não declarar estabilidade visual comprovada.
+- LHCI completo não foi repetido após os novos valores; gate de performance e FE-13-05 seguem sem validação para este estado. Percentual oficial não muda: global 55/112 MUST (49,1%); W-1 22/29 (75,9%); W-2 33/79 (41,8%).
+- Sem commit, push, PR, merge ou deploy. Revisão independente indisponível pelo limite de threads. Próximo passo: capturar métrica isolada da seção antes/depois da ativação e executar o gate Lighthouse completo do estado atualizado.
+
+## 2026-12-23 — placeholder refinado e LHCI
+- Reserva intrínseca da seção `#areas-juridicas` ajustada: 2634px até 359px; 2438px entre 360–639px; 1325px entre 640–1023px; 966px a partir de 1024px.
+- Build, lint e typecheck PASS, exit 0. Medida direta placeholder/ativado: 320px 0px; 360px +136px; 390px 0px; 768px 0px; 1024px 0px; 1440px −48px. Há variação residual na faixa 360–639px e no desktop largo.
+- E2E pública: 84 casos em quatro projetos; `test-results/.last-run.json` PASS e zero falhas. O servidor de teste reportou falha de lifecycle no encerramento; o exit code do wrapper não ficou preservado (NOT_VERIFIED).
+- LHCI 0.15.1, 27 coletas, exit 1. Medianas performance/LCP: home .82/4168ms; áreas .88/3514ms; planos .88/3585ms; preços .99/1911ms; ajuda .93/2844ms; demo .92/2880ms; piloto .94/2729ms; privacidade 1.00/1744ms; termos .95/2654ms. A11y, boas práticas e SEO = 1,00 nas nove rotas. Só 3/9 passam performance; FE-13-05 permanece PARTIAL.
+- Percentual oficial permanece global 55/112 MUST (49,1%); W-1 22/29 (75,9%); W-2 33/79 (41,8%). Nenhum commit/push/PR/merge/deploy. Revisão independente não disponível nesta sessão. Próximo passo: localizar o atraso de LCP nas rotas home/áreas/planos nos relatórios LHCI e propor um experimento causal do critical path, antes de ajustar mais CSS de placeholder.
+
+## 2026-12-23 — diagnóstico comparativo do LCP
+- No build atual, uma amostra Lighthouse `simulate` na home teve score .80 e LCP 4237ms; trace Chromium marcou o H1 como LCP ~840ms. As fases observadas (TTFB ~47 + render delay ~793ms) somam ~840ms.
+- Uma coleta isolada com Lighthouse CLI `devtools`, mobile e throttling padrão, no mesmo build/rota, registrou score .93, LCP/FCP 2332ms, TBT 158ms, CLS .0158; o evento LCP do trace também foi 2332ms.
+- Evidência mostra divergência entre simulação e throttling aplicado nas amostras, não identifica a causa nem valida meta sustentada. Método e thresholds do CI não foram alterados; 27/27 `simulate` continua reprovado, 3/9 rotas passam; FE-13-05 PARTIAL. Próximo: repetir `devtools` três vezes e inspecionar artefatos das fases de renderização para esclarecer a discrepância.
+
+## 2026-12-23 — repetição `devtools`
+- Três coletas Lighthouse 12.6.1 mobile `devtools` da home/build atual: scores .93/.92/.88, mediana .92; LCP/FCP 2332/2452/2302ms, mediana 2332ms; TBT 158/151/345ms, mediana 158ms; CLS .0158 nas três. Amplitude do LCP 150ms. Trace da primeira coleta confirma H1 LCP a 2332ms.
+- Breakdown main-thread em uma coleta: total 2,3s, script evaluation 706ms, style/layout 613ms, other 792ms, paint 71ms, HTML parse 55ms e script parse/compile 22ms. Audit estimou 148KiB unused JS entre `client` e `index`; recurso CSS render-blocking com economia estimada 0ms. Indicadores ainda correlacionais.
+- `devtools` não substitui o gate CI `simulate`: FE-13-05 continua PARTIAL e 27/27 gate atual segue exit 1 (3/9 rotas ≥.95). Próximo passo é perfilar timing dos chunks e trabalho da main thread antes de experimentar code splitting, preservando SSR e hidratação.
+
+## 2026-12-23 — preload Inter, experimento descartado
+- Evidência: hero H1 é LCP/Source Serif; request Inter chega após CSS quando retirado preload. Três runs Lighthouse `devtools` no estado baseline: LCP mediano 2332ms, TBT158ms, score .92. Três runs sem preload Inter: LCP2382ms (+50ms), TBT220ms (+62ms), score .93, CLS igual .0158; amplitude LCP aumentou de 150ms para 538ms. A diferença de LCP cabe no ruído observado e não mostra benefício.
+- O preload Inter foi restaurado. Build, lint e typecheck após restauração PASS, exit 0. O estado voltou ao mesmo baseline do gate `simulate` anterior; thresholds não foram alterados. Nenhum aceite promovido.
+- Próximo passo: usar o trace para atribuir o `Layout` de 314ms/206 dirty objects e o RunTask de 485ms durante o caminho crítico do LCP; considerar refatoração apenas depois de localizar quais nós/componentes pertencem a esse trabalho.
+
+## Checkpoint — 2026-12-23 (preload Source Serif)
+- Experimento `Source Serif preload` encerrado e rejeitado: gate oficial Lighthouse `simulate` falhou (exit 1), performance ≥.95 em 4/9; home mediana .81/LCP 4.252s vs gate anterior .82/4.168s. Preload restaurado; preload Inter preservado.
+- E2E pública do candidato: 84/84 PASS, exit 0. Isso comprova rotas/interações cobertas, não performance.
+- Percentuais oficiais mantidos: geral 49,1%, W-1 75,9%, W-2 41,8%; nenhuma promoção de requisito. G-WEB-3 continua pendente e bloqueia a sequência Mobile/Desktop.
+- Próximo passo: investigação orientada pelo trace do gate Lighthouse para explicar render delay/LCP da home; não aceitar resultado `devtools` como substituto do CI `simulate`.
+
+## Checkpoint — 2026-12-23 (trace e bundle)
+- Três Lighthouse diagnósticos `simulate` da home com traces: scores .82/.82/.99; LCP modelado 4021/4201/1675ms e H1 paint observado 822/924/540ms. Variação alta; observed trace não substitui a métrica do gate.
+- Primeiro trace: CSS termina +609ms, fontes +620/+632ms, entry +727ms, H1 paint +822ms. Sequência correlacionada, sem causa isolada comprovada. Terceira run pinta H1 +540ms antes de terminar as fontes, então não se aceita hipótese de fonte necessariamente bloqueando.
+- Source map temporário usado para treemap; build normal restaurado, `.output/public` sem sourcemaps. Entry 446KB bruto/175KB transferidos; audit marca 187KB sem execução nesta carga. Não implica código removível; ReactDOM e router são necessários para hidratação/rotas atuais.
+- Sem alteração de produto e sem mudança oficial de percentual. Progresso 49,1% geral, W-1 75,9%, W-2 41,8%. G-WEB-3 segue reprovado conforme gate integral anterior.
+- Próximo: inspecionar configuração oficial de TanStack Start/Vite para otimização suportada de hidratação ou preload e desenhar experimento A/B reversível; preservar SSR e interações da landing.
+
+## Checkpoint — 2026-12-23 (acesso mobile, Sofia e rodapé)
+
+- Projeto: `dz23-juridico-ai`; branch `fatia/f1-01-api-foundation`; HEAD de base `ced34f8`. Worktree compartilhado permanece dirty; nenhuma limpeza/reset executada.
+- Objetivo da fatia: completar o bloco de celular inspirado no Brizu, integrar orientação da Sofia no site e harmonizar rodapé público. Implementado em `apps/web/src/components/public/MobileAccessSection.tsx`, `SofiaSiteAssistant.tsx`, `PublicPageShell.tsx`, `apps/web/src/routes/index.tsx`, `__root.tsx`; assets da mascote em `apps/web/public/sofia/`; E2E focal em `apps/web/tests/e2e/public-site.spec.ts`.
+- Evidências: typecheck PASS; lint PASS; build PASS; E2E Chromium do carrossel 1/1 PASS e mobile/Sofia-presença 1/1 PASS; manual browser confirmou diálogo e resposta local da Sofia e a seção mobile. `git diff --check` sem erros, com avisos LF/CRLF. Build não publicado.
+- Limites: não há aplicativo DZ23 publicado na Play Store/App Store; install prompt depende do browser e iOS recebe instruções manuais. Assistente Sofia faz orientação local curada, sem LLM/backend. Integração e dados reais continuam fora desta fatia. Browser registrou avisos de preload de fontes; sem erros JS.
+- Percentuais oficiais sem mudança: geral 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%. G-WEB-3, performance global, CI remota, revisão independente e homologação seguem pendentes. Mobile/Desktop do produto não são considerados concluídos.
+- Sem push, PR, merge, deploy ou mudança de backend. Próximo passo exato: retomar E2E público amplo depois desta fatia, registrar eventuais regressões; continuar o gate Web/Lighthouse antes de promover qualquer requisito.
+
+## Checkpoint — referência mobile e retestes públicos (2026-12-23)
+- Objetivo: completar a seção web mobile indicada na referência do Brizu, sem sugerir que os apps estejam publicados, e corrigir as falhas de title/interação vistas na suíte pública mobile.
+- Alterações: `apps/web/src/components/public/MobileAccessSection.tsx` inclui status explícito Android/Google Play e iPhone/App Store, ambos não publicados. `apps/web/src/routes/__root.tsx` deixa o 404 usar título próprio; `apps/web/src/routes/ajuda.tsx` torna a busca imediatamente disponível. `apps/web/tests/e2e/public-site.spec.ts` valida status das lojas e sincroniza as rotas antes das interações.
+- Gates: typecheck PASS; lint PASS; build PASS; Playwright focado mobile (acesso mobile e 404) PASS 2/2; `git diff --check` PASS. A suíte pública completa anterior foi 89/92; não foi repetida integralmente após a última correção. A instância isolada de dev falhou por timeout frio e foi encerrada; o servidor preexistente 3000 permaneceu ativo.
+- Progresso oficial preservado: global 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). G-WEB-3 pendente; mobile e desktop seguem bloqueados pela ordem de aceite do GOAL. Sem push, PR, merge, tag ou deploy.
+- Próximo passo exato: repetir a suíte pública completa no servidor aquecido e resolver qualquer falha residual; em seguida executar gates de Lighthouse e homologação que ainda impedem G-WEB-3.
+
+## Checkpoint — identidade mobile da seção pública (2026-12-23)
+- A seção `#acesso-mobile` apresenta a marca DZ23 e o título “DZ23 no seu celular”, junto da prévia de interface, CTA PWA e estado explícito de que os apps não estão nas lojas. O teste E2E assertivo foi atualizado para o novo título.
+- Verificação desta edição: lint, typecheck, build e `git diff --check` PASS; Playwright focal 4/4 PASS em Chromium, Firefox, WebKit e Chromium mobile. Build mantém avisos de bundling de `use client` oriundos de bibliotecas de terceiros.
+- Não houve mudança de aceite ou escopo para app nativo: 55/112 MUST (49,1%), W-1 22/29 (75,9%), W-2 33/79 (41,8%). E2E público integral, auditoria visual responsiva documentada e Lighthouse integral ainda não foram executados após esta alteração.
+- Próxima ação: executar regressão pública integral em quatro navegadores no estado atual; depois continuar investigação causal do Lighthouse `simulate` para as rotas `/`, `/areas-juridicas` e `/planos`, sem relaxar o threshold.
+- Regressão pública integral concluída: `npx playwright test tests/e2e/public-site.spec.ts --workers=1 --reporter=line` — 92/92 PASS, exit 0, 18,1 min. Cenário da seção mobile passou nos quatro projetos.
+- Próxima ação atualizada: continuar a investigação causal do Lighthouse `simulate` para `/`, `/areas-juridicas` e `/planos`, sem relaxar o threshold; regressão visual documentada em desktop/tablet/celular ainda pendente.
+
+## Checkpoint — favicon, PWA e marca compacta (2026-12-23)
+- As rotas públicas deixaram de requisitar o PNG vertical de 110.090 bytes como ícone e rodapé. Novos assets: favicon 32×32 (1.127 B), Apple touch icon (10.835 B), PWA 192/512 (11.682/49.246 B), wordmark mark transparente WebP 160×212 lossless (14.208 B). Footer, ícone colapsado e falha de autorização usam a marca compacta; manifestação PWA lista 192/512.
+- Evidência: E2E focal metadados/wordmark/ícones/manifesto e não-requisição do PNG antigo 8/8 em quatro projetos; unitária de marca e budgets 6/6; lint focal e build PASS depois da última atualização de `SidebarLayout`; typecheck PASS antes dessa troca final de caminho de asset. `git diff --check` PASS (só avisos de normalização LF/CRLF). Warnings Vite de `platform` e diretivas `use client` em dependências continuam visíveis.
+- Lighthouse CI não foi executado após a mudança porque o CLI não está instalado/disponível no workspace/PATH/cache local. Peso por arquivo foi medido e o browser confirmou a ausência do PNG antigo; não se atribui melhoria global de LCP/performance. `ACEITE.csv` segue inalterado; 55/112 MUST, W-1 22/29, W-2 33/79.
+- Próximo passo: executar Lighthouse `simulate` no build atualizado quando a CLI autorizada estiver disponível; sem isso, continuar a investigação com os dados anteriores e manter FE-13-05 PARTIAL. Não abrir Mobile/Desktop antes de G-WEB-3.
+- Regressão pública integral repetida após as alterações de marca: 92/92 PASS, exit 0, 15,2 min, quatro projetos. Confirma os cenários do manifesto/favicon, rodapé, mobile e segurança de sessão.
+- `git diff --check` foi repetido após o registro: PASS; avisos permanecem somente de normalização LF/CRLF.
+
+## Checkpoint — resposta inválida do detalhe (2026-12-23)
+- `FE-05-02` coberto por teste React Testing Library com cadeia real de cliente HTTP, serviço, hook e componente. API sintética devolve HTTP 200 sem campo obrigatório `id`; parser rejeita, componente mostra `Detalhes indisponíveis`, e título inválido não chega ao DOM.
+- Vitest focal 1/1 PASS (exit 0); ESLint focal PASS (exit 0); typecheck PASS (exit 0). Linha de aceite atualizada para LOCAL_VERIFIED; sem evidência CI para o estado corrente, então nenhum status CI foi promovido.
+- Progresso CI oficial permanece 55/112 MUST = 49,1%; W-1 22/29 = 75,9%; W-2 33/79 = 41,8%. Worktree compartilhado continua dirty e preservado. Sem commit/push/PR/merge/deploy.
+- Próximo passo: executar Lighthouse CI no build atual se a dependência local autorizada estiver disponível; investigar a rota crítica mantendo o threshold de .95, depois concluir a homologação G-WEB-3 antes de iniciar Mobile e Desktop.

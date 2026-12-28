@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+
 /** Contratos compartilhados entre web e mobile; regras de autorização continuam server-side. */
 export const StoredSessionSchema = z
   .object({ accessToken: z.string().min(1), expiresAt: z.string().datetime() })

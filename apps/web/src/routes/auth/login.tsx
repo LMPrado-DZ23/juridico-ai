@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -14,9 +13,13 @@ import {
 import { toast } from "sonner";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { googleOAuth } from "@/integrations/google";
+import { AuthUnavailableNotice } from "@/components/auth/AuthUnavailableNotice";
+import { authServiceAvailable } from "@/lib/auth-availability";
 
 export const Route = createFileRoute("/auth/login")({
   beforeLoad: async () => {
+    if (!authServiceAvailable) return;
+    const { supabase } = await import("../../integrations/supabase/client");
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -54,6 +57,7 @@ function LoginPage() {
     setSubmitError(null);
 
     try {
+      const { supabase } = await import("../../integrations/supabase/client");
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -96,6 +100,10 @@ function LoginPage() {
         <CardHeader className="space-y-2 text-left">
           <img
             src="/dz23-juridico-logo.webp"
+            srcSet="/dz23-juridico-logo-160.webp 160w, /dz23-juridico-logo-320.webp 320w, /dz23-juridico-logo-480.webp 480w, /dz23-juridico-logo.webp 800w"
+            sizes="180px"
+            width={800}
+            height={253}
             alt="DZ23 Jurídico.IA"
             className="mb-3 h-12 w-auto max-w-[210px] object-contain object-left"
           />
@@ -104,6 +112,7 @@ function LoginPage() {
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
+            <AuthUnavailableNotice />
             {submitError ? (
               <p
                 role="alert"
@@ -128,6 +137,7 @@ function LoginPage() {
                   id="email"
                   type="email"
                   placeholder="seu@email.com"
+                  disabled={!authServiceAvailable}
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -147,6 +157,7 @@ function LoginPage() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  disabled={!authServiceAvailable}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -154,6 +165,7 @@ function LoginPage() {
                 />
                 <button
                   type="button"
+                  disabled={!authServiceAvailable}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
@@ -173,7 +185,7 @@ function LoginPage() {
               className="w-full h-11"
               type="button"
               variant="outline"
-              disabled={loading || googleLoading}
+              disabled={!authServiceAvailable || loading || googleLoading}
               onClick={() => void handleGoogleLogin()}
             >
               {googleLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -187,7 +199,11 @@ function LoginPage() {
               <span>ou use e-mail e senha</span>
               <span className="h-px flex-1 bg-border" />
             </div>
-            <Button className="w-full font-bold h-11" type="submit" disabled={loading}>
+            <Button
+              className="w-full font-bold h-11"
+              type="submit"
+              disabled={!authServiceAvailable || loading}
+            >
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

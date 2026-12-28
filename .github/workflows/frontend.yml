@@ -275,7 +275,9 @@ jobs:
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: "360000"
+      # macOS 26 runners can spend over seven minutes migrating simulator accounts before XCTest is ready.
+      # Keep this below the 35-minute job limit while allowing the observed cold start to finish.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "900000"
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

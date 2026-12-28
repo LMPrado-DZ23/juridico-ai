@@ -246,6 +246,8 @@ dados-reais/
 # Frontend local dependencies and generated evidence
 node_modules/
 apps/**/node_modules/
+apps/mobile/android/
+apps/mobile/ios/
 apps/web/playwright-report/
 apps/web/test-results/
 apps/desktop/src-tauri/target/

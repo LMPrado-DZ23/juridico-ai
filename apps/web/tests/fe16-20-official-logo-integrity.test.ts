@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -34,19 +34,41 @@ describe("FE-04-16 identidade oficial DZ23", () => {
     const root = read("src/routes/__root.tsx");
     const manifest = read("public/manifest.json");
 
-    expect(root).toContain("/dz23-juridico-mark.png");
+    expect(root).toContain('href: "/dz23-favicon-32.png"');
+    expect(root).toContain('href: "/apple-touch-icon.png"');
     expect(root).toContain("/dz23-juridico-logo.webp");
-    expect(manifest).toContain("/dz23-juridico-mark.png");
+    expect(manifest).toContain("/dz23-pwa-192.png");
+    expect(manifest).toContain("/dz23-pwa-512.png");
+    expect(manifest).not.toContain("/dz23-juridico-mark.png");
     expect(manifest).toContain('"type": "image/png"');
     expect(manifest).not.toContain("/favicon.ico");
+  });
+
+  it("serve ícones por finalidade com budgets menores que o PNG original", () => {
+    const budgets = [
+      ["public/dz23-favicon-32.png", 4 * 1024],
+      ["public/apple-touch-icon.png", 15 * 1024],
+      ["public/dz23-pwa-192.png", 15 * 1024],
+      ["public/dz23-pwa-512.png", 60 * 1024],
+      ["public/dz23-juridico-mark-160.webp", 16 * 1024],
+    ] as const;
+
+    for (const [file, maxBytes] of budgets) {
+      const asset = resolve(process.cwd(), file);
+      expect(existsSync(asset), file).toBe(true);
+      expect(statSync(asset).size, `${file} deve ficar abaixo de ${maxBytes} bytes`).toBeLessThan(
+        maxBytes,
+      );
+    }
   });
 
   it("não reintroduz a marca legada em estados globais de autenticação", () => {
     const root = read("src/routes/__root.tsx");
     const sidebar = read("src/components/layout/SidebarLayout.tsx");
 
-    expect(root).toContain('{ rel: "icon", type: "image/png", href: "/dz23-juridico-mark.png" }');
-    expect(sidebar).toContain('src="/dz23-juridico-mark.png"');
+    expect(root).toContain('href: "/dz23-favicon-32.png"');
+    expect(sidebar).toContain('src="/dz23-juridico-mark-160.webp"');
+    expect(sidebar).not.toContain('src="/dz23-juridico-mark.png"');
     expect(sidebar).toContain('alt="DZ23 Jurídico.IA"');
     expect(sidebar).not.toContain('<ShieldCheck className="mx-auto');
   });

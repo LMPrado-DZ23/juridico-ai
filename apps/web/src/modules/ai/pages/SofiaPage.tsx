@@ -14,7 +14,7 @@ export default function SofiaPage() {
           Sofia Chat
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3 pt-6">
+      <CardContent className="space-y-3 pt-6" role="status">
         <p className="font-medium text-foreground">Sofia Chat indisponível neste ambiente</p>
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           O chat será exibido quando o gateway FastAPI tenant-scoped, a pseudonimização, o controle
