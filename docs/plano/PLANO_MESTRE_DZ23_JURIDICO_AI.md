@@ -1304,7 +1304,7 @@ O advogado não precisa entender de modelo, e o sistema não gasta modelo caro �
 - **Subir de nível:** no automático, o programa refaz **só o trecho** que falhou na conferência (citação que não existe, página errada, resposta incompleta), uma vez, num modelo do mesmo provedor que o cliente ligou, dentro do teto e com registro. Se ainda falhar ou for passar do teto, pergunta. Fora disso, nada muda de modelo sozinho.
 - **Não é troca silenciosa:** a regra de escolha é visível, versionada e aceita na configuração. O provedor nunca muda sem autorização, o debate continua com duas origens, os níveis de §24.1 continuam valendo e o manifesto registra o modelo usado em cada parte.
 - **Teto do cliente:** limite por mês (a empresa), por caso (o processo) e por ação; vale o que chegar primeiro, e cada um tem teste próprio; em tokens e em estimativa de reais, com aviso em 50%, 80% e 100%. Ao chegar ao teto, a IA **para** (estado `teto_atingido`) e só segue se uma pessoa com permissão aumentar o teto; o resto do sistema continua.
-- **Conta em vez de chave:** onde o provedor autoriza entrar com a conta (§15.7), a mesma regra poupa a cota do plano. O programa mostra a cota só quando o provedor a informa e só oferece os modelos que aquela conta libera. As contas ChatGPT e Claude entram no primeiro lançamento, conforme a autorização registrada no G3; sem o registro, chave de API.
+- **Conta em vez de chave:** onde o provedor autoriza entrar com a conta (§15.7), a mesma regra poupa a cota do plano. O programa mostra a cota só quando o provedor a informa e só oferece os modelos que aquela conta libera. As contas ChatGPT e Claude só são habilitadas com a autorização registrada no G3; sem o registro, chave de API ou modelo local.
 - **Lista de modelos:** chega em pacote assinado pela mesma cadeia das atualizações (§10.1), com a chave de produção; chave de teste só existe no CI e o build de produção a recusa (teste negativo). Lista inválida ou de sequência menor que a instalada é ignorada e a última boa continua valendo, com aviso. Traz os modelos, com preço, data e resultado da avaliação por tarefa. Modelo novo, mais barato ou descontinuado muda a lista, não o programa; a mudança do padrão é avisada antes do primeiro uso, com a opção de manter o anterior enquanto ele existir, e não altera trabalho já aprovado.
 
 ### 15.6 Chave própria de IA e modelo local
@@ -1329,10 +1329,10 @@ Entra no gateway de modelos da F4. Regras [R]:
 
 | Provedor | Entrar com a conta | Situação para o DZ23 |
 |---|---|---|
-| OpenAI (ChatGPT) | Programa oficial "Sign in with ChatGPT", com **duas permissões separadas**: identidade (entrar) e uso do plano (gastar a cota do usuário) | Entra no primeiro lançamento, pelo caminho descrito na autorização escrita, depois do registro no G3 |
+| OpenAI (ChatGPT) | Programa oficial "Sign in with ChatGPT", com **duas permissões separadas**: identidade (entrar) e uso do plano (gastar a cota do usuário) | **Só é habilitada depois da autorização escrita registrada no G3**, e só pelo caminho que ela descreve. Sem ela, opção oculta; usa-se chave de API ou modelo local |
 | OpenRouter | Autorização oficial com PKCE, que entrega uma chave da conta do cliente | Pode ser usado, pago com os créditos do cliente, depois do G3 e do fechamento da RQ-53; até lá, opção oculta |
 | Google (Gemini) | OAuth oficial da API, ligado a um projeto no Google Cloud | Avaliar no G3; a chave de API é o caminho mais simples. Reaproveitar a entrada do Gemini CLI viola os termos |
-| Anthropic (Claude) | A regra pública não permite que um aplicativo de terceiros ofereça a entrada do Claude nem encaminhe pedidos pela assinatura; permite oferecer o **Claude Code sem modificação**, com termos comerciais aceitos e cada cliente entrando na própria conta | Entra no primeiro lançamento, pelo caminho descrito na autorização escrita, depois do registro no G3 |
+| Anthropic (Claude) | A regra pública não permite que um aplicativo de terceiros ofereça a entrada do Claude nem encaminhe pedidos pela assinatura; permite oferecer o **Claude Code sem modificação**, com termos comerciais aceitos e cada cliente entrando na própria conta | **Só é habilitada depois da autorização escrita registrada no G3**, e só pelo caminho que ela descreve. Sem ela, opção oculta; usa-se chave de API ou modelo local |
 
 Regras [R]:
 
@@ -3583,7 +3583,7 @@ Utilidade jurídica, clareza para leigo, qualidade de peça, adequação ética,
 | Modelo | Nome e logotipo DZ23 Jurídico.IA em todo o programa, sem marca da base; a marca é reservada, o código é livre |
 | IA | O cliente usa a própria IA: chave, conta autorizada pelo provedor ou modelo local. IA compartilhada do escritório é opção futura |
 | IA | Modelo escolhido no automático, o mais barato que dá conta, com opção de escolher à mão |
-| IA | Entrada com conta ChatGPT e Claude no primeiro lançamento, com a autorização registrada no G3 |
+| IA | Entrada com conta ChatGPT e Claude já no primeiro lançamento, se a autorização estiver registrada no G3; senão, chave de API ou modelo local |
 | IA | O debate usa motor próprio e provedores distintos; nunca é o padrão sem estudo que o justifique |
 | Direito | Ângulos de advogado, adversário, promotor e juiz, sempre simulados e rotulados (§2.2) |
 | Direito | Força do pedido e histórico são indicadores separados; modelo de linguagem nunca produz percentual |

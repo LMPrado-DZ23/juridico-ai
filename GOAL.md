@@ -9,7 +9,7 @@
 ## 1. O que é, em cinco linhas
 
 - Um **programa que o advogado instala no Windows**. **Não é site.** Nenhuma página pública é construída.
-- **Código aberto e gratuito.** Não há venda, plano, preço nem cobrança. Só uma **chave de ativação** gratuita, que o dono envia a quem baixar (plano §4.3).
+- **Gratuito e feito para ser código aberto.** A licença do nosso código é escolha do dono e ainda está pendente: até ela ser publicada, nenhum texto do repositório ou do programa anuncia "código aberto". Não há venda, plano, preço nem cobrança. Só uma **chave de ativação** gratuita, que o dono envia a quem baixar (plano §4.3).
 - **A base é o Mike**, projeto jurídico aberto com licença MIT: janela, conversa, documentos e Word prontos. O nosso motor jurídico em Python (`apps/api`) cuida de autos grandes, provas, citações, prazos e aprovação.
 - **O nome e o logotipo são os nossos** em tudo: DZ23 Jurídico.IA, arquivos em `marca/`.
 - **A IA é a da pessoa:** conta ChatGPT (Codex) ou Claude (Claude Code) onde o provedor autorizar, chave de API ou modelo no próprio computador.
@@ -22,7 +22,7 @@
 |---|---|---|
 | `apps/api` | Motor jurídico: casos, isolamento por escritório (RLS), trilha, envio em partes, ZIP seguro, inventário por página, leitura de PDF e de imagem, filas no banco, MCP básico. Testes com PostgreSQL | Aproveitar e completar. MCP e portal ficam **desligados** no programa, sem código novo; os testes que já existem continuam verdes, para nada apodrecer |
 | `packages/contracts` | Contratos entre as partes | Ampliar (plano §7) |
-| `programa/` | Ainda não existe | Nasce na AP-01 |
+| `programa/` | Ainda não existe | Nasce na AP-01, a partir de `mike-main.zip`, que o dono já deixou na raiz desta pasta (fora do Git) |
 | `marca/` | Logotipo e ícone do DZ23, nas cores novas | Usar na AP-04 |
 | `docs/plano` | Plano, mapa e desenhos das telas (`telas/`) | Seguir; só muda pelo processo do plano §32.3 |
 | `docs/adr` | Decisões técnicas do motor | Valem, salvo ADR novo |
@@ -59,8 +59,8 @@ Prazo: 10 dias de trabalho **[H]**.
 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
-| **AP-00** | Conferir a pasta de trabalho e ler os documentos | `git status` limpo em `fase/app`, igual ao GitHub; ferramentas conferidas (Node, Python, `uv`, Git); os testes de `apps/api` e `npm run check:plano` verdes |
-| **AP-01 S** | BASE-1: trazer a base Mike para `programa/`, no commit `46cb7cf6ff566a25e2e711cf7f91385fa170c845`, sem mudar nada. Origem: clone do repositório oficial nesse commit ou o `mike-main.zip` que o dono indicar, cuja soma SHA-256 é `12b398035432791a0a399d3ae54b57268775199b8b71c429bf1dbad04201f647` | Um commit só com a cópia, conferida arquivo por arquivo com o commit de origem; licença e créditos presentes; varredura de segredos registrada; as esteiras da base (`programa/.github`) não rodam; mudanças só a partir do commit seguinte |
+| **AP-00** | Conferir a pasta de trabalho e ler os documentos | `git status` limpo em `fase/app`, igual ao GitHub; ferramentas conferidas (Node, Python, `uv`, Git); os testes de `apps/api` e `npm.cmd run check:plano` verdes; `mike-main.zip` presente e com a soma da AP-01 |
+| **AP-01 S** | BASE-1: trazer a base Mike para `programa/`, no commit `46cb7cf6ff566a25e2e711cf7f91385fa170c845`, sem mudar nada. Origem: `mike-main.zip`, na raiz da pasta, ou clone do repositório oficial nesse commit. A soma SHA-256 é `12b398035432791a0a399d3ae54b57268775199b8b71c429bf1dbad04201f647` | Um commit só com a cópia, conferida arquivo por arquivo com o commit de origem; licença e créditos presentes; varredura de segredos registrada; as esteiras da base (`programa/.github`) não rodam; mudanças só a partir do commit seguinte |
 | **AP-02 S** | BASE-2: banco (PostgreSQL 17), API de dados (PostgREST) e entrada (GoTrue compilado para Windows) rodando no Windows, só em `127.0.0.1`. Arquivos da base na pasta de dados do programa (`STORAGE_DRIVER=fs`), sem serviço de armazenamento | A base sobe e desce por um comando; porta fechada para a rede, com teste negativo; versões fixadas com soma de verificação; CI em Windows sobe os três |
 | **AP-03 S** | BASE-3: saída de dados fechada. Telemetria, relatório de erro, busca na web, tribunais dos Estados Unidos, catálogos, programas criados pela IA, conexões externas e entrada corporativa desligados | Tráfego da instalação e de um dia de uso sintético só com os destinos permitidos; cada item tem teste que falha se for religado sem querer |
 | **AP-04** | BASE-4: marca do DZ23 em tudo, pelo plano §27.1 e pelos arquivos de `marca/`, e a assistente **Sofia**. Janela Electron e instalador de teste para Windows, com os serviços dentro | Varredura automática de texto, imagem e propriedades do pacote não acha a marca da base fora de "Licenças e créditos"; instalador gerado no CI de Windows; RQ-135 verde |
@@ -199,7 +199,7 @@ Uma tela só conta como pronta quando:
 
 1. Registre objetivo, pessoa atendida, aceite, arquivos e checagem no CHECKPOINT.
 2. Parta de `fase/app`, em `fatia/ap-<nn>-<nome>`. Escreva o teste antes.
-3. Rode lint, typecheck, testes, build e E2E do que tocou: os comandos da base em `programa/` e, no motor, os de `apps/api`, com PostgreSQL real quando tocar banco ou acesso. Fatia de documento roda `npm run check:plano`.
+3. Rode lint, typecheck, testes, build e E2E do que tocou: os comandos da base em `programa/` e, no motor, os de `apps/api`, com PostgreSQL real quando tocar banco ou acesso. Fatia de documento roda `npm.cmd run check:plano` (no PowerShell, `npm` sem `.cmd` pode ser barrado pela política do Windows; isso não é falha do projeto).
 4. **Código limpo:** o diff tem só o necessário. Sem debug, código morto, arquivo de teste solto, log, captura, dado inventado fora de teste ou dependência sem uso. Arquivo temporário fica fora do repositório; **a pasta termina limpa**, com `git status` vazio.
 5. Mudança nossa na base fica em módulo próprio sempre que possível (`programa/backend/src/dz23/`, `programa/frontend/.../dz23/`).
 6. Revise pela seção 9 e corrija até não sobrar achado crítico ou alto: até 3 ciclos; no 4º, pare e chame o dono.
@@ -207,7 +207,7 @@ Uma tela só conta como pronta quando:
 8. **Só o orquestrador** faz push, PR e integração. Commit em português, push da `fatia/*` e PR para `fase/app`. Antes de todo push, varredura de segredo e dado pessoal; achado bloqueia. Com CI verde e revisão limpa: `git merge --ff-only` na `fase/app` e push. Se não for fast-forward, traga a fase para dentro da fatia por merge e rode tudo de novo.
 9. Informe ao dono, em português simples: % oficial (plano §32.3), portões, estimativa marcada **[H]**, o que mudou, o que ele já pode abrir e ver, e o maior risco. **Siga para a próxima fatia.**
 
-**Memória entre agentes:** ao fim de cada etapa, um handoff no vault `%USERPROFILE%\DZ23-Memoria\50-handoffs\`, sem segredo nem dado pessoal. Checkpoint é o commit registrado no CHECKPOINT; tag é do dono.
+**Memória entre agentes:** ao fim de cada etapa, um handoff no vault das instruções globais do seu agente, sem segredo nem dado pessoal. Checkpoint é o commit registrado no CHECKPOINT; tag é do dono.
 
 ## 9. Revisão
 
@@ -281,7 +281,7 @@ Resumo; a lista completa está no plano §34.2. Peça cada item no início da et
 ## 14. Texto para iniciar
 
 ```
-Você é o orquestrador do DZ23 Jurídico.IA. Mudou o projeto: agora é um programa instalado no Windows, de código aberto, com a base Mike. Não é site. Desconsidere as versões antigas do plano e do GOAL; valem só as desta pasta.
+Você é o orquestrador do DZ23 Jurídico.IA. Mudou o projeto: agora é um programa instalado no Windows, gratuito, com a base Mike (o arquivo mike-main.zip já está na pasta). Não é site. Desconsidere as versões antigas do plano e do GOAL; valem só as desta pasta.
 
 Leia inteiro o GOAL.md da raiz e o que a seção 3 manda ler. Confirme que está na branch fase/app, limpa e igual ao GitHub. Comece pela AP-00 e siga as fatias na ordem, com vários agentes nas que não têm arquivo em comum. Primeiro alvo: G-BASE, com o programa abrindo no Windows com o nome e o logotipo do DZ23.
 

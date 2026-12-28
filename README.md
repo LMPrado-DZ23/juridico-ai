@@ -19,7 +19,7 @@ Programa para Windows, feito para advogados: lê autos grandes, organiza provas,
 ## Comandos
 
 ```powershell
-npm run check:plano
+npm.cmd run check:plano
 ```
 
 ```powershell
