@@ -3184,3 +3184,7 @@ A rota autenticada de ajuda e o menu do programa agora abrem a busca local de or
 ## PC-17 — avisos na superfície do programa
 
 A navegação inclui Avisos e a tela deixa de oferecer push do navegador no programa para PC. Avisos com o Windows fechado dependem da instalação nativa. TypeScript e ESLint passaram. EVIDENCE: escopo e ajuda, 42 testes, PASS, exit 0. Homologação visual e revisões independentes continuam pendentes.
+
+## PC-17 — visão de IA do programa
+
+A superfície PC apresenta conexões, limites e privacidade em abas acessíveis, sem simular provedores conectados ou gastos. A Web mantém a central existente. EVIDENCE: 43 testes focais, TypeScript e ESLint PASS locais. A disponibilidade operacional e a revisão independente permanecem pendentes.

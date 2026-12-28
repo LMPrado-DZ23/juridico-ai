@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { resolveProductSurface } from "@/lib/program-scope";
+import { ProgramAiOverview } from "@/modules/ai/ProgramAiOverview";
 import { Bot, Brain, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -37,6 +39,8 @@ function UnavailablePanel({
 }
 
 function CommunicationCenter() {
+  if (resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE) === "pc")
+    return <ProgramAiOverview />;
   return (
     <div className="space-y-7">
       <header className="space-y-2 border-b border-border pb-6">
