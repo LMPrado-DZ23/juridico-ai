@@ -1,5 +1,5 @@
 export function hasRequiredPermission(
-  permissions: string[],
+  permissions: readonly (string | null | undefined)[],
   isAdmin: boolean,
   required: string | string[],
   requireAll = false,
