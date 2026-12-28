@@ -36,7 +36,7 @@ export function lerCsv(texto) {
 
 const portaoValido = (p) => /^(?:G-[A-Z]+(?:-\d+)?|PILOTO|FECHAMENTO_PILOTO|POS_PILOTO)$/.test(p ?? "");
 
-const assinatura = (r) => JSON.stringify([r.id, r.prioridade, r.requisito, r.portao ?? "", r.criterio_aceite ?? "", r.resultado_esperado ?? "", r.teste ?? "", r.motor ?? "", r.persona ?? "", r.ambiente ?? ""]);
+const assinatura = (r) => JSON.stringify([r.id, r.prioridade, r.requisito, r.portao ?? "", r.criterio_aceite ?? "", r.resultado_esperado ?? "", r.teste ?? "", r.motor ?? "", r.persona ?? "", r.ambiente ?? "", r.origem_plano ?? ""]);
 const grupo = (linhas, id) => linhas.filter((r) => r.id === id).map(assinatura).sort();
 
 export function comparar(antes, depois, { portaoInicial = () => null, aprovacoesVerificadas = new Set(), contratosPlano = [] } = {}) {

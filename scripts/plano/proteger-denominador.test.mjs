@@ -51,3 +51,10 @@ test("complemento arbitrário e origem alterada exigem aprovação", () => {
   for (const b of [{ ...a, criterio_aceite:"Critério\n\nPlano vigente — conteúdo arbitrário" }, { ...a, origem_plano:"Outra" }])
     assert.equal(comparar([a], [b]).alteracoes.length, 1);
 });
+
+test("relatório inclui alteração exclusiva de origem", () => {
+  const a = { ...original, origem_plano:"A" };
+  const r = comparar([a], [{ ...a, origem_plano:"B" }]);
+  assert.deepEqual(r.inclusoes, [a.id]);
+  assert.equal(r.alteracoes[0].aprovado, false);
+});
