@@ -134,7 +134,7 @@ function ContagemCard({
   contabilizados: number;
   total: number;
 }) {
-  const percentual = total > 0 ? Math.min(100, Math.floor((contabilizados / total) * 100)) : null;
+  const percentual = total > 0 ? Math.min(100, Math.floor((contabilizados * 100) / total)) : null;
 
   return (
     <div

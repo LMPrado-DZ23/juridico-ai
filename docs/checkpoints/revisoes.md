@@ -621,3 +621,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+## PC14b — atualização
+Revisão independente identificou arredondamento de ponto flutuante. Cálculo corrigido e casos 29/100, 57/100, 58/100 adicionados aos testes. Parecer visual manual pendente.

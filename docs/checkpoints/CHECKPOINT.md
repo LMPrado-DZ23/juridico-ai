@@ -3061,3 +3061,6 @@ promover FE-20-54 para `CI_VERIFIED` se todos os gates concluírem `success`.
 ## PC14b — precisão do inventário
 
 Percentual só chega a 100% quando todos os itens são contabilizados. Nomes de arquivos podem quebrar linha. Teste para 199 de 200 páginas adicionado. Revisão independente e CI da correção pendentes. Sem promoção de portão.
+
+## PC14b — correção de validação
+Revisão independente identificou arredondamento de ponto flutuante. Cálculo corrigido e casos 29/100, 57/100, 58/100 adicionados aos testes. CI do novo SHA pendente. Sem promoção de portão.
