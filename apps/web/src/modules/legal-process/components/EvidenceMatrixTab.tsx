@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
 import { ApiClientError, apiRequest } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { origemDoServico } from "@/components/feedback/online-feature-path";
 import {
   MatrizPayloadSchema,
   PesquisaResponseSchema,
@@ -114,6 +115,30 @@ function varianteDoEfeito(
   return "outline";
 }
 
+function EstadoColecao({
+  mensagem,
+  itens = [],
+}: {
+  mensagem: string;
+  itens?: { id: string; texto: string }[];
+}) {
+  return (
+    <div
+      className="space-y-3 rounded-lg border border-dashed border-border bg-muted/20 p-4 text-sm"
+      role="status"
+    >
+      <p className="font-medium text-muted-foreground">{mensagem}</p>
+      {itens.length > 0 && (
+        <ul className="list-disc space-y-1 pl-5 text-foreground">
+          {itens.map((item) => (
+            <li key={item.id}>{item.texto}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function BlocoIndisponivel({
   titulo,
   erro,
@@ -123,28 +148,49 @@ function BlocoIndisponivel({
   erro: unknown;
   mensagemPersonalizada?: string;
 }) {
+  const semPermissao = erro instanceof ApiClientError && erro.kind === "forbidden";
+  const sessaoExpirada = erro instanceof ApiClientError && erro.kind === "unauthorized";
   const mensagem =
     mensagemPersonalizada ??
+    (semPermissao
+      ? "Você não tem permissão para consultar estes dados."
+      : sessaoExpirada
+        ? "Sua sessão precisa ser renovada. Entre novamente."
+        : undefined) ??
     (erro instanceof ApiClientError && erro.kind === "offline"
       ? "Não foi possível conectar ao serviço. Tente novamente."
       : erro
         ? "Não foi possível consultar os dados. Tente novamente."
         : "Sem resposta do servidor.");
   return (
-    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div
+      role={semPermissao || sessaoExpirada ? "alert" : "status"}
+      className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+    >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
-      <p className="font-medium text-foreground">{titulo}</p>
-      <p className="mt-1">{mensagem}</p>
-      <p className="mt-2 text-xs">
-        Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
-        disponível.
+      <p className="font-medium text-foreground">
+        {semPermissao ? "Acesso não permitido" : sessaoExpirada ? "Sessão expirada" : titulo}
       </p>
+      <p className="mt-1">{mensagem}</p>
+      {!mensagemPersonalizada && !semPermissao && !sessaoExpirada && (
+        <p className="mt-2 text-xs">
+          Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
+          disponível.
+        </p>
+      )}
     </div>
   );
 }
 
 export function EvidenceMatrixTab({ processId }: { processId: string }) {
-  const online = useOnlineStatus();
+  const redeOnline = useOnlineStatus();
+  const baseConfigurada = import.meta.env.VITE_API_BASE_URL?.trim();
+  const origem = origemDoServico(
+    baseConfigurada,
+    typeof window === "undefined" ? undefined : window.location.origin,
+  );
+  const configuracaoInvalida = Boolean(baseConfigurada && origem === "indeterminada");
+  const podeTentarConsulta = !configuracaoInvalida && (redeOnline || origem === "loopback");
   const matriz = useQuery({
     queryKey: ["matriz-provas", processId],
     queryFn: () =>
@@ -152,7 +198,8 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
         schema: MatrizPayloadSchema,
       }),
     retry: false,
-    enabled: online,
+    enabled: podeTentarConsulta,
+    networkMode: origem === "loopback" ? "always" : "online",
   });
 
   const [citacao, setCitacao] = useState({
@@ -169,7 +216,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
     checks?: Record<string, string>;
   } | null>(null);
   const [validando, setValidando] = useState(false);
-  const [erroValidacao, setErroValidacao] = useState<string | null>(null);
+  const [erroValidacao, setErroValidacao] = useState<unknown>(null);
 
   const [filtros, setFiltros] = useState({
     q: "",
@@ -180,7 +227,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
   });
   const [pesquisa, setPesquisa] = useState<ResultadoPesquisa[] | null>(null);
   const [pesquisando, setPesquisando] = useState(false);
-  const [erroPesquisa, setErroPesquisa] = useState<string | null>(null);
+  const [erroPesquisa, setErroPesquisa] = useState<unknown>(null);
 
   const validarCitacao = async () => {
     setValidando(true);
@@ -202,7 +249,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       });
       setValidacao(resultado);
     } catch (erro) {
-      setErroValidacao(erro instanceof Error ? erro.message : "Validador indisponível.");
+      setErroValidacao(erro instanceof Error ? erro : new Error("Validador indisponível."));
     } finally {
       setValidando(false);
     }
@@ -224,7 +271,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       });
       setPesquisa(resultado.resultados ?? []);
     } catch (erro) {
-      setErroPesquisa(erro instanceof Error ? erro.message : "Pesquisa indisponível.");
+      setErroPesquisa(erro instanceof Error ? erro : new Error("Pesquisa indisponível."));
     } finally {
       setPesquisando(false);
     }
@@ -251,7 +298,13 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           não transforma ausência de fonte em confirmação.
         </p>
       </div>
-      {!online ? (
+      {configuracaoInvalida ? (
+        <BlocoIndisponivel
+          titulo="Serviço de consulta indisponível"
+          erro={null}
+          mensagemPersonalizada="A configuração do serviço de consulta é inválida. Procure a administração do sistema."
+        />
+      ) : !podeTentarConsulta ? (
         <BlocoIndisponivel
           titulo="Matriz indisponível sem conexão"
           erro={null}
@@ -286,7 +339,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             ))}
           </div>
 
-          {!online ? null : matriz.isLoading ? (
+          {!podeTentarConsulta ? null : matriz.isLoading ? (
             <div
               className="flex items-center gap-2 py-8 text-sm text-muted-foreground"
               role="status"
@@ -296,11 +349,18 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           ) : matriz.isError ? (
             <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
           ) : !matriz.data ||
-            matriz.data.alegacoes.length === 0 ||
-            matriz.data.provas.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              Nenhuma alegação ou prova classificada para este processo.
-            </p>
+            (matriz.data.alegacoes.length === 0 && matriz.data.provas.length === 0) ? (
+            <EstadoColecao mensagem="Nenhuma alegação ou prova classificada para este processo." />
+          ) : matriz.data.provas.length === 0 ? (
+            <EstadoColecao
+              mensagem="Nenhuma prova classificada para estas alegações."
+              itens={matriz.data.alegacoes}
+            />
+          ) : matriz.data.alegacoes.length === 0 ? (
+            <EstadoColecao
+              mensagem="Nenhuma alegação classificada para estas provas."
+              itens={matriz.data.provas.map((prova) => ({ id: prova.id, texto: prova.titulo }))}
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -484,12 +544,14 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             size="sm"
             className="rounded-md"
             onClick={validarCitacao}
-            disabled={!online || validando || !citacao.fonte.trim() || !citacao.trecho.trim()}
+            disabled={
+              !podeTentarConsulta || validando || !citacao.fonte.trim() || !citacao.trecho.trim()
+            }
           >
             {validando ? "Validando…" : "Enviar ao validador"}
           </Button>
           {erroValidacao ? (
-            <BlocoIndisponivel titulo="Validador indisponível" erro={new Error(erroValidacao)} />
+            <BlocoIndisponivel titulo="Validador indisponível" erro={erroValidacao} />
           ) : null}
           {validacao ? (
             <div className="rounded-md border p-3 text-sm" role="status">
@@ -554,7 +616,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             size="sm"
             className="rounded-md"
             onClick={pesquisar}
-            disabled={!online || pesquisando}
+            disabled={!podeTentarConsulta || pesquisando}
           >
             {pesquisando ? "Buscando…" : "Buscar"}
           </Button>
@@ -562,7 +624,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
             O DataJud público fornece metadados, sem garantia de inteiro teor.
           </p>
           {erroPesquisa ? (
-            <BlocoIndisponivel titulo="Pesquisa indisponível" erro={new Error(erroPesquisa)} />
+            <BlocoIndisponivel titulo="Pesquisa indisponível" erro={erroPesquisa} />
           ) : null}
           {pesquisa && pesquisa.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">

@@ -45,6 +45,7 @@ describe("PC-12 nas telas", () => {
     cleanup();
     client.clear();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -58,6 +59,7 @@ describe("PC-12 nas telas", () => {
   });
 
   it("apresenta falta de conexão na matriz sem mensagem genérica", () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://api.exemplo.test");
     mocks.online.mockReturnValue(false);
     const { container } = render(
       <QueryClientProvider client={client}>

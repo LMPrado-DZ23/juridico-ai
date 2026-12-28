@@ -621,3 +621,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 - Vitest `NOT_VERIFIED`: o wrapper existe, mas
   `apps/web/node_modules/vitest/vitest.mjs` não existe no workspace. E2E
   autenticado, CI e homologação assistiva permanecem pendentes.
+
+## PC12 — revisão funcional e acessível
+Revisão independente apontou anúncios ausentes para 401/403 e divergência na classificação de origens. Correções e testes adicionados; homologação assistiva e CI pendentes. Qwen qwen3.8-flash revisou a fatia funcional, com correções verificadas por inspeção.
