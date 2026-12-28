@@ -11,7 +11,7 @@ describe("FE-16-09 integridade da sala de debate", () => {
   it("não apresenta o motor de debate como operacional sem contrato homologado", () => {
     expect(source).toContain("Debate planejado, ainda não homologado");
     expect(source).toContain("Nenhuma rodada foi executada");
-    expect(source).toContain("Contrato FastAPI tenant-scoped");
+    expect(source).toContain("Acesso autorizado por escritório para criar, consultar e controlar sessões.");
     expect(source).not.toContain("api/v1/debates");
     expect(source).not.toContain("useMutation");
     expect(source).not.toContain("provedoresQuery");
@@ -28,7 +28,7 @@ describe("FE-16-09 integridade da sala de debate", () => {
 
   it("explicita o bloqueio offline sem iniciar sessão ou custo", () => {
     expect(source).toContain("useOnlineStatus");
-    expect(source).toContain("Debate indisponível offline");
+    expect(source).toContain("Debate indisponível sem conexão");
     expect(source).toContain("Nenhuma sessão, rodada ou custo");
     expect(source).toContain('role="status"');
   });

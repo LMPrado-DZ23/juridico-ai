@@ -5,3 +5,4 @@
 - Implementação local com revisão funcional independente. A revisão encontrou cinco pontos e as correções foram aplicadas. O reteste automatizado ainda depende do CI.
 - A instalação local das dependências não concluiu no Windows. Os testes de renderização, tipos, lint, build e navegador permanecem pendentes até execução no CI.
 - Estado parcial. Esta branch não fecha o G-WEB-1 e não foi integrada à fase.
+- O primeiro CI executou os testes novos e encontrou dez falhas em oito arquivos de testes anteriores. As expectativas foram atualizadas para os textos claros, mantendo as verificações de bloqueio e acesso. Foi acrescentado teste de montagem do layout real. Novo CI pendente.

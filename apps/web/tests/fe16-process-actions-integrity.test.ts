@@ -14,15 +14,15 @@ describe("FE-16-06 integridade das ações da ficha do caso", () => {
     ).replace(/\r\n/g, "\n");
 
     expect(source).toContain(
-      'disabled\n                title="Gerenciamento de partes aguarda contrato do backend"',
+      'disabled\n                title="Gerenciamento de partes indisponível no momento"',
     );
     expect(source).toContain(
-      'disabled\n                  title="Criação de prazos aguarda contrato do backend"',
+      'disabled\n                  title="Criação de prazos indisponível no momento"',
     );
     expect(source).toContain(">\n                Gerenciar Partes\n              </Button>");
     expect(source).toContain(">\n                  Adicionar Prazo\n                </Button>");
-    expect(source).toContain('title="Ações das partes aguardam contrato do backend"');
-    expect(source).toContain('title="Ações de honorários aguardam contrato do backend"');
+    expect(source).toContain('title="Ações das partes indisponíveis no momento"');
+    expect(source).toContain('title="Ações de honorários indisponíveis no momento"');
   });
 
   it("preserva ações já bloqueadas e mensagens honestas das áreas sem contrato", async () => {
@@ -33,8 +33,8 @@ describe("FE-16-06 integridade das ações da ficha do caso", () => {
       )
     ).replace(/\r\n/g, "\n");
 
-    expect(source).toContain('title="Ação aguardando contrato do backend"');
-    expect(source).toContain("Tarefas indisponíveis até existir contrato FastAPI tenant-scoped");
-    expect(source).toContain("Anotações indisponíveis até existir contrato FastAPI tenant-scoped");
+    expect(source).toContain('title="Ação indisponível no momento"');
+    expect(source).toContain("Tarefas indisponíveis no momento. Nenhuma");
+    expect(source).toContain("Anotações indisponíveis no momento. Nenhuma");
   });
 });

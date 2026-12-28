@@ -9,7 +9,7 @@ const source = readFileSync(
 
 describe("FE-07-03 transporte da pesquisa e validação jurídica", () => {
   it("usa o cliente comum com contrato para matriz, pesquisa e validador", () => {
-    expect(source).toContain('import { apiRequest } from "@/services/api-client"');
+    expect(source).toMatch(/import\s*\{[^}]*\bapiRequest\b[^}]*\}\s*from\s*"@\/services\/api-client"/);
     expect(source).toContain("schema: MatrizPayloadSchema");
     expect(source).toContain("schema: PesquisaResponseSchema");
     expect(source).toContain("schema: ValidatorResultSchema");

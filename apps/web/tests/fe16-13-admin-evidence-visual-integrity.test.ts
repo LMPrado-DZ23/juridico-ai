@@ -24,9 +24,10 @@ describe("FE-04-09 painel administrativo e matriz com identidade editorial", () 
 
     expect(page).toContain("useOnlineStatus");
     expect(page).toContain("enabled: online");
-    expect(page).toContain("Matriz indisponível offline");
-    expect(page).toContain("Nenhuma consulta ou validação foi iniciada");
-    expect(page).toContain("disabled={!online");
+    expect(page).toContain("Matriz indisponível sem conexão");
+    expect(page).toContain("Nenhuma consulta foi iniciada");
+    expect(page).toContain("disabled={!online || validando");
+    expect(page).toContain("disabled={!online || pesquisando");
     expect(page).toContain("rounded-md shadow-none");
     expect(page).not.toContain('className="rounded-full"');
   });
