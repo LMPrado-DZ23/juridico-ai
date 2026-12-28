@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileText } from "lucide-react";
 import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +81,8 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
   const [erro, setErro] = useState<string | null>(null);
   const [tentativa, setTentativa] = useState(0);
   const [carregando, setCarregando] = useState(true);
+  const [aberturas, setAberturas] = useState(0);
+  const trechoRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,6 +147,7 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
     )
       return;
     setReferencia(ref);
+    setAberturas((n) => n + 1);
     setNumero(ref.pagina);
   }
 
@@ -161,6 +164,10 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
     referencia.fim <= pagina.texto.length &&
     pagina.texto.slice(referencia.inicio, referencia.fim) === referencia.trecho;
 
+  useEffect(() => {
+    if (destaque && referencia && aberturas > 0) trechoRef.current?.focus();
+  }, [destaque, referencia, aberturas]);
+
   function navegar(n: number) {
     setReferencia(null);
     setNumero(n);
@@ -168,6 +175,11 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
 
   return (
     <div className="space-y-4">
+      <p role="status" className="sr-only">
+        {destaque && referencia
+          ? `Referência ${referencia.id}, página ${referencia.pagina}, trecho localizado.`
+          : ""}
+      </p>
       {carregando && <p role="status">Carregando autos…</p>}
       {erro && (
         <div role="alert" className="space-y-2 rounded-md border p-3">
@@ -221,7 +233,9 @@ function Leitor({ processId, leitura }: { processId: string; leitura: AutosLeitu
                   {destaque && referencia ? (
                     <>
                       {pagina.texto.slice(0, referencia.inicio)}
-                      <mark>{referencia.trecho}</mark>
+                      <mark ref={trechoRef} tabIndex={-1}>
+                        {referencia.trecho}
+                      </mark>
                       {pagina.texto.slice(referencia.fim)}
                     </>
                   ) : (

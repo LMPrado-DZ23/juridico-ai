@@ -40,6 +40,11 @@ describe("leitura dos autos PC14c", () => {
     expect(screen.getByText(/Autos incompletos/)).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Página 2 · r1/ }));
     await waitFor(() => expect(container.querySelector("mark")).toHaveTextContent("Texto"));
+    expect(container.querySelector("mark")).toHaveFocus();
+    expect(screen.getByText(/Referência r1, página 2, trecho localizado/)).toHaveAttribute(
+      "role",
+      "status",
+    );
     expect(leitura.pagina).toHaveBeenCalledTimes(2);
     expect(container.querySelector("script")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
@@ -56,9 +61,13 @@ describe("leitura dos autos PC14c", () => {
     });
     const { container } = render(<AutosViewer processId="caso-sintetico" leitura={leitura} />);
     await screen.findByRole("button", { name: /Página 2 · r2/ });
-    fireEvent.click(screen.getByRole("button", { name: /Página 2 · r2/ }));
+    const botao = screen.getByRole("button", { name: /Página 2 · r2/ });
+    botao.focus();
+    fireEvent.click(botao);
     await screen.findByText(/não corresponde ao texto/);
     expect(container.querySelector("mark")).toBeNull();
+    expect(botao).toHaveFocus();
+    expect(screen.queryByText(/trecho localizado/)).not.toBeInTheDocument();
   });
 
   it.each([
