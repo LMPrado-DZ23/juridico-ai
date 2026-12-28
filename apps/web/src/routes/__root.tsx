@@ -66,48 +66,20 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+export function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
-  const isDev = import.meta.env.DEV;
-  const route =
-    typeof window !== "undefined" ? window.location.pathname + window.location.search : "?";
-  const errorMessage =
-    error instanceof Error ? error.message : "Algo deu errado. Tente recarregar.";
-  const errorStack = error instanceof Error ? error.stack : undefined;
 
   useEffect(() => {
-    const normalizedError = error instanceof Error ? error : new Error(errorMessage);
-    console.error("[RootErrorBoundary]", {
-      message: normalizedError.message,
-      stack: normalizedError.stack,
-      route,
-      at: new Date().toISOString(),
-    });
-    reportLovableError(normalizedError, {
-      boundary: "tanstack_root_error_component",
-      extra: { route },
-    });
-  }, [error, errorMessage, route]);
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
       <div className="max-w-2xl w-full text-center">
         <h1 className="text-xl font-semibold tracking-tight">A página não pôde ser carregada</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{errorMessage}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Rota: <code>{route}</code>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Tente novamente ou volte para o in�cio.
         </p>
-
-        {isDev && errorStack && (
-          <details className="mt-4 text-left">
-            <summary className="cursor-pointer text-xs font-mono text-muted-foreground">
-              Stack trace (dev)
-            </summary>
-            <pre className="mt-2 p-3 bg-muted text-xs overflow-auto max-h-80 rounded whitespace-pre-wrap break-words">
-              {errorStack}
-            </pre>
-          </details>
-        )}
 
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button

@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
+  userId: "a",
+  companyId: "b",
   canConfirm: true,
   error: false,
   total: 0,
@@ -9,7 +11,7 @@ const state = vi.hoisted(() => ({
   data: [] as Array<{ id: string; due_date: string }>,
 }));
 vi.mock("@/modules/legal-process/hooks/use-process", () => ({
-  useProcessIdentity: () => ({ ready: true, userId: "a", companyId: "b" }),
+  useProcessIdentity: () => ({ ready: true, userId: state.userId, companyId: state.companyId }),
   useConfirmedDeadlines: (_caseId: string, offset: number) => ({
     query: {
       isSuccess: !state.error,
@@ -27,6 +29,8 @@ import { ConfirmedDeadlinesPanel } from "@/modules/legal-process/components/Conf
 
 beforeEach(() => {
   sessionStorage.clear();
+  state.userId = "a";
+  state.companyId = "b";
   state.canConfirm = true;
   state.error = false;
   state.total = 0;
@@ -105,4 +109,22 @@ it("retorna Ã  pÃ¡gina vÃ¡lida quando a Ãºltima pÃ¡gina deixa de existir", () =>
   view.rerender(<ConfirmedDeadlinesPanel caseId="caso" />);
   expect(screen.queryByRole("navigation", { name: "PÃ¡ginas de prazos" })).toBeNull();
   expect(screen.getByText("15/03/2027")).toBeTruthy();
+});
+
+it("isola tentativas pendentes por pessoa, empresa e processo", () => {
+  const view = render(<ConfirmedDeadlinesPanel caseId="caso" />);
+  fireEvent.change(screen.getByLabelText("Data do prazo"), { target: { value: "2027-03-15" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar prazo" }));
+  expect(screen.getByText(/tentativa de confirmação pendente/)).toBeTruthy();
+  state.companyId = "outra";
+  view.rerender(<ConfirmedDeadlinesPanel caseId="caso" />);
+  expect(screen.queryByText(/tentativa de confirmação pendente/)).toBeNull();
+  state.companyId = "b";
+  state.userId = "outra";
+  view.rerender(<ConfirmedDeadlinesPanel caseId="caso" />);
+  expect(screen.queryByText(/tentativa de confirmação pendente/)).toBeNull();
+  state.userId = "a";
+  view.rerender(<ConfirmedDeadlinesPanel caseId="outro-caso" />);
+  expect(screen.queryByText(/tentativa de confirmação pendente/)).toBeNull();
 });

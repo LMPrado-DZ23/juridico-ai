@@ -1,6 +1,8 @@
 import { cn } from "../../lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
+import { GlobalProcessSearchResults } from "./GlobalProcessSearchResults";
 import {
   LayoutDashboard,
   FileText,
@@ -44,6 +46,7 @@ import {
   SheetTrigger,
 } from "../../components/ui/sheet";
 
+import { rememberLoginDestination } from "@/services/auth/login-destination";
 import { logoutLegacySession } from "@/services/auth/legacy-logout";
 
 import {
@@ -366,7 +369,8 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFeedback, setSearchFeedback] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
+  const [searchOwner, setSearchOwner] = useState<string | null>(null);
+  const { user, profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -384,6 +388,15 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
   const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
+  const searchIdentity = JSON.stringify([user?.id, profile?.company_id, isAuthenticated, loading, hasProfileError]);
+  const processSearchAllowed = isAuthenticated && !loading && !hasProfileError && !isPortal &&
+    isInProgramScope("/processos", surface) && hasRequiredPermission(permissions, isAdmin, ["process.view"]);
+  useEffect(() => {
+    setSearchOwner(null);
+    setSearchQuery("");
+    setSearchFeedback("");
+  }, [searchIdentity]);
+
   const showPlan = !isPortal && isInProgramScope("/configuracoes/planos", surface);
 
   const menuGroups = useMemo(
@@ -497,7 +510,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
             Entre com uma identidade autorizada para acessar a aplicação jurídica.
           </p>
           <Button asChild className="w-full">
-            <Link to="/auth/login">Ir para o login</Link>
+            <Link to="/auth/login" onClick={() => rememberLoginDestination(location.pathname)}>Ir para o login</Link>
           </Button>
         </div>
       </main>
@@ -805,6 +818,23 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
                 </p>
               )}
             </form>
+            <Dialog open={searchOwner === searchIdentity && processSearchAllowed} onOpenChange={(open) => {
+              if (!open) { setSearchOwner(null); setSearchQuery(""); }
+            }}>
+              <DialogContent className="max-h-[85dvh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Busca de processos</DialogTitle>
+                  <DialogDescription>Consulte processos dispon�veis para sua conta.</DialogDescription>
+                </DialogHeader>
+                {searchOwner === searchIdentity && processSearchAllowed && (
+                  <GlobalProcessSearchResults query={searchQuery} onSelect={(id) => {
+                    setSearchOwner(null);
+                    setSearchQuery("");
+                    void navigate({ to: "/processos/$processId", params: { processId: id } });
+                  }} />
+                )}
+              </DialogContent>
+            </Dialog>
           </div>
 
           <div className="flex items-center gap-2">

@@ -4,12 +4,12 @@ import { useConfirmedDeadlines, useProcessIdentity } from "../hooks/use-process"
 
 export function ConfirmedDeadlinesPanel({ caseId }: { caseId: string }) {
   const identity = useProcessIdentity();
-  if (!identity.ready) return <p role="status">Valide a sessão para consultar prazos.</p>;
+  if (!identity.ready || !identity.userId || !identity.companyId) return <p role="status">Valide a sessão para consultar prazos.</p>;
   return (
     <DeadlinePanel
       key={[identity.userId, identity.companyId, caseId].join(":")}
       caseId={caseId}
-      storageKey="dz23-deadline-intent"
+      storageKey={`dz23-deadline-intent:${encodeURIComponent(identity.userId)}:${encodeURIComponent(identity.companyId)}:${encodeURIComponent(caseId)}`}
     />
   );
 }
