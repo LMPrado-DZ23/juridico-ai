@@ -88,10 +88,32 @@ describe("PC14B inventário", () => {
     ).toBe(false);
   });
 
-  it("não mostra dados anteriores durante revalidação", () => {
-    mostrar({ data: parcial, isFetching: true });
-    expect(screen.queryByText("documento.pdf")).toBeNull();
-    expect(screen.getByText(/Consultando inventário/)).toBeTruthy();
+  it("mantém a última resposta válida durante a atualização e anuncia o estado", () => {
+    const tela = mostrar({ data: parcial });
+    const status = screen.getByRole("status");
+    consulta.estado = { ...consulta.estado, data: parcial, isFetching: true };
+    tela.rerender(<InventoryTab processId="caso-de-teste" />);
+    expect(screen.getByText("documento.pdf")).toBeTruthy();
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status.textContent).toContain("Atualizando inventário");
+    consulta.estado = { ...consulta.estado, isFetching: false };
+    tela.rerender(<InventoryTab processId="caso-de-teste" />);
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status.textContent).toBe("");
+  });
+
+  it("expõe tabelas nomeadas com cabeçalhos e rolagem por teclado", () => {
+    mostrar({ data: parcial });
+    const arquivos = screen.getByRole("table", { name: "O que chegou" });
+    const paginas = screen.getByRole("table", { name: "Situação das páginas" });
+    for (const tabela of [arquivos, paginas]) {
+      const regiao = tabela.parentElement;
+      expect(regiao?.getAttribute("role")).toBe("region");
+      expect(regiao?.getAttribute("tabindex")).toBe("0");
+      expect(tabela.querySelectorAll('th[scope="col"]')).toHaveLength(5);
+    }
+    expect(arquivos.querySelector('th[scope="row"]')?.textContent).toBe("documento.pdf");
+    expect(arquivos.querySelectorAll("td[aria-label]")).toHaveLength(0);
   });
 
   it("distingue carregamento e inventário vazio", () => {

@@ -2,14 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiClientError, apiRequest } from "@/services/api-client";
 import { FileText, Lock, RefreshCw } from "lucide-react";
 import { inventarioTemEvidencia } from "./inventory-integrity";
@@ -51,10 +44,8 @@ export const InventarioSchema = z
   })
   .superRefine((inventario, contexto) => {
     const { completude, paginas, arquivos } = inventario;
-    const paginasInformadas = Object.values(paginas).reduce(
-      (soma, quantidade) => soma + quantidade,
-      0,
-    );
+    const paginasInformadas =
+      paginas.pendente + paginas.processando + paginas.pronta + paginas.falhou + paginas.ilegivel;
     const arquivosInvalidos = arquivos.some(
       (arquivo) => arquivo.aceito + arquivo.enumerado + arquivo.falhou + arquivo.ilegivel !== 1,
     );
@@ -177,9 +168,7 @@ function ContagemCard({
         />
       </div>
       <span className="mt-2 block text-xs text-muted-foreground">
-        {percentual === null
-          ? "Total igual a zero informado pelo servidor"
-          : "contabilizado pelo servidor"}
+        {percentual === null ? "Nenhum item no total informado." : "contabilizado pelo servidor"}
       </span>
     </div>
   );
@@ -199,11 +188,12 @@ export function InventoryTab({ processId }: { processId: string }) {
     retry: false,
     staleTime: 0,
     refetchOnMount: "always",
-    refetchOnWindowFocus: "always",
+    refetchOnWindowFocus: true,
   });
 
-  // Uma nova consulta recusada invalida a exibição de dados em cache.
-  const data = isError || isFetching ? undefined : resposta;
+  // Uma consulta recusada invalida os dados anteriores. Durante a atualização,
+  // a última resposta válida permanece visível até o resultado da consulta.
+  const data = isError ? undefined : resposta;
   const erro = isError ? mensagemDoErro(error) : null;
   const temEvidencia = data ? inventarioTemEvidencia(data) : false;
   const paginasIncompletas = data
@@ -241,11 +231,9 @@ export function InventoryTab({ processId }: { processId: string }) {
         </Button>
       </div>
 
-      {(isLoading || isFetching) && (
-        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          Consultando inventário…
-        </p>
-      )}
+      <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+        {isLoading ? "Consultando inventário…" : isFetching ? "Atualizando inventário…" : ""}
+      </p>
 
       {erro && (
         <Alert role="alert">
@@ -348,17 +336,29 @@ export function InventoryTab({ processId }: { processId: string }) {
             />
           </div>
 
-          <section aria-label="O que chegou" className="space-y-2">
-            <h3 className="font-semibold">O que chegou</h3>
-            <div className="overflow-x-auto rounded-md border bg-card">
-              <Table>
+          <section className="space-y-2">
+            <h3 id="inventario-arquivos-titulo" className="font-semibold">
+              O que chegou
+            </h3>
+            <div
+              className="overflow-x-auto rounded-md border bg-card focus-visible:outline-2 focus-visible:outline-primary"
+              tabIndex={0}
+              role="region"
+              aria-labelledby="inventario-arquivos-titulo"
+            >
+              <table
+                className="w-full caption-bottom text-sm"
+                aria-labelledby="inventario-arquivos-titulo"
+              >
                 <TableHeader className="bg-muted/30">
                   <TableRow>
-                    <TableHead className="w-[42%]">Arquivo</TableHead>
-                    <TableHead>Aceito</TableHead>
-                    <TableHead>Enumerado</TableHead>
-                    <TableHead>Falhou</TableHead>
-                    <TableHead>Ilegível</TableHead>
+                    <TableHead scope="col" className="w-[42%]">
+                      Arquivo
+                    </TableHead>
+                    <TableHead scope="col">Aceito</TableHead>
+                    <TableHead scope="col">Enumerado</TableHead>
+                    <TableHead scope="col">Falhou</TableHead>
+                    <TableHead scope="col">Ilegível</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -374,7 +374,7 @@ export function InventoryTab({ processId }: { processId: string }) {
                   ) : (
                     data.arquivos.map((arquivo, indice) => (
                       <TableRow key={`${arquivo.nome}-${indice}`}>
-                        <TableCell className="font-medium">
+                        <TableHead scope="row" className="h-auto p-2 font-medium">
                           <div className="flex min-w-0 items-center gap-2">
                             <FileText
                               className="h-4 w-4 shrink-0 text-muted-foreground"
@@ -384,37 +384,39 @@ export function InventoryTab({ processId }: { processId: string }) {
                               {arquivo.nome}
                             </span>
                           </div>
-                        </TableCell>
-                        <TableCell aria-label={`${arquivo.aceito} aceito`}>
-                          {arquivo.aceito}
-                        </TableCell>
-                        <TableCell aria-label={`${arquivo.enumerado} enumerado`}>
-                          {arquivo.enumerado}
-                        </TableCell>
-                        <TableCell aria-label={`${arquivo.falhou} com falha`}>
-                          {arquivo.falhou}
-                        </TableCell>
-                        <TableCell aria-label={`${arquivo.ilegivel} ilegível`}>
-                          {arquivo.ilegivel}
-                        </TableCell>
+                        </TableHead>
+                        <TableCell>{arquivo.aceito}</TableCell>
+                        <TableCell>{arquivo.enumerado}</TableCell>
+                        <TableCell>{arquivo.falhou}</TableCell>
+                        <TableCell>{arquivo.ilegivel}</TableCell>
                       </TableRow>
                     ))
                   )}
                 </TableBody>
-              </Table>
+              </table>
             </div>
           </section>
-          <section aria-label="Situação das páginas" className="space-y-2">
-            <h3 className="font-semibold">Situação das páginas</h3>
-            <div className="overflow-x-auto rounded-md border bg-card">
-              <Table>
+          <section className="space-y-2">
+            <h3 id="inventario-paginas-titulo" className="font-semibold">
+              Situação das páginas
+            </h3>
+            <div
+              className="overflow-x-auto rounded-md border bg-card focus-visible:outline-2 focus-visible:outline-primary"
+              tabIndex={0}
+              role="region"
+              aria-labelledby="inventario-paginas-titulo"
+            >
+              <table
+                className="w-full caption-bottom text-sm"
+                aria-labelledby="inventario-paginas-titulo"
+              >
                 <TableHeader className="bg-muted/30">
                   <TableRow>
-                    <TableHead>Páginas pendentes</TableHead>
-                    <TableHead>Em processamento</TableHead>
-                    <TableHead>Prontas</TableHead>
-                    <TableHead>Com falha</TableHead>
-                    <TableHead>Ilegíveis</TableHead>
+                    <TableHead scope="col">Páginas pendentes</TableHead>
+                    <TableHead scope="col">Em processamento</TableHead>
+                    <TableHead scope="col">Prontas</TableHead>
+                    <TableHead scope="col">Com falha</TableHead>
+                    <TableHead scope="col">Ilegíveis</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -426,7 +428,7 @@ export function InventoryTab({ processId }: { processId: string }) {
                     <TableCell>{data.paginas.ilegivel}</TableCell>
                   </TableRow>
                 </TableBody>
-              </Table>
+              </table>
             </div>
           </section>
         </>
