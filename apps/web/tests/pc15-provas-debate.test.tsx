@@ -6,8 +6,18 @@ import {
 } from "@/modules/legal-process/components/EvidenceViews";
 import { DebateRoomTab } from "@/modules/legal-process/components/DebateRoomTab";
 
-vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: () => true }));
-afterEach(cleanup);
+import { EvidenceMatrixTab } from "@/modules/legal-process/components/EvidenceMatrixTab";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { apiRequest } from "@/services/api-client";
+
+const conexao = vi.hoisted(() => ({ online: true }));
+vi.mock("@/hooks/use-online-status", () => ({ useOnlineStatus: () => conexao.online }));
+vi.mock("@/services/api-client", () => ({ apiRequest: vi.fn() }));
+afterEach(() => {
+  cleanup();
+  conexao.online = true;
+  vi.clearAllMocks();
+});
 
 const snapshot: MatrixSnapshot = {
   processId: "caso-sintetico",
@@ -29,6 +39,37 @@ const snapshot: MatrixSnapshot = {
 };
 
 describe("PC15 provas e debate", () => {
+  it("oculta dados carregados offline e abre diretamente os ângulos", async () => {
+    vi.mocked(apiRequest).mockResolvedValue({
+      ...snapshot.matrix,
+      autos_incompletos: "Aviso sintético dos autos",
+      escopo_busca: "Escopo sintético da busca",
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const tela = () => (
+      <QueryClientProvider client={client}>
+        <EvidenceMatrixTab processId="caso-sintetico" />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tela());
+    await screen.findByText("Alegação sintética");
+    fireEvent.click(screen.getByRole("button", { name: "Explorar ângulos simulados" }));
+    expect(screen.getByRole("heading", { name: "Ângulos simulados" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ângulos simulados" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    conexao.online = false;
+    rerender(tela());
+    expect(screen.getByText("Matriz indisponível offline")).toBeInTheDocument();
+    expect(screen.queryByText("Alegação sintética")).not.toBeInTheDocument();
+    expect(screen.queryByText("Documento sintético")).not.toBeInTheDocument();
+    expect(screen.queryByText("Divergência sintética")).not.toBeInTheDocument();
+    expect(screen.queryByText("Aviso sintético dos autos")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Escopo sintético da busca/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Ângulos simulados" })).not.toBeInTheDocument();
+    client.clear();
+  });
   it("mostra origem e estado, filtra e rotula os ângulos", () => {
     render(<EvidenceViews processId="caso-sintetico" snapshot={snapshot} />);
     expect(screen.getByText("Divergência sintética")).toBeInTheDocument();
