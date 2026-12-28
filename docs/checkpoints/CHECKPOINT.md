@@ -3075,3 +3075,6 @@ O CI Web passou. Os três navegadores falharam porque dois campos tinham o mesmo
 ## PC11 — integração visual
 
 Cabeçalho e navegação compartilhados conectados ao layout real, preservando seus controles e permissões. CI anterior verde; nova validação e revisão da integração pendentes.
+
+## Correção após revisão e CI
+Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Portão permanece aberto.

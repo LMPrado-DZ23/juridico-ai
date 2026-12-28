@@ -627,3 +627,6 @@ detalhes` e h1 serifado moderado, sem alterar status, número, ações bloqueada
 Revisor de acessibilidade independente confirmou por inspeção A01 a A06 após correção. Qwen qwen3.8-flash foi executado em modo de leitura e apontou retorno inesperado no selo e nome acessível da referência. Correções aplicadas com testes escritos. CardTitle foi confirmado como div, portanto a hipótese de títulos aninhados não se aplica. Verificação dinâmica e revisão visual permanecem pendentes.
 
 Reavaliação Qwen: CardTitle foi confirmado como div no projeto. Os títulos foram simplificados para h3, o cabeçalho passou a quebrar linhas e a região rolável recebeu nome distinto. O revisor de acessibilidade não encontrou bloqueio funcional por inspeção. Zoom, foco e leitor de tela ainda exigem execução em navegador.
+
+## Ajuste de validação
+Revisão independente e Qwen apontaram melhorias de foco, título móvel e identificação de links. Controles foram ajustados e testes adicionados. Nova execução de CI pendente.
