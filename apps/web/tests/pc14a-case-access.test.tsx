@@ -18,6 +18,27 @@ vi.mock("@/hooks/use-auth", () => ({ useAuth: () => mocks.auth }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a href="#caso">{children}</a>,
 }));
+vi.mock("@/components/ui/dropdown-menu", () => ({
+  DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DropdownMenuItem: ({
+    children,
+    onClick,
+    asChild,
+  }: {
+    children: React.ReactNode;
+    onClick?: () => void;
+    asChild?: boolean;
+  }) =>
+    asChild ? (
+      <>{children}</>
+    ) : (
+      <button role="menuitem" onClick={onClick}>
+        {children}
+      </button>
+    ),
+}));
 vi.mock("@/modules/legal-process/hooks/use-process", () => ({
   useProcessListPage: mocks.list,
   useProcessResponsibles: () => ({ data: [] }),
@@ -88,12 +109,6 @@ describe("acesso à lista de casos", () => {
     fireEvent.change(screen.getByLabelText("Rascunho de teste"), { target: { value: "Rascunho" } });
     fireEvent.click(screen.getByRole("button", { name: "Conferir lista" }));
     await screen.findByRole("button", { name: "Retomar rascunho" });
-    fireEvent.keyDown(
-      screen.getByRole("button", { name: "Ações do processo Caso existente" }),
-      {
-        key: "Enter",
-      },
-    );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Editar" }));
     fireEvent.click(await screen.findByRole("button", { name: "Fechar edição" }));
     fireEvent.click(screen.getByRole("button", { name: "Retomar rascunho" }));

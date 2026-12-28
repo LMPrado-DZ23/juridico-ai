@@ -3068,3 +3068,6 @@ Correção de retomada após edição de outro caso, preservação do formulári
 
 ## PC14a — correção de validação
 Ajuste do teste de interação com roteador simulado após falha de CI. Revisão independente confirmou correção funcional por inspeção; teclado em navegador ainda pendente. CI do novo SHA pendente. Sem promoção de portão.
+
+## Correção após revisão e CI
+CI identificou tarefa assíncrona do menu Radix no ambiente de teste. O teste de recuperação isola o menu e mantém o fluxo de estado da página. Portão permanece aberto.
