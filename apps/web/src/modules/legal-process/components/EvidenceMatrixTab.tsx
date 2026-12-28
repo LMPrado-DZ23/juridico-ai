@@ -7,8 +7,8 @@ import { PageState } from "@/components/legal-visual/PageState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, FileSearch, Scale, ShieldAlert } from "lucide-react";
-import { apiRequest } from "@/services/api-client";
+import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
+import { ApiClientError, apiRequest } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
   MatrizPayloadSchema,
@@ -106,16 +106,42 @@ const ESTADOS_CITACAO: {
   },
 ];
 
-function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
-  const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
+function varianteDoEfeito(
+  efeito: EfeitoExportacao,
+): "default" | "secondary" | "destructive" | "outline" {
+  if (efeito === "permite") return "default";
+  if (efeito === "alerta") return "secondary";
+  if (efeito === "bloqueia") return "destructive";
+  return "outline";
+}
+
+function BlocoIndisponivel({
+  titulo,
+  erro,
+  mensagemPersonalizada,
+}: {
+  titulo: string;
+  erro: unknown;
+  mensagemPersonalizada?: string;
+}) {
+  const mensagem =
+    mensagemPersonalizada ??
+    (erro instanceof ApiClientError && erro.kind === "offline"
+      ? "Não foi possível conectar ao serviço. Tente novamente."
+      : erro
+        ? "Não foi possível consultar os dados. Tente novamente."
+        : "Sem resposta do servidor.");
   return (
-    <div role="status" className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div
+      role="status"
+      className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+    >
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
       <p className="mt-1">{mensagem}</p>
       <p className="mt-2 text-xs">
-        Nenhum dado é exibido sem retorno do servidor. Contrato esperado em
-        docs/BACKEND_PENDENCIAS.md.
+        Nenhum dado é exibido sem retorno do servidor. Tente atualizar quando o serviço estiver
+        disponível.
       </p>
     </div>
   );
@@ -231,8 +257,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
       </div>
       {!online ? (
         <BlocoIndisponivel
-          titulo="Matriz indisponível offline"
-          erro={new Error("Sem conexão. Nenhuma consulta ou validação foi iniciada.")}
+          titulo="Matriz indisponível sem conexão"
+          erro={null}
+          mensagemPersonalizada="A conexão está indisponível. Nenhuma consulta foi iniciada."
         />
       ) : null}
       {matriz.data?.autos_incompletos ? (
@@ -279,7 +306,9 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
                 <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="border-b p-2 text-left">Alegação</th>
+                    <th scope="col" className="border-b p-2 text-left">
+                      Alegação
+                    </th>
                     {matriz.data.provas.map((prova) => (
                       <th scope="col" key={prova.id} className="border-b p-2 text-left">
                         {prova.titulo}

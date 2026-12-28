@@ -50,6 +50,7 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { PermissionGate } from "../auth/PermissionGate";
 import { OfflineBanner } from "../feedback/OfflineBanner";
+import { usaInternet } from "../feedback/online-feature-path";
 import type { LucideIcon } from "lucide-react";
 
 type MenuItem = {
@@ -615,8 +616,11 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       )}
 
       <div className="flex-1 flex flex-col min-w-0 h-full">
-        <OfflineBanner />
-
+        {usaInternet(
+          location.pathname,
+          import.meta.env.VITE_API_BASE_URL,
+          typeof window === "undefined" ? undefined : window.location.origin,
+        ) && <OfflineBanner />}
         <header className="h-16 border-b flex items-center justify-between px-4 md:px-6 bg-card shrink-0 z-10">
           <div className="flex items-center gap-4 flex-1">
             {isMobile && (
