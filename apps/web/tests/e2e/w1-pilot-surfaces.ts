@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 // Transporte sintético exclusivo deste teste. Não comprova API, RLS ou homologação.
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { dismissFirstRunOverlays, gotoAuthenticated, installAuthenticatedSession } from "./authenticated-session-harness";
@@ -13,9 +14,14 @@ type Scenario = { caseStatus: number; permissions: string[]; empty?: boolean };
 
 function syntheticToken() {
   const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  return [encode({ alg: "HS256", typ: "JWT" }), encode({
-    sub: subject, tenant_id: company, exp: Math.floor(Date.now() / 1000) + 3600,
-  }), "synthetic"].join(".");
+  const now = Math.floor(Date.now() / 1000);
+  const payload = encode({
+    sub: subject, tenant_id: company, iat: now, exp: now + 3600, aal: "aal1",
+    iss: "https://issuer.test", aud: "juridico-ai-api", scope: "casos:read",
+  });
+  const input = encode({ alg: "HS256", typ: "JWT" }) + "." + payload;
+  const signature = createHmac("sha256", "synthetic-w1-fixture-only").update(input).digest("base64url");
+  return input + "." + signature;
 }
 
 async function prepare(page: Page, scenario: Scenario) {
@@ -120,7 +126,7 @@ export function registerW1PilotSurfaces() {
         await expect(page.getByRole("heading", { name: "Detalhes indisponíveis" })).toBeVisible();
         scenario.caseStatus = 200;
         scenario.empty = false;
-        await page.getByRole("button", { name: "Tentar novamente" }).click();
+        await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
         await expect(page.getByRole("heading", { name: sample.title })).toBeVisible();
         await context.setOffline(true);
         try {

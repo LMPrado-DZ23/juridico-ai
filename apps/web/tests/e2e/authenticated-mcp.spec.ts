@@ -650,8 +650,8 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
 
     const initialAttempts = attempts;
-    await page.getByRole("button", { name: "Tentar novamente" }).click();
-    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Tentar novamente", exact: true })).toBeVisible();
     await expect.poll(() => attempts).toBeGreaterThan(initialAttempts);
   });
 
@@ -674,8 +674,8 @@ test.describe("Central MCP autenticada", () => {
     await expect(page.getByText("Caso E2E A")).toHaveCount(0);
 
     const initialAttempts = attempts;
-    await page.getByRole("button", { name: "Tentar novamente" }).click();
-    await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeVisible();
+    await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Tentar novamente", exact: true })).toBeVisible();
     await expect.poll(() => attempts).toBeGreaterThan(initialAttempts);
   });
 
@@ -853,7 +853,7 @@ test.describe("Central MCP autenticada", () => {
       await expect(page.getByText("Caso E2E A")).toHaveCount(0);
 
       const attemptsBeforeRetry = attempts;
-      await page.getByRole("button", { name: "Tentar novamente" }).click();
+      await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
       await expect.poll(() => attempts).toBeGreaterThan(attemptsBeforeRetry);
       await expect(page.getByText(failure.expected, { exact: true })).toBeVisible();
       await expect(page.getByText("Caso E2E A")).toHaveCount(0);

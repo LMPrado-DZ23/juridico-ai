@@ -3155,3 +3155,10 @@ Validação local — 22 testes do guardião, check:plano com 8 testes e ruff do
 A matriz de produto ainda não está integrada à fase. Indicador oficial do produto inteiro indisponível até PC-10. Prévia da matriz de interface em preparação na PC-10 — 0/112 MUST verificados. Estimativa [H] de 1–3 dias úteis para concluir a integração PC-01 após disponibilidade dos revisores e CI, com baixa confiança. Maior risco é a indisponibilidade dos pareceres exigidos.
 
 PC-01: CI da API, guardiao e build desktop aprovados no SHA 11c2e1c. E2E autenticado reprovou por seletores ambiguos e espera obrigatoria de tour condicional. O teste agora vincula a revogacao ao ID confirmado e trata os avisos opcionais depois de validar a rota. Emulador Android ficou offline no CI. Reexecucao no novo SHA pendente.
+
+
+### PC-01 - ajustes de navegador em 28/12/2026
+
+Base 784f9cc. Corrigidos seletores ambiguos de repeticao e a fixture JWT sintetica do cenario W-1. O decodificador do SDK exige tres segmentos Base64URL validos. O teste usa assinatura sintetica exclusiva. `git diff --check`: PASS. Typecheck local: NOT_VERIFIED, instalacao interrompida por arquivos incompletos no Windows. CI e pareceres no novo SHA permanecem pendentes.
+
+Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produto 0/194 MUST, interface 0/112 MUST. Estimativa [H] PC-01 1-3 dias uteis condicionada ao CI e pareceres, confianca baixa. Risco principal: revisores exigidos e E2E remoto.
