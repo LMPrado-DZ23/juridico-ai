@@ -3172,3 +3172,7 @@ Produto inteiro indisponivel ate PC-10. Previa PC-10 ainda nao integrada: produt
 - PC-17, branch fatia/pc-17-ajuda, SHA 043f0ce. Ajuda pesquisável isolada, 4 testes aprovados. Integração à navegação pendente.
 - Produto inteiro indisponível até PC-10. Prévia de interface 0/112 MUST verificados. Os testes locais não contam no indicador oficial. G-WEB-1 aberto. Estimativa [H] PC-01 de 1–3 dias úteis após disponibilidade dos pareceres e CI verde, confiança baixa.
 - Risco principal: revisões exigidas ainda indisponíveis e os pareceres exigidos. A comparação de histórico foi concluída por leitura de metadados Git da referência privada, sem coincidências de commits ou patch-id nas cinco branches verificadas. As branches de rascunho enviadas não constituem integração nem aceite.
+
+## PC-15 — visões simuladas
+
+Componente de apresentação de ângulos com rótulo de simulação, navegação e estados vazios. Sem chamada de serviço ou geração de análise. Teste focal 3/3 e ESLint focal aprovados. Integração ao fluxo e homologação visual pendentes. G-WEB-1 aberto; prévia de interface 0/112 MUST verificados. Estimativa [H] depende de revisão e CI.

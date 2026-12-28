@@ -668,3 +668,7 @@ PC-01: revisao funcional independente confirmou a correcao do componente raiz e 
 
 - PC-01 e PC-02 aguardam os pareceres previstos no GOAL. A confirmação do proprietário de que a configuração JWT sinalizada é exclusiva de teste foi recebida. O filtro de falso positivo é restrito ao teste.
 - PC-14, PC-16 e PC-17 receberam verificações funcionais focais. A revisão visual, de acessibilidade e os pareceres externos exigidos ainda estão pendentes.
+
+## PC-15 — visões simuladas
+
+Verificação funcional local do componente concluída. Revisão independente de interface e acessibilidade e parecer Qwen ainda pendentes.
