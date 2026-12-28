@@ -24,9 +24,11 @@ type State = keyof typeof labels;
 export function EvidenceViews({
   processId,
   snapshot,
+  initialView = "matriz",
 }: {
   processId: string;
   snapshot?: MatrixSnapshot;
+  initialView?: "matriz" | "angulos";
 }) {
   const online = useOnlineStatus();
   const parsed = snapshot && MatrixSnapshotSchema.safeParse(snapshot);
@@ -34,7 +36,7 @@ export function EvidenceViews({
     online && parsed?.success && parsed.data.processId === processId ? parsed.data.matrix : null;
   const [filter, setFilter] = useState<State | "todos">("todos");
   const [selected, setSelected] = useState<string | null>(null);
-  const [view, setView] = useState<"matriz" | "angulos">("matriz");
+  const [view, setView] = useState<"matriz" | "angulos">(initialView);
 
   return (
     <Card>

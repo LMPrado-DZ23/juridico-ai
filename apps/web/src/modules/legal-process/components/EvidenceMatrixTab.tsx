@@ -248,6 +248,16 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
     estadoInventario,
   );
 
+  // Não exponha dados em cache quando a conexão cair, mesmo após uma consulta bem-sucedida.
+  if (!online) {
+    return (
+      <BlocoIndisponivel
+        titulo="Matriz indisponível offline"
+        erro={new Error("Sem conexão. Novas consultas e validações estão indisponíveis.")}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="border-b border-border pb-4">
@@ -259,13 +269,6 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
           não transforma ausência de fonte em confirmação.
         </p>
       </div>
-      {!online ? (
-        <BlocoIndisponivel
-          titulo="Matriz indisponível sem conexão"
-          erro={null}
-          mensagemPersonalizada="A conexão está indisponível. Nenhuma consulta foi iniciada."
-        />
-      ) : null}
       {matriz.data?.autos_incompletos ? (
         <div
           className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
@@ -286,7 +289,11 @@ function EvidenceMatrixIntegration({ processId }: { processId: string }) {
             Explorar ângulos simulados
           </Button>
           {showAngles && (
-            <EvidenceViews processId={processId} snapshot={{ processId, matrix: matriz.data }} />
+            <EvidenceViews
+              processId={processId}
+              snapshot={{ processId, matrix: matriz.data }}
+              initialView="angulos"
+            />
           )}
         </div>
       )}
