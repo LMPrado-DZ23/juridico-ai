@@ -14,7 +14,10 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 import { PcProgramHeader } from "../src/components/legal-visual/PcProgramHeader";
-import { PcProgramNavigation } from "../src/components/legal-visual/PcProgramNavigation";
+import {
+  PcProgramNavigation,
+  type PcProgramNavigationGroup,
+} from "../src/components/legal-visual/PcProgramNavigation";
 
 afterEach(cleanup);
 
@@ -29,7 +32,7 @@ describe("navegação recebida já autorizada", () => {
       ],
     },
     { id: "vazio", label: "Grupo sem itens permitidos", items: [] },
-  ];
+  ] satisfies PcProgramNavigationGroup[];
 
   it("marca somente rota ativa, esconde grupos vazios e preserva os destinos recebidos", () => {
     render(<PcProgramNavigation groups={groups} activePath="/processos/123" />);

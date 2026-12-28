@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SemanticSeal } from "@/components/legal-visual/SemanticSeal";
+import { PageState } from "@/components/legal-visual/PageState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { AlertTriangle, FileSearch, Loader2, Scale, ShieldAlert } from "lucide-react";
+import { AlertTriangle, FileSearch, Scale, ShieldAlert } from "lucide-react";
 import { apiRequest } from "@/services/api-client";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import {
@@ -108,7 +109,7 @@ const ESTADOS_CITACAO: {
 function BlocoIndisponivel({ titulo, erro }: { titulo: string; erro: unknown }) {
   const mensagem = erro instanceof Error ? erro.message : "Sem resposta do servidor.";
   return (
-    <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+    <div role="status" className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
       <AlertTriangle className="mx-auto mb-2 h-6 w-6 opacity-60" aria-hidden="true" />
       <p className="font-medium text-foreground">{titulo}</p>
       <p className="mt-1">{mensagem}</p>
@@ -263,12 +264,7 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           </div>
 
           {!online ? null : matriz.isLoading ? (
-            <div
-              className="flex items-center gap-2 py-8 text-sm text-muted-foreground"
-              role="status"
-            >
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Carregando matriz…
-            </div>
+            <PageState kind="loading" title="Carregando matriz…" />
           ) : matriz.isError ? (
             <BlocoIndisponivel titulo="Matriz indisponível" erro={matriz.error} />
           ) : !matriz.data ||
@@ -280,11 +276,12 @@ export function EvidenceMatrixTab({ processId }: { processId: string }) {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
+                <caption className="sr-only">Matriz de alegações e provas</caption>
                 <thead>
                   <tr>
-                    <th className="border-b p-2 text-left">Alegação</th>
+                    <th scope="col" className="border-b p-2 text-left">Alegação</th>
                     {matriz.data.provas.map((prova) => (
-                      <th key={prova.id} className="border-b p-2 text-left">
+                      <th scope="col" key={prova.id} className="border-b p-2 text-left">
                         {prova.titulo}
                         {prova.peca ? (
                           <span className="block text-xs font-normal text-muted-foreground">
