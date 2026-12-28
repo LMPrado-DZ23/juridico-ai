@@ -30,7 +30,7 @@ describe("selos na matriz com resposta sintética", () => {
     request.mockReturnValue(new Promise(() => {}));
     renderMatrix();
     for (const label of [
-      "Fonte",
+      "Fonte da citação",
       "Página",
       "Versão",
       "Trecho",
