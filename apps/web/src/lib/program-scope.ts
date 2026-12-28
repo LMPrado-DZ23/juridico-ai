@@ -1,5 +1,10 @@
 export type ProductSurface = "web" | "pc";
 
+// Documentos institucionais permanecem públicos em ambas as superfícies.
+export function isPublicLegalPath(pathname: string): boolean {
+  return pathname === "/privacidade" || pathname === "/termos";
+}
+
 /** Sem configuração, preserva a Web. Valores desconhecidos restringem o escopo. */
 export function resolveProductSurface(value: unknown): ProductSurface {
   return value === undefined || value === "" || value === "web" ? "web" : "pc";
@@ -21,7 +26,7 @@ const pcRoutes = new Set([
 ]);
 
 export function isInProgramScope(pathname: string, surface: ProductSurface): boolean {
-  if (surface === "web") return true;
+  if (surface === "web" || isPublicLegalPath(pathname)) return true;
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return pcRoutes.has(path) || /^\/processos\/[^/]+$/.test(path);
 }

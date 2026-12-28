@@ -10,9 +10,18 @@ import {
 } from "../src/lib/program-scope";
 import { hasRequiredPermission } from "../src/lib/permission-access";
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ to, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+    <a href={to} {...props}>{children}</a>
+  ),
+}));
+
 afterEach(cleanup);
 
 describe("escopo do programa PC", () => {
+  it.each(["/privacidade", "/termos"])("mantém documento institucional público %s", (path) => {
+    expect(isInProgramScope(path, "pc")).toBe(true);
+  });
   it("preserva a Web sem configuração e restringe valores desconhecidos", () => {
     expect(resolveProductSurface("pc")).toBe("pc");
     for (const value of [undefined, "web", ""]) expect(resolveProductSurface(value)).toBe("web");

@@ -61,6 +61,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   filterProgramMenu,
   isInProgramScope,
+  isPublicLegalPath,
   isNavigationPathActive,
   isNavigationPathCurrent,
   resolveProductSurface,
@@ -366,7 +367,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const roleName = profile?.role?.name ?? undefined;
   const isPortal = roleName === "CLIENTE_PORTAL";
   const surface = resolveProductSurface(import.meta.env.VITE_PRODUCT_SURFACE);
-  const showPlan = isInProgramScope("/configuracoes/planos", surface);
+  const showPlan = !isPortal && isInProgramScope("/configuracoes/planos", surface);
 
   const menuGroups = useMemo(
     () => filterProgramMenu(getMenuGroups(roleName, flags), surface),
@@ -406,9 +407,9 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   };
 
   const isPublic =
-    location.pathname === "/" ||
-    location.pathname === "/areas-juridicas" ||
-    location.pathname === "/planos" ||
+    isPublicLegalPath(location.pathname) ||
+    (surface === "web" &&
+      ["/", "/areas-juridicas", "/planos", "/privacidade", "/termos"].includes(location.pathname)) ||
     location.pathname.startsWith("/auth");
 
   if (isPublic) {
@@ -731,7 +732,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
           </div>
 
           <div className="flex items-center gap-2">
-            {isPortal && (
+            {isPortal && isInProgramScope("/portal-cliente/notificacoes", surface) && (
               <Button
                 variant="ghost"
                 size="icon"

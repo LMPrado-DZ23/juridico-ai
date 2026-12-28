@@ -643,3 +643,5 @@ Revisão independente e Qwen apontaram melhorias de foco, título móvel e ident
 ## PC12 — revisão da integração PC11
 
 Qwen qwen3.8-flash revisou o diff da integração. Foram ajustados carregamento, títulos de erro e estado de pesquisa vazia. A origem de serviço já normaliza espaços e o erro de API herda de Error. Revisão independente da integração e CI do candidato pendentes.
+
+- PC-13 — revisão independente identificou dois destinos sem navegação adequada. Correções e 34 testes focados aprovados localmente. CI e revisão da integração pendentes.

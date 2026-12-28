@@ -3103,3 +3103,11 @@ Conflitos de navegação, estados e selo resolvidos preservando a configuração
 - Evidência local anterior à correção final: 68 testes e TypeScript aprovados no SHA 4c17b02. Revalidação do SHA candidato em andamento.
 - CI remoto e revisão independente do candidato pendentes. Portões permanecem abertos.
 - Indicador histórico da matriz anterior: Web 69/85 (81,2%), total 70/112 (62,5%). O novo indicador depende da matriz ratificada e da PC10. Estimativa [H] para W1 de 1 a 3 semanas após liberação do PR 12 e dos revisores, sujeita ao CI.
+
+## PC-13 — Escopo do programa
+
+O menu e o acesso por endereço direto respeitam a superfície do produto. O portal em PC deixa de oferecer destinos fora do escopo. A raiz preserva navegação e o estado Em planejamento oferece retorno à área de trabalho.
+
+A revisão independente encontrou dois caminhos sem retorno adequado. Foram corrigidos e há 34 testes focados aprovados localmente. O CI do SHA entregue e a revisão após integração da PC-12 permanecem pendentes. Os portões continuam abertos.
+
+Previsão [H] — Web 5–15 dias úteis após ratificação do PR #12, condicionada a CI e revisões. Programa completo 90–180 dias úteis como hipótese de baixa confiança, dependente de medição em Windows limpo e decisões do dono. Celular e computador ainda sem denominadores oficiais verificáveis.

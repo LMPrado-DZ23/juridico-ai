@@ -14,8 +14,8 @@ import { logger } from "@/services/production-logger";
 import { ErrorBoundary } from "../components/feedback/ErrorBoundary";
 import { installGlobalErrorHandlers } from "../services/errors/global-handler";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { ProgramScopeBoundary } from "@/components/layout/ProgramScopeBoundary";
-import { resolveProductSurface } from "@/lib/program-scope";
+import { AuthenticatedProgramScopeBoundary } from "@/components/layout/ProgramScopeBoundary";
+import { isPublicLegalPath, resolveProductSurface } from "@/lib/program-scope";
 const Toaster = lazy(() =>
   import("@/components/ui/sonner").then(({ Toaster: Component }) => ({ default: Component })),
 );
@@ -199,12 +199,11 @@ function RootComponent() {
 
   const isPublic =
     pathname.startsWith("/auth") ||
+    isPublicLegalPath(pathname) ||
     (surface === "web" &&
       (pathname === "/" ||
         pathname === "/areas-juridicas" ||
         pathname === "/planos" ||
-        pathname === "/privacidade" ||
-        pathname === "/termos" ||
         (import.meta.env.VITE_E2E_AUTHENTICATED === "1" && pathname.startsWith("/e2e/"))));
 
   useEffect(() => {
@@ -272,9 +271,9 @@ function RootComponent() {
                   }
                 >
                   <SidebarLayout>
-                    <ProgramScopeBoundary pathname={pathname} surface={surface}>
+                    <AuthenticatedProgramScopeBoundary pathname={pathname} surface={surface}>
                       <Outlet />
-                    </ProgramScopeBoundary>
+                    </AuthenticatedProgramScopeBoundary>
                   </SidebarLayout>
                 </Suspense>
               )}
