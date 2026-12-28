@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   list: vi.fn(),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => mocks.auth }));
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: React.ReactNode }) => <a href="#caso">{children}</a>,
+}));
 vi.mock("@/modules/legal-process/hooks/use-process", () => ({
   useProcessListPage: mocks.list,
   useProcessResponsibles: () => ({ data: [] }),
@@ -85,12 +88,10 @@ describe("acesso à lista de casos", () => {
     fireEvent.change(screen.getByLabelText("Rascunho de teste"), { target: { value: "Rascunho" } });
     fireEvent.click(screen.getByRole("button", { name: "Conferir lista" }));
     await screen.findByRole("button", { name: "Retomar rascunho" });
-    fireEvent.pointerDown(
+    fireEvent.keyDown(
       screen.getByRole("button", { name: "Ações do processo Caso existente" }),
       {
-        button: 0,
-        ctrlKey: false,
-        pointerType: "mouse",
+        key: "Enter",
       },
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Editar" }));

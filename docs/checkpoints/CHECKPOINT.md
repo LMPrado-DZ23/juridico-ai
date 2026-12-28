@@ -3065,3 +3065,6 @@ Revisão funcional identificou confirmação de descarte, foco, rótulos e semâ
 ## PC14a — recuperação de cadastro
 
 Correção de retomada após edição de outro caso, preservação do formulário e retorno de foco ao aviso. Teste de regressão de interação adicionado. Revisão independente e CI da correção pendentes. Sem promoção de portão.
+
+## PC14a — correção de validação
+Ajuste do teste de interação com roteador simulado após falha de CI. Revisão independente confirmou correção funcional por inspeção; teclado em navegador ainda pendente. CI do novo SHA pendente. Sem promoção de portão.
