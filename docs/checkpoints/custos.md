@@ -21,3 +21,4 @@
 | AP-16 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Contratos e prévia local; revisões formais ainda não concluídas e nenhum custo foi informado. |
 | AP-17 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Painel local de orientação; revisões formais ainda não concluídas e nenhum custo foi informado. |
 | AP-18 / G-APP-1 | Qwen, Antigravity e Claude | Não informado | Não informado | Auditoria de portão sem aprovação; revisões e homologação abrangente ainda pendentes. |
+| AP-19a | Execução local e testes de fronteira | Não informado | Não consumido externamente neste checkpoint | Casca demo isolada; instalador ainda precisa ser gerado. Revisões externas não concluídas. |

@@ -6,7 +6,7 @@ Fatia: AP21a-FONTES. Base: `325afbbb39583c3d189afcf15ff924441984b337`, branch `f
 
 Fontes locais: [Plano Mestre](../plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md), §§3, 12–16, 22–24, 26–31, 32 e 34; [GOAL](../../GOAL.md), AP-21 e §§5–9; [guia dos desenhos](../plano/telas/README.md); HTMLs relacionados abaixo. Para a avaliação de fontes, ver [F0A-02](F0A02_FONTES_LEGISLACAO.md).
 
-Os desenhos são referências de conteúdo, estrutura e estados, com exemplos inventados. A existência de arquivo ou texto não comprova interação, autorização, disponibilidade de IA ou qualidade visual. Não foi copiado código HTML, criado site ou implementada tela. O plano prevalece sobre divergências da referência.
+Os desenhos são referências de conteúdo, estrutura e estados, com exemplos inventados. A existência de arquivo ou texto não comprova interação, autorização, disponibilidade de IA ou qualidade visual. A prévia oficial da demonstração AP-19 é `PREVIA_APP.html`, com a lista de 210 endereços em `LISTA_DE_TELAS.csv` e as regras em `ADENDO_TELAS_DO_APP.md`. A AP-19a implementa apenas uma casca demo isolada; isso não é aceite funcional do programa real. Não foi copiado o código HTML da prévia nem criado site. O plano prevalece sobre divergências da referência.
 
 Este mapa não substitui as matrizes oficiais nem reduz MUST. RQ/ADV remetem ao texto integral de §28, inclusive negativos e limiares que não cabem nas células. As nove telas centrais de §26.7 não esgotam o piloto: permanecem exigidas todas as telas de §26.1 com portão até G-APP-3, sem antecipar telas de portões posteriores. RQ-68 e RQ-69 continuam SHOULD; RQ-129 também, conforme plano. Nenhum requisito é promovido, dispensado ou marcado PASS aqui.
 

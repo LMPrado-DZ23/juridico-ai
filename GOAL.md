@@ -76,11 +76,12 @@ Prazo: 10 dias de trabalho **[H]**.
 | **AP-11** | Programa inteiro em **português do Brasil**: menus, telas, mensagens, avisos, datas, moeda, textos da Sofia e do Word. Textos num arquivo próprio, para as correções da base continuarem entrando | Varredura no CI não acha texto em inglês visível, fora nome próprio; acentos conferidos; crítica de texto por quem não escreveu |
 | **AP-11b** | Base visual do DZ23 nos componentes da base: menu, três colunas (casos, conversa, documento), etiqueta da folha dos autos (`fls.`), selos e estados | Os componentes são os mesmos em todas as telas; axe sem violação, WCAG 2.2 AA, foco visível e alvos de pelo menos 44 × 44 px |
 | **AP-12** | Todos os estados da RQ-14 e textos de [Estados](docs/plano/telas/Estados.html): sem termo de programador; "sem internet" só afeta o que usa internet | Uma lista de termos proibidos, versionada junto do teste (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`), não aparece em nenhum texto visível; NF-17 verde |
-| **AP-13 S** | Esconder do menu o que está fora da missão, inclusive o que a base traz e o plano não liberou | Endereço direto mostra a tela única "Em planejamento", sem simulação de função |
+| **AP-13 S** | Esconder do menu o que está fora da missão, inclusive o que a base traz e o plano não liberou | No programa real, endereço direto mostra a tela única "Em planejamento", sem simulação de função. A demonstração isolada da AP-19 é exceção visual e não altera o aceite real. |
 | **AP-14** | Casos, novo caso, inventário e autos | Critérios da seção 7, com contrato tipado |
 | **AP-15** | Provas e debate. Ângulos e simulação podem ser adiantados, mas o aceite deles é do G-APP-2 | Critérios da seção 7; toda visão traz "simulada" |
 | **AP-16** | Peça, citações e aprovações. Busca e pedidos podem ser adiantados (aceite no G-APP-2), e exportação também (G-APP-3) | Critérios da seção 7; força do pedido sem percentual e com o nível oculto até a RQ-72b |
 | **AP-17 S** | Primeiro uso, entrada, perfil, pessoas, IA, auditoria, avisos e ajuda | Critérios da seção 7 |
+| **AP-19a** | Demonstração isolada das telas de abertura, menu, cabeçalho, abas, busca, tema, Sofia, Casos, Novo caso e Primeiro uso | Instalador próprio, sem rede/IA/telemetria/persistência externa; título e rodapé identificam dados inventados; não fecha G-BASE nem promove requisito real |
 | **AP-18** | Portão G-APP-1 | Seção 6 |
 
 ### Etapa 2. Funcionando de verdade → G-APP-2
@@ -187,6 +188,8 @@ Nenhum portão fecha só com o trabalho do executor. **Em todos:**
 ## 7. Tela pronta
 
 Uma tela só conta como pronta quando:
+
+Na demonstração AP-19, uma tela navegável com dados inventados é contada separadamente como tela pronta da lista de 210; nunca como `CI_VERIFIED` ou `PASS` de função real. O programa real mantém estados "Em planejamento" até o portão correspondente.
 
 - segue o desenho em estrutura, textos e estados, reescrita com os componentes da base adaptados, com crítica de design e comparação de imagem em 1440 × 900 e 1024 × 768 (plano §27.1);
 - usa dado real da API ou diz, em português claro, que ainda não está disponível;

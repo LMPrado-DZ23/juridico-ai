@@ -1,12 +1,12 @@
-# Telas do programa: desenhos de referência
+# Telas do programa: prévia oficial e desenhos de referência
 
-Mostra, tela a tela, o desenho e o que falta. As telas a desenhar estão no plano §26. Em divergência, vale o Plano Mestre.
+O desenho oficial congelado para a demonstração é [PREVIA_APP.html](PREVIA_APP.html), conferido pela lista de [210 endereços](LISTA_DE_TELAS.csv) e pelo [ADENDO_TELAS_DO_APP.md](ADENDO_TELAS_DO_APP.md). Os HTMLs antigos abaixo são referências históricas e não substituem a prévia nova. Em divergência, vale o Plano Mestre; na ordem da demonstração AP-19, vale o adendo autorizado.
 
 Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de uma tela a outra. Comece por [Main.html](Main.html).
 
 ## Como usar estes desenhos
 
-- São **referência de estrutura, textos, hierarquia e estados**. Não são código de produção: reescreva com os componentes da base em `programa/`, adaptados à cara do DZ23; não copie os estilos embutidos.
+- São **referência de estrutura, textos, hierarquia e estados**. Não são código de produção: reescreva com os componentes da base em `programa/`, adaptados à cara do DZ23; não copie os estilos embutidos. A demonstração usa módulo Electron próprio, separado do pacote real.
 - Pessoas, empresas, processos, valores e precedentes são inventados. Nada daqui entra no produto como dado.
 - Texto entre colchetes depende do dono. Não preencha.
 - As fontes vêm do Google só nestes desenhos. No produto, vêm dentro do programa.
@@ -134,4 +134,4 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 4. **Sem texto de programador na tela.** Use o tom de [Estados.html](Estados.html).
 5. **"Sem internet" não é "programa parado".** A tela só avisa nas funções que precisam dela.
 
-A ordem de construção está no [`GOAL.md`](../../../GOAL.md) §5.
+A ordem de construção está no [`GOAL.md`](../../../GOAL.md) §5. A AP-19a abre somente as telas marcadas como feitas na `LISTA_DE_TELAS.csv`; a demonstração não altera o aceite do programa real.
