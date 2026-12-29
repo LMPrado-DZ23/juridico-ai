@@ -136,7 +136,8 @@ async function main(argv) {
 if (require.main === module) main(process.argv.slice(2)).catch(cause => {
   const candidate = cause?.code ?? cause?.message;
   const code = typeof candidate === 'string' && /^E_[A-Z_]{1,40}$/.test(candidate) ? candidate : 'E_SMOKE';
-  console.error(`Smoke Windows não concluído: ${code}. Nenhum diagnóstico bruto é publicado.`);
+  const diagnostic = cause?.diagnostic && JSON.stringify(cause.diagnostic);
+  console.error(`Smoke Windows não concluído: ${code}.${diagnostic ? ` Diagnóstico sanitizado: ${diagnostic}.` : ''} Nenhum diagnóstico bruto é publicado.`);
   process.exitCode = 1;
 });
 module.exports = { main, args, refusesConnection };

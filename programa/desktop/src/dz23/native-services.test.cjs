@@ -23,7 +23,7 @@ function fixture(t, overrides = {}) {
     dirs: { root: data, pgdata: path.join(data, 'pgdata'), storage: path.join(data, 'storage') },
     ports: { postgres: 34810, gotrue: 34811, postgrest: 34812 },
     siteUrl: 'http://127.0.0.1:34815', readinessTimeoutMs: 60, pollIntervalMs: 2,
-    shutdownTimeoutMs: 80,
+    shutdownTimeoutMs: 250,
   };
   const events = [];
   const launched = [];
@@ -273,6 +273,10 @@ test('NATIVE-01: término obrigatório pós-readiness invalida start e acesso ao
     f.launched.find(p => p.name === name).finish(false);
     await assert.rejects(services.start(), { code: 'E_CHILD_EXIT' });
     await assert.rejects(services.withPg(() => assert.fail('não deve consultar')), { code: 'E_NOT_STARTED' });
+    if (name === 'postgres') {
+      await assert.rejects(services.stop(), { code: 'E_STOP' });
+      fs.unlinkSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'));
+    }
     await services.stop();
     assert.equal(fs.existsSync(path.join(f.options.dirs.root, '.native-services.lock')), false);
   }
@@ -392,5 +396,32 @@ test('NATIVE-02: pidfile surgido no término direto preserva limpeza incompleta 
   assert.equal(fs.existsSync(path.join(f.options.dirs.root, '.native-services.lock')), true);
   assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), true);
   fs.unlinkSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'));
+  await services.stop();
+});
+
+test('NATIVE-02: postgres encerrado com pidfile residual bloqueia cleanup e restart', async t => {
+  const f = fixture(t);
+  const services = createNativeServices(f.options, f.deps);
+  await services.start();
+  f.launched.find(p => p.name === 'postgres').finish(false);
+  await assert.rejects(services.start(), { code: 'E_CHILD_EXIT' });
+  await assert.rejects(services.stop(), e => {
+    assert.equal(e.code, 'E_STOP');
+    assert.deepEqual(e.cleanup, { complete: false, services: ['postgres'] });
+    return true;
+  });
+  assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), true);
+  assert.equal(fs.existsSync(path.join(f.options.dirs.root, '.native-services.lock')), true);
+  fs.unlinkSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'));
+  await services.stop();
+});
+
+test('NATIVE-02: lock removido durante parada não deixa estado morto em memória', async t => {
+  const f = fixture(t);
+  const services = createNativeServices(f.options, f.deps);
+  await services.start();
+  fs.unlinkSync(path.join(f.options.dirs.root, '.native-services.lock'));
+  await services.stop();
+  await services.start();
   await services.stop();
 });

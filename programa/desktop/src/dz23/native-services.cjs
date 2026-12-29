@@ -192,6 +192,15 @@ function createNativeServices(input, injected = {}) {
     && record.child.exitCode === null && record.child.signalCode === null;
   const requiredAlive = () => ['postgres', 'gotrue', 'postgrest'].every(name =>
     children.some(record => record.name === name && active(record)));
+  const childDiagnostic = () => children.map(record => ({
+    name: record.name, closed: record.closed, active: active(record),
+    exitCode: Number.isInteger(record.child?.exitCode) ? record.child.exitCode : null,
+    signal: typeof record.child?.signalCode === 'string' ? record.child.signalCode : null,
+    ok: typeof record.result?.ok === 'boolean' ? record.result.ok : null,
+  }));
+  const childExit = () => Object.assign(error('E_CHILD_EXIT'), {
+    diagnostic: { children: childDiagnostic() },
+  });
   const incomplete = services => Object.assign(error('E_STOP'), {
     cleanup: { complete: false, services: [...new Set(services)] },
   });
@@ -210,12 +219,18 @@ function createNativeServices(input, injected = {}) {
       record.closed = true;
       if (name !== 'initdb') refreshRunning();
     };
-    record.completion.then(closed, closed);
+    record.completion.then(result => { record.result = { ok: result?.ok === true }; closed(); }, () => {
+      record.result = { ok: false }; closed();
+    });
     return record;
   }
 
   function ownsPostgres(record) {
     if (!active(record)) return false;
+    return ownsPostgresPidfile(record);
+  }
+
+  function ownsPostgresPidfile(record) {
     try {
       const lines = fs.readFileSync(pidFile, 'utf8').split(/\r?\n/);
       return Number(lines[0]) === record.child.pid && samePath(lines[1], config.dirs.pgdata);
@@ -235,11 +250,11 @@ function createNativeServices(input, injected = {}) {
     const deadline = Date.now() + config.readinessTimeoutMs;
     while (Date.now() < deadline) {
       check();
-      if (children.some(p => p.name !== 'initdb' && p.closed)) throw error('E_CHILD_EXIT');
+      if (children.some(p => p.name !== 'initdb' && p.closed)) throw childExit();
       let ready = false;
       try { ready = await probe(); } catch { /* erro bruto nunca sai */ }
       check();
-      if (children.some(p => p.name !== 'initdb' && p.closed)) throw error('E_CHILD_EXIT');
+      if (children.some(p => p.name !== 'initdb' && p.closed)) throw childExit();
       if (ready) return;
       await sleep(config.pollIntervalMs);
     }
@@ -264,6 +279,12 @@ function createNativeServices(input, injected = {}) {
         failed.push(record.name);
         continue;
       }
+      // Um postgres encerrado que deixou o pidfile não é uma parada limpa.
+      // Preserve o lock para impedir que uma nova instância adote o cluster.
+      if (record.name === 'postgres' && !active(record) && fs.existsSync(pidFile)) {
+        failed.push(record.name);
+        continue;
+      }
       if (!active(record)) continue;
       try {
         if (record.name === 'postgres') {
@@ -274,7 +295,11 @@ function createNativeServices(input, injected = {}) {
             while (active(record) && !fs.existsSync(pidFile) && Date.now() < deadline) {
               await sleep(Math.min(config.pollIntervalMs, 25));
             }
-            if (!active(record)) { await awaitClose(record); continue; }
+            if (!active(record)) {
+              await awaitClose(record);
+              if (fs.existsSync(pidFile)) { record.cleanupBlocked = true; failed.push(record.name); }
+              continue;
+            }
             if (!fs.existsSync(pidFile)) {
               // Nunca procurar/matar PID numérico, nem adotar processo externo.
               // Fallback exclusivo ao ChildProcess registrado, ainda pré-readiness.
@@ -299,13 +324,20 @@ function createNativeServices(input, injected = {}) {
       } catch { failed.push(record.name); }
     }
     failed.push(...children.filter(active).map(record => record.name));
+    if (fs.existsSync(pidFile)) failed.push('postgres');
     if (failed.length) throw incomplete(failed);
     children.length = 0;
     if (lockToken !== null) {
-      try {
-        if (fs.readFileSync(lockFile, 'utf8') !== lockToken) throw error('E_STOP');
-        fs.unlinkSync(lockFile); lockToken = null;
-      } catch { throw incomplete(['lock']); }
+      if (!fs.existsSync(lockFile)) {
+        // Todos os filhos já foram encerrados. A ausência externa do lock não
+        // autoriza manter estado morto em memória nem bloquear a recuperação.
+        lockToken = null;
+      } else {
+        try {
+          if (fs.readFileSync(lockFile, 'utf8') !== lockToken) throw error('E_STOP');
+          fs.unlinkSync(lockFile); lockToken = null;
+        } catch { throw incomplete(['lock']); }
+      }
     }
     secrets = undefined;
     childFailed = false;
@@ -386,13 +418,19 @@ function createNativeServices(input, injected = {}) {
         await waitReady(async () => await deps.listenerOwned(rest.child.pid, config.ports.postgrest)
           && await deps.httpHealthy(`http://127.0.0.1:${config.ports.postgrest}/`));
         check();
-        if (!requiredAlive()) throw error('E_CHILD_EXIT');
+        if (!requiredAlive()) throw childExit();
         running = true;
         return { ...config.ports };
       } catch (cause) {
-        await stopOwned();
-        const allowed = ['E_BUSY', 'E_CLUSTER', 'E_SECRETS', 'E_CANCELLED', 'E_READINESS', 'E_CHILD_EXIT', 'E_INITDB', 'E_PORT_BUSY', 'E_ACL'];
-        throw error(allowed.includes(cause?.code) ? cause.code : 'E_START');
+        // Um segundo supervisor que perdeu a corrida de lock não possui
+        // processos nem estado para limpar; nunca deve tocar no pidfile do
+        // primeiro supervisor.
+        if (lockToken !== null || children.length) await stopOwned();
+        const allowed = ['E_BUSY', 'E_CLUSTER', 'E_SECRETS', 'E_CANCELLED', 'E_READINESS', 'E_CHILD_EXIT', 'E_INITDB', 'E_PORT_BUSY', 'E_ACL', 'E_STOP'];
+        const wrapped = error(allowed.includes(cause?.code) ? cause.code : 'E_START');
+        if (cause?.diagnostic) wrapped.diagnostic = cause.diagnostic;
+        if (cause?.cleanup) wrapped.cleanup = cause.cleanup;
+        throw wrapped;
       } finally { signal?.removeEventListener('abort', abort); }
     })();
     try { return await boot; } finally { boot = null; }

@@ -22,7 +22,7 @@ Esta lista não substitui nem altera o denominador oficial da AP-10.
 | ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria no ambiente local e ciclos confirmaram persistência/uso dos segredos; no runner GitHub, o teste fica SKIP explícito se faltar privilégio; não substitui teste em instalação limpa |
 | Testes e compilação reproduzíveis no CI Windows | NOT_RUN | Workflow preparado, ainda sem execução remota |
 | Revisão independente da fatia | LOCAL_VERIFIED | Carver retestou NATIVE-01 e NATIVE-02 sem achados novos; não equivale a homologação de portão |
-| Revisão Qwen e Antigravity da fatia integrada | NOT_RUN | Qwen/Antigravity da fatia e revisão do Claude ainda não executadas |
+| Revisão Qwen e Antigravity da fatia integrada | NOT_VERIFIED | Qwen encontrou 2 achados altos e 2 médios na rodada anterior; correções foram aplicadas e 2 novas tentativas reduzidas expiraram por timeout de rede, sem veredito. Antigravity teve duas tentativas sem parecer; contingência independente disponível, mas não substitui o Qwen |
 
 ## Evidências e riscos
 
@@ -30,7 +30,7 @@ O bootstrap original passou em 12 testes locais de ambiente, segredos, SQL e gat
 
 O GoTrue upstream falhou ao compilar sem adaptação por usar símbolos Unix no listener. A correção isolada está no patch versionado e no ADR-022. Não houve alteração da lógica de autenticação nesse patch. O relatório de build deve vincular a origem e o patch ao binário efetivamente utilizado no smoke.
 
-Riscos ainda abertos: limites do runner Windows, integração do núcleo ao supervisor da janela, execução no CI e instalação limpa. A reconstrução reproduzível compilou e passou o listener, mas gerou hash diferente do binário manual anterior; a causa dessa diferença ainda precisa ser explicada antes de declarar reprodutibilidade de artefato. A AP-04 continua responsável pelo instalador, e a AP-05 pela prova num Windows limpo.
+Riscos ainda abertos: limites do runner Windows, integração do núcleo ao supervisor da janela, execução no CI e instalação limpa. A reconstrução reproduzível compilou e passou o listener, mas gerou hash diferente do binário manual anterior; a causa dessa diferença ainda precisa ser explicada antes de declarar reprodutibilidade de artefato. O Qwen apontou propagação de `E_STOP`, pidfile órfão, lock ausente durante parada e isolamento do segundo supervisor; todos foram corrigidos e cobertos por regressão local, mas o reteste do Qwen não produziu veredito. A AP-04 continua responsável pelo instalador, e a AP-05 pela prova num Windows limpo.
 
 ## Progresso e previsão
 
