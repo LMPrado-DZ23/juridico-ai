@@ -177,3 +177,7 @@ Branch `fatia/ap-19c-catalogo-telas`, sobre `527b471`. `programa/demo/route-cata
 ## Checkpoint AP-19d — escritório, configurações e ajuda
 
 Branch `fatia/ap-19d-escritorio-config`, sobre `da5a7dc`. Os endereços de Escritório e Configurações agora têm telas demonstrativas com estado explícito “Em planejamento”, sem clientes, valores, prazos ou integrações inventados. O instalador demo foi regenerado após a alteração. E2E dos 210 endereços, teste de fronteira e sintaxe passam. A lista permanece 14/210 porque ainda faltam comparação visual e revisão independente.
+
+## Checkpoint AP-19e — Nuvem, Celular, Empresarial e Treinamento
+
+Branch `fatia/ap-19e-nuvem-celular`, sobre `fdc0ed9`. As rotas de Nuvem, Celular, Empresarial e Treinamento agora usam telas de demonstração com estado explícito de disponibilidade, sem simular conexão, cliente, dados empresariais ou treinamento real. E2E dos 210 endereços, teste de fronteira e sintaxe passam. Alterações concorrentes encontradas em documentos da prévia foram preservadas e não fazem parte desta fatia.
