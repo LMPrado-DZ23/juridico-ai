@@ -88,7 +88,10 @@ async function protectDataAcl(root) {
 $ErrorActionPreference = 'Stop'
 $root = $env:DZ23_ACL_ROOT
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
-if (!$sid -or $sid.Value -notmatch '^S-1-5-21-(\\d+-){3}\\d+$') { throw 'identity' }
+# Não restringir a um subformato de SID: runners e contas de serviço podem
+# usar autoridades distintas. A tradução ida/volta abaixo continua exigindo
+# uma identidade Windows real, e a DACL permanece deny-by-default.
+if (!$sid -or $sid.Value -notmatch '^S-1-5-(?:\\d+-?)+$') { throw 'identity' }
 $account = $sid.Translate([Security.Principal.NTAccount])
 if ($account.Translate([Security.Principal.SecurityIdentifier]).Value -ne $sid.Value) { throw 'identity' }
 $items = @((Get-Item -LiteralPath $root -Force)) + @(Get-ChildItem -LiteralPath $root -Force -Recurse)
