@@ -587,6 +587,9 @@ test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem te
   assert.deepEqual(startupCategories('unrecognized configuration parameter SEGREDO'), ['configuration_error']);
   assert.deepEqual(startupCategories('FATAL: could not create shared memory segment SEGREDO'), ['shared_memory_error', 'fatal_error', 'filesystem_error']);
   assert.deepEqual(startupCategories('could not open postmaster.pid SEGREDO'), ['lock_file_error', 'filesystem_error']);
+  assert.deepEqual(startupCategories('The code execution cannot proceed because a DLL was not found'), ['runtime_dependency_error']);
+  assert.deepEqual(startupCategories('The specified procedure could not be found'), ['runtime_dependency_error']);
+  assert.deepEqual(startupCategories('could not access the server configuration file SEGREDO'), ['configuration_error']);
   assert.deepEqual(startupCategories('falha desconhecida SEGREDO'), []);
 });
 
