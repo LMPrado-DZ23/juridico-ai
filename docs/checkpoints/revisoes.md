@@ -50,3 +50,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-17, orientação de conta/acesso/ajuda | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | Sem parecer independente retornado nesta sessão. |
 | 2026-12-29 | AP-17, orientação de conta/acesso/ajuda | Antigravity | NOT_AVAILABLE | Executável/provedor não disponível nesta sessão. |
 | 2026-12-29 | AP-17, orientação de conta/acesso/ajuda | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
+| 2026-12-29 | AP-18 / G-APP-1, auditoria de portão | Qwen `qwen3.8-flash`, Antigravity e Claude | NOT_VERIFIED | O portão não foi aprovado: faltam E2E/axe abrangentes e pareceres independentes válidos. |

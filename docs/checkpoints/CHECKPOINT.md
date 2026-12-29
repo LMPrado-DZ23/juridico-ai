@@ -153,3 +153,9 @@ Foi acrescentado à página inicial o painel `AccountSupportPreview`, com orient
 Evidências locais: `node node_modules/vitest/vitest.mjs run src/app/components/dz23/AccountSupportPreview.test.tsx --maxWorkers=1` PASS (1 teste, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (48 rotas, exit 0). AP-17 está IMPLEMENTED/LOCAL_VERIFIED, ainda não homologada. Auditoria real, avisos Windows, E2E autenticado, axe e revisão independente permanecem pendentes. Percentual oficial continua indisponível até AP-10; dias restantes não estimáveis. Risco principal: a página de orientação ainda não prova os fluxos de permissão, sessão expirada, auditoria e notificações em ambiente autenticado.
 
 CI do SHA `0882c40` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52525756398`. O CI verde cobre os gates automatizados, não a homologação independente da experiência.
+
+## Checkpoint AP-18 / G-APP-1 — 29/12/2026
+
+Auditoria do portão: `ABERTO`. Os builds, typechecks, testes focais e CI das AP-14–17 não provam o G-APP-1 completo. Ainda faltam E2E autenticado na janela Electron e em Chromium, axe sem violação em todas as telas, comparação visual nas dimensões do plano, teste de teclado/zoom/janela estreita abrangente e revisão independente/aceite humano. O programa foi aberto localmente com `npm.cmd run start:local --prefix programa/desktop`; a janela Electron DZ23 está disponível para inspeção do dono. Nenhuma conclusão de homologação foi emitida.
+
+Percentual oficial: indisponível até AP-10, sem numerador/denominador válido neste checkpoint. Dias restantes: não estimáveis. Bloqueio do portão: revisão independente e validações de homologação ainda não disponíveis/concluídas; isso não impede registrar o trabalho local já realizado, mas impede avançar o portão como PASS.
