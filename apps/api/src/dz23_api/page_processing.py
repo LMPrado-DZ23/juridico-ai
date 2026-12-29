@@ -12,6 +12,7 @@ from pypdf import PdfReader
 from .config import Settings
 from .ocr import TesseractOcrEngine
 from .pdf_render import render_pdf_page
+from .tenant_context import TenantContext
 
 TEXT_LAYER_MIN_CHARS = 20
 
@@ -46,13 +47,81 @@ def enqueue_page_processing(
         """
         INSERT INTO f208_page_processing_jobs (id, tenant_id, page_id, mode)
         VALUES (%s, %s, %s, 'ocr')
-        ON CONFLICT (tenant_id, page_id) DO UPDATE SET last_error = NULL
+        ON CONFLICT (tenant_id, page_id) DO NOTHING
         RETURNING id
         """,
         (job_id, tenant_id, page_id),
     ).fetchone()
-    assert row is not None
+    if row is None:
+        row = connection.execute(
+            "SELECT id FROM f208_page_processing_jobs WHERE tenant_id = %s AND page_id = %s",
+            (tenant_id, page_id),
+        ).fetchone()
+    if row is None:
+        raise ValueError("tarefa de leitura não encontrada após enfileiramento")
     return row[0]
+
+
+@dataclass(frozen=True, slots=True)
+class PageReconciliationResult:
+    examined: int
+    created: int
+
+
+def reconcile_page_processing(
+    context: TenantContext, document_id: uuid.UUID, *, batch_size: int = 100
+) -> PageReconciliationResult:
+    """Recupera um lote de páginas pendentes sem tarefa, no contexto autenticado.
+
+    Não faz commit da transação do chamador, nem reativa tarefas existentes.
+    Resultado vazio pode indicar páginas bloqueadas por outro reconciliador;
+    o executor deve voltar a consultar em outro ciclo.
+    """
+    if type(batch_size) is not int or not 1 <= batch_size <= 1000:
+        raise ValueError("lote de reconciliação deve estar entre 1 e 1000")
+    if "casos:write" not in context.scopes:
+        raise PermissionError("reconciliação exige permissão de escrita no caso")
+    connection = context.connection
+    with connection.transaction():
+        identity = connection.execute(
+            "SELECT current_setting('app.tenant_id', true), current_setting('app.user_id', true)"
+        ).fetchone()
+        if identity != (str(context.tenant_id), context.subject):
+            raise PermissionError("contexto autenticado diverge da transação")
+        membership = connection.execute(
+            "SELECT 1 FROM f102_memberships WHERE tenant_id = %s AND user_id = %s "
+            "AND is_active AND role IN ('advogado', 'admin_empresa')",
+            (context.tenant_id, context.subject),
+        ).fetchone()
+        if membership is None:
+            raise PermissionError("associação ativa com escrita necessária")
+        pages = connection.execute(
+            """
+            SELECT p.id FROM f201_document_pages AS p
+            JOIN f201_documents AS d ON d.tenant_id = p.tenant_id AND d.id = p.document_id
+            WHERE p.tenant_id = %s AND p.document_id = %s
+              AND p.status = 'pendente' AND d.status = 'enumerado'
+              AND NOT EXISTS (
+                  SELECT 1 FROM f208_page_processing_jobs AS j
+                  WHERE j.tenant_id = p.tenant_id AND j.page_id = p.id
+              )
+            ORDER BY p.page_number, p.id
+            LIMIT %s
+            FOR UPDATE OF p SKIP LOCKED
+            """,
+            (context.tenant_id, document_id, batch_size),
+        ).fetchall()
+        created = 0
+        for (page_id,) in pages:
+            created += connection.execute(
+                """
+                INSERT INTO f208_page_processing_jobs (id, tenant_id, page_id, mode)
+                VALUES (%s, %s, %s, 'ocr')
+                ON CONFLICT (tenant_id, page_id) DO NOTHING
+                """,
+                (uuid.uuid4(), context.tenant_id, page_id),
+            ).rowcount
+        return PageReconciliationResult(examined=len(pages), created=created)
 
 
 def claim_page_processing(
@@ -68,10 +137,10 @@ def claim_page_processing(
         FROM f208_page_processing_jobs AS j
         JOIN f201_document_pages AS p
           ON p.tenant_id = j.tenant_id AND p.id = j.page_id
-        WHERE j.tenant_id = %s
-          AND (j.state = 'pending' OR (j.state = 'leased' AND j.lease_until <= now()))
+        WHERE j.tenant_id = %s AND p.status = 'pendente'
+          AND (j.state = 'pending' OR (j.state = 'leased' AND j.lease_until <= clock_timestamp()))
         ORDER BY j.created_at, j.id
-        FOR UPDATE OF j SKIP LOCKED
+        FOR UPDATE OF j, p SKIP LOCKED
         LIMIT 1
         """,
         (tenant_id,),
@@ -140,23 +209,52 @@ def process_page_job(
     if session is None or session[0] != "local":
         raise PageProcessingUnsupported("processamento remoto exige reader seguro de objeto")
 
-    try:
+    # A página e a transição da tarefa são uma unidade: inclusive quando
+    # o chamador captura uma falha e confirma sua transação externa.
+    # O claim não muda a página para processando. Só pendente é elegível;
+    # revalidar e bloquear ambas as linhas preserva decisões feitas após o claim.
+    with connection.transaction():
+        owned = connection.execute(
+            """
+            SELECT j.id FROM f208_page_processing_jobs AS j
+            JOIN f201_document_pages AS p ON p.tenant_id = j.tenant_id AND p.id = j.page_id
+            WHERE j.id = %s AND j.tenant_id = %s AND j.page_id = %s
+              AND p.document_id = %s AND p.page_number = %s
+              AND p.status = 'pendente'
+              AND j.state = 'leased' AND j.fencing_token = %s
+              AND j.lease_until > clock_timestamp()
+            FOR UPDATE OF j, p
+            """,
+            (
+                job.job_id,
+                tenant_id,
+                job.page_id,
+                job.document_id,
+                job.page_number,
+                job.fencing_token,
+            ),
+        ).fetchone()
+        if owned is None:
+            raise ValueError("lease inválido ou estado da página alterado antes da leitura")
         text = _read_text_layer(
             _local_document_path(settings, tenant_id, document[1]), document[0], job.page_number
         )
         mode = select_processing_mode(text)
         if mode == "ocr":
             if not settings.ocr_tesseract_binary:
-                connection.execute(
+                blocked = connection.execute(
                     """
                     UPDATE f208_page_processing_jobs
                     SET state = 'blocked_ocr', lease_until = NULL,
                         last_error = 'OCR engine não configurado; página permanece pendente'
                     WHERE id = %s AND tenant_id = %s AND state = 'leased'
-                      AND fencing_token = %s
+                      AND fencing_token = %s AND lease_until > clock_timestamp()
+                    RETURNING id
                     """,
                     (job.job_id, tenant_id, job.fencing_token),
-                )
+                ).fetchone()
+                if blocked is None:
+                    raise ValueError("lease de processamento inválido ao registrar OCR bloqueado")
                 return "blocked_ocr"
             source_path = _local_document_path(settings, tenant_id, document[1])
             image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
@@ -187,12 +285,14 @@ def process_page_job(
             low_confidence = (
                 result.confidence is None or result.confidence < settings.ocr_min_confidence
             )
-            connection.execute(
+            published = connection.execute(
                 """
                 UPDATE f201_document_pages
                 SET status = %s, text_content = %s, text_source = 'ocr',
-                    ocr_confidence = %s, processed_at = now(), processing_error = %s
+                    ocr_confidence = %s, processed_at = clock_timestamp(), processing_error = %s
                 WHERE id = %s AND tenant_id = %s
+                  AND document_id = %s AND page_number = %s
+                  AND status = 'pendente'
                 """,
                 (
                     "ilegivel" if low_confidence else "pronta",
@@ -201,14 +301,18 @@ def process_page_job(
                     "confiança OCR abaixo do limiar" if low_confidence else None,
                     job.page_id,
                     tenant_id,
+                    job.document_id,
+                    job.page_number,
                 ),
-            )
+            ).rowcount
+            if published != 1:
+                raise ValueError("página não encontrada ao publicar OCR")
             updated = connection.execute(
                 """
                 UPDATE f208_page_processing_jobs
-                SET state = 'completed', completed_at = now(), lease_until = NULL
+                SET state = 'completed', completed_at = clock_timestamp(), lease_until = NULL
                 WHERE id = %s AND tenant_id = %s AND state = 'leased'
-                  AND fencing_token = %s AND lease_until > now()
+                  AND fencing_token = %s AND lease_until > clock_timestamp()
                 RETURNING id
                 """,
                 (job.job_id, tenant_id, job.fencing_token),
@@ -220,19 +324,21 @@ def process_page_job(
             """
             UPDATE f201_document_pages
             SET status = 'pronta', text_content = %s, text_source = 'text_layer',
-                ocr_confidence = 1, processed_at = now(), processing_error = NULL
+                ocr_confidence = 1, processed_at = clock_timestamp(), processing_error = NULL
             WHERE id = %s AND tenant_id = %s
+              AND document_id = %s AND page_number = %s
+              AND status = 'pendente'
             """,
-            (text, job.page_id, tenant_id),
+            (text, job.page_id, tenant_id, job.document_id, job.page_number),
         ).rowcount
         if updated != 1:
             raise ValueError("página não encontrada ao publicar camada de texto")
         completed = connection.execute(
             """
             UPDATE f208_page_processing_jobs
-            SET state = 'completed', completed_at = now(), lease_until = NULL
+            SET state = 'completed', completed_at = clock_timestamp(), lease_until = NULL
             WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s AND lease_until > now()
+              AND fencing_token = %s AND lease_until > clock_timestamp()
             RETURNING id
             """,
             (job.job_id, tenant_id, job.fencing_token),
@@ -240,14 +346,3 @@ def process_page_job(
         if completed is None:
             raise ValueError("lease de processamento expirou antes da publicação")
         return "completed"
-    except Exception as exc:
-        connection.execute(
-            """
-            UPDATE f208_page_processing_jobs
-            SET state = 'failed', lease_until = NULL, last_error = %s
-            WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s
-            """,
-            (str(exc)[:1000], job.job_id, tenant_id, job.fencing_token),
-        )
-        raise

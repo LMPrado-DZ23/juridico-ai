@@ -4,12 +4,17 @@ import hashlib
 import io
 import os
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
-from uuid import UUID
+from threading import Barrier
+from uuid import UUID, uuid4
 
 import psycopg
 import pytest
 from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 from test_cases_api import (  # noqa: F401
     TENANT_A,
     TENANT_B,
@@ -20,8 +25,11 @@ from test_cases_api import (  # noqa: F401
     f102_database,
 )
 
+import dz23_api.page_inventory as inventory_module
+import dz23_api.page_processing as processing_module
 import dz23_api.uploads as uploads_module
 from dz23_api.config import get_settings
+from dz23_api.ocr import OcrResult
 from dz23_api.page_inventory import (
     claim_page_inventory,
     enqueue_page_inventory,
@@ -32,6 +40,7 @@ from dz23_api.page_processing import (
     enqueue_page_processing,
     process_page_job,
 )
+from dz23_api.tenant_context import ROLE_SCOPES, TenantContext
 from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
@@ -509,15 +518,15 @@ def test_page_inventory_enumerates_pdf_without_marking_pages_ready(
 
 
 def test_selective_processing_blocks_ocr_without_marking_page_ready(
-    upload_database: None,
+    ap30_identity,
 ):
+    tenant_id, subject, case_id = ap30_identity
     pdf = io.BytesIO()
     writer = PdfWriter()
     writer.add_blank_page(width=612, height=792)
     writer.write(pdf)
     payload = pdf.getvalue()
-    case_id = _case_id(TENANT_A)
-    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    headers = _headers(subject=subject, tenant_id=tenant_id, scope="casos:write")
     created = _client().post(
         f"/api/v1/casos/{case_id}/uploads",
         headers={**headers, "Idempotency-Key": "f2-09-selective-ocr-01"},
@@ -536,19 +545,19 @@ def test_selective_processing_blocks_ocr_without_marking_page_ready(
     document_id = UUID(completed.json()["document_id"])
 
     with psycopg.connect(_runtime_url()) as conn:
-        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
-        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
-        inventory_job = enqueue_page_inventory(conn, TENANT_A, document_id)
-        inventory_claim = claim_page_inventory(conn, TENANT_A, "page-worker-a", lease_seconds=300)
+        conn.execute("SELECT set_config('app.user_id', %s, true)", (subject,))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
+        inventory_job = enqueue_page_inventory(conn, tenant_id, document_id)
+        inventory_claim = claim_page_inventory(conn, tenant_id, "page-worker-a", lease_seconds=300)
         assert inventory_claim is not None and inventory_claim.job_id == inventory_job
-        assert enumerate_page_inventory(conn, TENANT_A, inventory_claim, get_settings()) == 1
+        assert enumerate_page_inventory(conn, tenant_id, inventory_claim, get_settings()) == 1
         page_id = conn.execute(
             "SELECT id FROM f201_document_pages WHERE document_id = %s", (document_id,)
         ).fetchone()[0]
-        processing_job = enqueue_page_processing(conn, TENANT_A, page_id)
-        processing_claim = claim_page_processing(conn, TENANT_A, "ocr-worker-a", lease_seconds=300)
+        processing_job = enqueue_page_processing(conn, tenant_id, page_id)
+        processing_claim = claim_page_processing(conn, tenant_id, "ocr-worker-a", lease_seconds=300)
         assert processing_claim is not None and processing_claim.job_id == processing_job
-        assert process_page_job(conn, TENANT_A, processing_claim, get_settings()) == "blocked_ocr"
+        assert process_page_job(conn, tenant_id, processing_claim, get_settings()) == "blocked_ocr"
         page = conn.execute(
             "SELECT status, text_source FROM f201_document_pages WHERE id = %s", (page_id,)
         ).fetchone()
@@ -557,3 +566,678 @@ def test_selective_processing_blocks_ocr_without_marking_page_ready(
         ).fetchone()
     assert page == ("pendente", None)
     assert job_state == ("blocked_ocr",)
+
+
+@pytest.fixture
+def ap30_identity(upload_database):
+    """Empresa sintética própria: nenhuma tarefa de outro teste disputa o claim."""
+    tenant_id, case_id = uuid4(), uuid4()
+    subject = f"ap30-{uuid4()}"
+    with psycopg.connect(_admin_url()) as conn:
+        conn.execute(
+            "INSERT INTO f102_tenants (id, name) VALUES (%s, 'AP30 sintético')", (tenant_id,)
+        )
+        conn.execute(
+            "INSERT INTO f102_memberships (tenant_id, user_id, display_name, role) "
+            "VALUES (%s, %s, 'Pessoa sintética', 'advogado')",
+            (tenant_id, subject),
+        )
+        conn.execute(
+            "INSERT INTO f102_cases (id, tenant_id, title, status, priority) "
+            "VALUES (%s, %s, 'Caso sintético AP30', 'active', 'high')",
+            (case_id, tenant_id),
+        )
+    return tenant_id, subject, case_id
+
+
+@contextmanager
+def _ap30_context(identity):
+    tenant_id, subject, _ = identity
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", (subject,))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
+        role = conn.execute(
+            "SELECT role FROM f102_memberships WHERE tenant_id = %s AND user_id = %s AND is_active",
+            (tenant_id, subject),
+        ).fetchone()[0]
+        yield TenantContext(conn, subject, tenant_id, role, ROLE_SCOPES[role])
+
+
+def _ap30_pdf(identity, pages=3, text=False):
+    writer = PdfWriter()
+    for _ in range(pages):
+        page = writer.add_blank_page(width=612, height=792)
+        if text:
+            font = DictionaryObject(
+                {
+                    NameObject("/Type"): NameObject("/Font"),
+                    NameObject("/Subtype"): NameObject("/Type1"),
+                    NameObject("/BaseFont"): NameObject("/Helvetica"),
+                }
+            )
+            page[NameObject("/Resources")] = DictionaryObject(
+                {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})}
+            )
+            stream = DecodedStreamObject()
+            stream.set_data(
+                b"BT /F1 12 Tf 30 700 Td (Documento sintetico AP30 para leitura.) Tj ET"
+            )
+            page[NameObject("/Contents")] = stream
+    output = io.BytesIO()
+    writer.write(output)
+    payload = output.getvalue()
+    tenant_id, subject, case_id = identity
+    headers = _headers(subject=subject, tenant_id=tenant_id, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": f"ap30-{uuid4()}"},
+        json={
+            "file_name": "ap30.pdf",
+            "size_bytes": len(payload),
+            "total_parts": (len(payload) + 1023) // 1024,
+        },
+    )
+    assert created.status_code == 201, created.text
+    upload_id = created.json()["id"]
+    for index, offset in enumerate(range(0, len(payload), 1024), 1):
+        assert (
+            _client()
+            .put(
+                f"/api/v1/uploads/{upload_id}/parts/{index}",
+                headers=headers,
+                content=payload[offset : offset + 1024],
+            )
+            .status_code
+            == 200
+        )
+    response = _client().post(f"/api/v1/uploads/{upload_id}/complete", headers=headers)
+    assert response.status_code == 200, response.text
+    return UUID(response.json()["document_id"])
+
+
+def _ap30_claim(identity, document_id):
+    with _ap30_context(identity) as context:
+        job_id = enqueue_page_inventory(context.connection, context.tenant_id, document_id)
+        job = claim_page_inventory(context.connection, context.tenant_id, "ap30")
+        assert job is not None and job.job_id == job_id
+    return job
+
+
+def _ap30_rows(context, document_id):
+    return context.connection.execute(
+        "SELECT p.id, p.page_number, p.status, j.id, j.state, j.last_error, j.attempts "
+        "FROM f201_document_pages p LEFT JOIN f208_page_processing_jobs j "
+        "ON j.tenant_id = p.tenant_id AND j.page_id = p.id "
+        "WHERE p.document_id = %s ORDER BY p.page_number",
+        (document_id,),
+    ).fetchall()
+
+
+def _ap30_legacy_pages(identity, count=5):
+    document_id = _ap30_pdf(identity, pages=count)
+    with _ap30_context(identity) as context:
+        context.connection.execute(
+            "UPDATE f201_documents SET status = 'enumerado' WHERE id = %s", (document_id,)
+        )
+        for number in range(1, count + 1):
+            context.connection.execute(
+                "INSERT INTO f201_document_pages "
+                "(id, tenant_id, document_id, page_number, status) "
+                "VALUES (%s, %s, %s, %s, 'pendente')",
+                (uuid4(), context.tenant_id, document_id, number),
+            )
+    return document_id
+
+
+def test_ap30_a01_inventory_publishes_one_job_per_page(ap30_identity):
+    document = _ap30_pdf(ap30_identity)
+    job = _ap30_claim(ap30_identity, document)
+    with _ap30_context(ap30_identity) as context:
+        assert (
+            enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+            == 3
+        )
+    with _ap30_context(ap30_identity) as context:
+        rows = _ap30_rows(context, document)
+        assert [row[1] for row in rows] == [1, 2, 3]
+        assert all(row[2] == "pendente" and row[3] and row[4] == "pending" for row in rows)
+
+
+@pytest.mark.parametrize("sql_error", [False, True])
+def test_ap30_a02_partial_publication_rolls_back_even_when_caller_catches(
+    ap30_identity, monkeypatch, sql_error
+):
+    document = _ap30_pdf(ap30_identity)
+    job = _ap30_claim(ap30_identity, document)
+    original = processing_module.enqueue_page_processing
+    calls = 0
+
+    def interrupted(*args):
+        nonlocal calls
+        result = original(*args)
+        calls += 1
+        if calls == 2:
+            if sql_error:
+                args[0].execute("SELECT 1 / 0")
+            raise RuntimeError("interrupção sintética")
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(inventory_module, "enqueue_page_processing", interrupted)
+        with _ap30_context(ap30_identity) as context:
+            expected_error = psycopg.errors.DivisionByZero if sql_error else RuntimeError
+            with pytest.raises(expected_error):
+                enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+            assert _ap30_rows(context, document) == []
+            assert context.connection.execute(
+                "SELECT status FROM f201_documents WHERE id = %s", (document,)
+            ).fetchone() == ("aceito",)
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_rows(context, document) == []
+        assert (
+            enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+            == 3
+        )
+
+
+@pytest.mark.parametrize(
+    "state", ["pending", "leased", "completed", "failed", "blocked_ocr", "cancelled"]
+)
+def test_ap30_a03_enqueue_preserves_existing_job(ap30_identity, state):
+    document = _ap30_legacy_pages(ap30_identity, count=1)
+    with _ap30_context(ap30_identity) as context:
+        conn = context.connection
+        page_id = _ap30_rows(context, document)[0][0]
+        job_id = enqueue_page_processing(conn, context.tenant_id, page_id)
+        conn.execute(
+            "UPDATE f208_page_processing_jobs SET state = %s, last_error = 'motivo sintético', "
+            "attempts = 2, fencing_token = 7, worker_id = 'original', "
+            "lease_until = now() + interval '1 minute', completed_at = now() WHERE id = %s",
+            (state, job_id),
+        )
+        before = conn.execute(
+            "SELECT * FROM f208_page_processing_jobs WHERE id = %s", (job_id,)
+        ).fetchone()
+        for _ in range(3):
+            assert enqueue_page_processing(conn, context.tenant_id, page_id) == job_id
+            result = processing_module.reconcile_page_processing(context, document, batch_size=1)
+            assert result.created == 0
+        assert (
+            conn.execute(
+                "SELECT * FROM f208_page_processing_jobs WHERE id = %s", (job_id,)
+            ).fetchone()
+            == before
+        )
+        inventory_id = enqueue_page_inventory(conn, context.tenant_id, document)
+        conn.execute(
+            "UPDATE f207_page_inventory_jobs SET state = 'failed', "
+            "last_error = 'preservar' WHERE id = %s",
+            (inventory_id,),
+        )
+        assert enqueue_page_inventory(conn, context.tenant_id, document) == inventory_id
+        assert conn.execute(
+            "SELECT state, last_error FROM f207_page_inventory_jobs WHERE id = %s", (inventory_id,)
+        ).fetchone() == ("failed", "preservar")
+
+
+def test_ap30_a04_reconcile_bounded_batches_without_skipping(ap30_identity):
+    document = _ap30_legacy_pages(ap30_identity)
+    for expected in (2, 2, 1, 0):
+        with _ap30_context(ap30_identity) as context:
+            result = processing_module.reconcile_page_processing(context, document, batch_size=2)
+            assert result.examined == result.created == expected
+    with _ap30_context(ap30_identity) as context:
+        assert len({row[3] for row in _ap30_rows(context, document)}) == 5
+
+
+@pytest.mark.parametrize("rollback_first", [False, True])
+def test_ap30_a05_concurrent_reconciliation_is_unique(ap30_identity, rollback_first):
+    document = _ap30_legacy_pages(ap30_identity, count=6)
+    barrier = Barrier(2, timeout=10)
+
+    def reconcile(index):
+        with _ap30_context(ap30_identity) as context:
+            context.connection.execute("SET LOCAL statement_timeout = '10s'")
+            barrier.wait()
+            result = processing_module.reconcile_page_processing(context, document, batch_size=3)
+            barrier.wait()  # Ambos mantêm os locks até terminar a seleção do outro.
+            if rollback_first and index == 0:
+                context.connection.rollback()
+            return result.created
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(reconcile, index) for index in range(2)]
+        assert sorted(f.result(timeout=20) for f in futures) == [3, 3]
+    with _ap30_context(ap30_identity) as context:
+        missing = processing_module.reconcile_page_processing(context, document, batch_size=6)
+        assert missing.created == (3 if rollback_first else 0)
+        rows = _ap30_rows(context, document)
+        assert len(rows) == len({row[3] for row in rows}) == 6
+
+
+def test_ap30_a06_expired_claim_recovers_without_partial_publication(ap30_identity):
+    document = _ap30_pdf(ap30_identity)
+    first = _ap30_claim(ap30_identity, document)
+    with _ap30_context(ap30_identity) as context:
+        context.connection.execute(
+            "UPDATE f207_page_inventory_jobs SET lease_until = now() - interval '1 second' "
+            "WHERE id = %s",
+            (first.job_id,),
+        )
+    with _ap30_context(ap30_identity) as context:
+        second = claim_page_inventory(context.connection, context.tenant_id, "recovery")
+        assert second.fencing_token > first.fencing_token
+    with _ap30_context(ap30_identity) as context:
+        with pytest.raises(ValueError, match="lease"):
+            enumerate_page_inventory(context.connection, context.tenant_id, first, get_settings())
+        assert _ap30_rows(context, document) == []
+    with _ap30_context(ap30_identity) as context:
+        enumerate_page_inventory(context.connection, context.tenant_id, second, get_settings())
+    with _ap30_context(ap30_identity) as context:
+        before = _ap30_rows(context, document)
+        with pytest.raises(ValueError, match="lease"):
+            enumerate_page_inventory(context.connection, context.tenant_id, first, get_settings())
+        assert _ap30_rows(context, document) == before
+
+
+def test_ap30_a07_real_text_processing_without_manual_enqueue(ap30_identity):
+    document = _ap30_pdf(ap30_identity, pages=1, text=True)
+    job = _ap30_claim(ap30_identity, document)
+    with _ap30_context(ap30_identity) as context:
+        enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+    with _ap30_context(ap30_identity) as context:
+        processing = claim_page_processing(context.connection, context.tenant_id, "text")
+        assert processing is not None
+        assert (
+            process_page_job(context.connection, context.tenant_id, processing, get_settings())
+            == "completed"
+        )
+    with _ap30_context(ap30_identity) as context:
+        assert context.connection.execute(
+            "SELECT status, text_content FROM f201_document_pages WHERE document_id = %s",
+            (document,),
+        ).fetchone() == ("pronta", "Documento sintetico AP30 para leitura.")
+
+
+def test_ap30_a08_missing_ocr_remains_blocked_with_reason(ap30_identity):
+    document = _ap30_pdf(ap30_identity, pages=1)
+    job = _ap30_claim(ap30_identity, document)
+    settings = get_settings().model_copy(update={"ocr_tesseract_binary": None})
+    with _ap30_context(ap30_identity) as context:
+        enumerate_page_inventory(context.connection, context.tenant_id, job, settings)
+        processing = claim_page_processing(context.connection, context.tenant_id, "ocr")
+        assert processing is not None
+        assert (
+            process_page_job(context.connection, context.tenant_id, processing, settings)
+            == "blocked_ocr"
+        )
+        before = _ap30_rows(context, document)
+        assert before[0][2] == "pendente" and before[0][5]
+        for _ in range(3):
+            assert processing_module.reconcile_page_processing(context, document).created == 0
+        assert _ap30_rows(context, document) == before
+
+
+def test_ap30_a09_reconciliation_respects_context_and_role(ap30_identity):
+    document = _ap30_legacy_pages(ap30_identity, count=1)
+    with _ap30_context((TENANT_B, "user-b", _case_id(TENANT_B))) as context:
+        assert processing_module.reconcile_page_processing(context, document).created == 0
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_rows(context, document)[0][3] is None
+        with pytest.raises(PermissionError):
+            processing_module.reconcile_page_processing(
+                replace(context, scopes=frozenset()), document
+            )
+        with pytest.raises(PermissionError):
+            processing_module.reconcile_page_processing(
+                replace(context, tenant_id=TENANT_B), document
+            )
+        assert processing_module.reconcile_page_processing(context, document).created == 1
+
+
+@pytest.mark.parametrize("limit", [0, -1, 1001, True, 1.5])
+def test_ap30_reconciliation_rejects_invalid_batch(ap30_identity, limit):
+    with _ap30_context(ap30_identity) as context:
+        with pytest.raises(ValueError):
+            processing_module.reconcile_page_processing(context, uuid4(), batch_size=limit)
+
+
+def test_ap30_outer_rollback_preserves_claim_for_retry(ap30_identity):
+    document = _ap30_pdf(ap30_identity)
+    job = _ap30_claim(ap30_identity, document)
+    with pytest.raises(RuntimeError, match="antes do commit"):
+        with _ap30_context(ap30_identity) as context:
+            enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+            raise RuntimeError("interrupção sintética antes do commit")
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_rows(context, document) == []
+        assert context.connection.execute(
+            "SELECT state FROM f207_page_inventory_jobs WHERE id = %s", (job.job_id,)
+        ).fetchone() == ("leased",)
+        assert (
+            enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+            == 3
+        )
+
+
+def test_ap30_expiration_during_publication_rolls_back(ap30_identity, monkeypatch):
+    document = _ap30_pdf(ap30_identity, pages=1)
+    job = _ap30_claim(ap30_identity, document)
+    original = processing_module.enqueue_page_processing
+
+    def expire_after_enqueue(connection, tenant_id, page_id):
+        result = original(connection, tenant_id, page_id)
+        connection.execute(
+            "UPDATE f207_page_inventory_jobs "
+            "SET lease_until = clock_timestamp() - interval '1 microsecond' WHERE id = %s",
+            (job.job_id,),
+        )
+        return result
+
+    monkeypatch.setattr(inventory_module, "enqueue_page_processing", expire_after_enqueue)
+    with _ap30_context(ap30_identity) as context:
+        with pytest.raises(ValueError, match="lease.*expirou"):
+            enumerate_page_inventory(context.connection, context.tenant_id, job, get_settings())
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_rows(context, document) == []
+        assert context.connection.execute(
+            "SELECT status FROM f201_documents WHERE id = %s", (document,)
+        ).fetchone() == ("aceito",)
+
+
+def test_ap30_reconciliation_preserves_non_pending_pages(ap30_identity):
+    document = _ap30_legacy_pages(ap30_identity, count=5)
+    with _ap30_context(ap30_identity) as context:
+        for number, status in enumerate(("pronta", "falhou", "ilegivel", "processando"), 1):
+            context.connection.execute(
+                "UPDATE f201_document_pages SET status = %s "
+                "WHERE document_id = %s AND page_number = %s",
+                (status, document, number),
+            )
+        before = _ap30_rows(context, document)
+        result = processing_module.reconcile_page_processing(context, document)
+        assert result.examined == result.created == 1
+        after = _ap30_rows(context, document)
+        assert before[:4] == after[:4]
+        assert after[4][3] is not None
+
+
+def _ap30_processing_fixture(identity, mode, monkeypatch):
+    document = _ap30_pdf(identity, pages=1, text=mode == "text")
+    inventory = _ap30_claim(identity, document)
+    settings = get_settings().model_copy(update={"ocr_tesseract_binary": None})
+    if mode == "ocr":
+        # O banco e o PDF são reais; só a resposta do adaptador OCR é sintética.
+        settings = settings.model_copy(update={"ocr_tesseract_binary": "adaptador-sintetico"})
+        monkeypatch.setattr(
+            processing_module.TesseractOcrEngine,
+            "recognize",
+            lambda self, image_path: OcrResult("Texto OCR sintético AP30", 0.99, ()),
+        )
+    with _ap30_context(identity) as context:
+        enumerate_page_inventory(context.connection, context.tenant_id, inventory, settings)
+        job = claim_page_processing(context.connection, context.tenant_id, "ap30-ri01")
+        assert job is not None
+    return document, job, settings
+
+
+@pytest.mark.parametrize("status", ["pronta", "ilegivel", "processando", "falhou"])
+@pytest.mark.parametrize("mode", ["text", "ocr", "blocked"])
+def test_ap30_page_state_changed_after_claim_is_preserved(ap30_identity, monkeypatch, status, mode):
+    _, job, settings = _ap30_processing_fixture(ap30_identity, mode, monkeypatch)
+    # Outra transação confirma uma decisão sobre a página após o claim.
+    with _ap30_context(ap30_identity) as other:
+        other.connection.execute(
+            "UPDATE f201_document_pages SET status = %s, text_content = 'revisão preservada', "
+            "text_source = 'ocr', ocr_confidence = 0.5, processed_at = clock_timestamp(), "
+            "processing_error = 'decisão sintética' WHERE id = %s",
+            (status, job.page_id),
+        )
+        before = _ap30_processing_snapshot(other, job)
+    with _ap30_context(ap30_identity) as context:
+        with pytest.raises(ValueError, match="página|lease"):
+            process_page_job(context.connection, context.tenant_id, job, settings)
+        assert _ap30_processing_snapshot(context, job) == before
+    # A captura do erro e o commit externo não podem publicar nenhum resultado.
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, job) == before
+
+
+@pytest.mark.parametrize("status", ["pronta", "ilegivel", "processando", "falhou"])
+@pytest.mark.parametrize("state", ["pending", "leased"])
+def test_ap30_page_claim_skips_changed_pages(ap30_identity, monkeypatch, status, state):
+    _, job, _ = _ap30_processing_fixture(ap30_identity, "text", monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        context.connection.execute(
+            "UPDATE f201_document_pages SET status = %s WHERE id = %s", (status, job.page_id)
+        )
+        context.connection.execute(
+            "UPDATE f208_page_processing_jobs SET state = %s, "
+            "lease_until = clock_timestamp() - interval '1 second' WHERE id = %s",
+            (state, job.job_id),
+        )
+        before = _ap30_processing_snapshot(context, job)
+    with _ap30_context(ap30_identity) as context:
+        assert claim_page_processing(context.connection, context.tenant_id, "concorrente") is None
+        assert _ap30_processing_snapshot(context, job) == before
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, job) == before
+
+
+@pytest.mark.parametrize("mode", ["text", "ocr", "blocked"])
+def test_ap30_page_and_job_locked_during_read(ap30_identity, monkeypatch, mode):
+    _, job, settings = _ap30_processing_fixture(ap30_identity, mode, monkeypatch)
+    original = processing_module._read_text_layer
+    checked = False
+
+    def read_while_other_connection_checks_locks(*args):
+        nonlocal checked
+        with _ap30_context(ap30_identity) as other:
+            for query, row_id in [
+                ("SELECT id FROM f201_document_pages WHERE id = %s FOR UPDATE NOWAIT", job.page_id),
+                (
+                    "SELECT id FROM f208_page_processing_jobs WHERE id = %s FOR UPDATE NOWAIT",
+                    job.job_id,
+                ),
+            ]:
+                with pytest.raises(psycopg.errors.LockNotAvailable):
+                    with other.connection.transaction():
+                        other.connection.execute(query, (row_id,))
+        checked = True
+        return original(*args)
+
+    monkeypatch.setattr(
+        processing_module, "_read_text_layer", read_while_other_connection_checks_locks
+    )
+    with _ap30_context(ap30_identity) as context:
+        expected = "blocked_ocr" if mode == "blocked" else "completed"
+        assert process_page_job(context.connection, context.tenant_id, job, settings) == expected
+    assert checked
+    with _ap30_context(ap30_identity) as context:
+        assert context.connection.execute(
+            "SELECT id FROM f201_document_pages WHERE id = %s FOR UPDATE NOWAIT", (job.page_id,)
+        ).fetchone() == (job.page_id,)
+
+
+def test_ap30_page_claim_skips_locked_page(ap30_identity, monkeypatch):
+    _, job, _ = _ap30_processing_fixture(ap30_identity, "text", monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        context.connection.execute(
+            "UPDATE f208_page_processing_jobs SET state = 'pending' WHERE id = %s", (job.job_id,)
+        )
+    with _ap30_context(ap30_identity) as holder:
+        holder.connection.execute(
+            "SELECT id FROM f201_document_pages WHERE id = %s FOR UPDATE", (job.page_id,)
+        )
+        before = _ap30_processing_snapshot(holder, job)
+        with _ap30_context(ap30_identity) as contender:
+            contender.connection.execute("SET LOCAL statement_timeout = '2s'")
+            assert (
+                claim_page_processing(contender.connection, contender.tenant_id, "concorrente")
+                is None
+            )
+        assert _ap30_processing_snapshot(holder, job) == before
+    with _ap30_context(ap30_identity) as context:
+        claimed = claim_page_processing(context.connection, context.tenant_id, "após liberação")
+        assert claimed is not None and claimed.page_id == job.page_id
+
+
+def _ap30_processing_snapshot(context, job):
+    return (
+        context.connection.execute(
+            "SELECT * FROM f201_document_pages WHERE id = %s", (job.page_id,)
+        ).fetchone(),
+        context.connection.execute(
+            "SELECT * FROM f208_page_processing_jobs WHERE id = %s", (job.job_id,)
+        ).fetchone(),
+    )
+
+
+@pytest.mark.parametrize("mode", ["text", "ocr", "blocked"])
+def test_ap30_ri01_superseded_processing_cannot_publish(ap30_identity, monkeypatch, mode):
+    _, first, settings = _ap30_processing_fixture(ap30_identity, mode, monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        context.connection.execute(
+            "UPDATE f208_page_processing_jobs SET lease_until = now() - interval '1 second' "
+            "WHERE id = %s",
+            (first.job_id,),
+        )
+    with _ap30_context(ap30_identity) as context:
+        second = claim_page_processing(context.connection, context.tenant_id, "retomada")
+        assert second.fencing_token > first.fencing_token
+        before = _ap30_processing_snapshot(context, second)
+    with _ap30_context(ap30_identity) as context:
+        with pytest.raises(ValueError, match="lease"):
+            process_page_job(context.connection, context.tenant_id, first, settings)
+        assert _ap30_processing_snapshot(context, second) == before
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, second) == before
+        expected = "blocked_ocr" if mode == "blocked" else "completed"
+        assert process_page_job(context.connection, context.tenant_id, second, settings) == expected
+
+
+@pytest.mark.parametrize("mode", ["text", "ocr", "blocked"])
+def test_ap30_ri01_deadline_uses_current_database_clock(ap30_identity, monkeypatch, mode):
+    _, job, settings = _ap30_processing_fixture(ap30_identity, mode, monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        # Prazo posterior ao início da transação, mas anterior à publicação.
+        # Sem sleeps: distingue clock_timestamp() de now() de forma determinística.
+        context.connection.execute(
+            "UPDATE f208_page_processing_jobs SET lease_until = clock_timestamp() WHERE id = %s",
+            (job.job_id,),
+        )
+        assert context.connection.execute(
+            "SELECT lease_until > now(), lease_until < clock_timestamp() "
+            "FROM f208_page_processing_jobs WHERE id = %s",
+            (job.job_id,),
+        ).fetchone() == (True, True)
+        before = _ap30_processing_snapshot(context, job)
+        with pytest.raises(ValueError, match="lease"):
+            process_page_job(context.connection, context.tenant_id, job, settings)
+        assert _ap30_processing_snapshot(context, job) == before
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, job) == before
+
+
+@pytest.mark.parametrize("mode", ["text", "ocr"])
+@pytest.mark.parametrize("fault", ["python", "sql", "expiration"])
+def test_ap30_ri01_publication_fault_rolls_back_page_and_job(
+    ap30_identity, monkeypatch, mode, fault
+):
+    _, job, settings = _ap30_processing_fixture(ap30_identity, mode, monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        conn = context.connection
+        before = _ap30_processing_snapshot(context, job)
+        original_cursor = conn.cursor_factory
+        triggered = False
+
+        class InterruptedCursor(psycopg.Cursor):
+            def execute(self, query, params=None, **kwargs):
+                nonlocal triggered
+                result = super().execute(query, params, **kwargs)
+                if not triggered and "UPDATE f201_document_pages" in str(query):
+                    triggered = True
+                    if fault == "sql":
+                        conn.execute("SELECT 1 / 0")
+                    if fault == "python":
+                        raise RuntimeError("interrupção sintética após gravar página")
+                    conn.execute(
+                        "UPDATE f208_page_processing_jobs "
+                        "SET lease_until = clock_timestamp() WHERE id = %s",
+                        (job.job_id,),
+                    )
+                return result
+
+        conn.cursor_factory = InterruptedCursor
+        expected = {
+            "python": RuntimeError,
+            "sql": psycopg.errors.DivisionByZero,
+            "expiration": ValueError,
+        }[fault]
+        try:
+            with pytest.raises(expected):
+                process_page_job(conn, context.tenant_id, job, settings)
+        finally:
+            conn.cursor_factory = original_cursor
+        assert triggered
+        assert _ap30_processing_snapshot(context, job) == before
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, job) == before
+        assert process_page_job(context.connection, context.tenant_id, job, settings) == "completed"
+
+
+def test_ap30_ri01_blocked_transition_requires_updated_row(ap30_identity, monkeypatch):
+    _, job, settings = _ap30_processing_fixture(ap30_identity, "blocked", monkeypatch)
+    with _ap30_context(ap30_identity) as context:
+        conn = context.connection
+        before = _ap30_processing_snapshot(context, job)
+        original_cursor = conn.cursor_factory
+        triggered = False
+
+        class ChangedStateCursor(psycopg.Cursor):
+            def execute(self, query, params=None, **kwargs):
+                nonlocal triggered
+                if not triggered and "SET state = 'blocked_ocr'" in str(query):
+                    triggered = True
+                    conn.execute(
+                        "UPDATE f208_page_processing_jobs SET state = 'cancelled' WHERE id = %s",
+                        (job.job_id,),
+                    )
+                return super().execute(query, params, **kwargs)
+
+        conn.cursor_factory = ChangedStateCursor
+        try:
+            with pytest.raises(ValueError, match="lease"):
+                process_page_job(conn, context.tenant_id, job, settings)
+        finally:
+            conn.cursor_factory = original_cursor
+        assert triggered
+        assert _ap30_processing_snapshot(context, job) == before
+    with _ap30_context(ap30_identity) as context:
+        assert _ap30_processing_snapshot(context, job) == before
+
+
+@pytest.mark.parametrize("change", ["inactive", "read_only", "identity"])
+def test_ap30_ri02_reconciliation_rechecks_persisted_membership(ap30_identity, change):
+    document = _ap30_legacy_pages(ap30_identity, count=1)
+    with _ap30_context(ap30_identity) as context:
+        before = _ap30_rows(context, document)
+        if change == "identity":
+            # Contexto de aplicação desatualizado não pode reutilizar outra identidade.
+            checked_context = replace(context, subject="outra-identidade-sintetica")
+        else:
+            checked_context = context
+            with psycopg.connect(_admin_url()) as admin:
+                admin.execute(
+                    "UPDATE f102_memberships SET is_active = %s, role = %s "
+                    "WHERE tenant_id = %s AND user_id = %s",
+                    (
+                        change != "inactive",
+                        "leitor_cliente" if change == "read_only" else "advogado",
+                        context.tenant_id,
+                        context.subject,
+                    ),
+                )
+        with pytest.raises(PermissionError):
+            processing_module.reconcile_page_processing(checked_context, document)
+        assert _ap30_rows(context, document) == before
