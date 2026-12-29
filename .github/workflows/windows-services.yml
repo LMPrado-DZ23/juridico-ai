@@ -55,14 +55,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Obter e conferir pacotes fixados
         run: |
-          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/dz23-downloads" | Out-Null
-          python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination "$env:RUNNER_TEMP/dz23-prepared" --cache "$env:RUNNER_TEMP/dz23-downloads"
+          New-Item -ItemType Directory -Path "$env:TEMP/dz23-downloads" | Out-Null
+          python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination "$env:TEMP/dz23-prepared" --cache "$env:TEMP/dz23-downloads"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar GoTrue e testar listener Windows
         run: |
-          & ./programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared "$env:RUNNER_TEMP/dz23-prepared" -Cache "$env:RUNNER_TEMP/dz23-downloads" -Destination "$env:RUNNER_TEMP/dz23-auth"
+          & ./programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared "$env:TEMP/dz23-prepared" -Cache "$env:TEMP/dz23-downloads" -Destination "$env:TEMP/dz23-auth"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Provar serviços reais com dados sintéticos
         run: |
-          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:RUNNER_TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:RUNNER_TEMP/dz23-auth/gotrue.exe" --postgrest "$env:RUNNER_TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:RUNNER_TEMP/dz23-auth/gotrue-migrations"
+          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:TEMP/dz23-auth/gotrue.exe" --postgrest "$env:TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:TEMP/dz23-auth/gotrue-migrations"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
