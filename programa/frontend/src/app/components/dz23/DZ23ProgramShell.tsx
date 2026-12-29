@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     Bot,
     CheckCircle2,
@@ -20,7 +20,9 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
-import { createProject, uploadProjectDocuments } from "@/app/lib/mikeApi";
+import { createProject, listProjects, uploadProjectDocuments } from "@/app/lib/mikeApi";
+
+type LocalCase = { id: string; name: string };
 
 type Screen = "inicio" | "casos" | "novo" | "ia" | "config" | "caso";
 type CaseStage = "documentos" | "inventario" | "provas" | "debate" | "pedidos" | "peca" | "aprovacoes" | "pronta";
@@ -52,6 +54,26 @@ export function DZ23ProgramShell() {
     const [caseCreated, setCaseCreated] = useState(false);
     const [caseId, setCaseId] = useState<string | null>(null);
     const [caseStage, setCaseStage] = useState<CaseStage>("documentos");
+    const [cases, setCases] = useState<LocalCase[]>([]);
+    const [casesLoading, setCasesLoading] = useState(true);
+    const [casesError, setCasesError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        listProjects()
+            .then((projects) => {
+                if (!active) return;
+                setCases(projects.map((project) => ({ id: project.id, name: project.name })));
+                setCaseCreated(projects.length > 0);
+            })
+            .catch(() => {
+                if (active) setCasesError("Não foi possível carregar os casos deste computador.");
+            })
+            .finally(() => {
+                if (active) setCasesLoading(false);
+            });
+        return () => { active = false; };
+    }, []);
 
     const filteredNavigation = useMemo(
         () => navigation.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
@@ -68,6 +90,7 @@ export function DZ23ProgramShell() {
         const project = await createProject(name, undefined, area);
         setCaseId(project.id);
         setCaseCreated(true);
+        setCases((current) => [...current.filter((item) => item.id !== project.id), { id: project.id, name: project.name }]);
         setCaseStage("documentos");
         go("caso");
     };
@@ -115,7 +138,7 @@ export function DZ23ProgramShell() {
 
                 <section className="dz23-content" aria-live="polite">
                     {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} />}
-                    {screen === "casos" && <CasesScreen onNavigate={go} caseCreated={caseCreated} />}
+                    {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={(id) => { setCaseId(id); setCaseCreated(true); setCaseStage("documentos"); go("caso"); }} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
                     {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
                     {screen === "ia" && <ConnectAiScreen />}
@@ -144,7 +167,9 @@ function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNaviga
     </div>;
 }
 
-function CasesScreen({ onNavigate, caseCreated }: { onNavigate: (screen: Screen) => void; caseCreated: boolean }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Casos</h2><p>{caseCreated ? "Caso criado neste computador." : "Neste computador, ainda não há casos disponíveis."}</p></div><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Novo caso</button></div>{caseCreated ? <div className="dz23-case-row"><div><span className="dz23-kicker">CASO LOCAL</span><h3>Caso criado por você</h3><p>Os autos ainda não foram anexados.</p></div><button type="button" className="dz23-secondary" onClick={() => onNavigate("caso")}>Abrir caso</button></div> : <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso criado</h3><p>Crie o primeiro caso para começar a organizar autos e evidências.</p><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>Criar caso</button></div>}</div>; }
+function CasesScreen({ onNavigate, cases, loading, error, onOpen }: { onNavigate: (screen: Screen) => void; cases: LocalCase[]; loading: boolean; error: string | null; onOpen: (id: string) => void }) {
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Casos</h2><p>{loading ? "Carregando seus casos…" : cases.length ? `${cases.length} caso(s) disponível(is) neste computador.` : "Neste computador, ainda não há casos disponíveis."}</p></div><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Novo caso</button></div>{error && <p className="dz23-error" role="alert">{error}</p>}{loading ? <div className="dz23-empty-state"><p>Carregando casos…</p></div> : cases.length > 0 ? <div className="dz23-stack">{cases.map((item) => <div className="dz23-case-row" key={item.id}><div><span className="dz23-kicker">CASO</span><h3>{item.name}</h3><p>Os autos e documentos permanecem sob as permissões do servidor.</p></div><button type="button" className="dz23-secondary" onClick={() => onOpen(item.id)}>Abrir caso</button></div>)}</div> : <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso criado</h3><p>Crie o primeiro caso para começar a organizar autos e evidências.</p><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>Criar caso</button></div>}</div>;
+}
 
 function NewCaseScreen({ onNavigate, onCreate }: { onNavigate: (screen: Screen) => void; onCreate: (name: string, area: string) => Promise<void> }) {
     const [busy, setBusy] = useState(false);

@@ -3,16 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject } = vi.hoisted(() => ({ createProject: vi.fn() }));
+const { createProject, listProjects } = vi.hoisted(() => ({ createProject: vi.fn(), listProjects: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
+    listProjects,
     uploadProjectDocuments: vi.fn(),
 }));
 
 describe("DZ23ProgramShell", () => {
     beforeEach(() => {
         createProject.mockReset();
-        createProject.mockResolvedValue({ id: "case-local-1" });
+        listProjects.mockReset();
+        listProjects.mockResolvedValue([]);
+        createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
     });
     it("navega do primeiro uso até o fluxo do caso e mantém travas humanas", async () => {
         const user = userEvent.setup();
@@ -47,5 +50,17 @@ describe("DZ23ProgramShell", () => {
 
         await user.click(screen.getByRole("button", { name: "Como usar esta tela" }));
         expect(screen.getByRole("dialog", { name: "Sofia" })).toBeInTheDocument();
+    });
+
+    it("reabre um caso persistido pelo contrato de listagem", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-persisted-1", name: "Cliente salvo contra Parte salva" }]);
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        expect(await screen.findByRole("heading", { name: "Cliente salvo contra Parte salva" })).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        expect(screen.getByRole("heading", { name: "Caso criado por você" })).toBeInTheDocument();
+        expect(listProjects).toHaveBeenCalledTimes(1);
     });
 });
