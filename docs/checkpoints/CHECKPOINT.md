@@ -73,6 +73,8 @@ Diagnóstico do runner Windows: o run `52487383667` revelou que o PostgreSQL rec
 
 O run `52489786488` também não devolveu status dentro de 120 segundos e o runner encerrou o processo órfão. O próximo wrapper explicita `call` e registra um marcador de início, para separar falha de invocação de processo restrito travado. G-BASE permanece aberto.
 
+O run `52490997457` confirmou `wrapper=started`, mas o Node não encerrou em 120 segundos sob o token restrito. O workflow agora imprime a saída sanitizada acumulada antes do timeout para localizar a espera; G-BASE permanece aberto.
+
 Checkpoint de diagnóstico da saída não classificada — 29/12/2026: o smoke passou a preservar apenas uma linha sanitizada da saída do processo, com caminhos, URLs, e-mails e identificadores mascarados. Saída sem categoria recebe `unclassified_output` e bloqueia retry automático. O teste de regressão não encontrou valores sensíveis na saída; a suíte nativa focal permaneceu em 38/38 PASS. A causa do PostgreSQL aguarda o próximo run Windows.
 
 Checkpoint de reidentificação do add-in Word — 29/12/2026: manifest, títulos, nome do provedor, logo, aviso fora do Word e mensagens visíveis de autenticação, conversa, skills, playbooks, ações rápidas, configurações e edição foram alinhados a DZ23 Jurídico.IA. XML do manifest PASS, `node --check` do host PASS e `npm.cmd run test:server --prefix programa/word-addin` PASS (4/4). O `typecheck` do add-in ficou NOT_VERIFIED porque o checkout não tem `tsc` instalado e não foi instalada dependência nova. Chaves de storage, imports `@mike/*`, identificadores internos e canais de compatibilidade permanecem preservados.

@@ -85,6 +85,7 @@ jobs:
           }
           if (-not $finished) {
             $startedText = if (Test-Path -LiteralPath $started) { (Get-Content -LiteralPath $started -Raw).Trim() } else { 'não iniciado' }
+            if (Test-Path -LiteralPath $output) { Get-Content -LiteralPath $output }
             throw "O smoke não devolveu o status no prazo; wrapper=$startedText."
           }
           Get-Content -LiteralPath $output

@@ -56,4 +56,6 @@ Diagnóstico do runner Windows — run `52487383667`: a saída sanitizada revelo
 
 Run `52489786488`: a espera de 120 segundos também não recebeu o status final e o runner encerrou o processo órfão. O próximo wrapper usa `call` explícito e um marcador separado de início para distinguir falha de invocação de processo restrito travado.
 
+Run `52490997457`: o marcador confirmou que o wrapper iniciou, mas o processo Node não terminou em 120 segundos. O próximo run publicará a saída sanitizada acumulada antes do timeout para localizar o serviço que aguarda sob o token restrito.
+
 Checkpoint de diagnóstico da saída não classificada — 29/12/2026: o smoke agora mantém somente uma janela sanitizada de até 240 caracteres da saída do processo, mascarando credenciais, URLs, e-mails, caminhos absolutos e identificadores. Quando há saída sem categoria conhecida, o resultado recebe `unclassified_output` e não repete tentativas automaticamente. Teste de regressão comprovou que valores sensíveis não aparecem; a suíte nativa focal permaneceu em 38/38 PASS. A causa do PostgreSQL ainda depende do próximo run Windows.
