@@ -30,3 +30,5 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-11, idioma da casca e inicialização | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | Duas solicitações de revisão somente leitura via MCP não devolveram parecer dentro da execução; ausência de resposta não é aprovação. |
 | 2026-12-29 | AP-11, idioma da casca e inicialização | Antigravity | NOT_RUN | Revisão formal obrigatória pelo GOAL; não foi tratada como aprovação. |
 | 2026-12-29 | AP-11, idioma da casca e inicialização | Claude, sessão independente | NOT_RUN | Revisão formal de portão pendente; não foi tratada como aprovação. |
+| 2026-12-29 | AP-11, verificação explícita do revisor solicitado | Qwen `qwen-code:qwen3.8-flash` | BLOCKED_BY_EXTERNAL_DEPENDENCY | `verify_model` executado com autorização de cobrança; retorno real `authentication_failed`, não retentável. O conector Qwen configurado para `qwen3.8-max` é outro modelo. |
+| 2026-12-29 | AP-11, verificação explícita do revisor solicitado | Antigravity | NOT_AVAILABLE | Inventário de provedores e ferramentas desta sessão não contém Antigravity; não há parecer para registrar. |
