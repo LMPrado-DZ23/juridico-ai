@@ -71,7 +71,7 @@ describe("SecurityPage", () => {
 
         expect(
             await screen.findByText(
-                "Mike couldn't reach the server. Check your connection and try again.",
+            "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
             ),
         ).toBeInTheDocument();
     });
@@ -88,7 +88,7 @@ describe("SecurityPage", () => {
         ).toBeInTheDocument();
         expect(
             screen.getByRole("link", { name: "Contact support" }),
-        ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
+        ).toHaveAttribute("href", expect.stringContaining("suporte@dz23juridico.com.br"));
     });
 
     it("retries enrollment on the provider's name-conflict code", async () => {

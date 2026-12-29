@@ -62,7 +62,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't save the organization's Anthropic API key. The key was not changed.",
+                    "O DZ23 não conseguiu salvar the organization's Anthropic API key. A chave não foi alterada.",
         );
     });
 
@@ -82,7 +82,7 @@ describe("ApiKeyField", () => {
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't save your Anthropic API key");
         expect(toast).toHaveTextContent(
-            "Mike couldn't save your Anthropic API key. The key was not changed.",
+                    "O DZ23 não conseguiu salvar your Anthropic API key. A chave não foi alterada.",
         );
         expect(alertSpy).not.toHaveBeenCalled();
 
@@ -105,7 +105,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+                    "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         );
     });
 
@@ -160,7 +160,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Remove" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't remove your Anthropic API key. The key is still saved.",
+                    "O DZ23 não conseguiu remover your Anthropic API key. A chave continua salva.",
         );
     });
 });
