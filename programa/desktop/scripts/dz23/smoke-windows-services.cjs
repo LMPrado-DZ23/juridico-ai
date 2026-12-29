@@ -79,6 +79,10 @@ function startupCategories(text) {
     configuration_error: /invalid value for parameter|unrecognized configuration parameter|could not (?:open|access) (?:the )?configuration file|syntax error in file/i,
     authentication_error: /password authentication failed|no pg_hba.conf entry/i,
     data_directory_error: /not a database cluster directory|database files are incompatible/i,
+    shared_memory_error: /shared memory|could not create shared memory/i,
+    lock_file_error: /lock file|postmaster\.pid/i,
+    fatal_error: /\b(?:FATAL|PANIC):/i,
+    runtime_dependency_error: /could not load|module could not be found|dll/i,
   };
   return Object.entries(rules).filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
 }
