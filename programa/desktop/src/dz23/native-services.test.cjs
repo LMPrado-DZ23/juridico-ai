@@ -581,7 +581,7 @@ test('SMOKE-RETRY: startup do restart também repete o ciclo inteiro', async t =
 });
 
 test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem texto bruto', () => {
-  const { startupCategories } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const { sanitizeDiagnosticText, startupCategories } = require('../../scripts/dz23/smoke-windows-services.cjs');
   assert.deepEqual(startupCategories('FATAL: could not bind IPv4 address: Address already in use SEGREDO'), ['port_bind', 'fatal_error']);
   assert.deepEqual(startupCategories('Permission denied SEGREDO'), ['permission_denied']);
   assert.deepEqual(startupCategories('unrecognized configuration parameter SEGREDO'), ['configuration_error']);
@@ -592,6 +592,9 @@ test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem te
   assert.deepEqual(startupCategories('could not access the server configuration file SEGREDO'), ['configuration_error']);
   assert.deepEqual(startupCategories('could not create shared memory segment: error code 1455'), ['shared_memory_error', 'filesystem_error']);
   assert.deepEqual(startupCategories('falha desconhecida SEGREDO'), []);
+  const safe = sanitizeDiagnosticText('password=abc123 https://example.test/x C:\\Users\\lmpra\\segredo.txt 1234567890');
+  assert.doesNotMatch(safe, /abc123|example\.test|lmpra|segredo\.txt/);
+  assert.match(safe, /password=\[REDACTED\]/i);
 });
 
 test('SMOKE-RETRY: cleanup incompleto declarado na causa não é apagado por stop posterior', async t => {

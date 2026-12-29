@@ -73,6 +73,23 @@ function safeDiagnostic(cause) {
       ok: typeof child.ok === 'boolean' ? child.ok : null })) };
 }
 
+function sanitizeDiagnosticText(text) {
+  return String(text ?? '')
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .slice(-3)
+    .join(' | ')
+    .replace(/\b(password|passwd|secret|token|api[_-]?key|authorization)\b\s*[:=]\s*[^\s,;]+/gi, '$1=[REDACTED]')
+    .replace(/https?:\/\/[^\s"']+/gi, '[URL]')
+    .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[EMAIL]')
+    .replace(/(?:[A-Za-z]:\\|\\\\)[^\s"']+/g, '[PATH]')
+    .replace(/\b[0-9a-f]{32,}\b/gi, '[HEX]')
+    .replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/gi, '[ID]')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .slice(-240);
+}
+
 function startupCategories(text) {
   const rules = {
     port_bind: /could not bind|address already in use|EADDRINUSE|WSAEADDRINUSE/i,
@@ -138,7 +155,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
   const observedSpawn = (binary, argv, options) => {
     const name = path.basename(binary, '.exe').toLowerCase();
     if (!['initdb', 'postgres', 'gotrue', 'postgrest', 'pg_ctl'].includes(name)) throw new Error('E_CONFIG');
-    const record = { name, stage, categories: [], outputBytes: 0, exitCode: null, signal: null, completed: false };
+    const record = { name, stage, categories: [], outputBytes: 0, output: '', exitCode: null, signal: null, completed: false };
     childRecords.push(record);
     let tail = '';
     const handle = runtime.spawnWindowsProcess(binary, argv, options, { spawn: (exe, args, spawnOptions) => {
@@ -149,6 +166,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
         record.outputBytes = Math.min(8192, record.outputBytes + Buffer.byteLength(text));
         tail = (tail + text).slice(-8192);
         record.categories = [...new Set([...record.categories, ...startupCategories(tail)])];
+        record.output = sanitizeDiagnosticText(tail);
       };
       child.stdout.on('data', consume); child.stderr.on('data', consume);
       return child;
@@ -156,6 +174,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
     record.child = handle.child;
     handle.completion.then(result => {
       record.completed = true; record.exitCode = result.exitCode; record.signal = result.signal;
+      if (record.outputBytes > 0 && record.categories.length === 0) record.categories = ['unclassified_output'];
       record.duringCleanup = cleaning || stage === 'stop-for-restart'; tail = '';
     });
     return handle;
@@ -257,6 +276,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
   }
   const childStages = childRecords.map(r => ({ name: r.name, stage: r.stage,
     categories: r.categories, outputBytes: Number.isInteger(r.outputBytes) ? r.outputBytes : 0,
+    output: sanitizeDiagnosticText(r.output),
     exitCode: Number.isInteger(r.exitCode) ? r.exitCode : null,
     signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(r.signal) ? r.signal : null,
     completed: r.completed, duringCleanup: r.duringCleanup === true }));
@@ -302,4 +322,4 @@ if (require.main === module) main(process.argv.slice(2)).catch(cause => {
   console.error(`Smoke Windows não concluído: ${code}.${diagnostic ? ` Diagnóstico sanitizado: ${diagnostic}.` : ''} Nenhum diagnóstico bruto é publicado.`);
   process.exitCode = 1;
 });
-module.exports = { main, args, refusesConnection, runSmoke, startupCategories, portSnapshot };
+module.exports = { main, args, refusesConnection, runSmoke, sanitizeDiagnosticText, startupCategories, portSnapshot };
