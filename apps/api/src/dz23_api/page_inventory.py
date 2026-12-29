@@ -9,6 +9,7 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
+from .page_processing import enqueue_page_processing
 
 
 class PageInventoryUnsupported(RuntimeError):
@@ -32,12 +33,18 @@ def enqueue_page_inventory(
         INSERT INTO f207_page_inventory_jobs (id, tenant_id, document_id)
         VALUES (%s, %s, %s)
         ON CONFLICT (tenant_id, document_id)
-        DO UPDATE SET last_error = NULL
+        DO NOTHING
         RETURNING id
         """,
         (job_id, tenant_id, document_id),
     ).fetchone()
-    assert row is not None
+    if row is None:
+        row = connection.execute(
+            "SELECT id FROM f207_page_inventory_jobs WHERE tenant_id = %s AND document_id = %s",
+            (tenant_id, document_id),
+        ).fetchone()
+    if row is None:
+        raise ValueError("tarefa de inventário não encontrada após enfileiramento")
     return row[0]
 
 
@@ -53,7 +60,7 @@ def claim_page_inventory(
         SELECT id, document_id, fencing_token
         FROM f207_page_inventory_jobs
         WHERE tenant_id = %s
-          AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
+          AND (state = 'pending' OR (state = 'leased' AND lease_until <= clock_timestamp()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
@@ -128,7 +135,21 @@ def enumerate_page_inventory(
         raise PageInventoryUnsupported("enumeração remota exige reader seguro de objeto")
 
     pages = _page_count(_local_document_path(settings, tenant_id, document[1]), document[0])
-    try:
+    # Savepoint quando há transação externa: capturar a exceção no chamador
+    # não pode confirmar somente parte das páginas/tarefas.
+    with connection.transaction():
+        owned = connection.execute(
+            """
+            SELECT id FROM f207_page_inventory_jobs
+            WHERE id = %s AND tenant_id = %s AND document_id = %s
+              AND state = 'leased' AND fencing_token = %s
+              AND lease_until > clock_timestamp()
+            FOR UPDATE
+            """,
+            (job.job_id, tenant_id, job.document_id, job.fencing_token),
+        ).fetchone()
+        if owned is None:
+            raise ValueError("lease de enumeração inválido antes da publicação")
         if pages == 0:
             connection.execute(
                 "UPDATE f201_documents SET status = 'falhou' WHERE tenant_id = %s AND id = %s",
@@ -145,6 +166,14 @@ def enumerate_page_inventory(
                     """,
                     (uuid.uuid4(), tenant_id, job.document_id, page_number),
                 )
+                page = connection.execute(
+                    "SELECT id FROM f201_document_pages "
+                    "WHERE tenant_id = %s AND document_id = %s AND page_number = %s",
+                    (tenant_id, job.document_id, page_number),
+                ).fetchone()
+                if page is None:
+                    raise ValueError("página não encontrada ao criar tarefa de leitura")
+                enqueue_page_processing(connection, tenant_id, page[0])
             connection.execute(
                 "UPDATE f201_documents SET status = 'enumerado' WHERE tenant_id = %s AND id = %s",
                 (tenant_id, job.document_id),
@@ -154,7 +183,7 @@ def enumerate_page_inventory(
             UPDATE f207_page_inventory_jobs
             SET state = 'completed', completed_at = now(), lease_until = NULL
             WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s AND lease_until > now()
+              AND fencing_token = %s AND lease_until > clock_timestamp()
             RETURNING id
             """,
             (job.job_id, tenant_id, job.fencing_token),
@@ -162,14 +191,3 @@ def enumerate_page_inventory(
         if updated is None:
             raise ValueError("lease de enumeração expirou antes da publicação")
         return pages
-    except Exception as exc:
-        connection.execute(
-            """
-            UPDATE f207_page_inventory_jobs
-            SET state = 'failed', lease_until = NULL, last_error = %s
-            WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s
-            """,
-            (str(exc)[:1000], job.job_id, tenant_id, job.fencing_token),
-        )
-        raise
