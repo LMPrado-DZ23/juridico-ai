@@ -54,4 +54,6 @@ Checkpoint de identidade do instalador — 29/12/2026: o ícone ativo do desktop
 
 Diagnóstico do runner Windows — run `52487383667`: a saída sanitizada revelou que o PostgreSQL recusava o token elevado, com a mensagem de segurança sobre usuário não privilegiado. O primeiro wrapper com `runas /trustlevel:0x20000` iniciou o processo restrito, mas o `runas.exe` retornou antes do filho e o job encerrou o órfão por não aguardar o arquivo de status. A correção seguinte adiciona espera explícita de até 120 segundos; ainda não conta como PASS até o novo run.
 
+Run `52489786488`: a espera de 120 segundos também não recebeu o status final e o runner encerrou o processo órfão. O próximo wrapper usa `call` explícito e um marcador separado de início para distinguir falha de invocação de processo restrito travado.
+
 Checkpoint de diagnóstico da saída não classificada — 29/12/2026: o smoke agora mantém somente uma janela sanitizada de até 240 caracteres da saída do processo, mascarando credenciais, URLs, e-mails, caminhos absolutos e identificadores. Quando há saída sem categoria conhecida, o resultado recebe `unclassified_output` e não repete tentativas automaticamente. Teste de regressão comprovou que valores sensíveis não aparecem; a suíte nativa focal permaneceu em 38/38 PASS. A causa do PostgreSQL ainda depende do próximo run Windows.
