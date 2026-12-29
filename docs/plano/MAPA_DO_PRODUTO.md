@@ -84,6 +84,7 @@ PROGRAMA NO PC DO ADVOGADO  [Lançamento]
 │  ├─ Conferência de lei e jurisprudência, com bloqueio de citação falsa  [Lançamento]  · RQ-05, RQ-06
 │  ├─ Aprovação do advogado com segundo fator de acesso  [Lançamento]  · RQ-08
 │  ├─ Peça com timbre em Word e PDF/A, dividida para protocolo  [Lançamento]  · RQ-88a
+│  ├─ Papel timbrado: modelos, cor e logotipo do escritório [Lançamento] · RQ-139
 │  ├─ Roteiros prontos de tarefa em português  [Escritório básico]  · RQ-130
 │  ├─ Modelos e teses do escritório  [Escritório básico]  · ADV-17
 │  ├─ Documento visual  [Escritório básico]  · RQ-66
