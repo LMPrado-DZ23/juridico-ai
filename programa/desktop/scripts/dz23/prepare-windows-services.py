@@ -62,10 +62,10 @@ PINS = (
         "https://github.com/PostgREST/postgrest/releases/download/v14.12/postgrest-v14.12-windows-x86-64.zip",
         "postgrest.zip", "sha256", "0265772defae0fc24615ccb1e5a40c3f81d59f8f2fbc57ab20ac8e1d1aa7d0a3",
         "hex", "zip", "", "bin", ("postgrest.exe",)),
-    Pin("postgres", "17.11.0-beta.19",
-        "https://registry.npmjs.org/@embedded-postgres/windows-x64/-/windows-x64-17.11.0-beta.19.tgz",
-        "postgres.tgz", "sha512", "z1/SIyBulCYPWYsLWDkgniAYqSd2KBc48zwPOPpyu2YGYIoQ5kRCU6bEJ2q/lcsBuseAdWAn1lBg7KiI/pIg4Q==",
-        "base64", "tgz", "package/native", "bin/pg",
+    Pin("postgres", "17.12-1-edb",
+        "https://get.enterprisedb.com/postgresql/postgresql-17.12-1-windows-x64-binaries.zip",
+        "postgres.zip", "sha256", "a2cd8a774389347b70be7748ac4a37ef43cb6ee539c5fc3e85ae264b15e4a04c",
+        "hex", "zip", "pgsql", "bin/pg",
         ("bin/postgres.exe", "bin/initdb.exe", "bin/pg_ctl.exe",
          "share/extension/pgcrypto.control", "share/extension/pg_trgm.control")),
 )
@@ -73,7 +73,7 @@ MAX_ARCHIVE_BYTES = 512 * 1024 * 1024
 MAX_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024
 MAX_ENTRIES = 100_000
 CHUNK = 1024 * 1024
-HOSTS = {"go.dev", "dl.google.com", "github.com", "release-assets.githubusercontent.com", "registry.npmjs.org"}
+HOSTS = {"go.dev", "dl.google.com", "github.com", "release-assets.githubusercontent.com", "registry.npmjs.org", "get.enterprisedb.com"}
 RESERVED = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)", re.IGNORECASE)
 
 
@@ -363,7 +363,7 @@ def prepare(destination: Path, cache: Path, *, pins=PINS, offline=False) -> dict
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Prepara Go, PostgREST e PostgreSQL Windows amd64 para build; não executa serviços.")
     parser.add_argument("--destination", type=Path, required=True, help="diretório NOVO sob build/temp")
-    parser.add_argument("--cache", type=Path, required=True, help="diretório existente com go.zip, postgrest.zip, postgres.tgz")
+    parser.add_argument("--cache", type=Path, required=True, help="diretório existente com go.zip, postgrest.zip, postgres.zip")
     parser.add_argument("--offline", action="store_true", help="falha se faltar arquivo; nunca usa rede")
     args = parser.parse_args(argv)
     try:

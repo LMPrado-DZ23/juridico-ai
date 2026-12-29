@@ -373,7 +373,7 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(set(pins), {"go", "postgrest", "postgres"})
         self.assertEqual(pins["go"].digest, "8d4ed9a270b33df7a6d3ff3a5316e103e0042fcc4f0c9a80e40378700bab6794")
         self.assertEqual(pins["postgrest"].digest, "0265772defae0fc24615ccb1e5a40c3f81d59f8f2fbc57ab20ac8e1d1aa7d0a3")
-        self.assertEqual(pins["postgres"].digest, "z1/SIyBulCYPWYsLWDkgniAYqSd2KBc48zwPOPpyu2YGYIoQ5kRCU6bEJ2q/lcsBuseAdWAn1lBg7KiI/pIg4Q==")
+        self.assertEqual(pins["postgres"].digest, "a2cd8a774389347b70be7748ac4a37ef43cb6ee539c5fc3e85ae264b15e4a04c")
         source = SCRIPT.parent.parent / "fetch-local-stack.sh"
         shell = source.read_text(encoding="utf-8")
         # Windows and Darwin use independently verified native artifacts; a
