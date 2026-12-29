@@ -55,6 +55,19 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("dialog", { name: "Sofia" })).toBeInTheDocument();
     });
 
+    it("expõe os grupos principais da casca oficial sem declarar módulos indisponíveis como ativos", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Biblioteca" }));
+        expect(screen.getByRole("heading", { name: "Biblioteca", level: 2 })).toBeInTheDocument();
+        expect(screen.getByText("Em planejamento")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Escritório" }));
+        expect(screen.getByRole("heading", { name: "Escritório", level: 2 })).toBeInTheDocument();
+        expect(screen.getByText(/Prazos e agenda/)).toBeInTheDocument();
+    });
+
     it("reabre um caso persistido pelo contrato de listagem", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-persisted-1", name: "Cliente salvo contra Parte salva" }]);

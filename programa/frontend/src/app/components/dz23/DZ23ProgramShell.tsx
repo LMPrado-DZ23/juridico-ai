@@ -24,21 +24,43 @@ import { createProject, getProjectDirectoryLevel, listProjects, uploadProjectDoc
 
 type LocalCase = { id: string; name: string };
 
-type Screen = "inicio" | "casos" | "novo" | "ia" | "config" | "caso";
+type Screen = "inicio" | "conversa" | "casos" | "novo" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio" | "ia" | "config" | "caso";
+type CatalogScreenId = "conversa" | "biblioteca" | "tabela" | "estudio" | "roteiros" | "aprovacoes" | "pronta" | "escritorio";
 type CaseStage = "documentos" | "inventario" | "provas" | "debate" | "pedidos" | "peca" | "aprovacoes" | "pronta";
 
-const navigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
+const workNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
     { id: "inicio", label: "Sofia", icon: Bot },
+    { id: "conversa", label: "Conversa", icon: Bot },
     { id: "casos", label: "Casos", icon: FolderOpen },
     { id: "novo", label: "Novo caso", icon: FilePlus2 },
+    { id: "biblioteca", label: "Biblioteca", icon: FolderOpen },
+    { id: "tabela", label: "Tabela", icon: ListChecks },
+    { id: "estudio", label: "Estúdio", icon: FileText },
+    { id: "roteiros", label: "Roteiros", icon: ListChecks },
+    { id: "aprovacoes", label: "Aprovações", icon: ShieldCheck },
+    { id: "pronta", label: "Peça pronta", icon: CheckCircle2 },
+    { id: "escritorio", label: "Escritório", icon: Grid2X2 },
+];
+
+const programNavigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
     { id: "ia", label: "Conectar minha IA", icon: Grid2X2 },
     { id: "config", label: "Configurações", icon: Settings2 },
 ];
 
+const navigation = [...workNavigation, ...programNavigation];
+
 const help: Record<Screen, { title: string; body: string }> = {
     inicio: { title: "Sofia", body: "Use esta tela para orientar o próximo passo do trabalho. A Sofia organiza informações; a decisão continua com você." },
+    conversa: { title: "Conversa", body: "Organize uma conversa de trabalho com a Sofia. Respostas jurídicas dependem de fontes e revisão humana." },
     casos: { title: "Casos", body: "Aqui ficam os casos criados neste computador. Nenhum caso é enviado ou inventado por esta tela." },
     novo: { title: "Novo caso", body: "Crie um caso e depois anexe os autos. O programa só salva quando você confirmar." },
+    biblioteca: { title: "Biblioteca", body: "Consulte documentos e modelos autorizados. Conteúdo jurídico só aparece quando vier de uma fonte disponível." },
+    tabela: { title: "Tabela", body: "Compare informações estruturadas com rastreabilidade. A tabela permanece vazia até receber dados autorizados." },
+    estudio: { title: "Estúdio", body: "Prepare documentos e elementos visuais com revisão humana. A exportação só será liberada após validação." },
+    roteiros: { title: "Roteiros", body: "Use roteiros para organizar tarefas repetíveis. Nenhuma ação sensível é executada automaticamente." },
+    aprovacoes: { title: "Aprovações", body: "Reúna itens que exigem decisão humana. A aprovação não pode ser simulada pelo programa." },
+    pronta: { title: "Peça pronta", body: "Visualize apenas documentos aprovados e auditados. Não existe peça pronta sem revisão do advogado." },
+    escritorio: { title: "Escritório", body: "Administre prazos, agenda, publicações e clientes quando os módulos estiverem homologados." },
     ia: { title: "Conectar minha IA", body: "Escolha uma conexão oficial. O programa nunca pede a senha da sua conta nem mostra uma chave guardada." },
     config: { title: "Configurações", body: "Ajuste o programa, a segurança e as conexões do escritório. A tela não altera permissões sozinha." },
     caso: { title: "Caso", body: "Acompanhe documentos, evidências, debate, pedidos e aprovação. A peça só fica pronta depois das conferências exigidas." },
@@ -103,7 +125,7 @@ export function DZ23ProgramShell() {
                 </div>
                 <p className="dz23-nav-label">TRABALHO</p>
                 <nav className="dz23-nav">
-                    {navigation.slice(0, 3).map(({ id, label, icon: Icon }) => (
+                    {workNavigation.map(({ id, label, icon: Icon }) => (
                         <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
                             <Icon aria-hidden="true" size={17} /> <span>{label}</span>
                         </button>
@@ -111,7 +133,7 @@ export function DZ23ProgramShell() {
                 </nav>
                 <p className="dz23-nav-label">CONEXÕES E PROGRAMA</p>
                 <nav className="dz23-nav">
-                    {navigation.slice(3).map(({ id, label, icon: Icon }) => (
+                    {programNavigation.map(({ id, label, icon: Icon }) => (
                         <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
                             <Icon aria-hidden="true" size={17} /> <span>{label}</span>
                         </button>
@@ -138,8 +160,10 @@ export function DZ23ProgramShell() {
 
                 <section className="dz23-content" aria-live="polite">
                     {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} />}
+                    {screen === "conversa" && <CatalogScreen screen={screen} />}
                     {screen === "casos" && <CasesScreen onNavigate={go} cases={cases} loading={casesLoading} error={casesError} onOpen={(id) => { setCaseId(id); setCaseCreated(true); setCaseStage("documentos"); go("caso"); }} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
+                    {(["biblioteca", "tabela", "estudio", "roteiros", "aprovacoes", "pronta", "escritorio"] as CatalogScreenId[]).includes(screen as CatalogScreenId) && <CatalogScreen screen={screen as CatalogScreenId} />}
                     {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
                     {screen === "ia" && <ConnectAiScreen />}
                     {screen === "config" && <ConfigScreen onNavigate={go} />}
@@ -165,6 +189,22 @@ function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNaviga
         <div className="dz23-panel dz23-empty-panel"><FolderOpen size={22} /><div><h2>Seus casos</h2><p>{caseCreated ? "Há um caso criado neste computador." : "Nenhum caso foi criado neste computador."}</p></div><button type="button" className="dz23-link-button" onClick={() => onNavigate("casos")}>Abrir casos <ChevronRight size={16} /></button></div>
         <div className="dz23-governance"><ShieldCheck size={20} /><div><strong>Controle explícito</strong><p>Dados e permissões seguem a identidade autenticada. A demonstração não entra no programa real.</p></div></div>
     </div>;
+}
+
+const catalogContent: Record<CatalogScreenId, { kicker: string; description: string; blocks: string[] }> = {
+    conversa: { kicker: "SOFIA IA", description: "Organize a próxima tarefa com contexto separado por caso e revisão humana.", blocks: ["Contexto do caso", "Pergunta para a Sofia", "Fontes que precisam ser conferidas"] },
+    biblioteca: { kicker: "TRABALHO", description: "Documentos e modelos autorizados ficam organizados para consulta.", blocks: ["Documentos do caso", "Modelos do escritório", "Busca com origem"] },
+    tabela: { kicker: "TRABALHO", description: "Estruture comparações sem perder a origem de cada informação.", blocks: ["Colunas do caso", "Linhas para revisão", "Exportação auditada"] },
+    estudio: { kicker: "PRODUÇÃO", description: "Prepare uma peça e seus elementos visuais com controle de versão.", blocks: ["Editor do documento", "Elementos visuais", "Versões e comentários"] },
+    roteiros: { kicker: "PRODUÇÃO", description: "Roteiros ajudam a repetir tarefas sem executar ações sensíveis sozinhos.", blocks: ["Roteiros salvos", "Etapas do trabalho", "Revisão antes de executar"] },
+    aprovacoes: { kicker: "GOVERNANÇA", description: "Toda decisão final continua nas mãos do advogado responsável.", blocks: ["Itens pendentes", "Citações para conferir", "Histórico da aprovação"] },
+    pronta: { kicker: "ENTREGA", description: "Só aparecem documentos que passaram pela aprovação humana.", blocks: ["Peças aprovadas", "Exportação DOCX/PDF", "Trilha de auditoria"] },
+    escritorio: { kicker: "ESCRITÓRIO", description: "Módulos de escritório serão habilitados por etapa, sem prometer dados inexistentes.", blocks: ["Prazos e agenda", "Clientes e publicações", "Financeiro básico"] },
+};
+
+function CatalogScreen({ screen }: { screen: CatalogScreenId }) {
+    const content = catalogContent[screen];
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">{content.kicker}</p><h2>{help[screen].title}</h2><p>{content.description}</p></div><span className="dz23-planning">Em planejamento</span></div><div className="dz23-panel dz23-stage-grid">{content.blocks.map((block) => <div className="dz23-stage-block" key={block}><strong>{block}</strong><span>Será habilitado após contrato, permissões e homologação.</span></div>)}<p className="dz23-notice">Esta tela não apresenta dados fictícios nem declara uma função operacional que ainda não foi validada.</p></div></div>;
 }
 
 function CasesScreen({ onNavigate, cases, loading, error, onOpen }: { onNavigate: (screen: Screen) => void; cases: LocalCase[]; loading: boolean; error: string | null; onOpen: (id: string) => void }) {
