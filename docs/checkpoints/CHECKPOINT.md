@@ -222,3 +222,11 @@ A tela `Casos` agora carrega a lista pelo contrato existente `listProjects`, exi
 Evidências locais no SHA `b2ef129`: `DZ23ProgramShell.test.tsx` PASS (3 testes, exit 0), incluindo reabertura de caso persistido; `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52548463229`.
 
 AP-19c permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas prontas reais continuam `0/217`; a prévia demo `217/217` não conta. Percentual oficial: indisponível até AP-10; não há denominador oficial válido nesta fase. Estimativa [H]: Etapa 0 continua referenciada em 10 dias úteis, sem dias restantes confiáveis enquanto G-BASE, revisões independentes e homologação permanecem abertos. Risco principal: o fluxo ainda não apresenta inventário real nem processamento documental; o instalador real segue `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
+
+## Checkpoint AP-19c — documentos persistidos no caso — 30/12/2026
+
+A etapa `Documentos` agora consulta `getProjectDirectoryLevel` para mostrar os documentos autorizados do caso, seus estados de processamento e estados de carregamento/erro/vazio; após upload, a listagem é atualizada pelo mesmo contrato. A atualização manual não cria dados e não permite acesso fora do caso retornado pelo servidor.
+
+Evidências locais no SHA `c2b29ee`: `DZ23ProgramShell.test.tsx` PASS (3 testes, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52549844309`.
+
+AP-19c permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas prontas reais continuam `0/217`; a prévia demo `217/217` não conta. Percentual oficial: indisponível até AP-10. Estimativa [H]: Etapa 0 referenciada em 10 dias úteis; dias restantes não estimáveis com rigor enquanto G-BASE, revisões independentes e homologação permanecem abertos. Risco principal: a fila de processamento e o inventário real ainda não estão representados por contrato específico nesta casca; o instalador real segue `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
