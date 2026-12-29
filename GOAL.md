@@ -157,6 +157,7 @@ Guarda das chaves e assinatura do instalador são do dono. Construa e teste com 
 | Fatia | Entrega | Pronto quando |
 |---|---|---|
 | **AP-80 S** | LOC-10: Word e PDF/A com timbre, divididos por tamanho | RQ-88a verde |
+| **AP-80b S** | Papel timbrado do escritório; depende da AP-80 | RQ-139 verde; reutiliza editor e saída da AP-80; implementação somente na Etapa 4 |
 | **AP-81 S** | Entrada com a conta ChatGPT (Codex), Claude (Claude Code) ou OpenRouter, só pelo fluxo que o provedor autorizou por escrito (G3) | RQ-53 (e RQ-53b, SHOULD) verde para o provedor registrado; sem registro, fica oculta, e a linha sai como `NAO_APLICAVEL`, com registro, **sem travar o G-APP-3** (exceção única, plano §32.4) |
 | **AP-81b S** | Central de integrações, Google Drive e os demais provedores de IA do plano §11.15 | RQ-138 e RQ-46 (Google Drive) verdes; só os arquivos escolhidos entram; as ferramentas de escrita da base ficam desligadas |
 | **AP-81c S** | Ganhos da base: memória do caso, auxiliares da Sofia em paralelo, revisão em tabela, Word, planilha e apresentação dentro do programa | RQ-128, RQ-129 (SHOULD), RQ-131 e RQ-133 verdes |

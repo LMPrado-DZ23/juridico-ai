@@ -68,6 +68,7 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 | [Fila de aprovação](Aprovacoes.html) | Nova | Guardar decisões |
 | [Aprovar a peça](Aprovar.html) | Nova | Prender a aprovação à versão |
 | [Peça pronta para protocolo](Exportar.html) | Nova | Gerar Word e PDF com timbre |
+| [Papel timbrado](PapelTimbrado.html) | Nova, reutiliza editor da base | Modelos, cor, logotipo, DOCX próprio e permissões; RQ-139, G-APP-3, AP-80b após AP-80 |
 
 ### Administração
 
@@ -135,3 +136,9 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 5. **"Sem internet" não é "programa parado".** A tela só avisa nas funções que precisam dela.
 
 A ordem de construção está no [`GOAL.md`](../../../GOAL.md) §5.
+
+## Referência geral enviada pelo dono
+
+[DZ23-Juridico-IA-previa.html](DZ23-Juridico-IA-previa.html) é desenho de referência, preservado como recebido. Aproveitar apenas organização do menu, partes do caso, nomes em português, cores e caminhos de tarefa. Não copiar seu código para `programa/`, não publicar como site nem antecipar funcionalidades. Plano Mestre prevalece, depois GOAL, por último a prévia. Contas ChatGPT/Claude permanecem ocultas no produto até autorização escrita G3. O arquivo de referência pode mostrar funções futuras; sua presença aqui não as libera.
+
+[PapelTimbrado.html](PapelTimbrado.html) é um esquema estático da futura tela, com controles indisponíveis por ser documentação. Implementar apenas na AP-80b S, Etapa 4. Critérios completos no [adendo](../ADENDO_PAPEL_TIMBRADO.md).
