@@ -4,7 +4,7 @@
   "artifactName": "DZ23-Juridico-IA-DEMONSTRACAO-${version}-${arch}.${ext}",
   "directories": { "output": "dist" },
   "electronVersion": "45.6.2",
-  "files": ["main.js", "index.html", "renderer.js", "route-catalog.js", "styles.css", "package.json"],
+  "files": ["main.js", "index.html", "renderer.js", "route-catalog.js", "styles.css", "package.json", "logo-fundo-claro.png"],
   "win": { "target": "nsis", "icon": "../desktop/assets/icon-1024.png" },
   "nsis": { "oneClick": true, "perMachine": false, "allowToChangeInstallationDirectory": false }
 }
