@@ -17,3 +17,4 @@
 | AP-12 | Antigravity | Não informado | Não consumido | Executável indisponível nesta sessão; nenhuma chamada válida foi realizada. |
 | AP-13 | Gemini CLI | Não informado | Não informado | Chamada em modo plan recusada pelo provedor com HTTP 402 por créditos esgotados; sem consumo confirmado nesta sessão. |
 | AP-14 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Revisão formal ainda não concluída; Qwen não retornou parecer no timeout e Antigravity não está disponível nesta sessão. |
+| AP-15 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Prévia visual local; revisões formais ainda não concluídas e nenhum custo foi informado. |

@@ -33,6 +33,7 @@ import {
 } from "@/app/components/documents/DocTable";
 import { TabPillButtonUI } from "@mike/ui";
 import { ProjectSectionToolbar, useProjectWorkspace } from "./ProjectWorkspace";
+import { EvidenceDebatePreview } from "./EvidenceDebatePreview";
 
 interface Props {
     projectId: string;
@@ -317,6 +318,7 @@ export function ProjectDocumentsView({ projectId, folderId = null }: Props) {
 
     return (
         <>
+            {folderId === null && <EvidenceDebatePreview />}
             <ProjectSectionToolbar
                 backAction={folderBackAction}
                 actions={toolbarActions}

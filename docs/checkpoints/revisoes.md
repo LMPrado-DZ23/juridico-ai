@@ -41,3 +41,6 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-14, contratos de casos/inventário/uploads, worktree `fatia/ap-12-estados` | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | O CLI foi exercitado em rodadas anteriores, mas não devolveu parecer dentro do timeout. Não tratado como aprovação. |
 | 2026-12-29 | AP-14, contratos de casos/inventário/uploads | Antigravity | NOT_AVAILABLE | Executável/provedor não está disponível nesta sessão. Nenhuma revisão foi simulada. |
 | 2026-12-29 | AP-14, contratos de casos/inventário/uploads | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
+| 2026-12-29 | AP-15, prévia sintética de provas/debate | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | Ainda sem parecer independente retornado nesta sessão. |
+| 2026-12-29 | AP-15, prévia sintética de provas/debate | Antigravity | NOT_AVAILABLE | Executável/provedor não disponível nesta sessão. |
+| 2026-12-29 | AP-15, prévia sintética de provas/debate | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
