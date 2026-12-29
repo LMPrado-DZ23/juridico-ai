@@ -66,4 +66,21 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("heading", { name: "Caso criado por você" })).toBeInTheDocument();
         expect(listProjects).toHaveBeenCalledTimes(1);
     });
+
+    it("exibe os documentos devolvidos pelo diretório autorizado do caso", async () => {
+        const user = userEvent.setup();
+        listProjects.mockResolvedValue([{ id: "case-doc-1", name: "Caso com documento" }]);
+        getProjectDirectoryLevel.mockResolvedValue({
+            documents: [{ id: "doc-1", filename: "autos-sinteticos.pdf", status: "ready" }],
+            folders: [],
+            documentsHasMore: false,
+        });
+        render(<DZ23ProgramShell />);
+
+        await user.click(await screen.findByRole("button", { name: "Casos" }));
+        await user.click(screen.getByRole("button", { name: "Abrir caso" }));
+        expect(await screen.findByText("autos-sinteticos.pdf")).toBeInTheDocument();
+        expect(screen.getByText("Pronto para leitura")).toBeInTheDocument();
+        expect(getProjectDirectoryLevel).toHaveBeenCalledWith("case-doc-1", { limit: 100 });
+    });
 });
