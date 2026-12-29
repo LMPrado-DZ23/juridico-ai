@@ -1,14 +1,15 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** percentual indisponível até a AP-10. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-01. AP-00 integrada em fase/app no SHA 325afbb, CI verde; aguarda Antigravity pela contingência autorizada pelo dono.
+**Fatia atual:** AP-02 (serviços nativos no Windows). AP-00 integrada em fase/app no SHA 325afbb, CI verde; aguarda Antigravity pela contingência autorizada pelo dono.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
 | Fatia | Estado | Evidência (comando, resultado e commit) | Revisões |
 |---|---|---|---|
 | AP-00 Conferir a pasta | ✅ integrada | [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23), SHA `325afbb`; CI verde: 42 unitários e 66 integrações PostgreSQL aprovados. | Qwen aprovado; Gibbs independente sem achados no diff; CI confirmado no SHA. Aguarda Antigravity (duas tentativas sem parecer); G-BASE aberto. |
-| AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Verificador reproduzível: 16 ocorrências conhecidas, zero não classificadas; scanner bruto exit 1. 18 testes aprovados; 2.997 arquivos do ZIP comparados aos blobs. CI inclui a suíte; revisões das correções em andamento. | Identidade conferida por agente independente; triagem estática realizada; revisão externa pendente. |
+| AP-01 Importar base | ✅ integrada | [PR #26](https://github.com/LMPrado-DZ23/juridico-ai/pull/26), SHA `b5bf2da`; CI verde: 20 testes do verificador, 42 unitários, 66 integrações PostgreSQL e 8 verificações do plano. Cópia `08d2995` idêntica; 2.997 arquivos e modos conferidos. Scanner bruto exit 1: somente 16 ocorrências da base documentadas na triagem. | Qwen aprovado; Boole independente sem achados pendentes. Antigravity: duas tentativas sem parecer. Integração provisória autorizada; aguarda Antigravity e revisão do Claude. G-BASE aberto. |
+| AP-02 Serviços Windows | 🌗 | Serviços nativos executados em quatro ciclos reais com PG/GoTrue/PostgREST, reinício, persistência, recusa de rede e limpeza confirmados; 41 testes núcleo/runtime PASS no worktree. Patch NATIVE-01/02 retestado no SHA local ainda não commitado. CI Windows e revisões Qwen/Antigravity/Claude pendentes. | Carver independente fechou NATIVE-01/02 sem achados novos; ainda não é aceite do portão. |
 
 ## Portões
 
@@ -30,10 +31,16 @@ O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, so
 
 Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
 
-Avaliação de 28/12/2026: percentual oficial indisponível até AP-10; dias corridos restantes para a missão inteira ainda não estimáveis. A referência vigente do plano é 10 dias de trabalho [H] para a Etapa 0; não foi convertida automaticamente em prazo corrido. Risco principal: serviços Windows ainda não demonstrados, com revisões externas pendentes. A próxima estimativa deve usar a matriz AP-10 e o resultado da prova Windows.
+Avaliação de 28/12/2026: percentual oficial indisponível até AP-10; dias corridos restantes para a missão inteira ainda não estimáveis. A referência vigente do plano é 10 dias de trabalho [H] para a Etapa 0; não foi convertida automaticamente em prazo corrido. Risco principal atualizado: CI Windows, revisões obrigatórias, integração do núcleo e diferença de hash entre builds ainda pendentes. A próxima estimativa deve usar a matriz AP-10 e o resultado da prova Windows.
 
 ## Decisão de aceleração registrada
 
 [PR #25](https://github.com/LMPrado-DZ23/juridico-ai/pull/25), SHA `7a98e76`, somente documentação: GOAL §§4, 5 e 9. Check do plano 8/8 e CI verde no run 52421450239. PR aguarda revisões formais, sem integração. A decisão direta do dono já aplicada à AP-00: [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23) mesclado por fast-forward e enviado à fase/app no SHA `325afbb`. Main preservada. Uma fatia integrada neste ciclo; amostra insuficiente para projeção por dez fatias. AP-10: extrator em worktree separado com 27 testes reexecutados pelo orquestrador e aprovados; não equivale a matriz completa nem percentual.
 
 AP-01: Qwen terceira rodada no código `7236aa4` aprovado (exit 0), com um achado médio e observações baixas a tratar; segunda tentativa Antigravity também terminou sem parecer por timeout de 180s. Revisão substituta independente em andamento, sem integração da AP-01. AP-21 e AP-30 em reconhecimento somente leitura, sem construção sobre a base.
+
+## Checkpoint de integração AP-01 — 28/12/2026 (29/12 UTC)
+
+PR #26 integrado por fast-forward e enviado à fase/app em `b5bf2da`; main preservada. Duas fatias integradas neste ciclo (AP-00 e AP-01); a amostra de dez ainda não foi atingida. Percentual oficial indisponível até AP-10. Prazo total restante ainda não calculável com evidência; referência de 10 dias de trabalho [H] para a Etapa 0 completa, sem equivalência a dias restantes. Principal risco: serviços nativos e instalação Windows ainda não demonstrados. Próximo passo: AP-02, reaproveitando o supervisor e o bootstrap da base. AP-10 (extrator/projeção), AP-21a (documentos) e AP-30a (filas) seguem em worktrees separados, sem construção de funções sobre a base antes do G-BASE. Os registros acima anteriores a este checkpoint preservam o histórico; não representam o estado atual das revisões.
+
+AP-21a integrada em `b53a127`, PR #28, CI verde nos runs 52427684231/52427689368. Preparação documental de fontes e rastreabilidade: Qwen aprovado em 6c05c76 e Carver independente sem achados; 43 links locais conferidos. Aguarda Antigravity (duas tentativas sem parecer) e revisão do Claude. Não fecha AP-21 nem portão. Três fatias/subfatias integradas no ciclo; percentual oficial indisponível até AP-10 e prazo total ainda não calculável.

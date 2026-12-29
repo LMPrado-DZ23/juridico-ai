@@ -1,0 +1,67 @@
+name: Serviços nativos Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["fatia/**", "fase/app"]
+    paths:
+      - "programa/desktop/**"
+      - ".github/workflows/windows-services.yml"
+  pull_request:
+    branches: ["fase/app"]
+    paths:
+      - "programa/desktop/**"
+      - ".github/workflows/windows-services.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-services-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: PostgreSQL, GoTrue e PostgREST no Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Obter código
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Preparar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Preparar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "26.13.1"
+      - name: Instalar dependências de execução pelo lockfile
+        working-directory: programa/desktop
+        run: npm.cmd ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Conferir preparação e ciclo de vida
+        run: |
+          python -B programa/desktop/scripts/dz23/test_prepare_windows_services.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B programa/desktop/scripts/dz23/test_verify_windows_toolchain.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test programa/desktop/src/dz23/windows-runtime.test.cjs programa/desktop/src/dz23/native-services.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test programa/desktop/src/local/environment.test.js programa/desktop/src/local/secrets.test.js programa/desktop/src/local/sql.test.js programa/desktop/src/local/gateway.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Obter e conferir pacotes fixados
+        run: |
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/dz23-downloads" | Out-Null
+          python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination "$env:RUNNER_TEMP/dz23-prepared" --cache "$env:RUNNER_TEMP/dz23-downloads"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar GoTrue e testar listener Windows
+        run: |
+          & ./programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared "$env:RUNNER_TEMP/dz23-prepared" -Cache "$env:RUNNER_TEMP/dz23-downloads" -Destination "$env:RUNNER_TEMP/dz23-auth"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Provar serviços reais com dados sintéticos
+        run: |
+          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:RUNNER_TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:RUNNER_TEMP/dz23-auth/gotrue.exe" --postgrest "$env:RUNNER_TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:RUNNER_TEMP/dz23-auth/gotrue-migrations"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
