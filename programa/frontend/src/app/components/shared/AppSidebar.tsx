@@ -65,6 +65,7 @@ import { useAssistantHistoryStatuses } from "@/app/hooks/useAssistantHistoryStat
 import { useSidebarHistory } from "@/app/hooks/useSidebarHistory";
 import { useTabularHistoryStatuses } from "@/app/hooks/useTabularHistoryStatuses";
 import { usePlaybookRunHistoryStatuses } from "@/app/hooks/usePlaybookRunHistoryStatuses";
+import { isOutOfMissionPath } from "@/app/lib/missionRoutes";
 import { useViewedPlaybookRun } from "@/app/lib/playbookRunActivity";
 import { SidebarPlaybookRunItem } from "@/app/components/shared/SidebarPlaybookRunItem";
 import { notifyWorkspaceSwitched } from "@/app/hooks/useItemWorkspace";
@@ -660,7 +661,7 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
                     )}
                     {/* Nav items */}
                     <div className="flex flex-col gap-1.5 pt-1.5">
-                        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                        {NAV_ITEMS.filter(({ href }) => !isOutOfMissionPath(href)).map(({ href, label, icon: Icon }) => {
                             const isActive =
                                 href === "/assistant"
                                     ? pathname === href

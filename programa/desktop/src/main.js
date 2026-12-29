@@ -384,7 +384,7 @@ function attachContextMenu(contents) {
     }
     if (params.misspelledWord) {
       template.push({
-        label: "Add to Dictionary",
+        label: "Adicionar ao dicionário",
         click: () =>
           contents.session.addWordToSpellCheckerDictionary(
             params.misspelledWord,

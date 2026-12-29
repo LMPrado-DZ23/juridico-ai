@@ -16,6 +16,11 @@ import { preloadSidebarIcons } from "@/app/components/shared/AppSidebarSkeuoIcon
 import { FullScreenLoader } from "@/app/components/shared/FullScreenLoader";
 import { HeaderButtonUI, HeaderButtonsUI } from "@mike/ui";
 import { cn } from "@/app/lib/utils";
+import {
+    isOutOfMissionPath,
+    PLANNING_MESSAGE,
+    PLANNING_TITLE,
+} from "@/app/lib/missionRoutes";
 
 export default function MikeLayout({
     children,
@@ -164,7 +169,29 @@ export default function MikeLayout({
                                         />
                                     </div>
                                     <main className="flex h-full w-full flex-1 flex-col overflow-y-auto md:overflow-hidden">
-                                        {children}
+                                        {isOutOfMissionPath(pathname) ? (
+                                            <section
+                                                aria-labelledby="planning-title"
+                                                className="flex min-h-full flex-1 items-center justify-center px-6 py-12"
+                                            >
+                                                <div className="max-w-lg text-center">
+                                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-600">
+                                                        DZ23 Jurídico.IA
+                                                    </p>
+                                                    <h1
+                                                        id="planning-title"
+                                                        className="mt-3 text-2xl font-semibold text-slate-950"
+                                                    >
+                                                        {PLANNING_TITLE}
+                                                    </h1>
+                                                    <p className="mt-3 text-sm leading-6 text-slate-600">
+                                                        {PLANNING_MESSAGE}
+                                                    </p>
+                                                </div>
+                                            </section>
+                                        ) : (
+                                            children
+                                        )}
                                     </main>
                                 </div>
                             </div>

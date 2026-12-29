@@ -15,6 +15,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import { DZ23BrandLockup } from "@/app/components/shared/DZ23BrandLockup";
+import { AccountSupportPreview } from "@/app/components/dz23/AccountSupportPreview";
 
 const quickLinks = [
     { href: "/projects", label: "Abrir casos", icon: FolderOpen },
@@ -131,6 +132,8 @@ export default function DZ23OverviewPage() {
                         ))}
                     </div>
                 </section>
+
+                <AccountSupportPreview />
 
                 <section aria-labelledby="atividade-heading" className="grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-700 dark:bg-slate-900">

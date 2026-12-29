@@ -97,3 +97,67 @@ Checkpoint de marca compartilhada — 29/12/2026: a camada comum de erros e os c
 Resultado do CI do diagnóstico sanitizado — SHA `6bd4fa16bfe562c3f0f0a94b4fcf6074ab89c645`: `Backend gates` run `52483035645` PASS; `Serviços nativos Windows` run `52483035582` FAIL somente na etapa do smoke. Preparação dos pacotes, testes de ciclo de vida e compilação do GoTrue PASS. O PostgreSQL terminou com `exitCode=1` em três tentativas, 276 bytes de saída sem categoria conhecida; a limpeza foi concluída. Nenhuma causa raiz foi comprovada e nenhum parâmetro de inicialização foi trocado por hipótese. AP-02/G-BASE continuam abertos.
 
 Checkpoint AP-02 — 29/12/2026: o runner Windows não expunha `Get-NetTCPConnection`, embora o PostgreSQL tivesse anunciado prontidão. A checagem de ownership recebeu fallback nativo para `netstat -ano`, exigindo simultaneamente listener IPv4 em `127.0.0.1`, porta exata e PID do processo iniciado. Commit `3121835`; suíte nativa local 38/38 PASS, `node --check` PASS e `git diff --check` PASS. CI Windows run `52497185946` PASS em todas as etapas; Backend gates run `52497185952` PASS. AP-02 está verificada no CI; fechamento do G-BASE ainda depende de AP-03, AP-04, AP-05, AP-06 e abertura pelo dono.
+
+## Checkpoint AP-12 — 29/12/2026
+
+Foi criado o gate `audit:terms` para a RQ-14/AP-12. A lista versionada em `programa/desktop/scripts/dz23/termos-proibidos-visiveis.json` contém os sete termos técnicos proibidos pelo GOAL (`tenant`, `backend`, `endpoint`, `payload`, `BLOQUEADO_POR_BACKEND`, `fail-closed`, `mock`). O auditor inspeciona textos visíveis candidatos na casca Electron, `frontend/src`, `word-addin/src` e `docs/plano/telas/Estados.html`, ignorando comentários, scripts/estilos HTML, dependências e artefatos de build. O workflow Windows executa o gate antes do empacotamento.
+
+Evidência local no worktree `fatia/ap-12-estados` (SHA anterior `ef31611`, alterações ainda não commitadas): `node --check programa/desktop/scripts/dz23/user-facing-terms-audit.mjs` PASS; `npm.cmd run audit:terms --prefix programa/desktop` PASS (`AUDITORIA_TERMOS_VISIVEIS: PASS (7 termos, 4 raízes)`); `npm.cmd test --prefix programa/desktop` PASS (95 aprovados, 0 falhas, 5 skips previstos); `git diff --check` PASS. A cobertura é de superfícies/textos candidatos e não equivale a prova de ausência em toda string dinâmica ou em runtime não exercitado; homologação, CI e revisões independentes continuam pendentes.
+
+Percentual oficial: indisponível até AP-10, sem numerador/denominador válido neste checkpoint. Estimativa: a referência vigente do GOAL é 10 dias de trabalho [H] para a Etapa 0; dias restantes da missão e do próximo portão ainda não são estimáveis com evidência suficiente. Riscos principais: revisão formal Qwen/Claude em andamento, Antigravity indisponível nesta sessão e portões anteriores ainda abertos.
+
+Correção adicional motivada pela revisão independente do Claude do PR #33: a asserção de idempotência em `upgrade.test.js` agora usa o prefixo traduzido `Aplicando`; `Add to Dictionary` foi traduzido para `Adicionar ao dicionário`; e a mensagem de falha de preferência de inicialização ficou neutra, sem referência exclusiva a macOS. O reteste deve ser contado somente após a nova execução local e do CI do PR #34.
+
+## Checkpoint AP-13 — 29/12/2026
+
+A navegação herdada foi restringida ao escopo liberado da missão. `ide`, `history`, `skills`, `playbooks`, `tabular-reviews` e revisões tabulares dentro de um caso não aparecem no menu. Acessar diretamente uma dessas rotas agora mostra somente a tela `Em planejamento`, sem simulação de função. A regra foi centralizada em `programa/frontend/src/app/lib/missionRoutes.ts` e aplicada tanto ao menu quanto ao layout autenticado.
+
+Evidência local: `npm.cmd test --prefix programa/frontend -- src/app/lib/missionRoutes.test.ts` PASS (14 testes); `npm.cmd run typecheck --prefix programa/frontend` PASS; `git diff --check` pendente até o commit desta fatia. O lint focal do frontend encontrou um erro preexistente em `AppSidebar.tsx:291` (`react-hooks/set-state-in-effect`, em lógica já existente de carregamento de projetos), não causado pelo gate de AP-13; o novo helper não apresentou erro isoladamente. Homologação visual/E2E ainda pendente.
+
+Percentual oficial: indisponível até AP-10, sem numerador/denominador válido. Estimativa da missão: dias restantes não estimáveis; referência vigente de 10 dias úteis [H] para a Etapa 0. Risco principal: o gate AP-13 ainda precisa de CI e revisão independente, e o erro preexistente de lint impede declarar lint focal completo.
+
+Revisão alternativa da AP-13: Gemini CLI foi executado em modo somente leitura, mas não conseguiu chamar o provedor por HTTP 402 (`RESOURCE_EXHAUSTED`, créditos pré-pagos esgotados). Qwen também não retornou parecer antes do timeout; Antigravity não está disponível nesta sessão. A AP-13 permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada.
+
+CI da AP-13 no SHA `e6cb70d`: `Backend gates` e `Plano e GOAL` PASS no run `52519142666`. A verificação de CI comprova os gates executados pelo workflow, mas não substitui a revisão independente nem a homologação visual/E2E.
+
+## Checkpoint AP-14 — 29/12/2026
+
+O contrato compartilhado `@dz23/contracts` foi ampliado para os formatos reais já expostos pelo backend de casos, inventário e uploads multipart: criação/atualização/listagem/detalhe de caso, inventário de arquivos e páginas, criação/retomada de upload, partes, presign, reconciliação e conclusão. Os schemas usam objetos estritos; `tenant_id` não faz parte do contrato de criação de caso e a validação de hash de parte exige SHA-256 hexadecimal de 64 caracteres. A dependência local foi declarada em `programa/frontend/package.json` e o Vitest/TypeScript foi configurado para resolver `zod` a partir da dependência da aplicação.
+
+Evidências locais no worktree `fatia/ap-12-estados`: `node node_modules/vitest/vitest.mjs run src/app/lib/caseManagementContract.test.ts --maxWorkers=1` PASS (2 testes, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS (exit 0); ESLint com `--config eslint.config.mjs` PASS nos arquivos da aplicação (exit 0; os dois arquivos em `packages/contracts` foram reportados como fora da raiz do ESLint); `git diff --check` será executado antes do commit. A tentativa de reinstalação completa com `npm.cmd install --ignore-scripts --offline` não foi usada como evidência: falhou por `ENOTCACHED` para o tarball de `lucide-react`; nenhum pacote novo foi obtido da rede.
+
+AP-14 está IMPLEMENTED/LOCAL_VERIFIED, ainda não homologada. Qwen CLI `qwen3.8-flash` não produziu parecer dentro do timeout anterior, Antigravity não está disponível nesta sessão e Claude permanece como revisão independente de portão; nenhum desses estados é tratado como aprovação. Percentual oficial permanece indisponível até AP-10; não há numerador/denominador oficial válido e os dias restantes continuam não estimáveis. Risco principal: o contrato compartilhado ainda precisa de CI e dos revisores formais, além da validação E2E autenticada dos fluxos reais de caso e upload.
+
+CI do SHA `d32a9ed` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52522393119`. Isso verifica os gates automatizados executados pelo workflow; não substitui revisão independente, E2E autenticado ou homologação do portão.
+
+## Checkpoint AP-15 — 29/12/2026
+
+A raiz de cada caso agora apresenta a prévia `EvidenceDebatePreview`, com abas `Provas` e `Debate`, dados sintéticos e o rótulo persistente `Demonstração simulada`. A prévia informa que não analisa autos, não valida fontes e não representa opinião jurídica; não chama IA, não escreve dados e não cria botões de ação fictícios. A alternância é acessível por teclado e cada estado usa conteúdo local explícito.
+
+Evidências locais: `node node_modules/vitest/vitest.mjs run src/app/components/projects/EvidenceDebatePreview.test.tsx --maxWorkers=1` PASS (1 teste, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS (exit 0); ESLint focal com `--config eslint.config.mjs` PASS (exit 0); `npm.cmd run build --prefix programa/frontend` PASS (48 rotas, exit 0). AP-15 está IMPLEMENTED/LOCAL_VERIFIED, não homologada. O aceite real de provas/debate permanece no G-APP-2, conforme o GOAL; revisão independente, axe e E2E autenticado ainda estão pendentes. Percentual oficial continua indisponível até AP-10; dias restantes não estimáveis. Risco principal: a prévia visual não comprova análise real, isolamento em dados vivos ou o rito de debate do motor.
+
+CI do SHA `dd8ac07` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52523919871`. O CI verde cobre os gates automatizados, não a homologação independente da interface.
+
+## Checkpoint AP-16 — 29/12/2026
+
+Os contratos compartilhados de fluxo documental foram consolidados em `packages/contracts/src/document-workflow.ts`, incluindo estados de citação, fila/decisão humana, versão de rascunho, pedidos, exportação e bloqueadores de aprovação. A prévia `DraftWorkflowPreview` foi integrada à raiz do caso: mostra peça sintética, citações `NÃO CONFIRMADA`/`INDISPONÍVEL`, fatores da força do pedido sem percentual, nível oculto até RQ-72b e aprovação indisponível por falta de versão/citações/segundo fator/contrato homologado. Não existe ação que finja aprovar ou exportar.
+
+Evidências locais: testes focais AP-14/AP-16 PASS (2 arquivos, 3 testes, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (48 rotas, exit 0). AP-16 está IMPLEMENTED/LOCAL_VERIFIED, ainda não homologada. A integração real de citações, editor, exportação e aprovação segue nos portões G-APP-2/G-APP-3; não há backend real conectado nesta fatia. Percentual oficial continua indisponível até AP-10; dias restantes não estimáveis. Risco principal: os contratos e a prévia ainda precisam de revisão independente e E2E autenticado, e a prova de invalidação por edição/MFA depende do motor real.
+
+CI do SHA `7648de7` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52524993734`. O resultado confirma os gates automatizados; não substitui a homologação independente nem o E2E autenticado.
+
+## Checkpoint AP-17 — 29/12/2026
+
+Foi acrescentado à página inicial o painel `AccountSupportPreview`, com orientação de primeiro uso, perfil, pessoas e acesso, IA da pessoa, auditoria, avisos e ajuda. Os links apontam somente para rotas existentes; avisos, que ainda não têm fluxo liberado nesta etapa, aparecem como `Em planejamento`. O painel usa linguagem de estado, não revela casos restritos e não promete conexão externa de IA.
+
+Evidências locais: `node node_modules/vitest/vitest.mjs run src/app/components/dz23/AccountSupportPreview.test.tsx --maxWorkers=1` PASS (1 teste, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (48 rotas, exit 0). AP-17 está IMPLEMENTED/LOCAL_VERIFIED, ainda não homologada. Auditoria real, avisos Windows, E2E autenticado, axe e revisão independente permanecem pendentes. Percentual oficial continua indisponível até AP-10; dias restantes não estimáveis. Risco principal: a página de orientação ainda não prova os fluxos de permissão, sessão expirada, auditoria e notificações em ambiente autenticado.
+
+CI do SHA `0882c40` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52525756398`. O CI verde cobre os gates automatizados, não a homologação independente da experiência.
+
+## Checkpoint AP-18 / G-APP-1 — 29/12/2026
+
+Auditoria do portão: `ABERTO`. Os builds, typechecks, testes focais e CI das AP-14–17 não provam o G-APP-1 completo. Ainda faltam E2E autenticado na janela Electron e em Chromium, axe sem violação em todas as telas, comparação visual nas dimensões do plano, teste de teclado/zoom/janela estreita abrangente e revisão independente/aceite humano. O programa foi aberto localmente com `npm.cmd run start:local --prefix programa/desktop`; a janela Electron DZ23 está disponível para inspeção do dono. Nenhuma conclusão de homologação foi emitida.
+
+Percentual oficial: indisponível até AP-10, sem numerador/denominador válido neste checkpoint. Dias restantes: não estimáveis. Bloqueio do portão: revisão independente e validações de homologação ainda não disponíveis/concluídas; isso não impede registrar o trabalho local já realizado, mas impede avançar o portão como PASS.
+
+CI do SHA `c8440e8` no PR #34: `Plano e GOAL` PASS e `API — lint, contratos e RLS PostgreSQL` PASS no run `52526166830`. O CI valida os documentos e gates automatizados, mas o G-APP-1 permanece aberto por falta das provas de homologação.
