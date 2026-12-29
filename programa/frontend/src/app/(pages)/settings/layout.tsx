@@ -52,7 +52,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "personalisation",
                 label: "Personalisation",
-                description: "Your background, and how Mike shapes its answers.",
+                description: "Your background, and how DZ23 Jurídico.IA shapes its answers.",
                 href: "/settings/personalisation",
                 icon: PersonalisationSkeuoIcon,
             },
@@ -73,7 +73,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "my-activity",
                 label: "My Activity",
-                description: "A log of what you have done in Mike.",
+                description: "A log of what you have done in DZ23 Jurídico.IA.",
                 href: "/settings/my-activity",
                 icon: ActivitySkeuoIcon,
             },
@@ -103,7 +103,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "connectors",
                 label: "Connectors",
-                description: "The data sources and tools Mike can use in this workspace.",
+                description: "The data sources and tools DZ23 Jurídico.IA can use in this workspace.",
                 href: "/settings/connectors",
                 icon: ConnectorSkeuoIcon,
             },

@@ -30,7 +30,7 @@ import {
  * API's `signup_email_not_configured` refusal.
  */
 const SIGNUP_CLOSED_MESSAGE =
-    "Sign-up isn't open on this Mike deployment yet, because it can't send " +
+    "Sign-up isn't open on this DZ23 Jurídico.IA deployment yet, because it can't send " +
     "confirmation emails. Ask the person who set it up to configure email, or " +
     "log in if you already have an account.";
 
@@ -148,7 +148,7 @@ export default function SignupPage() {
                             Sign-up isn&apos;t open yet
                         </h1>
                         <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                            This Mike deployment can&apos;t send confirmation
+                            This DZ23 Jurídico.IA deployment can&apos;t send confirmation
                             emails yet. Ask the person who set it up to
                             configure email, or log in if you already have an
                             account.

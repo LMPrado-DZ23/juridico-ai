@@ -1,7 +1,7 @@
 # AP-02 — Serviços nativos Windows
 
 Estado: implementação e verificação local concluídas; sem integração e sem aceite do G-BASE.
-Base de trabalho atual: `a574336`, branch `fatia/ap-02-servicos-windows`.
+Base de trabalho atual: `5a43707`, branch `fatia/ap-02-servicos-windows`.
 Escopo aprovado: GOAL AP-02 e Plano Mestre §32.10, BASE-2.
 
 ## Aceite técnico da fatia
@@ -20,7 +20,7 @@ Esta lista não substitui nem altera o denominador oficial da AP-10.
 | Subida conjunta, readiness e preservação após reinício | LOCAL_VERIFIED | Quatro ciclos nativos reais: três antes do patch e uma regressão depois; PG/GoTrue/PostgREST saudáveis, reinício e segredos preservados, exit 0; portas 58334/58335/58336, 50361/50362/50464, 52758/52759/52760 e 63514/63515/63516; limpeza confirmada |
 | Conexão pelo endereço da rede recusada | LOCAL_VERIFIED | Smoke real recusou interfaces não loopback nos quatro ciclos; zero listeners restantes; configuração permanece em `127.0.0.1` |
 | ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria no ambiente local e ciclos confirmaram persistência/uso dos segredos; no runner GitHub, o teste fica SKIP explícito se faltar privilégio; não substitui teste em instalação limpa |
-| Testes e compilação reproduzíveis no CI Windows | PARTIAL | O run `52460496336` no `windows-2022` passou ACL, preparação, checksum e compilação. O smoke executou três tentativas: `initdb` terminou 0 com 1.072 bytes observados; `postgres` terminou 1 com 276 bytes observados, mas sem categoria sanitizada conhecida. A rotina agora registra apenas tamanho e categorias, nunca stderr bruto. A causa do encerramento do PostgreSQL ainda precisa de uma reprodução/classificação segura antes de outra alteração funcional |
+| Testes e compilação reproduzíveis no CI Windows | PARTIAL | O run `52472098787` no `windows-2022` passou preparação, pacotes fixados, listener GoTrue e compilação; a etapa de prova dos serviços reais falhou novamente no PostgreSQL (`postgres` exit 1) após o smoke. O job não expôs uma categoria sanitizada suficiente para atribuir causa. A rotina registra apenas tamanho e categorias, nunca stderr bruto. O portão permanece aberto até reproduzir e classificar a falha com segurança |
 | Revisão independente da fatia | LOCAL_VERIFIED | Carver retestou NATIVE-01 e NATIVE-02 sem achados novos; não equivale a homologação de portão |
 | Revisão Qwen e Antigravity da fatia integrada | NOT_VERIFIED | Qwen foi solicitado novamente, mas o alvo `qwen3.8-flash` está fora da rotação (`target_not_allowed`); a revisão substituta via consenso retornou resposta inválida sem veredito; Antigravity teve duas tentativas sem parecer. Nenhum resultado foi contado como aprovação |
 
@@ -34,4 +34,8 @@ Riscos ainda abertos: limites do runner Windows, integração do núcleo ao supe
 
 ## Progresso e previsão
 
-Percentual oficial: indisponível até AP-10. Próximo portão: G-BASE, aberto. A referência de dez dias de trabalho [H] corresponde à Etapa 0 completa; não é uma contagem de dias restantes nem uma previsão da missão inteira. O prazo restante será recalculado com a matriz e os resultados do ciclo nativo. Três fatias/subfatias foram integradas neste ciclo; a medição exigida a cada dez integrações ainda não tem amostra suficiente. AP-02 tem 11 verificações locais registradas como LOCAL_VERIFIED e 2 ainda NOT_RUN, mas esse subtotal não é o percentual oficial do programa.
+Percentual oficial: indisponível até AP-10. Próximo portão: G-BASE, aberto. A referência de dez dias de trabalho [H] corresponde à Etapa 0 completa; não é uma contagem de dias restantes nem uma previsão da missão inteira. O prazo restante será recalculado com a matriz e os resultados do ciclo nativo. Três fatias/subfatias foram integradas neste ciclo; a medição exigida a cada dez integrações ainda não tem amostra suficiente. AP-02 tem verificações locais aprovadas, mas o CI Windows ainda falha no smoke PostgreSQL; esse subtotal não é o percentual oficial do programa.
+
+## Checkpoint de reidentificação completa — 29/12/2026
+
+A troca de dados visíveis do Mike para DZ23 foi ampliada para cadastro, configuração inicial, suporte, onboarding, modelos, aparência, preferências de resposta, respostas da assistente e contribuição de habilidades. Identificadores técnicos de compatibilidade (`@mike/*`, `MIKE_*`, `window.mikeDesktop`, canais IPC e nomes internos) foram preservados deliberadamente; não são dados exibidos ao usuário. `pnpm exec next build` concluiu com exit 0, incluindo TypeScript e 48 rotas; ESLint focal concluiu com exit 0; bateria focal de 6 arquivos concluiu com 39/39 testes. O CI Windows `52472098787` concluiu com failure na prova dos serviços reais por `postgres` exit 1; isso mantém AP-02 e G-BASE abertos.

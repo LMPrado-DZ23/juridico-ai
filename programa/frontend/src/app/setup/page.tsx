@@ -36,7 +36,7 @@ import {
 const SETUP_ERROR_MESSAGES = authMessages({
     validation_failed: "Check your email address and password and try again.",
     invalid_request: "Check your email address and password and try again.",
-    setup_complete: "This Mike instance is already set up. Log in instead.",
+    setup_complete: "This DZ23 Jurídico.IA instance is already set up. Log in instead.",
     request_timeout: "The request timed out. Try again.",
 });
 
@@ -126,7 +126,7 @@ export default function SetupPage() {
             <div className="w-full max-w-md">
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h1 className="text-left text-2xl font-medium font-serif text-gray-950">
-                        Set up Mike
+                        Set up DZ23 Jurídico.IA
                     </h1>
                     <p className="mt-2 mb-6 text-sm leading-relaxed text-gray-600">
                         Your deployment is ready. Create the first account to
@@ -228,7 +228,7 @@ export default function SetupPage() {
                 actions={
                     error?.supportable ? (
                         <a
-                            href={supportMailtoFor(error, "Failed to set up Mike.")}
+                            href={supportMailtoFor(error, "Failed to set up DZ23 Jurídico.IA.")}
                             className={noticeActionClassName()}
                         >
                             Contact support
