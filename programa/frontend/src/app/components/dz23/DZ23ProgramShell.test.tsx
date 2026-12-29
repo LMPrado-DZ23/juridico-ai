@@ -83,5 +83,9 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText("Pronto para leitura")).toBeInTheDocument();
         expect(screen.getByText("12 página(s) · 2 sem texto · PDF")).toBeInTheDocument();
         expect(getProjectDirectoryLevel).toHaveBeenCalledWith("case-doc-1", { limit: 100 });
+        await user.click(screen.getByRole("tab", { name: "Inventário" }));
+        expect(screen.getByRole("heading", { name: "Inventário" })).toBeInTheDocument();
+        expect(screen.getByRole("cell", { name: "Diretório autorizado do caso" })).toBeInTheDocument();
+        expect(screen.getByText(/inventário completo/i)).toBeInTheDocument();
     });
 });
