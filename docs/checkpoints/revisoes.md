@@ -44,3 +44,6 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-15, prévia sintética de provas/debate | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | Ainda sem parecer independente retornado nesta sessão. |
 | 2026-12-29 | AP-15, prévia sintética de provas/debate | Antigravity | NOT_AVAILABLE | Executável/provedor não disponível nesta sessão. |
 | 2026-12-29 | AP-15, prévia sintética de provas/debate | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
+| 2026-12-29 | AP-16, prévia sintética de peça/citações/aprovação e contratos | Qwen `qwen3.8-flash` adversarial | NOT_VERIFIED | Sem parecer independente retornado nesta sessão. |
+| 2026-12-29 | AP-16, prévia sintética de peça/citações/aprovação e contratos | Antigravity | NOT_AVAILABLE | Executável/provedor não disponível nesta sessão. |
+| 2026-12-29 | AP-16, prévia sintética de peça/citações/aprovação e contratos | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
