@@ -1,0 +1,136 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+    Bot,
+    ChevronRight,
+    CircleHelp,
+    FilePlus2,
+    FolderOpen,
+    Grid2X2,
+    Moon,
+    Search,
+    Settings2,
+    ShieldCheck,
+    Sun,
+    X,
+} from "lucide-react";
+import Image from "next/image";
+
+type Screen = "inicio" | "casos" | "novo" | "ia" | "config";
+
+const navigation: Array<{ id: Screen; label: string; icon: typeof Bot }> = [
+    { id: "inicio", label: "Sofia", icon: Bot },
+    { id: "casos", label: "Casos", icon: FolderOpen },
+    { id: "novo", label: "Novo caso", icon: FilePlus2 },
+    { id: "ia", label: "Conectar minha IA", icon: Grid2X2 },
+    { id: "config", label: "Configurações", icon: Settings2 },
+];
+
+const help: Record<Screen, { title: string; body: string }> = {
+    inicio: { title: "Sofia", body: "Use esta tela para orientar o próximo passo do trabalho. A Sofia organiza informações; a decisão continua com você." },
+    casos: { title: "Casos", body: "Aqui ficam os casos criados neste computador. Nenhum caso é enviado ou inventado por esta tela." },
+    novo: { title: "Novo caso", body: "Crie um caso e depois anexe os autos. O programa só salva quando você confirmar." },
+    ia: { title: "Conectar minha IA", body: "Escolha uma conexão oficial. O programa nunca pede a senha da sua conta nem mostra uma chave guardada." },
+    config: { title: "Configurações", body: "Ajuste o programa, a segurança e as conexões do escritório. A tela não altera permissões sozinha." },
+};
+
+export function DZ23ProgramShell() {
+    const [screen, setScreen] = useState<Screen>("inicio");
+    const [dark, setDark] = useState(false);
+    const [helpOpen, setHelpOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [query, setQuery] = useState("");
+    const [message, setMessage] = useState("");
+
+    const filteredNavigation = useMemo(
+        () => navigation.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
+        [query],
+    );
+
+    const go = (next: Screen) => {
+        setScreen(next);
+        setSearchOpen(false);
+        setMessage("");
+    };
+
+    return (
+        <div className={dark ? "dz23-shell dz23-shell-dark" : "dz23-shell"}>
+            <aside className="dz23-sidebar" aria-label="Menu principal">
+                <div className="dz23-brand">
+                    <Image src="/dz23-logo.png" alt="DZ23 Jurídico.IA" width={180} height={48} priority />
+                </div>
+                <p className="dz23-nav-label">TRABALHO</p>
+                <nav className="dz23-nav">
+                    {navigation.slice(0, 3).map(({ id, label, icon: Icon }) => (
+                        <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
+                            <Icon aria-hidden="true" size={17} /> <span>{label}</span>
+                        </button>
+                    ))}
+                </nav>
+                <p className="dz23-nav-label">CONEXÕES E PROGRAMA</p>
+                <nav className="dz23-nav">
+                    {navigation.slice(3).map(({ id, label, icon: Icon }) => (
+                        <button key={id} type="button" className={screen === id ? "active" : ""} onClick={() => go(id)}>
+                            <Icon aria-hidden="true" size={17} /> <span>{label}</span>
+                        </button>
+                    ))}
+                </nav>
+                <div className="dz23-sidebar-footer">
+                    <span className="dz23-status-dot" aria-hidden="true" /> Só neste computador
+                    <small>Servidor do escritório é opcional</small>
+                </div>
+            </aside>
+
+            <main className="dz23-main">
+                <header className="dz23-header">
+                    <div>
+                        <p className="dz23-kicker">DZ23 JURÍDICO.IA</p>
+                        <h1>{help[screen].title}</h1>
+                    </div>
+                    <div className="dz23-header-actions">
+                        <button type="button" className="dz23-icon-button" onClick={() => setSearchOpen(true)} aria-label="Buscar" title="Buscar (Ctrl K)"><Search size={18} /></button>
+                        <button type="button" className="dz23-icon-button" onClick={() => setHelpOpen(true)} aria-label="Como usar esta tela" title="Como usar esta tela"><CircleHelp size={18} /></button>
+                        <button type="button" className="dz23-icon-button" onClick={() => setDark((value) => !value)} aria-label={dark ? "Usar tema claro" : "Usar tema escuro"} title="Trocar tema">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+                    </div>
+                </header>
+
+                <section className="dz23-content" aria-live="polite">
+                    {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} />}
+                    {screen === "casos" && <CasesScreen onNavigate={go} />}
+                    {screen === "novo" && <NewCaseScreen onNavigate={go} />}
+                    {screen === "ia" && <ConnectAiScreen />}
+                    {screen === "config" && <ConfigScreen onNavigate={go} />}
+                </section>
+                <footer className="dz23-footer">DZ23 Jurídico.IA · Este programa está em implantação · A decisão é do advogado</footer>
+            </main>
+
+            {helpOpen && <Modal title={help[screen].title} onClose={() => setHelpOpen(false)}><p>{help[screen].body}</p><p className="dz23-muted">Se algo não estiver disponível, o programa informa “Em planejamento”.</p></Modal>}
+            {searchOpen && <Modal title="Buscar" onClose={() => setSearchOpen(false)}><label className="dz23-field"><span>O que você procura?</span><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Digite uma tela ou ação" /></label><div className="dz23-search-results">{filteredNavigation.map((item) => <button type="button" key={item.id} onClick={() => go(item.id)}>{item.label}<ChevronRight size={16} /></button>)}{filteredNavigation.length === 0 && <p className="dz23-muted">Nenhuma tela encontrada.</p>}</div></Modal>}
+        </div>
+    );
+}
+
+function HomeScreen({ onNavigate, message, setMessage }: { onNavigate: (screen: Screen) => void; message: string; setMessage: (value: string) => void }) {
+    return <div className="dz23-home-grid">
+        <div className="dz23-panel dz23-welcome">
+            <p className="dz23-kicker">PRIMEIRO USO</p>
+            <h2>Olá. Vamos preparar seu espaço de trabalho.</h2>
+            <p>O DZ23 funciona neste computador por padrão. Você poderá conectar um servidor do escritório depois, em Configurações.</p>
+            <div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Abrir caso novo</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("ia")}>Conectar minha IA</button></div>
+        </div>
+        <div className="dz23-panel dz23-sofia-card"><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={21} /></div><div><p className="dz23-kicker">SOFIA IA</p><h2>Como posso ajudar?</h2></div></div><p>Organize autos, evidências e próximos passos. Nenhuma ação sensível é executada sem sua confirmação.</p><label className="dz23-field"><span className="sr-only">Mensagem para a Sofia</span><textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Escreva uma mensagem para a Sofia" rows={3} /></label><div className="dz23-actions"><button type="button" className="dz23-primary" onClick={() => setMessage(message.trim() ? "Mensagem recebida. A Sofia aguardará a conexão autorizada para responder." : "Escreva uma mensagem antes de enviar.")}>Enviar</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("casos")}>Ver casos</button></div></div>
+        <div className="dz23-panel dz23-empty-panel"><FolderOpen size={22} /><div><h2>Seus casos</h2><p>Nenhum caso foi criado neste computador.</p></div><button type="button" className="dz23-link-button" onClick={() => onNavigate("casos")}>Abrir casos <ChevronRight size={16} /></button></div>
+        <div className="dz23-governance"><ShieldCheck size={20} /><div><strong>Controle explícito</strong><p>Dados e permissões seguem a identidade autenticada. A demonstração não entra no programa real.</p></div></div>
+    </div>;
+}
+
+function CasesScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Casos</h2><p>Neste computador, ainda não há casos disponíveis.</p></div><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Novo caso</button></div><div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso criado</h3><p>Crie o primeiro caso para começar a organizar autos e evidências.</p><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>Criar caso</button></div></div>; }
+
+function NewCaseScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Novo caso</h2><p>Preencha o básico. Você poderá anexar os documentos na próxima etapa.</p></div></div><div className="dz23-panel dz23-form-grid"><label className="dz23-field"><span>Cliente</span><input placeholder="Nome da cliente ou do cliente" /></label><label className="dz23-field"><span>Parte contrária</span><input placeholder="Nome da parte contrária" /></label><label className="dz23-field"><span>Área do Direito</span><select defaultValue=""><option value="" disabled>Escolha uma área</option><option>Consumidor</option><option>Trabalhista</option><option>Cível</option><option>Criminal</option><option>Outra área</option></select></label><label className="dz23-field dz23-field-wide"><span>O que aconteceu</span><textarea rows={5} placeholder="Descreva os fatos com suas palavras" /></label><div className="dz23-actions dz23-field-wide"><button type="button" className="dz23-primary" onClick={() => onNavigate("casos")}>Criar caso</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("inicio")}>Cancelar</button></div></div></div>; }
+
+function ConnectAiScreen() { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CONEXÕES</p><h2>Conectar minha IA</h2><p>Escolha uma forma oficial de usar uma IA. A conexão real será habilitada após a homologação.</p></div></div><div className="dz23-ai-grid">{["ChatGPT", "Claude", "OpenRouter"].map((provider) => <div className="dz23-panel" key={provider}><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={19} /></div><h3>{provider}</h3></div><p>Conexão pela conta oficial, com autorização mínima e segundo fator quando exigido.</p><span className="dz23-planning">Em planejamento</span><button type="button" className="dz23-secondary" disabled>Conectar</button></div>)}</div><div className="dz23-notice"><ShieldCheck size={18} /><span>O programa nunca pede sua senha da conta da IA e nunca exibe uma chave guardada.</span></div></div>; }
+
+function ConfigScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">PROGRAMA</p><h2>Configurações</h2><p>Preferências, segurança e conexões do seu espaço de trabalho.</p></div></div><div className="dz23-settings-list"><button type="button" onClick={() => onNavigate("ia")}><Bot size={19} /><span><strong>Inteligência artificial</strong><small>Conectar conta, chave de API e IA neste computador</small></span><ChevronRight size={17} /></button><button type="button"><ShieldCheck size={19} /><span><strong>Perfil e segurança</strong><small>Proteções e métodos de acesso</small></span><ChevronRight size={17} /></button><button type="button"><Settings2 size={19} /><span><strong>Servidor do escritório</strong><small>Opcional. Só aceita endereço HTTPS do escritório</small></span><ChevronRight size={17} /></button></div></div>; }
+
+function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) { return <div className="dz23-modal-backdrop" role="presentation" onMouseDown={onClose}><div className="dz23-modal" role="dialog" aria-modal="true" aria-labelledby="dz23-modal-title" onMouseDown={(event) => event.stopPropagation()}><div className="dz23-modal-heading"><h2 id="dz23-modal-title">{title}</h2><button type="button" className="dz23-icon-button" onClick={onClose} aria-label="Fechar"><X size={18} /></button></div>{children}</div></div>; }
