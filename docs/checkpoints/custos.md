@@ -19,3 +19,4 @@
 | AP-14 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Revisão formal ainda não concluída; Qwen não retornou parecer no timeout e Antigravity não está disponível nesta sessão. |
 | AP-15 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Prévia visual local; revisões formais ainda não concluídas e nenhum custo foi informado. |
 | AP-16 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Contratos e prévia local; revisões formais ainda não concluídas e nenhum custo foi informado. |
+| AP-17 | Qwen `qwen3.8-flash`, Antigravity e Claude | Não informado | Não informado | Painel local de orientação; revisões formais ainda não concluídas e nenhum custo foi informado. |
