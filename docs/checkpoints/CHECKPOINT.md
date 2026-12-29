@@ -7,8 +7,8 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 
 | Fatia | Estado | Evidência (comando, resultado e commit) | Revisões |
 |---|---|---|---|
-| AP-00 Conferir a pasta | 🌗 | [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23), SHA `325afbb`; CI verde. | Qwen aprovado; Antigravity sem parecer em duas tentativas. |
-| AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Varredura estrita com 16 ocorrências em triagem. | Inspeção de origem concluída; triagem independente e revisão externa pendentes. |
+| AP-00 Conferir a pasta | 🌗 | [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23), SHA `325afbb`; CI verde: 42 unitários e 66 integrações PostgreSQL aprovados. | Qwen aprovado; Antigravity sem parecer em duas tentativas. |
+| AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Varredura estrita com 16 ocorrências em triagem. | Identidade conferida por agente independente; triagem estática realizada; revisão externa pendente. |
 
 ## Portões
 

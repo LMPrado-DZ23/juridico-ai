@@ -42,3 +42,7 @@ A raiz mantém apenas seu workflow `backend.yml`; ele não executa nem referenci
 | generic-api-key | word-addin/e2e/auth.spec.ts | 147 | Login interceptado por fixture Playwright |
 
 A varredura estrita permanece exit 1 com 16 ocorrências; a triagem não muda o resultado bruto para PASS nem comprova ausência universal de segredos. Não se alterou a configuração de detecção do repositório.
+
+Conferência independente do agente Dirac: comparação integral de `git ls-tree -r --full-tree 08d2995:programa` com o manifesto local da API oficial, sem filtro; 2.997/2.997 blobs, zero divergências de caminho, modo, tipo ou hash, exit 0. O agente não reconsultou a origem remota; essa consulta foi feita pelo orquestrador.
+
+Adendo da triagem independente: as seis ocorrências AWS usam o mesmo identificador em fixtures determinísticas. A sequência sintética foi conferida localmente; nenhuma API externa foi consultada. A segunda rodada Qwen manteve achados altos sobre encerramento da triagem e evidência redigida, além de falhar no formato de resposta exigido pelo parser. AP-01 permanece local e não integrada; terceira rodada ainda não executada.
