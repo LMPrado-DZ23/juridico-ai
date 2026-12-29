@@ -17,13 +17,13 @@ Nenhum arquivo da base foi adaptado, dependência instalada ou script upstream e
 
 ## Varreduras
 
-Gitleaks 8.30.0 com a configuração da base: exit 0, zero achados. A repetição usando regras padrão e ignorando comentários de dispensa retornou exit 1, com 16 ocorrências. Os valores permanecem redigidos e fora deste documento. Triagem independente identificou 11 ocorrências em fixtures e 5 JWTs de demonstração usados em testes ou para substituir defaults. As seis ocorrências AWS estão em testes de remoção de dados sensíveis e usam identificador com sequência ascendente de teste; a procedência externa não foi validada. Nenhuma chamada foi feita para testar credenciais. Nenhum push desta branch enquanto a revisão da triagem não encerrar.
+Gitleaks 8.30.0 com a configuração da base: exit 0, zero achados. A repetição usando regras padrão e ignorando comentários de dispensa retornou exit 1, com 16 ocorrências. Os valores permanecem redigidos e fora deste documento. Triagem independente identificou 11 ocorrências em fixtures e 5 JWTs de demonstração usados em testes ou para substituir defaults. As seis ocorrências AWS estão em testes de remoção de dados sensíveis e usam o mesmo identificador determinístico com sequência ascendente de teste, confirmado por inspeção independente. Não são configuração de uma instalação. Nenhuma chamada foi feita para testar credenciais. Nenhum push desta branch enquanto a revisão da triagem não encerrar.
 
 A comparação inicial usou por engano o campo `sha` da resposta da árvore recursiva como identificador da árvore raiz. Esse campo retornava o commit solicitado; a verificação foi corrigida consultando `tree.sha` no objeto do commit oficial. A comparação individual de todos os arquivos já havia passado e a árvore completa confirmou a igualdade. Não houve alteração do conteúdo para ajustar a verificação.
 
 ## Estado
 
-Cópia importada localmente; AP-01 em andamento, sem homologação. Primeira rodada Qwen reprovada: documento ainda não rastreado, hashes públicos mascarados pelo script revisor e binários da cópia reportados como omitidos apesar do filtro de caminhos. O documento será versionado separadamente após o commit exclusivo da cópia. A revisão seguinte usará o commit de importação como base, seguindo a exceção de conferência por soma/lista do GOAL. Antigravity adversarial pendente; aguarda revisão do Claude no portão. G-BASE aberto. Percentual indisponível até AP-10; Etapa 0 estimada em 10 dias de trabalho [H]. Maior risco: serviços e empacotamento Windows ainda não demonstrados.
+Cópia importada localmente; AP-01 em andamento, sem homologação. As duas primeiras rodadas Qwen não aprovaram a prova documental: hashes públicos foram redigidos pelo script do revisor; a primeira também apontou documento ainda não rastreado e omissão de binários. O documento foi versionado após o commit exclusivo da cópia. Uma conferência independente e um comando reprodutível agora verificam a árvore e repetem a varredura estrita, sem leitura do diff binário, conforme exceção AP-01 do GOAL. A revisão da evidência final permanece pendente. Antigravity adversarial pendente; aguarda revisão do Claude no portão. G-BASE aberto. Percentual indisponível até AP-10; Etapa 0 estimada em 10 dias de trabalho [H]. Maior risco: serviços e empacotamento Windows ainda não demonstrados.
 
 ## Isolamento e próximos gates
 
@@ -46,3 +46,11 @@ A varredura estrita permanece exit 1 com 16 ocorrências; a triagem não muda o 
 Conferência independente do agente Dirac: comparação integral de `git ls-tree -r --full-tree 08d2995:programa` com o manifesto local da API oficial, sem filtro; 2.997/2.997 blobs, zero divergências de caminho, modo, tipo ou hash, exit 0. O agente não reconsultou a origem remota; essa consulta foi feita pelo orquestrador.
 
 Adendo da triagem independente: as seis ocorrências AWS usam o mesmo identificador em fixtures determinísticas. A sequência sintética foi conferida localmente; nenhuma API externa foi consultada. A segunda rodada Qwen manteve achados altos sobre encerramento da triagem e evidência redigida, além de falhar no formato de resposta exigido pelo parser. AP-01 permanece local e não integrada; terceira rodada ainda não executada.
+
+## Comando reprodutível
+
+`python scripts/base/conferir_importacao_mike.py`: exit 0. Confere o commit de importação fixado e sua ancestralidade, árvore oficial, 2.997 arquivos e 17 modos executáveis; cria uma cópia temporária via git archive; executa Gitleaks com regras padrão, sem configurações ou dispensas da base. Resultado bruto do scanner: exit 1, 16 ocorrências. Correspondência exata com a triagem estática: 16 conhecidas, zero não classificadas. Ocorrência nova, ausente, duplicada, mudança de linha ou caminho fora da cópia reprova a conferência. Não consulta nem testa a validade de credenciais; não executa scripts da base.
+
+A lista de 16 ocorrências é limitada à árvore original imutável; não se aplica a código novo, não cria dispensa global e não altera o resultado bruto do scanner. Trata-se de correspondência com a triagem independente documentada, não de prova universal de ausência de segredos.
+
+`python -m unittest discover -s scripts/base -p 'test_*.py' -v`: 7 testes aprovados, exit 0. Ruff check e format --check em scripts/base: aprovados, exit 0. A verificação não instala dependências, não gera instalador e não fecha RQ-135 ou RQ-136.

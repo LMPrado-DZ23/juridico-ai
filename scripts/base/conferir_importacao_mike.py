@@ -1,0 +1,132 @@
+"""Confere somente a importação imutável AP-01, sem executar a base."""
+
+import json
+import subprocess
+import tempfile
+import zipfile
+from pathlib import Path
+
+IMPORT_COMMIT = "08d2995533265a28eb57bbca936ee9b32decca3b"
+UPSTREAM_TREE = "08991aa08480f13be2e5f898dba7143ec9fb1c11"
+ROOT = Path(__file__).resolve().parents[2]
+# Ocorrências inspecionadas por revisor independente; somente na árvore fixa acima.
+GROUPS = (
+    ("jwt", "backend/src/__tests__/supabaseJwtSecret.test.ts", (20,)),
+    ("jwt", "backend/src/lib/__tests__/runtimeConfig.test.ts", (34, 36)),
+    (
+        "generic-api-key",
+        "backend/src/lib/llm/pi/pi.providers.test.ts",
+        (194, 203, 212, 221),
+    ),
+    (
+        "aws-access-token",
+        "backend/src/lib/observability/sentry.test.ts",
+        (828, 846, 849),
+    ),
+    ("aws-access-token", "packages/client/src/sentryEvent.test.ts", (354, 372, 375)),
+    ("jwt", "scripts/lib/local-secrets.sh", (241, 242)),
+    ("generic-api-key", "word-addin/e2e/auth.spec.ts", (147,)),
+)
+EXPECTED = {(rule, path, line) for rule, path, lines in GROUPS for line in lines}
+
+
+def classify(findings, snapshot):
+    """Recusa diferenças; nunca imprime Match/Secret ou conteúdo dos arquivos."""
+    observed = set()
+    for item in findings:
+        path = Path(item["File"])
+        if path.is_absolute():
+            path = path.relative_to(snapshot)
+        if ".." in path.parts:
+            raise ValueError("Caminho fora da cópia conferida")
+        key = (item["RuleID"], path.as_posix(), item["StartLine"])
+        if key in observed:
+            raise ValueError("Ocorrência duplicada")
+        observed.add(key)
+    if observed != EXPECTED:
+        raise ValueError(
+            f"Varredura diferente da triagem: novas={len(observed - EXPECTED)}, "
+            f"ausentes={len(EXPECTED - observed)}"
+        )
+    return len(observed)
+
+
+def run(args, **kwargs):
+    return subprocess.run(
+        args, cwd=ROOT, capture_output=True, check=True, timeout=180, **kwargs
+    )
+
+
+def verify():
+    run(["git", "merge-base", "--is-ancestor", IMPORT_COMMIT, "HEAD"])
+    tree = run(
+        ["git", "rev-parse", f"{IMPORT_COMMIT}:programa"], text=True
+    ).stdout.strip()
+    if tree != UPSTREAM_TREE:
+        raise ValueError("Árvore importada diferente da origem fixada")
+    entries = run(["git", "ls-tree", "-r", "-z", tree]).stdout.split(b"\0")
+    entries = [entry for entry in entries if entry]
+    if len(entries) != 2997 or sum(e.startswith(b"100755 ") for e in entries) != 17:
+        raise ValueError("Quantidade de arquivos ou modos executáveis divergente")
+    # Não usa configuração/allowlist da base e não executa seus scripts.
+    with tempfile.TemporaryDirectory(prefix="dz23-ap01-proof-") as directory:
+        temp = Path(directory)
+        archive = temp / "base.zip"
+        snapshot = temp / "source"
+        snapshot.mkdir()
+        run(["git", "archive", "--format=zip", f"--output={archive}", tree])
+        with zipfile.ZipFile(archive) as source:
+            for entry in source.infolist():
+                target = (snapshot / entry.filename).resolve()
+                if not target.is_relative_to(snapshot.resolve()):
+                    raise ValueError("Arquivo fora da cópia temporária")
+            source.extractall(snapshot)
+        config = temp / "default.toml"
+        config.write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+        report = temp / "scan.json"
+        scan = subprocess.run(
+            [
+                "gitleaks",
+                "dir",
+                str(snapshot),
+                "--config",
+                str(config),
+                "--ignore-gitleaks-allow",
+                "--redact",
+                "--no-banner",
+                "--log-level",
+                "error",
+                "--report-format",
+                "json",
+                "--report-path",
+                str(report),
+            ],
+            cwd=temp,
+            capture_output=True,
+            timeout=180,
+        )
+        if scan.returncode != 1 or not report.is_file():
+            raise ValueError(
+                f"Resultado inesperado da varredura: exit {scan.returncode}"
+            )
+        findings = json.loads(report.read_text(encoding="utf-8-sig"))
+        reviewed = classify(findings, snapshot)
+        return {
+            "import_commit": IMPORT_COMMIT,
+            "tree": tree,
+            "files": len(entries),
+            "executables": 17,
+            "scanner_exit": scan.returncode,
+            "reviewed_occurrences": reviewed,
+            "unclassified_occurrences": 0,
+            "scope": "Identidade da importação e correspondência com triagem estática; não homologação",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(verify(), ensure_ascii=True))
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
+        # Exceções de subprocesso podem carregar saída sensível: só o tipo é público.
+        print(json.dumps({"status": "FAIL", "error_type": type(error).__name__}))
+        raise SystemExit(1)
