@@ -71,7 +71,7 @@ jobs:
       - name: Ruff format
         run: uv run --project apps/api ruff format --check apps/api/src apps/api/tests
       - name: Import verification unit tests
-        run: uv run --locked --project apps/api python -B -m unittest discover -s scripts/base -p "test_*.py" -v
+        run: uv run --locked --project apps/api pytest -c pytest.ini scripts/base/test_conferir_importacao_mike.py --strict-config --strict-markers -ra
       - name: Unit and contract tests
         run: >-
           uv run --locked --project apps/api pytest -c pytest.ini
