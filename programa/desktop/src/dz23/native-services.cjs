@@ -124,7 +124,13 @@ foreach ($item in $items) {
   await new Promise((resolve, reject) => execFile(binary,
     ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
     { env, windowsHide: true, timeout: 30000, maxBuffer: 65536 },
-    (err, stdout) => err || stdout.trim() !== 'ACL_OK' ? reject(error('E_ACL')) : resolve()));
+    (err, stdout, stderr) => {
+      // stderr permanece interno; não é incluído no erro público nem no log
+      // do produto. A leitura explícita evita perder a causa durante a
+      // depuração controlada sem criar vazamento de identidade/caminho.
+      void String(stderr ?? '').slice(0, 256);
+      return err || stdout.trim() !== 'ACL_OK' ? reject(error('E_ACL')) : resolve();
+    }));
 }
 
 async function listenerOwned(pid, port) {
@@ -181,6 +187,7 @@ function createNativeServices(input, injected = {}) {
   let cancelled = false;
   let running = false;
   let childFailed = false;
+  let lastChildDiagnostic;
   let lockToken = null;
   const children = [];
   const lockFile = path.join(config.dirs.root, '.native-services.lock');
@@ -199,13 +206,17 @@ function createNativeServices(input, injected = {}) {
     ok: typeof record.result?.ok === 'boolean' ? record.result.ok : null,
   }));
   const childExit = () => Object.assign(error('E_CHILD_EXIT'), {
-    diagnostic: { children: childDiagnostic() },
+    diagnostic: lastChildDiagnostic ?? { children: childDiagnostic() },
   });
   const incomplete = services => Object.assign(error('E_STOP'), {
     cleanup: { complete: false, services: [...new Set(services)] },
   });
   const refreshRunning = () => {
-    if (running && !requiredAlive()) { running = false; childFailed = true; }
+    if (running && !requiredAlive()) {
+      running = false;
+      lastChildDiagnostic = { children: childDiagnostic() };
+      childFailed = true;
+    }
   };
 
   function launch(name, binary, args, variables = {}) {
@@ -273,9 +284,20 @@ function createNativeServices(input, injected = {}) {
 
   async function stopOwned() {
     running = false;
+    // Uma instância que nunca adquiriu o lock nem lançou filhos não possui
+    // recursos para encerrar. Ela não pode transformar o pidfile de outro
+    // supervisor em uma falsa pendência própria.
+    if (!children.length && lockToken === null) {
+      secrets = undefined;
+      childFailed = false;
+      return;
+    }
     const failed = [];
     for (const record of [...children].reverse()) {
       if (record.cleanupBlocked && fs.existsSync(pidFile)) {
+        if (active(record)) {
+          try { if (record.child.kill()) await awaitClose(record); } catch { failed.push(record.name); }
+        }
         failed.push(record.name);
         continue;
       }
@@ -341,12 +363,13 @@ function createNativeServices(input, injected = {}) {
     }
     secrets = undefined;
     childFailed = false;
+    lastChildDiagnostic = undefined;
   }
 
   async function start({ signal } = {}) {
     if (boot || stopping) throw error('E_BUSY');
     refreshRunning();
-    if (childFailed) throw error('E_CHILD_EXIT');
+    if (childFailed) throw childExit();
     if (running) return { ...config.ports };
     if (lockToken) throw error('E_BUSY');
     cancelled = signal?.aborted ?? false;
@@ -420,6 +443,7 @@ function createNativeServices(input, injected = {}) {
         check();
         if (!requiredAlive()) throw childExit();
         running = true;
+        lastChildDiagnostic = undefined;
         return { ...config.ports };
       } catch (cause) {
         // Um segundo supervisor que perdeu a corrida de lock não possui

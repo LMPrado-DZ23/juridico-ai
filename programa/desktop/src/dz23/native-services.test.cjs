@@ -370,7 +370,8 @@ test('NATIVE-02: PG anteriormente pronto não recebe término direto se pidfile 
   const f = fixture(t);
   const services = createNativeServices(f.options, f.deps);
   await services.start();
-  fs.unlinkSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'));
+  fs.rmSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'), { force: true });
+  assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), false);
   await assert.rejects(services.stop(), { code: 'E_STOP' });
   assert.equal(f.events.includes('stop:postgres'), false);
   assert.equal(f.launched.find(p => p.name === 'postgres').child.exitCode, null);
@@ -395,7 +396,8 @@ test('NATIVE-02: pidfile surgido no término direto preserva limpeza incompleta 
   await assert.rejects(services.stop(), { code: 'E_STOP' });
   assert.equal(fs.existsSync(path.join(f.options.dirs.root, '.native-services.lock')), true);
   assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), true);
-  fs.unlinkSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'));
+  fs.rmSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'), { force: true });
+  assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), false);
   await services.stop();
 });
 
@@ -424,4 +426,198 @@ test('NATIVE-02: lock removido durante parada não deixa estado morto em memóri
   await services.stop();
   await services.start();
   await services.stop();
+});
+
+test('NATIVE-02: supervisor sem lock não declara pidfile de outra instância como próprio', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.options.dirs.pgdata, 'postmaster.pid'), '99999\n' + f.options.dirs.pgdata);
+  const services = createNativeServices(f.options, f.deps);
+  await services.stop();
+  assert.equal(fs.existsSync(path.join(f.options.dirs.pgdata, 'postmaster.pid')), true);
+  assert.deepEqual(f.events, []);
+});
+
+test('NATIVE-02: saída pós-readiness preserva diagnóstico estruturado no próximo start', async t => {
+  const f = fixture(t);
+  const services = createNativeServices(f.options, f.deps);
+  await services.start();
+  f.launched.find(p => p.name === 'gotrue').finish(false);
+  await new Promise(resolve => setImmediate(resolve));
+  await assert.rejects(services.start(), err => {
+    assert.equal(err.code, 'E_CHILD_EXIT');
+    assert.ok(Array.isArray(err.diagnostic?.children));
+    assert.ok(err.diagnostic.children.some(child => child.name === 'gotrue' && child.exitCode === 1));
+    return true;
+  });
+  await services.stop().catch(() => {});
+  const originalSpawn = f.deps.spawn;
+  f.deps.spawn = (...args) => {
+    const handle = originalSpawn(...args);
+    if (path.basename(args[0], '.exe').toLowerCase() === 'postgrest') {
+      queueMicrotask(() => f.launched.at(-1).finish(false));
+    }
+    return handle;
+  };
+  const restarted = createNativeServices(f.options, f.deps);
+  await assert.rejects(restarted.start(), err => {
+    assert.equal(err.code, 'E_CHILD_EXIT');
+    assert.ok(err.diagnostic.children.some(child => child.name === 'postgrest' && child.exitCode === 1));
+    assert.equal(err.diagnostic.children.some(child => child.name === 'gotrue' && child.exitCode === 1), false);
+    return true;
+  });
+  await restarted.stop().catch(() => {});
+});
+
+function smokeRetryFixture(t, failures = [], settings = {}) {
+  const roots = [], calls = [], output = [];
+  let port = 35000;
+  const deps = {
+    freePort: async () => ++port,
+    portSnapshot: async () => ({ status: 'OBSERVED', services: [] }),
+    networkInterfaces: () => ({ fixture: [{ internal: false, family: 'IPv4', address: '192.0.2.1' }] }),
+    addressUnused: async () => {}, checkPorts: async () => {},
+    httpHealthy: async () => true, refusesConnection: async () => settings.network ?? 'PASS',
+    emit: value => output.push(value),
+    createNativeServices: options => {
+      roots.push(options.dirs.root);
+      calls.push({ ports: options.ports, siteUrl: options.siteUrl });
+      const index = roots.length - 1;
+      let starts = 0, marker;
+      return {
+        start: async () => {
+          starts++;
+          if (failures[index] && starts === (settings.failOnRestart ? 2 : 1)) throw failures[index];
+          fs.writeFileSync(path.join(options.dirs.root, 'secrets.json'), 'fixture persistente');
+        },
+        stop: async () => { if (settings.stopFailure) throw settings.stopFailure; },
+        withPg: async fn => fn({ query: async (sql, params) => {
+          if (settings.healthFailure) throw settings.healthFailure;
+          if (sql.startsWith('show')) return { rows: [{ server_version_num: '170000' }] };
+          if (sql.startsWith('insert')) marker = params[0];
+          return { rows: [{ value: marker }] };
+        } }),
+      };
+    },
+  };
+  t.after(() => { for (const root of roots) {
+    assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(root).startsWith('dz23-ap02-native-smoke-'));
+    fs.rmSync(root, { recursive: true, force: true });
+  } });
+  return { deps, roots, calls, output };
+}
+const startupExit = () => Object.assign(new Error('não publicar SEGREDO'), {
+  code: 'E_CHILD_EXIT', diagnostic: { stderr: 'SEGREDO', children: [
+    { name: 'postgres', exitCode: 1, signal: null, closed: true, active: false, ok: false, raw: 'SEGREDO' },
+  ] },
+});
+
+test('SMOKE-RETRY: falha de startup limpa antes de repetir; terceira tentativa completa passa', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [startupExit(), startupExit()]);
+  const factory = f.deps.createNativeServices;
+  f.deps.createNativeServices = options => {
+    assert.ok(f.roots.every(root => !fs.existsSync(root)), 'cleanup obrigatório antes da tentativa seguinte');
+    return factory(options);
+  };
+  const result = await runSmoke({}, f.deps);
+  assert.equal(result.result, 'PASS'); assert.equal(result.exitCode, 0);
+  assert.equal(result.retryCount, 2); assert.equal(result.recovered, true);
+  assert.deepEqual(result.attempts.map(a => a.result), ['FAIL', 'FAIL', 'PASS']);
+  assert.equal(new Set(f.roots).size, 3);
+  assert.equal(new Set(f.calls.flatMap(c => [...Object.values(c.ports), Number(new URL(c.siteUrl).port)])).size, 12);
+  assert.ok(f.roots.every(root => !fs.existsSync(root)));
+  assert.equal(JSON.stringify(f.output).includes('SEGREDO'), false);
+  assert.equal(result.attempts[0].diagnostic.children[0].exitCode, 1);
+});
+
+test('SMOKE-RETRY: três falhas encerram FAIL sem quarta tentativa', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [startupExit(), startupExit(), startupExit()]);
+  const r = await runSmoke({}, f.deps);
+  assert.equal(r.result, 'FAIL'); assert.equal(r.exitCode, 1); assert.equal(r.retryCount, 2);
+  assert.equal(f.calls.length, 3); assert.ok(r.attempts.every(a => a.cleanup && a.code === 'E_CHILD_EXIT'));
+});
+
+test('SMOKE-RETRY: configuração, ACL, segurança e cancelamento nunca repetem', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  for (const code of ['E_CONFIG', 'E_ACL', 'E_PORT_BUSY', 'E_SECRETS', 'E_CANCELLED', 'E_STOP']) {
+    const f = smokeRetryFixture(t, [Object.assign(new Error('SEGREDO'), { code })]);
+    const r = await runSmoke({}, f.deps);
+    assert.equal(r.result, 'FAIL'); assert.equal(r.retryCount, 0); assert.equal(f.calls.length, 1);
+  }
+});
+
+test('SMOKE-RETRY: cleanup incompleto bloqueia repetição e preserva pasta', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [startupExit()], { stopFailure: Object.assign(new Error('SEGREDO'), { code: 'E_STOP' }) });
+  const r = await runSmoke({}, f.deps);
+  assert.equal(r.result, 'FAIL'); assert.equal(r.exitCode, 1); assert.equal(r.retryCount, 0);
+  assert.equal(r.cleanup, false); assert.equal(r.cleanupCode, 'E_STOP');
+  assert.ok(fs.existsSync(f.roots[0])); assert.equal(f.calls.length, 1);
+});
+
+test('SMOKE-RETRY: E_CHILD_EXIT fora de startup e rede inconclusiva não repetem', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [], { healthFailure: startupExit() });
+  const failed = await runSmoke({}, f.deps);
+  assert.equal(failed.result, 'FAIL'); assert.equal(failed.retryCount, 0);
+  const g = smokeRetryFixture(t, [], { network: 'NOT_VERIFIED' });
+  const partial = await runSmoke({}, g.deps);
+  assert.equal(partial.result, 'PARTIAL'); assert.equal(partial.exitCode, 2); assert.equal(partial.retryCount, 0);
+});
+
+test('SMOKE-RETRY: startup do restart também repete o ciclo inteiro', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [startupExit()], { failOnRestart: true });
+  const r = await runSmoke({}, f.deps);
+  assert.equal(r.result, 'PASS'); assert.equal(r.retryCount, 1);
+  assert.equal(r.attempts[0].stage, 'restart-startup'); assert.equal(r.restart, true);
+});
+
+test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem texto bruto', () => {
+  const { startupCategories } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  assert.deepEqual(startupCategories('FATAL: could not bind IPv4 address: Address already in use SEGREDO'), ['port_bind']);
+  assert.deepEqual(startupCategories('Permission denied SEGREDO'), ['permission_denied']);
+  assert.deepEqual(startupCategories('unrecognized configuration parameter SEGREDO'), ['configuration_error']);
+  assert.deepEqual(startupCategories('falha desconhecida SEGREDO'), []);
+});
+
+test('SMOKE-RETRY: cleanup incompleto declarado na causa não é apagado por stop posterior', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const failure = Object.assign(startupExit(), { cleanup: { complete: false } });
+  const f = smokeRetryFixture(t, [failure]);
+  const r = await runSmoke({}, f.deps);
+  assert.equal(r.retryCount, 0); assert.equal(r.result, 'FAIL');
+  assert.equal(r.cleanupCode, 'E_CLEANUP_INCOMPLETE'); assert.ok(fs.existsSync(f.roots[0]));
+});
+
+test('SMOKE-RETRY: porta ocupada após falha impede remover pasta e repetir', async t => {
+  const { runSmoke } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const f = smokeRetryFixture(t, [startupExit()]);
+  let probes = 0;
+  f.deps.checkPorts = async () => { if (++probes > 1) throw new Error('E_PORT_BUSY'); };
+  const r = await runSmoke({}, f.deps);
+  assert.equal(r.retryCount, 0); assert.equal(r.result, 'FAIL');
+  assert.equal(r.cleanupCode, 'E_PORT_BUSY'); assert.ok(fs.existsSync(f.roots[0]));
+});
+
+test('SMOKE-RETRY: diagnóstico OS real identifica somente listener sintético próprio', { skip: process.platform !== 'win32' }, async t => {
+  const net = require('node:net');
+  const { portSnapshot } = require('../../scripts/dz23/smoke-windows-services.cjs');
+  const servers = [];
+  t.after(async () => { await Promise.all(servers.map(s => new Promise(resolve => s.close(resolve)))); });
+  const ports = {};
+  for (const service of ['postgres', 'gotrue', 'postgrest']) {
+    const s = net.createServer(socket => socket.destroy());
+    await new Promise((resolve, reject) => { s.once('error', reject); s.listen({ host: '127.0.0.1', port: 0, exclusive: true }, resolve); });
+    servers.push(s); ports[service] = s.address().port;
+  }
+  const result = await portSnapshot(ports, [process.pid]);
+  assert.equal(result.status, 'OBSERVED');
+  assert.equal(result.services.length, 3);
+  for (const service of result.services) {
+    assert.equal(service.listeners, 1); assert.equal(service.owned, 1); assert.equal(service.nonLoopback, 0);
+  }
+  assert.equal(JSON.stringify(result).includes('127.0.0.1'), false);
 });

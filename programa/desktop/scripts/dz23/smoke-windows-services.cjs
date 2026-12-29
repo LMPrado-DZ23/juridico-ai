@@ -5,6 +5,8 @@ const path = require('node:path');
 const os = require('node:os');
 const net = require('node:net');
 const { randomUUID, createHash } = require('node:crypto');
+const { spawn, execFile } = require('node:child_process');
+const runtime = require('../../src/dz23/windows-runtime.cjs');
 const { createNativeServices, checkPorts, httpHealthy } = require('../../src/dz23/native-services.cjs');
 
 function args(argv) {
@@ -53,35 +55,130 @@ async function refusesConnection(host, port, connect = net.connect) {
   });
 }
 
-async function main(argv) {
-  const input = args(argv);
-  if (process.platform !== 'win32') throw new Error('E_WINDOWS_REQUIRED');
-  const chosen = new Set();
-  while (chosen.size < 4) {
-    const port = await freePort();
-    if (port !== 51323) chosen.add(port); // AP30 permanece intocada.
-  }
-  const [postgres, gotrue, postgrest, site] = [...chosen];
-  const ports = { postgres, gotrue, postgrest };
-  console.log(JSON.stringify({ phase: 'allocated', ports }));
-  const lan = [...new Set(Object.values(os.networkInterfaces()).flat()
-    .filter(item => item && !item.internal && item.family === 'IPv4').map(item => item.address))];
-  // Só testa os IPs da própria máquina e as três portas exclusivas do smoke.
-  // Se houver listener prévio, aborta antes de iniciar ou conectar a qualquer serviço.
-  for (const host of lan) for (const port of Object.values(ports)) await addressUnused(host, port);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dz23-ap02-native-smoke-'));
-  const dirs = { root, pgdata: path.join(root, 'pgdata'), storage: path.join(root, 'storage') };
-  fs.mkdirSync(dirs.pgdata); fs.mkdirSync(dirs.storage);
+function safeCode(cause) {
+  const candidate = cause?.code ?? cause?.message;
+  return typeof candidate === 'string' && /^E_[A-Z_]{1,40}$/.test(candidate) ? candidate : 'E_SMOKE';
+}
+
+function safeDiagnostic(cause) {
+  const children = cause?.diagnostic?.children;
+  if (!Array.isArray(children)) return undefined;
+  // Projetar somente campos conhecidos; nunca serializar um erro/diagnóstico bruto.
+  return { children: children.slice(0, 4)
+    .filter(child => ['initdb', 'postgres', 'gotrue', 'postgrest'].includes(child?.name))
+    .map(child => ({ name: child.name, closed: child.closed === true, active: child.active === true,
+      exitCode: Number.isInteger(child.exitCode) ? child.exitCode : null,
+      signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(child.signal) ? child.signal : null,
+      ok: typeof child.ok === 'boolean' ? child.ok : null })) };
+}
+
+function startupCategories(text) {
+  const rules = {
+    port_bind: /could not bind|address already in use|EADDRINUSE|WSAEADDRINUSE/i,
+    permission_denied: /permission denied|access is denied|acesso negado/i,
+    configuration_error: /invalid value for parameter|unrecognized configuration parameter|could not (?:open|access) (?:the )?configuration file|syntax error in file/i,
+    authentication_error: /password authentication failed|no pg_hba.conf entry/i,
+    data_directory_error: /not a database cluster directory|database files are incompatible/i,
+  };
+  return Object.entries(rules).filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+}
+
+async function portSnapshot(ports, ownedPids) {
+  // Apenas consulta ao SO; não conecta a listeners nem publica IP/PID.
+  const script = `$ErrorActionPreference='Stop'
+$ports = $env:DZ23_DIAG_PORTS | ConvertFrom-Json
+$owned = [int[]](ConvertFrom-Json -InputObject $env:DZ23_DIAG_PIDS)
+$rows = @(Get-NetTCPConnection -State Listen -ErrorAction Stop)
+$result = @($ports.PSObject.Properties | ForEach-Object {
+  $entry = $_; $matches = @($rows | Where-Object LocalPort -eq $entry.Value)
+  [pscustomobject]@{ service=$entry.Name; listeners=$matches.Count;
+    owned=@($matches | Where-Object { $_.OwningProcess -in $owned }).Count;
+    nonLoopback=@($matches | Where-Object LocalAddress -ne '127.0.0.1').Count }
+})
+ConvertTo-Json -InputObject $result -Compress`;
+  try {
+    const text = await new Promise((resolve, reject) => execFile(
+      path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
+      { windowsHide: true, timeout: 10000, maxBuffer: 32768,
+        env: runtime.windowsEnvironment({ variables: {
+          DZ23_DIAG_PORTS: JSON.stringify(ports), DZ23_DIAG_PIDS: JSON.stringify(ownedPids),
+        } }) }, (err, stdout) => err ? reject(new Error('E_DIAGNOSTIC')) : resolve(stdout)));
+    const rows = JSON.parse(text);
+    if (!Array.isArray(rows) || rows.length !== 3 || rows.some(row =>
+      !Object.hasOwn(ports, row.service) || ['listeners', 'owned', 'nonLoopback'].some(key =>
+        !Number.isInteger(row[key]) || row[key] < 0))) throw new Error('E_DIAGNOSTIC');
+    return { status: 'OBSERVED', services: rows.map(row => ({ service: row.service,
+      listeners: row.listeners, owned: row.owned, nonLoopback: row.nonLoopback })) };
+  } catch { return { status: 'NOT_VERIFIED' }; }
+}
+
+async function runAttempt(input, deps, usedPorts, attempt) {
+  let root;
+  let ports;
   let services;
   let stopped = true;
   let passed = false;
-  let failed = false;
+  let failure;
+  let cleanupCode;
+  let stage = 'configuration';
+  let incomplete = false;
+  let portState;
+  let portsFreeBeforeStart = false;
+  let cleaning = false;
+  const childRecords = [];
+  const observedSpawn = (binary, argv, options) => {
+    const name = path.basename(binary, '.exe').toLowerCase();
+    if (!['initdb', 'postgres', 'gotrue', 'postgrest', 'pg_ctl'].includes(name)) throw new Error('E_CONFIG');
+    const record = { name, stage, categories: [], exitCode: null, signal: null, completed: false };
+    childRecords.push(record);
+    let tail = '';
+    const handle = runtime.spawnWindowsProcess(binary, argv, options, { spawn: (exe, args, spawnOptions) => {
+      const child = spawn(exe, args, { ...spawnOptions, stdio: ['ignore', 'pipe', 'pipe'] });
+      const consume = chunk => {
+        // Janela limitada somente em memória. Nenhum log bruto é escrito/publicado.
+        tail = (tail + chunk.toString()).slice(-8192);
+        record.categories = [...new Set([...record.categories, ...startupCategories(tail)])];
+      };
+      child.stdout.on('data', consume); child.stderr.on('data', consume);
+      return child;
+    } });
+    record.child = handle.child;
+    handle.completion.then(result => {
+      record.completed = true; record.exitCode = result.exitCode; record.signal = result.signal;
+      record.duringCleanup = cleaning || stage === 'stop-for-restart'; tail = '';
+    });
+    return handle;
+  };
   const report = { health: false, restart: false, secretsPersisted: false,
     localNetwork: 'NOT_VERIFIED', cleanup: false };
   try {
-    services = createNativeServices({ ...input, dirs, ports, siteUrl: `http://127.0.0.1:${site}` });
+    const chosen = new Set();
+    for (let i = 0; chosen.size < 4 && i < 100; i++) {
+      const port = await deps.freePort();
+      if (Number.isInteger(port) && port >= 1024 && port <= 65535 && port !== 51323 && !usedPorts.has(port)) {
+        chosen.add(port); usedPorts.add(port);
+      }
+    }
+    if (chosen.size !== 4) throw new Error('E_PORT_ALLOCATION');
+    const [postgres, gotrue, postgrest, site] = [...chosen];
+    ports = { postgres, gotrue, postgrest };
+    deps.emit({ phase: 'allocated', attempt, retryCount: attempt - 1, ports });
+    const lan = [...new Set(Object.values(deps.networkInterfaces()).flat()
+      .filter(item => item && !item.internal && item.family === 'IPv4').map(item => item.address))];
+    // Conferir ausência de listener antes de sondar apenas IPs desta máquina.
+    for (const host of lan) for (const port of Object.values(ports)) await deps.addressUnused(host, port);
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'dz23-ap02-native-smoke-'));
+    const dirs = { root, pgdata: path.join(root, 'pgdata'), storage: path.join(root, 'storage') };
+    fs.mkdirSync(dirs.pgdata); fs.mkdirSync(dirs.storage);
+    services = deps.createNativeServices({ ...input, dirs, ports, siteUrl: `http://127.0.0.1:${site}` },
+      { spawn: observedSpawn });
+    await deps.checkPorts(ports);
+    portsFreeBeforeStart = true;
     stopped = false;
+    stage = 'startup';
     await services.start();
+    stage = 'health';
     const marker = randomUUID();
     await services.withPg(async client => {
       const version = Number((await client.query('show server_version_num')).rows[0].server_version_num);
@@ -89,24 +186,28 @@ async function main(argv) {
       await client.query('create table public.dz23_ap02_smoke (id integer primary key, value text not null)');
       await client.query('insert into public.dz23_ap02_smoke values (1, $1)', [marker]);
     });
-    if (!await httpHealthy(`http://127.0.0.1:${gotrue}/health`)
-        || !await httpHealthy(`http://127.0.0.1:${postgrest}/`)) throw new Error('E_HEALTH');
+    if (!await deps.httpHealthy(`http://127.0.0.1:${gotrue}/health`)
+        || !await deps.httpHealthy(`http://127.0.0.1:${postgrest}/`)) throw new Error('E_HEALTH');
     report.health = true;
     const fingerprint = () => createHash('sha256').update(fs.readFileSync(path.join(root, 'secrets.json'))).digest('hex');
     const before = fingerprint();
+    stage = 'stop-for-restart';
     await services.stop(); stopped = true;
-    await checkPorts(ports);
+    await deps.checkPorts(ports);
     stopped = false;
+    stage = 'restart-startup';
     await services.start();
+    stage = 'persistence';
     const persisted = await services.withPg(async client =>
       (await client.query('select value from public.dz23_ap02_smoke where id = 1')).rows[0]?.value);
     if (persisted !== marker || fingerprint() !== before) throw new Error('E_PERSISTENCE');
-    if (!await httpHealthy(`http://127.0.0.1:${gotrue}/health`)
-        || !await httpHealthy(`http://127.0.0.1:${postgrest}/`)) throw new Error('E_RESTART_HEALTH');
+    if (!await deps.httpHealthy(`http://127.0.0.1:${gotrue}/health`)
+        || !await deps.httpHealthy(`http://127.0.0.1:${postgrest}/`)) throw new Error('E_RESTART_HEALTH');
     report.restart = true; report.secretsPersisted = true;
+    stage = 'network';
     const networkResults = [];
     for (const host of lan) for (const port of Object.values(ports)) {
-      networkResults.push(await refusesConnection(host, port));
+      networkResults.push(await deps.refusesConnection(host, port));
     }
     if (networkResults.includes('FAIL')) {
       report.localNetwork = 'FAIL';
@@ -117,27 +218,77 @@ async function main(argv) {
     }
     passed = report.localNetwork === 'PASS';
   } catch (cause) {
-    failed = true;
-    throw cause;
-  } finally {
-    if (services && !stopped) { await services.stop(); stopped = true; }
-    if (stopped) {
-      // Alvo criado por mkdtemp nesta execução; nunca uma pasta recebida por argumento.
-      if (path.dirname(root) !== path.resolve(os.tmpdir())
-          || !path.basename(root).startsWith('dz23-ap02-native-smoke-')) throw new Error('E_CLEANUP_TARGET');
-      fs.rmSync(root, { recursive: true, force: true });
-      report.cleanup = !fs.existsSync(root);
+    failure = { code: safeCode(cause), diagnostic: safeDiagnostic(cause) };
+    incomplete = cause?.cleanup?.complete === false;
+    if (failure.code === 'E_CHILD_EXIT' && ports) {
+      const owned = childRecords.filter(r => !r.completed && r.child?.pid
+        && r.child.exitCode === null && r.child.signalCode === null).map(r => r.child.pid);
+      try { portState = { ...await deps.portSnapshot(ports, owned), timing: 'after-start-rejection' }; }
+      catch { portState = { status: 'NOT_VERIFIED' }; }
     }
-    console.log(JSON.stringify({ result: failed ? 'FAIL' : passed && report.cleanup ? 'PASS' : 'PARTIAL', ports, ...report }));
+  } finally {
+    cleaning = true;
+    try {
+      if (services && !stopped) { await services.stop(); stopped = true; }
+      if (services) await deps.checkPorts(ports);
+      if (incomplete) throw new Error('E_CLEANUP_INCOMPLETE');
+      if (root && stopped) {
+        // Alvo criado por mkdtemp nesta tentativa, nunca recebido por argumento.
+        if (path.dirname(root) !== path.resolve(os.tmpdir())
+            || !path.basename(root).startsWith('dz23-ap02-native-smoke-')) throw new Error('E_CLEANUP_TARGET');
+        fs.rmSync(root, { recursive: true, force: true });
+        if (fs.existsSync(root)) throw new Error('E_CLEANUP_INCOMPLETE');
+      }
+      report.cleanup = stopped;
+    } catch (cause) {
+      cleanupCode = safeCode(cause);
+      report.cleanup = false;
+    }
   }
-  if (!passed) process.exitCode = 2;
+  const childStages = childRecords.map(r => ({ name: r.name, stage: r.stage,
+    categories: r.categories, exitCode: Number.isInteger(r.exitCode) ? r.exitCode : null,
+    signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(r.signal) ? r.signal : null,
+    completed: r.completed, duringCleanup: r.duringCleanup === true }));
+  const retryBlocked = childStages.some(r => r.categories.some(category => category !== 'port_bind'));
+  return { result: failure || cleanupCode ? 'FAIL' : passed ? 'PASS' : 'PARTIAL',
+    attempt, retryCount: attempt - 1, ports, stage, ...failure, cleanupCode,
+    portsFreeBeforeStart, portState, childStages, retryBlocked, ...report };
+}
+
+async function runSmoke(input, injected = {}) {
+  const deps = { freePort, addressUnused, checkPorts, httpHealthy, refusesConnection, createNativeServices, portSnapshot,
+    networkInterfaces: os.networkInterfaces, emit: value => console.log(JSON.stringify(value)), ...injected };
+  const attempts = [];
+  const usedPorts = new Set();
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const outcome = await runAttempt(input, deps, usedPorts, attempt);
+    attempts.push(outcome);
+    const willRetry = outcome.code === 'E_CHILD_EXIT' && outcome.cleanup === true
+      && !outcome.cleanupCode && !outcome.retryBlocked
+      && ['startup', 'restart-startup'].includes(outcome.stage) && attempt < 3;
+    deps.emit({ phase: 'attempt', ...outcome, willRetry });
+    if (!willRetry) break;
+  }
+  const last = attempts.at(-1);
+  const result = { ...last, attempts, retryCount: attempts.length - 1,
+    recovered: attempts.length > 1 && last.result === 'PASS',
+    exitCode: last.result === 'PASS' ? 0 : last.result === 'PARTIAL' ? 2 : 1 };
+  deps.emit({ ...result, phase: 'complete', attempts: attempts.length });
+  return result;
+}
+
+async function main(argv) {
+  const input = args(argv);
+  if (process.platform !== 'win32') throw new Error('E_WINDOWS_REQUIRED');
+  const result = await runSmoke(input);
+  process.exitCode = result.exitCode;
+  return result;
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch(cause => {
-  const candidate = cause?.code ?? cause?.message;
-  const code = typeof candidate === 'string' && /^E_[A-Z_]{1,40}$/.test(candidate) ? candidate : 'E_SMOKE';
-  const diagnostic = cause?.diagnostic && JSON.stringify(cause.diagnostic);
+  const code = safeCode(cause);
+  const diagnostic = safeDiagnostic(cause) && JSON.stringify(safeDiagnostic(cause));
   console.error(`Smoke Windows não concluído: ${code}.${diagnostic ? ` Diagnóstico sanitizado: ${diagnostic}.` : ''} Nenhum diagnóstico bruto é publicado.`);
   process.exitCode = 1;
 });
-module.exports = { main, args, refusesConnection };
+module.exports = { main, args, refusesConnection, runSmoke, startupCategories, portSnapshot };
