@@ -1,8 +1,10 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import process from "node:process";
 
 const desktopRoot = path.resolve(import.meta.dirname, "../..");
+const repositoryRoot = path.resolve(desktopRoot, "../..");
 const distArg = process.argv.find((arg) => arg.startsWith("--dist="));
 const distRoot = path.resolve(distArg ? distArg.slice("--dist=".length) : path.join(desktopRoot, "dist"));
 const failures = [];
@@ -35,11 +37,45 @@ function assertNoBaseBrand(relativePath, source) {
   }
 }
 
+function sha256(relativePath) {
+  const file = path.join(repositoryRoot, relativePath);
+  if (!fs.existsSync(file)) {
+    failures.push(`arquivo de marca ausente: ${relativePath}`);
+    return null;
+  }
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+
+function assertMatchingBrandAssets(relativePaths) {
+  const hashes = relativePaths.map((relativePath) => ({
+    relativePath,
+    hash: sha256(relativePath),
+  }));
+  const validHashes = hashes.map(({ hash }) => hash).filter(Boolean);
+  if (validHashes.length !== hashes.length || new Set(validHashes).size !== 1) {
+    failures.push(
+      `cópias da marca divergem: ${hashes
+        .map(({ relativePath, hash }) => `${relativePath}=${hash ?? "ausente"}`)
+        .join(", ")}`,
+    );
+  }
+}
+
 const packageJson = JSON.parse(read("package.json"));
 const builderJson = JSON.parse(read("electron-builder.json"));
 requireText("package.json", packageJson.productName ?? "", "DZ23 Jurídico.IA");
 requireText("electron-builder.json", builderJson.productName ?? "", "DZ23 Jurídico.IA");
 requireText("electron-builder.json", builderJson.appId ?? "", "br.com.dz23.juridicoai");
+
+assertMatchingBrandAssets([
+  "marca/escudo-512.png",
+  "programa/frontend/public/dz23-escudo.png",
+  "programa/desktop/src/assets/dz23-escudo.png",
+]);
+assertMatchingBrandAssets([
+  "marca/logo-fundo-claro.png",
+  "programa/frontend/public/dz23-logo.png",
+]);
 
 for (const relativePath of [
   "src/pages/connect.html",
