@@ -1,6 +1,6 @@
 {
-  "appId": "com.openlegalproducts.mike",
-  "productName": "MikeOSS",
+  "appId": "br.com.dz23.juridicoai",
+  "productName": "DZ23 Jurídico.IA",
   "directories": {
     "output": "dist"
   },

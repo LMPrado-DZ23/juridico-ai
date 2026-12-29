@@ -23,9 +23,9 @@ concurrency:
 jobs:
   native:
     name: PostgreSQL, GoTrue e PostgREST no Windows
-    # O smoke do PostgreSQL 17 falha somente no Windows Server 2025 hosted
-    # runner por reserva de memória; mantém a prova em um runner Windows
-    # estável sem desativar proteções do sistema.
+    # O PostgreSQL recusa token elevado no processo servidor. O smoke é
+    # executado com token Basic User no passo próprio; o restante do job
+    # continua com as permissões padrão do runner.
     runs-on: windows-2022
     timeout-minutes: 45
     defaults:
@@ -67,5 +67,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Provar serviços reais com dados sintéticos
         run: |
-          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:TEMP/dz23-auth/gotrue.exe" --postgrest "$env:TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:TEMP/dz23-auth/gotrue-migrations"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wrapper = Join-Path $env:TEMP 'dz23-smoke-basic-user.cmd'
+          $output = Join-Path $env:TEMP 'dz23-smoke-basic-user.out'
+          $status = Join-Path $env:TEMP 'dz23-smoke-basic-user.status'
+          @"
+          @echo off
+          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:TEMP/dz23-auth/gotrue.exe" --postgrest "$env:TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:TEMP/dz23-auth/gotrue-migrations" > "$output" 2>&1
+          echo %ERRORLEVEL% > "$status"
+          "@ | Set-Content -LiteralPath $wrapper -Encoding ascii
+          & runas.exe /trustlevel:0x20000 "$env:ComSpec /d /c $wrapper"
+          if (-not (Test-Path -LiteralPath $status)) { throw 'O smoke não devolveu o status do processo não elevado.' }
+          Get-Content -LiteralPath $output
+          $smokeExit = [int](Get-Content -LiteralPath $status | Select-Object -First 1)
+          exit $smokeExit
