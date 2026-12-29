@@ -410,10 +410,10 @@ function createNativeServices(input, injected = {}) {
             // Mantém a região principal pequena para máquinas Windows com
             // limite de memória compartilhada mais restritivo.
             '-c', 'shared_buffers=32MB',
-            // O runner Windows pode negar a implementação padrão de memória
-            // compartilhada. mmap mantém a região dentro do diretório local,
-            // que já foi protegido pelo ACL antes do processo ser iniciado.
-            '-c', 'shared_memory_type=mmap', '-c', 'dynamic_shared_memory_type=mmap',
+            // O pacote PostgreSQL EDB para Windows expõe somente a implementação
+            // nativa `windows` para a memória compartilhada. O diretório já foi
+            // protegido pelo ACL antes do processo ser iniciado.
+            '-c', 'shared_memory_type=windows', '-c', 'dynamic_shared_memory_type=windows',
             // Large pages require a Windows privilege that a normal desktop
             // user does not have; avoid a failed fallback on restricted hosts.
             '-c', 'huge_pages=off']);
