@@ -23,7 +23,10 @@ concurrency:
 jobs:
   native:
     name: PostgreSQL, GoTrue e PostgREST no Windows
-    runs-on: windows-2025
+    # O smoke do PostgreSQL 17 falha somente no Windows Server 2025 hosted
+    # runner por reserva de memória; mantém a prova em um runner Windows
+    # estável sem desativar proteções do sistema.
+    runs-on: windows-2022
     timeout-minutes: 45
     defaults:
       run:
