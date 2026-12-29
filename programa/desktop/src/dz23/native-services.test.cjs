@@ -590,6 +590,7 @@ test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem te
   assert.deepEqual(startupCategories('The code execution cannot proceed because a DLL was not found'), ['runtime_dependency_error']);
   assert.deepEqual(startupCategories('The specified procedure could not be found'), ['runtime_dependency_error']);
   assert.deepEqual(startupCategories('could not access the server configuration file SEGREDO'), ['configuration_error']);
+  assert.deepEqual(startupCategories('could not create shared memory segment: error code 1455'), ['shared_memory_error', 'filesystem_error']);
   assert.deepEqual(startupCategories('falha desconhecida SEGREDO'), []);
 });
 

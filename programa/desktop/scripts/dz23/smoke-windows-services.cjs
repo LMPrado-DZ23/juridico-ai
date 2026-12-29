@@ -80,7 +80,7 @@ function startupCategories(text) {
     configuration_error: /invalid value for parameter|unrecognized configuration parameter|could not (?:open|access) (?:the )?configuration file|could not access the server configuration file|syntax error in file/i,
     authentication_error: /password authentication failed|no pg_hba.conf entry/i,
     data_directory_error: /not a database cluster directory|database files are incompatible/i,
-    shared_memory_error: /(?:could not|cannot|failed|unable|error|not enough|fatal|panic)[^\r\n]{0,160}shared memory|shared memory[^\r\n]{0,160}(?:could not|cannot|failed|unable|error|not enough|fatal|panic)/i,
+    shared_memory_error: /(?:could not|cannot|failed|unable|error|not enough|fatal|panic)[^\r\n]{0,160}shared memory|shared memory[^\r\n]{0,160}(?:could not|cannot|failed|unable|error|not enough|fatal|panic)|error code 1455|paging file|pagefile/i,
     lock_file_error: /lock file|postmaster\.pid/i,
     fatal_error: /\b(?:FATAL|PANIC):/i,
     runtime_dependency_error: /could not load|module could not be found|specified (?:module|procedure) could not be found|code execution cannot proceed|dll|application was unable to start|side-by-side|0xc000007b|entry point|not a valid win32/i,
