@@ -36,7 +36,7 @@ test("a choice is recorded as true or false and read back", () => {
   assert.equal(recordedLoginChoice(loginChoicePatch(false)), false);
   assert.equal(recordedLoginChoice({}), null);
   assert.equal(recordedLoginChoice({ openAtLogin: { choice: "yes" } }), null);
-  assert.throws(() => loginChoicePatch("on"), /true or false/);
+  assert.throws(() => loginChoicePatch("on"), /verdadeiro ou falso/);
 });
 
 test("the set-up screen stays due until both questions are answered", () => {
@@ -56,7 +56,7 @@ test("on and off are applied to the system login item and read back from it", ()
   assert.deepEqual(applyLoginChoice(item, true), { openAtLogin: true, status: "enabled" });
   assert.deepEqual(applyLoginChoice(item, false), { openAtLogin: false, status: "not-registered" });
   assert.deepEqual(calls, [{ openAtLogin: true }, { openAtLogin: false }]);
-  assert.throws(() => applyLoginChoice(item, "on"), /true or false/);
+  assert.throws(() => applyLoginChoice(item, "on"), /verdadeiro ou falso/);
 });
 
 test("the revisit state comes from macOS, not from settings", () => {

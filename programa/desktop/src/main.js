@@ -413,12 +413,12 @@ function attachContextMenu(contents) {
       if (template.length > 0) template.push({ type: "separator" });
       if (isHttp(params.linkURL) || params.linkURL.startsWith("mailto:")) {
         template.push({
-          label: "Open Link in Browser",
+          label: "Abrir link no navegador",
           click: () => openExternalOrCapture(params.linkURL),
         });
       }
       template.push({
-        label: "Copy Link",
+        label: "Copiar link",
         click: () => clipboard.writeText(params.linkURL),
       });
     }
@@ -782,7 +782,7 @@ ipcMain.handle("mike:set-save-folder", async (event, folder) => {
 });
 ipcMain.handle("mike:set-open-at-login", (event, openAtLogin) => {
   if (!fromFileAccessPage(event)) return null;
-  if (typeof openAtLogin !== "boolean") throw new Error("Open at login must be true or false.");
+  if (typeof openAtLogin !== "boolean") throw new Error("Abrir ao entrar deve ser verdadeiro ou falso.");
   saveSettings(loginItems.loginChoicePatch(openAtLogin));
   try {
     return loginItems.applyLoginChoice(currentLoginItem(), openAtLogin);

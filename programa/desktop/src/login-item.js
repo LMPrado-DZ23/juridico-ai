@@ -21,7 +21,7 @@ function recordedLoginChoice(settings) {
 
 /** The settings patch that records a choice. */
 function loginChoicePatch(choice, now = new Date()) {
-  if (typeof choice !== "boolean") throw new Error(`Open at login must be true or false, got ${choice}`);
+  if (typeof choice !== "boolean") throw new Error(`Abrir ao entrar deve ser verdadeiro ou falso; recebido: ${choice}`);
   return { [SETTINGS_KEY]: { choice, decidedAt: now.toISOString() } };
 }
 
@@ -81,7 +81,7 @@ function loginItem({ app, platform = process.platform, env = process.env, fsImpl
 
 /** Apply a choice and return the state macOS reports afterwards. */
 function applyLoginChoice(item, choice) {
-  if (typeof choice !== "boolean") throw new Error(`Open at login must be true or false, got ${choice}`);
+  if (typeof choice !== "boolean") throw new Error(`Abrir ao entrar deve ser verdadeiro ou falso; recebido: ${choice}`);
   if (!item.supported) return item.get();
   item.set(choice);
   return item.get();
