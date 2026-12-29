@@ -238,3 +238,10 @@ Foi acrescentado teste de contrato de interface para um diretório autorizado co
 Evidências locais no SHA `9834d74`: `DZ23ProgramShell.test.tsx` PASS (4 testes, exit 0); ESLint focal PASS; `npm.cmd run typecheck --prefix programa/frontend` PASS; o build do componente permanece PASS no SHA anterior de código `c2b29ee` e este commit altera somente teste. CI `Backend gates` e `Plano e GOAL` PASS no run `52550542321`.
 
 AP-19c continua IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas reais: `0/217`; a prévia demo não conta. Percentual oficial indisponível até AP-10. Estimativa [H]: referência da Etapa 0 em 10 dias úteis; dias restantes não estimáveis com rigor. O inventário jurídico permanece pendente porque nenhum contrato de inventário foi encontrado nesta cópia; o instalador real continua bloqueado pela ausência de `programa/desktop/local-stack`.
+## Checkpoint AP-19c — metadados do inventário documental — 30/12/2026
+
+O programa agora exibe, quando fornecidos pelo diretório autorizado, o número de páginas, páginas sem camada de texto, tipo de arquivo e estado de processamento de cada documento. Esses dados são metadados persistidos do servidor; a interface não os transforma em inventário jurídico, não afirma OCR concluído e não cria conteúdo.
+
+Evidências locais no SHA `64f1060`: `DZ23ProgramShell.test.tsx` PASS (4 testes, exit 0), incluindo `12 página(s) · 2 sem texto · PDF`; ESLint focal PASS; `npm.cmd run typecheck --prefix programa/frontend` PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52551648792`.
+
+AP-19c permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas reais: `0/217`; a prévia demo `217/217` não conta. Percentual oficial indisponível até AP-10. Estimativa [H]: Etapa 0 referenciada em 10 dias úteis, sem dias restantes confiáveis. Inventário jurídico por página, OCR e extração continuam pendentes de contrato/fluxo próprio; o instalador real segue `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
