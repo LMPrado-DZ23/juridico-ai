@@ -1,6 +1,6 @@
 # F0A-04 — Rastreabilidade documental das telas
 
-Fatia: AP21a-FONTES. Base: `325afbbb39583c3d189afcf15ff924441984b337`, branch `fatia/ap-21-fontes`. Autor da preparação: Codex. Estado: mapeamento documental, não homologação visual ou funcional. Revisão independente e validação por dois advogados: pendentes. Commit desta entrega: não criado, conforme autorização.
+Fatia: AP21a-FONTES. Base: `325afbbb39583c3d189afcf15ff924441984b337`, branch `fatia/ap-21-fontes`. Autor da preparação: Codex. Estado: mapeamento documental, não homologação visual ou funcional. Revisão documental independente: Carver, concluída no escopo desta preparação; revisões Qwen e Antigravity e validação por dois advogados pendentes. Versão inicial da preparação: `0f3fea1`; correções posteriores identificadas pelo HEAD do PR #28.
 
 ## 1. Fontes e alcance
 

@@ -1,6 +1,6 @@
 # F0A-02 — Preparação da avaliação de fontes de legislação
 
-Fatia: AP21a-FONTES. Base documental: commit `325afbbb39583c3d189afcf15ff924441984b337`, branch `fatia/ap-21-fontes`. Autor da preparação: Codex. Estado: preparação documental; G5 não encerrado. Revisor independente: pendente. Aceite jurídico: pendente. Commit desta entrega: identificado no histórico Git e no PR da fatia.
+Fatia: AP21a-FONTES. Base documental: commit `325afbbb39583c3d189afcf15ff924441984b337`, branch `fatia/ap-21-fontes`. Autor da preparação: Codex. Estado: preparação documental; G5 não encerrado. Revisão documental independente: Carver, concluída no escopo desta preparação; revisões Qwen e Antigravity pendentes. Aceite jurídico: pendente. Versão inicial da preparação: `0f3fea1`; correções posteriores identificadas pelo HEAD do PR #28.
 
 ## 1. Escopo, autoridade e evidência
 
