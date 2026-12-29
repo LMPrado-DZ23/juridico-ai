@@ -173,3 +173,7 @@ Branch `fatia/ap-19b-caso-demo`, sobre a AP-19a. A demonstração agora navega p
 ## Checkpoint AP-19c — catálogo completo de endereços
 
 Branch `fatia/ap-19c-catalogo-telas`, sobre `527b471`. `programa/demo/route-catalog.js` é gerado da `LISTA_DE_TELAS.csv`, valida 210 endereços únicos e é empacotado somente no instalador demo. O E2E Electron percorre os 210 endereços sem tela em branco, além de conferir 17 sessões e 50 áreas; isso prova cobertura de navegação, não conteúdo visual completo. A lista oficial permanece 14/210 até cada tela receber seu desenho e comparação de imagem. Testes de catálogo, fronteira e sintaxe passam; a fatia aguarda instalador, CI e revisões independentes.
+
+## Checkpoint AP-19d — escritório, configurações e ajuda
+
+Branch `fatia/ap-19d-escritorio-config`, sobre `da5a7dc`. Os endereços de Escritório e Configurações agora têm telas demonstrativas com estado explícito “Em planejamento”, sem clientes, valores, prazos ou integrações inventados. O instalador demo foi regenerado após a alteração. E2E dos 210 endereços, teste de fronteira e sintaxe passam. A lista permanece 14/210 porque ainda faltam comparação visual e revisão independente.
