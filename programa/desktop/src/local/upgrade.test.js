@@ -229,7 +229,7 @@ test("an installation from the schema baseline upgrades through the app's runner
     // 3. Idempotence: a second boot on the upgraded workspace replays nothing.
     const again = [];
     await schema.applySchema(withPg, BACKEND, (s) => again.push(s));
-    assert.deepEqual(again.filter((s) => s.startsWith("Applying")), []);
+    assert.deepEqual(again.filter((s) => s.startsWith("Aplicando")), []);
 
     // 4. Fresh install through the same runner must land on the same shape —
     //    the schema-drift guarantee, restated for the desktop code path.
