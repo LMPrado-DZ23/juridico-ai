@@ -10,3 +10,4 @@
 | AP-01 | Qwen, rodadas posteriores até aprovação em b5bf2da | Não informado | Não informado | Rodada parcial com falha de contexto repetida com contexto completo; última saída 0. |
 | AP-21a | Qwen, duas rodadas; Antigravity, duas tentativas | Não informado | Não informado | Qwen aprovado; Antigravity sem parecer após timeout. |
 | AP-10 extrator | Qwen, três tentativas | Não informado | Não informado | Timeout de rede sem parecer; integração pendente. |
+| AP-04 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Build local e auditoria executados; Qwen, Antigravity e Claude ainda não foram chamados para a revisão formal. |

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <title>DZ23 Jurídico.IA</title>
@@ -162,7 +162,7 @@
       </div>
       <div class="status" id="status"></div>
       <div id="local">
-        <div class="divider">or</div>
+        <div class="divider">ou</div>
         <p>
           Execute tudo neste computador — os documentos e dados permanecem na
           instalação local. A redefinição de senha por e-mail não está
@@ -193,7 +193,7 @@
         });
       }
       const connect = async (save) => {
-        status.textContent = "Connecting…";
+        status.textContent = "Conectando…";
         if (save) {
           try {
             await window.mikeDesktop.setServerUrl(input.value);
