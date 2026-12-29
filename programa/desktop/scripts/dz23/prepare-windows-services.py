@@ -262,11 +262,18 @@ def plan_archive(snapshot, pin: Pin):
 def validate_destination(destination: Path) -> Path:
     destination = Path(os.path.abspath(destination))
     no_links(destination)
+    # Windows pode representar o mesmo diretório temporário por um alias 8.3
+    # (por exemplo, RUNNER~1) em um argumento e pelo caminho longo em
+    # tempfile.gettempdir(). Canonicalize depois da checagem de reparse points;
+    # assim a comparação não depende da forma textual do caminho e não passa
+    # por cima de um link não confiável.
+    destination = Path(os.path.realpath(destination))
+    no_links(destination)
     if destination.exists():
         raise PreparationError("destino já existe; escolha um diretório novo de build/temp")
     if not destination.parent.is_dir():
         raise PreparationError("pai do destino deve existir")
-    temp = Path(tempfile.gettempdir()).resolve()
+    temp = Path(os.path.realpath(tempfile.gettempdir()))
     if not destination.is_relative_to(temp) and not any(p.name.casefold() == "build" for p in destination.parents):
         raise PreparationError("destino deve ficar em build ou no temporário do sistema")
     return destination

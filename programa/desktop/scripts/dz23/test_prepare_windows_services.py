@@ -248,6 +248,19 @@ class PrepareTests(unittest.TestCase):
             with self.assertRaisesRegex(prep.PreparationError, "build|temporário"):
                 prep.validate_destination(outside)
 
+    def test_destination_accepts_windows_short_alias_of_temp_parent(self):
+        # Em runners Windows, TEMP pode usar o alias 8.3 enquanto
+        # tempfile.gettempdir() retorna o caminho longo equivalente. Simule a
+        # diferença de representação sem desativar a checagem de links.
+        alias_parent = self.root / "alias-temp"
+        alias_parent.mkdir()
+        alias = alias_parent / "prepared-short-name"
+        with mock.patch.object(prep.os.path, "realpath", side_effect=lambda value: str(value).replace(
+                str(alias_parent), str(self.root))):
+            with mock.patch.object(prep.tempfile, "gettempdir", return_value=str(self.root)):
+                resolved = prep.validate_destination(alias)
+        self.assertEqual(resolved, self.root / "prepared-short-name")
+
     def test_write_failure_never_publishes_manifest_or_deletes_destination(self):
         pin = self.archive([("package/bin/service.exe", b"good")])
         original = prep.copy_hashed
