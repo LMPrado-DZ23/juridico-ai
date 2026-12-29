@@ -42,7 +42,8 @@ import {
   isOrgOwner,
 } from "@/app/lib/permissions";
 import { userFacingApiError } from "@/app/lib/userFacingError";
-import { GlassCardUI, MikeIcon, PillButtonUI } from "@mike/ui";
+import { GlassCardUI, PillButtonUI } from "@mike/ui";
+import { DZ23LogoMark } from "@/app/components/shared/DZ23LogoMark";
 import { OrganizationLogoModal } from "./OrganizationLogoModal";
 import { useOrganizationSettings } from "./OrganizationSettingsShell";
 
@@ -309,7 +310,7 @@ export function OrganizationGeneralSettings() {
                   ) : logo === undefined ? (
                     <span className="h-8 w-8 animate-pulse rounded bg-gray-200" />
                   ) : (
-                    <MikeIcon size={20} />
+                    <DZ23LogoMark size={20} />
                   )}
                 </span>
                 <div className="min-w-0 space-y-1">

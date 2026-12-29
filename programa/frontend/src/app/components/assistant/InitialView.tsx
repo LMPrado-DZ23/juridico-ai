@@ -2,12 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { SvgAssetIcon } from "@/app/components/ui/svg-asset-icon";
+import { DZ23LogoMark } from "@/app/components/shared/DZ23LogoMark";
 import quickActionsIcon from "../../../../public/icons/features/quick-actions.svg";
 import { MoreHorizontal } from "lucide-react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { useWorkspacePreferences } from "@/app/hooks/useWorkspacePreferences";
-import { MikeIcon, LIQUID_GLASS_HOVER_CLASS, LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
+import { LIQUID_GLASS_HOVER_CLASS, LIQUID_GLASS_SUBTLE_CLASS } from "@mike/ui";
 import { ChatInput, type ChatInputHandle } from "./ChatInput";
 import type { Document, Message, QuickAction } from "../shared/types";
 
@@ -99,7 +100,7 @@ export function InitialView({
                                 "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
                         }}
                     >
-                        <MikeIcon size={ICON_SIZE} />
+                        <DZ23LogoMark size={ICON_SIZE} />
                     </div>
                     <h1
                         ref={textRef}

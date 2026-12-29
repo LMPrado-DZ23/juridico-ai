@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
-import { MIKE_ICON_TINTS, MikeIcon, type MikeIconTint, TabPillButtonUI } from "@mike/ui";
+import { MIKE_ICON_TINTS, type MikeIconTint, TabPillButtonUI } from "@mike/ui";
+import { DZ23LogoMark } from "@/app/components/shared/DZ23LogoMark";
 import type { AssistantEvent } from "../../shared/types";
 import { EventBlock, ReasoningContent } from "./EventBlocks";
 import { EventChevron, EventDisclosureButton, EventLabel } from "./EventDisclosure";
@@ -149,7 +150,7 @@ function SubagentPill({
                     data-tint={tint}
                     className="flex h-4 shrink-0 items-center"
                 >
-                    <MikeIcon size={14} tint={tint} spin={!!event.isStreaming} error={status.failed} />
+                    <DZ23LogoMark size={14} spin={!!event.isStreaming} error={status.failed} />
                 </span>
                 <span className="min-w-0 [overflow-wrap:anywhere]">
                     {event.title || "Subagent"}

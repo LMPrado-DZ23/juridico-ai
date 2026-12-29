@@ -32,6 +32,7 @@ import { useChatHistoryContext } from "@/app/contexts/ChatHistoryContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { UserMessage } from "@/app/components/assistant/UserMessage";
+import { DZ23LogoMark } from "@/app/components/shared/DZ23LogoMark";
 import { AssistantMessage } from "@/app/components/assistant/AssistantMessage";
 import { createProjectMutationSignature } from "./projectMutationSignature";
 import {
@@ -39,7 +40,7 @@ import {
     type ChatInputHandle,
 } from "@/app/components/assistant/ChatInput";
 import { ChatInputPrompt } from "@/app/components/assistant/ChatInputPrompt";
-import { ResponseSelectionMenuUI, MikeIcon } from "@mike/ui";
+import { ResponseSelectionMenuUI } from "@mike/ui";
 import { ChatPanelHeader } from "@/app/components/shared/ChatPanelHeader";
 import { HeaderActionsMenu } from "@/app/components/shared/HeaderActionsMenu";
 import { ApiKeyMissingPopup } from "@/app/components/popups/ApiKeyMissingPopup";
@@ -99,7 +100,7 @@ function AssistantGreeting({ username }: { username: string }) {
                             "transform 900ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
                     }}
                 >
-                    <MikeIcon size={ICON_SIZE} />
+                    <DZ23LogoMark size={ICON_SIZE} />
                 </div>
                 <h1
                     ref={textRef}
