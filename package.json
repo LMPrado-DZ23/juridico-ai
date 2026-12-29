@@ -2,7 +2,7 @@
   "name": "dz23-juridico-ia",
   "private": true,
   "scripts": {
-    "check:plano": "node scripts/plano/conferir-plano.mjs && node --test scripts/plano/conferir-plano.test.mjs",
+    "check:plano": "node scripts/plano/conferir-plano.mjs && node --test scripts/plano/conferir-plano.test.mjs scripts/plano/extrair-requisitos.test.mjs",
     "test": "npm run check:plano"
   }
 }
