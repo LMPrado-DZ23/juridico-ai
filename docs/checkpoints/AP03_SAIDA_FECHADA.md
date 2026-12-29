@@ -1,6 +1,6 @@
 # AP-03 — Saída externa fechada no primeiro aplicativo Windows
 
-Estado: implementação local corrigida após revisão independente; CI será reexecutado no novo SHA.
+Estado: implementação local corrigida após revisão independente; Backend gate verde no SHA final.
 Branch: `fatia/ap-03-saida-fechada`.
 Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, conectores remotos, CourtListener, Google Workspace/Drive ou federação corporativa.
 
@@ -24,18 +24,19 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 | Runtime Windows não reabre saídas por variável explícita | PASS | `windows-runtime.test.cjs` verifica as variáveis fixas e a lista reservada |
 | Pesquisa web offline | NOT_RUN | Teste Vitest focal foi preparado em `src/lib/webSearch/__tests__/desktop.test.ts`, mas o checkout não possui `node_modules`/Vitest local |
 | Typecheck/build backend local | NOT_RUN | Dependências locais ausentes; não foi feita instalação nova |
-| Backend gates no GitHub | PASS | Run `52501015042` no SHA `89f3ec5` |
-| Serviços nativos Windows no GitHub | PASS | Run `52501015124` no SHA `89f3ec5`, incluindo a prova real dos serviços |
-| Revisão independente Qwen/Antigravity/Claude | NOT_RUN | Deve ocorrer no portão conforme GOAL; não contar auto-revisão como aprovação |
+| Backend gates no GitHub | PASS | Run `52504543892` no SHA `29369ca` |
+| Serviços nativos Windows no GitHub | PASS | Run `52503056942` no commit desktop `68a8be6`, incluindo a prova real dos serviços |
+| Revisão independente focal | PASS | Reteste no SHA `29369ca`: sem novos achados; não substitui os revisores formais |
+| Revisão Qwen/Antigravity/Claude do portão | NOT_RUN | Deve ocorrer no portão conforme GOAL; não contar a revisão focal como aprovação |
 
 ## Limites e riscos
 
 - A permissão explícita `DZ23_DESKTOP_EXTERNALS=enabled` existe somente como chave de produto para uma fase futura; a instalação local fixa `disabled` e o launcher não consegue substituí-la.
 - Os nomes técnicos herdados do Mike (`@mike/*`, `MIKE_*`, `window.mikeDesktop` e contratos internos) permanecem para não quebrar a adaptação. A identidade visível do desktop já é DZ23 Jurídico.IA; esta fatia não faz uma renomeação estrutural desses contratos.
-- O portão AP-03/G-BASE não fecha com a suíte local: ainda faltam CI, typecheck/build do backend, revisão independente e integração autorizada.
-- As revisões independentes encontraram cinco lacunas no total; as correções foram aplicadas em commits seguintes e aguardam reteste/revisão sobre o novo SHA.
+- O portão AP-03/G-BASE não fecha somente com CI: ainda faltam os revisores formais e a integração autorizada.
+- As revisões independentes encontraram cinco lacunas no total; todas foram corrigidas e o reteste focal final não encontrou novos achados.
 - Percentual oficial do programa: indisponível até AP-10, conforme GOAL. Não há numerador/denominador verificável nesta fatia para inventar percentual.
 
 ## Próximo passo
 
-Executar novamente os gates no novo SHA, revisar o diff entregue e solicitar as revisões independentes exigidas. Só depois registrar AP-03 como verificada ou corrigir achados.
+Solicitar os revisores formais do GOAL (Qwen, Antigravity e Claude independente). Só depois registrar AP-03 como verificada ou corrigir novos achados.
