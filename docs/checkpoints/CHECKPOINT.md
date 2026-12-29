@@ -43,6 +43,10 @@ Checkpoint de reidentificação completa — 29/12/2026: textos visíveis de cad
 
 Checkpoint de telas internas — 29/12/2026: logo principal e textos visíveis de memória, modelos, personalização, exportação, MFA, playbooks, conectores, pesquisa web, Google Drive, habilidades, colunas, timeline e documento sintético foram reidentificados para DZ23. Typecheck PASS, build PASS com 48 rotas e casos diretamente afetados PASS (4 arquivos, 5 testes selecionados). Restam apenas identificadores técnicos, chaves de migração, comentários e referências upstream fora da camada visual. O CI Windows continua não verde por falha do smoke PostgreSQL.
 
+## Checkpoint de identidade residual — 29/12/2026
+
+O cabeçalho do suplemento Word passou a renderizar o escudo DZ23; o remetente local do Supabase agora é `suporte@dz23juridico.com.br`/`DZ23 Jurídico.IA`; e o erro de modelo inválido do backend foi traduzido para a identidade DZ23. `git diff --check`, `node --check programa/word-addin/webpack.config.js` e a suíte nativa focal (38/38) passaram no worktree. Os contratos técnicos da base permanecem preservados. Percentual oficial: indisponível até AP-10. G-BASE continua aberto porque o CI Windows ainda não comprovou a subida do PostgreSQL.
+
 ## Decisão de aceleração registrada
 
 [PR #25](https://github.com/LMPrado-DZ23/juridico-ai/pull/25), SHA `7a98e76`, somente documentação: GOAL §§4, 5 e 9. Check do plano 8/8 e CI verde no run 52421450239. PR aguarda revisões formais, sem integração. A decisão direta do dono já aplicada à AP-00: [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23) mesclado por fast-forward e enviado à fase/app no SHA `325afbb`. Main preservada. Uma fatia integrada neste ciclo; amostra insuficiente para projeção por dez fatias. AP-10: extrator em worktree separado com 27 testes reexecutados pelo orquestrador e aprovados; não equivale a matriz completa nem percentual.
