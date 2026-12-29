@@ -79,7 +79,7 @@ function startupCategories(text) {
     configuration_error: /invalid value for parameter|unrecognized configuration parameter|could not (?:open|access) (?:the )?configuration file|syntax error in file/i,
     authentication_error: /password authentication failed|no pg_hba.conf entry/i,
     data_directory_error: /not a database cluster directory|database files are incompatible/i,
-    shared_memory_error: /shared memory|could not create shared memory/i,
+    shared_memory_error: /(?:could not|cannot|failed|unable|error|not enough|fatal|panic)[^\r\n]{0,160}shared memory|shared memory[^\r\n]{0,160}(?:could not|cannot|failed|unable|error|not enough|fatal|panic)/i,
     lock_file_error: /lock file|postmaster\.pid/i,
     fatal_error: /\b(?:FATAL|PANIC):/i,
     runtime_dependency_error: /could not load|module could not be found|dll/i,
@@ -134,14 +134,16 @@ async function runAttempt(input, deps, usedPorts, attempt) {
   const observedSpawn = (binary, argv, options) => {
     const name = path.basename(binary, '.exe').toLowerCase();
     if (!['initdb', 'postgres', 'gotrue', 'postgrest', 'pg_ctl'].includes(name)) throw new Error('E_CONFIG');
-    const record = { name, stage, categories: [], exitCode: null, signal: null, completed: false };
+    const record = { name, stage, categories: [], outputBytes: 0, exitCode: null, signal: null, completed: false };
     childRecords.push(record);
     let tail = '';
     const handle = runtime.spawnWindowsProcess(binary, argv, options, { spawn: (exe, args, spawnOptions) => {
       const child = spawn(exe, args, { ...spawnOptions, stdio: ['ignore', 'pipe', 'pipe'] });
       const consume = chunk => {
         // Janela limitada somente em memória. Nenhum log bruto é escrito/publicado.
-        tail = (tail + chunk.toString()).slice(-8192);
+        const text = chunk.toString();
+        record.outputBytes = Math.min(8192, record.outputBytes + Buffer.byteLength(text));
+        tail = (tail + text).slice(-8192);
         record.categories = [...new Set([...record.categories, ...startupCategories(tail)])];
       };
       child.stdout.on('data', consume); child.stderr.on('data', consume);
