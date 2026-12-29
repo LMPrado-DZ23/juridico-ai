@@ -171,7 +171,7 @@ function hydratePgSymlinks(paths) {
 
 function initdbIfNeeded(paths, dirs, secrets, status) {
   if (fs.existsSync(path.join(dirs.pgdata, "PG_VERSION"))) return;
-  status("Creating local database (first run)…");
+  status("Criando o banco de dados local (primeira execução)…");
   const pwfile = path.join(dirs.root, ".pgpw");
   fs.writeFileSync(pwfile, secrets.dbPassword + "\n", { mode: 0o600 });
   try {
@@ -242,7 +242,7 @@ async function startLocalStack(app, status = () => {}) {
     // 1. Postgres
     hydratePgSymlinks(paths);
     initdbIfNeeded(paths, dirs, secrets, status);
-    status("Starting database…");
+    status("Iniciando o banco de dados…");
     // A previous hard kill (crash, force-quit) can leave a stale pid file
     // that blocks startup; postgres validates it itself, but only if the
     // stale process id is not in use. Remove it only when no postgres owns it.
@@ -264,7 +264,7 @@ async function startLocalStack(app, status = () => {}) {
     throwIfAborted();
 
     // 2. GoTrue — applies its own migrations (creates auth.users) at boot.
-    status("Starting auth…");
+    status("Iniciando a autenticação…");
     // No args: the root command migrates then serves, exactly what the
     // supabase/gotrue container entrypoint does.
     spawnService("gotrue", paths.gotrue, [], {
@@ -309,7 +309,7 @@ async function startLocalStack(app, status = () => {}) {
 
     // 3. Product schema
     await schema.applySchema((fn) => withPg(secrets, fn), paths.backendDir, status);
-    status("Preparing local skills…");
+    status("Preparando os recursos locais…");
     await withPg(secrets, (client) => installBundledSkills({
       client,
       backendDir: paths.backendDir,
@@ -318,7 +318,7 @@ async function startLocalStack(app, status = () => {}) {
     throwIfAborted();
 
     // 4. PostgREST
-    status("Starting data API…");
+    status("Iniciando a API de dados…");
     spawnService("postgrest", paths.postgrest, [], {
       dirs,
       env: {
@@ -403,7 +403,7 @@ async function startLocalStack(app, status = () => {}) {
 
     throwIfAborted();
     running = true;
-    status("Ready");
+    status("Pronto");
     return { frontendUrl: FRONTEND_URL };
   } catch (err) {
     await stopLocalStack(paths);

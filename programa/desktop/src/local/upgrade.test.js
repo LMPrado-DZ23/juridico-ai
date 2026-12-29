@@ -212,7 +212,7 @@ test("an installation from the schema baseline upgrades through the app's runner
     const statuses = [];
     await schema.applySchema(withPg, BACKEND, (s) => statuses.push(s));
     for (const m of pending) {
-      assert.ok(statuses.includes(`Applying update ${m}…`), `runner must replay ${m}`);
+      assert.ok(statuses.includes(`Aplicando a atualização ${m}…`), `o executor deve reaplicar ${m}`);
     }
     const ledger = await withPg(async (c) =>
       (await c.query("select name from public.mike_schema_migrations order by name")).rows.map((r) => r.name));
@@ -236,7 +236,7 @@ test("an installation from the schema baseline upgrades through the app's runner
     await resetDatabase(withPg);
     const freshStatuses = [];
     await schema.applySchema(withPg, BACKEND, (s) => freshStatuses.push(s));
-    assert.deepEqual(freshStatuses, ["Setting up the product schema…"]);
+    assert.deepEqual(freshStatuses, ["Configurando o esquema do produto…"]);
     const fresh = await fingerprint(withPg);
     assert.ok(fresh.length > 1000, "fingerprint should describe a real schema");
     if (upgraded !== fresh) {

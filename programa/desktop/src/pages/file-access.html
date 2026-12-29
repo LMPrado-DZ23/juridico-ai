@@ -208,7 +208,7 @@
         try {
           const state = await api.setOpenAtLogin(wanted);
           showLogin(state);
-          status.textContent = state.openAtLogin === wanted ? "" : "macOS did not change this setting.";
+          status.textContent = state.openAtLogin === wanted ? "" : "O macOS não alterou esta configuração.";
         } finally {
           toggle.disabled = false;
         }
