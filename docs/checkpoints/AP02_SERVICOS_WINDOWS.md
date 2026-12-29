@@ -20,9 +20,9 @@ Esta lista não substitui nem altera o denominador oficial da AP-10.
 | Subida conjunta, readiness e preservação após reinício | LOCAL_VERIFIED | Quatro ciclos nativos reais: três antes do patch e uma regressão depois; PG/GoTrue/PostgREST saudáveis, reinício e segredos preservados, exit 0; portas 58334/58335/58336, 50361/50362/50464, 52758/52759/52760 e 63514/63515/63516; limpeza confirmada |
 | Conexão pelo endereço da rede recusada | LOCAL_VERIFIED | Smoke real recusou interfaces não loopback nos quatro ciclos; zero listeners restantes; configuração permanece em `127.0.0.1` |
 | ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria no ambiente local e ciclos confirmaram persistência/uso dos segredos; no runner GitHub, o teste fica SKIP explícito se faltar privilégio; não substitui teste em instalação limpa |
-| Testes e compilação reproduzíveis no CI Windows | NOT_RUN | Workflow preparado, ainda sem execução remota |
+| Testes e compilação reproduzíveis no CI Windows | PARTIAL | Run 52442978802: preparação 25/25 e verificação 20/20 passaram; 53 testes Node passaram, 1 foi SKIP por ACL e 1 falhou porque o diagnóstico OS retornou `NOT_VERIFIED`. Correção do teste enviada em `b9c98dc`; novo run está enfileirado |
 | Revisão independente da fatia | LOCAL_VERIFIED | Carver retestou NATIVE-01 e NATIVE-02 sem achados novos; não equivale a homologação de portão |
-| Revisão Qwen e Antigravity da fatia integrada | NOT_VERIFIED | Qwen já aprovou o núcleo anterior; uma nova rodada adversarial do diff atual está em execução após as correções de diagnóstico, isolamento entre supervisores e retry do smoke. Antigravity teve duas tentativas sem parecer; contingência independente disponível, mas não substitui o Qwen |
+| Revisão Qwen e Antigravity da fatia integrada | NOT_VERIFIED | Qwen já aprovou o núcleo anterior; duas tentativas adversariais do diff atual encerraram sem resposta/veredito. Antigravity teve duas tentativas sem parecer; contingência independente disponível, mas não substitui o Qwen |
 
 ## Evidências e riscos
 
