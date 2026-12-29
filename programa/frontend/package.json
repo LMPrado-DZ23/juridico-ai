@@ -23,6 +23,7 @@
         "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
     },
     "dependencies": {
+        "@dz23/contracts": "file:../../packages/contracts",
         "@daypicker/react": "^10.0.2",
         "@docx-editor.dev/core": "2.37.0",
         "@docx-editor.dev/fonts": "2.37.0",

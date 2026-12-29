@@ -52,7 +52,8 @@
       "vitest": ["./node_modules/vitest"],
       "@testing-library/react": ["./node_modules/@testing-library/react"],
       "@testing-library/user-event": ["./node_modules/@testing-library/user-event"],
-      "postcss": ["./node_modules/postcss"]
+      "postcss": ["./node_modules/postcss"],
+      "zod": ["./node_modules/zod"]
     }
   },
   "include": [
