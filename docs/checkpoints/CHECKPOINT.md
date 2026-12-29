@@ -245,3 +245,11 @@ O programa agora exibe, quando fornecidos pelo diretório autorizado, o número 
 Evidências locais no SHA `64f1060`: `DZ23ProgramShell.test.tsx` PASS (4 testes, exit 0), incluindo `12 página(s) · 2 sem texto · PDF`; ESLint focal PASS; `npm.cmd run typecheck --prefix programa/frontend` PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52551648792`.
 
 AP-19c permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas reais: `0/217`; a prévia demo `217/217` não conta. Percentual oficial indisponível até AP-10. Estimativa [H]: Etapa 0 referenciada em 10 dias úteis, sem dias restantes confiáveis. Inventário jurídico por página, OCR e extração continuam pendentes de contrato/fluxo próprio; o instalador real segue `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
+
+## Checkpoint AP-14/AP-19c — tela de inventário na casca real — 30/12/2026
+
+A etapa `Inventário` deixou de ser apenas um estado de planejamento: o programa real apresenta o resumo dos documentos autorizados, arquivos localizados, páginas calculadas, páginas sem texto, situação e origem. A tela mantém o aviso de limite: não afirma inventário jurídico completo, OCR concluído, classificação de peças ou links para folhas enquanto o motor correspondente não estiver ligado ao programa.
+
+Evidências locais no SHA `4128b68`: `DZ23ProgramShell.test.tsx` PASS (4 testes, incluindo a tela de Inventário); ESLint focal PASS; `npm.cmd run typecheck --prefix programa/frontend` PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52553674417`.
+
+Estado da casca: IMPLEMENTED/LOCAL_VERIFIED, não homologada. Equivalência com `PREVIA_APP.html`: ainda não 100%; telas funcionais reais `0/217` para fins do aceite, pois a prévia demo não promove requisito real. Percentual oficial indisponível até AP-10. Só será comunicado “casca 100%” após comparação das telas/estados reais com a prévia oficial, incluindo responsividade, teclado, zoom, erro, vazio, sem permissão e sem conexão. O instalador real continua `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
