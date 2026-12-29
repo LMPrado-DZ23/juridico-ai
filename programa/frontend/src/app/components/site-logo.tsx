@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MikeIcon } from "@mike/ui";
+import Image from "next/image";
 
 interface SiteLogoProps {
     size?: "sm" | "md" | "lg" | "xl";
@@ -20,32 +20,26 @@ export function SiteLogo({
         process.env.NODE_ENV === "production"
             ? "https://dz23juridico.com.br"
             : "http://localhost:3000";
-    const sizeClasses = {
-        sm: "text-xl",
-        md: "text-2xl",
-        lg: "text-4xl",
-        xl: "text-6xl",
-    };
-
-    const iconSizes = {
-        sm: 20,
-        md: 22,
-        lg: 30,
-        xl: 48,
+    const logoSizes = {
+        sm: "h-6",
+        md: "h-8",
+        lg: "h-11",
+        xl: "h-14",
     };
 
     const logo = (
         <h1
-            className={`flex items-center gap-1.5 ${sizeClasses[size]} font-light font-serif ${
+            className={`flex items-center ${
                 animate ? "sidebar-fade-in" : ""
             } ${className}`}
         >
-            <span
-                className={`inline-flex shrink-0 items-center leading-none ${iconClassName}`}
-            >
-                <MikeIcon size={iconSizes[size]} />
-            </span>
-            <span>DZ23 Jurídico.IA</span>
+            <Image
+                src="/dz23-logo.png"
+                alt="DZ23 Jurídico.IA"
+                width={240}
+                height={60}
+                className={`${logoSizes[size]} w-auto max-w-full object-contain object-left ${iconClassName}`}
+            />
         </h1>
     );
 
