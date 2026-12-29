@@ -107,3 +107,11 @@ Evidência local no worktree `fatia/ap-12-estados` (SHA anterior `ef31611`, alte
 Percentual oficial: indisponível até AP-10, sem numerador/denominador válido neste checkpoint. Estimativa: a referência vigente do GOAL é 10 dias de trabalho [H] para a Etapa 0; dias restantes da missão e do próximo portão ainda não são estimáveis com evidência suficiente. Riscos principais: revisão formal Qwen/Claude em andamento, Antigravity indisponível nesta sessão e portões anteriores ainda abertos.
 
 Correção adicional motivada pela revisão independente do Claude do PR #33: a asserção de idempotência em `upgrade.test.js` agora usa o prefixo traduzido `Aplicando`; `Add to Dictionary` foi traduzido para `Adicionar ao dicionário`; e a mensagem de falha de preferência de inicialização ficou neutra, sem referência exclusiva a macOS. O reteste deve ser contado somente após a nova execução local e do CI do PR #34.
+
+## Checkpoint AP-13 — 29/12/2026
+
+A navegação herdada foi restringida ao escopo liberado da missão. `ide`, `history`, `skills`, `playbooks`, `tabular-reviews` e revisões tabulares dentro de um caso não aparecem no menu. Acessar diretamente uma dessas rotas agora mostra somente a tela `Em planejamento`, sem simulação de função. A regra foi centralizada em `programa/frontend/src/app/lib/missionRoutes.ts` e aplicada tanto ao menu quanto ao layout autenticado.
+
+Evidência local: `npm.cmd test --prefix programa/frontend -- src/app/lib/missionRoutes.test.ts` PASS (14 testes); `npm.cmd run typecheck --prefix programa/frontend` PASS; `git diff --check` pendente até o commit desta fatia. O lint focal do frontend encontrou um erro preexistente em `AppSidebar.tsx:291` (`react-hooks/set-state-in-effect`, em lógica já existente de carregamento de projetos), não causado pelo gate de AP-13; o novo helper não apresentou erro isoladamente. Homologação visual/E2E ainda pendente.
+
+Percentual oficial: indisponível até AP-10, sem numerador/denominador válido. Estimativa da missão: dias restantes não estimáveis; referência vigente de 10 dias úteis [H] para a Etapa 0. Risco principal: o gate AP-13 ainda precisa de CI e revisão independente, e o erro preexistente de lint impede declarar lint focal completo.
