@@ -13,6 +13,10 @@ try {
     await page.locator(".sidebar").getByRole("button", { name: label, exact: true }).click();
     await page.getByRole("heading", { name: heading }).waitFor();
   }
+  for (const [label, heading] of [["Autos", "Autos e documentos"], ["Sofia do caso", "Sofia no caso"], ["Inventário", "Inventário dos autos"], ["Provas", "Provas e alegações"], ["Ângulos", "Todos os ângulos"], ["Debate", "Sala de debate"], ["Pedidos", "Pedidos possíveis"], ["Peça", "Réplica em revisão"], ["Aprovações", "Fila de aprovação"], ["Peça pronta", "Peça pronta para protocolo"]]) {
+    await page.locator(".sidebar").getByRole("button", { name: label, exact: true }).click();
+    await page.getByRole("heading", { name: heading }).waitFor();
+  }
   await page.locator("button.search-button").click();
   await page.getByRole("dialog", { name: "Buscar no programa" }).waitFor();
   await page.keyboard.press("Escape");

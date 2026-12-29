@@ -52,3 +52,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-17, orientação de conta/acesso/ajuda | Claude, sessão independente somente leitura | NOT_RUN | Parecer formal de portão ainda pendente. |
 | 2026-12-29 | AP-18 / G-APP-1, auditoria de portão | Qwen `qwen3.8-flash`, Antigravity e Claude | NOT_VERIFIED | O portão não foi aprovado: faltam E2E/axe abrangentes e pareceres independentes válidos. |
 | 2026-12-29 | AP-19a, casca de demonstração isolada, árvore de trabalho sobre `fddde0e` | Codex, verificação local | PASS local restrito | Demo 3 testes, fronteira do pacote real 2 testes, sintaxe dos JS e diff passaram. Qwen, agente de interface, acessibilidade e Claude ainda não revisaram; não é homologação. |
+| 2026-12-29 | AP-19b, caminho do caso demonstrativo | Codex, verificação local | PASS local restrito | E2E percorreu 10 rotas sintéticas e as travas de revisão; fronteira do pacote e plano passaram. Revisores independentes ainda pendentes. |
