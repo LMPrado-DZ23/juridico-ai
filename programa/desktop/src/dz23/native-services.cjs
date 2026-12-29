@@ -409,7 +409,11 @@ function createNativeServices(input, injected = {}) {
             '-c', 'password_encryption=scram-sha-256', '-c', 'logging_collector=off',
             // Mantém a região principal pequena para máquinas Windows com
             // limite de memória compartilhada mais restritivo.
-            '-c', 'shared_buffers=32MB']);
+            '-c', 'shared_buffers=32MB',
+            // O runner Windows pode negar a implementação padrão de memória
+            // compartilhada. mmap mantém a região dentro do diretório local,
+            // que já foi protegido pelo ACL antes do processo ser iniciado.
+            '-c', 'shared_memory_type=mmap', '-c', 'dynamic_shared_memory_type=mmap']);
         await waitReady(async () => ownsPostgres(pg)
           && await deps.listenerOwned(pg.child.pid, config.ports.postgres) && await withPg(async client => {
           const r = await client.query("select current_setting('data_directory') as data_directory");

@@ -108,6 +108,8 @@ test('ACL antes de segredos; SCRAM; bootstrap existente; ordem e restart persist
   assert.ok(f.launched[0].args.includes('--auth=scram-sha-256'));
   assert.equal(f.launched.find(p => p.name === 'postgres').args.includes(''), false);
   assert.ok(f.launched.find(p => p.name === 'postgres').args.includes('shared_buffers=32MB'));
+  assert.ok(f.launched.find(p => p.name === 'postgres').args.includes('shared_memory_type=mmap'));
+  assert.ok(f.launched.find(p => p.name === 'postgres').args.includes('dynamic_shared_memory_type=mmap'));
   assert.equal(f.launched[0].childOptions.variables.COMSPEC,
     path.join(process.env.SystemRoot, 'System32', 'cmd.exe'));
   assert.equal(f.launched.find(p => p.name === 'postgres').childOptions.variables.COMSPEC,
