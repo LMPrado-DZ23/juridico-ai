@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Mike</title>
+    <title>DZ23 Jurídico.IA</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -10,7 +10,8 @@
         --muted: #6e6e73;
         --card: #ffffff;
         --bg: #f2f2f4;
-        --accent: #1a56db;
+        --accent: #5b35d5;
+        --navy: #0b1f33;
         --border: rgba(0, 0, 0, 0.12);
       }
       @media (prefers-color-scheme: dark) {
@@ -19,7 +20,7 @@
           --muted: #98989e;
           --card: #1f1f23;
           --bg: #141417;
-          --accent: #6ea8ff;
+        --accent: #a78bfa;
           --border: rgba(255, 255, 255, 0.14);
         }
       }
@@ -51,7 +52,7 @@
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 28px;
+        padding: 30px;
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
       }
       h1 {
@@ -59,6 +60,11 @@
         font-size: 18px;
         font-weight: 600;
       }
+      .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+      .brand img { width: 38px; height: 38px; object-fit: contain; }
+      .brand-name { font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
+      @media (prefers-color-scheme: dark) { .brand-name { color: var(--fg); } }
+      .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
       p {
         margin: 0 0 18px;
         color: var(--muted);
@@ -139,26 +145,31 @@
   </head>
   <body>
     <main>
-      <h1>Connect to a Mike server</h1>
+      <div class="brand">
+        <img src="../assets/dz23-escudo.png" alt="" aria-hidden="true" />
+        <div class="brand-name">DZ23 Jurídico.IA</div>
+      </div>
+      <p class="eyebrow">Programa para Windows</p>
+      <h1>Conectar área de trabalho</h1>
       <p>
-        Enter the address of a Mike server that you or your firm runs.
+        Informe o endereço do servidor Mike que você ou seu escritório administra.
       </p>
-      <label for="url">Server URL</label>
+      <label for="url">Endereço do servidor</label>
       <input id="url" type="url" spellcheck="false" placeholder="https://mike.yourfirm.example" autofocus />
       <div class="row">
-        <button id="retry" hidden>Retry</button>
-        <button id="save" class="primary">Save &amp; Connect</button>
+      <button id="retry" hidden>Tentar novamente</button>
+        <button id="save" class="primary">Salvar e conectar</button>
       </div>
       <div class="status" id="status"></div>
       <div id="local">
         <div class="divider">or</div>
         <p>
-          Run everything on this Mac instead — your documents and data never
-          leave this computer. No account on any server; password reset by
-          email is unavailable in this mode.
+          Execute tudo neste computador — os documentos e dados permanecem na
+          instalação local. A redefinição de senha por e-mail não está
+          disponível neste modo.
         </p>
         <div class="row">
-          <button id="run-local">Run locally on this Mac</button>
+          <button id="run-local">Executar neste computador</button>
         </div>
       </div>
     </main>
@@ -187,13 +198,13 @@
           try {
             await window.mikeDesktop.setServerUrl(input.value);
           } catch {
-            status.textContent = "Enter the HTTP or HTTPS address of a self-hosted Mike server.";
+            status.textContent = "Informe um endereço HTTP ou HTTPS de um servidor Mike administrado por você.";
             return;
           }
         }
         await window.mikeDesktop.retry();
         // Still here after a beat → the server is still unreachable.
-        setTimeout(() => (status.textContent = "Still unreachable."), 3500);
+        setTimeout(() => (status.textContent = "Servidor ainda não respondeu."), 3500);
       };
       document.getElementById("save").addEventListener("click", () => connect(true));
       document.getElementById("retry").addEventListener("click", () => connect(false));

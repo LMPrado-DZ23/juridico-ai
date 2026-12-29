@@ -2,21 +2,21 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Mike</title>
+    <title>DZ23 Jurídico.IA</title>
     <style>
       :root {
         color-scheme: light dark;
         --fg: #1c1c1e;
         --muted: #6e6e73;
         --bg: #f2f2f4;
-        --accent: #1a56db;
+        --accent: #5b35d5;
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --fg: #f2f2f4;
           --muted: #98989e;
           --bg: #141417;
-          --accent: #6ea8ff;
+          --accent: #a78bfa;
         }
       }
       html,
@@ -63,6 +63,8 @@
         font-size: 16px;
         font-weight: 600;
       }
+      .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; }
+      .brand img { width: 38px; height: 38px; object-fit: contain; }
       #status {
         color: var(--muted);
         font-size: 13px;
@@ -72,9 +74,10 @@
   </head>
   <body>
     <main>
-      <div class="spinner"></div>
-      <h1>Starting Mike on this Mac</h1>
-      <div id="status">Warming up…</div>
+        <div class="brand"><img src="../assets/dz23-escudo.png" alt="" aria-hidden="true" /><strong>DZ23 Jurídico.IA</strong></div>
+        <div class="spinner"></div>
+        <h1>Iniciando o programa neste computador</h1>
+        <div id="status">Preparando a área de trabalho…</div>
     </main>
     <script>
       window.mikeDesktop.onLocalStatus((msg) => {

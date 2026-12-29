@@ -16,6 +16,7 @@ import {
   ChevronsUpDown,
   ChevronDown,
   Loader2,
+  LayoutDashboard,
 } from "lucide-react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
@@ -37,6 +38,7 @@ import {
 } from "@mike/ui";
 import { SidebarHeading } from "@/app/components/shared/SidebarHeading";
 import { SidebarLogo } from "@/app/components/shared/SidebarLogo";
+import { DZ23BrandLockup } from "@/app/components/shared/DZ23BrandLockup";
 import { WorkspaceMenuIcon } from "@/app/components/shared/WorkspaceMenuIcon";
 import { SidebarProjectItem } from "@/app/components/shared/SidebarProjectItem";
 import {
@@ -79,6 +81,7 @@ import {
 const WORKSPACE_HOME = "/assistant";
 
 const NAV_ITEMS = [
+    { href: "/dz23", label: "Visão geral", icon: LayoutDashboard },
     { href: "/assistant", label: "Assistant", icon: ChatSkeuoIcon },
     { href: "/ide", label: "IDE", icon: IdeSkeuoIcon },
     { href: "/projects", label: "Projects", icon: FolderSkeuoIcon },
@@ -650,6 +653,11 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
                     scrolls as one when the window is short, so the sidebar
                     never grows past the screen or slides under the footer. */}
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+                    {isOpen && (
+                        <div className="mx-1 mb-2 mt-2 rounded-xl border border-violet-200/70 bg-gradient-to-br from-violet-50/90 via-white/80 to-indigo-50/70 px-2.5 py-2.5 shadow-sm dark:border-violet-400/20 dark:from-violet-950/45 dark:via-slate-900/70 dark:to-indigo-950/40">
+                            <DZ23BrandLockup />
+                        </div>
+                    )}
                     {/* Nav items */}
                     <div className="flex flex-col gap-1.5 pt-1.5">
                         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

@@ -5,10 +5,10 @@ import "./globals.css";
 import { Providers } from "@/app/components/providers";
 
 export const metadata: Metadata = {
-    metadataBase: new URL("https://app.mikeoss.com"),
-    title: "Mike - Legal AI Platform",
+    metadataBase: new URL("https://dz23juridico.com.br"),
+    title: "DZ23 Jurídico.IA — Área de trabalho",
     description:
-        "AI-powered legal document analysis and contract review platform.",
+        "Área de trabalho jurídica do DZ23 Jurídico.IA.",
     icons: {
         icon: [
             { url: "/icon.svg", type: "image/svg+xml" },
@@ -19,22 +19,21 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         url: "https://app.mikeoss.com",
-        siteName: "Mike",
-        title: "Mike - Legal AI Platform",
-        description:
-            "AI-powered legal document analysis and contract review platform.",
+        siteName: "DZ23 Jurídico.IA",
+        title: "DZ23 Jurídico.IA — Área de trabalho",
+        description: "Área de trabalho jurídica do DZ23 Jurídico.IA.",
         images: [
             {
                 url: "/link-image.jpg",
                 width: 1200,
                 height: 651,
-                alt: "Mike",
+                alt: "DZ23 Jurídico.IA",
             },
         ],
     },
     twitter: {
         card: "summary_large_image",
-        title: "Mike - Legal AI Platform",
+        title: "DZ23 Jurídico.IA — Área de trabalho",
         description:
             "AI-powered legal document analysis and contract review platform.",
         images: ["/link-image.jpg"],
@@ -47,7 +46,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+    <html lang="pt-BR">
             <body
                 className="font-sans antialiased"
             >
