@@ -406,7 +406,7 @@ function createNativeServices(input, injected = {}) {
         }
         const pg = launch('postgres', runtime.windowsExecutable(config.pgBin, 'postgres.exe'),
           ['-D', config.dirs.pgdata, '-p', String(config.ports.postgres), '-c', 'listen_addresses=127.0.0.1',
-            '-c', 'password_encryption=scram-sha-256', '-c', 'logging_collector=off', '-k', '']);
+            '-c', 'password_encryption=scram-sha-256', '-c', 'logging_collector=off']);
         await waitReady(async () => ownsPostgres(pg)
           && await deps.listenerOwned(pg.child.pid, config.ports.postgres) && await withPg(async client => {
           const r = await client.query("select current_setting('data_directory') as data_directory");

@@ -106,6 +106,7 @@ test('ACL antes de segredos; SCRAM; bootstrap existente; ordem e restart persist
   assert.ok(f.events.indexOf('acl') < f.events.indexOf('initdb'));
   assert.ok(f.events.indexOf('roles') < f.events.indexOf('gotrue'));
   assert.ok(f.launched[0].args.includes('--auth=scram-sha-256'));
+  assert.equal(f.launched.find(p => p.name === 'postgres').args.includes(''), false);
   assert.equal(f.launched[0].childOptions.variables.COMSPEC,
     path.join(process.env.SystemRoot, 'System32', 'cmd.exe'));
   assert.equal(f.launched.find(p => p.name === 'postgres').childOptions.variables.COMSPEC,
