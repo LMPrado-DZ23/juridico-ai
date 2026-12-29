@@ -83,7 +83,10 @@ function startupCategories(text) {
     shared_memory_error: /(?:could not|cannot|failed|unable|error|not enough|fatal|panic)[^\r\n]{0,160}shared memory|shared memory[^\r\n]{0,160}(?:could not|cannot|failed|unable|error|not enough|fatal|panic)/i,
     lock_file_error: /lock file|postmaster\.pid/i,
     fatal_error: /\b(?:FATAL|PANIC):/i,
-    runtime_dependency_error: /could not load|module could not be found|dll/i,
+    runtime_dependency_error: /could not load|module could not be found|dll|application was unable to start|side-by-side|0xc000007b|entry point|not a valid win32/i,
+    filesystem_error: /could not (?:open|read|write|create)|system cannot find|path not found|directory not found/i,
+    resource_error: /out of memory|not enough memory|resource exhausted|quota|file mapping|memory mapping/i,
+    startup_protocol_error: /database system is starting|database system is shutting down|ready to accept connections|server is starting/i,
   };
   return Object.entries(rules).filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
 }

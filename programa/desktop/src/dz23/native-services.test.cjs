@@ -585,8 +585,8 @@ test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem te
   assert.deepEqual(startupCategories('FATAL: could not bind IPv4 address: Address already in use SEGREDO'), ['port_bind', 'fatal_error']);
   assert.deepEqual(startupCategories('Permission denied SEGREDO'), ['permission_denied']);
   assert.deepEqual(startupCategories('unrecognized configuration parameter SEGREDO'), ['configuration_error']);
-  assert.deepEqual(startupCategories('FATAL: could not create shared memory segment SEGREDO'), ['shared_memory_error', 'fatal_error']);
-  assert.deepEqual(startupCategories('could not open postmaster.pid SEGREDO'), ['lock_file_error']);
+  assert.deepEqual(startupCategories('FATAL: could not create shared memory segment SEGREDO'), ['shared_memory_error', 'fatal_error', 'filesystem_error']);
+  assert.deepEqual(startupCategories('could not open postmaster.pid SEGREDO'), ['lock_file_error', 'filesystem_error']);
   assert.deepEqual(startupCategories('falha desconhecida SEGREDO'), []);
 });
 
