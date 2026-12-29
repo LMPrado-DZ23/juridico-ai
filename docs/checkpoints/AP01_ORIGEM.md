@@ -45,7 +45,7 @@ A varredura estrita permanece exit 1 com 16 ocorrências; a triagem não muda o 
 
 Conferência independente do agente Dirac: comparação integral de `git ls-tree -r --full-tree 08d2995:programa` com o manifesto local da API oficial, sem filtro; 2.997/2.997 blobs, zero divergências de caminho, modo, tipo ou hash, exit 0. O agente não reconsultou a origem remota; essa consulta foi feita pelo orquestrador.
 
-Adendo da triagem independente: as seis ocorrências AWS usam o mesmo identificador em fixtures determinísticas. A sequência sintética foi conferida localmente; nenhuma API externa foi consultada. A segunda rodada Qwen manteve achados altos sobre encerramento da triagem e evidência redigida, além de falhar no formato de resposta exigido pelo parser. AP-01 permanece local e não integrada; terceira rodada ainda não executada.
+Adendo da triagem independente: as seis ocorrências AWS usam o mesmo identificador em fixtures determinísticas. A sequência sintética foi conferida localmente; nenhuma API externa foi consultada. A segunda rodada Qwen manteve achados altos sobre encerramento da triagem e evidência redigida, além de falhar no formato de resposta exigido pelo parser. AP-01 permaneceu local enquanto a terceira rodada foi preparada. Resultado posterior abaixo.
 
 ## Comando reprodutível
 
@@ -57,4 +57,13 @@ A lista de 16 ocorrências é limitada à árvore original imutável; não se ap
 
 ## Revisão independente do verificador
 
-Carver executou os sete testes iniciais e a conferência completa com resultado igual ao do orquestrador, sem achado crítico ou alto. Indicou RC-01 (expectativa dos testes derivada da implementação), RC-02 (tipos de relatório sem validação controlada) e RC-03 (versão do scanner não registrada). A correção usa expectativa literal independente, valida campos/lista/tipos e exige Gitleaks 8.30.0, incluindo a versão no resultado. O teste de formato reproduziu seis erros antes da correção; os nove testes passaram depois. Nova execução completa pelo orquestrador: exit 0, Gitleaks 8.30.0, scanner bruto exit 1, 16 conhecidas, zero não classificadas. Reteste independente das mudanças ainda pendente neste registro.
+Carver executou os sete testes iniciais e a conferência completa com resultado igual ao do orquestrador, sem achado crítico ou alto. Indicou RC-01 (expectativa dos testes derivada da implementação), RC-02 (tipos de relatório sem validação controlada) e RC-03 (versão do scanner não registrada). A correção usa expectativa literal independente, valida campos/lista/tipos e exige Gitleaks 8.30.0, incluindo a versão no resultado. O teste de formato reproduziu seis erros antes da correção; os nove testes passaram depois. Nova execução completa pelo orquestrador: exit 0, Gitleaks 8.30.0, scanner bruto exit 1, 16 conhecidas, zero não classificadas. Carver reexecutou os nove testes e a conferência completa, encerrando RC-01 a RC-03 sem novo crítico ou alto.
+
+
+## Correções posteriores e revisão da contingência
+
+Qwen terceira rodada aprovou o alvo `7236aa4` (exit 0), com observações médias/baixas. Boole, revisor substituto independente sem receber conclusões do executor, conferiu o mesmo alvo contra o ZIP autorizado: 2.997 conteúdos/modos idênticos, licença preservada e nenhum crítico/alto no escopo; apontou falta de testes do fluxo verify(). O parecer de Boole não ratifica a triagem humana das ocorrências: essa evidência continua no registro independente de Dirac. Antigravity terminou duas tentativas sem parecer por timeout de 180 segundos; aplica-se a contingência autorizada pelo dono. Nenhum portão fechado.
+
+As correções acrescentam comparação de todos os conteúdos do ZIP temporário com seus blobs Git, recusa de arquivo ausente/extra/alterado/tipo não regular, normalização dos caminhos do scanner, versão e erro do scanner controlados e limites de tamanho desativados na varredura. A conferência encontrou que `core.autocrlf=true` convertia 2.833 arquivos ao gerar o ZIP no Windows; o comando agora usa `git -c core.autocrlf=false archive`, sem alterar configuração global ou a cópia original. Metadados DOS regulares produzidos pelo Git são aceitos, mantendo recusa a tipos não regulares.
+
+Evidência local após correção: 18 testes unittest aprovados; Ruff check e format aprovados; conferência completa exit 0 com 2.997 arquivos do ZIP comparados aos blobs, 16 ocorrências conhecidas e nenhuma não classificada. Scanner bruto permanece exit 1. Testes de contrato também recusam versão incorreta do scanner, ancestralidade inválida e árvore divergente. Reteste independente e nova conferência Qwen das mudanças ainda pendentes. O verificador se limita à importação histórica fixada, deliberadamente; mudanças posteriores na base exigem suas próprias verificações.

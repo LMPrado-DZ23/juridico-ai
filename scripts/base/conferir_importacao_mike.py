@@ -1,6 +1,8 @@
 """Confere somente a importação imutável AP-01, sem executar a base."""
 
 import json
+import hashlib
+import stat
 import subprocess
 import tempfile
 import zipfile
@@ -35,6 +37,7 @@ def classify(findings, snapshot):
     """Recusa diferenças; nunca imprime Match/Secret ou conteúdo dos arquivos."""
     if not isinstance(findings, list):
         raise ValueError("Relatório deve ser uma lista")
+    snapshot = snapshot.resolve()
     observed = set()
     for item in findings:
         if not isinstance(item, dict):
@@ -47,10 +50,9 @@ def classify(findings, snapshot):
         if type(item.get("StartLine")) is not int or item["StartLine"] < 1:
             raise ValueError("Número de linha inválido")
         path = Path(item["File"])
-        if path.is_absolute():
-            path = path.relative_to(snapshot)
         if ".." in path.parts:
             raise ValueError("Caminho fora da cópia conferida")
+        path = (snapshot / path).resolve().relative_to(snapshot)
         key = (item["RuleID"], path.as_posix(), item["StartLine"])
         if key in observed:
             raise ValueError("Ocorrência duplicada")
@@ -60,6 +62,43 @@ def classify(findings, snapshot):
             f"Varredura diferente da triagem: novas={len(observed - EXPECTED)}, "
             f"ausentes={len(EXPECTED - observed)}"
         )
+    return len(observed)
+
+
+def validate_archive(archive, entries):
+    """Compara todos os arquivos do ZIP com blobs Git; recusa tipos não regulares."""
+    expected = {}
+    for raw in entries:
+        metadata, name = raw.split(b"\t", 1)
+        mode, kind, digest = metadata.split()
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            raise ValueError("Tipo de entrada Git não suportado")
+        path = name.decode("utf-8")
+        if path in expected:
+            raise ValueError("Entrada Git duplicada")
+        expected[path] = digest.decode("ascii")
+    observed = set()
+    for item in archive.infolist():
+        mode = item.external_attr >> 16
+        dos_entry = item.create_system == 0 and mode == 0
+        if item.is_dir():
+            if not (stat.S_ISDIR(mode) or (dos_entry and item.external_attr & 0x10)):
+                raise ValueError("Diretório ZIP com tipo divergente")
+            continue
+        if not (stat.S_ISREG(mode) or (dos_entry and not item.external_attr & 0x10)):
+            raise ValueError("Arquivo ZIP não regular")
+        if item.filename in observed or item.filename not in expected:
+            raise ValueError("Arquivo ZIP extra ou duplicado")
+        observed.add(item.filename)
+        digest = hashlib.sha1(usedforsecurity=False)
+        digest.update(b"blob " + str(item.file_size).encode("ascii") + b"\0")
+        with archive.open(item) as content:
+            for chunk in iter(lambda: content.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != expected[item.filename]:
+            raise ValueError("Conteúdo ZIP diferente do blob Git")
+    if observed != set(expected):
+        raise ValueError("Arquivo Git ausente no ZIP")
     return len(observed)
 
 
@@ -89,8 +128,19 @@ def verify():
         archive = temp / "base.zip"
         snapshot = temp / "source"
         snapshot.mkdir()
-        run(["git", "archive", "--format=zip", f"--output={archive}", tree])
+        run(
+            [
+                "git",
+                "-c",
+                "core.autocrlf=false",
+                "archive",
+                "--format=zip",
+                f"--output={archive}",
+                tree,
+            ]
+        )
         with zipfile.ZipFile(archive) as source:
+            archived_files = validate_archive(source, entries)
             for entry in source.infolist():
                 target = (snapshot / entry.filename).resolve()
                 if not target.is_relative_to(snapshot.resolve()):
@@ -111,6 +161,8 @@ def verify():
                 "--no-banner",
                 "--log-level",
                 "error",
+                "--max-target-megabytes",
+                "0",
                 "--report-format",
                 "json",
                 "--report-path",
@@ -120,6 +172,8 @@ def verify():
             capture_output=True,
             timeout=180,
         )
+        if scan.stderr.strip():
+            raise ValueError("Scanner relatou erro durante a varredura")
         if scan.returncode != 1 or not report.is_file():
             raise ValueError(
                 f"Resultado inesperado da varredura: exit {scan.returncode}"
@@ -130,6 +184,7 @@ def verify():
             "import_commit": IMPORT_COMMIT,
             "tree": tree,
             "files": len(entries),
+            "archived_files_verified": archived_files,
             "executables": 17,
             "scanner_version": scanner_version,
             "scanner_exit": scan.returncode,
@@ -142,7 +197,13 @@ def verify():
 if __name__ == "__main__":
     try:
         print(json.dumps(verify(), ensure_ascii=True))
-    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
+    except (
+        ValueError,
+        KeyError,
+        OSError,
+        zipfile.BadZipFile,
+        subprocess.SubprocessError,
+    ) as error:
         # Exceções de subprocesso podem carregar saída sensível: só o tipo é público.
         print(json.dumps({"status": "FAIL", "error_type": type(error).__name__}))
         raise SystemExit(1)
