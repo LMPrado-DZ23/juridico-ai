@@ -1,9 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
+const { createProject } = vi.hoisted(() => ({ createProject: vi.fn() }));
+vi.mock("@/app/lib/mikeApi", () => ({
+    createProject,
+    uploadProjectDocuments: vi.fn(),
+}));
+
 describe("DZ23ProgramShell", () => {
+    beforeEach(() => {
+        createProject.mockReset();
+        createProject.mockResolvedValue({ id: "case-local-1" });
+    });
     it("navega do primeiro uso até o fluxo do caso e mantém travas humanas", async () => {
         const user = userEvent.setup();
         render(<DZ23ProgramShell />);
@@ -11,6 +21,9 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("heading", { name: "Olá. Vamos preparar seu espaço de trabalho." })).toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Abrir caso novo" }));
         expect(screen.getByRole("heading", { name: "Novo caso", level: 2 })).toBeInTheDocument();
+        await user.type(screen.getByPlaceholderText("Nome da cliente ou do cliente"), "Cliente de teste");
+        await user.type(screen.getByPlaceholderText("Nome da parte contrária"), "Parte de teste");
+        await user.selectOptions(screen.getByRole("combobox", { name: "Área do Direito" }), "Consumidor");
         await user.click(screen.getByRole("button", { name: "Criar caso" }));
 
         expect(screen.getByRole("heading", { name: "Caso criado por você" })).toBeInTheDocument();

@@ -20,6 +20,7 @@ import {
     X,
 } from "lucide-react";
 import Image from "next/image";
+import { createProject, uploadProjectDocuments } from "@/app/lib/mikeApi";
 
 type Screen = "inicio" | "casos" | "novo" | "ia" | "config" | "caso";
 type CaseStage = "documentos" | "inventario" | "provas" | "debate" | "pedidos" | "peca" | "aprovacoes" | "pronta";
@@ -49,6 +50,7 @@ export function DZ23ProgramShell() {
     const [query, setQuery] = useState("");
     const [message, setMessage] = useState("");
     const [caseCreated, setCaseCreated] = useState(false);
+    const [caseId, setCaseId] = useState<string | null>(null);
     const [caseStage, setCaseStage] = useState<CaseStage>("documentos");
 
     const filteredNavigation = useMemo(
@@ -62,7 +64,9 @@ export function DZ23ProgramShell() {
         setMessage("");
     };
 
-    const createCase = () => {
+    const createCase = async (name: string, area: string) => {
+        const project = await createProject(name, undefined, area);
+        setCaseId(project.id);
         setCaseCreated(true);
         setCaseStage("documentos");
         go("caso");
@@ -113,7 +117,7 @@ export function DZ23ProgramShell() {
                     {screen === "inicio" && <HomeScreen onNavigate={go} message={message} setMessage={setMessage} caseCreated={caseCreated} />}
                     {screen === "casos" && <CasesScreen onNavigate={go} caseCreated={caseCreated} />}
                     {screen === "novo" && <NewCaseScreen onNavigate={go} onCreate={createCase} />}
-                    {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} />}
+                    {screen === "caso" && <CaseFlow stage={caseStage} onStageChange={setCaseStage} hasCase={caseCreated} caseId={caseId} />}
                     {screen === "ia" && <ConnectAiScreen />}
                     {screen === "config" && <ConfigScreen onNavigate={go} />}
                 </section>
@@ -142,7 +146,21 @@ function HomeScreen({ onNavigate, message, setMessage, caseCreated }: { onNaviga
 
 function CasesScreen({ onNavigate, caseCreated }: { onNavigate: (screen: Screen) => void; caseCreated: boolean }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Casos</h2><p>{caseCreated ? "Caso criado neste computador." : "Neste computador, ainda não há casos disponíveis."}</p></div><button type="button" className="dz23-primary" onClick={() => onNavigate("novo")}>Novo caso</button></div>{caseCreated ? <div className="dz23-case-row"><div><span className="dz23-kicker">CASO LOCAL</span><h3>Caso criado por você</h3><p>Os autos ainda não foram anexados.</p></div><button type="button" className="dz23-secondary" onClick={() => onNavigate("caso")}>Abrir caso</button></div> : <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso criado</h3><p>Crie o primeiro caso para começar a organizar autos e evidências.</p><button type="button" className="dz23-secondary" onClick={() => onNavigate("novo")}>Criar caso</button></div>}</div>; }
 
-function NewCaseScreen({ onNavigate, onCreate }: { onNavigate: (screen: Screen) => void; onCreate: () => void }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Novo caso</h2><p>Preencha o básico. Você poderá anexar os documentos na próxima etapa.</p></div></div><div className="dz23-panel dz23-form-grid"><label className="dz23-field"><span>Cliente</span><input placeholder="Nome da cliente ou do cliente" /></label><label className="dz23-field"><span>Parte contrária</span><input placeholder="Nome da parte contrária" /></label><label className="dz23-field"><span>Área do Direito</span><select defaultValue=""><option value="" disabled>Escolha uma área</option><option>Consumidor</option><option>Trabalhista</option><option>Cível</option><option>Criminal</option><option>Outra área</option></select></label><label className="dz23-field dz23-field-wide"><span>O que aconteceu</span><textarea rows={5} placeholder="Descreva os fatos com suas palavras" /></label><div className="dz23-actions dz23-field-wide"><button type="button" className="dz23-primary" onClick={onCreate}>Criar caso</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("inicio")}>Cancelar</button></div></div></div>; }
+function NewCaseScreen({ onNavigate, onCreate }: { onNavigate: (screen: Screen) => void; onCreate: (name: string, area: string) => Promise<void> }) {
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    async function submit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setBusy(true);
+        setError(null);
+        const data = new FormData(event.currentTarget);
+        const client = String(data.get("client") ?? "").trim();
+        const opposing = String(data.get("opposing") ?? "").trim();
+        const area = String(data.get("area") ?? "").trim();
+        if (!client || !opposing || !area) { setError("Preencha cliente, parte contrária e área do Direito."); setBusy(false); return; }
+        try { await onCreate(`${client} contra ${opposing}`, area); } catch { setError("Não foi possível criar o caso. Verifique a conexão local e tente novamente."); setBusy(false); }
+    }
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">TRABALHO</p><h2>Novo caso</h2><p>Preencha o básico. Você poderá anexar os documentos na próxima etapa.</p></div></div><form className="dz23-panel dz23-form-grid" onSubmit={submit}><label className="dz23-field"><span>Cliente</span><input name="client" required placeholder="Nome da cliente ou do cliente" /></label><label className="dz23-field"><span>Parte contrária</span><input name="opposing" required placeholder="Nome da parte contrária" /></label><label className="dz23-field"><span>Área do Direito</span><select name="area" required defaultValue=""><option value="" disabled>Escolha uma área</option><option>Consumidor</option><option>Trabalhista</option><option>Cível</option><option>Criminal</option><option>Outra área</option></select></label><label className="dz23-field dz23-field-wide"><span>O que aconteceu</span><textarea name="description" rows={5} placeholder="Descreva os fatos com suas palavras" /></label>{error && <p className="dz23-error dz23-field-wide" role="alert">{error}</p>}<div className="dz23-actions dz23-field-wide"><button type="submit" className="dz23-primary" disabled={busy}>{busy ? "Criando…" : "Criar caso"}</button><button type="button" className="dz23-secondary" onClick={() => onNavigate("inicio")} disabled={busy}>Cancelar</button></div></form></div>; }
 
 const caseStages: Array<{ id: CaseStage; label: string; icon: typeof FileText }> = [
     { id: "documentos", label: "Documentos", icon: FileText },
@@ -155,12 +173,27 @@ const caseStages: Array<{ id: CaseStage; label: string; icon: typeof FileText }>
     { id: "pronta", label: "Peça pronta", icon: CheckCircle2 },
 ];
 
-function CaseFlow({ stage, onStageChange, hasCase }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; hasCase: boolean }) {
+function CaseFlow({ stage, onStageChange, hasCase, caseId }: { stage: CaseStage; onStageChange: (stage: CaseStage) => void; hasCase: boolean; caseId: string | null }) {
     const [notice, setNotice] = useState("");
+    const [uploading, setUploading] = useState(false);
     const currentIndex = caseStages.findIndex((item) => item.id === stage);
     const selectStage = (next: CaseStage) => { setNotice(""); onStageChange(next); };
+    async function attachFiles(event: React.ChangeEvent<HTMLInputElement>) {
+        const files = Array.from(event.target.files ?? []);
+        event.currentTarget.value = "";
+        if (!caseId || files.length === 0) return;
+        setUploading(true);
+        setNotice("");
+        try {
+            const outcomes = await uploadProjectDocuments(caseId, files.map((file) => ({ file })));
+            const failed = outcomes.filter((outcome) => outcome.status !== "completed");
+            setNotice(failed.length === 0 ? `${outcomes.length} arquivo(s) enviado(s) para a fila de leitura.` : `${failed.length} arquivo(s) não puderam ser enviados; revise a fila.`);
+        } catch {
+            setNotice("Não foi possível enviar os arquivos. Nenhum documento foi considerado confirmado.");
+        } finally { setUploading(false); }
+    }
     if (!hasCase) return <div className="dz23-empty-state"><FolderOpen size={28} /><h3>Nenhum caso selecionado</h3><p>Crie um caso antes de abrir os autos.</p></div>;
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO LOCAL</p><h2>Caso criado por você</h2><p>Autos e informações ficam neste computador até uma conexão autorizada.</p></div><span className="dz23-planning">Processo ainda não anexado</span></div><div className="dz23-case-tabs" role="tablist" aria-label="Etapas do caso">{caseStages.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={stage === id} className={stage === id ? "active" : ""} onClick={() => selectStage(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div><div className="dz23-panel dz23-case-panel"><p className="dz23-kicker">{String(currentIndex + 1).padStart(2, "0")} / {String(caseStages.length).padStart(2, "0")}</p><h3>{caseStages[currentIndex].label}</h3>{stage === "documentos" && <><p>Anexe os autos para começar. A fila de leitura, arquivos repetidos, senha e tipo recusado ficam nesta etapa quando o motor de documentos estiver disponível.</p><button type="button" className="dz23-secondary" onClick={() => setNotice("O anexo real será habilitado quando o serviço local de documentos estiver homologado.")}>Anexar documentos</button></>}{stage === "inventario" && <><p>O inventário será montado a partir dos documentos confirmados. Nenhum número de página é inventado.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "provas" && <><p>As provas serão vinculadas às páginas dos autos e terão origem e estado de conferência.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "debate" && <><p>A Sala de Debate terá papéis distintos e intervenção humana. Não há argumento automático sem fonte.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "pedidos" && <><p>Os pedidos serão organizados com suas evidências. Esta tela não promete resultado nem chance de ganhar.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "peca" && <><p>A peça só pode avançar depois da conferência das citações e das mudanças da IA.</p><span className="dz23-planning">Aguardando autos e citações</span></>}{stage === "aprovacoes" && <><p>A aprovação é sempre humana e ficará bloqueada até existirem autos, citações confirmadas e segundo fator.</p><span className="dz23-planning">Aprovação indisponível</span></>}{stage === "pronta" && <><p>Nenhuma peça pronta existe neste caso. O programa não cria documento fictício.</p><span className="dz23-planning">Em planejamento</span></>}{notice && <p className="dz23-notice" role="status">{notice}</p>}</div><div className="dz23-case-navigation"><button type="button" className="dz23-secondary" disabled={currentIndex === 0} onClick={() => selectStage(caseStages[currentIndex - 1].id)}>Anterior</button><button type="button" className="dz23-primary" disabled={currentIndex === caseStages.length - 1} onClick={() => selectStage(caseStages[currentIndex + 1].id)}>Próxima etapa</button></div></div>;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CASO LOCAL</p><h2>Caso criado por você</h2><p>Autos e informações ficam neste computador até uma conexão autorizada.</p></div><span className="dz23-planning">Processo ainda não anexado</span></div><div className="dz23-case-tabs" role="tablist" aria-label="Etapas do caso">{caseStages.map(({ id, label, icon: Icon }) => <button key={id} type="button" role="tab" aria-selected={stage === id} className={stage === id ? "active" : ""} onClick={() => selectStage(id)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div><div className="dz23-panel dz23-case-panel"><p className="dz23-kicker">{String(currentIndex + 1).padStart(2, "0")} / {String(caseStages.length).padStart(2, "0")}</p><h3>{caseStages[currentIndex].label}</h3>{stage === "documentos" && <><p>Anexe os autos para começar. A fila de leitura, arquivos repetidos, senha e tipo recusado ficam nesta etapa.</p><label className="dz23-upload-button dz23-secondary">{uploading ? "Enviando…" : "Anexar documentos"}<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.tiff,.zip" onChange={attachFiles} disabled={uploading} /></label></>}{stage === "inventario" && <><p>O inventário será montado a partir dos documentos confirmados. Nenhum número de página é inventado.</p><span className="dz23-planning">Aguardando leitura dos autos</span></>}{stage === "provas" && <><p>As provas serão vinculadas às páginas dos autos e terão origem e estado de conferência.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "debate" && <><p>A Sala de Debate terá papéis distintos e intervenção humana. Não há argumento automático sem fonte.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "pedidos" && <><p>Os pedidos serão organizados com suas evidências. Esta tela não promete resultado nem chance de ganhar.</p><span className="dz23-planning">Em planejamento</span></>}{stage === "peca" && <><p>A peça só pode avançar depois da conferência das citações e das mudanças da IA.</p><span className="dz23-planning">Aguardando autos e citações</span></>}{stage === "aprovacoes" && <><p>A aprovação é sempre humana e ficará bloqueada até existirem autos, citações confirmadas e segundo fator.</p><span className="dz23-planning">Aprovação indisponível</span></>}{stage === "pronta" && <><p>Nenhuma peça pronta existe neste caso. O programa não cria documento fictício.</p><span className="dz23-planning">Em planejamento</span></>}{notice && <p className="dz23-notice" role="status">{notice}</p>}</div><div className="dz23-case-navigation"><button type="button" className="dz23-secondary" disabled={currentIndex === 0} onClick={() => selectStage(caseStages[currentIndex - 1].id)}>Anterior</button><button type="button" className="dz23-primary" disabled={currentIndex === caseStages.length - 1} onClick={() => selectStage(caseStages[currentIndex + 1].id)}>Próxima etapa</button></div></div>;
 }
 
 function ConnectAiScreen() { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CONEXÕES</p><h2>Conectar minha IA</h2><p>Escolha uma forma oficial de usar uma IA. A conexão real será habilitada após a homologação.</p></div></div><div className="dz23-ai-grid">{["ChatGPT", "Claude", "OpenRouter"].map((provider) => <div className="dz23-panel" key={provider}><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={19} /></div><h3>{provider}</h3></div><p>Conexão pela conta oficial, com autorização mínima e segundo fator quando exigido.</p><span className="dz23-planning">Em planejamento</span><button type="button" className="dz23-secondary" disabled>Conectar</button></div>)}</div><div className="dz23-notice"><ShieldCheck size={18} /><span>O programa nunca pede sua senha da conta da IA e nunca exibe uma chave guardada.</span></div></div>; }
