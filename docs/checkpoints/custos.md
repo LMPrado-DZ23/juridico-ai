@@ -15,3 +15,4 @@
 | AP-12 | Qwen CLI `qwen3.8-flash` | Não informado | Não informado | Revisão independente iniciada; o CLI local está autenticado conforme a sessão disponível, mas o provedor não exibiu custo. |
 | AP-12 | Claude sessão independente | Não informado | Não informado | Revisão somente leitura iniciada em modo plan; custo não informado pelo provedor. |
 | AP-12 | Antigravity | Não informado | Não consumido | Executável indisponível nesta sessão; nenhuma chamada válida foi realizada. |
+| AP-13 | Gemini CLI | Não informado | Não informado | Chamada em modo plan recusada pelo provedor com HTTP 402 por créditos esgotados; sem consumo confirmado nesta sessão. |
