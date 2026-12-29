@@ -76,7 +76,12 @@ jobs:
           echo %ERRORLEVEL% > "$status"
           "@ | Set-Content -LiteralPath $wrapper -Encoding ascii
           & runas.exe /trustlevel:0x20000 "$env:ComSpec /d /c $wrapper"
-          if (-not (Test-Path -LiteralPath $status)) { throw 'O smoke não devolveu o status do processo não elevado.' }
+          $finished = $false
+          for ($attempt = 0; $attempt -lt 120; $attempt++) {
+            if (Test-Path -LiteralPath $status) { $finished = $true; break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $finished) { throw 'O smoke não devolveu o status do processo não elevado no prazo.' }
           Get-Content -LiteralPath $output
           $smokeExit = [int](Get-Content -LiteralPath $status | Select-Object -First 1)
           exit $smokeExit
