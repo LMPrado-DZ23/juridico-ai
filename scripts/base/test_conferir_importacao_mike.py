@@ -118,6 +118,17 @@ class ArchiveIdentityTests(unittest.TestCase):
         with archive:
             self.assertEqual(validate_archive(archive, entries), 1)
 
+    def test_archive_changed_executable_mode_is_rejected(self):
+        archive, entries = self.fixture(mode=0o100755)
+        with archive, self.assertRaises(ValueError):
+            validate_archive(archive, entries)
+
+    def test_archive_original_executable_mode_is_preserved(self):
+        archive, entries = self.fixture(mode=0o100755)
+        entries[0] = entries[0].replace(b"100644", b"100755", 1)
+        with archive:
+            self.assertEqual(validate_archive(archive, entries), 1)
+
     def test_archive_changed_content_is_rejected(self):
         archive, entries = self.fixture([("arquivo.txt", b"conteudo alterado")])
         with archive, self.assertRaises(ValueError):

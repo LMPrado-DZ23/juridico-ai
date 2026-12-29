@@ -76,7 +76,7 @@ def validate_archive(archive, entries):
         path = name.decode("utf-8")
         if path in expected:
             raise ValueError("Entrada Git duplicada")
-        expected[path] = digest.decode("ascii")
+        expected[path] = (digest.decode("ascii"), mode == b"100755")
     observed = set()
     for item in archive.infolist():
         mode = item.external_attr >> 16
@@ -90,12 +90,15 @@ def validate_archive(archive, entries):
         if item.filename in observed or item.filename not in expected:
             raise ValueError("Arquivo ZIP extra ou duplicado")
         observed.add(item.filename)
+        expected_digest, executable = expected[item.filename]
+        if bool(mode & 0o111) != executable:
+            raise ValueError("Modo executável ZIP diferente do Git")
         digest = hashlib.sha1(usedforsecurity=False)
         digest.update(b"blob " + str(item.file_size).encode("ascii") + b"\0")
         with archive.open(item) as content:
             for chunk in iter(lambda: content.read(1024 * 1024), b""):
                 digest.update(chunk)
-        if digest.hexdigest() != expected[item.filename]:
+        if digest.hexdigest() != expected_digest:
             raise ValueError("Conteúdo ZIP diferente do blob Git")
     if observed != set(expected):
         raise ValueError("Arquivo Git ausente no ZIP")
