@@ -206,7 +206,7 @@ export function SkillPicker({
           setSaveError(
             reportFault(reason, {
               fallback:
-                "Mike couldn't save these instructions. Try again.",
+                "O DZ23 Jurídico.IA não conseguiu salvar estas instruções. Tente novamente.",
               operation: "skills.run",
             }).message
           );

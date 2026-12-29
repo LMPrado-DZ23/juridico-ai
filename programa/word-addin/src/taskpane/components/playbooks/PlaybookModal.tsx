@@ -52,7 +52,7 @@ export function PlaybookModal({
         setPlaybooks([]);
         setError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your playbooks. Try again.",
+            fallback: "O DZ23 Jurídico.IA não conseguiu carregar seus playbooks. Tente novamente.",
             operation: "playbooks.review",
           }).message,
         );

@@ -1541,7 +1541,7 @@ async function resolveTrackedEditNow(
         handle,
         status: "error",
         error:
-          "The revisions in this passage changed after Mike applied the edit. Review them directly in Word.",
+          "As revisões deste trecho mudaram depois que o DZ23 Jurídico.IA aplicou a alteração. Confira-as diretamente no Word.",
       };
     }
     if (entry.stableEditId && entry.bookmarkName) {
@@ -3424,7 +3424,7 @@ export function useWordDoc() {
                 result.reason = outcome.reason;
                 if (outcome.status === "applied-unmanaged") {
                   result.error =
-                    "Applied in Word, but Mike couldn’t retain its review controls. Review it from Word’s Review tab.";
+                    "Aplicado no Word, mas o DZ23 Jurídico.IA não conseguiu manter os controles de revisão. Confira na guia Revisão do Word.";
                   if (edit.stableEditId) {
                     newlyAppliedEditIds.push(edit.stableEditId);
                   appliedEditIds.add(edit.stableEditId);

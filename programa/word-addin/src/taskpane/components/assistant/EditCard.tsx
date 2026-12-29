@@ -142,7 +142,7 @@ export function EditCard({
   // reported how many places the passage matched.
   const ambiguousCopy =
     status === "ambiguous" && matches !== undefined && matches > 1
-      ? `Skipped — this text appears ${matches} times in the document. Tell Mike which one to change.`
+      ? `Ignorado — este texto aparece ${matches} vezes no documento. Diga ao DZ23 Jurídico.IA qual ocorrência deve ser alterada.`
       : undefined;
   // A replace-all edit names its breadth so "Applied" can't be misread as a
   // single change.
