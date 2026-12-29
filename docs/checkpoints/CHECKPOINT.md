@@ -117,3 +117,5 @@ Evidência local: `npm.cmd test --prefix programa/frontend -- src/app/lib/missio
 Percentual oficial: indisponível até AP-10, sem numerador/denominador válido. Estimativa da missão: dias restantes não estimáveis; referência vigente de 10 dias úteis [H] para a Etapa 0. Risco principal: o gate AP-13 ainda precisa de CI e revisão independente, e o erro preexistente de lint impede declarar lint focal completo.
 
 Revisão alternativa da AP-13: Gemini CLI foi executado em modo somente leitura, mas não conseguiu chamar o provedor por HTTP 402 (`RESOURCE_EXHAUSTED`, créditos pré-pagos esgotados). Qwen também não retornou parecer antes do timeout; Antigravity não está disponível nesta sessão. A AP-13 permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada.
+
+CI da AP-13 no SHA `e6cb70d`: `Backend gates` e `Plano e GOAL` PASS no run `52519142666`. A verificação de CI comprova os gates executados pelo workflow, mas não substitui a revisão independente nem a homologação visual/E2E.
