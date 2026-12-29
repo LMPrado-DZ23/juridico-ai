@@ -146,11 +146,24 @@ foreach ($row in $rows) {
 }
 [Console]::Out.Write('OWNED_LOOPBACK')`;
   const binary = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  return new Promise(resolve => execFile(binary,
+  const powershell = () => new Promise(resolve => execFile(binary,
     ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
     { env: runtime.windowsEnvironment({ variables: { DZ23_PID: String(pid), DZ23_PORT: String(port) } }),
       windowsHide: true, timeout: 10000, maxBuffer: 65536 },
     (err, stdout) => resolve(!err && stdout.trim() === 'OWNED_LOOPBACK')));
+  if (await powershell()) return true;
+
+  // Alguns Windows mínimos/runner não trazem o módulo NetTCPIP. O netstat
+  // continua sendo uma fonte nativa e independente para conferir o mesmo
+  // vínculo: listener IPv4 em 127.0.0.1, porta exata e PID esperado.
+  const netstat = path.join(process.env.SystemRoot, 'System32', 'netstat.exe');
+  return new Promise(resolve => execFile(netstat, ['-ano', '-p', 'tcp'],
+    { env: runtime.windowsEnvironment(), windowsHide: true, timeout: 10000, maxBuffer: 65536 },
+    (err, stdout) => {
+      if (err) return resolve(false);
+      const expected = new RegExp(`^\\s*TCP\\s+127\\.0\\.0\\.1:${port}\\s+\\S+\\s+LISTENING\\s+${pid}\\s*$`, 'im');
+      resolve(expected.test(stdout));
+    }));
 }
 
 async function checkPorts(ports) {
