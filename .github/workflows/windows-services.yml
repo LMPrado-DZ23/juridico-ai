@@ -79,7 +79,10 @@ jobs:
           "@ | Set-Content -LiteralPath $wrapper -Encoding ascii
           & runas.exe /trustlevel:0x20000 "$env:ComSpec /d /c call `"$wrapper`""
           $finished = $false
-          for ($attempt = 0; $attempt -lt 120; $attempt++) {
+          # O smoke possui até 120 s de readiness e pode precisar do prazo de shutdown
+          # para limpar os filhos depois de uma falha. O supervisor precisa aguardar o
+          # resultado completo, sem matar o processo restrito no mesmo prazo interno.
+          for ($attempt = 0; $attempt -lt 240; $attempt++) {
             if (Test-Path -LiteralPath $status) { $finished = $true; break }
             Start-Sleep -Seconds 1
           }
