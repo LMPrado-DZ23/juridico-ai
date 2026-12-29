@@ -22,6 +22,12 @@ test("a demonstração mantém as cinco telas AP-19a e a busca por Ctrl-K", () =
   assert.match(renderer, /event\.key\.toLowerCase\(\)==="k"/);
 });
 
+test("o catálogo demo contém os 210 endereços oficiais", () => {
+  const catalog = read("route-catalog.js");
+  assert.match(catalog, /window\.DZ23_ROUTE_CATALOG/);
+  assert.equal((catalog.match(/"id":/g) || []).length, 210);
+});
+
 test("a demonstração não chama rede, IA, telemetria ou armazenamento", () => {
   const source = ["main.js", "index.html", "renderer.js", "styles.css", "package.json"].map(read).join("\n");
   for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "navigator.sendBeacon", "localStorage", "sessionStorage"]) {

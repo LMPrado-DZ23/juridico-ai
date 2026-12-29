@@ -169,3 +169,7 @@ Branch `fatia/ap-19a-telas-demo`, derivada de `fddde0e` (AP-10). A prévia conge
 ## Checkpoint AP-19b — caminho do caso demonstrativo
 
 Branch `fatia/ap-19b-caso-demo`, sobre a AP-19a. A demonstração agora navega pelo caso sintético de Helena Duarte em Autos, Sofia do caso, Inventário, Provas, Ângulos, Debate, Pedidos, Peça, Aprovações e Peça pronta, com travas visíveis para revisão humana, citação pendente e exportação. E2E Electron percorre as 10 rotas e passa; teste de fronteira e `check:plano` passam. Lista marcada: 14/210. Ainda não é comparação visual homologada nem função real; CI e revisões independentes da nova fatia são pendentes.
+
+## Checkpoint AP-19c — catálogo completo de endereços
+
+Branch `fatia/ap-19c-catalogo-telas`, sobre `527b471`. `programa/demo/route-catalog.js` é gerado da `LISTA_DE_TELAS.csv`, valida 210 endereços únicos e é empacotado somente no instalador demo. O E2E Electron percorre os 210 endereços sem tela em branco, além das rotas AP-19a/AP-19b; isso prova cobertura de navegação, não conteúdo visual completo. A lista oficial permanece 14/210 até cada tela receber seu desenho e comparação de imagem. Testes de catálogo, fronteira e sintaxe passam; a fatia aguarda instalador, CI e revisões independentes.

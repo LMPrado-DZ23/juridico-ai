@@ -6,6 +6,7 @@
   "main": "main.js",
   "description": "Demonstração isolada do programa DZ23 Jurídico.IA, com dados inventados.",
   "scripts": {
+    "generate:catalog": "node generate-catalog.mjs",
     "start": "node ../desktop/node_modules/electron/cli.js .",
     "dist:win": "node ../desktop/node_modules/electron-builder/cli.js --win --x64 --config electron-builder.demo.json --publish never",
     "test": "node --test demo.test.mjs",
