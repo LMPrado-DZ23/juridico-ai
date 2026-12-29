@@ -155,7 +155,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
   const observedSpawn = (binary, argv, options) => {
     const name = path.basename(binary, '.exe').toLowerCase();
     if (!['initdb', 'postgres', 'gotrue', 'postgrest', 'pg_ctl'].includes(name)) throw new Error('E_CONFIG');
-    const record = { name, stage, categories: [], outputBytes: 0, output: '', exitCode: null, signal: null, completed: false };
+    const record = { name, stage, categories: [], outputBytes: 0, output: '', exitCode: null, signal: null, completed: false, readySeen: false };
     childRecords.push(record);
     let tail = '';
     const handle = runtime.spawnWindowsProcess(binary, argv, options, { spawn: (exe, args, spawnOptions) => {
@@ -165,6 +165,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
         const text = chunk.toString();
         record.outputBytes = Math.min(8192, record.outputBytes + Buffer.byteLength(text));
         tail = (tail + text).slice(-8192);
+        if (/ready to accept connections/i.test(text)) record.readySeen = true;
         record.categories = [...new Set([...record.categories, ...startupCategories(tail)])];
         record.output = sanitizeDiagnosticText(tail);
       };
@@ -249,10 +250,10 @@ async function runAttempt(input, deps, usedPorts, attempt) {
   } catch (cause) {
     failure = { code: safeCode(cause), diagnostic: safeDiagnostic(cause) };
     incomplete = cause?.cleanup?.complete === false;
-    if (failure.code === 'E_CHILD_EXIT' && ports) {
+    if (ports && ['E_CHILD_EXIT', 'E_READINESS'].includes(failure.code)) {
       const owned = childRecords.filter(r => !r.completed && r.child?.pid
         && r.child.exitCode === null && r.child.signalCode === null).map(r => r.child.pid);
-      try { portState = { ...await deps.portSnapshot(ports, owned), timing: 'after-start-rejection' }; }
+      try { portState = { ...await deps.portSnapshot(ports, owned), timing: failure.code === 'E_READINESS' ? 'readiness-timeout' : 'after-start-rejection' }; }
       catch { portState = { status: 'NOT_VERIFIED' }; }
     }
   } finally {
@@ -279,7 +280,7 @@ async function runAttempt(input, deps, usedPorts, attempt) {
     output: sanitizeDiagnosticText(r.output),
     exitCode: Number.isInteger(r.exitCode) ? r.exitCode : null,
     signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(r.signal) ? r.signal : null,
-    completed: r.completed, duringCleanup: r.duringCleanup === true }));
+    readySeen: r.readySeen === true, completed: r.completed, duringCleanup: r.duringCleanup === true }));
   const retryBlocked = childStages.some(r => r.categories.some(category => category !== 'port_bind'));
   return { result: failure || cleanupCode ? 'FAIL' : passed ? 'PASS' : 'PARTIAL',
     attempt, retryCount: attempt - 1, ports, stage, ...failure, cleanupCode,
