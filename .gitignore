@@ -254,3 +254,4 @@ apps/api/.build-artifacts/
 # Cópia da base trazida pelo dono, usada só na AP-01
 /mike-main.zip
 .npm-cache/
+/programa/demo/package-lock.json
