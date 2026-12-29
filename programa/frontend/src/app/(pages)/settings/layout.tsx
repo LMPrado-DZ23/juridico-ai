@@ -96,7 +96,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "memory",
                 label: "Memory",
-                description: "What Mike remembers about you, and whether it remembers at all.",
+                description: "O que a Sofia IA lembra sobre você e se essa memória está ativa.",
                 href: "/settings/memory",
                 icon: MemorySkeuoIcon,
             },
@@ -117,7 +117,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "models",
                 label: "Model Preferences",
-                description: "The models Mike uses for titles, reviews, memory and subagents.",
+                description: "Os modelos que o DZ23 usa para títulos, revisões, memória e subagentes.",
                 href: "/settings/models",
                 icon: ModelsSkeuoIcon,
             },

@@ -152,10 +152,10 @@
       <p class="eyebrow">Programa para Windows</p>
       <h1>Conectar área de trabalho</h1>
       <p>
-        Informe o endereço do servidor Mike que você ou seu escritório administra.
+        Informe o endereço do servidor DZ23 que você ou seu escritório administra.
       </p>
       <label for="url">Endereço do servidor</label>
-      <input id="url" type="url" spellcheck="false" placeholder="https://mike.yourfirm.example" autofocus />
+      <input id="url" type="url" spellcheck="false" placeholder="https://servidor.seu-escritorio.example" autofocus />
       <div class="row">
       <button id="retry" hidden>Tentar novamente</button>
         <button id="save" class="primary">Salvar e conectar</button>
@@ -198,7 +198,7 @@
           try {
             await window.mikeDesktop.setServerUrl(input.value);
           } catch {
-            status.textContent = "Informe um endereço HTTP ou HTTPS de um servidor Mike administrado por você.";
+            status.textContent = "Informe um endereço HTTP ou HTTPS de um servidor DZ23 administrado por você.";
             return;
           }
         }

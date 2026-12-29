@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
     ArrowUpRight,
     Bot,
-    BriefcaseBusiness,
     CheckCircle2,
     FileText,
     FolderOpen,

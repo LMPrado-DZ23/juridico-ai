@@ -82,17 +82,17 @@ const WORKSPACE_HOME = "/assistant";
 
 const NAV_ITEMS = [
     { href: "/dz23", label: "Visão geral", icon: LayoutDashboard },
-    { href: "/assistant", label: "Assistant", icon: ChatSkeuoIcon },
-    { href: "/ide", label: "IDE", icon: IdeSkeuoIcon },
-    { href: "/projects", label: "Projects", icon: FolderSkeuoIcon },
-    { href: "/library", label: "Library", icon: LibrarySkeuoIcon },
+    { href: "/assistant", label: "Sofia IA", icon: ChatSkeuoIcon },
+    { href: "/ide", label: "Espaço de trabalho", icon: IdeSkeuoIcon },
+    { href: "/projects", label: "Casos", icon: FolderSkeuoIcon },
+    { href: "/library", label: "Autos e biblioteca", icon: LibrarySkeuoIcon },
     {
         href: "/tabular-reviews",
-        label: "Tabular Review",
+        label: "Revisões",
         icon: TabularReviewSkeuoIcon,
     },
-    { href: "/skills", label: "Skills", icon: SkillSkeuoIcon },
-    { href: "/playbooks", label: "Playbooks", icon: PlaybookSkeuoIcon },
+    { href: "/skills", label: "Habilidades", icon: SkillSkeuoIcon },
+    { href: "/playbooks", label: "Fluxos", icon: PlaybookSkeuoIcon },
 ];
 
 const RECENT_PROJECT_PAGE_SIZE = 10;
@@ -255,8 +255,8 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
     const projectsCacheKey = userId ? `${userId}:${workspaceId ?? ""}` : null;
     const projectsRequestRef = useRef(0);
     // The sidebar is headed by whose work it is showing: the organization's
-    // name in its workspace, and plain "Mike" for personal work. `null` while
-    // a remembered organization's name is still loading — saying "Mike" for
+    // name in its workspace, and the DZ23 product name for personal work. `null` while
+    // a remembered organization's name is still loading — showing the product name for
     // that moment would be naming the wrong workspace.
     const sidebarHeading = activeOrganization
         ? activeOrganization.name
@@ -264,7 +264,7 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
             workspaceId !== PERSONAL_WORKSPACE &&
             organizations === null
           ? null
-          : "Mike";
+          : "DZ23 Jurídico.IA";
     // The logo is where the workspace is switched; with no organization to
     // switch to, it is only the way home.
     const canSwitchWorkspace =

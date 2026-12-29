@@ -483,7 +483,7 @@ function PrivacyData({
       const status = await getUserExportStatus(export_id);
       if (status.status === "failed") {
         throw new UserVisibleError(
-          "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+          "O DZ23 não conseguiu gerar a exportação. Tente novamente e contate o suporte se o problema continuar.",
           { retryable: true },
         );
       }
@@ -680,8 +680,8 @@ function PrivacyData({
                 <SettingsLabel>Export everything</SettingsLabel>
                 <SettingsDescription>
                   {personal
-                    ? "Download everything you own in one ZIP archive: your account, every feature above, your memory and all your files. Mike builds it for you, which can take a few minutes."
-                    : "Download everything you own in this workspace in one ZIP archive: every feature above, your memory and all your files. Mike builds it for you, which can take a few minutes."}
+                    ? "Baixe tudo o que pertence a você em um único arquivo ZIP: sua conta, os recursos acima, sua memória e seus arquivos. O DZ23 prepara o arquivo, o que pode levar alguns minutos."
+                    : "Baixe tudo o que pertence a este espaço de trabalho em um único arquivo ZIP: os recursos acima, sua memória e seus arquivos. O DZ23 prepara o arquivo, o que pode levar alguns minutos."}
                 </SettingsDescription>
               </div>
               <PillButtonUI

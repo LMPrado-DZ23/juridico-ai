@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     },
     openGraph: {
         type: "website",
-        url: "https://app.mikeoss.com",
+        url: "https://dz23juridico.com.br",
         siteName: "DZ23 Jurídico.IA",
         title: "DZ23 Jurídico.IA — Área de trabalho",
         description: "Área de trabalho jurídica do DZ23 Jurídico.IA.",

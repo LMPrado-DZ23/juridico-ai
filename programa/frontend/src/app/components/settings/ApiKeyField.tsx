@@ -166,7 +166,7 @@ export function ApiKeyField({
         // The caller reports failure as `false`, with no error to classify.
         notifyError(
           new UserVisibleError(
-            `Mike couldn't save ${owner} ${label}. The key was not changed.`,
+            `O DZ23 não conseguiu salvar ${owner} ${label}. A chave não foi alterada.`,
             { retryable: true },
           ),
           {
@@ -201,7 +201,7 @@ export function ApiKeyField({
       } else {
         notifyError(
           new UserVisibleError(
-            `Mike couldn't remove ${owner} ${label}. The key is still saved.`,
+            `O DZ23 não conseguiu remover ${owner} ${label}. A chave continua salva.`,
             { retryable: true },
           ),
           {

@@ -10,6 +10,7 @@ export function DZ23BrandLockup({ compact = false }: { compact?: boolean }) {
                 compact ? "gap-2" : "gap-2.5",
             )}
         >
+            {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset is part of the desktop bundle */}
             <img
                 src="/dz23-escudo.png"
                 alt=""

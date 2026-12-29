@@ -853,7 +853,7 @@ function buildMenu(url = "") {
   const inWebWorkspace = isHttp(url);
   const template = [
     {
-      label: isMac ? app.name : "Mike",
+      label: "DZ23 Jurídico.IA",
       submenu: [
         { role: "about" },
         { type: "separator" },
@@ -861,17 +861,17 @@ function buildMenu(url = "") {
           // mac convention: ⌘, is the app's settings, so it goes to the
           // product's settings page; the shell's own (rarer) server picker
           // moves to the shifted variant.
-          label: "Settings…",
+          label: "Configurações…",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+,",
           click: () => navigate("/settings"),
         },
         ...(isMac && currentMode() === "local" ? [{
-          label: "Files and Startup…",
+          label: "Arquivos e inicialização…",
           click: () => void showFileAccessPage({ revisit: true }),
         }] : []),
         {
-          label: "Change Server…",
+          label: "Trocar servidor…",
           accelerator: "CmdOrCtrl+Shift+,",
           click: () => void showConnectPage(),
         },
@@ -888,47 +888,47 @@ function buildMenu(url = "") {
       ],
     },
     {
-      label: "File",
+      label: "Arquivo",
       submenu: [
         {
-          label: "New Chat",
+          label: "Nova conversa",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+N",
           click: () => navigate("/assistant"),
         },
         { type: "separator" },
         {
-          label: "Assistant",
+          label: "Sofia IA",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+1",
           click: () => navigate("/assistant"),
         },
         {
-          label: "Projects",
+          label: "Casos",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+2",
           click: () => navigate("/projects"),
         },
         {
-          label: "Library",
+          label: "Autos e biblioteca",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+3",
           click: () => navigate("/library"),
         },
         {
-          label: "Tabular Review",
+          label: "Revisões",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+4",
           click: () => navigate("/tabular-reviews"),
         },
         {
-          label: "Skills",
+          label: "Habilidades",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+5",
           click: () => navigate("/skills"),
         },
         {
-          label: "History",
+          label: "Histórico",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+6",
           click: () => navigate("/history"),
@@ -937,24 +937,24 @@ function buildMenu(url = "") {
         { role: "close" },
       ],
     },
-    { role: "editMenu" },
+    { label: "Editar", role: "editMenu" },
     {
-      label: "View",
+      label: "Ver",
       submenu: [
         {
-          label: "Home",
+          label: "Visão geral",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+Shift+H",
           click: () => navigate("/"),
         },
         {
-          label: "Back",
+          label: "Voltar",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+[",
           click: () => goHistory(-1),
         },
         {
-          label: "Forward",
+          label: "Avançar",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+]",
           click: () => goHistory(1),
@@ -971,14 +971,14 @@ function buildMenu(url = "") {
         { role: "toggleDevTools" },
       ],
     },
-    { role: "windowMenu" },
+    { label: "Janela", role: "windowMenu" },
     {
       role: "help",
       submenu: [
         {
-          label: "Mike on GitHub",
+          label: "DZ23 Jurídico.IA no GitHub",
           click: () =>
-            openExternalOrCapture("https://github.com/Open-Legal-Products/mike"),
+            openExternalOrCapture("https://github.com/LMPrado-DZ23/juridico-ai"),
         },
       ],
     },
@@ -1052,6 +1052,6 @@ if (!app.requestSingleInstanceLock()) {
 process.on("uncaughtException", (err) => {
   console.error("[mike-desktop] uncaught", err);
   if (app.isReady() && win === null) {
-    dialog.showErrorBox("Mike", String(err?.message ?? err));
+    dialog.showErrorBox("DZ23 Jurídico.IA", String(err?.message ?? err));
   }
 });
