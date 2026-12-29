@@ -12,3 +12,6 @@
 | AP-10 extrator | Qwen, três tentativas | Não informado | Não informado | Timeout de rede sem parecer; integração pendente. |
 | AP-04 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Build local e auditoria executados; Qwen, Antigravity e Claude ainda não foram chamados para a revisão formal. |
 | AP-11 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Tradução da casca e reteste local; revisores formais ainda não chamados. |
+| AP-12 | Qwen CLI `qwen3.8-flash` | Não informado | Não informado | Revisão independente iniciada; o CLI local está autenticado conforme a sessão disponível, mas o provedor não exibiu custo. |
+| AP-12 | Claude sessão independente | Não informado | Não informado | Revisão somente leitura iniciada em modo plan; custo não informado pelo provedor. |
+| AP-12 | Antigravity | Não informado | Não consumido | Executável indisponível nesta sessão; nenhuma chamada válida foi realizada. |

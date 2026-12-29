@@ -50,6 +50,10 @@ jobs:
         shell: powershell
         run: node programa/desktop/scripts/dz23/brand-audit.mjs --dist=programa/desktop/dist
 
+      - name: Audit prohibited user-facing terms
+        shell: powershell
+        run: npm.cmd run audit:terms --prefix programa/desktop
+
       - name: Upload Windows installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

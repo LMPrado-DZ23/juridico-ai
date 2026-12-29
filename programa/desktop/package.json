@@ -30,6 +30,7 @@
     "e2e:flows": "node e2e/flows.e2e.mjs",
     "e2e:local": "node e2e/local.e2e.mjs",
     "e2e:file-access": "node e2e/file-access.e2e.mjs",
+    "audit:terms": "node scripts/dz23/user-facing-terms-audit.mjs",
     "test": "node --test \"src/**/*.test.*\"",
     "icon": "electron scripts/render-icon.js && bash scripts/make-icns.sh"
   },
