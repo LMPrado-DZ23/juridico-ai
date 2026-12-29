@@ -147,6 +147,8 @@ describe("web search in the initial offline desktop installation", () => {
         });
         expect(settings.enabled).toBe(false);
         expect(parseWebSearchUpdate({ other: "duckduckgo" })).toMatchObject({ ok: false });
+        expect(parseWebSearchUpdate({ enabled: true })).toMatchObject({ ok: false });
+        expect(webSearchSettingsResponse({ ...settings, enabled: true }).enabled).toBe(false);
         expect(webSearchPlanFor({ ...settings, enabled: true, other: "duckduckgo" }, "gemini-3.8-flash", {})).toBeNull();
         expect(webSearchFamilyChoices().other).toEqual(["off"]);
     });

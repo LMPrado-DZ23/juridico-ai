@@ -120,7 +120,13 @@ export function webSearchSettingsResponse(
     settings: WebSearchSettings,
 ): WebSearchSettings & { choices?: WebSearchFamilyChoices } {
     return isDesktopBackend()
-        ? { ...settings, choices: webSearchFamilyChoices() }
+        ? {
+              ...settings,
+              enabled: desktopExternalConnectionsAllowed()
+                  ? settings.enabled
+                  : false,
+              choices: webSearchFamilyChoices(),
+          }
         : settings;
 }
 
@@ -174,9 +180,11 @@ export function webSearchSettingsFromStored(stored: unknown): WebSearchSettings 
     };
     const settings: WebSearchSettings = {
         enabled:
-            typeof record.enabled === "boolean"
-                ? record.enabled
-                : defaults.enabled,
+            isDesktopBackend() && !desktopExternalConnectionsAllowed()
+                ? false
+                : typeof record.enabled === "boolean"
+                  ? record.enabled
+                  : defaults.enabled,
         claude: choice("claude"),
         openai: choice("openai"),
         other: choice("other"),
@@ -232,6 +240,16 @@ export function parseWebSearchUpdate(
     }
     if (raw.enabled !== undefined && typeof raw.enabled !== "boolean") {
         return { ok: false, detail: "enabled must be a boolean" };
+    }
+    if (
+        isDesktopBackend() &&
+        !desktopExternalConnectionsAllowed() &&
+        raw.enabled === true
+    ) {
+        return {
+            ok: false,
+            detail: "enabled must be false in the initial offline desktop installation",
+        };
     }
     const update: Partial<WebSearchSettings> =
         raw.enabled !== undefined ? { enabled: raw.enabled } : {};

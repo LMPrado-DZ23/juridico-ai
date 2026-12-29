@@ -13,6 +13,7 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 - O catálogo de escolhas devolvido ao cliente agora respeita o estado offline; não há apenas ocultação visual.
 - Gmail e Google Calendar também entram no bloqueio de rotas, e a política é reaplicada na execução de ações aprovadas, nas chamadas MCP diretas, na leitura web direta e na renovação de tokens em background.
 - O menu Ajuda do aplicativo agora mantém o GitHub e adiciona a Central de ajuda em `https://dz23juridico.com.br/ajuda`.
+- A leitura e atualização das preferências de pesquisa também são fail-closed: `enabled: true` salvo ou enviado é convertido/recusado no desktop inicial.
 
 ## Evidências
 
@@ -32,7 +33,7 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 - A permissão explícita `DZ23_DESKTOP_EXTERNALS=enabled` existe somente como chave de produto para uma fase futura; a instalação local fixa `disabled` e o launcher não consegue substituí-la.
 - Os nomes técnicos herdados do Mike (`@mike/*`, `MIKE_*`, `window.mikeDesktop` e contratos internos) permanecem para não quebrar a adaptação. A identidade visível do desktop já é DZ23 Jurídico.IA; esta fatia não faz uma renomeação estrutural desses contratos.
 - O portão AP-03/G-BASE não fecha com a suíte local: ainda faltam CI, typecheck/build do backend, revisão independente e integração autorizada.
-- A primeira revisão independente encontrou três lacunas; elas foram corrigidas no commit seguinte e aguardam reteste/revisão sobre o novo SHA.
+- As revisões independentes encontraram quatro lacunas no total; as correções foram aplicadas em commits seguintes e aguardam reteste/revisão sobre o novo SHA.
 - Percentual oficial do programa: indisponível até AP-10, conforme GOAL. Não há numerador/denominador verificável nesta fatia para inventar percentual.
 
 ## Próximo passo
