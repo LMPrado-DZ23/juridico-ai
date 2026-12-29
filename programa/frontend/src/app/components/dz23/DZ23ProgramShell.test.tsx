@@ -87,5 +87,10 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByRole("heading", { name: "Inventário" })).toBeInTheDocument();
         expect(screen.getByRole("cell", { name: "Diretório autorizado do caso" })).toBeInTheDocument();
         expect(screen.getByText(/inventário completo/i)).toBeInTheDocument();
+        await user.click(screen.getByRole("tab", { name: "Provas" }));
+        expect(screen.getByRole("heading", { name: "Provas" })).toBeInTheDocument();
+        expect(screen.getByText("Aguardando motor jurídico")).toBeInTheDocument();
+        await user.click(screen.getByRole("tab", { name: "Debate" }));
+        expect(screen.getByRole("heading", { name: "Debate multi-IA" })).toBeInTheDocument();
     });
 });
