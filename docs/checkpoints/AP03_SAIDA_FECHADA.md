@@ -1,6 +1,6 @@
 # AP-03 — Saída externa fechada no primeiro aplicativo Windows
 
-Estado: implementação local concluída; CI e revisão de portão ainda não executados.
+Estado: implementação local corrigida após revisão independente; CI será reexecutado no novo SHA.
 Branch: `fatia/ap-03-saida-fechada`.
 Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, conectores remotos, CourtListener, Google Workspace/Drive ou federação corporativa.
 
@@ -11,6 +11,8 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 - Ferramentas MCP, Google Drive, Google Workspace e CourtListener são removidas no servidor, além do bloqueio das rotas de conexão. O CourtListener também recusa a busca direta e desliga o catálogo de dados em massa.
 - O ambiente local e o runtime Windows fixam SSO, Google externo, telemetria e conexões externas desativados depois de qualquer override recebido do launcher.
 - O catálogo de escolhas devolvido ao cliente agora respeita o estado offline; não há apenas ocultação visual.
+- Gmail e Google Calendar também entram no bloqueio de rotas, e a política é reaplicada na execução de ações aprovadas, nas chamadas MCP diretas, na leitura web direta e na renovação de tokens em background.
+- O menu Ajuda do aplicativo agora mantém o GitHub e adiciona a Central de ajuda em `https://dz23juridico.com.br/ajuda`.
 
 ## Evidências
 
@@ -20,8 +22,9 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 | Ambiente local não reabre saídas por override | PASS | `environment.test.js` verifica `SSO_ENABLED=false`, `GOTRUE_EXTERNAL_GOOGLE_ENABLED=false` e `DZ23_DESKTOP_EXTERNALS=disabled` |
 | Runtime Windows não reabre saídas por variável explícita | PASS | `windows-runtime.test.cjs` verifica as variáveis fixas e a lista reservada |
 | Pesquisa web offline | NOT_RUN | Teste Vitest focal foi preparado em `src/lib/webSearch/__tests__/desktop.test.ts`, mas o checkout não possui `node_modules`/Vitest local |
-| Typecheck/build backend | NOT_RUN | Dependências locais ausentes; não foi feita instalação nova |
-| CI Windows e Backend gates | NOT_RUN | Aguardam commit desta fatia e execução no GitHub |
+| Typecheck/build backend local | NOT_RUN | Dependências locais ausentes; não foi feita instalação nova |
+| Backend gates no GitHub | PASS | Run `52501015042` no SHA `89f3ec5` |
+| Serviços nativos Windows no GitHub | PASS | Run `52501015124` no SHA `89f3ec5`, incluindo a prova real dos serviços |
 | Revisão independente Qwen/Antigravity/Claude | NOT_RUN | Deve ocorrer no portão conforme GOAL; não contar auto-revisão como aprovação |
 
 ## Limites e riscos
@@ -29,8 +32,9 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 - A permissão explícita `DZ23_DESKTOP_EXTERNALS=enabled` existe somente como chave de produto para uma fase futura; a instalação local fixa `disabled` e o launcher não consegue substituí-la.
 - Os nomes técnicos herdados do Mike (`@mike/*`, `MIKE_*`, `window.mikeDesktop` e contratos internos) permanecem para não quebrar a adaptação. A identidade visível do desktop já é DZ23 Jurídico.IA; esta fatia não faz uma renomeação estrutural desses contratos.
 - O portão AP-03/G-BASE não fecha com a suíte local: ainda faltam CI, typecheck/build do backend, revisão independente e integração autorizada.
+- A primeira revisão independente encontrou três lacunas; elas foram corrigidas no commit seguinte e aguardam reteste/revisão sobre o novo SHA.
 - Percentual oficial do programa: indisponível até AP-10, conforme GOAL. Não há numerador/denominador verificável nesta fatia para inventar percentual.
 
 ## Próximo passo
 
-Executar os gates do backend no CI, revisar o diff em SHA entregue e solicitar as revisões independentes exigidas. Só depois registrar AP-03 como verificada ou corrigir achados.
+Executar novamente os gates no novo SHA, revisar o diff entregue e solicitar as revisões independentes exigidas. Só depois registrar AP-03 como verificada ou corrigir achados.

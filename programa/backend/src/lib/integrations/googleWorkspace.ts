@@ -342,6 +342,11 @@ export async function executeGoogleWorkspaceToolCall(
 ): Promise<{ content: string; event: McpToolEvent }> {
   const event = baseEvent(providerFor(name), name);
   try {
+    if (!desktopExternalConnectionsAllowed()) {
+      throw new GoogleWorkspaceError(
+        "External Google Workspace connections are disabled in this local installation.",
+      );
+    }
     const { provider, tool, args, grant } = await resolveCall(
       db,
       owner,
@@ -386,6 +391,11 @@ export async function executeApprovedGoogleWorkspaceCall(
     approval_id: item.id,
   };
   try {
+    if (!desktopExternalConnectionsAllowed()) {
+      throw new GoogleWorkspaceError(
+        "External Google Workspace connections are disabled in this local installation.",
+      );
+    }
     if (item.binding.type !== "google")
       throw new GoogleWorkspaceError("Invalid Google action.");
     const { provider, grant } = await resolveCall(

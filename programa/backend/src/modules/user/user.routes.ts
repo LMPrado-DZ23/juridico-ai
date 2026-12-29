@@ -139,6 +139,8 @@ userRouter.use("/mcp-connectors", rejectDesktopExternalConnection);
 userRouter.use("/integrations/courtlistener", rejectDesktopExternalConnection);
 userRouter.use("/integrations/google-drive", rejectDesktopExternalConnection);
 userRouter.use("/integrations/google-workspace", rejectDesktopExternalConnection);
+userRouter.use("/integrations/gmail", rejectDesktopExternalConnection);
+userRouter.use("/integrations/google-calendar", rejectDesktopExternalConnection);
 
 // Connectors are per workspace. `?workspace=` names the one a connector
 // request reads or changes — "personal", or a team organization the caller

@@ -629,6 +629,12 @@ export async function executeMcpToolCall(
     db: Db = createServerSupabase(),
     options: McpCallOptions = {},
 ): Promise<McpToolCallResult> {
+    if (!desktopExternalConnectionsAllowed()) {
+        return unavailableTool(
+            openaiToolName,
+            "External connectors are disabled in this local installation.",
+        );
+    }
     const resolved = await resolveCallableTool(owner, openaiToolName, db);
     if (!resolved) return unavailableTool(openaiToolName);
     return callResolvedTool(
@@ -653,6 +659,13 @@ export async function executeApprovedMcpToolCall(
     db: Db = createServerSupabase(),
     options: McpCallOptions = {},
 ): Promise<McpToolCallResult> {
+    if (!desktopExternalConnectionsAllowed()) {
+        const unavailable = unavailableTool(
+            item.tool_name,
+            "External connectors are disabled in this local installation.",
+        );
+        return { ...unavailable, event: { ...unavailable.event, approval_id: item.id } };
+    }
     const resolved =
         item.binding.type === "mcp"
             ? await resolveCallableTool(owner, item.tool_name, db)
@@ -694,6 +707,7 @@ export async function executeMcpToolOnServer(
     request: McpServerToolRequest,
     db: Db = createServerSupabase(),
 ): Promise<McpToolCallResult | null> {
+    if (!desktopExternalConnectionsAllowed()) return null;
     const { data, error } = await db
         .from("user_mcp_connector_tools")
         .select("*, user_mcp_connectors!inner(*)")

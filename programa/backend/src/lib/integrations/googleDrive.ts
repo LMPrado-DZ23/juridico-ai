@@ -1245,6 +1245,14 @@ export async function executeApprovedGoogleDriveCall(
     item: ConnectorApprovalItem,
     db: Db,
 ) {
+    if (!desktopExternalConnectionsAllowed()) {
+        return driveFailure(
+            item.tool_name,
+            new GoogleDriveUserError(
+                "External Google Drive connections are disabled in this local installation.",
+            ),
+        );
+    }
     try {
         const { args, row } = await resolveDriveWrite(
             owner,

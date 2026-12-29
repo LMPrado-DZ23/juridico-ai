@@ -980,6 +980,11 @@ function buildMenu(url = "") {
           click: () =>
             openExternalOrCapture("https://github.com/LMPrado-DZ23/juridico-ai"),
         },
+        {
+          label: "Central de ajuda do DZ23 Jurídico.IA",
+          click: () =>
+            openExternalOrCapture("https://dz23juridico.com.br/ajuda"),
+        },
       ],
     },
   ];
