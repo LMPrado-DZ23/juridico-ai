@@ -1,7 +1,7 @@
 # AP-02 — Serviços nativos Windows
 
 Estado: implementação e verificação local concluídas; sem integração e sem aceite do G-BASE.
-Base: `b53a127`, branch `fatia/ap-02-servicos-windows`.
+Base de trabalho atual: `a574336`, branch `fatia/ap-02-servicos-windows`.
 Escopo aprovado: GOAL AP-02 e Plano Mestre §32.10, BASE-2.
 
 ## Aceite técnico da fatia
