@@ -68,6 +68,17 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText(/Prazos e agenda/)).toBeInTheDocument();
     });
 
+    it("navega pelas subáreas de configurações sem aplicar alterações sensíveis", async () => {
+        const user = userEvent.setup();
+        render(<DZ23ProgramShell />);
+
+        await user.click(screen.getByRole("button", { name: "Configurações" }));
+        expect(screen.getByRole("heading", { name: "Configurações", level: 2 })).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: /Auditoria/ }));
+        expect(screen.getByRole("heading", { name: "Auditoria", level: 3 })).toBeInTheDocument();
+        expect(screen.getByText(/Nenhuma alteração sensível/)).toBeInTheDocument();
+    });
+
     it("reabre um caso persistido pelo contrato de listagem", async () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-persisted-1", name: "Cliente salvo contra Parte salva" }]);

@@ -345,6 +345,24 @@ function CaseStageSurface({ stage, onStageChange, title, description, status = "
 
 function ConnectAiScreen() { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">CONEXÕES</p><h2>Conectar minha IA</h2><p>Escolha uma forma oficial de usar uma IA. A conexão real será habilitada após a homologação.</p></div></div><div className="dz23-ai-grid">{["ChatGPT", "Claude", "OpenRouter"].map((provider) => <div className="dz23-panel" key={provider}><div className="dz23-card-heading"><div className="dz23-icon-tile"><Bot size={19} /></div><h3>{provider}</h3></div><p>Conexão pela conta oficial, com autorização mínima e segundo fator quando exigido.</p><span className="dz23-planning">Em planejamento</span><button type="button" className="dz23-secondary" disabled>Conectar</button></div>)}</div><div className="dz23-notice"><ShieldCheck size={18} /><span>O programa nunca pede sua senha da conta da IA e nunca exibe uma chave guardada.</span></div></div>; }
 
-function ConfigScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) { return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">PROGRAMA</p><h2>Configurações</h2><p>Preferências, segurança e conexões do seu espaço de trabalho.</p></div></div><div className="dz23-settings-list"><button type="button" onClick={() => onNavigate("ia")}><Bot size={19} /><span><strong>Inteligência artificial</strong><small>Conectar conta, chave de API e IA neste computador</small></span><ChevronRight size={17} /></button><button type="button"><ShieldCheck size={19} /><span><strong>Perfil e segurança</strong><small>Proteções e métodos de acesso</small></span><ChevronRight size={17} /></button><button type="button"><Settings2 size={19} /><span><strong>Servidor do escritório</strong><small>Opcional. Só aceita endereço HTTPS do escritório</small></span><ChevronRight size={17} /></button></div></div>; }
+const configSections = [
+    ["ia", "Inteligência artificial", "Conexões oficiais e permissões mínimas."],
+    ["modelos", "Modelos", "Modelos disponíveis e escolha automática."],
+    ["integracoes", "Integrações", "Serviços externos autorizados por este computador."],
+    ["pessoas", "Pessoas", "Usuários e papéis do espaço de trabalho."],
+    ["conectados", "Dispositivos conectados", "Sessões e dispositivos autorizados."],
+    ["perfil", "Perfil", "Dados básicos da conta e preferências."],
+    ["copia", "Cópia de segurança", "Proteção dos dados locais e restauração."],
+    ["auditoria", "Auditoria", "Eventos relevantes e decisões rastreáveis."],
+    ["atualizacao", "Atualização", "Versão do programa e notas de atualização."],
+    ["dados", "Dados e privacidade", "Retenção, exportação e exclusão autorizada."],
+    ["sobre", "Sobre o DZ23", "Identidade do programa, licença e suporte."],
+] as const;
+
+function ConfigScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
+    const [section, setSection] = useState<(typeof configSections)[number][0]>("ia");
+    const current = configSections.find(([id]) => id === section) ?? configSections[0];
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">PROGRAMA</p><h2>Configurações</h2><p>Preferências, segurança e conexões do seu espaço de trabalho.</p></div></div><div className="dz23-config-layout"><nav className="dz23-settings-list" aria-label="Seções de configurações">{configSections.map(([id, label, description]) => <button key={id} type="button" className={section === id ? "active" : ""} onClick={() => setSection(id)}><Settings2 size={19} /><span><strong>{label}</strong><small>{description}</small></span><ChevronRight size={17} /></button>)}</nav><div className="dz23-panel dz23-config-detail"><p className="dz23-kicker">CONFIGURAÇÕES · {current[0].toUpperCase()}</p><h3>{current[1]}</h3><p>{current[2]}</p>{section === "ia" && <button type="button" className="dz23-primary" onClick={() => onNavigate("ia")}>Abrir conexões de IA</button>}{section !== "ia" && <span className="dz23-planning">Em planejamento</span>}<p className="dz23-notice">Nenhuma alteração sensível é aplicada nesta casca. A disponibilidade depende do contrato, da autenticação e da homologação correspondente.</p></div></div></div>;
+}
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) { return <div className="dz23-modal-backdrop" role="presentation" onMouseDown={onClose}><div className="dz23-modal" role="dialog" aria-modal="true" aria-labelledby="dz23-modal-title" onMouseDown={(event) => event.stopPropagation()}><div className="dz23-modal-heading"><h2 id="dz23-modal-title">{title}</h2><button type="button" className="dz23-icon-button" onClick={onClose} aria-label="Fechar"><X size={18} /></button></div>{children}</div></div>; }
