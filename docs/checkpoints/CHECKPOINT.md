@@ -21,3 +21,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | Item | Trava | Pedido em |
 |---|---|---|
 | Proteger a `main` no GitHub | Recomendado já | |
+
+## Adendo autorizado durante a AP-01
+
+O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, somente Etapa 4. Registro exclusivamente documental no [PR #24](https://github.com/LMPrado-DZ23/juridico-ai/pull/24), branch `fatia/adendo-papel-timbrado`, commit `f7540d9`. Não antecipar implementação; não copiar código da prévia para o produto; manter Mike adaptado no Windows. O PR ainda depende de revisões antes de integrar. A construção segue na AP-01; nenhuma nova fatia de construção iniciada.
