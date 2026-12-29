@@ -26,3 +26,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-29 | AP-04, marca e instalador Windows, worktree `fatia/ap-04-marca-instalador` | Qwen `qwen3.8-flash` adversarial | NOT_RUN | Auditoria local da marca e pacote passou; parecer independente ainda não foi solicitado/concluído. |
 | 2026-12-29 | AP-04, marca e instalador Windows, worktree `fatia/ap-04-marca-instalador` | Antigravity | NOT_RUN | Revisão formal obrigatória pelo GOAL; não foi tratada como aprovação. |
 | 2026-12-29 | AP-04, marca e instalador Windows, worktree `fatia/ap-04-marca-instalador` | Claude, sessão independente | NOT_RUN | Revisão formal de portão pendente; não foi tratada como aprovação. |
+| 2026-12-29 | AP-04, revisão multiagente somente leitura | Qwen/QA/Segurança via MCP | NOT_VERIFIED | Solicitação foi aceita, mas não devolveu parecer dentro da execução; ausência de resposta não é aprovação. |
