@@ -14,7 +14,7 @@ function createWindow() {
     autoHideMenuBar: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
-  window.loadFile(path.join(__dirname, "index.html"));
+  window.loadFile(path.join(__dirname, "PREVIA_APP.html"));
   window.on("page-title-updated", event => event.preventDefault());
   return window;
 }

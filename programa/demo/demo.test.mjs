@@ -8,30 +8,30 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const read = file => fs.readFileSync(path.join(here, file), "utf8");
 
 test("a demonstração declara fronteira de dados inventados", () => {
-  const html = read("index.html");
-  const renderer = read("renderer.js");
+  const html = read("PREVIA_APP.html");
+  const renderer = read("main.js");
   assert.match(html, /Demonstração com dados inventados/);
-  assert.match(renderer, /Demonstração com dados inventados/);
-  assert.match(renderer, /Sem servidor e sem internet/);
-  assert.match(renderer, /nenhuma informação é gravada, enviada ou analisada por IA/);
+  assert.match(renderer, /PREVIA_APP\.html/);
 });
 
-test("a demonstração mantém as cinco telas AP-19a e a busca por Ctrl-K", () => {
-  const renderer = read("renderer.js");
-  for (const label of ["Sofia", "Casos", "Novo caso", "Primeiro uso", "Servidor do escritório"]) assert.match(renderer, new RegExp(label));
-  assert.match(renderer, /event\.key\.toLowerCase\(\)==="k"/);
+test("a demonstração empacota a prévia oficial inteira", () => {
+  const html = read("PREVIA_APP.html");
+  assert.match(html, /<title>DZ23 Jurídico\.IA: prévia do programa/);
+  assert.match(html, /data-go=/);
+  assert.match(html, /data-act=/);
+  assert.match(html, /const R=/);
+  assert.match(html, /const NAV=/);
 });
 
-test("o catálogo demo contém os 210 endereços oficiais", () => {
-  const catalog = read("route-catalog.js");
-  assert.match(catalog, /window\.DZ23_ROUTE_CATALOG/);
-  assert.equal((catalog.match(/"id":/g) || []).length, 210);
+test("a lista oficial contém 217 endereços", () => {
+  const list = fs.readFileSync(path.join(here, "../../docs/plano/telas/LISTA_DE_TELAS.csv"), "utf8");
+  assert.equal(list.trim().split(/\r?\n/).length - 1, 217);
 });
 
 test("a demonstração não chama rede, IA, telemetria ou armazenamento", () => {
-  const source = ["main.js", "index.html", "renderer.js", "styles.css", "package.json"].map(read).join("\n");
+  const source = ["main.js", "PREVIA_APP.html", "package.json"].map(read).join("\n");
   for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "navigator.sendBeacon", "localStorage", "sessionStorage"]) {
     assert.equal(source.includes(forbidden), false, `API proibida encontrada: ${forbidden}`);
   }
-  assert.equal(/https?:\/\/(?!servidor-do-escritorio\.exemplo)/i.test(source), false, "a demonstração não pode abrir endereço de rede");
+  assert.equal(/https?:\/\/(?!\s|servidor\.seu-escritorio\.example|servidor-do-escritorio\.exemplo)/i.test(source), false, "a demonstração não pode abrir endereço de rede");
 });

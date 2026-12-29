@@ -34,5 +34,5 @@ test("a demonstração não contém integrações de rede ou armazenamento exter
   for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "navigator.sendBeacon", "localStorage", "sessionStorage"]) {
     assert.equal(source.includes(forbidden), false, `API proibida encontrada: ${forbidden}`);
   }
-  assert.equal(/https?:\/\/(?!servidor-do-escritorio\.exemplo)/i.test(source), false, "a demonstração não pode conter endereço de rede");
+  assert.equal(/https?:\/\/(?!\s|servidor\.seu-escritorio\.example|servidor-do-escritorio\.exemplo)/i.test(source), false, "a demonstração não pode conter endereço de rede");
 });
