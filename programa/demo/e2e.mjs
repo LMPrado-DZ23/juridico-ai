@@ -22,6 +22,12 @@ try {
     await page.locator(`.sidebar button[data-route="${route}"]`).first().click();
     await page.locator("main h1").waitFor();
   }
+  await page.locator('.sidebar button[data-route="tribunal"]').first().click();
+  await page.getByRole("heading", { name: "Escolha a sessão" }).waitFor();
+  assert.equal(await page.locator('.sidebar button[data-route^="sessao/"]').count(), 17);
+  await page.locator('.sidebar button[data-route="areas"]').first().click();
+  await page.getByRole("heading", { name: "Escolha uma área" }).waitFor();
+  assert.equal(await page.locator('.sidebar button[data-route^="area/"]').count(), 50);
   await page.locator("button.search-button").click();
   await page.getByRole("dialog", { name: "Buscar no programa" }).waitFor();
   await page.keyboard.press("Escape");
