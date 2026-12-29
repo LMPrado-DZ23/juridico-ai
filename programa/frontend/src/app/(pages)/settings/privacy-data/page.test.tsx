@@ -115,11 +115,11 @@ describe("privacy-data async exports", () => {
             .mockResolvedValueOnce({ status: "pending" })
             .mockResolvedValueOnce({
                 status: "done",
-                filename: "mike-chat-export-u1.json",
+                filename: "dz23-chat-export-u1.json",
             });
         mockedDownload.mockResolvedValue({
             blob: new Blob(["{}"], { type: "application/json" }),
-            filename: "mike-chat-export-u1.json",
+            filename: "dz23-chat-export-u1.json",
         });
         // jsdom has no createObjectURL.
         globalThis.URL.createObjectURL = vi.fn(() => "blob:mock");
@@ -161,7 +161,7 @@ describe("privacy-data async exports", () => {
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't export your chats");
         expect(toast).toHaveTextContent(
-            "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+            "O DZ23 não conseguiu gerar a exportação. Tente novamente e contate o suporte se o problema continuar.",
         );
         expect(
             screen.getByRole("button", { name: "Retry" }),
@@ -178,11 +178,11 @@ describe("privacy-data async exports", () => {
         mockedStart.mockResolvedValue({ export_id: "job-memory" });
         mockedStatus.mockResolvedValue({
             status: "done",
-            filename: "mike-memory-export.zip",
+                filename: "dz23-memory-export.zip",
         });
         mockedDownload.mockResolvedValue({
             blob: new Blob(["zip"], { type: "application/zip" }),
-            filename: "mike-memory-export.zip",
+            filename: "dz23-memory-export.zip",
         });
         globalThis.URL.createObjectURL = vi.fn(() => "blob:memory");
         globalThis.URL.revokeObjectURL = vi.fn();
@@ -547,11 +547,11 @@ describe("privacy-data async exports", () => {
         mockedStart.mockResolvedValue({ export_id: `job-${type}` });
         mockedStatus.mockResolvedValue({
             status: "done",
-            filename: `mike-${type}-export.json`,
+            filename: `dz23-${type}-export.json`,
         });
         mockedDownload.mockResolvedValue({
             blob: new Blob(["{}"], { type: "application/json" }),
-            filename: `mike-${type}-export.json`,
+            filename: `dz23-${type}-export.json`,
         });
         globalThis.URL.createObjectURL = vi.fn(() => "blob:mock");
         globalThis.URL.revokeObjectURL = vi.fn();
@@ -720,8 +720,8 @@ describe("privacy-data whole-account actions", () => {
         mockedStart.mockResolvedValue({ export_id: "everything" });
         mockedStatus.mockResolvedValue({
             status: "done",
-            filename: "mike-export-everything-u1.zip",
-            parts: [{ part: 1, filename: "mike-export-everything-u1.zip", size_bytes: 10 }],
+            filename: "dz23-export-everything-u1.zip",
+            parts: [{ part: 1, filename: "dz23-export-everything-u1.zip", size_bytes: 10 }],
         });
         mockedDownload.mockResolvedValue({ blob: new Blob(["zip"]), filename: null });
         globalThis.URL.createObjectURL = vi.fn(() => "blob:mock");
@@ -742,7 +742,7 @@ describe("privacy-data whole-account actions", () => {
         expect(mockedStart).toHaveBeenCalledTimes(1);
         expect(mockedStart).toHaveBeenCalledWith("everything-zip", { workspace: "personal" });
         expect(mockedDownload).toHaveBeenCalledWith("everything", 1);
-        expect(clicked).toEqual(["mike-export-everything-u1.zip"]);
+        expect(clicked).toEqual(["dz23-export-everything-u1.zip"]);
         click.mockRestore();
     });
 

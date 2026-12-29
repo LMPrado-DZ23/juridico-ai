@@ -295,7 +295,7 @@ export function SkillEditColumnModal({ column, onClose, onSave, onDelete }: Prop
                             rows={6}
                             value={draft.prompt}
                             onChange={(e) => update({ prompt: e.target.value })}
-                            placeholder="Write the analysis prompt — describe what Mike should extract from each document for this column…"
+                            placeholder="Write the analysis prompt — describe what DZ23 Jurídico.IA should extract from each document for this column…"
                             className="mt-2 min-h-36"
                         />
                 </div>

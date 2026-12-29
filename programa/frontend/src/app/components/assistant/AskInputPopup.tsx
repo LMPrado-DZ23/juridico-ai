@@ -490,7 +490,7 @@ export function AskInputPopup({
                                             <DocumentPrompt />
                                         ) : activeItem.kind === "approval" ? (
                                             <p className="text-sm text-gray-800">
-                                                Mike wants to run this action.
+                                                DZ23 Jurídico.IA wants to run this action.
                                                 Approve it to run it now.
                                             </p>
                                         ) : (
