@@ -71,7 +71,7 @@ describe("DZ23ProgramShell", () => {
         const user = userEvent.setup();
         listProjects.mockResolvedValue([{ id: "case-doc-1", name: "Caso com documento" }]);
         getProjectDirectoryLevel.mockResolvedValue({
-            documents: [{ id: "doc-1", filename: "autos-sinteticos.pdf", status: "ready" }],
+            documents: [{ id: "doc-1", filename: "autos-sinteticos.pdf", status: "ready", page_count: 12, textless_page_count: 2, file_type: "pdf" }],
             folders: [],
             documentsHasMore: false,
         });
@@ -81,6 +81,7 @@ describe("DZ23ProgramShell", () => {
         await user.click(screen.getByRole("button", { name: "Abrir caso" }));
         expect(await screen.findByText("autos-sinteticos.pdf")).toBeInTheDocument();
         expect(screen.getByText("Pronto para leitura")).toBeInTheDocument();
+        expect(screen.getByText("12 página(s) · 2 sem texto · PDF")).toBeInTheDocument();
         expect(getProjectDirectoryLevel).toHaveBeenCalledWith("case-doc-1", { limit: 100 });
     });
 });
