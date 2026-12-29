@@ -17,7 +17,7 @@ import { printVideos, recordLaunch, videoOptions } from "./video.mjs";
 const server = createServer((request, response) => {
   if (request.url === "/") {
     response.writeHead(200, { "content-type": "text/html" });
-    return response.end("<title>Mike test server</title><h1>Firm workspace</h1>");
+    return response.end("<title>DZ23 test server</title><h1>Firm workspace</h1>");
   }
   response.writeHead(404).end();
 });
@@ -55,18 +55,18 @@ try {
   const profile = path.join(root, "profile");
   app = await launch(profile);
   let page = await app.firstWindow();
-  await page.getByRole("heading", { name: "Connect to a Mike server" }).waitFor({ timeout: 60_000 });
-  const address = page.getByLabel("Server URL");
+  await page.getByRole("heading", { name: "Conectar área de trabalho" }).waitFor({ timeout: 60_000 });
+  const address = page.getByLabel("Endereço do servidor");
   assert.equal(await address.inputValue(), "");
-  assert.equal(await page.getByRole("button", { name: "Run locally on this Mac" }).isVisible(), false);
+  assert.equal(await page.getByRole("button", { name: /modo local/i }).isVisible(), false);
 
   await address.fill("https://app.mikeoss.com");
-  await page.getByRole("button", { name: "Save & Connect" }).click();
-  await page.getByText("Enter the HTTP or HTTPS address of a self-hosted Mike server.").waitFor();
-  assert.equal((await savedSettings(profile)).serverUrl, undefined, "a Mike-hosted address is not saved");
+  await page.getByRole("button", { name: "Salvar e conectar" }).click();
+  await page.getByText("Informe um endereço HTTP ou HTTPS de um servidor DZ23 administrado por você.").waitFor();
+  assert.equal((await savedSettings(profile)).serverUrl, undefined, "an invalid hosted address is not saved");
 
   await address.fill(`${origin}/`);
-  await page.getByRole("button", { name: "Save & Connect" }).click();
+  await page.getByRole("button", { name: "Salvar e conectar" }).click();
   await firmWorkspace(page);
   assert.deepEqual(
     (({ mode, serverUrl }) => ({ mode, serverUrl }))(await savedSettings(profile)),

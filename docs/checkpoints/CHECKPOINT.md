@@ -35,6 +35,8 @@ Avaliação de 29/12/2026: percentual oficial indisponível até AP-10; dias cor
 
 Checkpoint de casca DZ23 — 29/12/2026: commit `a574336` enviado para `fatia/ap-02-servicos-windows`. Foram reidentificados nome, menus, telas de conexão/arquivos, navegação, marcas, mensagens e links visíveis do produto. Typecheck e lint focal passaram (exit 0); testes focais de sidebar passaram (44/44); testes nativos/runtime passaram (67/67). Build de produção do frontend ficou `NOT_VERIFIED` após consumir mais de 1,8 GB e ser interrompido; o backend local não estava ativo e a sessão retornou 503 em `127.0.0.1:3001`. A pasta `.runtime-dz23` é estado local não versionado.
 
+Checkpoint de textos e E2E da casca — 29/12/2026: conexão, arquivos, menu e helpers E2E foram alinhados à marca DZ23, sem renomear canais IPC nem variáveis técnicas de compatibilidade. `node --check` passou nos quatro arquivos alterados e os testes nativos focais passaram 55/55 no SHA local. O instalador ainda não foi gerado nesta fatia.
+
 ## Decisão de aceleração registrada
 
 [PR #25](https://github.com/LMPrado-DZ23/juridico-ai/pull/25), SHA `7a98e76`, somente documentação: GOAL §§4, 5 e 9. Check do plano 8/8 e CI verde no run 52421450239. PR aguarda revisões formais, sem integração. A decisão direta do dono já aplicada à AP-00: [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23) mesclado por fast-forward e enviado à fase/app no SHA `325afbb`. Main preservada. Uma fatia integrada neste ciclo; amostra insuficiente para projeção por dez fatias. AP-10: extrator em worktree separado com 27 testes reexecutados pelo orquestrador e aprovados; não equivale a matriz completa nem percentual.

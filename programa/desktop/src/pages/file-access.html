@@ -148,14 +148,14 @@
       <h2>Seus arquivos</h2>
       <p>O DZ23 mantém a área de trabalho nesta pasta. Ela guarda o banco local, os documentos adicionados e os registros técnicos.</p>
       <div class="folder" id="folder"></div>
-      <p class="reveal"><a id="reveal" href="#">Show in Finder</a></p>
+      <p class="reveal"><a id="reveal" href="#">Mostrar no explorador</a></p>
       <p>Os documentos adicionados são copiados para esta pasta e permanecem neste computador.</p>
       <h2>Arquivos salvos</h2>
       <p>Os arquivos baixados pelo DZ23 são salvos nesta pasta.</p>
       <div class="folder" id="save-folder"></div>
       <p class="reveal links">
-        <a id="reveal-save" href="#" hidden>Show in Finder</a>
-        <a id="choose" href="#">Choose folder…</a>
+        <a id="reveal-save" href="#" hidden>Mostrar no explorador</a>
+        <a id="choose" href="#">Escolher pasta…</a>
       </p>
       <p class="problem" id="save-problem" hidden>O DZ23 não pode salvar arquivos nesta pasta e pedirá um destino para cada download. Escolha outra pasta.</p>
       <section id="login" hidden>
@@ -243,7 +243,7 @@
       const primary = document.createElement("button");
       primary.type = "button";
       primary.className = "primary";
-      primary.textContent = revisit ? "Done" : "Continue";
+      primary.textContent = revisit ? "Concluir" : "Continuar";
       primary.addEventListener("click", async () => {
         primary.disabled = true;
         try {

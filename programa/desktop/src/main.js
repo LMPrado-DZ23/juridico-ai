@@ -624,7 +624,7 @@ async function connectOrExplain() {
   if (reachable) {
     await win.loadURL(target);
   } else {
-    await showConnectPage("The server could not be reached.");
+      await showConnectPage("Não foi possível alcançar o servidor do DZ23.");
   }
 }
 
@@ -671,7 +671,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
-        await showConnectPage("The local workspace could not start. See the local service logs for details.");
+        await showConnectPage("O espaço de trabalho local do DZ23 não pôde iniciar. Consulte os registros locais do serviço.");
       }
     } finally {
       localBootInFlight = null;
@@ -733,7 +733,7 @@ ipcMain.handle("mike:get-server-url", () => (currentMode() === "remote" ? server
 ipcMain.handle("mike:set-server-url", (event, url) => {
   if (fromShellPage(event)) {
     const server = selfHostedServerUrl(url);
-    if (!server) throw new Error("Enter the HTTP or HTTPS address of a self-hosted Mike server.");
+    if (!server) throw new Error("Informe o endereço HTTP ou HTTPS de um servidor DZ23 administrado por você.");
     // Choosing a URL is choosing remote mode — the two are one decision on
     // the connect screen, so flipping them together can't strand the app
     // pointed at a URL while local mode still owns the window.
@@ -775,7 +775,7 @@ ipcMain.handle("mike:pick-save-folder", async (event, current) => {
 // whether Mike can write to it, creating it if needed.
 ipcMain.handle("mike:set-save-folder", async (event, folder) => {
   if (!fromFileAccessPage(event)) return null;
-  if (typeof folder !== "string" || !path.isAbsolute(folder)) throw new Error("Choose a folder.");
+  if (typeof folder !== "string" || !path.isAbsolute(folder)) throw new Error("Escolha uma pasta.");
   const problem = await fileAccess.folderWriteProblemAsync(folder);
   saveSettings({ ...fileAccess.saveFolderPatch(folder), ...fileAccess.problemPatch(folder, problem) });
   return { path: folder, problem, exists: fs.existsSync(folder) };
