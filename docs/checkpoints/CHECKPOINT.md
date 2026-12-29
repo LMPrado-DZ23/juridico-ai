@@ -230,3 +230,11 @@ A etapa `Documentos` agora consulta `getProjectDirectoryLevel` para mostrar os d
 Evidências locais no SHA `c2b29ee`: `DZ23ProgramShell.test.tsx` PASS (3 testes, exit 0); `npm.cmd run typecheck --prefix programa/frontend` PASS; ESLint focal PASS; `npm.cmd run build --prefix programa/frontend` PASS (49 rotas); `git diff --check` PASS. CI `Backend gates` e `Plano e GOAL` PASS no run `52549844309`.
 
 AP-19c permanece IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas prontas reais continuam `0/217`; a prévia demo `217/217` não conta. Percentual oficial: indisponível até AP-10. Estimativa [H]: Etapa 0 referenciada em 10 dias úteis; dias restantes não estimáveis com rigor enquanto G-BASE, revisões independentes e homologação permanecem abertos. Risco principal: a fila de processamento e o inventário real ainda não estão representados por contrato específico nesta casca; o instalador real segue `BLOQUEADO_POR_AMBIENTE` pela ausência de `programa/desktop/local-stack`.
+
+## Checkpoint AP-19c — evidência de documentos persistidos — 30/12/2026
+
+Foi acrescentado teste de contrato de interface para um diretório autorizado com documento persistido: a tela exibe o nome do arquivo e o estado `Pronto para leitura`, sem fabricar conteúdo ou afirmar que o OCR já ocorreu.
+
+Evidências locais no SHA `9834d74`: `DZ23ProgramShell.test.tsx` PASS (4 testes, exit 0); ESLint focal PASS; `npm.cmd run typecheck --prefix programa/frontend` PASS; o build do componente permanece PASS no SHA anterior de código `c2b29ee` e este commit altera somente teste. CI `Backend gates` e `Plano e GOAL` PASS no run `52550542321`.
+
+AP-19c continua IMPLEMENTED/LOCAL_VERIFIED, não homologada. Telas reais: `0/217`; a prévia demo não conta. Percentual oficial indisponível até AP-10. Estimativa [H]: referência da Etapa 0 em 10 dias úteis; dias restantes não estimáveis com rigor. O inventário jurídico permanece pendente porque nenhum contrato de inventário foi encontrado nesta cópia; o instalador real continua bloqueado pela ausência de `programa/desktop/local-stack`.
