@@ -202,9 +202,27 @@ const catalogContent: Record<CatalogScreenId, { kicker: string; description: str
     escritorio: { kicker: "ESCRITÓRIO", description: "Módulos de escritório serão habilitados por etapa, sem prometer dados inexistentes.", blocks: ["Prazos e agenda", "Clientes e publicações", "Financeiro básico"] },
 };
 
+const officeSections = [
+    ["prazos", "Prazos", ["Prazos confirmados", "Sugestões para revisar", "Calendário do caso"]],
+    ["agenda", "Agenda", ["Compromissos", "Audiências", "Disponibilidade do escritório"]],
+    ["publicacoes", "Publicações", ["Publicações recebidas", "Itens para conferir", "Origem da publicação"]],
+    ["clientes", "Clientes", ["Pessoas atendidas", "Portal do cliente", "Permissões de acesso"]],
+    ["consulta", "Consulta", ["Pesquisa processual", "Fontes oficiais", "Resultado para revisar"]],
+    ["precedentes", "Precedentes", ["Precedentes salvos", "Citações", "Validação da fonte"]],
+    ["calculos", "Cálculos", ["Cálculo solicitado", "Parâmetros", "Memória do cálculo"]],
+    ["recursos", "Recursos", ["Recursos em acompanhamento", "Prazos relacionados", "Documentos do recurso"]],
+    ["audiencia", "Audiência", ["Audiências agendadas", "Transcrição autorizada", "Atas para revisão"]],
+    ["financeiro", "Financeiro", ["Lançamentos", "Honorários", "Relatórios"]],
+    ["gestao", "Gestão", ["Indicadores", "Papéis do escritório", "Configuração do espaço"]],
+] as const;
+
 function CatalogScreen({ screen }: { screen: CatalogScreenId }) {
     const content = catalogContent[screen];
-    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">{content.kicker}</p><h2>{help[screen].title}</h2><p>{content.description}</p></div><span className="dz23-planning">Em planejamento</span></div><div className="dz23-panel dz23-stage-grid">{content.blocks.map((block) => <div className="dz23-stage-block" key={block}><strong>{block}</strong><span>Será habilitado após contrato, permissões e homologação.</span></div>)}<p className="dz23-notice">Esta tela não apresenta dados fictícios nem declara uma função operacional que ainda não foi validada.</p></div></div>;
+    const [officeSection, setOfficeSection] = useState<(typeof officeSections)[number][0]>("prazos");
+    const selectedOffice = officeSections.find(([id]) => id === officeSection) ?? officeSections[0];
+    const blocks = screen === "escritorio" ? selectedOffice[2] : content.blocks;
+    const title = screen === "escritorio" ? selectedOffice[1] : help[screen].title;
+    return <div className="dz23-stack"><div className="dz23-page-heading"><div><p className="dz23-kicker">{content.kicker}</p><h2>{title}</h2><p>{content.description}</p></div><span className="dz23-planning">Em planejamento</span></div>{screen === "escritorio" && <div className="dz23-case-tabs" role="tablist" aria-label="Módulos do escritório">{officeSections.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={officeSection === id} className={officeSection === id ? "active" : ""} onClick={() => setOfficeSection(id)}>{label}</button>)}</div>}<div className="dz23-panel dz23-stage-grid">{blocks.map((block) => <div className="dz23-stage-block" key={block}><strong>{block}</strong><span>Será habilitado após contrato, permissões e homologação.</span></div>)}<p className="dz23-notice">Esta tela não apresenta dados fictícios nem declara uma função operacional que ainda não foi validada.</p></div></div>;
 }
 
 function CasesScreen({ onNavigate, cases, loading, error, onOpen }: { onNavigate: (screen: Screen) => void; cases: LocalCase[]; loading: boolean; error: string | null; onOpen: (id: string) => void }) {

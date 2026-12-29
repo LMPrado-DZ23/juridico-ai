@@ -64,8 +64,11 @@ describe("DZ23ProgramShell", () => {
         expect(screen.getByText("Em planejamento")).toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Escritório" }));
-        expect(screen.getByRole("heading", { name: "Escritório", level: 2 })).toBeInTheDocument();
-        expect(screen.getByText(/Prazos e agenda/)).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Escritório", level: 1 })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Prazos", level: 2 })).toBeInTheDocument();
+        await user.click(screen.getByRole("tab", { name: "Agenda" }));
+        expect(screen.getByRole("heading", { name: "Agenda", level: 2 })).toBeInTheDocument();
+        expect(screen.getByText("Audiências")).toBeInTheDocument();
     });
 
     it("navega pelas subáreas de configurações sem aplicar alterações sensíveis", async () => {
