@@ -1,4 +1,4 @@
-import { isDesktopBackend } from "../desktop";
+import { desktopExternalConnectionsAllowed, isDesktopBackend } from "../desktop";
 import { providerForModel } from "../llm/models";
 import { defaultWebSearchSettings } from "./settings";
 import type {
@@ -33,6 +33,7 @@ export function webSearchPlanFor(
     model: string,
     keys: WebSearchKeys | null | undefined,
 ): WebSearchPlan | null {
+    if (isDesktopBackend() && !desktopExternalConnectionsAllowed()) return null;
     if (!settings.enabled) return null;
     const family = familyOf(model);
     const choice = settings[family] ?? defaultWebSearchSettings()[family];

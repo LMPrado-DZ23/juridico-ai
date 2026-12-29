@@ -14,7 +14,11 @@ import {
     type WebSearchSettings,
 } from "../settings";
 
-const desktop = () => vi.stubEnv("MIKE_DESKTOP_BACKEND", "1");
+const desktop = () => {
+    vi.stubEnv("MIKE_DESKTOP_BACKEND", "1");
+    vi.stubEnv("DZ23_DESKTOP_EXTERNALS", "enabled");
+};
+const offlineDesktop = () => vi.stubEnv("MIKE_DESKTOP_BACKEND", "1");
 const web = () => vi.stubEnv("MIKE_DESKTOP_BACKEND", "");
 
 const MODELS = ["claude-sonnet-5-5", "gpt-6.1-sol", "gemini-3.8-flash"] as const;
@@ -122,6 +126,29 @@ describe("web search on the desktop backend", () => {
             expect(webSearchFamilyChoices()[family]?.[0]).toBe("provider");
         }
         expect(webSearchFamilyChoices().other).not.toContain("provider");
+    });
+});
+
+describe("web search in the initial offline desktop installation", () => {
+    it("cannot be re-enabled by stored settings or a direct plan", () => {
+        offlineDesktop();
+        const settings = webSearchSettingsFromStored({
+            enabled: true,
+            claude: "provider",
+            other: "duckduckgo",
+        });
+
+        expect(defaultWebSearchSettings()).toMatchObject({
+            enabled: false,
+            claude: "off",
+            openai: "off",
+            openrouter: "off",
+            other: "off",
+        });
+        expect(settings.enabled).toBe(false);
+        expect(parseWebSearchUpdate({ other: "duckduckgo" })).toMatchObject({ ok: false });
+        expect(webSearchPlanFor({ ...settings, enabled: true, other: "duckduckgo" }, "gemini-3.8-flash", {})).toBeNull();
+        expect(webSearchFamilyChoices().other).toEqual(["off"]);
     });
 });
 

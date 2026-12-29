@@ -1,4 +1,4 @@
-import { isDesktopBackend } from "../desktop";
+import { desktopExternalConnectionsAllowed, isDesktopBackend } from "../desktop";
 
 /** Search services that run on an API key. */
 export const WEB_SEARCH_BACKENDS = ["brave", "tavily", "deepseek"] as const;
@@ -40,6 +40,13 @@ export const DESKTOP_WEB_SEARCH_FAMILY_CHOICES = {
     other: ["duckduckgo", ...WEB_SEARCH_BACKENDS, "off"],
 } as const;
 
+const DESKTOP_OFFLINE_WEB_SEARCH_FAMILY_CHOICES = {
+    claude: ["off"],
+    openai: ["off"],
+    openrouter: ["off"],
+    other: ["off"],
+} as const;
+
 /** Every model family either backend knows; "openrouter" is the desktop's alone. */
 export type WebSearchFamily = keyof typeof DESKTOP_WEB_SEARCH_FAMILY_CHOICES;
 
@@ -79,16 +86,28 @@ export const DESKTOP_WEB_SEARCH_SETTINGS: WebSearchSettings = {
     other: "duckduckgo",
 };
 
+const DESKTOP_OFFLINE_WEB_SEARCH_SETTINGS: WebSearchSettings = {
+    enabled: false,
+    claude: "off",
+    openai: "off",
+    openrouter: "off",
+    other: "off",
+};
+
 /** The choices this backend offers each model family. */
 export function webSearchFamilyChoices(): WebSearchFamilyChoices {
-    return isDesktopBackend()
+    return isDesktopBackend() && !desktopExternalConnectionsAllowed()
+        ? DESKTOP_OFFLINE_WEB_SEARCH_FAMILY_CHOICES
+        : isDesktopBackend()
         ? DESKTOP_WEB_SEARCH_FAMILY_CHOICES
         : WEB_SEARCH_FAMILY_CHOICES;
 }
 
 /** What someone who has chosen nothing gets on this backend. */
 export function defaultWebSearchSettings(): WebSearchSettings {
-    return isDesktopBackend()
+    return isDesktopBackend() && !desktopExternalConnectionsAllowed()
+        ? DESKTOP_OFFLINE_WEB_SEARCH_SETTINGS
+        : isDesktopBackend()
         ? DESKTOP_WEB_SEARCH_SETTINGS
         : DEFAULT_WEB_SEARCH_SETTINGS;
 }
@@ -101,7 +120,7 @@ export function webSearchSettingsResponse(
     settings: WebSearchSettings,
 ): WebSearchSettings & { choices?: WebSearchFamilyChoices } {
     return isDesktopBackend()
-        ? { ...settings, choices: DESKTOP_WEB_SEARCH_FAMILY_CHOICES }
+        ? { ...settings, choices: webSearchFamilyChoices() }
         : settings;
 }
 

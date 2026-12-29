@@ -31,6 +31,7 @@ import {
     McpOAuthRequiredError,
     startUserMcpConnectorOAuth,
 } from "./oauth";
+import { desktopExternalConnectionsAllowed } from "../desktop";
 import {
     formatMcpErrorForAgent,
     mcpToolResultErrorMessage,
@@ -446,6 +447,7 @@ export async function buildUserMcpTools(
     owner: ConnectorOwner,
     db: Db = createServerSupabase(),
 ): Promise<OpenAIToolSchema[]> {
+    if (!desktopExternalConnectionsAllowed()) return [];
     const { data, error } = await db
         .from("user_mcp_connector_tools")
         .select(

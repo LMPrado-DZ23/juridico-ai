@@ -36,6 +36,8 @@ test('ambiente canoniza nomes e exclui PATH host, proxy, cloud e injeção Node'
     PATH: fs.realpathSync(pgBin), DOTENV_CONFIG_PATH: 'NUL',
     SENTRY_DISABLED: 'true', NEXT_PUBLIC_SENTRY_DISABLED: 'true',
     NEXT_TELEMETRY_DISABLED: '1',
+    SSO_ENABLED: 'false', GOTRUE_EXTERNAL_GOOGLE_ENABLED: 'false',
+    DZ23_DESKTOP_EXTERNALS: 'disabled',
   });
 });
 
@@ -62,7 +64,7 @@ test('pgBin precisa existir e ser diretório', windowsOnly, (t) => {
 test('variáveis explícitas de serviço não reabrem PATH, dotenv, proxy ou Node', () => {
   const env = windowsEnvironment({ inherited: {}, variables: { GOTRUE_API_HOST: '127.0.0.1' } });
   assert.equal(env.GOTRUE_API_HOST, '127.0.0.1');
-  for (const key of ['PATH', 'Path', 'NODE_OPTIONS', 'NODE_PATH', 'HTTP_PROXY', 'DOTENV_CONFIG_PATH', 'SENTRY_DISABLED']) {
+  for (const key of ['PATH', 'Path', 'NODE_OPTIONS', 'NODE_PATH', 'HTTP_PROXY', 'DOTENV_CONFIG_PATH', 'SENTRY_DISABLED', 'SSO_ENABLED', 'GOTRUE_EXTERNAL_GOOGLE_ENABLED', 'DZ23_DESKTOP_EXTERNALS']) {
     assert.throws(() => windowsEnvironment({ inherited: {}, variables: { [key]: 'valor' } }), /variável/);
   }
   assert.throws(() => windowsEnvironment({ inherited: {}, variables: { PORT: '1\0' } }), /variável/);

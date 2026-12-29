@@ -11,6 +11,9 @@ const FIXED_ENV = Object.freeze({
   SENTRY_DISABLED: 'true',
   NEXT_PUBLIC_SENTRY_DISABLED: 'true',
   NEXT_TELEMETRY_DISABLED: '1',
+  SSO_ENABLED: 'false',
+  GOTRUE_EXTERNAL_GOOGLE_ENABLED: 'false',
+  DZ23_DESKTOP_EXTERNALS: 'disabled',
 });
 
 function absoluteDirectory(value) {

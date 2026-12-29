@@ -26,7 +26,7 @@ import { GoogleDriveUserError } from "../../lib/integrations/googleDriveHttp";
 import { ConnectorSetupError } from "../../lib/mcp/errors";
 
 import crypto from "crypto";
-import { Router, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { requireAuth, requireMfaIfEnrolled } from "../../middleware/auth";
 import { asyncRoute, routerErrorHandler } from "../../middleware/asyncRoute";
 import { createServerSupabase, type Db } from "../../lib/supabase";
@@ -44,6 +44,10 @@ import {
 } from "../../lib/orgs";
 import { sendOrgFailure } from "../../lib/orgFailure";
 import { configuredApiPublicUrl } from "../../lib/runtimeConfig";
+import {
+    DESKTOP_EXTERNALS_DISABLED_MESSAGE,
+    desktopExternalConnectionsAllowed,
+} from "../../lib/desktop";
 import {
     isWebSearchBackend,
     webSearchSettingsResponse,
@@ -113,6 +117,28 @@ import { getApiKeyStatus, saveApiKey, setApiKeyEnabled } from "./user.service";
 import { log } from "../../lib/log";
 
 export const userRouter = Router();
+
+function rejectDesktopExternalConnection(
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+) {
+    if (!desktopExternalConnectionsAllowed()) {
+        return void res.status(409).json({
+            code: "desktop_external_connections_disabled",
+            detail: DESKTOP_EXTERNALS_DISABLED_MESSAGE,
+        });
+    }
+    next();
+}
+
+// BASE-3: the first Windows installation has no remote connectors, legal
+// research service, Google Workspace/Drive, or corporate federation routes.
+// This is server-side so a hidden menu or stored payload cannot re-enable it.
+userRouter.use("/mcp-connectors", rejectDesktopExternalConnection);
+userRouter.use("/integrations/courtlistener", rejectDesktopExternalConnection);
+userRouter.use("/integrations/google-drive", rejectDesktopExternalConnection);
+userRouter.use("/integrations/google-workspace", rejectDesktopExternalConnection);
 
 // Connectors are per workspace. `?workspace=` names the one a connector
 // request reads or changes — "personal", or a team organization the caller
