@@ -19,7 +19,7 @@ Esta lista não substitui nem altera o denominador oficial da AP-10.
 | Ambiente restrito, subprocesso oculto e parada por controlador | LOCAL_VERIFIED | 17 testes do adaptador, mais verificações independentes; parada real PostgreSQL ainda pendente |
 | Subida conjunta, readiness e preservação após reinício | LOCAL_VERIFIED | Quatro ciclos nativos reais: três antes do patch e uma regressão depois; PG/GoTrue/PostgREST saudáveis, reinício e segredos preservados, exit 0; portas 58334/58335/58336, 50361/50362/50464, 52758/52759/52760 e 63514/63515/63516; limpeza confirmada |
 | Conexão pelo endereço da rede recusada | LOCAL_VERIFIED | Smoke real recusou interfaces não loopback nos quatro ciclos; zero listeners restantes; configuração permanece em `127.0.0.1` |
-| ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria e ciclos confirmaram persistência/uso dos segredos; não substitui teste em instalação limpa |
+| ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria no ambiente local e ciclos confirmaram persistência/uso dos segredos; no runner GitHub, o teste fica SKIP explícito se faltar privilégio; não substitui teste em instalação limpa |
 | Testes e compilação reproduzíveis no CI Windows | NOT_RUN | Workflow preparado, ainda sem execução remota |
 | Revisão independente da fatia | LOCAL_VERIFIED | Carver retestou NATIVE-01 e NATIVE-02 sem achados novos; não equivale a homologação de portão |
 | Revisão Qwen e Antigravity da fatia integrada | NOT_RUN | Qwen/Antigravity da fatia e revisão do Claude ainda não executadas |

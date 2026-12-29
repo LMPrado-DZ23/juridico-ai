@@ -44,6 +44,7 @@ jobs:
         run: npm.cmd ci --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Conferir preparação e ciclo de vida
         run: |
+          $env:DZ23_REQUIRE_REAL_ACL = '0'
           python -B programa/desktop/scripts/dz23/test_prepare_windows_services.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B programa/desktop/scripts/dz23/test_verify_windows_toolchain.py -v

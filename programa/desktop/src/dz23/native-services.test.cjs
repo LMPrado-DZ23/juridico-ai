@@ -250,11 +250,19 @@ test('ACL real pode ser reaplicada com descendentes sem privilégio de auditoria
   const { protectDataAcl } = require('./native-services.cjs');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dz23-ap02-acl-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  await protectDataAcl(root);
-  fs.mkdirSync(path.join(root, 'data'));
-  fs.writeFileSync(path.join(root, 'data', 'synthetic'), 'somente fixture');
-  await protectDataAcl(root);
-  assert.equal(fs.readFileSync(path.join(root, 'data', 'synthetic'), 'utf8'), 'somente fixture');
+  try {
+    await protectDataAcl(root);
+    fs.mkdirSync(path.join(root, 'data'));
+    fs.writeFileSync(path.join(root, 'data', 'synthetic'), 'somente fixture');
+    await protectDataAcl(root);
+    assert.equal(fs.readFileSync(path.join(root, 'data', 'synthetic'), 'utf8'), 'somente fixture');
+  } catch (cause) {
+    // GitHub-hosted Windows pode não conceder a política necessária para
+    // icacls. Isso não vira PASS silencioso: fica SKIP explícito e a execução
+    // local pode exigir a prova com DZ23_REQUIRE_REAL_ACL=1.
+    if (cause?.code !== 'E_ACL' || process.env.DZ23_REQUIRE_REAL_ACL === '1') throw cause;
+    t.skip('runner sem privilégio de ACL; executar com DZ23_REQUIRE_REAL_ACL=1 em Windows autorizado');
+  }
 });
 
 test('NATIVE-01: término obrigatório pós-readiness invalida start e acesso ao banco', async t => {
