@@ -9,6 +9,7 @@ from pathlib import Path
 IMPORT_COMMIT = "08d2995533265a28eb57bbca936ee9b32decca3b"
 UPSTREAM_TREE = "08991aa08480f13be2e5f898dba7143ec9fb1c11"
 ROOT = Path(__file__).resolve().parents[2]
+GITLEAKS_VERSION = "8.30.0"
 # Ocorrências inspecionadas por revisor independente; somente na árvore fixa acima.
 GROUPS = (
     ("jwt", "backend/src/__tests__/supabaseJwtSecret.test.ts", (20,)),
@@ -32,8 +33,19 @@ EXPECTED = {(rule, path, line) for rule, path, lines in GROUPS for line in lines
 
 def classify(findings, snapshot):
     """Recusa diferenças; nunca imprime Match/Secret ou conteúdo dos arquivos."""
+    if not isinstance(findings, list):
+        raise ValueError("Relatório deve ser uma lista")
     observed = set()
     for item in findings:
+        if not isinstance(item, dict):
+            raise ValueError("Ocorrência deve ser um objeto")
+        if any(
+            not isinstance(item.get(field), str) or not item[field]
+            for field in ("File", "RuleID")
+        ):
+            raise ValueError("Campo textual inválido")
+        if type(item.get("StartLine")) is not int or item["StartLine"] < 1:
+            raise ValueError("Número de linha inválido")
         path = Path(item["File"])
         if path.is_absolute():
             path = path.relative_to(snapshot)
@@ -58,6 +70,9 @@ def run(args, **kwargs):
 
 
 def verify():
+    scanner_version = run(["gitleaks", "version"], text=True).stdout.strip()
+    if scanner_version != GITLEAKS_VERSION:
+        raise ValueError("Versão do scanner diferente da triagem")
     run(["git", "merge-base", "--is-ancestor", IMPORT_COMMIT, "HEAD"])
     tree = run(
         ["git", "rev-parse", f"{IMPORT_COMMIT}:programa"], text=True
@@ -116,6 +131,7 @@ def verify():
             "tree": tree,
             "files": len(entries),
             "executables": 17,
+            "scanner_version": scanner_version,
             "scanner_exit": scan.returncode,
             "reviewed_occurrences": reviewed,
             "unclassified_occurrences": 0,

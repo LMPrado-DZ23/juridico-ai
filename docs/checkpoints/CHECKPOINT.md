@@ -8,7 +8,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | Fatia | Estado | Evidência (comando, resultado e commit) | Revisões |
 |---|---|---|---|
 | AP-00 Conferir a pasta | 🌗 | [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23), SHA `325afbb`; CI verde: 42 unitários e 66 integrações PostgreSQL aprovados. | Qwen aprovado; Antigravity sem parecer em duas tentativas. |
-| AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Verificador reproduzível: 16 ocorrências conhecidas, zero não classificadas; scanner bruto exit 1. Sete testes aprovados. | Identidade conferida por agente independente; triagem estática realizada; revisão externa pendente. |
+| AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Verificador reproduzível: 16 ocorrências conhecidas, zero não classificadas; scanner bruto exit 1. Nove testes aprovados; correções da revisão independente em reteste. | Identidade conferida por agente independente; triagem estática realizada; revisão externa pendente. |
 
 ## Portões
 
@@ -25,3 +25,9 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 ## Adendo autorizado durante a AP-01
 
 O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, somente Etapa 4. Registro exclusivamente documental no [PR #24](https://github.com/LMPrado-DZ23/juridico-ai/pull/24), branch `fatia/adendo-papel-timbrado`, commit `f7540d9`. Não antecipar implementação; não copiar código da prévia para o produto; manter Mike adaptado no Windows. O PR ainda depende de revisões antes de integrar. A construção segue na AP-01; nenhuma nova fatia de construção iniciada.
+
+## Previsão revisada por dia
+
+Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
+
+Avaliação de 28/12/2026: percentual oficial indisponível até AP-10; dias corridos restantes para a missão inteira ainda não estimáveis. A referência vigente do plano é 10 dias de trabalho [H] para a Etapa 0; não foi convertida automaticamente em prazo corrido. Risco principal: serviços Windows ainda não demonstrados, com revisões externas pendentes. A próxima estimativa deve usar a matriz AP-10 e o resultado da prova Windows.

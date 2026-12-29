@@ -53,4 +53,8 @@ Adendo da triagem independente: as seis ocorrências AWS usam o mesmo identifica
 
 A lista de 16 ocorrências é limitada à árvore original imutável; não se aplica a código novo, não cria dispensa global e não altera o resultado bruto do scanner. Trata-se de correspondência com a triagem independente documentada, não de prova universal de ausência de segredos.
 
-`python -m unittest discover -s scripts/base -p 'test_*.py' -v`: 7 testes aprovados, exit 0. Ruff check e format --check em scripts/base: aprovados, exit 0. A verificação não instala dependências, não gera instalador e não fecha RQ-135 ou RQ-136.
+`python -m unittest discover -s scripts/base -p 'test_*.py' -v`: 9 testes aprovados, exit 0. Ruff check e format --check em scripts/base: aprovados, exit 0. A verificação não instala dependências, não gera instalador e não fecha RQ-135 ou RQ-136.
+
+## Revisão independente do verificador
+
+Carver executou os sete testes iniciais e a conferência completa com resultado igual ao do orquestrador, sem achado crítico ou alto. Indicou RC-01 (expectativa dos testes derivada da implementação), RC-02 (tipos de relatório sem validação controlada) e RC-03 (versão do scanner não registrada). A correção usa expectativa literal independente, valida campos/lista/tipos e exige Gitleaks 8.30.0, incluindo a versão no resultado. O teste de formato reproduziu seis erros antes da correção; os nove testes passaram depois. Nova execução completa pelo orquestrador: exit 0, Gitleaks 8.30.0, scanner bruto exit 1, 16 conhecidas, zero não classificadas. Reteste independente das mudanças ainda pendente neste registro.
