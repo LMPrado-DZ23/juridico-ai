@@ -1358,6 +1358,11 @@ export async function executeGoogleDriveToolCall(
     db: Db = createServerSupabase(),
 ): Promise<{ content: string; event: McpToolEvent }> {
     try {
+        if (!desktopExternalConnectionsAllowed()) {
+            throw new GoogleDriveUserError(
+                "External Google Drive connections are disabled in this local installation.",
+            );
+        }
         assertGoogleDriveAvailable();
         if (driveWriteTool(toolName)) {
             const { row, args: parsed } = await resolveDriveWrite(

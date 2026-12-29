@@ -33,7 +33,7 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 - A permissão explícita `DZ23_DESKTOP_EXTERNALS=enabled` existe somente como chave de produto para uma fase futura; a instalação local fixa `disabled` e o launcher não consegue substituí-la.
 - Os nomes técnicos herdados do Mike (`@mike/*`, `MIKE_*`, `window.mikeDesktop` e contratos internos) permanecem para não quebrar a adaptação. A identidade visível do desktop já é DZ23 Jurídico.IA; esta fatia não faz uma renomeação estrutural desses contratos.
 - O portão AP-03/G-BASE não fecha com a suíte local: ainda faltam CI, typecheck/build do backend, revisão independente e integração autorizada.
-- As revisões independentes encontraram quatro lacunas no total; as correções foram aplicadas em commits seguintes e aguardam reteste/revisão sobre o novo SHA.
+- As revisões independentes encontraram cinco lacunas no total; as correções foram aplicadas em commits seguintes e aguardam reteste/revisão sobre o novo SHA.
 - Percentual oficial do programa: indisponível até AP-10, conforme GOAL. Não há numerador/denominador verificável nesta fatia para inventar percentual.
 
 ## Próximo passo
