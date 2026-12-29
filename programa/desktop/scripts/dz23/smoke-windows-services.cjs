@@ -67,6 +67,7 @@ function safeDiagnostic(cause) {
   return { children: children.slice(0, 4)
     .filter(child => ['initdb', 'postgres', 'gotrue', 'postgrest'].includes(child?.name))
     .map(child => ({ name: child.name, closed: child.closed === true, active: child.active === true,
+      outputBytes: Number.isInteger(child.outputBytes) ? child.outputBytes : 0,
       exitCode: Number.isInteger(child.exitCode) ? child.exitCode : null,
       signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(child.signal) ? child.signal : null,
       ok: typeof child.ok === 'boolean' ? child.ok : null })) };
@@ -252,7 +253,8 @@ async function runAttempt(input, deps, usedPorts, attempt) {
     }
   }
   const childStages = childRecords.map(r => ({ name: r.name, stage: r.stage,
-    categories: r.categories, exitCode: Number.isInteger(r.exitCode) ? r.exitCode : null,
+    categories: r.categories, outputBytes: Number.isInteger(r.outputBytes) ? r.outputBytes : 0,
+    exitCode: Number.isInteger(r.exitCode) ? r.exitCode : null,
     signal: ['SIGTERM', 'SIGKILL', 'SIGINT', 'SIGABRT'].includes(r.signal) ? r.signal : null,
     completed: r.completed, duringCleanup: r.duringCleanup === true }));
   const retryBlocked = childStages.some(r => r.categories.some(category => category !== 'port_bind'));
