@@ -294,8 +294,8 @@ async function startLocalStack(app, status = () => {}) {
         // mode (the connect screen says so) — GoTrue only touches SMTP when
         // asked to actually send.
         GOTRUE_MAILER_AUTOCONFIRM: "true",
-        GOTRUE_SMTP_ADMIN_EMAIL: "admin@mike.local",
-        GOTRUE_SMTP_SENDER_NAME: "Mike",
+        GOTRUE_SMTP_ADMIN_EMAIL: "admin@dz23.local",
+        GOTRUE_SMTP_SENDER_NAME: "DZ23 Jurídico.IA",
         GOTRUE_MAILER_URLPATHS_CONFIRMATION: "/auth/v1/verify",
         GOTRUE_MAILER_URLPATHS_RECOVERY: "/auth/v1/verify",
         GOTRUE_MAILER_URLPATHS_INVITE: "/auth/v1/verify",
@@ -339,7 +339,7 @@ async function startLocalStack(app, status = () => {}) {
 
     // 6. Backend — Electron's own binary in Node mode, so no separate
     // runtime ships with the app.
-    status("Starting Mike services…");
+    status("Iniciando serviços DZ23 Jurídico.IA…");
     assertBackendNodeSupported(paths.backendDir);
     const soffice = findSoffice();
     spawnService("backend", process.execPath,

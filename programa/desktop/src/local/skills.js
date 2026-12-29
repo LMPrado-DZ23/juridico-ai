@@ -5,7 +5,7 @@ const { createHash } = require("node:crypto");
 function verifiedAsset(bytes, asset) {
   if (bytes.length !== asset.size_bytes ||
       createHash("sha256").update(bytes).digest("hex") !== asset.content_hash) {
-    throw new Error("A bundled skill asset failed its integrity check. Reinstall Mike.");
+    throw new Error("Um recurso de skill integrado falhou na verificação de integridade. Reinstale o DZ23 Jurídico.IA.");
   }
 }
 
@@ -42,11 +42,11 @@ async function installBundledSkills({ client, backendDir, storageRoot }) {
   try {
     document = JSON.parse(await fs.readFile(path.join(directory, "catalog.json"), "utf8"));
   } catch {
-    throw new Error("The offline skill catalog is missing. Rebuild or reinstall Mike.");
+    throw new Error("O catálogo offline de skills não foi encontrado. Recompile ou reinstale o DZ23 Jurídico.IA.");
   }
   if (document.format_version !== 1 || !/^[0-9a-f]{40}$/.test(document.source_commit) ||
       !Array.isArray(document.skills) || !document.skills.length) {
-    throw new Error("The bundled skill catalog is invalid. Reinstall Mike.");
+    throw new Error("O catálogo integrado de skills é inválido. Reinstale o DZ23 Jurídico.IA.");
   }
   const installed = await client.query(
     "select count(*)::int as count from public.mike_skills where active and source_commit = $1",
@@ -57,13 +57,13 @@ async function installBundledSkills({ client, backendDir, storageRoot }) {
   const skills = [];
   for (const skill of document.skills) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill.skill_key) || !Array.isArray(skill.assets)) {
-      throw new Error("The bundled skill entry is invalid. Reinstall Mike.");
+      throw new Error("A entrada de skill integrada é inválida. Reinstale o DZ23 Jurídico.IA.");
     }
     const assets = [];
     for (const asset of skill.assets) {
       if (!/^[0-9a-f]{64}$/.test(asset.content_hash) || typeof asset.filename !== "string" ||
           !asset.filename || asset.filename.startsWith(".") || /[/\\\0]/.test(asset.filename)) {
-        throw new Error("The bundled skill asset path is invalid. Reinstall Mike.");
+      throw new Error("O caminho do recurso de skill integrado é inválido. Reinstale o DZ23 Jurídico.IA.");
       }
       const bytes = await fs.readFile(path.join(directory, "assets", asset.content_hash));
       verifiedAsset(bytes, asset);

@@ -269,7 +269,7 @@ describe("LoginPage", () => {
         (window as unknown as Record<string, unknown>).mikeDesktop = {
             guestCredentials: () =>
                 Promise.resolve({
-                    email: "guest@mike.local",
+                    email: "convidado@dz23.local",
                     password: "per-install-secret",
                 }),
         };
@@ -283,7 +283,7 @@ describe("LoginPage", () => {
         await user.click(button);
 
         expect(login).toHaveBeenCalledWith(
-            "guest@mike.local",
+            "convidado@dz23.local",
             "per-install-secret",
         );
         expect(signup).not.toHaveBeenCalled();
@@ -298,7 +298,7 @@ describe("LoginPage", () => {
         (window as unknown as Record<string, unknown>).mikeDesktop = {
             guestCredentials: () =>
                 Promise.resolve({
-                    email: "guest@mike.local",
+                    email: "convidado@dz23.local",
                     password: "per-install-secret",
                 }),
         };
@@ -321,7 +321,7 @@ describe("LoginPage", () => {
 
         // Sign-up takes no password; the session it returns sets the
         // guest's, so the next click logs in with it.
-        expect(signup).toHaveBeenCalledWith("guest@mike.local");
+        expect(signup).toHaveBeenCalledWith("convidado@dz23.local");
         expect(updateAuthPassword).toHaveBeenCalledWith("per-install-secret");
         expect(updateAuthPassword.mock.invocationCallOrder[0]).toBeGreaterThan(
             signup.mock.invocationCallOrder[0],
@@ -333,7 +333,7 @@ describe("LoginPage", () => {
     it("does not register an account after a network failure", async () => {
         window.mikeDesktop = {
             guestCredentials: async () => ({
-                email: "guest@mike.local",
+                email: "convidado@dz23.local",
                 password: "secret",
             }),
         };
@@ -349,7 +349,7 @@ describe("LoginPage", () => {
         );
         login.mockResolvedValueOnce({ user: { id: "guest-1" } });
         await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-        expect(login).toHaveBeenLastCalledWith("guest@mike.local", "secret");
+        expect(login).toHaveBeenLastCalledWith("convidado@dz23.local", "secret");
         expect(signup).not.toHaveBeenCalled();
         expect(push).toHaveBeenCalledWith("/assistant");
     });

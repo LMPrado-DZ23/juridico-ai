@@ -41,7 +41,7 @@ function signJwt(payload, secret) {
 // whoever can read this file can read pgdata anyway).
 function mintGuestCredentials() {
   return {
-    guestEmail: "guest@mike.local",
+    guestEmail: "convidado@dz23.local",
     guestPassword: crypto.randomBytes(18).toString("base64url"),
   };
 }
@@ -52,7 +52,7 @@ function mintSecrets() {
   // 10 years: these are role keys (like Supabase's anon/service keys), not
   // session tokens — sessions come from GoTrue with a normal short expiry.
   const exp = now + 10 * 365 * 24 * 3600;
-  const claims = (role) => ({ iss: "mike-local", role, iat: now, exp });
+  const claims = (role) => ({ iss: "dz23-local", role, iat: now, exp });
   return {
     version: 1,
     jwtSecret,
