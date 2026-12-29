@@ -10,7 +10,7 @@ Não executar os scripts Bash de empacotamento macOS no Windows. A preparação 
 
 | Componente | Versão/origem fixada | Evidência inicial |
 |---|---|---|
-| PostgreSQL | `@embedded-postgres/windows-x64@17.10.0-beta.17`, registro npm | SHA-512 conferido; binário informa PostgreSQL 17.10, exit 0 |
+| PostgreSQL | `@embedded-postgres/windows-x64@17.11.0-beta.19`, registro npm | SHA-512 conferido no registro; binário será conferido no CI; atualização de patch para investigar falha do PostgreSQL no runner Windows |
 | PostgREST | release oficial `v14.12`, Windows x86-64 | SHA-256 conferido; versão executada com as DLLs do pacote PostgreSQL, exit 0 |
 | Go | distribuição oficial `go1.25.8.windows-amd64.zip` | SHA-256 conferido; `go version` informa 1.25.8 Windows/amd64 |
 | GoTrue | `supabase/auth`, commit `4fa66ba71d8c55b5c95cd5635766ed8bbae6d96a` | Commit e licença MIT conferidos; compilação Windows com CGO desligado aprovada após patch de compatibilidade descrito abaixo |

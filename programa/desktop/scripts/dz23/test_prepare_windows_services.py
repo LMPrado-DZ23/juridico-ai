@@ -373,10 +373,12 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(set(pins), {"go", "postgrest", "postgres"})
         self.assertEqual(pins["go"].digest, "8d4ed9a270b33df7a6d3ff3a5316e103e0042fcc4f0c9a80e40378700bab6794")
         self.assertEqual(pins["postgrest"].digest, "0265772defae0fc24615ccb1e5a40c3f81d59f8f2fbc57ab20ac8e1d1aa7d0a3")
-        self.assertEqual(pins["postgres"].digest, "q6xIETTkv67i1QlTWz1LAKb3Z+vG2V3qrp+BjLEWhCQ9jE4hbbsQ/J/3wiOPFLJbuwak7CfHC9EUJG7txAbGKw==")
+        self.assertEqual(pins["postgres"].digest, "z1/SIyBulCYPWYsLWDkgniAYqSd2KBc48zwPOPpyu2YGYIoQ5kRCU6bEJ2q/lcsBuseAdWAn1lBg7KiI/pIg4Q==")
         source = SCRIPT.parent.parent / "fetch-local-stack.sh"
         shell = source.read_text(encoding="utf-8")
-        self.assertIn(f'PG_NPM_VERSION="{pins["postgres"].version}"', shell)
+        # Windows and Darwin use independently verified native artifacts; a
+        # Windows-only patch update must not silently rewrite the Darwin pin.
+        self.assertIn('PG_NPM_VERSION="17.10.0-beta.17"', shell)
         self.assertIn(f'POSTGREST_VERSION="{pins["postgrest"].version}"', shell)
         self.assertIn('GOTRUE_COMMIT="4fa66ba71d8c55b5c95cd5635766ed8bbae6d96a"', shell)
 
