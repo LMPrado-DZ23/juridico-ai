@@ -28,7 +28,7 @@ Dois agentes independentes inspecionaram origem/portabilidade e API/CI, sem edit
 
 O aviso de depreciação `anyio.abc.BlockingPortal` permanece. Uma primeira execução apresentou erro de limpeza de temporário no encerramento; a repetição com diretório exclusivo terminou com exit 0 sem esse erro. Não foi atribuída causa definitiva ao temporário anterior.
 
-Qwen aprovou duas rodadas sem alto/crítico. Recomendações incorporadas: exclusão explícita do marcador e registro dos comandos. Revalidação Qwen final aprovada; Antigravity pendente. CI do novo commit pendente. Percentual indisponível até a AP-10. Prazo da Etapa 0: 10 dias de trabalho [H], sujeito à viabilidade Windows; sem previsão validada para toda a missão.
+Qwen aprovou duas rodadas sem alto/crítico. Recomendações incorporadas: exclusão explícita do marcador e registro dos comandos. Revalidação Qwen final aprovada; Antigravity sem parecer válido após duas tentativas, exit 3; integração em fase/app pendente. CI do novo commit pendente. Percentual indisponível até a AP-10. Prazo da Etapa 0: 10 dias de trabalho [H], sujeito à viabilidade Windows; sem previsão validada para toda a missão.
 
 ## Verificações complementares após revisão
 

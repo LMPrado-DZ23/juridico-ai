@@ -7,7 +7,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 
 | Fatia | Estado | Evidência (comando, resultado e commit) | Revisões |
 |---|---|---|---|
-| AP-00 Conferir a pasta | 🌗 | Base `f74129f`: plano 8/8; API local 42/42; Ruff aprovado, 39 arquivos formatados; CI da base [52411703446](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52411703446) verde. ZIP: 2.997 arquivos idênticos à origem. Coleta unitária do CI ampliada; aguarda CI do novo commit. | Dois agentes de inspeção; Qwen e Antigravity pendentes. |
+| AP-00 Conferir a pasta | 🌗 | Correção `426c8b7`; base `f74129f`: plano 8/8; API local 42/42; Ruff aprovado, 39 arquivos formatados; CI da base [52411703446](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52411703446) verde. ZIP: 2.997 arquivos idênticos à origem. Coleta unitária do CI ampliada; aguarda CI do novo commit. | Qwen aprovado em duas rodadas; Antigravity sem parecer após duas tentativas (exit 3). Integração pendente. |
 
 ## Portões
 
