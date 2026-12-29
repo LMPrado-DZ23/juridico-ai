@@ -3,9 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DZ23ProgramShell } from "./DZ23ProgramShell";
 
-const { createProject, listProjects } = vi.hoisted(() => ({ createProject: vi.fn(), listProjects: vi.fn() }));
+const { createProject, getProjectDirectoryLevel, listProjects } = vi.hoisted(() => ({ createProject: vi.fn(), getProjectDirectoryLevel: vi.fn(), listProjects: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({
     createProject,
+    getProjectDirectoryLevel,
     listProjects,
     uploadProjectDocuments: vi.fn(),
 }));
@@ -15,6 +16,8 @@ describe("DZ23ProgramShell", () => {
         createProject.mockReset();
         listProjects.mockReset();
         listProjects.mockResolvedValue([]);
+        getProjectDirectoryLevel.mockReset();
+        getProjectDirectoryLevel.mockResolvedValue({ documents: [], folders: [], documentsHasMore: false });
         createProject.mockResolvedValue({ id: "case-local-1", name: "Cliente de teste contra Parte de teste" });
     });
     it("navega do primeiro uso até o fluxo do caso e mantém travas humanas", async () => {
