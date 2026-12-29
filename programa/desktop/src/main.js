@@ -40,7 +40,7 @@ const PROBE_TIMEOUT_MS = 5_000;
 // ---------------------------------------------------------------------------
 // Settings — a plain JSON file in userData. Deliberately no dependency: the
 // shell stores two things (server URL, window bounds) and a schema-less file
-// keeps the prototype inspectable (~/Library/Application Support/Mike/).
+// keeps the prototype inspectable (~/Library/Application Support/DZ23 Jurídico.IA/).
 // ---------------------------------------------------------------------------
 
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
@@ -992,14 +992,22 @@ function buildMenu(url = "") {
 
 // Test seam: relocate userData BEFORE the single-instance lock and any window
 // bounds are read/written. Without it an e2e run would fight the developer's
-// own running Mike.app for the instance lock (and lose, quitting instantly)
+// own running DZ23.app for the instance lock (and lose, quitting instantly)
 // and would read/write their real window bounds. Must precede requestSingle-
 // InstanceLock — the lock lives in userData.
-// The app is named MikeOSS, but its data stays in the "Mike" folder that
-// existing installations already use.
+// New installations use the DZ23 folder. An existing legacy Mike folder is
+// reused only when no DZ23 folder exists, so a rebrand never strands data or
+// silently copies a potentially large/private workspace.
+function defaultUserDataPath() {
+  const appData = app.getPath("appData");
+  const dz23 = path.join(appData, "DZ23 Jurídico.IA");
+  const legacy = path.join(appData, "Mike");
+  return fs.existsSync(dz23) || !fs.existsSync(legacy) ? dz23 : legacy;
+}
+
 app.setPath(
   "userData",
-  process.env.MIKE_USER_DATA_DIR || path.join(app.getPath("appData"), "Mike"),
+  process.env.MIKE_USER_DATA_DIR || defaultUserDataPath(),
 );
 
 // One dock icon, one window; a second launch focuses the first instance.

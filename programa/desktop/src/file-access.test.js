@@ -23,14 +23,14 @@ const failing = (code) => () => {
 // What saveSettings does with a patch: merge, then drop undefined keys.
 const merged = (settings, patch) => JSON.parse(JSON.stringify({ ...settings, ...patch }));
 
-test("the proposed folder is Mike in the home folder", () => {
-  assert.equal(defaultSaveFolder({ home: "/Users/sam", env: {} }), path.join("/Users/sam", "Mike"));
+test("the proposed folder is DZ23 in the home folder", () => {
+  assert.equal(defaultSaveFolder({ home: "/Users/sam", env: {} }), path.join("/Users/sam", "DZ23 Jurídico.IA"));
 });
 
 test("under a test profile the proposed folder stays inside it, never the real home", () => {
   assert.equal(
     defaultSaveFolder({ home: "/Users/sam", env: { MIKE_USER_DATA_DIR: "/tmp/profile" } }),
-    path.join("/tmp/profile", "home", "Mike"),
+    path.join("/tmp/profile", "home", "DZ23 Jurídico.IA"),
   );
   assert.equal(
     defaultSaveFolder({ home: "/Users/sam", env: { MIKE_USER_DATA_DIR: "/tmp/profile", MIKE_DOWNLOAD_DIR: "/tmp/artifacts/downloads" } }),
@@ -41,16 +41,16 @@ test("under a test profile the proposed folder stays inside it, never the real h
 test("a chosen folder is recorded with its time, replacing the old Downloads answer", () => {
   const now = new Date("2026-12-04T10:00:00Z");
   const before = { serverUrl: "x", downloadsAccess: { outcome: "granted" }, saveFolderProblem: { path: "/old", code: "EPERM" } };
-  const after = merged(before, saveFolderPatch("/Users/sam/Mike", now));
-  assert.deepEqual(after, { serverUrl: "x", saveFolder: { path: "/Users/sam/Mike", decidedAt: "2026-12-04T10:00:00.000Z" } });
-  assert.equal(recordedSaveFolder(after), "/Users/sam/Mike");
+  const after = merged(before, saveFolderPatch("/Users/sam/DZ23 Jurídico.IA", now));
+  assert.deepEqual(after, { serverUrl: "x", saveFolder: { path: "/Users/sam/DZ23 Jurídico.IA", decidedAt: "2026-12-04T10:00:00.000Z" } });
+  assert.equal(recordedSaveFolder(after), "/Users/sam/DZ23 Jurídico.IA");
   assert.equal(recordedSaveFolder({}), null);
   assert.equal(recordedSaveFolder({ saveFolder: { path: "relative/Mike" } }), null);
   assert.throws(() => saveFolderPatch("Mike"), /absolute path/);
 });
 
 test("the screen stays due until a folder and the login choice are recorded", () => {
-  const folder = saveFolderPatch("/Users/sam/Mike");
+  const folder = saveFolderPatch("/Users/sam/DZ23 Jurídico.IA");
   const login = loginChoicePatch(true);
   assert.equal(fileAccessScreenDue({}, "darwin"), true);
   assert.equal(fileAccessScreenDue(folder, "darwin"), true);
@@ -63,8 +63,8 @@ test("the screen stays due until a folder and the login choice are recorded", ()
 
 test("downloads save silently to the chosen folder, and to Downloads when none was chosen", () => {
   const writable = () => null;
-  assert.deepEqual(decideDownload({ folder: "/Users/sam/Mike", fallback: "/Users/sam/Downloads", writeProblem: writable }),
-    { saveTo: "folder", dir: "/Users/sam/Mike" });
+  assert.deepEqual(decideDownload({ folder: "/Users/sam/DZ23 Jurídico.IA", fallback: "/Users/sam/Downloads", writeProblem: writable }),
+    { saveTo: "folder", dir: "/Users/sam/DZ23 Jurídico.IA" });
   const unchecked = () => assert.fail("without a chosen folder nothing is checked, as before");
   assert.deepEqual(decideDownload({ folder: null, fallback: "/Users/sam/Downloads", writeProblem: unchecked }),
     { saveTo: "folder", dir: "/Users/sam/Downloads" });

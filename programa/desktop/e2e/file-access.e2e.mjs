@@ -48,7 +48,7 @@ const launch = (userData, env = {}) => launchWorkspace(userData, {
   ...env,
 });
 
-const defaultFolder = (userData) => path.join(userData, "home", "Mike");
+const defaultFolder = (userData) => path.join(userData, "home", "DZ23 Jurídico.IA");
 const loginItem = async (userData) => JSON.parse(await readFile(loginItemFile(userData), "utf8"));
 const settingsOf = async (userData) => JSON.parse(await readFile(path.join(userData, "settings.json"), "utf8"));
 const toggle = (page) => page.getByRole("checkbox", { name: OPEN_AT_LOGIN });

@@ -37,6 +37,8 @@ Checkpoint de casca DZ23 — 29/12/2026: commit `a574336` enviado para `fatia/ap
 
 Checkpoint de textos e E2E da casca — 29/12/2026: conexão, arquivos, menu e helpers E2E foram alinhados à marca DZ23, sem renomear canais IPC nem variáveis técnicas de compatibilidade. `node --check` passou nos quatro arquivos alterados e os testes nativos focais passaram 55/55 no SHA local. O instalador ainda não foi gerado nesta fatia.
 
+Checkpoint de dados locais — 29/12/2026: novas instalações usam `DZ23 Jurídico.IA` como pasta de dados e de arquivos salvos. A pasta legada `Mike` só é reutilizada quando já existe e a pasta DZ23 ainda não existe; não há cópia ou remoção automática. Testes de arquivo, runtime e serviços passaram 64/64; `node --check` do host Electron passou.
+
 ## Decisão de aceleração registrada
 
 [PR #25](https://github.com/LMPrado-DZ23/juridico-ai/pull/25), SHA `7a98e76`, somente documentação: GOAL §§4, 5 e 9. Check do plano 8/8 e CI verde no run 52421450239. PR aguarda revisões formais, sem integração. A decisão direta do dono já aplicada à AP-00: [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23) mesclado por fast-forward e enviado à fase/app no SHA `325afbb`. Main preservada. Uma fatia integrada neste ciclo; amostra insuficiente para projeção por dez fatias. AP-10: extrator em worktree separado com 27 testes reexecutados pelo orquestrador e aprovados; não equivale a matriz completa nem percentual.
