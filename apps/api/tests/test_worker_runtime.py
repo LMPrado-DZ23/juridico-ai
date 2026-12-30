@@ -76,3 +76,14 @@ def test_drain_worker_commits_each_job_and_stops_at_idle(monkeypatch):
     assert [result.status for result in results] == ["idle"]
     assert connection.commits == 1
     assert connection.rollbacks == 0
+
+
+def test_worker_runtime_rejects_unknown_kind():
+    with pytest.raises(ValueError, match="inválido"):
+        worker_runtime.run_worker_once(
+            FakeConnection(),
+            uuid4(),
+            "worker",
+            _settings(),
+            "unknown",  # type: ignore[arg-type]
+        )

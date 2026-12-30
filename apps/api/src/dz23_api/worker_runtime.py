@@ -70,6 +70,8 @@ def run_worker_once(
             connection.execute("RELEASE SAVEPOINT dz23_worker_job")
             return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
 
+    if kind != "page_processing":
+        raise ValueError(f"kind de job inválido: {kind}")
     job = claim_page_processing(connection, tenant_id, worker_id, lease_seconds)
     if job is None:
         return WorkerResult(kind, "idle")
