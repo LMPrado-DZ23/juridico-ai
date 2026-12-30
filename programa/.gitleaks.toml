@@ -49,6 +49,13 @@ description = "Historical synthetic fixtures and explicit redaction placeholders
 regexes = [
     '''^synthetic-secret-12345678901234567890$''',
     '''^f2-04-reconcile-01$''',
+    '''^f2-02-idempotency-01$''',
+    '''^f2-02-idempotency-02$''',
+    '''^f2-02-cross-tenant-01$''',
+    '''^f2-02-invalid-name$''',
+    '''^f2-02-missing-part$''',
+    '''^f2-03-presign-01$''',
+    '''^RLS/isolamento$''',
     '''^test-secret-that-is-long-enough-123456$''',
     '''^abc123def456ghi$''',
     '''^ghp_abcdefghijklmnopqrstuvwxyz123456$''',
