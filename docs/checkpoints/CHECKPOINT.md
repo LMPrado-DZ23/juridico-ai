@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** percentual indisponível até a AP-10. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-05 (prova em Windows limpo). AP-02, AP-03 e AP-04 estão integradas na `fase/app`; G-BASE continua aberto até AP-05/AP-06 e revisões humanas obrigatórias.
+**Fatia atual:** AP-05 (prova em Windows limpo). AP-02, AP-03, AP-04 e a preparação de empacotamento da AP-05 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até a prova funcional limpa do RQ-136, AP-06 e revisões humanas obrigatórias.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
@@ -12,6 +12,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | AP-02 Serviços Windows | 🌗 | Serviços nativos integrados ao Electron com `STORAGE_DRIVER=fs`, empacotamento `extraResources`, loopback e parada controlada; CI Windows real `52753386432` e Backend gates `52753386390` PASS no SHA `5799dbea`. A revisão do Qwen não encontrou crítico/alto, mas ficou restrita pelo limite para segredo/binários; Antigravity indisponível em headless; revisor independente marcou NOT_VERIFIED e registrou dois médios operacionais. G-BASE permanece aberto até as demais fatias e abertura pelo dono. | Qwen APROVADO COM RESTRIÇÃO; Antigravity NOT_AVAILABLE; revisão independente NOT_VERIFIED. Não declarar AP-02 homologada nem G-BASE fechado. |
 | AP-03 Saída externa fechada | 🌗 em andamento | Bloqueio server-side de pesquisa web, MCP, CourtListener, Google Drive/Workspace/Gmail/Calendar e federação corporativa no primeiro desktop; execução aprovada, chamadas diretas, jobs, preferências e runtime também são fechados. Suíte nativa local: 95 PASS, 5 skips previstos, 0 falhas. CI e Qwen do delta próprio passaram; portão formal aguarda Antigravity/Claude. |
 | AP-04 Marca e instalador Windows | ✅ integrada provisoriamente | PR #32, SHA `fd9dc244`; CI da fatia verde: `52761948204` (instalador/auditoria), `52761948202` (serviços Windows) e `52761948267` (Backend gates). A `fase/app` recebeu a fatia por fast-forward e foi enviada no mesmo SHA; o instalador foi gerado e auditado no Windows hospedado. | Qwen, Antigravity e Claude do portão: ainda não fechados; Antigravity indisponível em headless. Não declarar G-BASE ou AP-04 homologados. |
+| AP-05 Preparar empacotamento Windows | 🌗 integrada provisoriamente | PR #61, SHA `ab576e4a`; `fase/app` recebeu fast-forward e foi enviada no mesmo SHA. CI verde no Windows: serviços nativos `52770736608`, desktop `52770736662` (testes, instalador e auditoria), Backend gates `52770736879`. O pacote carrega PostgreSQL EDB, PostgREST, GoTrue e avisos de licença verificados; a prova RQ-136 em Windows limpo ainda não foi executada. | Qwen adversarial final aprovado; Antigravity indisponível em headless; Claude pendente. Não declarar AP-05/G-BASE homologados. |
 
 ## Portões
 
@@ -31,7 +32,7 @@ O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, so
 
 ## Previsão revisada por dia
 
-Avaliação de 30/12/2026: AP-04 integrada na `fase/app` no SHA `fd9dc244`, com os três workflows da fase verdes (`52763165004`, `52763165014`, `52763165020`). Percentual oficial: **indisponível até AP-10**, sem numerador/denominador válido antes da matriz. Estimativa do próximo passo: AP-05 ainda não tem prazo calculável sem a prova em Windows limpo; referência da Etapa 0 permanece 10 dias de trabalho [H], sem converter para dias restantes. Risco principal: prova do dono em Windows limpo, revisões formais pendentes e os dois riscos médios documentados na AP-02 (segredos locais em JSON protegido por ACL e recuperação de lock/pidfile após crash).
+Avaliação de 30/12/2026: AP-05 de empacotamento integrada provisoriamente na `fase/app` no SHA `ab576e4a`, com CI verde no Windows e backend (`52770736608`, `52770736662`, `52770736879`). Percentual oficial: **indisponível até AP-10**, sem numerador/denominador válido antes da matriz. Estimativa do próximo passo: a prova funcional RQ-136 e a AP-06 ainda não têm prazo calculável sem execução no ambiente limpo; referência da Etapa 0 permanece 10 dias de trabalho [H], sem converter para dias restantes. Risco principal: prova limpa com 20/20 perguntas, reinício/queda/offline, revisões formais pendentes e os dois riscos médios documentados na AP-02 (segredos locais em JSON protegido por ACL e recuperação de lock/pidfile após crash).
 
 Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
 
