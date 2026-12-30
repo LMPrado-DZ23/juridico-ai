@@ -54,12 +54,15 @@ jobs:
           Push-Location programa
           try {
             bash desktop/scripts/build-local-stack.sh
+            if ($LASTEXITCODE -ne 0) { throw "build-local-stack.sh falhou com código $LASTEXITCODE." }
           } finally { Pop-Location }
           pwsh -NoProfile -File programa/desktop/scripts/dz23/build-windows-local-stack.ps1 `
             -Prepared $prepared -Cache $cache -AuthDestination $auth
+          if ($LASTEXITCODE -ne 0) { throw "build-windows-local-stack.ps1 falhou com código $LASTEXITCODE." }
           Push-Location programa
           try {
             bash desktop/scripts/stage-local-stack.sh
+            if ($LASTEXITCODE -ne 0) { throw "stage-local-stack.sh falhou com código $LASTEXITCODE." }
           } finally { Pop-Location }
 
       - name: Run desktop tests
