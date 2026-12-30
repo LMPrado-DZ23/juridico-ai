@@ -27,11 +27,33 @@ class Migration:
 
 _MIGRATION_NAME = re.compile(r"^(?P<version>\d{3})_(?P<name>[a-z0-9][a-z0-9_]+)\.up\.sql$")
 _FORBIDDEN_SQL = re.compile(
-    r"\bTRUNCATE\s+(?:TABLE|ONLY)\b|\b(?:VACUUM|REINDEX)\b|\bDELETE\s+FROM\b|"
-    r"\bDROP\s+(?:TABLE|SCHEMA|DATABASE|SEQUENCE|TYPE|FUNCTION|VIEW)\b|"
-    r"\bALTER\s+TABLE\b[^;]*\bDROP\s+(?:COLUMN|CONSTRAINT)\b",
+    r"\bTRUNCATE\s+(?!ON\b)|\b(?:VACUUM|REINDEX)\b|\bDELETE\s+FROM\b|"
+    r"\bDROP\s+(?:TABLE|SCHEMA|DATABASE|SEQUENCE|TYPE|FUNCTION|VIEW|INDEX|"
+    r"MATERIALIZED\s+VIEW|FOREIGN\s+TABLE|EXTENSION|ROLE|USER|GROUP|DOMAIN|"
+    r"PROCEDURE|ROUTINE|RULE|OWNED)\b|\bALTER\s+TABLE\b[^;]*\bDROP\b|"
+    r"\bALTER\s+(?:TYPE|TABLE)\b[^;]*\b(?:RENAME|DROP|DISABLE\s+ROW\s+LEVEL\s+"
+    r"SECURITY|NO\s+FORCE\s+ROW\s+LEVEL\s+SECURITY)\b|"
+    r"\b(?:REVOKE|COMMIT|ROLLBACK)\b|\bEXECUTE\s+(?!FUNCTION\b|PROCEDURE\b)|"
+    r"\bGRANT\b[^;]*\bTO\s+PUBLIC\b|\b(?:SET\s+(?:ROLE|SESSION\s+"
+    r"AUTHORIZATION)|BYPASSRLS)\b",
     re.IGNORECASE | re.DOTALL,
 )
+
+
+def validate_migration_sql(sql: str, name: str = "migration") -> None:
+    """Recusa operações de dados/estrutura que não são aditivas.
+
+    O repositório já usa ``DROP POLICY IF EXISTS`` e ``DROP TRIGGER IF EXISTS``
+    para recriar controles dentro da mesma transação; esses dois comandos não
+    são tratados como remoção de dados. SQL dinâmico e comandos de transação
+    ficam proibidos. A revisão final ainda deve conferir cada migration real.
+    """
+
+    if _FORBIDDEN_SQL.search(sql):
+        raise MigrationValidationError(
+            f"{name} contém operação destrutiva; crie uma decisão e uma fatia própria "
+            "antes de alterar dados/estrutura"
+        )
 
 
 def discover_migrations(directory: Path) -> tuple[Migration, ...]:
@@ -58,16 +80,15 @@ def discover_migrations(directory: Path) -> tuple[Migration, ...]:
         )
 
     versions = [migration.version for migration in migrations]
-    if len(versions) != len(set(versions)):
-        raise MigrationValidationError("versões de migration duplicadas")
     if not migrations:
         raise MigrationValidationError("nenhuma migration .up.sql encontrada")
+    if len(versions) != len(set(versions)):
+        raise MigrationValidationError("versões de migration duplicadas")
+    expected_versions = list(range(versions[0], versions[-1] + 1))
+    if versions != expected_versions:
+        raise MigrationValidationError("lacuna na sequência de versões de migration")
     for migration in migrations:
-        if _FORBIDDEN_SQL.search(migration.sql):
-            raise MigrationValidationError(
-                f"migration {migration.path.name} contém operação destrutiva; "
-                "crie uma decisão e uma fatia própria antes de alterar dados/estrutura"
-            )
+        validate_migration_sql(migration.sql, migration.path.name)
     return tuple(sorted(migrations, key=lambda item: item.version))
 
 
@@ -88,7 +109,8 @@ def pending_migrations(
     if not pending:
         return ()
     expected = migrations[0].version if not applied_versions else max(applied_versions) + 1
-    if pending[0].version != expected:
+    expected_applied = set(range(migrations[0].version, expected))
+    if applied_versions != expected_applied or pending[0].version != expected:
         raise MigrationValidationError(
             f"lacuna de migration: esperada {expected:03d}, encontrada {pending[0].version:03d}"
         )
@@ -96,7 +118,7 @@ def pending_migrations(
 
 
 LEDGER_SQL = """
-CREATE TABLE IF NOT EXISTS dz23_schema_migrations (
+CREATE TABLE IF NOT EXISTS public.dz23_schema_migrations (
     version integer PRIMARY KEY CHECK (version > 0),
     name text NOT NULL,
     checksum_sha256 text NOT NULL,
