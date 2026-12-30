@@ -14,6 +14,7 @@ import {
     type WebSearchResult,
 } from "../../../../lib/webSearch";
 import { spotlight } from "../contextBuilders";
+import { desktopExternalConnectionsAllowed } from "../../../../lib/desktop";
 
 type WebLimits = { searches: number; reads: number };
 
@@ -414,6 +415,16 @@ export function runWebToolCall(
     call: NormalizedToolCall,
     ctx: WebToolContext,
 ): Promise<WebToolResult> {
+    if (!desktopExternalConnectionsAllowed()) {
+        const url = typeof call.input.url === "string" ? call.input.url : "";
+        return Promise.resolve(failure(
+            call.name === WEB_TOOL_NAMES.search
+                ? { type: "web_search", search_id: call.id, query: "", results: [] }
+                : { type: "web_read", read_id: call.id, url },
+            call.name === WEB_TOOL_NAMES.search ? "failed" : "unreadable",
+            stopUsingTool("A pesquisa na internet está desativada nesta instalação local."),
+        ));
+    }
     return call.name === WEB_TOOL_NAMES.search
         ? runSearch(call, ctx)
         : runRead(call, ctx);

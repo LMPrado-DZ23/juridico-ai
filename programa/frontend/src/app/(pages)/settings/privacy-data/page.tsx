@@ -98,7 +98,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download assistant, Word add-in and tabular review chat history as JSON.",
     action: "export your chats",
-    fallbackFilename: "mike-chat-export.json",
+    fallbackFilename: "dz23-chat-export.json",
   },
   {
     type: "projects",
@@ -106,7 +106,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download the projects you own, with their folders, sharing, and document details and version history, as JSON.",
     action: "export your projects",
-    fallbackFilename: "mike-projects-export.json",
+    fallbackFilename: "dz23-projects-export.json",
   },
   {
     type: "library",
@@ -114,7 +114,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download the files and templates in your library, with their folders and version history, as JSON.",
     action: "export your library",
-    fallbackFilename: "mike-library-export.json",
+    fallbackFilename: "dz23-library-export.json",
   },
   {
     type: "tabular-reviews",
@@ -122,7 +122,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download all owned tabular reviews, cells, rows, sharing, and review chat records as JSON.",
     action: "export your tabular reviews",
-    fallbackFilename: "mike-tabular-reviews-export.json",
+    fallbackFilename: "dz23-tabular-reviews-export.json",
   },
   {
     type: "playbooks",
@@ -130,7 +130,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download the playbooks you created, with their reference document details, sharing, review history and imports, as JSON.",
     action: "export your playbooks",
-    fallbackFilename: "mike-playbooks-export.json",
+    fallbackFilename: "dz23-playbooks-export.json",
   },
   {
     type: "skills",
@@ -140,7 +140,7 @@ const EXPORT_ROWS: ExportRow[] = [
         ? "Download the skills you created, with their assets and sharing, and your quick actions and skill settings, as JSON."
         : "Download the skills you created, with their assets and sharing, as JSON.",
     action: "export your skills",
-    fallbackFilename: "mike-skills-export.json",
+    fallbackFilename: "dz23-skills-export.json",
   },
   {
     type: "memory-zip",
@@ -148,7 +148,7 @@ const EXPORT_ROWS: ExportRow[] = [
     description: () =>
       "Download your app memory and every project memory you can access as Markdown files in a ZIP archive.",
     action: "export your memory",
-    fallbackFilename: "mike-memory-export.zip",
+    fallbackFilename: "dz23-memory-export.zip",
   },
 ];
 
@@ -483,7 +483,7 @@ function PrivacyData({
       const status = await getUserExportStatus(export_id);
       if (status.status === "failed") {
         throw new UserVisibleError(
-          "Mike couldn't build the export. Try again, and contact support if it keeps happening.",
+          "O DZ23 não conseguiu gerar a exportação. Tente novamente e contate o suporte se o problema continuar.",
           { retryable: true },
         );
       }
@@ -546,8 +546,8 @@ function PrivacyData({
             blob,
             filename ??
               (parts > 1
-                ? `mike-export-everything-part-${part}-of-${parts}.zip`
-                : "mike-export-everything.zip"),
+                ? `dz23-export-everything-part-${part}-of-${parts}.zip`
+                : "dz23-export-everything.zip"),
           ),
       );
     } catch (error) {
@@ -680,8 +680,8 @@ function PrivacyData({
                 <SettingsLabel>Export everything</SettingsLabel>
                 <SettingsDescription>
                   {personal
-                    ? "Download everything you own in one ZIP archive: your account, every feature above, your memory and all your files. Mike builds it for you, which can take a few minutes."
-                    : "Download everything you own in this workspace in one ZIP archive: every feature above, your memory and all your files. Mike builds it for you, which can take a few minutes."}
+                    ? "Baixe tudo o que pertence a você em um único arquivo ZIP: sua conta, os recursos acima, sua memória e seus arquivos. O DZ23 prepara o arquivo, o que pode levar alguns minutos."
+                    : "Baixe tudo o que pertence a este espaço de trabalho em um único arquivo ZIP: os recursos acima, sua memória e seus arquivos. O DZ23 prepara o arquivo, o que pode levar alguns minutos."}
                 </SettingsDescription>
               </div>
               <PillButtonUI

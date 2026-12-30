@@ -67,7 +67,7 @@ export function DocumentActions({
         if (cancelled) return;
         setSkillsError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your quick actions. Try again.",
+            fallback: "O DZ23 Jurídico.IA não conseguiu carregar suas ações rápidas. Tente novamente.",
             operation: "quick_actions.run",
           }).message,
         );

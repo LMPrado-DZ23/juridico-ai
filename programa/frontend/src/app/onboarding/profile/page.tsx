@@ -83,7 +83,7 @@ function ProfileDetailsForm({
         <OnboardingShell
             step={onboardingStepLabel(1, stepCount)}
             title="Tell us about you"
-            description="Add the details we should use across Mike."
+            description="Add the details we should use across DZ23 Jurídico.IA."
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

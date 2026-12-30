@@ -2,6 +2,7 @@
 import { McpOAuthRequiredError, loadOAuthToken, refreshOAuthAccessToken } from "../../lib/mcp/oauth";
 import { type Db, type DbJob } from "../../lib/dbq/types";
 import { log } from "../../lib/log";
+import { desktopExternalConnectionsAllowed } from "../../lib/desktop";
 
 /**
  * Refresh an MCP OAuth access token that is about to expire.
@@ -16,6 +17,7 @@ export async function handleMcpRefreshToken(
     db: Db,
     job: DbJob,
 ): Promise<void> {
+    if (!desktopExternalConnectionsAllowed()) return;
     const connectorId = job.payload.connectorId as string | undefined;
     if (!connectorId) return; // malformed payload — nothing to retry into
 

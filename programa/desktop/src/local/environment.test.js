@@ -15,6 +15,9 @@ test("local services cannot inherit cloud keys, debug logging, or telemetry from
   assert.equal(env.DOTENV_CONFIG_PATH, "/dev/null");
   assert.equal(env.SENTRY_DISABLED, "true");
   assert.equal(env.NEXT_PUBLIC_SENTRY_DISABLED, "true");
+  assert.equal(env.SSO_ENABLED, "false");
+  assert.equal(env.GOTRUE_EXTERNAL_GOOGLE_ENABLED, "false");
+  assert.equal(env.DZ23_DESKTOP_EXTERNALS, "disabled");
   for (const key of ["OPENAI_API_KEY", "SENTRY_DSN", "OLLAMA_BASE_URL", "LOG_RAW_LLM_STREAM", "NODE_OPTIONS", "HTTP_PROXY"]) {
     assert.equal(env[key], undefined);
   }

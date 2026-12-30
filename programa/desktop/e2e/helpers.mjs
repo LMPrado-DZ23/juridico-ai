@@ -28,16 +28,16 @@ export const MAC_DIST_DIR = process.arch === "arm64" ? "mac-arm64" : "mac";
 export function packagedAppBinary(desktopDir) {
   if (process.platform === "win32") {
     const directory = process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`;
-    return path.join(desktopDir, "dist", directory, "MikeOSS.exe");
+    return path.join(desktopDir, "dist", directory, "DZ23 Jurídico.IA.exe");
   }
   return path.join(
     desktopDir,
     "dist",
     MAC_DIST_DIR,
-    "MikeOSS.app",
+    "DZ23 Jurídico.IA.app",
     "Contents",
     "MacOS",
-    "MikeOSS",
+    "DZ23 Jurídico.IA",
   );
 }
 
@@ -54,11 +54,11 @@ export const LAUNCH_ARGS = process.platform === "darwin" ? ["-ApplePersistenceIg
 // MIKE_USER_DATA_DIR; "Choose folder…" answers from MIKE_E2E_PICK_FOLDER; the
 // login item is a file named by MIKE_E2E_LOGIN_ITEM, or memory
 // (desktop/src/file-access.js, desktop/src/login-item.js).
-export const FILE_ACCESS_HEADING = "Set up Mike on this Mac";
-export const FILE_ACCESS_REVISIT_HEADING = "Mike on this Mac";
-export const FILE_ACCESS_CONTINUE = "Continue";
-export const CHOOSE_FOLDER = "Choose folder…";
-export const OPEN_AT_LOGIN = "Open Mike when you log in";
+export const FILE_ACCESS_HEADING = "Configurar o DZ23 neste computador";
+export const FILE_ACCESS_REVISIT_HEADING = "DZ23 neste computador";
+export const FILE_ACCESS_CONTINUE = "Continuar";
+export const CHOOSE_FOLDER = "Escolher pasta…";
+export const OPEN_AT_LOGIN = "Abrir o DZ23 ao entrar no sistema";
 
 /** Continue on the set-up screen, which must be showing. */
 export async function continueSetup(page) {

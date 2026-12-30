@@ -79,7 +79,7 @@ describe("SsoLoginPage", () => {
         await user.click(screen.getByRole("button", { name: "Continue" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         );
         await user.click(screen.getByRole("button", { name: "Retry" }));
         expect(startSso).toHaveBeenCalledTimes(2);

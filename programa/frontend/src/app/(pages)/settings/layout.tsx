@@ -52,7 +52,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "personalisation",
                 label: "Personalisation",
-                description: "Your background, and how Mike shapes its answers.",
+                description: "Your background, and how DZ23 Jurídico.IA shapes its answers.",
                 href: "/settings/personalisation",
                 icon: PersonalisationSkeuoIcon,
             },
@@ -73,7 +73,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "my-activity",
                 label: "My Activity",
-                description: "A log of what you have done in Mike.",
+                description: "A log of what you have done in DZ23 Jurídico.IA.",
                 href: "/settings/my-activity",
                 icon: ActivitySkeuoIcon,
             },
@@ -96,14 +96,14 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "memory",
                 label: "Memory",
-                description: "What Mike remembers about you, and whether it remembers at all.",
+                description: "O que a Sofia IA lembra sobre você e se essa memória está ativa.",
                 href: "/settings/memory",
                 icon: MemorySkeuoIcon,
             },
             {
                 id: "connectors",
                 label: "Connectors",
-                description: "The data sources and tools Mike can use in this workspace.",
+                description: "The data sources and tools DZ23 Jurídico.IA can use in this workspace.",
                 href: "/settings/connectors",
                 icon: ConnectorSkeuoIcon,
             },
@@ -117,7 +117,7 @@ const GROUPS: SettingsSectionGroup[] = [
             {
                 id: "models",
                 label: "Model Preferences",
-                description: "The models Mike uses for titles, reviews, memory and subagents.",
+                description: "Os modelos que o DZ23 usa para títulos, revisões, memória e subagentes.",
                 href: "/settings/models",
                 icon: ModelsSkeuoIcon,
             },
