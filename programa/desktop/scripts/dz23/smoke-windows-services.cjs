@@ -83,7 +83,9 @@ function sanitizeDiagnosticText(text) {
     .replace(/\b(password|passwd|secret|token|api[_-]?key|authorization)\b\s*[:=]\s*[^\s,;]+/gi, '$1=[REDACTED]')
     .replace(/https?:\/\/[^\s"']+/gi, '[URL]')
     .replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[EMAIL]')
-    .replace(/(?:[A-Za-z]:\\|\\\\)[^\s"']+/g, '[PATH]')
+    // Captura caminhos Windows com espaços até um delimitador de log; é mais
+    // seguro consumir demais do que publicar o trecho restante do caminho.
+    .replace(/(?:[A-Za-z]:\\|\\\\)[^\r\n,;"']+/g, '[PATH]')
     .replace(/\b[0-9a-f]{32,}\b/gi, '[HEX]')
     .replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/gi, '[ID]')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')

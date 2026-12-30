@@ -26,12 +26,13 @@ function stackPaths(app) {
   const base = app.isPackaged
     ? path.join(process.resourcesPath, "local-stack")
     : path.join(repoRoot, "desktop", "local-stack");
+  const executableSuffix = process.platform === "win32" ? ".exe" : "";
   return {
     bin: path.join(base, "bin"),
     pgBin: path.join(base, "bin", "pg", "bin"),
-    gotrue: path.join(base, "bin", "gotrue"),
+    gotrue: path.join(base, "bin", `gotrue${executableSuffix}`),
     gotrueMigrations: path.join(base, "bin", "gotrue-migrations"),
-    postgrest: path.join(base, "bin", "postgrest"),
+    postgrest: path.join(base, "bin", `postgrest${executableSuffix}`),
     backendDir: app.isPackaged
       ? path.join(base, "app", "backend")
       : path.join(repoRoot, "backend"),
