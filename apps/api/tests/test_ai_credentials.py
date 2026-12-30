@@ -85,8 +85,6 @@ def test_rejects_full_key_returned_by_payload_shape(catalog):
 
 def test_rejects_invalid_vault_reference_without_accepting_secret(catalog):
     with pytest.raises(ValidationError) as error:
-        create_reference(
-            _payload(vault_ref="full-value-is-not-a-vault-reference"), catalog=catalog
-        )
+        create_reference(_payload(vault_ref="full-value-is-not-a-vault-reference"), catalog=catalog)
 
     assert "full-value-is-not-a-vault-reference" not in str(error.value)
