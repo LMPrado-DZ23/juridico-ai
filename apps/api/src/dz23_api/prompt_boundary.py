@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 MAX_EXCERPT_BYTES = 100_000
@@ -21,8 +22,14 @@ class GroundedExcerpt:
 def _as_untrusted_text(text: str) -> str:
     # A troca impede que conteúdo dos autos feche o envelope de dados do
     # próprio programa. Não removemos o texto jurídico: a revisão humana deve
-    # conseguir ver exatamente a fonte original.
-    clean = "".join(char for char in text if char in "\n\r\t" or ord(char) >= 32)
+    # conseguir ver exatamente a fonte original. Controles Unicode invisíveis
+    # (incluindo bidi e zero-width) são removidos apenas da cópia enviada ao
+    # modelo, pois podem esconder uma ordem durante a inspeção do contexto.
+    clean = "".join(
+        char
+        for char in text
+        if char in "\n\r\t" or unicodedata.category(char) not in {"Cc", "Cf", "Cs"}
+    )
     return clean.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
