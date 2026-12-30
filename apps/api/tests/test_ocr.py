@@ -41,6 +41,7 @@ def test_confidence_state_rejects_invalid_threshold():
 def test_tesseract_receives_portuguese_language_and_safe_process_options(tmp_path, monkeypatch):
     image = tmp_path / "pagina-sintetica.png"
     image.write_bytes(b"synthetic image")
+    binary = tmp_path / "tesseract"
     calls = []
 
     def fake_run(command, **kwargs):
@@ -56,7 +57,7 @@ def test_tesseract_receives_portuguese_language_and_safe_process_options(tmp_pat
         )
 
     monkeypatch.setattr("dz23_api.ocr.subprocess.run", fake_run)
-    result = TesseractOcrEngine(r"C:\synthetic\tesseract.exe").recognize(image)
+    result = TesseractOcrEngine(str(binary)).recognize(image)
 
     assert result.text == "petição"
     assert calls[0][0][3:5] == ["-l", "por"]
@@ -67,15 +68,17 @@ def test_tesseract_receives_portuguese_language_and_safe_process_options(tmp_pat
 def test_tesseract_rejects_invalid_language_before_process(tmp_path, monkeypatch):
     image = tmp_path / "pagina-sintetica.png"
     image.write_bytes(b"synthetic image")
+    binary = tmp_path / "tesseract"
     monkeypatch.setattr("dz23_api.ocr.subprocess.run", lambda *_args, **_kwargs: pytest.fail())
 
     with pytest.raises(OcrUnavailable, match="idioma OCR inválido"):
-        TesseractOcrEngine(r"C:\synthetic\tesseract.exe", language="por;del").recognize(image)
+        TesseractOcrEngine(str(binary), language="por;del").recognize(image)
 
 
 def test_tesseract_nonzero_exit_is_unavailable(tmp_path, monkeypatch):
     image = tmp_path / "pagina-sintetica.png"
     image.write_bytes(b"synthetic image")
+    binary = tmp_path / "tesseract"
     monkeypatch.setattr(
         "dz23_api.ocr.subprocess.run",
         lambda command, **kwargs: subprocess.CompletedProcess(
@@ -84,4 +87,4 @@ def test_tesseract_nonzero_exit_is_unavailable(tmp_path, monkeypatch):
     )
 
     with pytest.raises(OcrUnavailable, match="engine OCR retornou erro"):
-        TesseractOcrEngine(r"C:\synthetic\tesseract.exe").recognize(image)
+        TesseractOcrEngine(str(binary)).recognize(image)
