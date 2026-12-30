@@ -47,6 +47,7 @@ function parseCsv(texto) {
     campos.push(campo);
     linhas.push(campos);
   }
+  if (aspas) throw new Error("Aspas não fechadas no final do arquivo.");
   if (!linhas.length || linhas[0].join("\0") !== COLUNAS.join("\0")) {
     throw new Error("Cabeçalho da matriz inválido.");
   }

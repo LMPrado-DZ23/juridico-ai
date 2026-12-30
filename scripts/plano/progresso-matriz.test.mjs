@@ -52,3 +52,10 @@ test("recusa aspas fora de campo CSV asado", () => {
     /Aspas inválidas/,
   );
 });
+
+test("recusa campo CSV asado sem fechamento no EOF", () => {
+  assert.throws(
+    () => calcularProgresso(`${cabecalho}\nRQ-1,"aberto`),
+    /Aspas não fechadas/,
+  );
+});
