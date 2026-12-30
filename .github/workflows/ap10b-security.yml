@@ -70,6 +70,33 @@ jobs:
       - name: Scan full history
         run: ./gitleaks detect --no-banner --redact --config=programa/.gitleaks.toml
 
+  sbom:
+    name: SBOM — CycloneDX linked to SHA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Generate SBOM
+        env:
+          DZ23_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
+          node scripts/seguranca/sbom.mjs --saida "$RUNNER_TEMP/dz23-bom-$DZ23_COMMIT_SHA.json"
+          test -s "$RUNNER_TEMP/dz23-bom-$DZ23_COMMIT_SHA.json"
+          printf '{"commit_sha":"%s","bom":"%s"}\n' "$DZ23_COMMIT_SHA" "$RUNNER_TEMP/dz23-bom-$DZ23_COMMIT_SHA.json" > "$RUNNER_TEMP/dz23-bom-manifest-$DZ23_COMMIT_SHA.json"
+      - name: Store SBOM evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/dz23-bom-${{ github.event.pull_request.head.sha || github.sha }}.json
+            ${{ runner.temp }}/dz23-bom-manifest-${{ github.event.pull_request.head.sha || github.sha }}.json
+          if-no-files-found: error
+          retention-days: 7
+
   sast:
     name: SAST — CodeQL
     runs-on: ubuntu-latest
