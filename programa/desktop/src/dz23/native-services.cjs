@@ -161,9 +161,14 @@ foreach ($row in $rows) {
     { env: runtime.windowsEnvironment(), windowsHide: true, timeout: 10000, maxBuffer: 65536 },
     (err, stdout) => {
       if (err) return resolve(false);
-      const expected = new RegExp(`^\\s*TCP\\s+127\\.0\\.0\\.1:${port}\\s+\\S+\\s+LISTENING\\s+${pid}\\s*$`, 'im');
-      resolve(expected.test(stdout));
+      resolve(netstatListenerOwned(stdout, pid, port));
     }));
+}
+
+function netstatListenerOwned(stdout, pid, port) {
+  if (typeof stdout !== 'string' || !Number.isInteger(pid) || !Number.isInteger(port)) return false;
+  const expected = new RegExp(`^\\s*TCP\\s+127\\.0\\.0\\.1:${port}\\s+\\S+\\s+(?:LISTENING|ESCUTANDO)\\s+${pid}\\s*$`, 'im');
+  return expected.test(stdout);
 }
 
 async function checkPorts(ports) {
@@ -501,4 +506,7 @@ function createNativeServices(input, injected = {}) {
   } };
 }
 
-module.exports = { createNativeServices, validateOptions, protectDataAcl, checkPorts, httpHealthy, listenerOwned };
+module.exports = {
+  createNativeServices, validateOptions, protectDataAcl, checkPorts, httpHealthy,
+  listenerOwned, netstatListenerOwned,
+};
