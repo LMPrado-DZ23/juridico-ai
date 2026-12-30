@@ -1,0 +1,248 @@
+id,requisito,motor,prioridade,portao,estado,nivel_ci,sha,evidencia,data,secao_origem
+RQ-101a,"Estado de cobertura no servidor: função, rito ou área fora de ""liberada"" não responde (§17.1)",M01,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2657,,28.2.1
+RQ-101b,"Cinco estados mostrados por área, rito e função, iguais no programa e na página do projeto (§17.1)",M01,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2658,,28.2.1
+RQ-59,Procedimentos sem processo judicial (administrativos e extrajudiciais) como tipo de caso,M02,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2664,,28.2.2
+RQ-105,Gestão processual completa (§19.2),M02,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2665,,28.2.2
+RQ-30a,Simulação do processo: implementação (§16),M03,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2671,,28.2.3
+RQ-30b,Simulação do processo: avaliação,M03,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2672,,28.2.3
+RQ-80,Sustentação oral e memorial: resumo de uma página e ensaio cronometrado com perguntas da visão simulada do relator,M03,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2673,,28.2.3
+RQ-93,Motor de ritos versionados (§16.2 e §16.3),M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2674,,28.2.3
+RQ-94,"Participantes por rito, com permissão e limite próprios (§16.4 e §16.5)",M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2675,,28.2.3
+RQ-95,"Sessão simulada: eventos, pausa, retomada, achados e ata (§16.2 e §16.3)",M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2676,,28.2.3
+RQ-96,"Perguntas, objeções e respostas dos autos (TV-16)",M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2677,,28.2.3
+RQ-98,Preparação para o Tribunal do Júri (TV-05),M03,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2678,,28.2.3
+RQ-99@G-TV,"Conciliação, mediação e arbitragem simuladas (TV-02, TV-12 e TV-13)",M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2679,,28.2.3
+RQ-99@G-AREA,"Conciliação, mediação e arbitragem simuladas (TV-02, TV-12 e TV-13)",M03,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2679,,28.2.3
+RQ-100@G-TV,Avaliação do Tribunal Virtual por rito (§30.4),M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2680,,28.2.3
+RQ-100@G-AREA,Avaliação do Tribunal Virtual por rito (§30.4),M03,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2680,,28.2.3
+RQ-119,Banco de casos sintéticos (§21.4),M03,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2681,,28.2.3
+RQ-120a,"Trilhas e exercícios de treinamento (§21.2), com os ritos já assinados",M03,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2682,,28.2.3
+RQ-120b@G-AREA,"Trilhas que dependem de rito de área: audiência cível, trabalhista e criminal, júri e sustentação oral",M03,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2683,,28.2.3
+RQ-120b@G-TREINO,"Trilhas que dependem de rito de área: audiência cível, trabalhista e criminal, júri e sustentação oral",M03,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2683,,28.2.3
+RQ-07,Debate com provedores distintos e tetos,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2689,,28.2.4
+RQ-12,Painel de custo por caso e usuário,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2690,,28.2.4
+RQ-48,Chave própria de IA por empresa (§15.6),M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2691,,28.2.4
+RQ-49,"IA compartilhada do escritório, com cota e teto (§15.8)",M04,SHOULD,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2692,,28.2.4
+RQ-53,Entrar com a conta ChatGPT e a conta Claude do cliente (§15.7),M04,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2693,,28.2.4
+RQ-53b,Entrar com a conta dos demais provedores (OpenRouter e outros aprovados no G3),M04,SHOULD,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2694,,28.2.4
+RQ-89a,Escolha automática e econômica do modelo (§15.5),M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2695,,28.2.4
+RQ-89b,Economia e qualidade do automático,M04,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2696,,28.2.4
+RQ-90,"Motores com responsabilidade única, contratos tipados e sem ciclo (§6 e §7)",M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2697,,28.2.4
+RQ-91,Registro de agentes com ficha obrigatória (§15.2),M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2698,,28.2.4
+RQ-128,"Memória do caso e da pessoa, visível e editável (§5.6)",M04,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2699,,28.2.4
+RQ-129,Auxiliares da Sofia em paralelo (§5.6),M04,SHOULD,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2700,,28.2.4
+RQ-130,"Roteiros prontos de tarefa em português, do DZ23 e do escritório (§5.6)",M04,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2701,,28.2.4
+RQ-121,Avaliação da argumentação e da peça por rubrica (§21.3),M04,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2702,,28.2.4
+RQ-127,Bateria adversarial contínua dos agentes (§15.4),M04,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2703,,28.2.4
+RQ-02,Upload seguro com hash imutável,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2709,,28.2.5
+RQ-03,Texto por página com coordenadas e confiança de OCR,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2710,,28.2.5
+RQ-04,Matriz Alegação × Prova com 5 estados,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2711,,28.2.5
+RQ-16,Upload retomável,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2712,,28.2.5
+RQ-17,Capacidade no limite anunciado,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2713,,28.2.5
+RQ-18a,Visualizador de autos grandes no computador,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2714,,28.2.5
+RQ-18b,Visualizador no app de celular,M05,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2715,,28.2.5
+RQ-18c,Visualizador de autos grandes no PWA,M05,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2716,,28.2.5
+RQ-19,Citação correta em processo grande,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2717,,28.2.5
+RQ-20,Cenários de falha,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2718,,28.2.5
+RQ-21,Inventário e completude,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2719,,28.2.5
+RQ-22,Deduplicação sem vazamento,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2720,,28.2.5
+RQ-23,ZIP seguro e cotas sem corrida,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2721,,28.2.5
+RQ-69,Busca global de páginas e casos,M05,SHOULD,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2722,,28.2.5
+RQ-75,"Mapa do contraditório: compara peças sucessivas e mostra o que foi impugnado, o que não foi, o que é novo e o que a decisão deixou de examinar",M05,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2723,,28.2.5
+RQ-77,"Provas em áudio, vídeo, imagem e conversas, com transcrição por falante e minuto",M05,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2724,,28.2.5
+RQ-97,Análise e impugnação de laudo pericial (TV-17),M05,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2725,,28.2.5
+RQ-123,Cadeia de custódia das provas (§22.5),M05,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2726,,28.2.5
+RQ-131,Revisão em tabela: a mesma pergunta em muitos documentos (§5.6),M05,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2727,,28.2.5
+RQ-60,"Precedentes qualificados: temas repetitivos, repercussão geral, incidentes e súmulas, com tese, situação e ordem de suspensão",M06,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2733,,28.2.6
+RQ-67,"Central de diligências: consulta por número CNJ, CNPJ e CEP em fontes oficiais, e atalhos para portais públicos",M06,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2734,,28.2.6
+RQ-83,"Impacto de mudança jurídica: lei, súmula ou tese nova aponta os casos, pedidos e modelos afetados",M06,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2735,,28.2.6
+RQ-05,"Validador determinístico: existência, vigência (3 regras de §14.2), página e trecho",M07,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2741,,28.2.7
+RQ-05b,"Análise de ""fora de contexto""",M07,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2742,,28.2.7
+RQ-06,Checagem de vigência intertemporal,M07,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2743,,28.2.7
+RQ-36,Jurimetria por órgão julgador,M08,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2749,,28.2.8
+RQ-73,"Histórico de sucesso por pedido (§13.5), que amplia a RQ-36",M08,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2750,,28.2.8
+RQ-82,Memória de resultados do escritório: em quais casos próprios uma tese foi aceita ou rejeitada,M08,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2751,,28.2.8
+RQ-34,Preparação de audiência,M09,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2757,,28.2.9
+RQ-61,"Recursos: cabimento, tempestividade, preparo, requisitos de admissibilidade e matriz de prequestionamento",M09,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2758,,28.2.9
+RQ-70@G-APP-2,Análise do processo por todos os ângulos (§13.3),M09,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2759,,28.2.9
+RQ-70@G-AREA,Análise do processo por todos os ângulos (§13.3),M09,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2759,,28.2.9
+RQ-71@G-APP-2,Construtor de pedidos (§13.4),M09,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2760,,28.2.9
+RQ-71@G-AREA,Construtor de pedidos (§13.4),M09,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2760,,28.2.9
+RQ-72a@G-APP-2,Força do pedido: cálculo e fatores (§13.5),M09,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2761,,28.2.9
+RQ-72a@G-AREA,Força do pedido: cálculo e fatores (§13.5),M09,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2761,,28.2.9
+RQ-72b,Força do pedido: avaliação e liberação do nível,M09,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2762,,28.2.9
+RQ-74,"Triagem da consulta inicial: dos primeiros documentos a um diagnóstico interno (prescrição, rito e competência, provas que faltam, fatores iniciais de cada pedido)",M09,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2763,,28.2.9
+RQ-78,"Radar de nulidades e vícios a cada movimentação (intimação em nome errado, falta de intimação obrigatória, prova pendente, decisão fora do pedido, prescrição intercorrente)",M09,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2764,,28.2.9
+RQ-79,"Modo audiência: roteiro interativo numa tela, com páginas para confronto, também sem internet",M09,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2765,,28.2.9
+RQ-92,Quadro estratégico do caso (§13.2),M09,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2766,,28.2.9
+RQ-09,Exportação pela tabela de estados (§14.3),M11,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2776,,28.2.11
+RQ-10,DOCX com referências e marca de rascunho,M11,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2777,,28.2.11
+RQ-57,Dossiê de protocolo: peça e anexos prontos para o advogado protocolar,M11,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2778,,28.2.11
+RQ-66,"Documento visual (*visual law*): estilos do escritório, exportação em PDF acessível, resumo em linguagem simples, linha do tempo e fluxograma editáveis",M11,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2779,,28.2.11
+RQ-76,"Proveniência e pacote de evidência: de cada afirmação da peça até a página, a extração e a conferência humana, com comparação de versões pela consequência (pedidos, provas e aprovações que mudaram)",M11,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2780,,28.2.11
+RQ-81,"Suplemento para Word, com validador de citações e páginas dos autos ao lado do texto",M11,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2781,,28.2.11
+RQ-88a,"Peça pronta para usar fora do programa: peça com o timbre do escritório, em DOCX e PDF/A, dividida pelo tamanho que o advogado informar",M11,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2782,,28.2.11
+RQ-88b,"Dados prontos para usar fora do programa: exportação completa de todos os casos de uma vez, em formatos abertos",M11,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2783,,28.2.11
+RQ-108,Gestão documental do escritório (§19.2),M11,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2784,,28.2.11
+RQ-132,Alterações sugeridas pela IA no Word como controle de alterações (§5.6),M11,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2785,,28.2.11
+RQ-133,"Abrir e editar Word e planilha, e ver apresentação, dentro do programa (§5.6)",M11,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2786,,28.2.11
+RQ-102,"Análise de contrato, biblioteca de cláusulas e comparação de versões (§18.2)",M12,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2794,,28.2.12
+RQ-103,"Parecer com premissas, posições contrárias e limites (§18.2)",M12,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2795,,28.2.12
+RQ-104,Ciclo de vida do contrato (§18.2),M12,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2796,,28.2.12
+RQ-112,Contratos empresariais com fluxo e alçada (§20.2),M12,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2797,,28.2.12
+RQ-134,Regras de negociação do escritório aplicadas a contratos (§5.6),M12,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2798,,28.2.12
+RQ-55,"Prescrição e decadência: registro da pretensão, marco inicial, causas que impedem, suspendem, interrompem ou obstam, prazo e fundamento",M13,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2804,,28.2.13
+RQ-58,"Audiências, perícias e testemunhas: pauta, rol, quesitos, assistente técnico e prazo de laudo",M13,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2805,,28.2.13
+RQ-31,"Clientes, partes e contratos de honorários, com checagem de conflito de interesses",M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2813,,28.2.14
+RQ-33,Financeiro básico,M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2814,,28.2.14
+RQ-37,Financeiro completo,M14,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2815,,28.2.14
+RQ-38,"CRM de atendimento, sem captação ativa",M14,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2816,,28.2.14
+RQ-40,Painéis gerenciais,M14,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2817,,28.2.14
+RQ-41,Relatório para o cliente corporativo do escritório,M14,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2818,,28.2.14
+RQ-54,"Abertura do caso: roteiro de entrevista por área, lista de documentos a pedir e kit inicial (procuração, substabelecimento, contrato de honorários e declarações) a partir dos modelos do escritório (ADV-17)",M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2819,,28.2.14
+RQ-56a,"Tarefas e fluxos de trabalho do escritório, com escolha do pacote para quem é de fora",M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2820,,28.2.14
+RQ-56b,Entrega de tarefa e pacote a correspondente ou audiencista pela internet,M14,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2821,,28.2.14
+RQ-62,"Custas, preparo, depósitos e despesas do processo",M14,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2822,,28.2.14
+RQ-63,"Cumprimento de sentença e execução: obrigações, cálculo, garantias, precatório, requisição de pequeno valor e levantamento",M14,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2823,,28.2.14
+RQ-64,"Acordos: propostas, autorização do cliente, parcelas e quitação",M14,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2824,,28.2.14
+RQ-65,"Encerramento do caso: resultado, prestação de contas ao cliente, devolução de documentos, renúncia ou revogação de poderes e guarda",M14,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2825,,28.2.14
+RQ-106,Procurações e poderes (§19.2),M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2826,,28.2.14
+RQ-107,"Diligências e correspondentes (§19.2): acrescenta prazo, custo e comprovante ao pacote da RQ-56a",M14,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2827,,28.2.14
+RQ-109,"Equipes, substituição e carga (§19.2)",M14,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2828,,28.2.14
+RQ-110,Registro de atendimento e comunicação (§19.2),M14,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2829,,28.2.14
+RQ-111,Carteira e contencioso de massa da empresa (§20.2),M14,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2830,,28.2.14
+RQ-113,Provisões e contingências (§20.2),M14,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2831,,28.2.14
+RQ-115,Escritórios terceirizados (§20.2),M14,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2832,,28.2.14
+RQ-116,Indicadores executivos (§20.2),M14,SHOULD,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2833,,28.2.14
+RQ-08,Decisão humana registrada,M15,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2839,,28.2.15
+RQ-114,"Riscos, compliance, governança e auditorias internas (§20.2)",M15,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2840,,28.2.15
+RQ-117,Aprovações e alçadas da empresa (§20.2),M15,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2841,,28.2.15
+RQ-124a,Registro da autorização para usar caso real na avaliação do piloto (§24.5),M15,MUST,PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2842,,28.2.15
+RQ-124b,Registro de consentimentos e autorizações de clientes (§24.5),M15,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2843,,28.2.15
+RQ-11,MCP com OAuth e empresa da identidade,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2849,,28.2.16
+RQ-26,Escopos e catálogo,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2850,,28.2.16
+RQ-27,Injeção via MCP,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2851,,28.2.16
+RQ-28,Operação e revogação,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2852,,28.2.16
+RQ-32,Portal do cliente,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2853,,28.2.16
+RQ-35,Convivência com o sistema de gestão do escritório,M16,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2854,,28.2.16
+RQ-39,Avisos ao cliente por WhatsApp e e-mail,M16,SHOULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2855,,28.2.16
+RQ-42,Assinatura digital por integração,M16,COULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2856,,28.2.16
+RQ-44,Agenda externa (Google Agenda e Microsoft 365),M16,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2857,,28.2.16
+RQ-45,Contatos (Google e Microsoft),M16,SHOULD,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2858,,28.2.16
+RQ-46@G-APP-3,Arquivos (Google Drive e OneDrive): só importação,M16,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2859,,28.2.16
+RQ-46@G-ESC-1,Arquivos (Google Drive e OneDrive): só importação,M16,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2859,,28.2.16
+RQ-47,Leitura de e-mail (Gmail e Outlook),M16,COULD,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2860,,28.2.16
+RQ-138,Central de integrações (§11.15),M16,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2861,,28.2.16
+RQ-01,Isolamento total entre empresas,M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2867,,28.2.17
+RQ-15,Atendimento ao titular,M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2868,,28.2.17
+RQ-24,Pseudonimização e inspeção de payload,M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2869,,28.2.17
+RQ-25,Destruição criptográfica com trilha preservada,M17,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2870,,28.2.17
+RQ-25b,Eliminação no programa para PC,M17,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2871,,28.2.17
+RQ-27b,Instruções escondidas nos autos não mudam o comportamento da IA (T-01),M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2872,,28.2.17
+RQ-29,Dados pessoais no MCP,M17,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2873,,28.2.17
+RQ-43a,Entrada com conta externa dos usuários internos: federação pronta (§11.13; a do `cliente_portal` é da RQ-32),M17,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2874,,28.2.17
+RQ-43b,Entrar com a Apple no app de celular (§11.13),M17,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2875,,28.2.17
+RQ-43c,"Ativação real de Google, Microsoft e, na web, Apple (§11.13)",M17,SHOULD,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2876,,28.2.17
+RQ-68,"Chave de acesso (*passkey*), aplicativo autenticador e recuperação assistida do segundo fator",M17,SHOULD,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2877,,28.2.17
+RQ-118,Centro de Treinamento em ambiente separado (§21.1),M17,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2878,,28.2.17
+RQ-122,Material de exercício nunca passa por real (§21.1),M17,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2879,,28.2.17
+RQ-125a,"Permissão contextual no caso (§22.4): papel, equipe, sigilo, impedimento, ambiente e reforço de autenticação",M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2880,,28.2.17
+RQ-125b,Barreira ética ligada ao conflito de interesses (§22.4),M17,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2881,,28.2.17
+RQ-126,Simulação separada da prática real (§16.8),M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2882,,28.2.17
+RQ-50,Programa para PC em um computador: instalação e operação (§10.1),NAO_DECLARADO,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2888,,28.2.18
+RQ-51,"Atualização do programa e da base jurídica, sem licença nem ativação (§4.2 e §4.4)",NAO_DECLARADO,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2889,,28.2.18
+RQ-52,Edição Local: backup e restauração,NAO_DECLARADO,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2890,,28.2.18
+RQ-84,"Regra ""livre para usar"" (§4.2)",NAO_DECLARADO,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2891,,28.2.18
+RQ-85,Programas conectados por código (§10.1),NAO_DECLARADO,MUST,G-LOCAL-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2892,,28.2.18
+RQ-86,"Contas, computadores e troca de pessoa (§4.3)",NAO_DECLARADO,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2893,,28.2.18
+RQ-87,Distribuição pública conferível (§4.4),NAO_DECLARADO,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2894,,28.2.18
+RQ-135,"Base aberta controlada: origem, licença, marca e saída de dados (§5.5)",NAO_DECLARADO,MUST,G-BASE,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2895,,28.2.18
+RQ-136,"Prova da base no Windows, antes de construir por cima (§32.10)",NAO_DECLARADO,MUST,G-BASE,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2896,,28.2.18
+RQ-137,"Chave de ativação gratuita, enviada pelo dono (§4.3)",NAO_DECLARADO,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2897,,28.2.18
+RQ-13@G-APP-3,Acessibilidade WCAG 2.2 AA nas jornadas da web e do PWA,NAO_DECLARADO,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2903,,28.2.19
+RQ-13@G-NUVEM,Acessibilidade WCAG 2.2 AA nas jornadas da web e do PWA,NAO_DECLARADO,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2903,,28.2.19
+RQ-13b,Acessibilidade WCAG 2.2 AA no app de celular,NAO_DECLARADO,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2904,,28.2.19
+RQ-13c,Acessibilidade WCAG 2.2 AA no app de computador,NAO_DECLARADO,MUST,G-DESK,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2905,,28.2.19
+RQ-14,Todos os estados de tela,NAO_DECLARADO,MUST,G-APP-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2906,,28.2.19
+ADV-01a,Gerar peça com pesquisa e estratégia,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2918,,28.3
+ADV-01b,Qualidade da peça,M04,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2919,,28.3
+ADV-01c,Qualidade em casos reais,M04,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2920,,28.3
+ADV-02,Verificar citações,M07,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2921,,28.3
+ADV-03,Editor com versões,M11,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2922,,28.3
+ADV-04,Conversa sobre os autos,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2923,,28.3
+ADV-05,Legislação,M06,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2924,,28.3
+ADV-06,Jurisprudência,M06,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2925,,28.3
+ADV-07a,Transparência de custo no app,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2926,,28.3
+ADV-07b,"Custo de IA claro, com exemplo",transversal,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2927,,28.3
+ADV-08a,Segurança e LGPD (controles),M17,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2928,,28.3
+ADV-08b,Segurança e LGPD (avaliação),M17,MUST,PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2929,,28.3
+ADV-09,API e MCP,M16,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2930,,28.3
+ADV-10a,Celular sem loja (automatizado),transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2931,,28.3
+ADV-10b,Celular sem loja (aparelhos),transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2932,,28.3
+ADV-10c,App nativo,transversal,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2933,,28.3
+ADV-11a,Computador,M17,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2934,,28.3
+ADV-11b,Computadores conectados,M17,MUST,G-LOCAL-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2935,,28.3
+ADV-12,Prazos processuais,M13,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2936,,28.3
+ADV-13a,Atualização monetária e juros,M10,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2937,,28.3
+ADV-13b,Calculadoras exigidas pelo pacote da área (item A4),M10,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2938,,28.3
+ADV-14,Agenda e lembretes,M13,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2939,,28.3
+ADV-15a,"Publicações, intimações e andamentos",M13,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2940,,28.3
+ADV-15b,Monitoramento com credencial de tribunal,NAO_DECLARADO,COULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2941,,28.3
+ADV-16,Extensão para sistemas de tribunal,M16,COULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2942,,28.3
+ADV-17,"Modelos, teses e peças do escritório",M11,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2943,,28.3
+ADV-17b,Assistentes e prompts personalizados pelo escritório,M04,COULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2944,,28.3
+ADV-18,Ditado por voz,M04,COULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2945,,28.3
+ADV-19,Ferramentas de PDF,M11,SHOULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2946,,28.3
+ADV-20,Doutrina,M06,COULD,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2947,,28.3
+ADV-21,Ajuda completa,transversal,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2948,,28.3
+NF-01,Capacidade de autos,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2958,,29
+NF-02,Primeiras páginas navegáveis,M05,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2959,,29
+NF-03,Busca,M06,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2960,,29
+NF-04,Debate completo,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2961,,29
+NF-05,Resposta à interação,transversal,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2962,,29
+NF-06,Sessão simulada,M03,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2963,,29
+NF-07@G-LOCAL-1,Disponibilidade,transversal,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2964,,29
+NF-07@G-NUVEM,Disponibilidade,transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2964,,29
+NF-08@G-LOCAL-1,Cópia e recuperação,transversal,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2965,,29
+NF-08@G-NUVEM,Cópia e recuperação,transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2965,,29
+NF-09,Isolamento,transversal,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2966,,29
+NF-10,Acessibilidade,transversal,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2967,,29
+NF-11,Custo de IA previsível,M04,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2968,,29
+NF-12,Reprodutibilidade,transversal,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2969,,29
+NF-13@G-BASE,Segurança do código,transversal,MUST,G-BASE,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-APP-1,Segurança do código,transversal,MUST,G-APP-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-APP-2,Segurança do código,transversal,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-APP-3,Segurança do código,transversal,MUST,G-APP-3,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-DESK,Segurança do código,transversal,MUST,G-DESK,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-LOCAL-1,Segurança do código,transversal,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-LOCAL-2,Segurança do código,transversal,MUST,G-LOCAL-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@PILOTO,Segurança do código,transversal,MUST,PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@FECHAMENTO_PILOTO,Segurança do código,transversal,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-NUVEM,Segurança do código,transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-MOB,Segurança do código,transversal,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-ESC-1,Segurança do código,transversal,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-ESC-2,Segurança do código,transversal,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-TV,Segurança do código,transversal,MUST,G-TV,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-AREA,Segurança do código,transversal,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-CONS,Segurança do código,transversal,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-TREINO,Segurança do código,transversal,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@G-EMP,Segurança do código,transversal,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-13@POS_PILOTO,Segurança do código,transversal,MUST,POS_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2970,,29
+NF-14,Manutenção,transversal,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2971,,29
+NF-15,Observabilidade,M15,MUST,G-APP-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2972,,29
+NF-16@G-LOCAL-1,Compatibilidade,transversal,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2973,,29
+NF-16@G-NUVEM,Compatibilidade,transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2973,,29
+NF-17,Linguagem,transversal,MUST,G-APP-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2974,,29
+NF-18,Atualização sem perda,transversal,MUST,G-LOCAL-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2975,,29
+NF-19,Portabilidade,transversal,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2976,,29
+NF-20@PILOTO,Conformidade,transversal,MUST,PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@FECHAMENTO_PILOTO,Conformidade,transversal,MUST,FECHAMENTO_PILOTO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-LOCAL-2,Conformidade,transversal,MUST,G-LOCAL-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-ESC-1,Conformidade,transversal,MUST,G-ESC-1,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-ESC-2,Conformidade,transversal,MUST,G-ESC-2,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-CONS,Conformidade,transversal,MUST,G-CONS,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-NUVEM,Conformidade,transversal,MUST,G-NUVEM,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-MOB,Conformidade,transversal,MUST,G-MOB,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-AREA,Conformidade,transversal,MUST,G-AREA,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-TREINO,Conformidade,transversal,MUST,G-TREINO,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
+NF-20@G-EMP,Conformidade,transversal,MUST,G-EMP,NAO_VERIFICADO,NOT_RUN,,docs/plano/PLANO_MESTRE_DZ23_JURIDICO_AI.md:2977,,29
