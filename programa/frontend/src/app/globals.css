@@ -20,9 +20,16 @@
    shows the strip's Back and Forward buttons. Anything sized to the window
    uses --app-viewport-height. */
 :root {
+    --dz23-violet: #5b35d5;
+    --dz23-navy: #0b1f33;
+    --dz23-surface: #f7f8fc;
     --desktop-titlebar-inset: 0px;
     --desktop-titlebar-controls-inset: 0px;
     --app-viewport-height: calc(100dvh - var(--desktop-titlebar-inset));
+}
+
+[data-slot="dz23-brand-lockup"] img {
+    filter: drop-shadow(0 2px 4px rgb(91 53 213 / 0.18));
 }
 
 /* Table surfaces are transparent. Sticky layers retain an opaque page-color

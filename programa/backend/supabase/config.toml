@@ -259,8 +259,8 @@ host = "smtp.resend.com"
 port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
-admin_email = "noreply@mikeoss.com"
-sender_name = "MikeOSS (No Reply)"
+admin_email = "suporte@dz23juridico.com.br"
+sender_name = "DZ23 Jurídico.IA"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

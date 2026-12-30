@@ -29,8 +29,8 @@ import { printVideos } from "./video.mjs";
 const root = await mkdtemp(path.join(tmpdir(), "Mike file access "));
 const chosenInDialog = path.join(root, "chosen in the save dialog");
 const downloadLog = path.join(root, "downloads.jsonl");
-const MENU_ITEM = "Files and Startup…";
-const PROBLEM = /Mike cannot save files to this folder/;
+const MENU_ITEM = "Arquivos e inicialização…";
+const PROBLEM = /O DZ23 não pode salvar arquivos nesta pasta/;
 
 const server = createServer((request, response) => {
   response.writeHead(200, {
@@ -48,7 +48,7 @@ const launch = (userData, env = {}) => launchWorkspace(userData, {
   ...env,
 });
 
-const defaultFolder = (userData) => path.join(userData, "home", "Mike");
+const defaultFolder = (userData) => path.join(userData, "home", "DZ23 Jurídico.IA");
 const loginItem = async (userData) => JSON.parse(await readFile(loginItemFile(userData), "utf8"));
 const settingsOf = async (userData) => JSON.parse(await readFile(path.join(userData, "settings.json"), "utf8"));
 const toggle = (page) => page.getByRole("checkbox", { name: OPEN_AT_LOGIN });
@@ -132,7 +132,7 @@ const menuOffersScreen = (app) => app.evaluate(({ Menu }, label) =>
   Boolean(Menu.getApplicationMenu().items[0].submenu.items.find((item) => item.label === label && item.visible)), MENU_ITEM);
 
 async function done(page) {
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Concluir", exact: true }).click();
   await page.getByPlaceholder("How can I help?").waitFor(deadline);
 }
 

@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ getOrgLogo: vi.fn() }));
 vi.mock("@/app/lib/mikeApi", () => ({ getOrgLogo: mocks.getOrgLogo }));
 vi.mock("@mike/ui", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@mike/ui")>()),
-    MikeIcon: () => <span data-testid="mike-icon" />,
+    MikeIcon: () => <span data-testid="legacy-icon-mock" />,
 }));
 
 const LOGO = "data:image/png;base64,AAAA";
@@ -30,7 +30,7 @@ beforeEach(() => {
 describe("WorkspaceMenuIcon", () => {
     it("is the app's logo for personal work", () => {
         render(<WorkspaceMenuIcon organization={null} />);
-        expect(screen.getByTestId("mike-icon")).toBeInTheDocument();
+      expect(screen.getByTestId("dz23-logo-mark")).toBeInTheDocument();
         expect(mocks.getOrgLogo).not.toHaveBeenCalled();
     });
 
@@ -57,7 +57,7 @@ describe("WorkspaceMenuIcon", () => {
 
         expect(slot(container, "workspace-icon-loading")).not.toBeNull();
         expect(slot(container, "workspace-icon-placeholder")).toBeNull();
-        expect(screen.queryByTestId("mike-icon")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("dz23-logo-mark")).not.toBeInTheDocument();
     });
 
     it("is a placeholder with its initial, not the app's logo, when it has none", () => {
@@ -74,7 +74,7 @@ describe("WorkspaceMenuIcon", () => {
             avatarColour(null, "org-acme"),
         );
         expect(placeholder).not.toHaveClass("bg-gray-200");
-        expect(screen.queryByTestId("mike-icon")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("dz23-logo-mark")).not.toBeInTheDocument();
         expect(mocks.getOrgLogo).not.toHaveBeenCalled();
     });
 

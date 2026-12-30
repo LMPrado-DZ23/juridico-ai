@@ -281,7 +281,7 @@ export function ChatView({
             notifyError(
                 new UserVisibleError(
                     status === "not-found"
-                        ? "Mike couldn't find that passage in this document. It may have changed since the answer was written."
+                        ? "O DZ23 Jurídico.IA não encontrou esse trecho neste documento. Ele pode ter sido alterado desde a resposta."
                         : "Word couldn't scroll to that passage. Try finding it with Word's search.",
                     { kind: status === "not-found" ? "not_found" : "unknown" },
                 ),

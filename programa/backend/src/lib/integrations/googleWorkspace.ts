@@ -6,6 +6,7 @@ import type {
 import { z } from "zod";
 import type { Db } from "../supabase";
 import { type ConnectorOwner, requiresWriteApproval } from "../connectorOwner";
+import { desktopExternalConnectionsAllowed } from "../desktop";
 import type { ConnectorCallPlan, McpToolEvent } from "../mcp/types";
 import { withKind, type ErrorKind } from "../appError";
 import { reportError } from "../observability/sentry";
@@ -82,6 +83,7 @@ export async function buildGoogleWorkspaceTools(
   owner: ConnectorOwner,
   db: Db,
 ): Promise<unknown[]> {
+  if (!desktopExternalConnectionsAllowed()) return [];
   const tools: unknown[] = [];
   for (const provider of Object.keys(GOOGLE_PROVIDERS) as GoogleProvider[]) {
     // A service the operator switched off has no tools, even for a user who
@@ -340,6 +342,11 @@ export async function executeGoogleWorkspaceToolCall(
 ): Promise<{ content: string; event: McpToolEvent }> {
   const event = baseEvent(providerFor(name), name);
   try {
+    if (!desktopExternalConnectionsAllowed()) {
+      throw new GoogleWorkspaceError(
+        "External Google Workspace connections are disabled in this local installation.",
+      );
+    }
     const { provider, tool, args, grant } = await resolveCall(
       db,
       owner,
@@ -384,6 +391,11 @@ export async function executeApprovedGoogleWorkspaceCall(
     approval_id: item.id,
   };
   try {
+    if (!desktopExternalConnectionsAllowed()) {
+      throw new GoogleWorkspaceError(
+        "External Google Workspace connections are disabled in this local installation.",
+      );
+    }
     if (item.binding.type !== "google")
       throw new GoogleWorkspaceError("Invalid Google action.");
     const { provider, grant } = await resolveCall(

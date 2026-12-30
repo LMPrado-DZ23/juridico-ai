@@ -23,6 +23,7 @@ import { z } from "zod";
 import { createReadStream } from "node:fs";
 import { googleDriveLimits } from "./googleDriveLimits";
 import { createServerSupabase } from "../supabase";
+import { desktopExternalConnectionsAllowed } from "../desktop";
 import { recordStoredCredentialUse } from "../storedCredentials";
 import {
     base64Url,
@@ -1244,6 +1245,14 @@ export async function executeApprovedGoogleDriveCall(
     item: ConnectorApprovalItem,
     db: Db,
 ) {
+    if (!desktopExternalConnectionsAllowed()) {
+        return driveFailure(
+            item.tool_name,
+            new GoogleDriveUserError(
+                "External Google Drive connections are disabled in this local installation.",
+            ),
+        );
+    }
     try {
         const { args, row } = await resolveDriveWrite(
             owner,
@@ -1293,6 +1302,7 @@ export async function buildGoogleDriveTools(
     owner: ConnectorOwner,
     db: Db = createServerSupabase(),
 ): Promise<unknown[]> {
+    if (!desktopExternalConnectionsAllowed()) return [];
     // A switched-off service has no tools, even for a user who connected it
     // before the switch; the grant stays until they delete it.
     if (!isGoogleServiceAvailable("google-drive")) return [];
@@ -1348,6 +1358,11 @@ export async function executeGoogleDriveToolCall(
     db: Db = createServerSupabase(),
 ): Promise<{ content: string; event: McpToolEvent }> {
     try {
+        if (!desktopExternalConnectionsAllowed()) {
+            throw new GoogleDriveUserError(
+                "External Google Drive connections are disabled in this local installation.",
+            );
+        }
         assertGoogleDriveAvailable();
         if (driveWriteTool(toolName)) {
             const { row, args: parsed } = await resolveDriveWrite(

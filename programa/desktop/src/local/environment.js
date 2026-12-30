@@ -9,10 +9,13 @@ function localEnvironment(overrides = {}, inherited = process.env) {
   return {
     ...env,
     DOTENV_CONFIG_PATH: "/dev/null",
+    ...overrides,
     SENTRY_DISABLED: "true",
     NEXT_PUBLIC_SENTRY_DISABLED: "true",
     NEXT_TELEMETRY_DISABLED: "1",
-    ...overrides,
+    SSO_ENABLED: "false",
+    GOTRUE_EXTERNAL_GOOGLE_ENABLED: "false",
+    DZ23_DESKTOP_EXTERNALS: "disabled",
   };
 }
 

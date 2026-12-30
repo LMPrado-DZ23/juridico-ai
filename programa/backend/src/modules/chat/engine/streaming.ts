@@ -28,6 +28,7 @@ import type { StreamRunWriteOptions } from "../../../lib/streamRuns";
 import { buildUserMcpTools } from "../../../lib/mcpConnectors";
 import { buildGoogleDriveTools } from "../../../lib/integrations/googleDrive";
 import { COURTLISTENER_TOOLS } from "./tools/courtlistenerTools";
+import { desktopExternalConnectionsAllowed } from "../../../lib/desktop";
 import { createProviderWebSearchTracker } from "./tools/providerWebSearch";
 import {
   MIKE_WEB_SEARCH_SYSTEM_PROMPT,
@@ -467,18 +468,23 @@ export async function runLLMStream(params: {
       ? unsafeWrite(sanitizeAssistantSseChunk(chunk), opts)
       : unsafeWrite(sanitizeAssistantSseChunk(chunk));
   const isSubagent = subagentRun !== undefined;
-  const researchTools = includeResearchTools ? COURTLISTENER_TOOLS : [];
+  const researchTools =
+    includeResearchTools && desktopExternalConnectionsAllowed()
+      ? COURTLISTENER_TOOLS
+      : [];
   // The person's own connections for the workspace this conversation is in.
   const connectorTools =
-    subagentRun?.connectorTools ??
-    (await (async () => {
-      const owner = { userId, orgId: await teamOrgIdOf(db, orgId) };
-      return [
-        ...(await buildUserMcpTools(owner, db)),
-        ...(await buildGoogleDriveTools(owner, db)),
-        ...(await buildGoogleWorkspaceTools(owner, db)),
-      ];
-    })());
+    !desktopExternalConnectionsAllowed()
+      ? []
+      : subagentRun?.connectorTools ??
+        (await (async () => {
+          const owner = { userId, orgId: await teamOrgIdOf(db, orgId) };
+          return [
+            ...(await buildUserMcpTools(owner, db)),
+            ...(await buildGoogleDriveTools(owner, db)),
+            ...(await buildGoogleWorkspaceTools(owner, db)),
+          ];
+        })());
   // A subagent's approvals pause its answer, which puts them to the user.
   const canPauseForApproval =
     connectorApprovals && (includeAskInputs || isSubagent);

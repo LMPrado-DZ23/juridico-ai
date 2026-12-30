@@ -37,7 +37,7 @@ export function SettingsPage({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't save that setting. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu salvar essa configuração. Tente novamente.",
           operation: "settings.keys",
         }).message,
       );
@@ -144,7 +144,7 @@ export function SettingsPage({
                 setError(
                   reportFault(reason, {
                     fallback:
-                      "Mike couldn't delete the device-only chats. Try again.",
+                      "O DZ23 Jurídico.IA não conseguiu excluir as conversas somente deste dispositivo. Tente novamente.",
                     operation: "settings.keys",
                   }).message,
                 ),
