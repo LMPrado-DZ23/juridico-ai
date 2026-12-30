@@ -55,6 +55,139 @@ def test_fact_with_page_can_be_confirmed_and_keeps_human_review_record():
     assert confirmed.confirmed_by is not None
 
 
+def test_documented_fact_requires_human_review_record():
+    tenant_id, case_id = uuid4(), uuid4()
+    with pytest.raises(ValidationError, match="confirmação humana"):
+        Fact(
+            tenant_id=tenant_id,
+            case_id=case_id,
+            statement="Fato sintético marcado como documentado sem revisão.",
+            state=EvidenceState.DOCUMENTADO,
+            source=_page(tenant_id, case_id),
+        )
+
+
+def test_matrix_collections_cannot_be_mutated_in_place():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético de teste.",
+        source=_page(tenant_id, case_id),
+    )
+    with pytest.raises(AttributeError):
+        matrix.facts.append(fact)
+    matrix.add_fact(fact)
+    assert matrix.facts == (fact,)
+
+
+def test_matrix_rejects_direct_cross_tenant_assignment_and_tenant_change():
+    matrix, tenant_id, case_id = _matrix()
+    foreign_tenant_id = uuid4()
+    foreign_fact = Fact(
+        tenant_id=foreign_tenant_id,
+        case_id=case_id,
+        statement="Fato sintético estrangeiro.",
+        source=_page(foreign_tenant_id, case_id),
+    )
+    with pytest.raises(ValueError, match="outra empresa"):
+        matrix.facts = (foreign_fact,)
+    with pytest.raises(TypeError, match="não podem ser alterados"):
+        matrix.tenant_id = uuid4()
+
+
+def test_matrix_rejects_duplicate_ids():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético repetido.",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_fact(fact)
+    with pytest.raises(ValueError, match="IDs duplicados"):
+        matrix.add_fact(fact)
+
+
+def test_matrix_rejects_duplicate_evidence_links():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético com vínculo repetido.",
+        source=_page(tenant_id, case_id),
+    )
+    proof = Proof(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        description="Prova sintética com vínculo repetido.",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_fact(fact)
+    matrix.add_proof(proof)
+    matrix.link_proof(subject_id=fact.id, proof_id=proof.id, justification="primeiro")
+    with pytest.raises(ValueError, match="vínculos duplicados"):
+        matrix.link_proof(subject_id=fact.id, proof_id=proof.id, justification="repetido")
+
+
+def test_matrix_validates_duplicate_ids_after_mapping_coercion():
+    tenant_id, case_id = uuid4(), uuid4()
+    fact_id = uuid4()
+    payload = {
+        "tenant_id": tenant_id,
+        "case_id": case_id,
+        "facts": [
+            {
+                "id": fact_id,
+                "tenant_id": tenant_id,
+                "case_id": case_id,
+                "statement": "Primeiro fato sintético.",
+                "source": _page(tenant_id, case_id).model_dump(),
+            },
+            {
+                "id": fact_id,
+                "tenant_id": tenant_id,
+                "case_id": case_id,
+                "statement": "Segundo fato sintético com ID repetido.",
+                "source": _page(tenant_id, case_id).model_dump(),
+            },
+        ],
+    }
+    with pytest.raises(ValidationError, match="IDs duplicados"):
+        EvidenceMatrix.model_validate(payload)
+
+
+def test_matrix_rejects_cross_tenant_mapping_on_assignment_after_coercion():
+    tenant_id, case_id = uuid4(), uuid4()
+    foreign_tenant_id = uuid4()
+    payload = {
+        "id": uuid4(),
+        "tenant_id": foreign_tenant_id,
+        "case_id": case_id,
+        "statement": "Fato sintético de outra empresa.",
+        "source": _page(foreign_tenant_id, case_id).model_dump(),
+    }
+    matrix = EvidenceMatrix(tenant_id=tenant_id, case_id=case_id)
+    with pytest.raises(ValidationError, match="outra empresa"):
+        matrix.facts = [payload]
+
+
+def test_matrix_rejects_orphan_link_when_rehydrated():
+    tenant_id, case_id = uuid4(), uuid4()
+    orphan_link = {
+        "tenant_id": tenant_id,
+        "case_id": case_id,
+        "subject_id": uuid4(),
+        "proof_id": uuid4(),
+        "justification": "Vínculo sintético órfão.",
+        "source": _page(tenant_id, case_id).model_dump(),
+    }
+    with pytest.raises(ValidationError, match="inexistente"):
+        EvidenceMatrix.model_validate(
+            {"tenant_id": tenant_id, "case_id": case_id, "links": [orphan_link]}
+        )
+
+
 def test_invalid_page_is_rejected():
     tenant_id, case_id = uuid4(), uuid4()
     with pytest.raises(ValidationError):
