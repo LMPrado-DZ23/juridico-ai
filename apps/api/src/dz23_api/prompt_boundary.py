@@ -21,11 +21,7 @@ def _as_untrusted_text(text: str) -> str:
     # A troca impede que conteúdo dos autos feche o envelope de dados do
     # próprio programa. Não removemos o texto jurídico: a revisão humana deve
     # conseguir ver exatamente a fonte original.
-    return (
-        text.replace("</DZ23_DOCUMENTO>", "&lt;/DZ23_DOCUMENTO&gt;")
-        .replace("<DZ23_", "&lt;DZ23_")
-        .replace("\x00", "")
-    )
+    return text.replace("\x00", "").replace("&", "&amp;").replace("<", "&lt;")
 
 
 def build_grounded_input(
@@ -45,7 +41,11 @@ def build_grounded_input(
     blocks: list[str] = []
     total_bytes = 0
     for excerpt in excerpts:
-        if excerpt.page_number < 1 or not _DOCUMENT_ID.fullmatch(excerpt.document_id):
+        if (
+            excerpt.page_number < 1
+            or len(excerpt.document_id) > 200
+            or not _DOCUMENT_ID.fullmatch(excerpt.document_id)
+        ):
             raise ValueError("origem do trecho inválida")
         text = _as_untrusted_text(excerpt.text)
         block = (
