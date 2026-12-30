@@ -18,6 +18,12 @@
 
 Ainda pendentes neste checkpoint: ruff, testes, CI e revisão independente.
 
+## Revisão independente
+
+- Qwen adversarial (`qwen3.7-max`), após as correções de marcadores, controles
+  e limite da instrução: **APROVADO**, sem achados e sem bloqueio.
+- Evidência: `C:\Users\lmpra\DZ23-Memoria\60-auditorias\2026-12-30-021033-992-e6bedf-dz23-ap34-final-3-qwen-adversarial.md`.
+
 ## Indicador
 
 Indicador oficial: **0/209 MUST = 0,00%**. A parte de leitura da AP-34 foi
