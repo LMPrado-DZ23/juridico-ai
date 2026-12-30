@@ -1,7 +1,7 @@
 # AP-02 — Serviços nativos Windows
 
-Estado: implementação e verificação local concluídas; sem integração e sem aceite do G-BASE.
-Base de trabalho atual: `5a43707`, branch `fatia/ap-02-servicos-windows`.
+Estado: implementação e verificação concluídas no CI da fatia; integração em `fase/app` pendente do merge do orquestrador e o G-BASE continua aberto.
+Base de trabalho atual: `5799dbea`, branch `fatia/ap-02-servicos-windows`.
 Escopo aprovado: GOAL AP-02 e Plano Mestre §32.10, BASE-2.
 
 ## Aceite técnico da fatia
@@ -22,7 +22,7 @@ Esta lista não substitui nem altera o denominador oficial da AP-10.
 | ACL e persistência dos segredos por instalação | LOCAL_VERIFIED | ACL real reaplicada sem privilégio de auditoria no ambiente local e ciclos confirmaram persistência/uso dos segredos; no runner GitHub, o teste fica SKIP explícito se faltar privilégio; não substitui teste em instalação limpa |
 | Testes e compilação reproduzíveis no CI Windows | PARTIAL | O run `52472098787` no `windows-2022` passou preparação, pacotes fixados, listener GoTrue e compilação; a etapa de prova dos serviços reais falhou novamente no PostgreSQL (`postgres` exit 1) após o smoke. O job não expôs uma categoria sanitizada suficiente para atribuir causa. A rotina registra apenas tamanho e categorias, nunca stderr bruto. O portão permanece aberto até reproduzir e classificar a falha com segurança |
 | Revisão independente da fatia | LOCAL_VERIFIED | Carver retestou NATIVE-01 e NATIVE-02 sem achados novos; não equivale a homologação de portão |
-| Revisão Qwen e Antigravity da fatia integrada | NOT_VERIFIED | Qwen foi solicitado novamente, mas o alvo `qwen3.8-flash` está fora da rotação (`target_not_allowed`); a revisão substituta via consenso retornou resposta inválida sem veredito; Antigravity teve duas tentativas sem parecer. Nenhum resultado foi contado como aprovação |
+| Revisão Qwen e Antigravity da fatia integrada | PARTIAL | Qwen `qwen3.7-max` aprovou sem crítico/alto, mas marcou incompleta por não receber segredo/binários; Antigravity NOT_AVAILABLE por recusa headless de permissão; revisor independente Kepler NOT_VERIFIED, com dois achados médios no PR. |
 
 ## Evidências e riscos
 
@@ -33,6 +33,8 @@ O GoTrue upstream falhou ao compilar sem adaptação por usar símbolos Unix no 
 Riscos ainda abertos: limites do runner Windows, integração do núcleo ao supervisor da janela, execução no CI e instalação limpa. A reconstrução reproduzível compilou e passou o listener, mas gerou hash diferente do binário manual anterior; a causa dessa diferença ainda precisa ser explicada antes de declarar reprodutibilidade de artefato. A revisão independente reproduziu dois achados adicionais (pidfile de outra instância e diagnóstico pós-readiness); ambos foram corrigidos e cobertos por regressão local. Os runs `52443522923`, `52444476703`, `52447402941`, `52448368395`, `52451331184`, `52452394056`, `52453271220`, `52454982440`, `52458026764` e `52460496336` falharam no smoke. O último passou pela ACL, mas ainda encerrou o PostgreSQL com exit 1 e mensagem não classificada; a reprodução local com a mesma ACL e ambiente restrito inicia o EDB. Não há nova alteração de parâmetro aceita sem diagnóstico seguro do texto de 276 bytes. O retry do smoke só repete falha `E_CHILD_EXIT` de inicialização limpa, no máximo duas vezes, sem repetir falha de configuração, ACL, segurança, cancelamento ou limpeza incompleta. A AP-04 continua responsável pelo instalador, e a AP-05 pela prova num Windows limpo.
 
 ## Progresso e previsão
+
+Atualização de 30/12/2026: o CI Windows real `52753386432` e os gates de backend `52753386390` passaram no SHA `5799dbea`. O principal risco residual da fatia é a revisão independente incompleta e os dois achados médios de segurança operacional registrados acima; eles não foram ocultados nem convertidos em PASS.
 
 Percentual oficial: indisponível até AP-10. Próximo portão: G-BASE, aberto. A referência de dez dias de trabalho [H] corresponde à Etapa 0 completa; não é uma contagem de dias restantes nem uma previsão da missão inteira. O prazo restante será recalculado com a matriz e os resultados do ciclo nativo. Três fatias/subfatias foram integradas neste ciclo; a medição exigida a cada dez integrações ainda não tem amostra suficiente. AP-02 tem verificações locais aprovadas, mas o CI Windows ainda falha no smoke PostgreSQL; esse subtotal não é o percentual oficial do programa.
 
