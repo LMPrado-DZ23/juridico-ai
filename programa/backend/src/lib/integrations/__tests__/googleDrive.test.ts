@@ -329,6 +329,20 @@ describe("buildGoogleDriveTools", () => {
 });
 
 describe("executeGoogleDriveToolCall", () => {
+    it("refuses direct calls in the initial offline desktop installation", async () => {
+        vi.stubEnv("MIKE_DESKTOP_BACKEND", "1");
+        vi.stubGlobal("fetch", vi.fn());
+        const { content, event } = await executeGoogleDriveToolCall(
+            personalConnectorOwner("user-1"),
+            "google_drive_search",
+            { query: "contract" },
+            makeDb({ tokenRow: encryptedTokenRow() }),
+        );
+        expect(JSON.parse(content).ok).toBe(false);
+        expect(event.status).toBe("error");
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
     it("returns an auth-required error when Drive is not connected", async () => {
         const { content, event } = await executeGoogleDriveToolCall(
             personalConnectorOwner("user-1"),

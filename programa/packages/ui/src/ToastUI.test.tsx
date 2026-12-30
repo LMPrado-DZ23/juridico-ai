@@ -33,12 +33,12 @@ describe("ToastUI", () => {
             showToast({
                 tone: "error",
                 title: "Couldn't save the document",
-                message: "Mike couldn't reach the server.",
+                message: "O DZ23 Jurídico.IA não conseguiu alcançar o servidor.",
             });
         });
         const alert = screen.getByRole("alert");
         expect(alert).toHaveTextContent("Couldn't save the document");
-        expect(alert).toHaveTextContent("Mike couldn't reach the server.");
+        expect(alert).toHaveTextContent("O DZ23 Jurídico.IA não conseguiu alcançar o servidor.");
         expect(alert).toHaveClass("liquid-glass-float");
 
         fireEvent.click(
@@ -69,11 +69,11 @@ describe("ToastUI", () => {
             showToast({
                 tone: "error",
                 title: "Failed",
-                supportHref: "mailto:support@mikeoss.com?subject=x",
+                supportHref: "mailto:suporte@dz23juridico.com.br?subject=x",
             });
         });
         const link = screen.getByRole("link", { name: "Contact support" });
-        expect(link).toHaveAttribute("href", "mailto:support@mikeoss.com?subject=x");
+        expect(link).toHaveAttribute("href", "mailto:suporte@dz23juridico.com.br?subject=x");
     });
 
     it("keeps an error with actions until dismissed but auto-dismisses success", () => {

@@ -152,7 +152,7 @@ describe("SignupPage", () => {
         [
             "a dropped connection",
             new TypeError("Failed to fetch"),
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         ],
     ])("explains %s", async (_label, thrown, shown) => {
         signup.mockRejectedValue(thrown);

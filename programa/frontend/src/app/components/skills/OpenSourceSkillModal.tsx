@@ -187,7 +187,7 @@ export function OpenSourceSkillModal({
                             rel="noopener noreferrer"
                             className="font-medium text-gray-950 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-gray-600"
                         >
-                            Open-Legal-Products/mike-skills
+                            upstream skills repository
                         </a>{" "}
                         repo. You&apos;ll be notified by email if your skill
                         is accepted.
@@ -314,14 +314,14 @@ export function OpenSourceSkillModal({
                                             rel="noopener noreferrer"
                                             className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-gray-600"
                                         >
-                                            Open-Legal-Products/mike-skills
+                                            upstream skills repository
                                         </a>{" "}
                                         <label
                                             htmlFor="open-source-disclosure-consent"
                                             className="cursor-pointer"
                                         >
                                             GitHub repository and on the
-                                            mikeoss.com website.
+                                            upstream project website.
                                         </label>
                                     </p>
                                 </div>

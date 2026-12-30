@@ -2,6 +2,10 @@ import { downloadFileIfAvailable, listFiles } from "./storage";
 import { devLog } from "./log";
 import { guardedFetch } from "./mcp/client";
 import type { Db } from "./supabase";
+import {
+    DESKTOP_EXTERNALS_DISABLED_MESSAGE,
+    desktopExternalConnectionsAllowed,
+} from "./desktop";
 
 const COURTLISTENER_BASE = "https://www.courtlistener.com/api/rest/v4";
 const COURTLISTENER_WEB_BASE = "https://www.courtlistener.com";
@@ -16,7 +20,10 @@ type ServerSupabase = Db;
  * index, so CourtListener works without an API token.
  */
 export function courtlistenerBulkDataEnabled() {
-    return process.env.COURTLISTENER_BULK_DATA_ENABLED === "true";
+    return (
+        desktopExternalConnectionsAllowed() &&
+        process.env.COURTLISTENER_BULK_DATA_ENABLED === "true"
+    );
 }
 
 /** Repo-authored, safe to show the user as written. */
@@ -76,6 +83,9 @@ async function courtlistenerFetch<T>(
     init?: RequestInit,
     apiToken?: string | null,
 ): Promise<T> {
+    if (!desktopExternalConnectionsAllowed()) {
+        throw new Error(DESKTOP_EXTERNALS_DISABLED_MESSAGE);
+    }
     const url = pathOrUrl.startsWith("http")
         ? pathOrUrl
         : `${COURTLISTENER_BASE}${pathOrUrl}`;

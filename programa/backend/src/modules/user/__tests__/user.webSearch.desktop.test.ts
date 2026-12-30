@@ -11,7 +11,10 @@ function db(result: { data: unknown; error: unknown }) {
 }
 
 describe("web search settings on the desktop backend", () => {
-    beforeEach(() => vi.stubEnv("MIKE_DESKTOP_BACKEND", "1"));
+    beforeEach(() => {
+        vi.stubEnv("MIKE_DESKTOP_BACKEND", "1");
+        vi.stubEnv("DZ23_DESKTOP_EXTERNALS", "enabled");
+    });
     afterEach(() => vi.unstubAllEnvs());
 
     it("reads a fresh profile, and one saved before DuckDuckGo, as searching DuckDuckGo", async () => {

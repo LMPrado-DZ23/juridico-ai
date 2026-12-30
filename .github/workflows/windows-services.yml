@@ -1,0 +1,96 @@
+name: Serviços nativos Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["fatia/**", "fase/app"]
+    paths:
+      - "programa/desktop/**"
+      - ".github/workflows/windows-services.yml"
+  pull_request:
+    branches: ["fase/app"]
+    paths:
+      - "programa/desktop/**"
+      - ".github/workflows/windows-services.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-services-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: PostgreSQL, GoTrue e PostgREST no Windows
+    # O PostgreSQL recusa token elevado no processo servidor. O smoke é
+    # executado com token Basic User no passo próprio; o restante do job
+    # continua com as permissões padrão do runner.
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Obter código
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Preparar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Preparar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "26.13.1"
+      - name: Instalar dependências de execução pelo lockfile
+        working-directory: programa/desktop
+        run: npm.cmd ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Conferir preparação e ciclo de vida
+        run: |
+          $env:DZ23_REQUIRE_REAL_ACL = '0'
+          python -B programa/desktop/scripts/dz23/test_prepare_windows_services.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B programa/desktop/scripts/dz23/test_verify_windows_toolchain.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test programa/desktop/src/dz23/windows-runtime.test.cjs programa/desktop/src/dz23/native-services.test.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test programa/desktop/src/local/environment.test.js programa/desktop/src/local/secrets.test.js programa/desktop/src/local/sql.test.js programa/desktop/src/local/gateway.test.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Obter e conferir pacotes fixados
+        run: |
+          New-Item -ItemType Directory -Path "$env:TEMP/dz23-downloads" | Out-Null
+          python -B programa/desktop/scripts/dz23/prepare-windows-services.py --destination "$env:TEMP/dz23-prepared" --cache "$env:TEMP/dz23-downloads"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar GoTrue e testar listener Windows
+        run: |
+          & ./programa/desktop/scripts/dz23/build-windows-auth.ps1 -Prepared "$env:TEMP/dz23-prepared" -Cache "$env:TEMP/dz23-downloads" -Destination "$env:TEMP/dz23-auth"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Provar serviços reais com dados sintéticos
+        run: |
+          $wrapper = Join-Path $env:TEMP 'dz23-smoke-basic-user.cmd'
+          $output = Join-Path $env:TEMP 'dz23-smoke-basic-user.out'
+          $started = Join-Path $env:TEMP 'dz23-smoke-basic-user.started'
+          $status = Join-Path $env:TEMP 'dz23-smoke-basic-user.status'
+          @"
+          @echo off
+          echo started > "$started"
+          node programa/desktop/scripts/dz23/smoke-windows-services.cjs --approved-native-start --pg-bin "$env:TEMP/dz23-prepared/bin/pg/bin" --gotrue "$env:TEMP/dz23-auth/gotrue.exe" --postgrest "$env:TEMP/dz23-prepared/bin/postgrest.exe" --migrations "$env:TEMP/dz23-auth/gotrue-migrations" > "$output" 2>&1
+          echo %ERRORLEVEL% > "$status"
+          "@ | Set-Content -LiteralPath $wrapper -Encoding ascii
+          & runas.exe /trustlevel:0x20000 "$env:ComSpec /d /c call `"$wrapper`""
+          $finished = $false
+          # O smoke possui até 120 s de readiness e pode precisar do prazo de shutdown
+          # para limpar os filhos depois de uma falha. O supervisor precisa aguardar o
+          # resultado completo, sem matar o processo restrito no mesmo prazo interno.
+          for ($attempt = 0; $attempt -lt 240; $attempt++) {
+            if (Test-Path -LiteralPath $status) { $finished = $true; break }
+            Start-Sleep -Seconds 1
+          }
+          if (-not $finished) {
+            $startedText = if (Test-Path -LiteralPath $started) { (Get-Content -LiteralPath $started -Raw).Trim() } else { 'não iniciado' }
+            if (Test-Path -LiteralPath $output) { Get-Content -LiteralPath $output }
+            throw "O smoke não devolveu o status no prazo; wrapper=$startedText."
+          }
+          Get-Content -LiteralPath $output
+          $smokeExit = [int](Get-Content -LiteralPath $status | Select-Object -First 1)
+          exit $smokeExit

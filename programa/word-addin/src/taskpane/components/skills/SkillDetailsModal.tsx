@@ -148,7 +148,7 @@ export function SkillDetailsModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't save this skill. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu salvar esta skill. Tente novamente.",
           operation: "skills.run",
         }).message,
       );
@@ -169,7 +169,7 @@ export function SkillDetailsModal({
     } catch (reason) {
       setDeleteError(
         reportFault(reason, {
-          fallback: "Mike couldn't delete this skill. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu excluir esta skill. Tente novamente.",
           operation: "skills.run",
         }).message,
       );
