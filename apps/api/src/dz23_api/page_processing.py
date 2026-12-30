@@ -14,6 +14,7 @@ from .ocr import TesseractOcrEngine
 from .pdf_render import render_pdf_page
 
 TEXT_LAYER_MIN_CHARS = 20
+IMAGE_SUFFIXES = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
 
 
 class PageProcessingUnsupported(RuntimeError):
@@ -105,7 +106,12 @@ def _local_document_path(settings: Settings, tenant_id: uuid.UUID, storage_key: 
 
 
 def _read_text_layer(path: Path, original_name: str, page_number: int) -> str:
-    if Path(original_name).suffix.lower() not in {".pdf", ".pdfa"}:
+    suffix = Path(original_name).suffix.lower()
+    if suffix in IMAGE_SUFFIXES:
+        # Imagens não têm camada de texto; retornam vazio para que o fluxo
+        # selecione OCR, em vez de transformar uma entrada suportada em falha.
+        return ""
+    if suffix not in {".pdf", ".pdfa"}:
         raise PageProcessingUnsupported("camada de texto local suportada apenas em PDF")
     reader = PdfReader(str(path), strict=False)
     if reader.is_encrypted:
@@ -159,9 +165,8 @@ def process_page_job(
                 )
                 return "blocked_ocr"
             source_path = _local_document_path(settings, tenant_id, document[1])
-            image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
             rendered_path = None
-            if Path(document[0]).suffix.lower() in image_suffixes:
+            if Path(document[0]).suffix.lower() in IMAGE_SUFFIXES:
                 ocr_path = source_path
             else:
                 with tempfile.TemporaryDirectory(prefix="dz23-ocr-") as temp_dir:
