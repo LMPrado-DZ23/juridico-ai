@@ -26,9 +26,13 @@
 ## Evidências locais
 
 Ruff: PASS. Testes focais: PASS. Suíte API não integrada: 46 passed, 1
-warning. `git diff --check`: PASS. CI e nova revisão independente após a
-correção ainda estão pendentes. PostgreSQL real, carga de 10 mil páginas e E2E
-autenticado ainda não foram executados.
+warning. `git diff --check`: PASS. CI do PR #39: PASS, incluindo PostgreSQL e
+RLS. Qwen adversarial independente: **APROVADO**, sem achados e sem bloqueio.
+PostgreSQL real foi executado pelo CI; carga de 10 mil páginas e E2E autenticado
+de navegador ainda não foram executados.
+
+Evidência da revisão: nota do vault
+`C:\Users\lmpra\DZ23-Memoria\60-auditorias\2026-12-30-015551-532-b12c6c-dz23-ap32-independent-qwen-adversarial.md`.
 
 ## Indicador
 
