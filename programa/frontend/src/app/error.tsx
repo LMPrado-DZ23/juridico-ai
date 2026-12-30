@@ -21,7 +21,7 @@ export default function Error({
                     href="/"
                     className={pillButtonUIClassName({ tone, size: "normal" })}
                 >
-                    Home
+                    Início
                 </Link>
             )}
         />

@@ -30,11 +30,11 @@ export function CrashScreen({
         <div className="min-h-screen bg-white flex items-center justify-center px-4">
             <div className="text-center max-w-md">
                 <h1 className="text-3xl font-eb-garamond font-light text-gray-900 mb-3">
-                    Something went wrong
+                    Algo não saiu como esperado
                 </h1>
                 <p className="text-[0.9375rem] text-gray-500 leading-relaxed mb-8">
-                    This page didn&apos;t load. Try again, and contact support
-                    if it keeps happening.
+                    Esta página não carregou. Tente novamente e fale com o
+                    suporte se o problema continuar.
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-3">
@@ -45,7 +45,7 @@ export function CrashScreen({
                             size="normal"
                             onClick={() => reset()}
                         >
-                            Try again
+                            Tentar novamente
                         </PillButtonUI>
                     )}
                     {secondaryAction(reset ? "white" : "black")}
@@ -59,11 +59,11 @@ export function CrashScreen({
                             className: "px-0",
                         })}
                     >
-                        Contact support
+                        Falar com o suporte
                     </a>
                     {error.digest && (
                         <span className="ml-2 text-gray-400">
-                            Error reference: {error.digest}
+                            Referência do erro: {error.digest}
                         </span>
                     )}
                 </p>

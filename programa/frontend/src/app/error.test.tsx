@@ -16,14 +16,14 @@ describe("app error boundary", () => {
         reporting.isReported.mockReset().mockReturnValue(false);
     });
 
-    it("reports a crash to Sentry once, not on every render or Try again", async () => {
+    it("reports a crash to Sentry once, not on every render or retry", async () => {
         const user = userEvent.setup();
         const error = Object.assign(new Error("boom"), { digest: "abc123" });
         const { rerender } = render(
             <ErrorBoundaryPage error={error} reset={vi.fn()} />,
         );
         rerender(<ErrorBoundaryPage error={error} reset={vi.fn()} />);
-        await user.click(screen.getByRole("button", { name: "Try again" }));
+        await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
         expect(reporting.reportError).toHaveBeenCalledTimes(1);
     });
@@ -45,7 +45,7 @@ describe("app error boundary", () => {
 
         const href = decodeURIComponent(
             screen
-                .getByRole("link", { name: "Contact support" })
+                .getByRole("link", { name: "Falar com o suporte" })
                 .getAttribute("href") ?? "",
         );
         for (const leaked of ["users_secret", "db.ts:12"]) {
@@ -64,7 +64,7 @@ describe("app error boundary", () => {
             />,
         );
 
-        await user.click(screen.getByRole("button", { name: "Try again" }));
+        await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
         expect(reset).toHaveBeenCalledTimes(1);
     });
@@ -80,7 +80,7 @@ describe("app error boundary", () => {
             />,
         );
 
-        const support = screen.getByRole("link", { name: "Contact support" });
+        const support = screen.getByRole("link", { name: "Falar com o suporte" });
         const href = decodeURIComponent(
             support.getAttribute("href") ?? "",
         ).replace(/%20/g, " ");
@@ -89,15 +89,15 @@ describe("app error boundary", () => {
         expect(
             screen.queryByText(/undefined is not a function/),
         ).not.toBeInTheDocument();
-        expect(screen.getByText(/Error reference: abc123/)).toBeInTheDocument();
+        expect(screen.getByText(/Referência do erro: abc123/)).toBeInTheDocument();
     });
 
     it("still renders without a reset handler", () => {
         render(<ErrorBoundaryPage error={new Error("boom")} />);
 
         expect(
-            screen.queryByRole("button", { name: "Try again" }),
+            screen.queryByRole("button", { name: "Tentar novamente" }),
         ).not.toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Início" })).toBeInTheDocument();
     });
 });

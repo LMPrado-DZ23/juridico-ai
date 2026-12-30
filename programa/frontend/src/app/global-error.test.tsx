@@ -23,12 +23,12 @@ describe("GlobalError", () => {
         });
     }
 
-    it("renders Try again and Back as named buttons", () => {
+    it("renders retry and support actions with accessible names", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
         const reset = vi.fn();
         renderError(reset);
 
-        const tryAgain = screen.getByRole("button", { name: "Try again" });
+        const tryAgain = screen.getByRole("button", { name: "Tentar novamente" });
         const back = screen.getByRole("button", { name: "Back" });
         expect(tryAgain.tagName).toBe("BUTTON");
         expect(tryAgain.getAttribute("type")).toBe("button");
@@ -41,7 +41,7 @@ describe("GlobalError", () => {
     it("offers support by email, the one channel a broken layout still has", () => {
         vi.spyOn(console, "error").mockImplementation(() => {});
         renderError();
-        const support = screen.getByRole("link", { name: "Contact support" });
+        const support = screen.getByRole("link", { name: "Falar com o suporte" });
         expect(support.getAttribute("href")).toMatch(/^mailto:/);
         expect(screen.getByText(/d1gest/)).toBeTruthy();
     });
