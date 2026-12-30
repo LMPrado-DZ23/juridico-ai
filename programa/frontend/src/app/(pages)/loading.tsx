@@ -19,7 +19,7 @@ export default function PagesLoading() {
                     <div aria-hidden="true" className="shrink-0">
                         <SiteLogo size="sm" />
                     </div>
-                    <div className="h-9 w-24 motion-safe:animate-pulse rounded-lg bg-muted" />
+                    <div aria-hidden="true" className="h-9 w-24 motion-safe:animate-pulse rounded-lg bg-muted" />
                 </div>
                 <div className="mb-5 space-y-2" aria-hidden="true">
                     <div className="h-8 w-56 max-w-full motion-safe:animate-pulse rounded-md bg-muted" />

@@ -24,7 +24,7 @@ export function FullScreenLoader() {
                 >
                     Abrindo seu espaço de trabalho…
                 </span>
-                <div aria-busy="true">
+                <div aria-busy="true" className="space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div aria-hidden="true" className="shrink-0">
                             <SiteLogo size="sm" />
