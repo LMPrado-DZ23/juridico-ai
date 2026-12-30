@@ -7,11 +7,12 @@ sem origem não pode ser transformado em fato confirmado por este contrato.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class EvidenceState(StrEnum):
@@ -71,7 +72,9 @@ class Fact(BaseModel):
     @model_validator(mode="after")
     def validate_confirmation_source(self) -> Fact:
         _assert_scope(self.tenant_id, self.case_id, self.source)
-        if self.confirmed_by is not None and self.state is not EvidenceState.DOCUMENTADO:
+        if self.state == EvidenceState.DOCUMENTADO and self.confirmed_by is None:
+            raise ValueError("fato documentado exige confirmação humana")
+        if self.confirmed_by is not None and self.state != EvidenceState.DOCUMENTADO:
             raise ValueError("fato confirmado precisa estar no estado documentado")
         return self
 
@@ -136,29 +139,73 @@ class EvidenceMatrix(BaseModel):
 
     tenant_id: UUID
     case_id: UUID
-    facts: list[Fact] = Field(default_factory=list)
-    allegations: list[Allegation] = Field(default_factory=list)
-    proofs: list[Proof] = Field(default_factory=list)
-    links: list[EvidenceLink] = Field(default_factory=list)
+    # Tuples prevent callers from bypassing tenant/case validation with an
+    # in-place append. Mutator methods below replace the tuple after checking
+    # the new item, so every state transition is validated by Pydantic.
+    facts: tuple[Fact, ...] = Field(default_factory=tuple)
+    allegations: tuple[Allegation, ...] = Field(default_factory=tuple)
+    proofs: tuple[Proof, ...] = Field(default_factory=tuple)
+    links: tuple[EvidenceLink, ...] = Field(default_factory=tuple)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        """Keep aggregate scope invariants on direct assignment too."""
+        if name in {"tenant_id", "case_id"} and name in self.__dict__:
+            if value != self.__dict__[name]:
+                raise TypeError("empresa e caso não podem ser alterados na matriz")
+        super().__setattr__(name, value)
+
+    @field_validator("facts", "allegations", "proofs", "links")
+    @classmethod
+    def validate_collection_scope(cls, value, info):
+        tenant_id = info.data.get("tenant_id")
+        case_id = info.data.get("case_id")
+        if tenant_id is None or case_id is None:
+            return value
+        for item in value:
+            _assert_scope(tenant_id, case_id, item)
+        ids = [item.id for item in value if hasattr(item, "id")]
+        if len(ids) != len(set(ids)):
+            raise ValueError("a matriz não aceita IDs duplicados")
+        if value and isinstance(value[0], EvidenceLink):
+            if len({(link.subject_id, link.proof_id) for link in value}) != len(value):
+                raise ValueError("a matriz não aceita vínculos duplicados")
+        return value
 
     @model_validator(mode="after")
     def validate_all_scope(self) -> EvidenceMatrix:
         for item in (*self.facts, *self.allegations, *self.proofs, *self.links):
             if item.tenant_id != self.tenant_id or item.case_id != self.case_id:
                 raise ValueError("item pertence a outra empresa ou caso")
+        for collection in (self.facts, self.allegations, self.proofs):
+            ids = [item.id for item in collection]
+            if len(ids) != len(set(ids)):
+                raise ValueError("a matriz não aceita IDs duplicados")
+        if len({(link.subject_id, link.proof_id) for link in self.links}) != len(self.links):
+            raise ValueError("a matriz não aceita vínculos duplicados")
+        subject_ids = {item.id for item in (*self.facts, *self.allegations)}
+        proof_ids = {item.id for item in self.proofs}
+        for link in self.links:
+            if link.subject_id not in subject_ids or link.proof_id not in proof_ids:
+                raise ValueError("vínculo aponta para fato, alegação ou prova inexistente")
         return self
 
     def add_fact(self, fact: Fact) -> None:
         _assert_scope(self.tenant_id, self.case_id, fact)
-        self.facts.append(fact)
+        if any(item.id == fact.id for item in self.facts):
+            raise ValueError("a matriz não aceita IDs duplicados")
+        self.facts = (*self.facts, fact)
 
     def add_allegation(self, allegation: Allegation) -> None:
         _assert_scope(self.tenant_id, self.case_id, allegation)
-        self.allegations.append(allegation)
+        if any(item.id == allegation.id for item in self.allegations):
+            raise ValueError("a matriz não aceita IDs duplicados")
+        self.allegations = (*self.allegations, allegation)
 
     def add_proof(self, proof: Proof) -> None:
         _assert_scope(self.tenant_id, self.case_id, proof)
-        self.proofs.append(proof)
+        if any(item.id == proof.id for item in self.proofs):
+            raise ValueError("a matriz não aceita IDs duplicados")
+        self.proofs = (*self.proofs, proof)
 
     def link_proof(self, *, subject_id: UUID, proof_id: UUID, justification: str) -> EvidenceLink:
         subject = next(
@@ -167,6 +214,10 @@ class EvidenceMatrix(BaseModel):
         proof = next((item for item in self.proofs if item.id == proof_id), None)
         if subject is None or proof is None:
             raise ValueError("fato, alegação e prova precisam existir no mesmo caso")
+        if any(
+            link.subject_id == subject_id and link.proof_id == proof_id for link in self.links
+        ):
+            raise ValueError("a matriz não aceita vínculos duplicados")
         link = EvidenceLink(
             tenant_id=self.tenant_id,
             case_id=self.case_id,
@@ -175,7 +226,7 @@ class EvidenceMatrix(BaseModel):
             justification=justification,
             source=proof.source,
         )
-        self.links.append(link)
+        self.links = (*self.links, link)
         return link
 
     def confirm_fact(self, *, fact_id: UUID, reviewer_id: str) -> Fact:
@@ -186,7 +237,9 @@ class EvidenceMatrix(BaseModel):
                 "confirmed_by": _review(reviewer_id),
             }
         )
-        self.facts[self.facts.index(fact)] = updated
+        facts = list(self.facts)
+        facts[facts.index(fact)] = updated
+        self.facts = tuple(facts)
         return updated
 
     def confirm_allegation(
@@ -198,7 +251,9 @@ class EvidenceMatrix(BaseModel):
         if allegation.source is None:
             raise ValueError("alegação confirmada exige referência de folha")
         updated = allegation.model_copy(update={"confirmed_by": _review(reviewer_id)})
-        self.allegations[self.allegations.index(allegation)] = updated
+        allegations = list(self.allegations)
+        allegations[allegations.index(allegation)] = updated
+        self.allegations = tuple(allegations)
         return updated
 
 
@@ -209,7 +264,9 @@ def _assert_scope(tenant_id: UUID, case_id: UUID, item: object | None) -> None:
         raise ValueError("item pertence a outra empresa ou caso")
 
 
-def _find(items: list[Fact] | list[Allegation], item_id: UUID, label: str) -> Fact | Allegation:
+def _find(
+    items: Sequence[Fact | Allegation], item_id: UUID, label: str
+) -> Fact | Allegation:
     for item in items:
         if item.id == item_id:
             return item
