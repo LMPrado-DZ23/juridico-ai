@@ -12,3 +12,4 @@ Uma linha por lote. Falha de revisor não é aprovação.
 | 2026-12-28 | AP-01, `7236aa4` | Qwen qwen3.8-flash adversarial, terceira rodada | APROVADO, exit 0 | Sem crítico/alto; comparação do ZIP aos blobs, caminhos, scanner e tabelas corrigidos em be0b6e9; nova rodada pendente. |
 | 2026-12-28 | AP-01, `7236aa4` | Boole, independente somente leitura | Integridade confirmada, sem crítico/alto | Comparou os 2.997 conteúdos/modos com ZIP autorizado; não ratificou triagem humana prévia. Falta de testes verify() tratada na correção; reteste pendente. |
 | 2026-12-28 | AP-01 | Antigravity, duas tentativas | NOT_VERIFIED | Ambas expiraram após 180 segundos sem parecer; contingência do dono aplicável, sem fechar portão. |
+| 2026-12-30 | AP-12, auditoria de termos visíveis | Qwen/Antigravity/Claude | NOT_RUN | A derivação local ainda não foi revisada; nenhuma aprovação foi inferida do PR remoto empilhado. |

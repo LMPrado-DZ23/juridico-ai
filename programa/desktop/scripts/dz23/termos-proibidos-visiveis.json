@@ -1,0 +1,9 @@
+[
+  "tenant",
+  "backend",
+  "endpoint",
+  "payload",
+  "BLOQUEADO_POR_BACKEND",
+  "fail-closed",
+  "mock"
+]

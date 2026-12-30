@@ -1,0 +1,63 @@
+name: Windows desktop DZ23
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fatia/**'
+      - fase/app
+    paths:
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-desktop.yml'
+  pull_request:
+    branches:
+      - fase/app
+    paths:
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-desktop:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: programa/desktop/package-lock.json
+
+      - name: Install desktop dependencies
+        shell: powershell
+        run: npm.cmd ci --prefix programa/desktop --no-audit --no-fund
+
+      - name: Run desktop tests
+        shell: powershell
+        run: npm.cmd test --prefix programa/desktop
+
+      - name: Build Windows installer
+        shell: powershell
+        run: npm.cmd run dist:win --prefix programa/desktop
+
+      - name: Audit DZ23 brand and installer artifact
+        shell: powershell
+        run: node programa/desktop/scripts/dz23/brand-audit.mjs --dist=programa/desktop/dist
+
+      - name: Audit prohibited user-facing terms
+        shell: powershell
+        run: npm.cmd run audit:terms --prefix programa/desktop
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dz23-juridico-windows-installer
+          path: programa/desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 7
