@@ -199,10 +199,8 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "DZ23 Jurídico" },
+      { title: "DZ23 Jurídico.IA" },
     ],
-    // Leaf routes may replace this value, but authenticated and technical
-    // routes must never render a document without an accessible title.
-    title: "DZ23 Jurídico.IA",
     links: [
       {
         rel: "icon",
