@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 MAX_EXCERPT_BYTES = 100_000
 _CLOSING_MARKER = "</DZ23_DOCUMENTO>"
+_DOCUMENT_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +21,11 @@ def _as_untrusted_text(text: str) -> str:
     # A troca impede que conteúdo dos autos feche o envelope de dados do
     # próprio programa. Não removemos o texto jurídico: a revisão humana deve
     # conseguir ver exatamente a fonte original.
-    return text.replace(_CLOSING_MARKER, "&lt;/DZ23_DOCUMENTO&gt;").replace("\x00", "")
+    return (
+        text.replace("</DZ23_DOCUMENTO>", "&lt;/DZ23_DOCUMENTO&gt;")
+        .replace("<DZ23_", "&lt;DZ23_")
+        .replace("\x00", "")
+    )
 
 
 def build_grounded_input(
@@ -39,7 +45,7 @@ def build_grounded_input(
     blocks: list[str] = []
     total_bytes = 0
     for excerpt in excerpts:
-        if excerpt.page_number < 1 or not excerpt.document_id.strip():
+        if excerpt.page_number < 1 or not _DOCUMENT_ID.fullmatch(excerpt.document_id):
             raise ValueError("origem do trecho inválida")
         text = _as_untrusted_text(excerpt.text)
         block = (
