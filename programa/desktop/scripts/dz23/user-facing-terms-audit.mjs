@@ -56,6 +56,53 @@ function htmlVisible(source) {
   return `${accessibleAttributes.join("\n")}\n${body}`;
 }
 
+function stripCommentsPreservingStrings(source) {
+  let result = "";
+  let quote = null;
+  let escaped = false;
+  let blockComment = false;
+  let lineComment = false;
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    const next = source[index + 1];
+    if (lineComment) {
+      if (char === "\n" || char === "\r") {
+        lineComment = false;
+        result += char;
+      } else result += " ";
+      continue;
+    }
+    if (blockComment) {
+      if (char === "*" && next === "/") {
+        result += "  ";
+        index += 1;
+        blockComment = false;
+      } else result += char === "\n" || char === "\r" ? char : " ";
+      continue;
+    }
+    if (quote) {
+      result += char;
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "\"" || char === "'" || char === "`") {
+      quote = char;
+      result += char;
+    } else if (char === "/" && next === "/") {
+      result += "  ";
+      index += 1;
+      lineComment = true;
+    } else if (char === "/" && next === "*") {
+      result += "  ";
+      index += 1;
+      blockComment = true;
+    } else result += char;
+  }
+  return result;
+}
+
 function candidateText(source, extension) {
   if (extension === ".html") return htmlVisible(source);
   if (extension === ".css") {
@@ -68,9 +115,7 @@ function candidateText(source, extension) {
       .map((match) => match[1])
       .join("\n");
   }
-  const withoutComments = source
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .replace(/(^|[\s;{}])\/\/.*$/gm, "$1");
+  const withoutComments = stripCommentsPreservingStrings(source);
   const candidates = [];
   for (const match of withoutComments.matchAll(visibleAssignments)) candidates.push(match[2]);
   for (const match of withoutComments.matchAll(/>\s*([^<>{]*?\S[^<>{]*?)\s*<\/[A-Za-z][^>]*>/gs)) candidates.push(match[1]);
@@ -95,7 +140,10 @@ for (const file of files) {
   const source = fs.readFileSync(file, "utf8");
   const candidates = candidateText(source, extension);
   for (const term of forbidden) {
-    const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\b`, "i");
+    const pattern = new RegExp(
+      `(?<!\\w)${term.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}(?!\\w)`,
+      "i",
+    );
     if (pattern.test(candidates)) {
       const relative = path.relative(repoRoot, file).replaceAll(path.sep, "/");
       findings.push(`${relative}: termo proibido visível ${JSON.stringify(term)}`);
