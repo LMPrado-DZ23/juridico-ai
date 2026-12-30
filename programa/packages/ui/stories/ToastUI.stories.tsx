@@ -12,9 +12,9 @@ export const Notifications = () => {
             <PillButtonUI tone="black" onClick={() => showToast({
                 tone: "error",
                 title: "Couldn't save your changes",
-                message: "Mike couldn't reach the server. Check your connection and try again.",
+                message: "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
                 actions: [{ label: "Retry", onClick: () => { showToast({ tone: "success", title: "Changes saved" }); } }],
-                supportHref: "mailto:support@mikeoss.com",
+                supportHref: "mailto:suporte@dz23juridico.com.br",
             })}>Show error</PillButtonUI>
             <PillButtonUI tone="white" onClick={() => showToast({ tone: "success", title: "Changes saved" })}>Show success</PillButtonUI>
             <PillButtonUI tone="white" onClick={() => showToast({ tone: "info", title: "Your export is ready" })}>Show information</PillButtonUI>

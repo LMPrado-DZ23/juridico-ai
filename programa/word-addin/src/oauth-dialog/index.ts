@@ -170,7 +170,7 @@ Office.onReady(() => {
     // Whatever threw here — fetch, Office.js, a bad redirect — its text is
     // for the console. The pane shows this sentence.
     const message = describeError(error, {
-      fallback: "Mike couldn't complete Google sign-in. Try again.",
+      fallback: "O DZ23 Jurídico.IA não conseguiu concluir a entrada pelo Google. Tente novamente.",
     }).message;
     if (requestId) {
       sendError(requestId, message);

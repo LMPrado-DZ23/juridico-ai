@@ -4,6 +4,18 @@ export function isDesktopBackend(): boolean {
 }
 
 /**
+ * BASE-3 keeps the first Windows program self-contained. External connectors,
+ * web research and corporate sign-in are enabled only by a later, explicit
+ * product gate; an inherited environment variable cannot turn them on.
+ */
+export function desktopExternalConnectionsAllowed(): boolean {
+    return !isDesktopBackend() || process.env.DZ23_DESKTOP_EXTERNALS === "enabled";
+}
+
+export const DESKTOP_EXTERNALS_DISABLED_MESSAGE =
+    "Esta conexão externa ainda não está disponível nesta instalação local.";
+
+/**
  * Providers the desktop app does not offer. The Vercel AI Gateway: the
  * desktop would reach it through a different endpoint from the web's, where
  * its promise not to train on prompts is unverified.

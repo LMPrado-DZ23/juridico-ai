@@ -39,7 +39,7 @@ const SEARCH_SERVICES: Record<
 > = {
   brave: {
     label: "Brave Search",
-    description: "Mike searches with Brave Search. Works with any model.",
+    description: "DZ23 Jurídico.IA searches with Brave Search. Works with any model.",
     keyLabel: "Brave Search API Key",
   },
   tavily: {
@@ -65,7 +65,7 @@ const DUCKDUCKGO_OPTION: SettingsSelectOption = {
   value: "duckduckgo",
   label: "DuckDuckGo",
   description:
-    "Mike searches DuckDuckGo from this computer. No API key needed. Works with any model.",
+    "DZ23 Jurídico.IA searches DuckDuckGo from this computer. No API key needed. Works with any model.",
 };
 
 type Field = keyof WebSearchSettings;
@@ -322,7 +322,7 @@ function WebSearchCard({ store }: { store: WebSearchStore }) {
               <div className="min-w-0 space-y-1">
                 <SettingsLabel>Enable web search</SettingsLabel>
                 <SettingsDescription>
-                  Let Mike search the web and read pages when an answer needs
+                  Let DZ23 Jurídico.IA search the web and read pages when an answer needs
                   current or public information.
                 </SettingsDescription>
               </div>

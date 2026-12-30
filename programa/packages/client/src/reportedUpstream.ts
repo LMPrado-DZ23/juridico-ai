@@ -29,7 +29,7 @@ export const UPSTREAM_UNAVAILABLE_MESSAGE =
  */
 export const GATEWAY_MISCONFIGURED_CODE = "gateway_misconfigured";
 export const GATEWAY_MISCONFIGURED_MESSAGE =
-    "This server isn't set up to reach the Mike API yet. Please contact your administrator.";
+    "Este servidor ainda não está configurado para alcançar a API do DZ23 Jurídico.IA. Entre em contato com o administrador.";
 
 const REPORTED_UPSTREAM_MESSAGES: Readonly<Record<string, string>> = {
     [SCHEMA_OUT_OF_DATE_CODE]: SCHEMA_OUT_OF_DATE_MESSAGE,

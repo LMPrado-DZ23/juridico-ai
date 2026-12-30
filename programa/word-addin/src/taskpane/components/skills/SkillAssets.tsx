@@ -44,7 +44,7 @@ export function SkillAssets({
           setFiles([]);
           setError(
             reportFault(reason, {
-              fallback: "Mike couldn't load this skill's files. Try again.",
+              fallback: "O DZ23 Jurídico.IA não conseguiu carregar os arquivos desta skill. Tente novamente.",
               operation: "skills.run",
             }).message,
           );
@@ -68,7 +68,7 @@ export function SkillAssets({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't upload that file. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu enviar esse arquivo. Tente novamente.",
           operation: "skills.run",
         }).message,
       );
@@ -87,7 +87,7 @@ export function SkillAssets({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't upload the new version. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu enviar a nova versão. Tente novamente.",
           operation: "skills.run",
         }).message,
       );
@@ -158,7 +158,7 @@ export function SkillAssets({
                     .catch((reason: unknown) =>
                       setError(
                         reportFault(reason, {
-                          fallback: "Mike couldn't open that file. Try again.",
+                          fallback: "O DZ23 Jurídico.IA não conseguiu abrir esse arquivo. Tente novamente.",
                           operation: "skills.run",
                         }).message,
                       ),
@@ -189,7 +189,7 @@ export function SkillAssets({
                           setError(
                             reportFault(reason, {
                               fallback:
-                                "Mike couldn't delete that file. Try again.",
+                                "O DZ23 Jurídico.IA não conseguiu excluir esse arquivo. Tente novamente.",
                               operation: "skills.run",
                             }).message,
                           ),

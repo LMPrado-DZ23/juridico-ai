@@ -205,7 +205,7 @@ describe("PasswordSettingsSection", () => {
         await waitFor(() =>
             expect(
                 screen.getByText(
-                    "Mike couldn't reach the server. Check your connection and try again.",
+                    "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
                 ),
             ).toBeVisible(),
         );

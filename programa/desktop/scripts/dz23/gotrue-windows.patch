@@ -1,0 +1,122 @@
+diff --git a/cmd/dz23_listener_unix.go b/cmd/dz23_listener_unix.go
+new file mode 100644
+index 0000000..5405acc
+--- /dev/null
++++ b/cmd/dz23_listener_unix.go
+@@ -0,0 +1,22 @@
++//go:build !windows
++
++package cmd
++
++import (
++	"golang.org/x/sys/unix"
++	"net"
++	"syscall"
++)
++
++// Preserva a configuracao upstream nos sistemas Unix.
++func dz23ListenConfig() net.ListenConfig {
++	return net.ListenConfig{Control: func(network, address string, c syscall.RawConn) error {
++		var serr error
++		if err := c.Control(func(fd uintptr) {
++			serr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEPORT, 1) // #nosec G115
++		}); err != nil {
++			return err
++		}
++		return serr
++	}}
++}
+diff --git a/cmd/dz23_listener_windows.go b/cmd/dz23_listener_windows.go
+new file mode 100644
+index 0000000..0e50480
+--- /dev/null
++++ b/cmd/dz23_listener_windows.go
+@@ -0,0 +1,9 @@
++//go:build windows
++
++package cmd
++
++import "net"
++
++// O listener padrao do Go no Windows nao habilita reutilizacao de porta.
++// Bind/origem continuam determinados pela configuracao do GoTrue.
++func dz23ListenConfig() net.ListenConfig { return net.ListenConfig{} }
+diff --git a/cmd/dz23_listener_windows_test.go b/cmd/dz23_listener_windows_test.go
+new file mode 100644
+index 0000000..843b193
+--- /dev/null
++++ b/cmd/dz23_listener_windows_test.go
+@@ -0,0 +1,38 @@
++//go:build windows
++
++package cmd
++
++import (
++	"context"
++	"net"
++	"testing"
++)
++
++func TestDZ23WindowsListenerPortOwnership(t *testing.T) {
++	config := dz23ListenConfig()
++	if config.Control != nil {
++		t.Fatal("unexpected socket override")
++	}
++	first, err := config.Listen(context.Background(), "tcp4", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal("first listener unavailable")
++	}
++	defer first.Close()
++	address := first.Addr().String()
++	if !first.Addr().(*net.TCPAddr).IP.IsLoopback() {
++		t.Fatal("not loopback")
++	}
++	second, err := config.Listen(context.Background(), "tcp4", address)
++	if err == nil {
++		second.Close()
++		t.Fatal("occupied port was reused")
++	}
++	if err := first.Close(); err != nil {
++		t.Fatal("close failed")
++	}
++	restarted, err := config.Listen(context.Background(), "tcp4", address)
++	if err != nil {
++		t.Fatal("closed port could not be reopened")
++	}
++	restarted.Close()
++}
+diff --git a/cmd/serve_cmd.go b/cmd/serve_cmd.go
+index e6c8db6..4235f3c 100644
+--- a/cmd/serve_cmd.go
++++ b/cmd/serve_cmd.go
+@@ -5,11 +5,8 @@ import (
+ 	"net"
+ 	"net/http"
+ 	"sync"
+-	"syscall"
+ 	"time"
+ 
+-	"golang.org/x/sys/unix"
+-
+ 	"github.com/pkg/errors"
+ 	"github.com/sirupsen/logrus"
+ 	"github.com/spf13/cobra"
+@@ -187,17 +184,7 @@ func serve(ctx context.Context) {
+ 		}
+ 	}()
+ 
+-	lc := net.ListenConfig{
+-		Control: func(network, address string, c syscall.RawConn) error {
+-			var serr error
+-			if err := c.Control(func(fd uintptr) {
+-				serr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEPORT, 1) // #nosec G115
+-			}); err != nil {
+-				return err
+-			}
+-			return serr
+-		},
+-	}
++	lc := dz23ListenConfig()
+ 	listener, err := lc.Listen(ctx, "tcp", addr)
+ 	if err != nil {
+ 		log.WithError(err).Fatal("http server listen failed")

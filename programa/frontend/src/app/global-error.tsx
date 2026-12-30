@@ -17,7 +17,7 @@ export default function GlobalError({
     return (
         <html lang="en">
             <head>
-                <title>Something went wrong – Mike</title>
+                <title>Algo deu errado – DZ23 Jurídico.IA</title>
             </head>
             <body className="font-sans antialiased">
                 <CrashScreen
