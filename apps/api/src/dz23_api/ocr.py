@@ -3,9 +3,14 @@ from __future__ import annotations
 import csv
 import io
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
+
+ConfidenceState = Literal["alta", "baixa", "indisponivel"]
+_LANGUAGE_CODE = re.compile(r"^[A-Za-z]{3}(?:\+[A-Za-z]{3})*$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +28,16 @@ class OcrResult:
     text: str
     confidence: float | None
     boxes: tuple[OcrBox, ...]
+
+
+def confidence_state(confidence: float | None, threshold: float) -> ConfidenceState:
+    """Classifica a confiança sem permitir que ausência de medição vire sucesso."""
+
+    if not 0 <= threshold <= 1:
+        raise ValueError("limiar de confiança deve estar entre 0 e 1")
+    if confidence is None:
+        return "indisponivel"
+    return "alta" if confidence >= threshold else "baixa"
 
 
 class OcrUnavailable(RuntimeError):
@@ -54,6 +69,7 @@ class TesseractOcrEngine:
     binary: str
     timeout_seconds: int = 120
     max_output_bytes: int = 10 * 1024 * 1024
+    language: str = "por"
 
     def recognize(self, image_path: Path) -> OcrResult:
         if not image_path.is_file():
@@ -62,9 +78,20 @@ class TesseractOcrEngine:
             raise OcrUnavailable(
                 "binário OCR deve ser um caminho absoluto configurado pelo servidor"
             )
+        if not _LANGUAGE_CODE.fullmatch(self.language):
+            raise OcrUnavailable("idioma OCR inválido")
         try:
             completed = subprocess.run(
-                [self.binary, str(image_path), "stdout", "--psm", "3", "tsv"],
+                [
+                    self.binary,
+                    str(image_path),
+                    "stdout",
+                    "-l",
+                    self.language,
+                    "--psm",
+                    "3",
+                    "tsv",
+                ],
                 check=False,
                 capture_output=True,
                 timeout=self.timeout_seconds,

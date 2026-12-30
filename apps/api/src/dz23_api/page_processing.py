@@ -10,7 +10,7 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
-from .ocr import TesseractOcrEngine
+from .ocr import TesseractOcrEngine, confidence_state
 from .pdf_render import render_pdf_page
 
 TEXT_LAYER_MIN_CHARS = 20
@@ -182,16 +182,17 @@ def process_page_job(
                         settings.ocr_tesseract_binary,
                         settings.ocr_timeout_seconds,
                         settings.ocr_max_output_bytes,
+                        language=settings.ocr_language,
                     ).recognize(rendered_path)
             if rendered_path is None:
                 result = TesseractOcrEngine(
                     settings.ocr_tesseract_binary,
                     settings.ocr_timeout_seconds,
                     settings.ocr_max_output_bytes,
+                    language=settings.ocr_language,
                 ).recognize(ocr_path)
-            low_confidence = (
-                result.confidence is None or result.confidence < settings.ocr_min_confidence
-            )
+            state = confidence_state(result.confidence, settings.ocr_min_confidence)
+            low_confidence = state != "alta"
             connection.execute(
                 """
                 UPDATE f201_document_pages
