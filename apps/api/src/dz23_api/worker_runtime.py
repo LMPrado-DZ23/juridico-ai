@@ -98,7 +98,12 @@ def drain_worker(
     max_jobs: int = 100,
     lease_seconds: int = 300,
 ) -> list[WorkerResult]:
-    """Drena jobs com savepoint por execução e commit independente por job."""
+    """Drena jobs com savepoint por execução e commit independente por job.
+
+    Uma falha ou bloqueio pertence ao job reivindicado. O restante da fila é
+    independente e deve continuar sendo tentado; somente ``idle`` encerra o
+    dreno antes do limite solicitado.
+    """
 
     if max_jobs < 1:
         raise ValueError("max_jobs deve ser positivo")
@@ -118,6 +123,6 @@ def drain_worker(
             connection.rollback()
             result = WorkerResult(kind, "failed", detail=str(exc)[:1000])
         results.append(result)
-        if result.status in {"idle", "blocked", "failed"}:
+        if result.status == "idle":
             break
     return results

@@ -78,6 +78,38 @@ def test_drain_worker_commits_each_job_and_stops_at_idle(monkeypatch):
     assert connection.rollbacks == 0
 
 
+def test_drain_worker_continues_after_failed_job(monkeypatch):
+    connection = FakeConnection()
+    job = SimpleNamespace(job_id=uuid4(), fencing_token=1)
+    claims = iter([job, None])
+    monkeypatch.setattr(worker_runtime, "claim_page_inventory", lambda *args: next(claims))
+    monkeypatch.setattr(
+        worker_runtime,
+        "enumerate_page_inventory",
+        lambda *args: (_ for _ in ()).throw(RuntimeError("falha sintética")),
+    )
+    results = worker_runtime.drain_worker(
+        connection, uuid4(), "worker", _settings(), "page_inventory", max_jobs=3
+    )
+    assert [result.status for result in results] == ["failed", "idle"]
+    assert results[0].job_id == job.job_id
+    assert connection.commits == 2
+    assert connection.rollbacks == 0
+
+
+def test_drain_worker_continues_after_blocked_job(monkeypatch):
+    connection = FakeConnection()
+    job = SimpleNamespace(job_id=uuid4())
+    claims = iter([job, None])
+    monkeypatch.setattr(worker_runtime, "claim_page_processing", lambda *args: next(claims))
+    monkeypatch.setattr(worker_runtime, "process_page_job", lambda *args: "blocked_ocr")
+    results = worker_runtime.drain_worker(
+        connection, uuid4(), "worker", _settings(), "page_processing", max_jobs=3
+    )
+    assert [result.status for result in results] == ["blocked", "idle"]
+    assert connection.commits == 2
+
+
 def test_worker_runtime_rejects_unknown_kind():
     with pytest.raises(ValueError, match="inválido"):
         worker_runtime.run_worker_once(
