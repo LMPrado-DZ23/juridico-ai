@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** percentual oficial indisponível até a AP-10; a matriz atual contém `209 MUST`, ainda sem linhas homologadas. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-10/AP-10b e fatias paralelas AP-30 a AP-34, AP-50, AP-50a, AP-50b, AP-51, AP-52, AP-53, AP-54, AP-54a, AP-54b e AP-55. PR #35 está no SHA `39eb13bf` com CI verde e `CLEAN`; PRs #40, #41, #46, #47, #48, #49, #50, #51 e #52 estão com CI verde e `CLEAN`; PRs #53, #54 e #55 têm testes de Plano/GOAL verdes, mas o job de API está pendente no último checkpoint. As novas fatias permanecem em PRs próprios e ainda não foram integradas.
+**Fatia atual:** AP-10/AP-10b e fatias paralelas AP-30 a AP-34, AP-50, AP-50a, AP-50b, AP-51, AP-52, AP-53, AP-54, AP-54a, AP-54b e AP-55. PR #35 está no SHA `39eb13bf` com CI verde e `CLEAN`; PRs #40, #41, #46, #47, #48, #49, #50, #51, #52, #53, #54 e #55 estão com CI verde e `CLEAN`. As novas fatias permanecem em PRs próprios e ainda não foram integradas.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
