@@ -29,6 +29,7 @@ const { loadOrCreateSecrets } = require("./secrets");
 const { startGateway } = require("./gateway");
 const { localEnvironment } = require("./environment");
 const { installBundledSkills } = require("./skills");
+const { createNativeServices } = require("../dz23/native-services.cjs");
 
 const children = []; // [{name, proc}] in boot order
 let gatewayServer = null;
@@ -38,6 +39,8 @@ let running = false;
 // and must stop the boot from spawning more after the stop has run.
 let booting = false;
 let aborted = false;
+let nativeServices = null;
+const isWindows = process.platform === "win32";
 
 function throwIfAborted() {
   if (aborted) throw new Error("local stack stopped during boot");
@@ -231,14 +234,34 @@ async function startLocalStack(app, status = () => {}) {
   if (booting) throw new Error("local stack is already starting");
   const paths = stackPaths(app);
   const dirs = dataPaths(app);
-  for (const d of [dirs.root, dirs.storage, dirs.logs]) {
+  for (const d of [dirs.root, dirs.pgdata, dirs.storage, dirs.logs]) {
     fs.mkdirSync(d, { recursive: true });
   }
-  const secrets = loadOrCreateSecrets(dirs.secretsFile);
+  let secrets;
+  if (!isWindows) secrets = loadOrCreateSecrets(dirs.secretsFile);
 
   booting = true;
   aborted = false;
   try {
+    if (isWindows) {
+      status("Starting Windows native services…");
+      nativeServices = createNativeServices({
+        pgBin: paths.pgBin,
+        gotrue: paths.gotrue,
+        postgrest: paths.postgrest,
+        gotrueMigrations: paths.gotrueMigrations,
+        dirs: { root: dirs.root, pgdata: dirs.pgdata, storage: dirs.storage },
+        ports: {
+          postgres: PORTS.postgres,
+          gotrue: PORTS.gotrue,
+          postgrest: PORTS.postgrest,
+        },
+        siteUrl: FRONTEND_URL.replace("localhost", "127.0.0.1"),
+      });
+      await nativeServices.start();
+      secrets = loadOrCreateSecrets(dirs.secretsFile);
+      throwIfAborted();
+    } else {
     // 1. Postgres
     hydratePgSymlinks(paths);
     initdbIfNeeded(paths, dirs, secrets, status);
@@ -306,6 +329,7 @@ async function startLocalStack(app, status = () => {}) {
       (await pgValue(secrets, "select to_regclass('auth.users') is not null;")) === "true"
       && (await httpOk(`http://127.0.0.1:${PORTS.gotrue}/health`)),
       { timeoutMs: 120_000 });
+    }
 
     // 3. Product schema
     await schema.applySchema((fn) => withPg(secrets, fn), paths.backendDir, status);
@@ -315,11 +339,15 @@ async function startLocalStack(app, status = () => {}) {
       backendDir: paths.backendDir,
       storageRoot: dirs.storage,
     }));
+    if (isWindows) {
+      await withPg(secrets, (client) => client.query("NOTIFY pgrst, 'reload schema'"));
+    }
     throwIfAborted();
 
     // 4. PostgREST
-    status("Starting data API…");
-    spawnService("postgrest", paths.postgrest, [], {
+    if (!isWindows) {
+      status("Starting data API…");
+      spawnService("postgrest", paths.postgrest, [], {
       dirs,
       env: {
         PGRST_DB_URI: `postgres://authenticator:${encodeURIComponent(secrets.dbPassword)}@127.0.0.1:${PORTS.postgres}/postgres`,
@@ -329,9 +357,10 @@ async function startLocalStack(app, status = () => {}) {
         PGRST_SERVER_HOST: "127.0.0.1",
         PGRST_SERVER_PORT: String(PORTS.postgrest),
       },
-    });
-    await waitFor("postgrest", () =>
-      httpOk(`http://127.0.0.1:${PORTS.postgrest}/`, [200, 401]));
+      });
+      await waitFor("postgrest", () =>
+        httpOk(`http://127.0.0.1:${PORTS.postgrest}/`, [200, 401]));
+    }
 
     // 5. Gateway proxy (in-process)
     gatewayServer = await startGateway({ anonKey: secrets.anonKey, serviceRoleKey: secrets.serviceRoleKey });
@@ -439,6 +468,11 @@ async function stopLocalStack(paths) {
     }
   }
   children.length = 0;
+  if (nativeServices) {
+    const services = nativeServices;
+    nativeServices = null;
+    await services.stop();
+  }
 }
 
 function localStackRunning() {
@@ -449,7 +483,7 @@ function localStackRunning() {
 // children still alive. Quit handling uses this, not localStackRunning, so a
 // quit during boot does not orphan postgres/gotrue on the fixed ports.
 function localStackActive() {
-  return running || booting || children.length > 0 || gatewayServer !== null;
+  return running || booting || children.length > 0 || gatewayServer !== null || nativeServices !== null;
 }
 
 module.exports = {

@@ -21,6 +21,7 @@ const LOCAL_BOOT_PAGE = path.join(__dirname, "pages", "local-boot.html");
 const FILE_ACCESS_PAGE = path.join(__dirname, "pages", "file-access.html");
 const FILE_ACCESS_URL = pathToFileURL(FILE_ACCESS_PAGE).href;
 const isMac = process.platform === "darwin";
+const isWindows = process.platform === "win32";
 const { selfHostedServerUrl, workspaceMode } = require("./workspace");
 const fileAccess = require("./file-access");
 const loginItems = require("./login-item");
@@ -603,10 +604,20 @@ async function serverReachable(url) {
 }
 
 function localStackAvailable() {
-  if (!isMac || process.arch !== "arm64") return false;
+  if ((isMac && process.arch !== "arm64") || (!isMac && !isWindows)) return false;
   try {
     const { stackPaths } = require("./local/config");
-    return fs.existsSync(stackPaths(app).gotrue);
+    const paths = stackPaths(app);
+    if (isWindows) {
+      return [
+        paths.gotrue,
+        paths.postgrest,
+        path.join(paths.pgBin, "postgres.exe"),
+        path.join(paths.pgBin, "initdb.exe"),
+        path.join(paths.pgBin, "pg_ctl.exe"),
+      ].every((file) => fs.existsSync(file));
+    }
+    return fs.existsSync(paths.gotrue);
   } catch {
     return false;
   }

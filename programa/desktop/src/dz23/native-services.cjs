@@ -243,7 +243,12 @@ function createNativeServices(input, injected = {}) {
   function launch(name, binary, args, variables = {}) {
     check();
     const handle = deps.spawn(binary, args, { pgBin: config.pgBin,
-      variables: { ...variables, COMSPEC: comspec },
+      variables: {
+        ...variables,
+        STORAGE_DRIVER: 'fs',
+        STORAGE_FS_ROOT: config.dirs.storage,
+        COMSPEC: comspec,
+      },
       cwd: path.dirname(binary) }); // helper filtra ambiente; nunca logFile bruto.
     const record = { name, ...handle, closed: false };
     children.push(record);

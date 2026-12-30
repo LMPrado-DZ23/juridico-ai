@@ -120,6 +120,15 @@ test('ACL antes de segredos; SCRAM; bootstrap existente; ordem e restart persist
   assert.ok(!auth.GOTRUE_URI_ALLOW_LIST.includes('*'));
   const api = f.launched.find(p => p.name === 'postgrest').childOptions.variables;
   assert.equal(api.PGRST_SERVER_HOST, '127.0.0.1');
+  for (const service of ['initdb', 'postgres', 'gotrue', 'postgrest']) {
+    const launched = f.launched.find(p => p.name === service);
+    assert.equal(launched.childOptions.variables.STORAGE_DRIVER, 'fs');
+    assert.equal(launched.childOptions.variables.STORAGE_FS_ROOT, f.options.dirs.storage);
+    const probe = path.join(f.options.dirs.storage, `${service}.probe`);
+    fs.writeFileSync(probe, `storage-${service}`);
+    assert.equal(fs.readFileSync(probe, 'utf8'), `storage-${service}`);
+    fs.rmSync(probe);
+  }
   await services.stop();
   assert.deepEqual(f.events.filter(e => e.startsWith('stop:')),
     ['stop:postgrest', 'stop:gotrue', 'stop:postgres']);
