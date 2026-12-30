@@ -2,6 +2,8 @@
 
 **Estado:** `IMPLEMENTED / LOCAL_VERIFIED / CI_PENDING / REVIEW_PENDING`.
 
+**SHA entregue:** `bd745b60` (`fatia/ap-10b-inventario`).
+
 ## Entrega
 
 Esta fatia inventaria os lockfiles do repositório, produz CycloneDX 1.5,
@@ -28,7 +30,13 @@ do SHA entregue. SAST, SCA, varredura de segredos e revisão de licenças não s
 substituídos pelo inventário estrutural; a NF-13 só poderá ser marcada como
 aprovada depois dos resultados reais e da revisão independente.
 
+Também foi corrigida a carga crítica do shell público: `CookieBanner` e
+`SofiaSiteAssistant` são carregados no primeiro período ocioso do navegador,
+sem relaxar os limiares do Lighthouse. A alteração foi enviada em
+`599f689f` e refinada em `bd745b60`; a rodada de CI correspondente ainda está
+em execução.
+
 ## Próximo passo
 
-Executar o workflow no PR da fatia, verificar os artefatos vinculados ao mesmo
-SHA e obter revisão independente antes de qualquer integração.
+Concluir a rodada CI do SHA `bd745b60`, verificar os artefatos vinculados ao
+mesmo SHA e obter revisão independente antes de qualquer integração.
