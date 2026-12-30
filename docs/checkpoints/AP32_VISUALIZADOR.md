@@ -18,6 +18,8 @@
   pelo número de itens retornados.
 - O termo é escapado para busca literal em `ILIKE`, evitando curingas não
   intencionais de `%`, `_` e `\\`.
+- A migração `015_f2_10_page_search` cria índice GIN trigramático parcial nas
+  páginas prontas, reduzindo o risco de varredura integral em autos grandes.
 - Teste focal cobre a proteção contra curingas; a suíte não integrada passou
   novamente.
 
