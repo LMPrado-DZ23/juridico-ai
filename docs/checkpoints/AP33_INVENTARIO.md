@@ -17,6 +17,14 @@
 Ainda pendentes: ruff, suíte de testes, CI, PostgreSQL real e revisão
 independente.
 
+## Revisão independente
+
+- Qwen adversarial (`qwen3.7-max`): **APROVADO**, sem bloqueio.
+- O parecer registrou um achado baixo sobre uma chamada aparentemente
+  posicional, mas o arquivo real usa somente argumentos nomeados (a função é
+  keyword-only) e o teste executado passou; achado não reproduzido.
+- Evidência: `C:\Users\lmpra\DZ23-Memoria\60-auditorias\2026-12-30-015906-773-f0f1c3-dz23-ap33a-qwen-adversarial.md`.
+
 ## Indicador
 
 Indicador oficial: **0/209 MUST = 0,00%**. Esta fatia melhora o contrato de
