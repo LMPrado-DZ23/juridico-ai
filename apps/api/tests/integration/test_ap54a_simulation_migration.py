@@ -75,7 +75,7 @@ def test_dedicated_role_can_write_only_simulation_and_cannot_write_real_domain(
             "DELETE FROM public.ap54a_real_domain",
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
-                conn.execute(statement, (uuid4(),) if statement.startswith("INSERT") else ())
+                conn.execute(statement, (uuid4(),))
 
 
 def test_sql_guard_rejects_real_schema_for_dedicated_role(simulation_database: str):
