@@ -1,0 +1,169 @@
+from uuid import uuid4
+
+import pytest
+from pydantic import ValidationError
+
+from dz23_api.ap40_facts import (
+    Allegation,
+    EvidenceMatrix,
+    EvidenceState,
+    Fact,
+    PageReference,
+    Proof,
+)
+
+
+def _page(tenant_id, case_id, *, page_number=4):
+    return PageReference(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        document_version_id="doc-versao-sintetica-01",
+        page_number=page_number,
+        start_offset=10,
+        end_offset=30,
+    )
+
+
+def _matrix():
+    tenant_id, case_id = uuid4(), uuid4()
+    return EvidenceMatrix(tenant_id=tenant_id, case_id=case_id), tenant_id, case_id
+
+
+def test_confirmed_fact_requires_page_source():
+    tenant_id, case_id = uuid4(), uuid4()
+    with pytest.raises(ValidationError, match="source"):
+        Fact(
+            tenant_id=tenant_id,
+            case_id=case_id,
+            statement="A parte pagou o valor indicado.",
+            state=EvidenceState.DOCUMENTADO,
+        )
+
+
+def test_fact_with_page_can_be_confirmed_and_keeps_human_review_record():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="O contrato foi assinado na data indicada.",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_fact(fact)
+    confirmed = matrix.confirm_fact(fact_id=fact.id, reviewer_id="advogado-sintetico")
+    assert confirmed.state is EvidenceState.DOCUMENTADO
+    assert confirmed.source is not None
+    assert confirmed.confirmed_by is not None
+
+
+def test_invalid_page_is_rejected():
+    tenant_id, case_id = uuid4(), uuid4()
+    with pytest.raises(ValidationError):
+        _page(tenant_id, case_id, page_number=0)
+    with pytest.raises(ValidationError, match="posterior"):
+        PageReference(
+            tenant_id=tenant_id,
+            case_id=case_id,
+            document_version_id="doc-versao-sintetica-01",
+            page_number=1,
+            start_offset=30,
+            end_offset=10,
+        )
+
+
+def test_tenant_or_case_divergence_is_rejected():
+    matrix, tenant_id, case_id = _matrix()
+    other_page = _page(uuid4(), case_id)
+    with pytest.raises(ValidationError, match="outra empresa"):
+        Fact(
+            tenant_id=tenant_id,
+            case_id=case_id,
+            statement="Fato sintético de empresa diferente.",
+            source=other_page,
+        )
+
+    proof = Proof(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        description="Comprovante sintético",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_proof(proof)
+    foreign_tenant_id = uuid4()
+    foreign_fact = Fact(
+        tenant_id=foreign_tenant_id,
+        case_id=case_id,
+        statement="Fato de outro escopo.",
+        source=_page(foreign_tenant_id, case_id),
+    )
+    with pytest.raises(ValueError, match="outra empresa"):
+        matrix.add_fact(foreign_fact)
+
+
+def test_allegation_cannot_be_confirmed_without_human_review():
+    matrix, tenant_id, case_id = _matrix()
+    allegation = Allegation(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="A parte alegou a entrega do produto.",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_allegation(allegation)
+    with pytest.raises(ValueError, match="conferência humana"):
+        matrix.confirm_allegation(
+            allegation_id=allegation.id,
+            reviewer_id="advogado-sintetico",
+            human_reviewed=False,
+        )
+
+
+def test_allegation_confirmation_requires_source_and_human_review():
+    matrix, tenant_id, case_id = _matrix()
+    allegation = Allegation(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Alegação sintética sem origem.",
+    )
+    matrix.add_allegation(allegation)
+    with pytest.raises(ValueError, match="referência de folha"):
+        matrix.confirm_allegation(
+            allegation_id=allegation.id,
+            reviewer_id="advogado-sintetico",
+            human_reviewed=True,
+        )
+
+
+def test_link_requires_existing_proof_and_preserves_page_reference():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="O pagamento consta no documento.",
+        source=_page(tenant_id, case_id),
+    )
+    proof = Proof(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        description="Recibo sintético",
+        source=_page(tenant_id, case_id, page_number=5),
+    )
+    matrix.add_fact(fact)
+    matrix.add_proof(proof)
+    link = matrix.link_proof(
+        subject_id=fact.id, proof_id=proof.id, justification="Trecho do recibo sustenta o fato."
+    )
+    assert link.source.page_number == 5
+    with pytest.raises(ValueError, match="precisam existir"):
+        matrix.link_proof(subject_id=uuid4(), proof_id=proof.id, justification="não existe")
+
+
+def test_proof_from_another_case_cannot_be_added():
+    matrix, tenant_id, case_id = _matrix()
+    other_case_id = uuid4()
+    proof = Proof(
+        tenant_id=tenant_id,
+        case_id=other_case_id,
+        description="Prova de outro caso",
+        source=_page(tenant_id, other_case_id),
+    )
+    with pytest.raises(ValueError, match="outra empresa ou caso"):
+        matrix.add_proof(proof)
