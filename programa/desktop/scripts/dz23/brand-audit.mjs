@@ -81,6 +81,29 @@ if (fs.existsSync(distRoot)) {
   }
 }
 
+const packagedResources = path.join(distRoot, "win-unpacked", "resources");
+const requiredLocalStack = [
+  "local-stack/bin/pg/bin/postgres.exe",
+  "local-stack/bin/pg/bin/initdb.exe",
+  "local-stack/bin/pg/bin/pg_ctl.exe",
+  "local-stack/bin/pg/share/extension/pgcrypto.control",
+  "local-stack/bin/pg/share/extension/pg_trgm.control",
+  "local-stack/bin/postgrest.exe",
+  "local-stack/bin/gotrue.exe",
+  "local-stack/bin/gotrue-migrations",
+  "local-stack/app/backend/dist/index.js",
+  "local-stack/app/frontend/frontend/server.js",
+];
+if (fs.existsSync(packagedResources)) {
+  for (const relativePath of requiredLocalStack) {
+    if (!fs.existsSync(path.join(packagedResources, relativePath))) {
+      failures.push(`stack local ausente no pacote: ${relativePath}`);
+    }
+  }
+} else {
+  failures.push("resources do instalador Windows não encontrados para auditar o stack local");
+}
+
 if (failures.length) {
   console.error("AUDITORIA_DZ23_MARCA: FAIL");
   for (const failure of failures) console.error(`- ${failure}`);
