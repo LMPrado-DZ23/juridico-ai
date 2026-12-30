@@ -1,6 +1,6 @@
 # AP-10 — Indicador oficial da matriz
 
-**Estado:** `IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / QWEN_REVIEWED`.
+**Estado:** `IMPLEMENTED / LOCAL_VERIFIED / CI_VERIFIED / QWEN_REVIEW_PENDING`.
 
 ## Entrega
 
@@ -12,21 +12,21 @@ saída também lista os MUST cujo motor ainda está `NAO_DECLARADO`, sem escolhe
 um responsável por inferência.
 
 O parser rejeita cabeçalho ou quantidade de colunas inválidos, IDs vazios ou
-duplicados, aspas fora de campos CSV e estados verificados sem SHA. O comando
-não altera a matriz.
+duplicados, aspas fora de campos CSV, campos com aspas não fechadas no EOF e
+estados verificados sem SHA. O comando não altera a matriz.
 
 ## Evidências
 
-- `npm test`: PASS, 72 testes do plano, incluindo 5 testes do indicador.
+- `npm test`: PASS, 73 testes do plano, incluindo 6 testes do indicador.
 - `npm run check:progresso`: PASS; saída atual `0/209 MUST`, `0,00%`, com 15
   MUST sem motor declarado listados explicitamente.
 - `npm run check:matriz`: PASS; 247 linhas conferidas nos dois sentidos.
 - `git diff --check`: PASS.
-- PR #43, SHA `f62037716eaf479f63df549ccee126b178a484c1`: CI verde em API,
-  contratos, RLS, Plano e GOAL (run `52687794118`).
-- Qwen adversarial independente sobre o SHA atual:
-  `APROVADO`, nenhum achado, bloqueio não. Parecer arquivado no vault em
-  `60-auditorias/2026-12-30-023701-044-5c1316-dz23-ap10-progresso-final-2-qwen-adversarial.md`.
+- PR #43, SHA `888898815a89ccf6783f7d7cfc8fd2d5948bdb16`: CI verde em API,
+  contratos, RLS, Plano e GOAL (run `52689120182`).
+- Qwen adversarial: revisão anterior não cobre este SHA após a correção material;
+  nova tentativa MCP não retornou parecer e a tentativa CLI encerrou sem veredito.
+  Estado honesto: `QWEN_REVIEW_PENDING`.
 
 ## Limites
 
