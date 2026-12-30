@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** percentual indisponível até a AP-10. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-04 (marca e instalador Windows). AP-00 integrada em fase/app no SHA 325afbb, CI verde; AP-02 verificada localmente/CI, e as revisões formais de AP-03 continuam pendentes.
+**Fatia atual:** AP-05 (prova em Windows limpo). AP-02, AP-03 e AP-04 estão integradas na `fase/app`; G-BASE continua aberto até AP-05/AP-06 e revisões humanas obrigatórias.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
@@ -11,7 +11,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | AP-01 Importar base | ✅ integrada | [PR #26](https://github.com/LMPrado-DZ23/juridico-ai/pull/26), SHA `b5bf2da`; CI verde: 20 testes do verificador, 42 unitários, 66 integrações PostgreSQL e 8 verificações do plano. Cópia `08d2995` idêntica; 2.997 arquivos e modos conferidos. Scanner bruto exit 1: somente 16 ocorrências da base documentadas na triagem. | Qwen aprovado; Boole independente sem achados pendentes. Antigravity: duas tentativas sem parecer. Integração provisória autorizada; aguarda Antigravity e revisão do Claude. G-BASE aberto. |
 | AP-02 Serviços Windows | 🌗 | Serviços nativos integrados ao Electron com `STORAGE_DRIVER=fs`, empacotamento `extraResources`, loopback e parada controlada; CI Windows real `52753386432` e Backend gates `52753386390` PASS no SHA `5799dbea`. A revisão do Qwen não encontrou crítico/alto, mas ficou restrita pelo limite para segredo/binários; Antigravity indisponível em headless; revisor independente marcou NOT_VERIFIED e registrou dois médios operacionais. G-BASE permanece aberto até as demais fatias e abertura pelo dono. | Qwen APROVADO COM RESTRIÇÃO; Antigravity NOT_AVAILABLE; revisão independente NOT_VERIFIED. Não declarar AP-02 homologada nem G-BASE fechado. |
 | AP-03 Saída externa fechada | 🌗 em andamento | Bloqueio server-side de pesquisa web, MCP, CourtListener, Google Drive/Workspace/Gmail/Calendar e federação corporativa no primeiro desktop; execução aprovada, chamadas diretas, jobs, preferências e runtime também são fechados. Suíte nativa local: 95 PASS, 5 skips previstos, 0 falhas. CI e Qwen do delta próprio passaram; portão formal aguarda Antigravity/Claude. |
-| AP-04 Marca e instalador Windows | 🌗 em andamento | `npm.cmd test --prefix programa/desktop` PASS: 95 aprovados, 5 skips previstos, 0 falhas; `node --check` do auditor e `git diff --check` PASS; `npm.cmd run dist:win --prefix programa/desktop` PASS e gerou `DZ23 Jurídico.IA Setup 0.1.0.exe` (112.531.845 bytes); auditoria de marca PASS. PR #32: API, Plano/GOAL, serviços nativos Windows e `windows-desktop` verdes (runs `52509982108`, `52509982217`, `52509982202`; runs equivalentes do push também verdes). | Qwen, Antigravity e Claude: NOT_VERIFIED. Revisão multiagente somente leitura foi iniciada, mas não devolveu parecer nesta execução. AP-04 aguarda revisão formal; não homologa nem integra. |
+| AP-04 Marca e instalador Windows | ✅ integrada provisoriamente | PR #32, SHA `fd9dc244`; CI da fatia verde: `52761948204` (instalador/auditoria), `52761948202` (serviços Windows) e `52761948267` (Backend gates). A `fase/app` recebeu a fatia por fast-forward e foi enviada no mesmo SHA; o instalador foi gerado e auditado no Windows hospedado. | Qwen, Antigravity e Claude do portão: ainda não fechados; Antigravity indisponível em headless. Não declarar G-BASE ou AP-04 homologados. |
 
 ## Portões
 
@@ -30,6 +30,8 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, somente Etapa 4. Registro exclusivamente documental no [PR #24](https://github.com/LMPrado-DZ23/juridico-ai/pull/24), branch `fatia/adendo-papel-timbrado`, commit `f7540d9`. Não antecipar implementação; não copiar código da prévia para o produto; manter Mike adaptado no Windows. O PR ainda depende de revisões antes de integrar. A construção segue na AP-01; nenhuma nova fatia de construção iniciada.
 
 ## Previsão revisada por dia
+
+Avaliação de 30/12/2026: AP-04 integrada na `fase/app` no SHA `fd9dc244`, com os três workflows da fase verdes (`52763165004`, `52763165014`, `52763165020`). Percentual oficial: **indisponível até AP-10**, sem numerador/denominador válido antes da matriz. Estimativa do próximo passo: AP-05 ainda não tem prazo calculável sem a prova em Windows limpo; referência da Etapa 0 permanece 10 dias de trabalho [H], sem converter para dias restantes. Risco principal: prova do dono em Windows limpo, revisões formais pendentes e os dois riscos médios documentados na AP-02 (segredos locais em JSON protegido por ACL e recuperação de lock/pidfile após crash).
 
 Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
 
