@@ -105,10 +105,11 @@ def search_pages(
     term = " ".join(payload.termo.split())
     if not term:
         return PageSearchResponse(items=[], total=0)
+    escaped_term = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     rows = context.connection.execute(
         """
         SELECT p.id, p.document_id, p.page_number, d.original_name,
-               left(p.text_content, 320)
+               left(p.text_content, 320), count(*) OVER ()
         FROM f201_document_pages AS p
         JOIN f201_documents AS d
           ON d.tenant_id = p.tenant_id AND d.id = p.document_id
@@ -116,11 +117,11 @@ def search_pages(
           ON c.tenant_id = d.tenant_id AND c.id = d.case_id
         WHERE d.tenant_id = current_setting('app.tenant_id', true)::uuid
           AND c.deleted_at IS NULL AND d.case_id = %s
-          AND p.status = 'pronta' AND p.text_content ILIKE %s
+          AND p.status = 'pronta' AND p.text_content ILIKE %s ESCAPE '\\'
         ORDER BY d.created_at, d.id, p.page_number
         LIMIT %s
         """,
-        (case_id, f"%{term}%", limite),
+        (case_id, f"%{escaped_term}%", limite),
     ).fetchall()
     return PageSearchResponse(
         items=[
@@ -133,5 +134,5 @@ def search_pages(
             )
             for row in rows
         ],
-        total=len(rows),
+        total=int(rows[0][5]) if rows else 0,
     )

@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from dz23_api.main import create_app
-from dz23_api.page_viewer import PageSearchRequest, PageSearchResponse, PageView
+from dz23_api.page_viewer import PageSearchRequest, PageSearchResponse, PageView, router
 
 
 def test_page_view_contract_is_tenant_safe_and_explicit():
@@ -33,3 +33,30 @@ def test_page_viewer_publishes_authenticated_read_routes():
     assert "/api/v1/casos/{case_id}/documentos/{document_id}/paginas/{page_number}" in paths
     assert "/api/v1/casos/{case_id}/visualizador/busca" in paths
     assert "post" in paths["/api/v1/casos/{case_id}/visualizador/busca"]
+
+
+def test_page_search_query_escapes_like_wildcards(monkeypatch):
+    captured = {}
+
+    class Connection:
+        def execute(self, query, params):
+            captured["query"] = query
+            captured["params"] = params
+            return type("Result", (), {"fetchall": lambda self: []})()
+
+    class Context:
+        connection = Connection()
+
+    endpoint = next(
+        route.endpoint
+        for route in router.routes
+        if route.path == "/api/v1/casos/{case_id}/visualizador/busca"
+    )
+    endpoint(
+        UUID("00000000-0000-0000-0000-000000000001"),
+        PageSearchRequest(termo="%_\\"),
+        Context(),
+        50,
+    )
+    assert captured["params"][1] == r"%\%\_\\%"
+    assert "ESCAPE '\\'" in captured["query"]

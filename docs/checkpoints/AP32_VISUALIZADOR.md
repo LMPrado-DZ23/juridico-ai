@@ -12,11 +12,21 @@
 - A página não é marcada como lida por ser aberta; o estado de inventário e a
   confiança OCR continuam sendo exibidos para revisão humana.
 
+## Correções após revisão adversarial
+
+- `total` agora é a contagem absoluta via `count(*) over ()`, sem ser limitada
+  pelo número de itens retornados.
+- O termo é escapado para busca literal em `ILIKE`, evitando curingas não
+  intencionais de `%`, `_` e `\\`.
+- Teste focal cobre a proteção contra curingas; a suíte não integrada passou
+  novamente.
+
 ## Evidências locais
 
-Ainda pendentes neste checkpoint: ruff, typecheck, testes focais, CI e revisão
-independente. PostgreSQL real, carga de 10 mil páginas e E2E autenticado ainda
-não foram executados.
+Ruff: PASS. Testes focais: PASS. Suíte API não integrada: 46 passed, 1
+warning. `git diff --check`: PASS. CI e nova revisão independente após a
+correção ainda estão pendentes. PostgreSQL real, carga de 10 mil páginas e E2E
+autenticado ainda não foram executados.
 
 ## Indicador
 
