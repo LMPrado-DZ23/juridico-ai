@@ -10,6 +10,7 @@ on:
       - 'programa/desktop/**'
       - 'programa/frontend/**'
       - 'programa/word-addin/**'
+      - 'docs/plano/telas/Estados.html'
       - '.github/workflows/windows-desktop.yml'
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - 'programa/desktop/**'
       - 'programa/frontend/**'
       - 'programa/word-addin/**'
+      - 'docs/plano/telas/Estados.html'
       - '.github/workflows/windows-desktop.yml'
 
 permissions:

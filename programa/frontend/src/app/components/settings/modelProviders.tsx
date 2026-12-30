@@ -93,9 +93,9 @@ export const MODEL_API_KEY_FIELDS: readonly ModelApiKeyField[] = [
     },
     {
         provider: "custom",
-        name: "OpenAI-compatible endpoint",
+        name: "Serviço compatível com OpenAI",
         icon: Plug,
-        label: "OpenAI-compatible endpoint API Key",
+        label: "Chave de API do serviço compatível com OpenAI",
     },
 ];
 

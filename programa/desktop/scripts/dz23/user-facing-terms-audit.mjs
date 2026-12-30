@@ -4,15 +4,25 @@ import process from "node:process";
 
 const desktopRoot = path.resolve(import.meta.dirname, "../..");
 const repoRoot = path.resolve(desktopRoot, "../..");
-const termsPath = path.join(desktopRoot, "scripts", "dz23", "termos-proibidos-visiveis.json");
+const auditRepoRoot = process.env.DZ23_TERMS_AUDIT_REPO_ROOT
+  ? path.resolve(process.env.DZ23_TERMS_AUDIT_REPO_ROOT)
+  : repoRoot;
+const auditDesktopRoot = path.join(auditRepoRoot, "programa", "desktop");
+const termsPath = path.join(
+  process.env.DZ23_TERMS_AUDIT_TERMS_PATH
+    ? path.resolve(process.env.DZ23_TERMS_AUDIT_TERMS_PATH)
+    : path.join(desktopRoot, "scripts", "dz23", "termos-proibidos-visiveis.json"),
+);
 const forbidden = JSON.parse(fs.readFileSync(termsPath, "utf8"));
 const roots = [
-  path.join(desktopRoot, "src"),
-  path.join(repoRoot, "frontend", "src"),
-  path.join(repoRoot, "word-addin", "src"),
-  path.join(repoRoot, "docs", "plano", "telas", "Estados.html"),
+  path.join(auditDesktopRoot, "src"),
+  path.join(auditRepoRoot, "programa", "frontend", "src"),
+  path.join(auditRepoRoot, "programa", "word-addin", "src"),
+  path.join(auditRepoRoot, "docs", "plano", "telas", "Estados.html"),
 ];
-const extensions = new Set([".html", ".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"]);
+const extensions = new Set([
+  ".html", ".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx", ".mts", ".cts", ".css", ".json",
+]);
 const visibleProperty = "(?:textContent|innerText|label|title|description|placeholder|aria-label|alt|helperText|emptyState|error|message|children)";
 const visibleAssignments = new RegExp(
   `(?:${visibleProperty}|[\\\"']${visibleProperty}[\\\"'])\\s*[:=]\\s*([\\\"'\\\`])([\\s\\S]*?)\\1`,
@@ -21,7 +31,7 @@ const visibleAssignments = new RegExp(
 const findings = [];
 
 function filesUnder(target) {
-  if (!fs.existsSync(target)) return [];
+  if (!fs.existsSync(target)) throw new Error(`raiz obrigatória ausente: ${path.relative(repoRoot, target)}`);
   const stat = fs.statSync(target);
   if (stat.isFile()) return [target];
   const result = [];
@@ -48,13 +58,39 @@ function htmlVisible(source) {
 
 function candidateText(source, extension) {
   if (extension === ".html") return htmlVisible(source);
+  if (extension === ".css") {
+    return [...source.matchAll(/\bcontent\s*:\s*(?:["'])([\s\S]*?)(?:["'])/gi)]
+      .map((match) => match[1])
+      .join("\n");
+  }
+  if (extension === ".json") {
+    return [...source.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"/g)]
+      .map((match) => match[1])
+      .join("\n");
+  }
+  const withoutComments = source
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[\s;{}])\/\/.*$/gm, "$1");
   const candidates = [];
-  for (const match of source.matchAll(visibleAssignments)) candidates.push(match[2]);
-  for (const match of source.matchAll(/>\s*([^<>{}]*?\S[^<>{}]*?)\s*</gs)) candidates.push(match[1]);
+  for (const match of withoutComments.matchAll(visibleAssignments)) candidates.push(match[2]);
+  for (const match of withoutComments.matchAll(/>\s*([^<>{}\r\n]*?\S[^<>{}\r\n]*?)\s*<\/[A-Za-z][^>]*>/g)) candidates.push(match[1]);
   return candidates.join("\n");
 }
 
-for (const file of roots.flatMap(filesUnder)) {
+let files;
+let collectionFailed = false;
+try {
+  files = roots.flatMap(filesUnder);
+} catch (error) {
+  console.error("AUDITORIA_TERMOS_VISIVEIS: FAIL");
+  console.error(`- ${error.message}`);
+  process.exitCode = 1;
+  collectionFailed = true;
+  files = [];
+}
+
+for (const file of files) {
+  if (/\.(?:test|spec)\.[^.]+$/i.test(file)) continue;
   const extension = path.extname(file).toLowerCase();
   const source = fs.readFileSync(file, "utf8");
   const candidates = candidateText(source, extension);
@@ -67,7 +103,7 @@ for (const file of roots.flatMap(filesUnder)) {
   }
 }
 
-if (findings.length) {
+if (collectionFailed || findings.length) {
   console.error("AUDITORIA_TERMOS_VISIVEIS: FAIL");
   for (const finding of findings) console.error(`- ${finding}`);
   process.exitCode = 1;

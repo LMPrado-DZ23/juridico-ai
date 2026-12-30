@@ -191,7 +191,7 @@ const ROUTER_SETTINGS: readonly {
   { provider: "xai", label: "xAI", loadCatalog: getXaiModels },
   {
     provider: "custom",
-    label: "OpenAI-compatible endpoint",
+    label: "Serviço compatível com OpenAI",
     loadCatalog: getCustomEndpointModels,
     catalogScope: (settings) => settings?.custom?.baseUrl,
   },
