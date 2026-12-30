@@ -8,6 +8,8 @@
 - Conteúdo externo é encapsulado com identificador de documento e página,
   tratado como dado não confiável e não pode fechar o marcador do envelope.
 - Limite de bytes e origem obrigatória evitam contexto ilimitado ou sem fonte.
+- A instrução de sistema também possui limite explícito; o envelope escapado é
+  exclusivo para o modelo e a interface mantém o texto original para revisão.
 - A função não concede ferramentas nem permissões; o gateway e os controles de
   sigilo continuam obrigatórios. A integração com um modelo fecha somente na
   AP-55.

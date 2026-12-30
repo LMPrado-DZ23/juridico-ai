@@ -1,6 +1,10 @@
 import pytest
 
-from dz23_api.prompt_boundary import GroundedExcerpt, build_grounded_input
+from dz23_api.prompt_boundary import (
+    MAX_SYSTEM_INSTRUCTION_BYTES,
+    GroundedExcerpt,
+    build_grounded_input,
+)
 
 
 def test_document_text_cannot_close_the_data_envelope_or_change_system_policy():
@@ -24,6 +28,10 @@ def test_document_text_cannot_close_the_data_envelope_or_change_system_policy():
 def test_grounded_input_has_strict_origin_and_context_limits():
     with pytest.raises(ValueError, match="obrigatória"):
         build_grounded_input(system_instruction="  ", excerpts=[])
+    with pytest.raises(ValueError, match="instrução"):
+        build_grounded_input(
+            system_instruction="x" * (MAX_SYSTEM_INSTRUCTION_BYTES + 1), excerpts=[]
+        )
     with pytest.raises(ValueError, match="inválido"):
         build_grounded_input(system_instruction="ok", excerpts=[], max_bytes=0)
     with pytest.raises(ValueError, match="inválido"):
