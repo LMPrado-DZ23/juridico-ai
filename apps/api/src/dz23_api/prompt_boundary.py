@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 
 MAX_EXCERPT_BYTES = 100_000
+MAX_SYSTEM_INSTRUCTION_BYTES = 20_000
 _CLOSING_MARKER = "</DZ23_DOCUMENTO>"
 _DOCUMENT_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
@@ -30,6 +31,10 @@ def build_grounded_input(
 ) -> tuple[str, str]:
     """Separa instrução de sistema e texto externo antes de uma chamada de IA.
 
+    O segundo item retornado é um envelope para o modelo; não deve ser usado
+    para exibição humana, pois o texto externo é escapado. A UI deve continuar
+    exibindo `GroundedExcerpt.text` original.
+
     O retorno ainda precisa passar pelo gateway que valida ferramentas,
     permissões e sigilo. Esta função não concede autoridade ao texto dos autos
     nem, sozinha, comprova segurança do modelo.
@@ -37,6 +42,8 @@ def build_grounded_input(
 
     if not system_instruction.strip():
         raise ValueError("instrução de sistema obrigatória")
+    if len(system_instruction.encode("utf-8")) > MAX_SYSTEM_INSTRUCTION_BYTES:
+        raise ValueError("instrução de sistema excede o limite")
     if max_bytes < 1:
         raise ValueError("limite de contexto inválido")
     blocks: list[str] = []
