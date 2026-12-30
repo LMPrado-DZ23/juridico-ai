@@ -9,7 +9,7 @@ import psycopg
 
 from .config import Settings
 from .zip_jobs import ZipJobClaim, complete_zip_job, fail_zip_job, reserve_zip_output
-from .zip_safety import ZipSafetyPolicy, inspect_zip
+from .zip_safety import ZipEntryInspection, ZipSafetyPolicy, inspect_zip
 
 
 class ZipExtractionUnsupported(RuntimeError):
@@ -36,6 +36,43 @@ def _safe_target(root: Path, name: str) -> Path:
     if resolved_root not in target.resolve().parents:
         raise ValueError("entrada ZIP fora do staging")
     return target
+
+
+def _extract_entries(
+    archive: zipfile.ZipFile,
+    entries: tuple[ZipEntryInspection, ...] | list[ZipEntryInspection],
+    staging: Path,
+    policy: ZipSafetyPolicy,
+) -> None:
+    """Write the inspected entries while re-enforcing the aggregate byte limit.
+
+    Inspection and extraction are separate reads. Rechecking the total here
+    prevents a changed or adversarial object from exceeding the reserved quota
+    between those reads.
+    """
+
+    total_written = 0
+    for entry in entries:
+        target = _safe_target(staging, entry.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        written = 0
+        try:
+            with archive.open(entry.name, "r") as source_stream, target.open("xb") as output:
+                while chunk := source_stream.read(policy.chunk_size):
+                    next_written = written + len(chunk)
+                    next_total = total_written + len(chunk)
+                    if next_written > policy.max_uncompressed_bytes:
+                        raise ValueError("entrada ZIP excedeu o limite descompactado")
+                    if next_total > policy.max_uncompressed_bytes:
+                        raise ValueError("ZIP excedeu o limite descompactado durante a extração")
+                    output.write(chunk)
+                    written = next_written
+                    total_written = next_total
+            if written != entry.actual_size:
+                raise ValueError("tamanho extraído divergente do manifesto")
+        except Exception:
+            target.unlink(missing_ok=True)
+            raise
 
 
 def extract_zip_job(
@@ -78,26 +115,17 @@ def extract_zip_job(
 
     extraction_root = settings.upload_root / str(tenant_id) / source.parts[-2] / "extracted"
     staging = extraction_root.parent / f".staging-{job.job_id}-{job.fencing_token}"
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir(parents=True, exist_ok=False)
+    published = False
     try:
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir(parents=True, exist_ok=False)
         with zipfile.ZipFile(source) as archive:
-            for entry in files:
-                target = _safe_target(staging, entry.name)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                written = 0
-                with archive.open(entry.name, "r") as source_stream, target.open("xb") as output:
-                    while chunk := source_stream.read(policy.chunk_size):
-                        written += len(chunk)
-                        if written > policy.max_uncompressed_bytes:
-                            raise ValueError("entrada ZIP excedeu o limite durante a extração")
-                        output.write(chunk)
-                if written != entry.actual_size:
-                    raise ValueError("tamanho extraído divergente do manifesto")
+            _extract_entries(archive, files, staging, policy)
 
         if extraction_root.exists():
             shutil.rmtree(extraction_root)
         staging.rename(extraction_root)
+        published = True
         for entry in files:
             connection.execute(
                 """
@@ -129,5 +157,7 @@ def extract_zip_job(
         return len(files)
     except Exception as exc:
         shutil.rmtree(staging, ignore_errors=True)
+        if published:
+            shutil.rmtree(extraction_root, ignore_errors=True)
         fail_zip_job(connection, tenant_id, job, str(exc))
         raise
