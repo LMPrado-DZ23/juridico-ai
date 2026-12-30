@@ -2,7 +2,7 @@
   "name": "dz23-juridico-ia",
   "private": true,
   "scripts": {
-    "check:plano": "node scripts/plano/conferir-plano.mjs && node --test scripts/plano/conferir-plano.test.mjs scripts/plano/extrair-requisitos.test.mjs scripts/plano/expandir-portoes.test.mjs scripts/plano/gerar-matriz.test.mjs",
+    "check:plano": "node scripts/plano/conferir-plano.mjs && node --test scripts/plano/conferir-plano.test.mjs scripts/plano/extrair-requisitos.test.mjs scripts/plano/expandir-portoes.test.mjs scripts/plano/gerar-matriz.test.mjs scripts/plano/progresso-matriz.test.mjs",
     "check:matriz": "node scripts/plano/gerar-matriz.mjs",
     "check:progresso": "node scripts/plano/progresso-matriz.mjs && node --test scripts/plano/progresso-matriz.test.mjs",
     "gerar:matriz": "node scripts/plano/gerar-matriz.mjs --write",

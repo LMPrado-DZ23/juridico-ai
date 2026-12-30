@@ -27,7 +27,9 @@ function parseCsv(texto) {
     } else if ((caractere === "\n" || caractere === "\r") && !aspas) {
       if (caractere === "\r" && texto[i + 1] === "\n") i += 1;
       campos.push(campo);
-      if (campos.some(Boolean)) linhas.push(campos);
+      // Linha realmente vazia é permitida; uma linha de vírgulas é inválida
+      // e deve chegar à validação de quantidade/ID, sem ser descartada.
+      if (campos.length > 1 || campos[0]) linhas.push(campos);
       campos = [];
       campo = "";
     } else {

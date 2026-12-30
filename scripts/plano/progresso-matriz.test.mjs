@@ -35,3 +35,10 @@ test("mantém requisito não verificado no denominador", () => {
   assert.equal(result.formula, "1/2 MUST");
   assert.equal(result.percentual, 50);
 });
+
+test("não descarta linha CSV corrompida formada por vírgulas", () => {
+  assert.throws(
+    () => calcularProgresso([cabecalho, ",,,,,,,,,,"].join("\n")),
+    /quantidade de colunas inválida|ID inválido/,
+  );
+});
