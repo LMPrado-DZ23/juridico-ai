@@ -11,8 +11,15 @@ import { usePathname } from "next/navigation";
 export function RouteMotion({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const surfaceRef = useRef<HTMLDivElement>(null);
+    const initialPathRef = useRef(pathname);
 
     useEffect(() => {
+        // CSS owns the first paint. WAAPI is reserved for real route changes,
+        // avoiding a duplicated animation during hydration/Strict Mode.
+        if (pathname === initialPathRef.current) {
+            return;
+        }
+
         const surface = surfaceRef.current;
         if (!surface || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             return;
