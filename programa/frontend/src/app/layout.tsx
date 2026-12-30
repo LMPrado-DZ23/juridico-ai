@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./fonts/fonts.css";
 import "./globals.css";
 import { Providers } from "@/app/components/providers";
+import { RouteMotion } from "@/app/components/RouteMotion";
 
 export const metadata: Metadata = {
     metadataBase: new URL("https://app.mikeoss.com"),
@@ -51,7 +52,9 @@ export default function RootLayout({
             <body
                 className="font-sans antialiased"
             >
-                <Providers>{children}</Providers>
+                <Providers>
+                    <RouteMotion>{children}</RouteMotion>
+                </Providers>
             </body>
         </html>
     );
