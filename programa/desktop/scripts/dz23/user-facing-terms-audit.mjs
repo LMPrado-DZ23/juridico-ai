@@ -25,7 +25,7 @@ const extensions = new Set([
 ]);
 const visibleProperty = "(?:textContent|innerText|label|title|description|placeholder|aria-label|alt|helperText|emptyState|error|message|children)";
 const visibleAssignments = new RegExp(
-  `(?:${visibleProperty}|[\\\"']${visibleProperty}[\\\"'])\\s*[:=]\\s*([\\\"'\\\`])([\\s\\S]*?)\\1`,
+  `(?:${visibleProperty}|[\\\"']${visibleProperty}[\\\"'])\\s*[:=]\\s*([\\\"'\\\`])((?:\\\\.|(?!\\1)[\\s\\S])*?)\\1`,
   "g",
 );
 const findings = [];
@@ -73,7 +73,7 @@ function candidateText(source, extension) {
     .replace(/(^|[\s;{}])\/\/.*$/gm, "$1");
   const candidates = [];
   for (const match of withoutComments.matchAll(visibleAssignments)) candidates.push(match[2]);
-  for (const match of withoutComments.matchAll(/>\s*([^<>{}\r\n]*?\S[^<>{}\r\n]*?)\s*<\/[A-Za-z][^>]*>/g)) candidates.push(match[1]);
+  for (const match of withoutComments.matchAll(/>\s*([^<>{]*?\S[^<>{]*?)\s*<\/[A-Za-z][^>]*>/gs)) candidates.push(match[1]);
   return candidates.join("\n");
 }
 
