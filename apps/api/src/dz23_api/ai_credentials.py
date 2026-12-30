@@ -34,6 +34,7 @@ class CredentialKind(StrEnum):
 
 class IntegrationStatus(StrEnum):
     UNAVAILABLE = "unavailable"
+    ENABLED = "enabled"
 
 
 _VAULT_REFERENCE = r"vault://[A-Za-z0-9][A-Za-z0-9._/-]{1,255}"
