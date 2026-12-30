@@ -1,3 +1,7 @@
+## PC-10b — revisão funcional
+
+A revisão interna do avaliador confirmou a comparação de SHA e as cinco categorias. Apontou limites da validação estrutural e lacunas de testes. Foram acrescentados casos de SHA e evidência inválidos para todas as categorias. A origem das evidências ainda depende de integração ao CI. Revisões Qwen e Antigravity pendentes.
+
 # Resumo das revisões por lote
 
 Pareceres completos em `.revisoes/<lote>/` (fora do git) e, para o Qwen, no vault (`60-auditorias/`). Regras em GOAL §8.
