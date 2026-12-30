@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gerarInventario, gravarTemporario } from './inventario.mjs';
 
 const comparar = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-const ecossistemas = { 'npm-raiz': 'npm', 'npm-web': 'npm', uv: 'pypi', cargo: 'cargo' };
+const ecossistemas = { 'npm-raiz': 'npm', 'npm-web': 'npm', 'npm-backend': 'npm', 'npm-frontend': 'npm', 'npm-desktop': 'npm', 'npm-word-addin': 'npm', uv: 'pypi', cargo: 'cargo' };
 
 // Os digests identificam lockfiles inteiros. Não são hashes dos pacotes.
 export function gerarCycloneDx(inventario, { sha } = {}) {

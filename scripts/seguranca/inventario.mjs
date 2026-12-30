@@ -6,10 +6,15 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const LOCKFILES = Object.freeze([
-  'package-lock.json',
-  'apps/web/package-lock.json',
+  'programa/package-lock.json',
+  'programa/backend/package-lock.json',
+  'programa/frontend/package-lock.json',
+  'programa/desktop/package-lock.json',
+  'programa/word-addin/package-lock.json',
   'apps/api/uv.lock',
-  'apps/desktop/src-tauri/Cargo.lock',
+]);
+export const LOCKFILE_IDS = Object.freeze([
+  'npm-raiz', 'npm-backend', 'npm-frontend', 'npm-desktop', 'npm-word-addin', 'uv',
 ]);
 const MAX_BYTES = 32 * 1024 * 1024;
 const NAME = /^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
@@ -144,7 +149,7 @@ export async function gerarInventario(raiz) {
       return x < y ? -1 : x > y ? 1 : 0;
     });
     fontes.push({
-      id: ['npm-raiz', 'npm-web', 'uv', 'cargo'][LOCKFILES.indexOf(relativo)],
+      id: LOCKFILE_IDS[LOCKFILES.indexOf(relativo)],
       sha256: createHash('sha256').update(bytes).digest('hex'),
       componentes: itens,
     });

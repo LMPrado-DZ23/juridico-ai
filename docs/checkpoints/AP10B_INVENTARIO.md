@@ -2,7 +2,7 @@
 
 **Estado:** `IMPLEMENTED / LOCAL_VERIFIED / CI_PENDING / REVIEW_PENDING`.
 
-**SHA da fatia:** será preenchido após o commit final desta branch limpa.
+**SHA da fatia:** `3e4188fd0e610f1a93190c78c4a1d28fae4184e7`.
 ## Entrega
 
 Esta fatia inventaria os lockfiles do repositório, produz CycloneDX 1.5,
@@ -16,8 +16,8 @@ evidência sem digest.
 - `node --test scripts/seguranca/*.test.mjs`: PASS, 30 testes.
 - `node scripts/seguranca/inventario.mjs | Out-Null`: PASS, exit code 0.
 - `git diff --check`: PASS.
-- Os quatro lockfiles esperados existem nesta base: raiz npm, web npm, uv e
-  Cargo.
+- Os seis lockfiles versionados desta base foram inventariados: `programa/`
+  (raiz, backend, frontend, desktop e word-addin) e `apps/api/uv.lock`.
 - A primeira inspeção com saída limitada gerou EPIPE por encerramento prematuro
   do consumidor; a repetição consumindo a saída inteira passou. Isso não é
   evidência de falha do inventário.
