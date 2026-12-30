@@ -30,11 +30,11 @@ export default function SignupCheckEmailPage() {
                     ) : (
                         <>
                             <h1 className="font-serif text-2xl font-medium text-gray-950">
-                                Check your email
+                                Verifique seu e-mail
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                                We sent a confirmation link to your email
-                                address. Open it to choose your password.
+                                Enviamos um link de confirmação para seu e-mail.
+                                Abra-o para escolher sua senha.
                             </p>
                             <Link
                                 href="/login"
@@ -44,7 +44,7 @@ export default function SignupCheckEmailPage() {
                                     className: "mt-6",
                                 })}
                             >
-                                Return to login
+                                Voltar para entrar
                             </Link>
                         </>
                     )}

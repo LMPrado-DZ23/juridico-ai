@@ -25,9 +25,9 @@ const MFA_ERROR_MESSAGES = authMessages({
     // Only here is a missing authenticator a lock-out rather than a
     // settings row that disappeared.
     mfa_factor_not_found:
-        "This authenticator is no longer registered. Contact support to regain access.",
-    validation_failed: "Enter the six-digit code from your authenticator app.",
-    invalid_request: "Enter the six-digit code from your authenticator app.",
+        "Este autenticador não está mais registrado. Fale com o suporte para recuperar o acesso.",
+    validation_failed: "Informe o código de seis dígitos do seu aplicativo autenticador.",
+    invalid_request: "Informe o código de seis dígitos do seu aplicativo autenticador.",
 });
 
 type MfaFactor = {
@@ -53,7 +53,7 @@ export default function VerifyMfaPage() {
         ? [
               {
                   id: "preview-factor",
-                  friendly_name: "Authenticator app",
+                  friendly_name: "Aplicativo autenticador",
                   factor_type: "totp",
               },
           ]
@@ -103,23 +103,30 @@ export default function VerifyMfaPage() {
                     setError(
                         describeError(
                             new UserVisibleError(
-                                "No verified authenticator is registered for this account. Contact support to regain access.",
+                                "Nenhum autenticador verificado está registrado nesta conta. Fale com o suporte para recuperar o acesso.",
                                 { kind: "forbidden" },
                             ),
-                            { action: "verify your identity" },
+                            { action: "verificar sua identidade" },
                         ),
                     );
                 }
             } catch (caught) {
                 if (cancelled) return;
-                setError(
-                    reportFault(caught, {
-                        action: "load your authenticator",
+                const described = reportFault(caught, {
+                        action: "carregar seu autenticador",
                         codeMessages: MFA_ERROR_MESSAGES,
                         fallback:
-                            "Unable to load authenticator verification. Try again.",
+                            "Não foi possível carregar a verificação do autenticador. Tente novamente.",
                         operation: "auth.mfa",
-                    }),
+                    });
+                setError(
+                    described.message ===
+                    "Something went wrong on our side. Try again."
+                        ? {
+                              ...described,
+                              message: "Algo deu errado do nosso lado. Tente novamente.",
+                          }
+                        : described,
                 );
             } finally {
                 if (!cancelled) setLoading(false);
@@ -144,9 +151,9 @@ export default function VerifyMfaPage() {
             setVerifying(false);
             setError(
                 reportFault(caught, {
-                    action: "verify that code",
+                    action: "verificar esse código",
                     codeMessages: MFA_ERROR_MESSAGES,
-                    fallback: "That code is invalid or expired.",
+                    fallback: "Esse código é inválido ou expirou.",
                     operation: "auth.mfa",
                 }),
             );
@@ -167,8 +174,8 @@ export default function VerifyMfaPage() {
         } catch (caught) {
             setError(
                 reportFault(caught, {
-                    action: "sign out",
-                    fallback: "Unable to sign out. Try again.",
+                    action: "sair da conta",
+                    fallback: "Não foi possível sair da conta. Tente novamente.",
                     operation: "auth.session",
                 }),
             );
@@ -183,11 +190,11 @@ export default function VerifyMfaPage() {
             <div className={`w-full max-w-md ${authGlassCardUIClassName}`}>
                 <div className="mb-8 space-y-2">
                     <h1 className="font-serif text-2xl font-medium text-gray-950">
-                        Verify your identity
+                        Verifique sua identidade
                     </h1>
                     <p className="text-sm text-gray-500">
-                        Enter the six-digit code from your authenticator app to
-                        continue.
+                        Informe o código de seis dígitos do seu aplicativo
+                        autenticador para continuar.
                     </p>
                 </div>
 
@@ -195,12 +202,12 @@ export default function VerifyMfaPage() {
                     {displayedLoading ? (
                         <div className="flex h-13 items-center justify-center text-sm text-gray-500">
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Loading authenticator...
+                            Carregando autenticador…
                         </div>
                     ) : displayedFactors.length === 0 ? (
                         <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-600">
-                            No verified authenticator factor is available for
-                            this session.
+                            Nenhum autenticador verificado está disponível para
+                            esta sessão.
                         </p>
                     ) : (
                         <>
@@ -218,7 +225,7 @@ export default function VerifyMfaPage() {
                                             value={factor.id}
                                         >
                                             {factor.friendly_name ||
-                                                "Authenticator app"}
+                                                "Aplicativo autenticador"}
                                         </option>
                                     ))}
                                 </select>
@@ -241,11 +248,11 @@ export default function VerifyMfaPage() {
                                 <a
                                     href={supportMailtoFor(
                                         error,
-                                        "Failed two-factor verification at login.",
+                                        "Falha na verificação do segundo fator durante a entrada.",
                                     )}
                                     className="ml-2 underline underline-offset-2"
                                 >
-                                    Contact support
+                                    Falar com o suporte
                                 </a>
                             )}
                         </p>
@@ -258,7 +265,7 @@ export default function VerifyMfaPage() {
                             disabled={verifying}
                             className="px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-gray-950 disabled:cursor-not-allowed disabled:text-gray-400"
                         >
-                            Cancel
+                            Cancelar
                         </button>
                         <PillButtonUI
                             tone="black"
@@ -268,7 +275,7 @@ export default function VerifyMfaPage() {
                             disabled={!canVerify}
                             loading={verifying}
                         >
-                            {verifying ? "Verifying..." : "Verify"}
+                            {verifying ? "Verificando…" : "Verificar"}
                         </PillButtonUI>
                     </div>
                 </div>

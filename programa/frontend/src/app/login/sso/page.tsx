@@ -13,14 +13,14 @@ import { reportFault,
     supportMailtoFor,
     type UserFacingError,
 } from "@/app/lib/userFacingError";
-import { authMessages } from "@/app/lib/authMessages";
+import { authMessages, localizeAuthError } from "@/app/lib/authMessages";
 
 /** The shared auth table with this screen's deltas: the address asked for
  *  here is a work address, so "valid email" is not specific enough. */
 const SSO_ERROR_MESSAGES = authMessages({
-    invalid_request: "Enter a valid company email address.",
-    validation_failed: "Enter a valid company email address.",
-    email_address_invalid: "Enter a valid company email address.",
+    invalid_request: "Informe um e-mail corporativo válido.",
+    validation_failed: "Informe um e-mail corporativo válido.",
+    email_address_invalid: "Informe um e-mail corporativo válido.",
 });
 
 export default function SsoLoginPage() {
@@ -47,12 +47,12 @@ export default function SsoLoginPage() {
             );
             window.location.assign(url);
         } catch (caught) {
-            const described = reportFault(caught, {
+            const described = localizeAuthError(reportFault(caught, {
                 action: "start single sign-on",
                 codeMessages: SSO_ERROR_MESSAGES,
-                fallback: "Unable to start single sign-on. Try again.",
+                fallback: "Não foi possível iniciar a entrada única. Tente novamente.",
                 operation: "auth.signin",
-            });
+            }), "Não foi possível iniciar a entrada única");
             setError(
                 described.kind === "rate_limited"
                     ? {
@@ -80,14 +80,14 @@ export default function SsoLoginPage() {
                 <div className={authGlassCardUIClassName}>
                     <div className="mb-6">
                         <h1 className="font-serif text-2xl font-medium text-gray-950">
-                            SSO Login
+                            Entrada única (SSO)
                         </h1>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
                             <FieldLabel htmlFor="sso-email">
-                                Email
+                                E-mail
                             </FieldLabel>
                             <InputUI
                                 id="sso-email"
@@ -95,7 +95,7 @@ export default function SsoLoginPage() {
                                 autoComplete="email"
                                 autoCapitalize="none"
                                 spellCheck={false}
-                                placeholder="you@company.com"
+                                placeholder="voce@empresa.com.br"
                                 value={email}
                                 onChange={(event) =>
                                     setEmail(event.target.value)
@@ -119,7 +119,7 @@ export default function SsoLoginPage() {
                                         disabled={loading}
                                         className="ml-2 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
                                     >
-                                        Retry
+                                        Tentar novamente
                                     </button>
                                 )}
                                 {error.supportable && (
@@ -130,7 +130,7 @@ export default function SsoLoginPage() {
                                         )}
                                         className="ml-2 underline underline-offset-2"
                                     >
-                                        Contact support
+                                        Falar com o suporte
                                     </a>
                                 )}
                             </div>
@@ -151,7 +151,7 @@ export default function SsoLoginPage() {
                                         className="h-4 w-4 animate-spin"
                                     />
                                 )}
-                                {loading ? "Continuing…" : "Continue"}
+                                {loading ? "Continuando…" : "Continuar"}
                             </PillButtonUI>
                         </div>
                     </form>
@@ -162,7 +162,7 @@ export default function SsoLoginPage() {
                         href="/login"
                         className="font-medium transition-colors hover:text-gray-950"
                     >
-                        Back to login
+                        Voltar para entrar
                     </Link>
                 </div>
             </div>

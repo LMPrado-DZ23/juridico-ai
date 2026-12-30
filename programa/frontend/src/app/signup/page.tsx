@@ -69,12 +69,17 @@ function describeSignupError(error: unknown): UserFacingError {
     // which limit was reached and that it lasts a while, such as the
     // hour-long cap on mail to one address; show it. Any other 429 still
     // means "you tried too often".
-    return described.kind === "rate_limited" &&
-        described.code !== "rate_limited"
-        ? { ...described, message: TOO_MANY_ATTEMPTS_MESSAGE }
-        : described;
+    const localized = localizeAuthError(described, "Não foi possível criar sua conta");
+    return localized.kind === "rate_limited" &&
+        localized.code !== "rate_limited"
+        ? { ...localized, message: TOO_MANY_ATTEMPTS_MESSAGE }
+        : localized;
 }
-import { TOO_MANY_ATTEMPTS_MESSAGE, authMessages } from "@/app/lib/authMessages";
+import {
+    TOO_MANY_ATTEMPTS_MESSAGE,
+    authMessages,
+    localizeAuthError,
+} from "@/app/lib/authMessages";
 import { GoogleAuthButton } from "@/app/components/auth/GoogleAuthButton";
 import { useSignInOptions } from "@/app/hooks/useSignInOptions";
 import { FieldLabel } from "@/app/components/ui/form-field";
@@ -210,7 +215,7 @@ export default function SignupPage() {
                                 >
                                     Termos de uso
                                 </Link>{" "}
-                                and{" "}
+                                e{" "}
                                 <Link
                                     href="https://mikeoss.com/privacy"
                                     target="_blank"
@@ -255,6 +260,7 @@ export default function SignupPage() {
             <WarningPopup
                 open={!!error}
                 onClose={() => setError(null)}
+                dismissLabel="Dispensar aviso"
                 title={error?.title}
                 message={error?.message}
                 actions={

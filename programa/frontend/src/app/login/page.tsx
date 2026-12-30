@@ -37,6 +37,7 @@ import {
     AUTH_ERROR_MESSAGES,
     TOO_MANY_ATTEMPTS_MESSAGE,
     authMessages,
+    localizeAuthError,
 } from "@/app/lib/authMessages";
 
 /**
@@ -47,8 +48,8 @@ import {
  * to log in with, and "Forgot password?" sets one in both cases.
  */
 const WRONG_CREDENTIALS_MESSAGE =
-    `${AUTH_ERROR_MESSAGES.invalid_credentials} If you never finished ` +
-    "se ainda não concluiu o cadastro, escolha \u201cEsqueci minha senha\u201d para criar uma senha.";
+    `${AUTH_ERROR_MESSAGES.invalid_credentials} Se você ainda não terminou o cadastro, ` +
+    "selecione \u201cEsqueci a senha\u201d para definir sua senha.";
 
 /**
  * The shared auth table (`@/app/lib/authMessages`) with this screen's
@@ -81,9 +82,10 @@ function describeLoginError(error: unknown): UserFacingError {
         operation: "auth.signin",
     });
     // A 429 without a GoTrue code still means "you tried too often".
-    return described.kind === "rate_limited"
-        ? { ...described, message: TOO_MANY_ATTEMPTS_MESSAGE }
-        : described;
+    const localized = localizeAuthError(described, "Não foi possível entrar");
+    return localized.kind === "rate_limited"
+        ? { ...localized, message: TOO_MANY_ATTEMPTS_MESSAGE }
+        : localized;
 }
 
 // The Mac desktop shell's preload bridge. Only its local ("everything on
@@ -197,11 +199,11 @@ export default function LoginPage() {
             // The Retry button failing silently is what made the original
             // session error look permanent; say so instead.
             setSessionError(
-                reportFault(caught, {
+                localizeAuthError(reportFault(caught, {
                     action: "restaurar sua sessão",
                     fallback: "Não foi possível restaurar sua sessão. Tente novamente.",
                     operation: "auth.session",
-                }),
+                }), "Não foi possível restaurar sua sessão"),
             );
             setSessionWarningDismissed(false);
         } finally {
@@ -250,12 +252,12 @@ export default function LoginPage() {
             router.push("/assistant");
         } catch (error: unknown) {
             setError(
-                reportFault(error, {
+                localizeAuthError(reportFault(error, {
                     action: "abrir seu espaço de trabalho local",
                     codeMessages: LOGIN_ERROR_MESSAGES,
                     fallback: "Não foi possível continuar como visitante agora. Tente novamente.",
                     operation: "auth.signin",
-                }),
+                }), "Não foi possível abrir seu espaço de trabalho local"),
             );
         } finally {
             setLoading(false);
@@ -409,8 +411,15 @@ export default function LoginPage() {
                     if (error) setError(null);
                     else setSessionWarningDismissed(true);
                 }}
+                dismissLabel="Dispensar aviso"
                 title={shownError ? shownError.title : SESSION_WARNING_TITLE}
-                message={shownError ? shownError.message : authError}
+                message={
+                    shownError
+                        ? shownError.message
+                        : authError === "We could not check your session. Please try again."
+                          ? "Não foi possível verificar sua sessão. Tente novamente."
+                          : authError
+                }
                 actions={
                     shownError?.supportable ? (
                         <a
