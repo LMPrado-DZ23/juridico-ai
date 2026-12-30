@@ -8,12 +8,16 @@ on:
       - fase/app
     paths:
       - 'programa/desktop/**'
+      - 'programa/frontend/**'
+      - 'programa/word-addin/**'
       - '.github/workflows/windows-desktop.yml'
   pull_request:
     branches:
       - fase/app
     paths:
       - 'programa/desktop/**'
+      - 'programa/frontend/**'
+      - 'programa/word-addin/**'
       - '.github/workflows/windows-desktop.yml'
 
 permissions:
@@ -42,6 +46,10 @@ jobs:
         shell: powershell
         run: npm.cmd test --prefix programa/desktop
 
+      - name: Audit prohibited user-facing terms
+        shell: powershell
+        run: npm.cmd run audit:terms --prefix programa/desktop
+
       - name: Build Windows installer
         shell: powershell
         run: npm.cmd run dist:win --prefix programa/desktop
@@ -49,10 +57,6 @@ jobs:
       - name: Audit DZ23 brand and installer artifact
         shell: powershell
         run: node programa/desktop/scripts/dz23/brand-audit.mjs --dist=programa/desktop/dist
-
-      - name: Audit prohibited user-facing terms
-        shell: powershell
-        run: npm.cmd run audit:terms --prefix programa/desktop
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -12,8 +12,12 @@ const roots = [
   path.join(repoRoot, "word-addin", "src"),
   path.join(repoRoot, "docs", "plano", "telas", "Estados.html"),
 ];
-const extensions = new Set([".html", ".js", ".cjs", ".mjs", ".jsx", ".tsx"]);
-const visibleAssignments = /(?:textContent|innerText|label|title|description|placeholder|aria-label|alt|helperText|emptyState|error|message|children)\s*[:=]\s*(["'`])([\s\S]*?)\1/g;
+const extensions = new Set([".html", ".js", ".cjs", ".mjs", ".jsx", ".ts", ".tsx", ".mts", ".cts"]);
+const visibleProperty = "(?:textContent|innerText|label|title|description|placeholder|aria-label|alt|helperText|emptyState|error|message|children)";
+const visibleAssignments = new RegExp(
+  `(?:${visibleProperty}|[\\\"']${visibleProperty}[\\\"'])\\s*[:=]\\s*([\\\"'\\\`])([\\s\\S]*?)\\1`,
+  "g",
+);
 const findings = [];
 
 function filesUnder(target) {
@@ -31,18 +35,22 @@ function filesUnder(target) {
 }
 
 function htmlVisible(source) {
-  return source
+  const accessibleAttributes = [];
+  const attributePattern = /\b(?:alt|title|aria-label|placeholder)\s*=\s*(["'])([\s\S]*?)\1/gi;
+  for (const match of source.matchAll(attributePattern)) accessibleAttributes.push(match[2]);
+  const body = source
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ");
+  return `${accessibleAttributes.join("\n")}\n${body}`;
 }
 
 function candidateText(source, extension) {
   if (extension === ".html") return htmlVisible(source);
   const candidates = [];
   for (const match of source.matchAll(visibleAssignments)) candidates.push(match[2]);
-  for (const match of source.matchAll(/>\s*([^<>{}\n][^<>{}]*)\s*</g)) candidates.push(match[1]);
+  for (const match of source.matchAll(/>\s*([^<>{}]*?\S[^<>{}]*?)\s*</gs)) candidates.push(match[1]);
   return candidates.join("\n");
 }
 
