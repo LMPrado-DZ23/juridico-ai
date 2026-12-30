@@ -35,7 +35,10 @@ export function CookieBanner() {
       <div className="pointer-events-none flex flex-wrap items-center justify-between gap-2 sm:flex-row sm:gap-4">
         <p className="basis-36 flex-1 text-xs leading-4 text-foreground/90 sm:max-w-xl sm:text-sm sm:leading-5">
           <span>Só cookies essenciais.</span>{" "}
-          <Link to="/privacidade" className="pointer-events-auto text-primary underline underline-offset-2">
+          <Link
+            to="/privacidade"
+            className="pointer-events-auto text-primary underline underline-offset-2"
+          >
             Privacidade
           </Link>
           .

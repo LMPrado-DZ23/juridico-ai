@@ -71,10 +71,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
           <div ref={menuRef} className="relative ml-auto md:hidden">
-            <details
-              open={menuOpen}
-              onToggle={(event) => setMenuOpen(event.currentTarget.open)}
-            >
+            <details open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
               <summary
                 ref={triggerRef}
                 className="flex min-h-11 cursor-pointer list-none items-center border border-[#b9c7d5] px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 [&::-webkit-details-marker]:hidden"
