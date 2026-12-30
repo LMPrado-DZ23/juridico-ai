@@ -13,20 +13,27 @@ import { SiteLogo } from "@/app/components/site-logo";
  */
 export function FullScreenLoader() {
     return (
-        <div
+        <main
             className="flex min-h-dvh items-center justify-center bg-app-background px-4 py-8"
             aria-busy="true"
-            aria-live="polite"
-            aria-label="Abrindo seu espaço de trabalho"
         >
             <div className="w-full max-w-3xl space-y-5">
-                <div className="flex items-center justify-between gap-4">
-                    <SiteLogo size="sm" />
-                    <span className="text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div aria-hidden="true" className="shrink-0">
+                        <SiteLogo size="sm" />
+                    </div>
+                    <span
+                        role="status"
+                        aria-live="polite"
+                        className="text-xs text-muted-foreground"
+                    >
                         Abrindo seu espaço de trabalho…
                     </span>
                 </div>
-                <div className="grid min-h-[22rem] grid-cols-1 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm md:grid-cols-[13rem_1fr]">
+                <div
+                    aria-hidden="true"
+                    className="grid min-h-[22rem] grid-cols-1 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm md:grid-cols-[13rem_1fr]"
+                >
                     <div className="space-y-4 border-b border-border/70 p-4 md:border-b-0 md:border-r">
                         <div className="h-8 w-28 motion-safe:animate-pulse rounded-lg bg-muted" />
                         <div className="space-y-2 pt-4">
@@ -57,6 +64,6 @@ export function FullScreenLoader() {
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }
