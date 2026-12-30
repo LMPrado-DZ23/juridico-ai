@@ -15,6 +15,13 @@ const manifest = JSON.parse(await fs.readFile(path.join(nativeNotices, "sources.
 if (manifest.formatVersion !== 1 || !Array.isArray(manifest.sources) || ![3, 5].includes(manifest.sources.length)) {
   throw new Error("Native service notices are missing; run local:fetch first");
 }
+const expected = process.platform === "win32"
+  ? new Set(["postgresql-COPYRIGHT", "postgrest-LICENSE", "gotrue-LICENSE"])
+  : new Set(["postgresql-COPYRIGHT", "embedded-postgres-LICENSE.md", "zonky-LICENSE", "postgrest-LICENSE", "gotrue-LICENSE"]);
+const actual = new Set(manifest.sources.map((source) => source.filename));
+if (actual.size !== expected.size || [...expected].some((filename) => !actual.has(filename))) {
+  throw new Error(`Native service notice set does not match ${process.platform}`);
+}
 for (const source of manifest.sources) {
   if (typeof source.filename !== "string" || !/^[a-zA-Z0-9.-]+$/.test(source.filename)) throw new Error("Invalid native notice filename");
   const bytes = await fs.readFile(path.join(nativeNotices, source.filename));
