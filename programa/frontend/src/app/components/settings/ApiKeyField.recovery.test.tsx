@@ -62,7 +62,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-                    "O DZ23 não conseguiu salvar the organization's Anthropic API key. A chave não foi alterada.",
+            "O DZ23 não conseguiu salvar a chave. A chave não foi alterada.",
         );
     });
 
@@ -82,7 +82,7 @@ describe("ApiKeyField", () => {
         const toast = await screen.findByRole("alert");
         expect(toast).toHaveTextContent("Couldn't save your Anthropic API key");
         expect(toast).toHaveTextContent(
-                    "O DZ23 não conseguiu salvar your Anthropic API key. A chave não foi alterada.",
+            "O DZ23 não conseguiu salvar a chave. A chave não foi alterada.",
         );
         expect(alertSpy).not.toHaveBeenCalled();
 
@@ -160,7 +160,7 @@ describe("ApiKeyField", () => {
         await user.click(screen.getByRole("button", { name: "Remove" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-                    "O DZ23 não conseguiu remover your Anthropic API key. A chave continua salva.",
+            "O DZ23 não conseguiu remover a chave. Ela continua salva.",
         );
     });
 });
