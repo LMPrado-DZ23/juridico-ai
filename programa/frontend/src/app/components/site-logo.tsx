@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 interface SiteLogoProps {
     size?: "sm" | "md" | "lg" | "xl";
@@ -16,9 +17,7 @@ export function SiteLogo({
     asLink = false,
 }: SiteLogoProps) {
     const landingHref =
-        process.env.NODE_ENV === "production"
-            ? "https://dz23juridico.com.br"
-            : "http://localhost:3000";
+        process.env.NEXT_PUBLIC_DZ23_SITE_URL ?? "https://dz23juridico.com.br";
     const logoWidths = {
         sm: "w-[128px]",
         md: "w-[164px]",
@@ -33,16 +32,22 @@ export function SiteLogo({
                 animate ? "sidebar-fade-in" : ""
             } ${className}`}
         >
-            <img
+            <Image
                 src="/dz23-logo-light.png"
                 alt=""
                 aria-hidden="true"
+                width={1954}
+                height={455}
+                priority
                 className={`block h-auto w-full dark:hidden ${iconClassName}`}
             />
-            <img
+            <Image
                 src="/dz23-logo-dark.png"
                 alt=""
                 aria-hidden="true"
+                width={1954}
+                height={455}
+                priority
                 className={`hidden h-auto w-full dark:block ${iconClassName}`}
             />
         </h1>
