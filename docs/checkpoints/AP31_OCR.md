@@ -31,6 +31,15 @@ correção não transforma qualquer extensão em entrada OCR.
   definidos na configuração existente; nenhum texto OCR é tratado como
   confirmado automaticamente.
 
+## Revisão independente
+
+- Qwen adversarial (`qwen3.7-max`), executado sobre a correção AP-31 e seus
+  testes: **APROVADO**, sem achados e sem bloqueio.
+- Evidência: nota do vault
+  `C:\Users\lmpra\DZ23-Memoria\60-auditorias\2026-12-30-014120-510-9dc037-dz23-ap31-final-qwen-adversarial.md`.
+- Antigravity e Claude não produziram parecer válido neste checkpoint; a fatia
+  permanece sem homologação independente completa.
+
 ## Indicador
 
 O indicador oficial permanece **0/209 MUST = 0,00%**; esta fatia ainda não
