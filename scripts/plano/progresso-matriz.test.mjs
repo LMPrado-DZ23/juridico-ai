@@ -39,6 +39,6 @@ test("mantém requisito não verificado no denominador", () => {
 test("não descarta linha CSV corrompida formada por vírgulas", () => {
   assert.throws(
     () => calcularProgresso([cabecalho, ",,,,,,,,,,"].join("\n")),
-    /quantidade de colunas inválida|ID inválido/,
+    /MUST|quantidade de colunas inválida|ID inválido/,
   );
 });
