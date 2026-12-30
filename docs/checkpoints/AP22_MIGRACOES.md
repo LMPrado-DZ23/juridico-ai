@@ -24,6 +24,7 @@ configurado e não foi contada nesta fatia.
 | teste focal `test_migration_runner.py` | 8 passed, exit 0 |
 | descoberta das migrations reais | 14 migrations (`001`–`014`) validadas, exit 0 |
 | `git diff --check` | PASS, exit 0 |
+| CI do PR #37 (`API — lint, contratos e RLS PostgreSQL`; `Plano e GOAL`) | PASS nas duas execuções observadas; CodeRabbit `skipping` |
 
 ## Limitações e riscos
 
@@ -33,7 +34,11 @@ configurado e não foi contada nesta fatia.
   operacional. O próximo gate deve testar queda durante uma migration e
   backup/restore em banco sintético isolado, fora do banco em uso.
 - O CI existente executa lint e testes, mas a integração AP-22 ainda precisa
-  ser observada no PR antes de qualquer merge.
+  ser submetida à revisão independente antes de qualquer merge.
+- A revisão independente final via Claude não foi concluída nesta sessão:
+  o host recusou a configuração de permissões na primeira tentativa e a
+  segunda excedeu o limite de contexto antes de ler os arquivos. Isso é
+  `NOT_VERIFIED`, não aprovação.
 
 ## Indicador do projeto
 
