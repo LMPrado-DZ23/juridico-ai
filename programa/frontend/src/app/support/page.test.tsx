@@ -46,11 +46,11 @@ describe("SupportPage", () => {
 
         const alert = await screen.findByRole("alert");
         expect(alert).toHaveTextContent(
-            "Mike is temporarily unavailable. Try again in a moment.",
+            "O DZ23 Jurídico.IA está temporariamente indisponível. Tente novamente em instantes.",
         );
         expect(
             screen.getByRole("link", { name: "Email support directly" }),
-        ).toHaveAttribute("href", expect.stringContaining("support@mikeoss.com"));
+        ).toHaveAttribute("href", expect.stringContaining("suporte@dz23juridico.com.br"));
 
         // The form keeps what was typed, so Submit is the retry.
         await user.click(screen.getByRole("button", { name: "Submit" }));
@@ -67,7 +67,7 @@ describe("SupportPage", () => {
         await submitFeedback();
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
         );
     });
 });

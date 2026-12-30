@@ -171,7 +171,7 @@ describe("ResetPasswordPage", () => {
 
         expect(
             await screen.findByText(
-                "Mike couldn't reach the server. Check your connection and try again.",
+                "O DZ23 Jurídico.IA não conseguiu alcançar o servidor. Confira sua conexão e tente novamente.",
             ),
         ).toBeInTheDocument();
     });

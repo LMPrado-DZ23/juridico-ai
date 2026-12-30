@@ -344,7 +344,7 @@ function AssistantMessageImpl({
             notifyError(err, {
                 action: "copy this answer",
                 fallback:
-                    "Mike couldn't write to the clipboard. Check your browser's clipboard permission, then try again.",
+                    "O DZ23 não conseguiu copiar para a área de transferência. Verifique a permissão do navegador e tente novamente.",
                 support: false,
             });
         }

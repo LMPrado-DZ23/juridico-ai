@@ -15,7 +15,11 @@ test -f frontend/.next/standalone/frontend/server.js || { echo "run local:build 
 
 # Also cover cached fetch output when staging directly. This must precede
 # electron-builder signing; rewriting a signed release invalidates its seal.
-node desktop/scripts/relocate-postgrest.mjs desktop/local-stack/bin
+if [ "$(node -p 'process.platform')" = "darwin" ]; then
+  node desktop/scripts/relocate-postgrest.mjs desktop/local-stack/bin
+else
+  echo "==> skipping Mach-O PostgREST relocation on $(node -p 'process.platform')"
+fi
 
 APP="desktop/local-stack/app"
 rm -rf "$APP"

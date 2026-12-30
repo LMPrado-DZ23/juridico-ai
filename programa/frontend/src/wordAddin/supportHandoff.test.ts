@@ -65,7 +65,7 @@ describe("buildSupportDiagnostics", () => {
         const block = buildSupportDiagnostics(
             {
                 title: "Connection problem",
-                message: "Mike couldn't reach the server.",
+                message: "O DZ23 Jurídico.IA não conseguiu alcançar o servidor.",
                 kind: "network",
                 status: null,
                 code: null,
@@ -77,7 +77,7 @@ describe("buildSupportDiagnostics", () => {
             [
                 "Mike support details",
                 "What happened: Connection problem",
-                "Message shown: Mike couldn't reach the server.",
+                "Message shown: O DZ23 Jurídico.IA não conseguiu alcançar o servidor.",
                 "Category: network",
                 "Time: 2026-09-17T10:20:30.000Z",
             ].join("\n"),
@@ -129,7 +129,7 @@ describe("supportHandoffResult", () => {
             message: `Paste them into an email to ${SUPPORT_EMAIL}.`,
         });
         // The address comes from the shared constant, never a literal.
-        expect(result.message).toContain("support@mikeoss.com");
+        expect(result.message).toContain("suporte@dz23juridico.com.br");
         expect(result.details).toBeUndefined();
     });
 

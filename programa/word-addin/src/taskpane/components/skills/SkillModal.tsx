@@ -45,7 +45,7 @@ export function SkillModal({
         setSkills([]);
         setError(
           reportFault(reason, {
-            fallback: "Mike couldn't load your skills. Try again.",
+            fallback: "O DZ23 Jurídico.IA não conseguiu carregar suas skills. Tente novamente.",
             operation: "skills.run",
           }).message
         );

@@ -1,4 +1,4 @@
-// Renders assets/icon.html → assets/icon-1024.png with a transparent
+// Renders assets/icon-dz23.html → assets/icon-1024.png with a transparent
 // background, using Electron's own Chromium so the SVG filters/gradients come
 // out exactly as the product renders them. Run via:
 //   npx electron scripts/render-icon.js
@@ -18,7 +18,7 @@ app.whenReady().then(async () => {
     webPreferences: { offscreen: true },
   });
   win.webContents.setFrameRate(1);
-  await win.loadFile(path.join(__dirname, "..", "assets", "icon.html"));
+  await win.loadFile(path.join(__dirname, "..", "assets", "icon-dz23.html"));
   // Give filters a beat to rasterize before capture.
   await new Promise((r) => setTimeout(r, 600));
   const image = await win.webContents.capturePage({

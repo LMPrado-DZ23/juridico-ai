@@ -12,11 +12,21 @@ import {
     saveCourtListenerConnection,
 } from "../../lib/providerCredentials/index";
 import type { Db } from "./user.shared";
+import { desktopExternalConnectionsAllowed } from "../../lib/desktop";
 
 export async function courtListenerConnectorStatus(
     db: Db,
     owner: ConnectorOwner,
 ): Promise<CourtListenerConnectorStatus> {
+    if (!desktopExternalConnectionsAllowed()) {
+        return {
+            enabled: false,
+            installed: false,
+            ownToken: false,
+            tokenSource: null,
+            bulkData: false,
+        };
+    }
     const [connection, keys] = await Promise.all([
         loadCourtListenerConnection(owner, db),
         owner.orgId

@@ -16,6 +16,7 @@ import {
   ChevronsUpDown,
   ChevronDown,
   Loader2,
+  LayoutDashboard,
 } from "lucide-react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useUserProfile } from "@/app/contexts/UserProfileContext";
@@ -37,6 +38,7 @@ import {
 } from "@mike/ui";
 import { SidebarHeading } from "@/app/components/shared/SidebarHeading";
 import { SidebarLogo } from "@/app/components/shared/SidebarLogo";
+import { DZ23BrandLockup } from "@/app/components/shared/DZ23BrandLockup";
 import { WorkspaceMenuIcon } from "@/app/components/shared/WorkspaceMenuIcon";
 import { SidebarProjectItem } from "@/app/components/shared/SidebarProjectItem";
 import {
@@ -79,17 +81,18 @@ import {
 const WORKSPACE_HOME = "/assistant";
 
 const NAV_ITEMS = [
-    { href: "/assistant", label: "Assistant", icon: ChatSkeuoIcon },
-    { href: "/ide", label: "IDE", icon: IdeSkeuoIcon },
-    { href: "/projects", label: "Projects", icon: FolderSkeuoIcon },
-    { href: "/library", label: "Library", icon: LibrarySkeuoIcon },
+    { href: "/dz23", label: "Visão geral", icon: LayoutDashboard },
+    { href: "/assistant", label: "Sofia IA", icon: ChatSkeuoIcon },
+    { href: "/ide", label: "Espaço de trabalho", icon: IdeSkeuoIcon },
+    { href: "/projects", label: "Casos", icon: FolderSkeuoIcon },
+    { href: "/library", label: "Autos e biblioteca", icon: LibrarySkeuoIcon },
     {
         href: "/tabular-reviews",
-        label: "Tabular Review",
+        label: "Revisões",
         icon: TabularReviewSkeuoIcon,
     },
-    { href: "/skills", label: "Skills", icon: SkillSkeuoIcon },
-    { href: "/playbooks", label: "Playbooks", icon: PlaybookSkeuoIcon },
+    { href: "/skills", label: "Habilidades", icon: SkillSkeuoIcon },
+    { href: "/playbooks", label: "Fluxos", icon: PlaybookSkeuoIcon },
 ];
 
 const RECENT_PROJECT_PAGE_SIZE = 10;
@@ -252,8 +255,8 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
     const projectsCacheKey = userId ? `${userId}:${workspaceId ?? ""}` : null;
     const projectsRequestRef = useRef(0);
     // The sidebar is headed by whose work it is showing: the organization's
-    // name in its workspace, and plain "Mike" for personal work. `null` while
-    // a remembered organization's name is still loading — saying "Mike" for
+    // name in its workspace, and the DZ23 product name for personal work. `null` while
+    // a remembered organization's name is still loading — showing the product name for
     // that moment would be naming the wrong workspace.
     const sidebarHeading = activeOrganization
         ? activeOrganization.name
@@ -261,7 +264,7 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
             workspaceId !== PERSONAL_WORKSPACE &&
             organizations === null
           ? null
-          : "Mike";
+          : "DZ23 Jurídico.IA";
     // The logo is where the workspace is switched; with no organization to
     // switch to, it is only the way home.
     const canSwitchWorkspace =
@@ -650,6 +653,11 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
                     scrolls as one when the window is short, so the sidebar
                     never grows past the screen or slides under the footer. */}
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+                    {isOpen && (
+                        <div className="mx-1 mb-2 mt-2 rounded-xl border border-violet-200/70 bg-gradient-to-br from-violet-50/90 via-white/80 to-indigo-50/70 px-2.5 py-2.5 shadow-sm dark:border-violet-400/20 dark:from-violet-950/45 dark:via-slate-900/70 dark:to-indigo-950/40">
+                            <DZ23BrandLockup />
+                        </div>
+                    )}
                     {/* Nav items */}
                     <div className="flex flex-col gap-1.5 pt-1.5">
                         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {

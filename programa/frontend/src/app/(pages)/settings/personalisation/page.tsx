@@ -116,7 +116,7 @@ function PersonalisationForm({
       <section className="space-y-3">
         <SettingsHeading id="your-background">Your background</SettingsHeading>
         <SettingsDescription>
-          Tell Mike about your role and practice so responses can be tailored to
+          Tell DZ23 Jurídico.IA about your role and practice so responses can be tailored to
           your professional context.
         </SettingsDescription>
         <GlassCardUI>
