@@ -10,6 +10,18 @@ def _settings():
     return object()
 
 
+class FakeConnection:
+    def __init__(self):
+        self.commits = 0
+        self.rollbacks = 0
+
+    def commit(self):
+        self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
+
+
 def test_worker_runtime_reports_idle_without_claiming_publication(monkeypatch):
     monkeypatch.setattr(worker_runtime, "claim_page_inventory", lambda *args: None)
     result = worker_runtime.run_worker_once(
@@ -50,3 +62,14 @@ def test_drain_worker_has_a_hard_limit(monkeypatch):
         worker_runtime.drain_worker(
             object(), uuid4(), "worker", _settings(), "page_inventory", max_jobs=0
         )
+
+
+def test_drain_worker_commits_each_job_and_stops_at_idle(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(worker_runtime, "claim_page_inventory", lambda *args: None)
+    results = worker_runtime.drain_worker(
+        connection, uuid4(), "worker", _settings(), "page_inventory", max_jobs=3
+    )
+    assert [result.status for result in results] == ["idle"]
+    assert connection.commits == 1
+    assert connection.rollbacks == 0

@@ -81,20 +81,25 @@ def drain_worker(
     max_jobs: int = 100,
     lease_seconds: int = 300,
 ) -> list[WorkerResult]:
-    """Drena uma quantidade limitada; nunca fica em loop infinito no processo."""
+    """Drena uma quantidade limitada, com uma transação independente por job."""
 
     if max_jobs < 1:
         raise ValueError("max_jobs deve ser positivo")
     results: list[WorkerResult] = []
     for _ in range(max_jobs):
-        result = run_worker_once(
-            connection,
-            tenant_id,
-            worker_id,
-            settings,
-            kind,
-            lease_seconds=lease_seconds,
-        )
+        try:
+            result = run_worker_once(
+                connection,
+                tenant_id,
+                worker_id,
+                settings,
+                kind,
+                lease_seconds=lease_seconds,
+            )
+            connection.commit()
+        except Exception as exc:
+            connection.rollback()
+            result = WorkerResult(kind, "failed", detail=str(exc)[:1000])
         results.append(result)
         if result.status in {"idle", "blocked", "failed"}:
             break

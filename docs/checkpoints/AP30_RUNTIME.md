@@ -12,6 +12,8 @@
   sanitizado para observabilidade.
 - Drenagem limitada por `max_jobs`, sem loop infinito e sem perder erro ou
   bloqueio de OCR.
+- Cada job da drenagem tem seu próprio `commit`; falha de execução ou de commit
+  aciona `rollback` e não contamina o próximo job.
 
 ## Evidências locais
 
