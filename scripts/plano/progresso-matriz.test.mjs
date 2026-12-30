@@ -42,3 +42,10 @@ test("não descarta linha CSV corrompida formada por vírgulas", () => {
     /MUST|quantidade de colunas inválida|ID inválido/,
   );
 });
+
+test("recusa aspas fora de campo CSV asado", () => {
+  assert.throws(
+    () => calcularProgresso([cabecalho, linha({ ...base, requisito: "teste\"invalido" })].join("\n")),
+    /Aspas inválidas/,
+  );
+});

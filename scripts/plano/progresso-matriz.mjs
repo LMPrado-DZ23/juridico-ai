@@ -19,8 +19,15 @@ function parseCsv(texto) {
     if (caractere === '"' && aspas && texto[i + 1] === '"') {
       campo += '"';
       i += 1;
-    } else if (caractere === '"') {
-      aspas = !aspas;
+    } else if (caractere === '"' && aspas) {
+      const proximo = texto[i + 1] ?? "";
+      if (proximo && proximo !== "," && proximo !== "\n" && proximo !== "\r") {
+        throw new Error("Aspas inválidas em campo CSV.");
+      }
+      aspas = false;
+    } else if (caractere === '"' && !aspas) {
+      if (campo) throw new Error("Aspas inválidas em campo CSV.");
+      aspas = true;
     } else if (caractere === "," && !aspas) {
       campos.push(campo);
       campo = "";
