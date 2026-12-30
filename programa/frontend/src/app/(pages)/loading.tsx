@@ -16,15 +16,15 @@ export default function PagesLoading() {
         >
             <div className="mb-6 flex items-center justify-between gap-4">
                 <SiteLogo size="sm" />
-                <div className="h-9 w-24 animate-pulse rounded-lg bg-muted" />
+                <div className="h-9 w-24 motion-safe:animate-pulse rounded-lg bg-muted" />
             </div>
             <div className="mb-5 space-y-2">
-                <div className="h-8 w-56 animate-pulse rounded-md bg-muted" />
-                <div className="h-4 w-80 max-w-full animate-pulse rounded-md bg-muted/70" />
+                <div className="h-8 w-56 motion-safe:animate-pulse rounded-md bg-muted" />
+                <div className="h-4 w-80 max-w-full motion-safe:animate-pulse rounded-md bg-muted/70" />
             </div>
             <div className="grid flex-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-                <div className="animate-pulse rounded-2xl border border-border/70 bg-card" />
-                <div className="animate-pulse rounded-2xl border border-border/70 bg-card" />
+                <div className="motion-safe:animate-pulse rounded-2xl border border-border/70 bg-card" />
+                <div className="motion-safe:animate-pulse rounded-2xl border border-border/70 bg-card" />
             </div>
         </div>
     );
