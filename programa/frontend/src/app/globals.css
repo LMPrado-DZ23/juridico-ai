@@ -31,11 +31,9 @@ html {
     scroll-behavior: smooth;
 }
 
-html:focus-within {
-    scroll-behavior: smooth;
-}
-
 .dz23-route-transition {
+    /* The route component uses Web Animations when a route actually changes.
+       This fallback covers first paint and browsers without that API. */
     animation: dz23RouteEnter 180ms ease-out both;
 }
 
@@ -54,14 +52,26 @@ html:focus-within {
    not change layout or hide the result of an action. */
 button,
 a,
-[role="button"],
-input,
-textarea,
-select {
+[role="button"] {
     transition-property: color, background-color, border-color, box-shadow,
         opacity, transform;
     transition-duration: 140ms;
     transition-timing-function: ease-out;
+}
+
+button:focus,
+button:focus-visible,
+a:focus,
+a:focus-visible,
+[role="button"]:focus,
+[role="button"]:focus-visible,
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+    transition-duration: 0ms;
 }
 
 button:active:not(:disabled),
@@ -71,8 +81,7 @@ a:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html,
-    html:focus-within {
+    html {
         scroll-behavior: auto;
     }
 
@@ -82,10 +91,7 @@ a:active {
 
     button,
     a,
-    [role="button"],
-    input,
-    textarea,
-    select {
+    [role="button"] {
         transition-duration: 0ms;
     }
 

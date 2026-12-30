@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -9,9 +10,27 @@ import { usePathname } from "next/navigation";
  */
 export function RouteMotion({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const surfaceRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const surface = surfaceRef.current;
+        if (!surface || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const animation = surface.animate(
+            [
+                { opacity: 0.72, transform: "translateY(4px)" },
+                { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 180, easing: "ease-out", fill: "both" },
+        );
+
+        return () => animation.cancel();
+    }, [pathname]);
 
     return (
-        <div className="dz23-route-transition" data-route={pathname} key={pathname}>
+        <div className="dz23-route-transition" ref={surfaceRef}>
             {children}
         </div>
     );
