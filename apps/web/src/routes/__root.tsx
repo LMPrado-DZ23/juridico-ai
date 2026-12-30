@@ -105,6 +105,43 @@ function NotFoundComponent() {
   );
 }
 
+function DeferredPublicEnhancements({
+  pathname,
+  isPublic,
+}: {
+  pathname: string;
+  isPublic: boolean;
+}) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!isPublic) return;
+
+    let timeoutId: number | undefined;
+    const loadEnhancements = () => setReady(true);
+    const idleCallback = window.requestIdleCallback;
+
+    if (idleCallback) {
+      const idleId = idleCallback(loadEnhancements, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    timeoutId = window.setTimeout(loadEnhancements, 1000);
+    return () => {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [isPublic]);
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <CookieBanner />
+      {!pathname.startsWith("/auth") && !pathname.startsWith("/e2e/") && <SofiaSiteAssistant />}
+    </>
+  );
+}
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const isDev = import.meta.env.DEV;
@@ -325,12 +362,7 @@ function RootComponent() {
           {(!isPublic || pathname.startsWith("/auth") || pathname.startsWith("/e2e/")) && (
             <Toaster position="top-right" richColors />
           )}
-          <CookieBanner />
-          {isPublic && !pathname.startsWith("/auth") && !pathname.startsWith("/e2e/") && (
-            <Suspense fallback={null}>
-              <SofiaSiteAssistant />
-            </Suspense>
-          )}
+          <DeferredPublicEnhancements pathname={pathname} isPublic={isPublic} />
           {!isPublic && <OnboardingTour />}
         </Suspense>
         <Scripts />
