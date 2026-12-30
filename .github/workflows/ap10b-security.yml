@@ -68,7 +68,15 @@ jobs:
           echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan full history
-        run: ./gitleaks detect --no-banner --redact --config=programa/.gitleaks.toml
+        run: ./gitleaks detect --no-banner --redact --config=programa/.gitleaks.toml --report-format json --report-path "$RUNNER_TEMP/gitleaks-$GITHUB_SHA.json"
+      - name: Store secret-scan evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gitleaks-${{ github.sha }}
+          path: ${{ runner.temp }}/gitleaks-${{ github.sha }}.json
+          if-no-files-found: warn
+          retention-days: 7
 
   sbom:
     name: SBOM — CycloneDX linked to SHA
