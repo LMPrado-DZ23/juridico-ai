@@ -11,3 +11,4 @@
 | AP-21a | Qwen, duas rodadas; Antigravity, duas tentativas | Não informado | Não informado | Qwen aprovado; Antigravity sem parecer após timeout. |
 | AP-10 extrator | Qwen, três tentativas | Não informado | Não informado | Timeout de rede sem parecer; integração pendente. |
 | AP-04 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Build local e auditoria executados; Qwen, Antigravity e Claude ainda não foram chamados para a revisão formal. |
+| AP-02 correção localizada | Qwen `qwen3.7-max`, duas rodadas divididas | Não informado | Não informado | Uma rodada retornou achados baixos e revisão incompleta por arquivos sensíveis/binários omitidos; custo não informado. |

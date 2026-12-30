@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
-const { createNativeServices, validateOptions } = require('./native-services.cjs');
+const { createNativeServices, validateOptions, netstatListenerOwned } = require('./native-services.cjs');
 
 // Runners sintéticos: estes testes NÃO executam PostgreSQL nem outros binários.
 function fixture(t, overrides = {}) {
@@ -120,6 +120,15 @@ test('ACL antes de segredos; SCRAM; bootstrap existente; ordem e restart persist
   assert.ok(!auth.GOTRUE_URI_ALLOW_LIST.includes('*'));
   const api = f.launched.find(p => p.name === 'postgrest').childOptions.variables;
   assert.equal(api.PGRST_SERVER_HOST, '127.0.0.1');
+  for (const service of ['initdb', 'postgres', 'gotrue', 'postgrest']) {
+    const launched = f.launched.find(p => p.name === service);
+    assert.equal(launched.childOptions.variables.STORAGE_DRIVER, 'fs');
+    assert.equal(launched.childOptions.variables.STORAGE_FS_ROOT, f.options.dirs.storage);
+    const probe = path.join(f.options.dirs.storage, `${service}.probe`);
+    fs.writeFileSync(probe, `storage-${service}`);
+    assert.equal(fs.readFileSync(probe, 'utf8'), `storage-${service}`);
+    fs.rmSync(probe);
+  }
   await services.stop();
   assert.deepEqual(f.events.filter(e => e.startsWith('stop:')),
     ['stop:postgrest', 'stop:gotrue', 'stop:postgres']);
@@ -193,6 +202,17 @@ test('listener alheio nunca é aceito como saúde do serviço iniciado', async t
   const f = fixture(t, { listenerOwned: async () => false });
   await assert.rejects(createNativeServices(f.options, f.deps).start(), { code: 'E_READINESS' });
   assert.equal(f.launched.some(p => p.name === 'gotrue'), false);
+});
+
+test('fallback netstat aceita estados localizados do Windows e exige o PID correto', () => {
+  assert.equal(
+    netstatListenerOwned('  TCP    127.0.0.1:34811    0.0.0.0:0    ESCUTANDO       50000\r\n', 50000, 34811),
+    true,
+  );
+  assert.equal(
+    netstatListenerOwned('  TCP    127.0.0.1:34811    0.0.0.0:0    LISTENING       50001\r\n', 50000, 34811),
+    false,
+  );
 });
 
 test('dois supervisores para mesma pasta não compartilham segredos em boot concorrente', async t => {
@@ -595,6 +615,8 @@ test('SMOKE-RETRY: diagnóstico classifica somente categorias conhecidas, sem te
   const safe = sanitizeDiagnosticText('password=abc123 https://example.test/x C:\\Users\\lmpra\\segredo.txt 1234567890');
   assert.doesNotMatch(safe, /abc123|example\.test|lmpra|segredo\.txt/);
   assert.match(safe, /password=\[REDACTED\]/i);
+  const spacedPath = sanitizeDiagnosticText('falha em C:\\Program Files\\PostgreSQL\\17\\bin\\postgres.exe, código 1');
+  assert.doesNotMatch(spacedPath, /Program Files|PostgreSQL|postgres\.exe/);
 });
 
 test('SMOKE-RETRY: cleanup incompleto declarado na causa não é apagado por stop posterior', async t => {

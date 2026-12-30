@@ -63,7 +63,7 @@ async function installBundledSkills({ client, backendDir, storageRoot }) {
     for (const asset of skill.assets) {
       if (!/^[0-9a-f]{64}$/.test(asset.content_hash) || typeof asset.filename !== "string" ||
           !asset.filename || asset.filename.startsWith(".") || /[/\\\0]/.test(asset.filename)) {
-      throw new Error("O caminho do recurso de skill integrado é inválido. Reinstale o DZ23 Jurídico.IA.");
+        throw new Error("O caminho do recurso de skill integrado é inválido. Reinstale o DZ23 Jurídico.IA.");
       }
       const bytes = await fs.readFile(path.join(directory, "assets", asset.content_hash));
       verifiedAsset(bytes, asset);
