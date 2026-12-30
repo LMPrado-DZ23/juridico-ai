@@ -18,6 +18,10 @@ export function RouteMotion({ children }: { children: React.ReactNode }) {
             return;
         }
 
+        if (typeof surface.animate !== "function") {
+            return;
+        }
+
         const animation = surface.animate(
             [
                 { opacity: 0.72, transform: "translateY(4px)" },

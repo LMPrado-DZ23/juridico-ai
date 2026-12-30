@@ -86,7 +86,7 @@ a:active {
     }
 
     .dz23-route-transition {
-        animation: none;
+        animation: none !important;
     }
 
     button,
