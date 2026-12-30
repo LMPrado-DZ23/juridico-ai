@@ -214,9 +214,7 @@ class EvidenceMatrix(BaseModel):
         proof = next((item for item in self.proofs if item.id == proof_id), None)
         if subject is None or proof is None:
             raise ValueError("fato, alegação e prova precisam existir no mesmo caso")
-        if any(
-            link.subject_id == subject_id and link.proof_id == proof_id for link in self.links
-        ):
+        if any(link.subject_id == subject_id and link.proof_id == proof_id for link in self.links):
             raise ValueError("a matriz não aceita vínculos duplicados")
         link = EvidenceLink(
             tenant_id=self.tenant_id,
@@ -264,9 +262,7 @@ def _assert_scope(tenant_id: UUID, case_id: UUID, item: object | None) -> None:
         raise ValueError("item pertence a outra empresa ou caso")
 
 
-def _find(
-    items: Sequence[Fact | Allegation], item_id: UUID, label: str
-) -> Fact | Allegation:
+def _find(items: Sequence[Fact | Allegation], item_id: UUID, label: str) -> Fact | Allegation:
     for item in items:
         if item.id == item_id:
             return item
