@@ -74,6 +74,9 @@ export function calcularProgresso(textoMatriz) {
   }
   if (erros.length) throw new Error(erros.join("\n"));
   const verificados = must.filter((registro) => ESTADOS_VERIFICADOS.has(registro.estado));
+  const motoresNaoDeclarados = must
+    .filter((registro) => registro.motor === "NAO_DECLARADO")
+    .map((registro) => registro.id);
   const percentual = Number(((verificados.length / must.length) * 100).toFixed(2));
   return {
     total_linhas: registros.length,
@@ -81,6 +84,8 @@ export function calcularProgresso(textoMatriz) {
     must_verificados: verificados.length,
     percentual,
     formula: `${verificados.length}/${must.length} MUST`,
+    must_motor_nao_declarado: motoresNaoDeclarados.length,
+    ids_motor_nao_declarado: motoresNaoDeclarados,
   };
 }
 

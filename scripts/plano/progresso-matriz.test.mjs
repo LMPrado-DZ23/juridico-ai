@@ -20,6 +20,8 @@ test("calcula somente PASS e CI_VERIFIED no denominador MUST", () => {
   assert.deepEqual(result, {
     total_linhas: 3, must_total: 2, must_verificados: 2, percentual: 100,
     formula: "2/2 MUST",
+    must_motor_nao_declarado: 0,
+    ids_motor_nao_declarado: [],
   });
 });
 
@@ -30,10 +32,11 @@ test("não conta PASS sem SHA entregue", () => {
 
 test("mantém requisito não verificado no denominador", () => {
   const first = { ...base, id: "RQ-1", estado: "PASS", sha: "a".repeat(40) };
-  const second = { ...base, id: "RQ-2" };
+  const second = { ...base, id: "RQ-2", motor: "NAO_DECLARADO" };
   const result = calcularProgresso([cabecalho, linha(first), linha(second)].join("\n"));
   assert.equal(result.formula, "1/2 MUST");
   assert.equal(result.percentual, 50);
+  assert.deepEqual(result.ids_motor_nao_declarado, ["RQ-2"]);
 });
 
 test("não descarta linha CSV corrompida formada por vírgulas", () => {

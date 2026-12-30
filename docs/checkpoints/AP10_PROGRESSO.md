@@ -7,7 +7,9 @@
 O comando `npm run check:progresso` calcula o indicador oficial diretamente de
 `docs/MATRIZ_ACEITE.csv`. O denominador é composto somente por linhas `MUST`;
 o numerador conta somente estados `PASS` e `CI_VERIFIED`. Estados verificados
-exigem SHA de 40 caracteres, evitando que uma linha sem prova seja contada.
+exigem SHA de 40 caracteres, evitando que uma linha sem prova seja contada. A
+saída também lista os MUST cujo motor ainda está `NAO_DECLARADO`, sem escolher
+um responsável por inferência.
 
 O parser rejeita cabeçalho ou quantidade de colunas inválidos, IDs vazios ou
 duplicados, aspas fora de campos CSV e estados verificados sem SHA. O comando
@@ -16,7 +18,8 @@ não altera a matriz.
 ## Evidências
 
 - `npm test`: PASS, 72 testes do plano, incluindo 5 testes do indicador.
-- `npm run check:progresso`: PASS; saída atual `0/209 MUST`, `0,00%`.
+- `npm run check:progresso`: PASS; saída atual `0/209 MUST`, `0,00%`, com 15
+  MUST sem motor declarado listados explicitamente.
 - `npm run check:matriz`: PASS; 247 linhas conferidas nos dois sentidos.
 - `git diff --check`: PASS.
 - PR #43, SHA `f62037716eaf479f63df549ccee126b178a484c1`: CI verde em API,
