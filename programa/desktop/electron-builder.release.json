@@ -1,0 +1,25 @@
+{
+  "appId": "com.openlegalproducts.mike",
+  "productName": "DZ23 Jurídico.IA",
+  "directories": {
+    "output": "dist"
+  },
+  "files": [
+    "src/**/*",
+    "!src/**/*.test.*",
+    "package.json"
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "target": [
+      "dmg",
+      "zip"
+    ],
+    "icon": "assets/icon.icns",
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false,
+    "entitlements": "assets/entitlements.mac.plist",
+    "entitlementsInherit": "assets/entitlements.mac.plist",
+    "notarize": true
+  }
+}

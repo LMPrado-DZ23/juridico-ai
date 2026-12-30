@@ -1,0 +1,27 @@
+{
+  "appId": "com.openlegalproducts.mike",
+  "productName": "DZ23 Jurídico.IA",
+  "directories": {
+    "output": "dist"
+  },
+  "files": [
+    "src/**/*",
+    "!src/**/*.test.*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "local-stack",
+      "to": "local-stack",
+      "filter": ["**/*"]
+    }
+  ],
+  "mac": {
+    "category": "public.app-category.productivity",
+    "target": [
+      "dir"
+    ],
+    "identity": "-",
+    "icon": "assets/icon.icns"
+  }
+}
