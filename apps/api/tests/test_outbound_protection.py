@@ -123,4 +123,3 @@ def test_residual_structured_identifier_is_blocked_instead_of_sent(monkeypatch):
             authorization=_auth(),
             company_key=KEY,
         )
-

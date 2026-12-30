@@ -1,4 +1,3 @@
-Switched to a new branch 'fatia/ap-51-orch'
 """Fail-closed protection for text that could leave a case.
 
 This module deliberately has no network, provider, persistence, or route code.
@@ -213,4 +212,3 @@ __all__ = [
     "inspect_before_send",
     "pseudonymize",
 ]
-
