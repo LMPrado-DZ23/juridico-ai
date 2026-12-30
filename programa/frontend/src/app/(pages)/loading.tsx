@@ -8,7 +8,7 @@ import { SiteLogo } from "@/app/components/site-logo";
  */
 export default function PagesLoading() {
     return (
-        <main
+        <div
             className="flex h-full min-h-0 w-full flex-col bg-app-background p-4 sm:p-6"
             aria-busy="true"
         >
@@ -31,6 +31,6 @@ export default function PagesLoading() {
                 <div className="min-h-[12rem] motion-safe:animate-pulse rounded-2xl border border-border/70 bg-card" />
                 <div className="min-h-[12rem] motion-safe:animate-pulse rounded-2xl border border-border/70 bg-card" />
             </div>
-        </main>
+        </div>
     );
 }

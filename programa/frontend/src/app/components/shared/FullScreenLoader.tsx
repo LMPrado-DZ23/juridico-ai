@@ -13,7 +13,7 @@ import { SiteLogo } from "@/app/components/site-logo";
  */
 export function FullScreenLoader() {
     return (
-        <main
+        <div
             className="flex min-h-dvh items-center justify-center bg-app-background px-4 py-8"
             aria-busy="true"
         >
@@ -64,6 +64,6 @@ export function FullScreenLoader() {
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     );
 }
