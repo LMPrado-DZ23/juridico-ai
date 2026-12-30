@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     upload_zip_max_depth: int = Field(default=2, ge=1, le=32)
     upload_zip_max_entry_compression_ratio: float = Field(default=100.0, gt=0)
     ocr_tesseract_binary: str | None = None
-    ocr_language: str = Field(default="por", pattern=r"^[A-Za-z]{3}(?:\+[A-Za-z]{3})*$")
+    ocr_language: str = Field(default="por", pattern=r"^[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*$")
     ocr_timeout_seconds: int = Field(default=120, ge=1, le=600)
     ocr_max_output_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
     ocr_min_confidence: float = Field(default=0.70, ge=0, le=1)

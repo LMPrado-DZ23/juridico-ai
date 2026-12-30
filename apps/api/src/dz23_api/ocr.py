@@ -10,7 +10,10 @@ from pathlib import Path
 from typing import Literal
 
 ConfidenceState = Literal["alta", "baixa", "indisponivel"]
-_LANGUAGE_CODE = re.compile(r"^[A-Za-z]{3}(?:\+[A-Za-z]{3})*$")
+# Tesseract aceita códigos ISO simples e variantes como chi_sim/deu_frak.
+# A lista continua restrita a tokens alfanuméricos separados por `_` e `+`;
+# nenhum argumento de shell ou caminho é aceito.
+_LANGUAGE_CODE = re.compile(r"^[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*$")
 
 
 @dataclass(frozen=True, slots=True)

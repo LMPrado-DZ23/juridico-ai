@@ -75,6 +75,22 @@ def test_tesseract_rejects_invalid_language_before_process(tmp_path, monkeypatch
         TesseractOcrEngine(str(binary), language="por;del").recognize(image)
 
 
+def test_tesseract_accepts_language_variant_with_underscore(tmp_path, monkeypatch):
+    image = tmp_path / "pagina-sintetica.png"
+    image.write_bytes(b"synthetic image")
+    binary = tmp_path / "tesseract"
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr("dz23_api.ocr.subprocess.run", fake_run)
+    TesseractOcrEngine(str(binary), language="chi_sim+por").recognize(image)
+
+    assert calls[0][4] == "chi_sim+por"
+
+
 def test_tesseract_nonzero_exit_is_unavailable(tmp_path, monkeypatch):
     image = tmp_path / "pagina-sintetica.png"
     image.write_bytes(b"synthetic image")
