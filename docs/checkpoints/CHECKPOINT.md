@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
-**Produto inteiro:** percentual indisponível até a AP-10. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-10, extração, expansão e matriz, após AP-05. AP-02, AP-03, AP-04 e AP-05 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até a prova funcional limpa do RQ-136, AP-06 e revisões humanas obrigatórias.
+**Produto inteiro:** indicador oficial atual `0/209 MUST = 0,00%`. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
+**Fatia atual:** AP-05 (prova em Windows limpo) após integração da AP-10. AP-02, AP-03, AP-04, AP-05 e AP-10 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até a prova funcional limpa do RQ-136, AP-06 e revisões humanas obrigatórias.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
@@ -13,7 +13,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | AP-03 Saída externa fechada | 🌗 em andamento | Bloqueio server-side de pesquisa web, MCP, CourtListener, Google Drive/Workspace/Gmail/Calendar e federação corporativa no primeiro desktop; execução aprovada, chamadas diretas, jobs, preferências e runtime também são fechados. Suíte nativa local: 95 PASS, 5 skips previstos, 0 falhas. CI e Qwen do delta próprio passaram; portão formal aguarda Antigravity/Claude. |
 | AP-04 Marca e instalador Windows | ✅ integrada provisoriamente | PR #32, SHA `fd9dc244`; CI da fatia verde: `52761948204` (instalador/auditoria), `52761948202` (serviços Windows) e `52761948267` (Backend gates). A `fase/app` recebeu a fatia por fast-forward e foi enviada no mesmo SHA; o instalador foi gerado e auditado no Windows hospedado. | Qwen, Antigravity e Claude do portão: ainda não fechados; Antigravity indisponível em headless. Não declarar G-BASE ou AP-04 homologados. |
 | AP-05 Preparar empacotamento Windows | 🌗 integrada provisoriamente | PR #61, SHA `ab576e4a`; `fase/app` recebeu fast-forward e foi enviada no mesmo SHA. CI verde no Windows: serviços nativos `52770736608`, desktop `52770736662` (testes, instalador e auditoria), Backend gates `52770736879`. O pacote carrega PostgreSQL EDB, PostgREST, GoTrue e avisos de licença verificados; a prova RQ-136 em Windows limpo ainda não foi executada. | Qwen adversarial final aprovado; Antigravity indisponível em headless; Claude pendente. Não declarar AP-05/G-BASE homologados. |
-| AP-10 Progresso, extração, expansão e matriz | 🌗 integrada provisoriamente | PR #43, head `61eb121e` antes da atualização de base; extrator/gerador/progresso e `docs/MATRIZ_ACEITE.csv` implementados. Testes locais: `npm test -- --runInBand`, 75/75 PASS; focal `progresso-matriz`, 8/8 PASS; Qwen adversarial AP-10 r2 aprovado. A validação exige evidência preenchida e SHA entregue/ancestral; CI do head `52774509546` PASS. | Antigravity indisponível em headless; Claude pendente. Percentual oficial será calculado após integração na fase e execução na SHA da fase. |
+| AP-10 Progresso, extração, expansão e matriz | 🌗 integrada provisoriamente | PR #43, SHA `75fe155f`; `docs/MATRIZ_ACEITE.csv`, extrator/gerador/progresso implementados. Testes locais: `npm test -- --runInBand`, 75/75 PASS; `git diff --check` PASS; Qwen adversarial AP-10 r2 aprovado. CI no SHA: backend `52775186227`, serviços Windows `52775180439`, desktop Windows `52775180451`, todos PASS. A matriz oficial na SHA da fase retorna `0/209 MUST = 0,00%` e 15 motores sem declaração. | Antigravity indisponível em headless; Claude pendente. Não declarar AP-10/G-BASE homologados. |
 
 ## Portões
 
