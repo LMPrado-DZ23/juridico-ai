@@ -7,8 +7,8 @@ import { GATEWAY_MISCONFIGURED_MESSAGE } from "@mike/client";
 
 /** Also the help for people who never finished signing up. */
 const WRONG_CREDENTIALS =
-    "The email or password is incorrect. If you never finished signing up, " +
-    "choose \u201cForgot password?\u201d to set your password.";
+    "O e-mail ou a senha estão incorretos. Se você ainda não terminou o cadastro, " +
+    "selecione \u201cEsqueci a senha\u201d para definir sua senha.";
 
 const {
     login,
@@ -112,16 +112,16 @@ describe("LoginPage", () => {
         const user = userEvent.setup();
         render(<LoginPage />);
 
-        expect(screen.getByLabelText("Password")).not.toHaveAttribute(
+        expect(screen.getByLabelText("Senha")).not.toHaveAttribute(
             "placeholder",
         );
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "existing@example.com",
         );
-        await user.type(screen.getByLabelText("Password"), "oldpass");
-        await user.click(screen.getByRole("button", { name: "Log in" }));
+        await user.type(screen.getByLabelText("Senha"), "oldpass");
+        await user.click(screen.getByRole("button", { name: "Entrar" }));
 
         expect(login).toHaveBeenCalledWith("existing@example.com", "oldpass");
         expect(push).toHaveBeenCalledWith("/onboarding/profile");
@@ -151,12 +151,12 @@ describe("LoginPage", () => {
             Object.assign(new Error("Request rate limit reached"), {
                 status: 429,
             }),
-            "Too many attempts. Wait a moment and try again.",
+            "Muitas tentativas. Aguarde um momento e tente novamente.",
         ],
         [
             "a dropped connection",
             new TypeError("Failed to fetch"),
-            "Mike couldn't reach the server. Check your connection and try again.",
+            "O Mike não conseguiu alcançar o servidor. Verifique sua conexão e tente novamente.",
         ],
     ])("explains %s instead of a generic line", async (_label, thrown, shown) => {
         login.mockRejectedValue(thrown);
@@ -164,11 +164,11 @@ describe("LoginPage", () => {
         render(<LoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
-        await user.type(screen.getByLabelText("Password"), "correct-horse");
-        await user.click(screen.getByRole("button", { name: "Log in" }));
+        await user.type(screen.getByLabelText("Senha"), "correct-horse");
+        await user.click(screen.getByRole("button", { name: "Entrar" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(shown);
     });
@@ -180,13 +180,13 @@ describe("LoginPage", () => {
         render(<LoginPage />);
 
         await user.type(
-            screen.getByRole("textbox", { name: "Email" }),
+            screen.getByRole("textbox", { name: "E-mail" }),
             "person@example.com",
         );
-        await user.type(screen.getByLabelText("Password"), "correct-horse");
-        await user.click(screen.getByRole("button", { name: "Log in" }));
+        await user.type(screen.getByLabelText("Senha"), "correct-horse");
+        await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-        await user.click(await screen.findByRole("button", { name: "Retry" }));
+        await user.click(await screen.findByRole("button", { name: "Tentar novamente" }));
 
         expect(login).toHaveBeenCalledTimes(2);
         expect(push).toHaveBeenCalledWith("/onboarding/profile");
@@ -195,11 +195,11 @@ describe("LoginPage", () => {
     it("places Google and SSO after the primary login action", () => {
         render(<LoginPage />);
 
-        const login = screen.getByRole("button", { name: "Log in" });
+        const login = screen.getByRole("button", { name: "Entrar" });
         const google = screen.getByRole("button", {
-            name: "Continue with Google",
+            name: "Continuar com o Google",
         });
-        const sso = screen.getByRole("button", { name: "Continue with SSO" });
+        const sso = screen.getByRole("button", { name: "Continuar com SSO" });
         expect(
             login.compareDocumentPosition(google) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
@@ -216,9 +216,9 @@ describe("LoginPage", () => {
             providersKnown: true,
         };
         render(<LoginPage />);
-        expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Continuar com o Google" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("shows no provider buttons until the deployment has said which it offers", () => {
@@ -228,8 +228,8 @@ describe("LoginPage", () => {
             providersKnown: false,
         };
         render(<LoginPage />);
-        expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com o Google" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("draws the hinted provider buttons before the deployment's own answer arrives", () => {
@@ -241,8 +241,8 @@ describe("LoginPage", () => {
             providersKnown: true,
         };
         render(<LoginPage />);
-        expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Continue with SSO" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Continuar com o Google" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Continuar com SSO" })).toBeNull();
     });
 
     it("sends the first visitor of a new deployment to setup", () => {
@@ -261,7 +261,7 @@ describe("LoginPage", () => {
         // In a browser and against Mike Cloud this page must be unchanged.
         render(<LoginPage />);
         expect(
-            screen.queryByRole("button", { name: "Continue on this Mac" }),
+        screen.queryByRole("button", { name: "Continuar neste computador" }),
         ).toBeNull();
     });
 
@@ -278,7 +278,7 @@ describe("LoginPage", () => {
         render(<LoginPage />);
 
         const button = await screen.findByRole("button", {
-            name: "Continue on this Mac",
+            name: "Continuar neste computador",
         });
         await user.click(button);
 
@@ -316,7 +316,7 @@ describe("LoginPage", () => {
         render(<LoginPage />);
 
         await user.click(
-            await screen.findByRole("button", { name: "Continue on this Mac" }),
+            await screen.findByRole("button", { name: "Continuar neste computador" }),
         );
 
         // Sign-up takes no password; the session it returns sets the
@@ -340,15 +340,15 @@ describe("LoginPage", () => {
         login.mockRejectedValue(new TypeError("Failed to fetch"));
         render(<LoginPage />);
         await userEvent.click(
-            await screen.findByRole("button", { name: "Continue on this Mac" }),
+            await screen.findByRole("button", { name: "Continuar neste computador" }),
         );
         expect(signup).not.toHaveBeenCalled();
         expect(push).not.toHaveBeenCalled();
         expect(screen.getByRole("alert")).toHaveTextContent(
-            "Mike couldn't reach the server",
+            "O Mike não conseguiu alcançar o servidor",
         );
         login.mockResolvedValueOnce({ user: { id: "guest-1" } });
-        await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+        await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
         expect(login).toHaveBeenLastCalledWith("guest@mike.local", "secret");
         expect(signup).not.toHaveBeenCalled();
         expect(push).toHaveBeenCalledWith("/assistant");
@@ -360,9 +360,9 @@ it("retries a failed session refresh without submitting the empty login form", a
     authState.error = "Unable to check your session.";
     retrySession.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(null);
     render(<LoginPage />);
-    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Mike couldn't reach the server");
-    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("O Mike não conseguiu alcançar o servidor");
+    await userEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(retrySession).toHaveBeenCalledTimes(2);
     expect(login).not.toHaveBeenCalled();
 });
@@ -371,20 +371,20 @@ it("does not offer Retry when the server has no usable API_BASE_URL", () => {
     authState.error = GATEWAY_MISCONFIGURED_MESSAGE;
     render(<LoginPage />);
     expect(screen.getByRole("alert")).toHaveTextContent(GATEWAY_MISCONFIGURED_MESSAGE);
-    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Tentar novamente" })).not.toBeInTheDocument();
 });
 
 it("shows the session warning as a popup that can be dismissed", async () => {
     authState.error = "We could not check your session. Please try again.";
     render(<LoginPage />);
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "Couldn't check your session",
+        "Não foi possível verificar sua sessão",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "We could not check your session. Please try again.",
+        "Não foi possível verificar sua sessão. Tente novamente.",
     );
     await userEvent.click(
-        screen.getByRole("button", { name: "Dismiss warning" }),
+        screen.getByRole("button", { name: "Dispensar aviso" }),
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
@@ -397,20 +397,20 @@ it("shows a sign-in failure in the popup ahead of the session warning", async ()
     const user = userEvent.setup();
     render(<LoginPage />);
     await user.type(
-        screen.getByRole("textbox", { name: "Email" }),
+        screen.getByRole("textbox", { name: "E-mail" }),
         "person@example.com",
     );
-    await user.type(screen.getByLabelText("Password"), "wrong-password");
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.type(screen.getByLabelText("Senha"), "wrong-password");
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Couldn't log in");
-    expect(alert).toHaveTextContent("The email or password is incorrect.");
+    expect(alert).toHaveTextContent("Não foi possível entrar");
+    expect(alert).toHaveTextContent("O e-mail ou a senha estão incorretos.");
     expect(screen.getAllByRole("alert")).toHaveLength(1);
 
     // Dismissing it brings back the warning it was covering.
-    await user.click(screen.getByRole("button", { name: "Dismiss warning" }));
+    await user.click(screen.getByRole("button", { name: "Dispensar aviso" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
-        "We could not check your session",
+        "Não foi possível verificar sua sessão",
     );
 });

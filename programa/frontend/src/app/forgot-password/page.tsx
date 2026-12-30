@@ -51,12 +51,20 @@ export default function ForgotPasswordPage() {
             setSubmitted(true);
         } catch (caught) {
             const described = describeError(caught, {
-                action: "send the reset link",
+                action: "enviar o link de redefinição",
                 fallback:
-                    "Mike couldn't send the reset link. Try again in a moment.",
+                    "Não foi possível enviar o link de redefinição. Tente novamente em instantes.",
             });
-            if (DELIVERY_FAILURE_KINDS.has(described.kind)) {
-                setError(described);
+            const localized =
+                described.message ===
+                "Something went wrong on our side. Try again."
+                    ? {
+                          ...described,
+                          message: "Algo deu errado do nosso lado. Tente novamente.",
+                      }
+                    : described;
+            if (DELIVERY_FAILURE_KINDS.has(localized.kind)) {
+                setError(localized);
                 return;
             }
             // Every other outcome gets the same response for existing and
@@ -89,12 +97,12 @@ export default function ForgotPasswordPage() {
                     {submitted ? (
                         <div>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Check your email
+                                Verifique seu e-mail
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                                If an account exists for {email.trim()}, we sent
-                                a password-reset link. The link expires and can
-                                only be used once.
+                                Se existir uma conta para {email.trim()}, enviamos
+                                um link para redefinir a senha. O link expira e
+                                só pode ser usado uma vez.
                             </p>
                             <Link
                                 href="/login"
@@ -104,17 +112,17 @@ export default function ForgotPasswordPage() {
                                     className: "mt-6",
                                 })}
                             >
-                                Return to login
+                                Voltar para entrar
                             </Link>
                         </div>
                     ) : (
                         <>
                             <h1 className="text-2xl font-medium font-serif text-gray-950">
-                                Reset your password
+                                Redefinir sua senha
                             </h1>
                             <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                                Enter your account email and we will send you a
-                                secure reset link.
+                                Informe o e-mail da conta e enviaremos um link
+                                seguro para redefinir sua senha.
                             </p>
                             <form
                                 onSubmit={handleSubmit}
@@ -122,7 +130,7 @@ export default function ForgotPasswordPage() {
                             >
                                 <div>
                                     <FieldLabel htmlFor="email">
-                                        Email
+                                        E-mail
                                     </FieldLabel>
                                     <InputUI
                                         id="email"
@@ -151,7 +159,7 @@ export default function ForgotPasswordPage() {
                                                 disabled={loading}
                                                 className="ml-2 underline underline-offset-2 disabled:no-underline disabled:opacity-60"
                                             >
-                                                Retry
+                                                Tentar novamente
                                             </button>
                                         )}
                                         {error.supportable && (
@@ -162,7 +170,7 @@ export default function ForgotPasswordPage() {
                                                 )}
                                                 className="ml-2 underline underline-offset-2"
                                             >
-                                                Contact support
+                                                Falar com o suporte
                                             </a>
                                         )}
                                     </div>
@@ -175,8 +183,8 @@ export default function ForgotPasswordPage() {
                                     className="w-full"
                                 >
                                     {loading
-                                        ? "Sending reset link..."
-                                        : "Send reset link"}
+                                        ? "Enviando link…"
+                                        : "Enviar link de redefinição"}
                                 </PillButtonUI>
                             </form>
                             <div className="mt-5 text-center">
@@ -184,7 +192,7 @@ export default function ForgotPasswordPage() {
                                     href="/login"
                                     className="text-sm font-medium text-gray-500 transition-colors hover:text-gray-950"
                                 >
-                                    Return to login
+                                    Voltar para entrar
                                 </Link>
                             </div>
                         </>

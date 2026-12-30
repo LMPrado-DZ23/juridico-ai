@@ -37,6 +37,7 @@ import {
     AUTH_ERROR_MESSAGES,
     TOO_MANY_ATTEMPTS_MESSAGE,
     authMessages,
+    localizeAuthError,
 } from "@/app/lib/authMessages";
 
 /**
@@ -47,8 +48,8 @@ import {
  * to log in with, and "Forgot password?" sets one in both cases.
  */
 const WRONG_CREDENTIALS_MESSAGE =
-    `${AUTH_ERROR_MESSAGES.invalid_credentials} If you never finished ` +
-    "signing up, choose \u201cForgot password?\u201d to set your password.";
+    `${AUTH_ERROR_MESSAGES.invalid_credentials} Se você ainda não terminou o cadastro, ` +
+    "selecione \u201cEsqueci a senha\u201d para definir sua senha.";
 
 /**
  * The shared auth table (`@/app/lib/authMessages`) with this screen's
@@ -63,27 +64,28 @@ const LOGIN_ERROR_MESSAGES = authMessages({
     // anyone test which addresses are registered.
     user_not_found: WRONG_CREDENTIALS_MESSAGE,
     // Here the account exists; it is this sign-in route that is closed.
-    signup_disabled: "This account can't be used to log in.",
-    validation_failed: "Enter your email address and password.",
-    invalid_request: "Enter your email address and password.",
-    request_timeout: "The login request timed out. Try again.",
+    signup_disabled: "Esta conta não pode entrar agora.",
+    validation_failed: "Informe seu e-mail e sua senha.",
+    invalid_request: "Informe seu e-mail e sua senha.",
+    request_timeout: "A tentativa de entrada demorou demais. Tente novamente.",
 });
 
 /** The title `notifyError` gives the same warning away from this page. */
-const SESSION_WARNING_TITLE = "Couldn't check your session";
+const SESSION_WARNING_TITLE = "Não foi possível verificar sua sessão";
 
 /** Classify a login failure into text a person can act on. */
 function describeLoginError(error: unknown): UserFacingError {
     const described = reportFault(error, {
         action: "log in",
         codeMessages: LOGIN_ERROR_MESSAGES,
-        fallback: "Unable to log in right now. Try again.",
+        fallback: "Não foi possível entrar agora. Tente novamente.",
         operation: "auth.signin",
     });
     // A 429 without a GoTrue code still means "you tried too often".
-    return described.kind === "rate_limited"
-        ? { ...described, message: TOO_MANY_ATTEMPTS_MESSAGE }
-        : described;
+    const localized = localizeAuthError(described, "Não foi possível entrar");
+    return localized.kind === "rate_limited"
+        ? { ...localized, message: TOO_MANY_ATTEMPTS_MESSAGE }
+        : localized;
 }
 
 // The Mac desktop shell's preload bridge. Only its local ("everything on
@@ -197,11 +199,11 @@ export default function LoginPage() {
             // The Retry button failing silently is what made the original
             // session error look permanent; say so instead.
             setSessionError(
-                reportFault(caught, {
-                    action: "restore your session",
-                    fallback: "Unable to restore your session. Try again.",
+                localizeAuthError(reportFault(caught, {
+                    action: "restaurar sua sessão",
+                    fallback: "Não foi possível restaurar sua sessão. Tente novamente.",
                     operation: "auth.session",
-                }),
+                }), "Não foi possível restaurar sua sessão"),
             );
             setSessionWarningDismissed(false);
         } finally {
@@ -233,7 +235,7 @@ export default function LoginPage() {
                 const result = await signup(guest.email);
                 if (result.requiresEmailConfirmation) {
                     throw new Error(
-                        "Guest sign-in needs an auto-confirming local stack.",
+                        "A entrada local precisa de uma configuração que confirme o cadastro automaticamente.",
                     );
                 }
                 // Sign-up takes no password; the session it just returned
@@ -250,12 +252,12 @@ export default function LoginPage() {
             router.push("/assistant");
         } catch (error: unknown) {
             setError(
-                reportFault(error, {
-                    action: "open your local workspace",
+                localizeAuthError(reportFault(error, {
+                    action: "abrir seu espaço de trabalho local",
                     codeMessages: LOGIN_ERROR_MESSAGES,
-                    fallback: "Unable to continue as guest right now. Please try again.",
+                    fallback: "Não foi possível continuar como visitante agora. Tente novamente.",
                     operation: "auth.signin",
-                }),
+                }), "Não foi possível abrir seu espaço de trabalho local"),
             );
         } finally {
             setLoading(false);
@@ -269,7 +271,7 @@ export default function LoginPage() {
     const retryAction = error
         ? error.retryable && loginMode
             ? {
-                  label: "Retry",
+                  label: "Tentar novamente",
                   onClick: () =>
                       void (loginMode === "guest"
                           ? handleGuestLogin()
@@ -279,7 +281,7 @@ export default function LoginPage() {
             : undefined
         : sessionWarningOpen && authError !== GATEWAY_MISCONFIGURED_MESSAGE
           ? {
-                label: retryingSession ? "Retrying..." : "Retry",
+                label: retryingSession ? "Tentando novamente…" : "Tentar novamente",
                 onClick: () => void handleRetrySession(),
                 disabled: retryingSession,
             }
@@ -294,14 +296,14 @@ export default function LoginPage() {
                 {/* Login Form */}
                 <div className={cn(authGlassCardUIClassName, "mb-4")}>
                     <h2 className="mb-6 text-left text-2xl font-medium font-serif text-gray-950">
-                        {guest ? "Your workspace on this Mac" : "Log In"}
+                        {guest ? "Seu espaço de trabalho neste computador" : "Entrar"}
                     </h2>
                     {guest && (
                         <div className="mb-6 space-y-3">
                             <p className="text-sm text-muted-foreground">
-                                Start without an account. Your work is saved on
-                                this Mac. You can add your practice details
-                                later in Settings.
+                                Comece sem uma conta. Seu trabalho fica salvo
+                                neste computador. Você poderá adicionar os dados
+                                do escritório depois, em Configurações.
                             </p>
                             <PillButtonUI
                                 type="button"
@@ -312,8 +314,8 @@ export default function LoginPage() {
                                 disabled={loading}
                             >
                                 {loading
-                                    ? "Opening workspace…"
-                                    : "Continue on this Mac"}
+                                    ? "Abrindo espaço de trabalho…"
+                                    : "Continuar neste computador"}
                             </PillButtonUI>
                         </div>
                     )}
@@ -322,11 +324,11 @@ export default function LoginPage() {
                             hidden={!guest}
                             className="mb-4 cursor-pointer text-sm text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
                         >
-                            Use a separate local account
+                            Usar uma conta local separada
                         </summary>
                         <form onSubmit={handleLogin} className="space-y-4">
                             <div>
-                                <FieldLabel htmlFor="email">Email</FieldLabel>
+                                <FieldLabel htmlFor="email">E-mail</FieldLabel>
                                 <InputUI
                                     id="email"
                                     type="email"
@@ -340,13 +342,13 @@ export default function LoginPage() {
                             <div>
                                 <div className="flex items-start justify-between gap-3">
                                     <FieldLabel htmlFor="password">
-                                        Password
+                                        Senha
                                     </FieldLabel>
                                     <Link
                                         href="/forgot-password"
                                         className="text-xs font-medium text-gray-500 transition-colors hover:text-gray-950"
                                     >
-                                        Forgot password?
+                                        Esqueci minha senha
                                     </Link>
                                 </div>
                                 <InputUI
@@ -369,7 +371,7 @@ export default function LoginPage() {
                                     disabled={loading}
                                     className="w-full"
                                 >
-                                    {loading ? "Logging in..." : "Log in"}
+                                    {loading ? "Entrando…" : "Entrar"}
                                 </PillButtonUI>
                             </div>
                             {!guest && (showGoogle || showSso) && (
@@ -394,12 +396,12 @@ export default function LoginPage() {
                     </details>
                 </div>
                 <div className="text-center text-sm text-gray-500">
-                    Don&apos;t have an account?{" "}
+                    Ainda não tem uma conta?{" "}
                     <Link
                         href="/signup"
                         className="font-medium transition-colors hover:text-gray-950"
                     >
-                        Sign up
+                        Criar conta
                     </Link>
                 </div>
             </div>
@@ -409,20 +411,27 @@ export default function LoginPage() {
                     if (error) setError(null);
                     else setSessionWarningDismissed(true);
                 }}
+                dismissLabel="Dispensar aviso"
                 title={shownError ? shownError.title : SESSION_WARNING_TITLE}
-                message={shownError ? shownError.message : authError}
+                message={
+                    shownError
+                        ? shownError.message
+                        : authError === "We could not check your session. Please try again."
+                          ? "Não foi possível verificar sua sessão. Tente novamente."
+                          : authError
+                }
                 actions={
                     shownError?.supportable ? (
                         <a
                             href={supportMailtoFor(
                                 shownError,
-                                "Failed to log in.",
+                                "Não foi possível entrar.",
                             )}
                             className={noticeActionClassName(
                                 retryAction ? "secondary" : "primary",
                             )}
                         >
-                            Contact support
+                            Falar com o suporte
                         </a>
                     ) : undefined
                 }

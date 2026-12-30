@@ -21,7 +21,7 @@ export function SsoAuthButton({ disabled = false }: SsoAuthButtonProps) {
             onClick={() => router.push("/login/sso")}
         >
             <Globe aria-hidden="true" className="h-4 w-4" />
-            Continue with SSO
+            Continuar com SSO
         </PillButtonUI>
     );
 }

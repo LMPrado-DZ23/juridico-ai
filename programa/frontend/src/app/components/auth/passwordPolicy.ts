@@ -8,8 +8,8 @@ export const MIN_PASSWORD_LENGTH = 10;
  */
 export const MAX_PASSWORD_LENGTH = 72;
 
-export const minimumPasswordMessage = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-export const maximumPasswordMessage = `Password must be at most ${MAX_PASSWORD_LENGTH} UTF-8 bytes. Accented characters and emoji can use more than one byte.`;
+export const minimumPasswordMessage = `A senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres`;
+export const maximumPasswordMessage = `A senha pode ter no máximo ${MAX_PASSWORD_LENGTH} bytes em UTF-8. Caracteres acentuados e emojis podem usar mais de um byte.`;
 
 /** What the 72-byte limit actually counts. */
 export function passwordByteLength(password: string): number {

@@ -49,6 +49,7 @@ interface WarningPopupProps {
      */
     actions?: ReactNode;
     className?: string;
+    dismissLabel?: string;
 }
 
 export function WarningPopup({
@@ -61,6 +62,7 @@ export function WarningPopup({
     primaryAction,
     actions,
     className,
+    dismissLabel = "Dismiss warning",
 }: WarningPopupProps) {
     const stackSlot = useNoticeStackSlot();
 
@@ -85,7 +87,7 @@ export function WarningPopup({
             message={message}
             icon={icon}
             onDismiss={onClose}
-            dismissLabel="Dismiss warning"
+            dismissLabel={dismissLabel}
             className={className}
             actions={
                 actions || primaryAction ? (
