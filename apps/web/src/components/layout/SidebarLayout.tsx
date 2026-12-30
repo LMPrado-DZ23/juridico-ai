@@ -325,7 +325,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { profile, isAuthenticated, permissions, loading, isAdmin } = useAuth();
+  const { profile, isAuthenticated, permissions, loading, isAdmin, hasProfileError } = useAuth();
   const { data: flags } = useFeatureFlags();
   const queryClient = useQueryClient();
 
@@ -374,6 +374,19 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     return <>{children}</>;
   }
 
+  // Fail closed: SSR and the client must not render route children while the
+  // identity/profile/permission checks are unresolved.
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground" role="status">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Verificando sessão e permissões…
+        </div>
+      </main>
+    );
+  }
+
   const noPermissions = !loading && !isAdmin && permissions.length === 0;
 
   if (!loading && !isAuthenticated) {
@@ -381,7 +394,7 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
       <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
         <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center shadow-none">
           <img
-            src="/dz23-juridico-mark.png"
+            src="/dz23-juridico-mark-160.webp"
             alt="DZ23 Jurídico.IA"
             className="mx-auto h-14 w-auto object-contain"
           />
@@ -397,19 +410,45 @@ export const SidebarLayout = memo(({ children }: { children: React.ReactNode }) 
     );
   }
 
+  if (hasProfileError || !profile || noPermissions) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
+        <div className="w-full max-w-md space-y-4 rounded-md border bg-card p-8 text-center shadow-none">
+          <img
+            src="/dz23-juridico-mark-160.webp"
+            alt="DZ23 Jurídico.IA"
+            className="mx-auto h-14 w-auto object-contain"
+          />
+          <h1 className="text-xl font-semibold text-foreground">Acesso não confirmado</h1>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Não foi possível confirmar um perfil e permissões ativos para esta sessão. Entre
+            novamente ou solicite a revisão do acesso ao administrador da empresa.
+          </p>
+          <Button asChild className="w-full">
+            <Link to="/auth/login">Revalidar acesso</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   const SidebarContent = ({ isMobileView = false }: { isMobileView?: boolean }) => (
     <div className={cn("flex flex-col h-full", !isMobileView && (collapsed ? "w-16" : "w-64"))}>
       <div className="flex h-16 items-center justify-between px-4 border-b shrink-0">
         <div className="flex items-center gap-2">
           {collapsed && !isMobileView ? (
             <img
-              src="/dz23-juridico-mark.png"
+              src="/dz23-juridico-mark-160.webp"
               alt="DZ23 Jurídico.IA"
               className="h-9 w-8 object-contain"
             />
           ) : (
             <img
               src="/dz23-juridico-logo.webp"
+              srcSet="/dz23-juridico-logo-160.webp 160w, /dz23-juridico-logo-320.webp 320w, /dz23-juridico-logo-480.webp 480w, /dz23-juridico-logo.webp 800w"
+              sizes="160px"
+              width={800}
+              height={253}
               alt="DZ23 Jurídico.IA"
               className="h-12 w-auto max-w-[200px] object-contain object-left"
             />

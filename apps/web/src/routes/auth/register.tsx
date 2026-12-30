@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useSearch, redirect } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { supabase } from "../../integrations/supabase/client";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -14,6 +13,8 @@ import {
 import { toast } from "sonner";
 import { AlertCircle, UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
 import { Alert, AlertDescription } from "../../components/ui/alert";
+import { AuthUnavailableNotice } from "@/components/auth/AuthUnavailableNotice";
+import { authServiceAvailable } from "@/lib/auth-availability";
 
 type InviteData = { email: string; expires_at: string | null };
 
@@ -25,6 +26,8 @@ export const Route = createFileRoute("/auth/register")({
     ],
   }),
   beforeLoad: async () => {
+    if (!authServiceAvailable) return;
+    const { supabase } = await import("../../integrations/supabase/client");
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -76,6 +79,7 @@ function RegisterPage() {
     setLoading(true);
 
     try {
+      const { supabase } = await import("../../integrations/supabase/client");
       const { error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -116,6 +120,10 @@ function RegisterPage() {
         <CardHeader className="space-y-1 text-center">
           <img
             src="/dz23-juridico-logo.webp"
+            srcSet="/dz23-juridico-logo-160.webp 160w, /dz23-juridico-logo-320.webp 320w, /dz23-juridico-logo-480.webp 480w, /dz23-juridico-logo.webp 800w"
+            sizes="180px"
+            width={800}
+            height={253}
             alt="DZ23 Jurídico.IA"
             className="mx-auto mb-3 h-14 w-auto max-w-[210px] object-left object-contain"
           />
@@ -128,6 +136,7 @@ function RegisterPage() {
         </CardHeader>
         <form onSubmit={handleRegister}>
           <CardContent className="space-y-4">
+            <AuthUnavailableNotice />
             {tokenError && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
@@ -139,6 +148,7 @@ function RegisterPage() {
               <Label htmlFor="fullName">Nome completo</Label>
               <Input
                 id="fullName"
+                disabled={!authServiceAvailable}
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -149,6 +159,7 @@ function RegisterPage() {
               <Input
                 id="email"
                 type="email"
+                disabled={!authServiceAvailable}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -161,6 +172,7 @@ function RegisterPage() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  disabled={!authServiceAvailable}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -168,6 +180,7 @@ function RegisterPage() {
                 />
                 <button
                   type="button"
+                  disabled={!authServiceAvailable}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
                 >
@@ -181,6 +194,7 @@ function RegisterPage() {
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
+                  disabled={!authServiceAvailable}
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -188,6 +202,7 @@ function RegisterPage() {
                 />
                 <button
                   type="button"
+                  disabled={!authServiceAvailable}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
                 >
@@ -201,7 +216,11 @@ function RegisterPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button className="h-11 w-full font-medium" type="submit" disabled={loading}>
+            <Button
+              className="h-11 w-full font-medium"
+              type="submit"
+              disabled={!authServiceAvailable || loading}
+            >
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

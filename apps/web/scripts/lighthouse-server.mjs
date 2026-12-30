@@ -1,29 +1,19 @@
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const port = process.env.PORT ?? "3000";
 const url = `http://127.0.0.1:${port}/`;
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
+const wranglerEntrypoint = fileURLToPath(
+  new URL("../../../node_modules/wrangler/bin/wrangler.js", import.meta.url),
+);
 // Lighthouse must measure the artifact produced by the production build. The
 // Vite development server includes transformation/HMR overhead and produces a
 // materially different performance profile from the deployable frontend.
 // This build uses Nitro's Cloudflare preset, so Wrangler is the supported local
 // runtime for the generated SSR artifact (see `.output/nitro.json`).
 const server = spawn(
-  npmCommand,
-  [
-    "exec",
-    "--yes",
-    "wrangler",
-    "--",
-    "--cwd",
-    ".output",
-    "dev",
-    "--local",
-    "--ip",
-    "127.0.0.1",
-    "--port",
-    port,
-  ],
+  process.execPath,
+  [wranglerEntrypoint, "--cwd", ".output", "dev", "--local", "--ip", "127.0.0.1", "--port", port],
   {
     stdio: ["ignore", "pipe", "pipe"],
   },

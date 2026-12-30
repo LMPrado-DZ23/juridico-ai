@@ -21,6 +21,13 @@ O catálogo não substitui autorização, contratos de API, RLS, feature flags o
 homologação. Uma área só pode entrar na navegação operacional após uma fatia
 própria comprovar esses gates.
 
+## Cobertura criminalista
+
+A área **Criminal e atuação criminalista** faz parte do catálogo oficial do
+produto. Ela permanece como `planejada` até que sejam definidos e verificados
+seus fluxos próprios, incluindo inquéritos, processos criminais, provas, atos
+processuais, sigilo reforçado, perfis de acesso e trilhas de auditoria.
+
 ## Piloto atual
 
 O primeiro recorte é **Cível, consumo e JEC**. Ele mantém a navegação operacional

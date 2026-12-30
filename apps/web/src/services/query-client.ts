@@ -1,5 +1,4 @@
 import { QueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 /**
  * Factory to create a pre-configured QueryClient
@@ -28,7 +27,14 @@ export const createQueryClient = () => {
         onError: (error: unknown) => {
           const message =
             error instanceof Error ? error.message : "Ocorreu um erro ao processar sua solicitação";
-          toast.error(message);
+          void import("sonner")
+            .then(({ toast }) => toast.error(message))
+            .catch((notificationError: unknown) =>
+              console.error(
+                "Falha ao carregar a notificação do erro da operação.",
+                notificationError,
+              ),
+            );
         },
       },
     },

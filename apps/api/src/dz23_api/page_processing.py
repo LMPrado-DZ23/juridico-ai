@@ -164,7 +164,9 @@ def process_page_job(
             if Path(document[0]).suffix.lower() in image_suffixes:
                 ocr_path = source_path
             else:
-                with tempfile.TemporaryDirectory(prefix="dz23-ocr-") as temp_dir:
+                with tempfile.TemporaryDirectory(
+                    prefix="dz23-ocr-", dir=source_path.parent
+                ) as temp_dir:
                     rendered = render_pdf_page(
                         source_path,
                         job.page_number,

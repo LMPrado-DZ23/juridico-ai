@@ -1,5 +1,4 @@
-import { ArrowUpRight, CheckCircle2, Clock3, Layers3 } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { CheckCircle2, Clock3, Layers3 } from "lucide-react";
 import {
   getLegalAreaStatusLabel,
   LEGAL_AREA_CATALOG,
@@ -15,7 +14,7 @@ function StatusBadge({ area }: { area: LegalAreaDefinition }) {
   const isPilot = area.status === "piloto";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+      className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] ${
         isPilot
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
           : "border-amber-200 bg-amber-50 text-amber-700"
@@ -41,7 +40,7 @@ export function LegalAreaCatalog({ compact = false, limit }: LegalAreaCatalogPro
       {areas.map((area) => (
         <article
           key={area.id}
-          className={`flex h-full flex-col border bg-white p-6 shadow-sm ${
+          className={`dz-area-catalog-card flex h-full flex-col border bg-white p-6 shadow-sm ${
             area.status === "piloto" ? "border-violet-300" : "border-slate-200"
           }`}
         >
@@ -64,14 +63,6 @@ export function LegalAreaCatalog({ compact = false, limit }: LegalAreaCatalogPro
               </li>
             ))}
           </ul>
-          {area.status === "piloto" && (
-            <Link
-              to="/auth/register"
-              className="mt-6 inline-flex items-center text-sm font-semibold text-[#173b59] hover:text-violet-700"
-            >
-              Solicitar acesso <ArrowUpRight className="ml-1 h-4 w-4" />
-            </Link>
-          )}
         </article>
       ))}
     </div>
