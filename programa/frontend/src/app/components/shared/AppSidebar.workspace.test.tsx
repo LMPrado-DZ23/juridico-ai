@@ -217,7 +217,7 @@ describe("AppSidebar workspace switcher", () => {
     expect(
       screen.getByRole("status", { name: "Loading workspace" }),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId("sidebar-heading")).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="sidebar-heading"]')).not.toBeInTheDocument();
   });
 
   it("sets an organization's name at the size of the product label, in the same header row", () => {
