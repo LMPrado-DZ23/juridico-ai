@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { LOCKFILES, lerNpm, lerToml, gerarInventario, gravarTemporario } from './inventario.mjs';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+test('npm ignora workspaces e links e explicita licença ausente', () => {
+  const itens = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: {
+    '': {}, 'apps/web': {}, 'node_modules/local': { link: true },
+    'node_modules/@escopo/lib': { version: '1.2.3', license: 'MIT', resolved: 'https://usuario:senha@exemplo.invalid/a' },
+    'node_modules/a/node_modules/b': { version: '2.0.0' },
+  } }));
+  assert.deepEqual(itens, [
+    { nome: '@escopo/lib', versao: '1.2.3', origemSha256: createHash('sha256').update('https://exemplo.invalid/a').digest('hex'), licenca: { estado: 'DECLARADA', valor: 'MIT' } },
+    { nome: 'b', versao: '2.0.0', origemSha256: null, licenca: { estado: 'DESCONHECIDA', valor: null } },
+  ]);
+  assert.doesNotMatch(JSON.stringify(itens), /https|senha|node_modules/);
+});
+
+test('rejeita formatos npm e identificadores inválidos', () => {
+  assert.throws(() => lerNpm('{"lockfileVersion":1}'));
+  assert.throws(() => lerNpm('{"lockfileVersion":3,"packages":{"node_modules/a":{"version":"../x"}}}'));
+});
+
+test('TOML extrai somente campos declarados e não expõe origem', () => {
+  const toml = '[[package]]\nname = "abc"\nversion = "1.0.0"\nsource = { registry = "https://segredo.invalid" }\nlicense = "MIT OR Apache-2.0"\n[[package]]\nname = "def"\nversion = "2.0.0"\n';
+  for (const tipo of ['pypi', 'cargo']) {
+    const itens = lerToml(toml, tipo);
+    assert.equal(itens[0].licenca.valor, 'MIT OR Apache-2.0');
+    assert.equal(itens[1].licenca.estado, 'DESCONHECIDA');
+    assert.doesNotMatch(JSON.stringify(itens), /segredo|https/);
+  }
+  assert.throws(() => lerToml('[[package]]\nname = "abc"\n', 'cargo'));
+  assert.throws(() => lerToml('[[package]]\nname = "a"\nname = "b"\nversion = "1"', 'cargo'));
+});
+
+test('licenças ausentes ou com URL são desconhecidas', () => {
+  const itens = lerNpm(JSON.stringify({ lockfileVersion: 2, packages: {
+    'node_modules/a': { version: '1', license: 'https://usuario:senha@host' },
+    'node_modules/b': { version: '2', license: 'UNLICENSED' },
+  } }));
+  assert.ok(itens.every(i => i.licenca.estado === 'DESCONHECIDA' && i.licenca.valor === null));
+});
+
+test('lockfiles reais têm digests corretos e resultado determinístico', async () => {
+  const a = await gerarInventario(raiz);
+  const b = await gerarInventario(raiz);
+  assert.deepEqual(a, b);
+  assert.equal(a.fontes.length, LOCKFILES.length);
+  for (const [i, fonte] of a.fontes.entries()) {
+    const bytes = await readFile(path.join(raiz, LOCKFILES[i]));
+    assert.equal(fonte.sha256, createHash('sha256').update(bytes).digest('hex'));
+    assert.ok(fonte.componentes.length > 0);
+    assert.deepEqual(Object.keys(fonte).sort(), ['componentes', 'id', 'sha256']);
+    for (const item of fonte.componentes) {
+      assert.deepEqual(Object.keys(item).sort(), ['licenca', 'nome', 'origemSha256', 'versao']);
+      assert.ok(item.origemSha256 === null || /^[a-f0-9]{64}$/.test(item.origemSha256));
+    }
+  }
+});
+
+test('CLI emite JSON e rejeita argumentos desconhecidos', () => {
+  const cli = path.join(raiz, 'scripts/seguranca/inventario.mjs');
+  const ok = spawnSync(process.execPath, [cli], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(JSON.parse(ok.stdout).versao, 1);
+  const erro = spawnSync(process.execPath, [cli, '--invalido'], { encoding: 'utf8' });
+  assert.equal(erro.status, 1);
+  assert.equal(erro.stdout, '');
+});
+
+
+test('origens são sanitizadas e formatos TOML alternativos falham', () => {
+  const hash = createHash('sha256').update('https://exemplo.invalid/a').digest('hex');
+  const uv = lerToml('[[package]]\nname = "a"\nversion = "1"\nsource = { registry = "https://u:p@exemplo.invalid/a?q=segredo#frag" }\n', 'pypi');
+  const cargo = lerToml('[[package]]\nname = "a"\nversion = "1"\nsource = "registry+https://u:p@exemplo.invalid/a?q=segredo#frag"\n', 'cargo');
+  assert.equal(uv[0].origemSha256, hash);
+  assert.equal(cargo[0].origemSha256, hash);
+  assert.throws(() => lerToml('[[package]]\nname = "a"\nversion = "1"\n[["package"]]\nname = "b"\nversion = "2"', 'cargo'));
+  assert.throws(() => lerToml('[[package]]\nname = "a"\nversion = "1"\nsource = { invalid = "x" }', 'pypi'));
+});
