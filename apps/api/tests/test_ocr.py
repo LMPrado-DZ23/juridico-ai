@@ -45,10 +45,15 @@ def test_tesseract_receives_portuguese_language_and_safe_process_options(tmp_pat
 
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
-        return subprocess.CompletedProcess(command, 0, stdout=(
-            "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
-            "5\t1\t1\t1\t1\t1\t10\t20\t30\t40\t88.0\tpetição\n"
-        ).encode(), stderr=b"")
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            stdout=(
+                "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+                "5\t1\t1\t1\t1\t1\t10\t20\t30\t40\t88.0\tpetição\n"
+            ).encode(),
+            stderr=b"",
+        )
 
     monkeypatch.setattr("dz23_api.ocr.subprocess.run", fake_run)
     result = TesseractOcrEngine(r"C:\synthetic\tesseract.exe").recognize(image)
