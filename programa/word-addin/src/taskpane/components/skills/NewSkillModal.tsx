@@ -182,7 +182,7 @@ export function NewSkillModal({
     } catch (reason) {
       setError(
         reportFault(reason, {
-          fallback: "Mike couldn't create that skill. Try again.",
+          fallback: "O DZ23 Jurídico.IA não conseguiu criar essa skill. Tente novamente.",
           operation: "skills.run",
         }).message
       );

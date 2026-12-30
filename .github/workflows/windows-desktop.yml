@@ -1,0 +1,86 @@
+name: Windows desktop DZ23
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fatia/**'
+      - fase/app
+    paths:
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-desktop.yml'
+  pull_request:
+    branches:
+      - fase/app
+    paths:
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-desktop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-desktop:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: programa/desktop/package-lock.json
+
+      - name: Install desktop dependencies
+        shell: powershell
+        run: |
+          npm.cmd ci --prefix programa/desktop --no-audit --no-fund
+          npm.cmd ci --prefix programa/backend --no-audit --no-fund
+          npm.cmd ci --prefix programa/frontend --no-audit --no-fund
+
+      - name: Prepare Windows local stack
+        shell: powershell
+        run: |
+          $cache = Join-Path $env:RUNNER_TEMP 'dz23-windows-downloads'
+          # The preparation scripts validate against the OS temporary directory,
+          # which is not guaranteed to be the same path as RUNNER_TEMP.
+          $osTemp = [IO.Path]::GetTempPath()
+          $prepared = Join-Path $osTemp 'dz23-windows-prepared'
+          $auth = Join-Path $osTemp 'dz23-windows-auth'
+          New-Item -ItemType Directory -Force -Path $cache | Out-Null
+          Push-Location programa
+          try {
+            bash desktop/scripts/build-local-stack.sh
+            if ($LASTEXITCODE -ne 0) { throw "build-local-stack.sh falhou com código $LASTEXITCODE." }
+          } finally { Pop-Location }
+          pwsh -NoProfile -File programa/desktop/scripts/dz23/build-windows-local-stack.ps1 `
+            -Prepared $prepared -Cache $cache -AuthDestination $auth
+          if ($LASTEXITCODE -ne 0) { throw "build-windows-local-stack.ps1 falhou com código $LASTEXITCODE." }
+          Push-Location programa
+          try {
+            bash desktop/scripts/stage-local-stack.sh
+            if ($LASTEXITCODE -ne 0) { throw "stage-local-stack.sh falhou com código $LASTEXITCODE." }
+          } finally { Pop-Location }
+
+      - name: Run desktop tests
+        shell: powershell
+        run: npm.cmd test --prefix programa/desktop
+
+      - name: Build Windows installer
+        shell: powershell
+        run: npm.cmd run dist:win --prefix programa/desktop
+
+      - name: Audit DZ23 brand and installer artifact
+        shell: powershell
+        run: node programa/desktop/scripts/dz23/brand-audit.mjs --dist=programa/desktop/dist
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dz23-juridico-windows-installer
+          path: programa/desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 7

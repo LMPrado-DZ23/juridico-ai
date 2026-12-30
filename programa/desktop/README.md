@@ -449,7 +449,7 @@ download-trust gate.
 
 The dock icon is the product's own 12-blade glass asterisk
 (`frontend/src/app/components/chat/mike-icon.tsx`) on a macOS Big-Sur-style
-plate. `assets/icon.html` is the source of truth; regenerate with:
+plate. `assets/icon-dz23.html` is the source of truth; regenerate with:
 
 ```bash
 npm run icon   # renders via Electron's Chromium, then iconutil → icon.icns

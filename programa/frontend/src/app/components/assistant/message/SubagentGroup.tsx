@@ -61,7 +61,7 @@ function subagentStatus(event: DelegationEvent): {
         case "needs_input":
             return line(
                 resumed,
-                event.approval_ids?.length ? "Waiting for your approval" : "Asked Mike a question",
+                event.approval_ids?.length ? "Waiting for your approval" : "Asked DZ23 Jurídico.IA a question",
                 steps,
             );
         case "failed":
@@ -207,7 +207,7 @@ function SubagentDetails({
                 {status.text}
             </p>
             <DetailDisclosureRow
-                label="Task from Mike"
+                label="Task from DZ23 Jurídico.IA"
                 showConnector={streaming || hasSteps || hasBrief || hasQuestion}
             >
                 <p className="mt-2 whitespace-pre-wrap text-gray-600 [overflow-wrap:anywhere]">
@@ -228,8 +228,8 @@ function SubagentDetails({
                 <DetailDisclosureRow
                     label={
                         event.status === "incomplete"
-                            ? "Returned a partial brief to Mike"
-                            : "Returned a brief to Mike"
+                            ? "Returned a partial brief to DZ23 Jurídico.IA"
+                            : "Returned a brief to DZ23 Jurídico.IA"
                     }
                     showConnector={hasQuestion}
                 >
@@ -238,7 +238,7 @@ function SubagentDetails({
             )}
             {hasQuestion && (
                 <EventBlock dotColor="gray">
-                    <EventLabel>Asked Mike</EventLabel>
+                    <EventLabel>Asked DZ23 Jurídico.IA</EventLabel>
                     <p className="mt-0.5 whitespace-pre-wrap text-gray-800 [overflow-wrap:anywhere]">
                         {event.question}
                     </p>

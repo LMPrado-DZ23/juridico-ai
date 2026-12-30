@@ -1,5 +1,5 @@
-// The set-up screen's folder question: where Mike saves the files a person
-// downloads from it. It proposes a "Mike" folder in the home folder, which
+// The set-up screen's folder question: where DZ23 saves the files a person
+// downloads from it. It proposes a "DZ23 Jurídico.IA" folder in the home folder, which
 // macOS does not guard, and the person can choose another one through the
 // system folder picker, which grants Mike access to what was picked.
 //
@@ -14,12 +14,12 @@ const { recordedLoginChoice } = require("./login-item");
 /**
  * The folder the screen proposes. MIKE_DOWNLOAD_DIR (e2e) replaces it, and
  * under any packaged suite (MIKE_USER_DATA_DIR set) it lies inside that test
- * profile, so no test run creates a real ~/Mike.
+ * profile, so no test run creates a real ~/DZ23 Jurídico.IA.
  */
 function defaultSaveFolder({ home, env = process.env }) {
   if (env.MIKE_DOWNLOAD_DIR) return env.MIKE_DOWNLOAD_DIR;
-  if (env.MIKE_USER_DATA_DIR) return path.join(env.MIKE_USER_DATA_DIR, "home", "Mike");
-  return path.join(home, "Mike");
+  if (env.MIKE_USER_DATA_DIR) return path.join(env.MIKE_USER_DATA_DIR, "home", "DZ23 Jurídico.IA");
+  return path.join(home, "DZ23 Jurídico.IA");
 }
 
 /** The recorded folder, or null when the person has not chosen one yet. */
@@ -50,7 +50,7 @@ const problemPatch = (folder, code, now = new Date()) =>
   ({ saveFolderProblem: code ? { path: folder, code, at: now.toISOString() } : undefined });
 
 /**
- * macOS only, until the person has chosen a folder and answered "Open Mike
+ * macOS only, until the person has chosen a folder and answered "Abrir o DZ23
  * when you log in". An answer from the earlier Downloads question does not
  * count, so those installations are asked once more.
  */
@@ -62,7 +62,7 @@ const errorCode = (error) => (typeof error?.code === "string" ? error.code : "EU
 const checkFile = (folder) => path.join(folder, `.mike-write-check-${process.pid}`);
 
 /**
- * Whether Mike can save into the folder: create it if missing, then write and
+ * Whether DZ23 can save into the folder: create it if missing, then write and
  * remove a small file. Returns null, or the error code that stopped it
  * (EPERM or EACCES when macOS or the file system refuses, ENOENT or EROFS
  * when the volume is gone or read-only).
@@ -93,8 +93,8 @@ async function folderWriteProblemAsync(folder, fsp = fs.promises) {
 /**
  * Where a download goes. Without a chosen folder (a self-hosted workspace,
  * or a platform without the screen) it is saved to `fallback`,
- * the Downloads folder, as Mike always has. With one it is saved there when
- * Mike can write to it; otherwise the save dialog asks, opening in
+ * the Downloads folder, as DZ23 always has. With one it is saved there when
+ * DZ23 can write to it; otherwise the save dialog asks, opening in
  * `fallback`, and `problem` is the error code to keep for the screen.
  */
 function decideDownload({ folder, fallback, writeProblem }) {
@@ -112,8 +112,8 @@ function decideDownload({ folder, fallback, writeProblem }) {
 async function pickFolder({ current, env = process.env, showOpenDialog }) {
   if (env.MIKE_E2E_PICK_FOLDER !== undefined) return env.MIKE_E2E_PICK_FOLDER || null;
   const result = await showOpenDialog({
-    title: "Choose where Mike saves files",
-    buttonLabel: "Choose",
+    title: "Escolha onde o DZ23 salva os arquivos",
+    buttonLabel: "Escolher",
     defaultPath: current,
     properties: ["openDirectory", "createDirectory"],
   });

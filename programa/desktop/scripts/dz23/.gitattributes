@@ -1,0 +1,2 @@
+# Patches precisam preservar LF também no checkout Windows.
+*.patch text eol=lf

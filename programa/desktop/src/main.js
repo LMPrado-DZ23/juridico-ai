@@ -21,6 +21,7 @@ const LOCAL_BOOT_PAGE = path.join(__dirname, "pages", "local-boot.html");
 const FILE_ACCESS_PAGE = path.join(__dirname, "pages", "file-access.html");
 const FILE_ACCESS_URL = pathToFileURL(FILE_ACCESS_PAGE).href;
 const isMac = process.platform === "darwin";
+const isWindows = process.platform === "win32";
 const { selfHostedServerUrl, workspaceMode } = require("./workspace");
 const fileAccess = require("./file-access");
 const loginItems = require("./login-item");
@@ -40,7 +41,7 @@ const PROBE_TIMEOUT_MS = 5_000;
 // ---------------------------------------------------------------------------
 // Settings — a plain JSON file in userData. Deliberately no dependency: the
 // shell stores two things (server URL, window bounds) and a schema-less file
-// keeps the prototype inspectable (~/Library/Application Support/Mike/).
+// keeps the prototype inspectable (~/Library/Application Support/DZ23 Jurídico.IA/).
 // ---------------------------------------------------------------------------
 
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
@@ -603,10 +604,20 @@ async function serverReachable(url) {
 }
 
 function localStackAvailable() {
-  if (!isMac || process.arch !== "arm64") return false;
+  if ((isMac && process.arch !== "arm64") || (!isMac && !isWindows)) return false;
   try {
     const { stackPaths } = require("./local/config");
-    return fs.existsSync(stackPaths(app).gotrue);
+    const paths = stackPaths(app);
+    if (isWindows) {
+      return [
+        paths.gotrue,
+        paths.postgrest,
+        path.join(paths.pgBin, "postgres.exe"),
+        path.join(paths.pgBin, "initdb.exe"),
+        path.join(paths.pgBin, "pg_ctl.exe"),
+      ].every((file) => fs.existsSync(file));
+    }
+    return fs.existsSync(paths.gotrue);
   } catch {
     return false;
   }
@@ -624,7 +635,7 @@ async function connectOrExplain() {
   if (reachable) {
     await win.loadURL(target);
   } else {
-    await showConnectPage("The server could not be reached.");
+      await showConnectPage("Não foi possível alcançar o servidor do DZ23.");
   }
 }
 
@@ -671,7 +682,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
-        await showConnectPage("The local workspace could not start. See the local service logs for details.");
+        await showConnectPage("O espaço de trabalho local do DZ23 não pôde iniciar. Consulte os registros locais do serviço.");
       }
     } finally {
       localBootInFlight = null;
@@ -733,7 +744,7 @@ ipcMain.handle("mike:get-server-url", () => (currentMode() === "remote" ? server
 ipcMain.handle("mike:set-server-url", (event, url) => {
   if (fromShellPage(event)) {
     const server = selfHostedServerUrl(url);
-    if (!server) throw new Error("Enter the HTTP or HTTPS address of a self-hosted Mike server.");
+    if (!server) throw new Error("Informe o endereço HTTP ou HTTPS de um servidor DZ23 administrado por você.");
     // Choosing a URL is choosing remote mode — the two are one decision on
     // the connect screen, so flipping them together can't strand the app
     // pointed at a URL while local mode still owns the window.
@@ -775,7 +786,7 @@ ipcMain.handle("mike:pick-save-folder", async (event, current) => {
 // whether Mike can write to it, creating it if needed.
 ipcMain.handle("mike:set-save-folder", async (event, folder) => {
   if (!fromFileAccessPage(event)) return null;
-  if (typeof folder !== "string" || !path.isAbsolute(folder)) throw new Error("Choose a folder.");
+  if (typeof folder !== "string" || !path.isAbsolute(folder)) throw new Error("Escolha uma pasta.");
   const problem = await fileAccess.folderWriteProblemAsync(folder);
   saveSettings({ ...fileAccess.saveFolderPatch(folder), ...fileAccess.problemPatch(folder, problem) });
   return { path: folder, problem, exists: fs.existsSync(folder) };
@@ -853,7 +864,7 @@ function buildMenu(url = "") {
   const inWebWorkspace = isHttp(url);
   const template = [
     {
-      label: isMac ? app.name : "Mike",
+      label: "DZ23 Jurídico.IA",
       submenu: [
         { role: "about" },
         { type: "separator" },
@@ -861,17 +872,17 @@ function buildMenu(url = "") {
           // mac convention: ⌘, is the app's settings, so it goes to the
           // product's settings page; the shell's own (rarer) server picker
           // moves to the shifted variant.
-          label: "Settings…",
+          label: "Configurações…",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+,",
           click: () => navigate("/settings"),
         },
         ...(isMac && currentMode() === "local" ? [{
-          label: "Files and Startup…",
+          label: "Arquivos e inicialização…",
           click: () => void showFileAccessPage({ revisit: true }),
         }] : []),
         {
-          label: "Change Server…",
+          label: "Trocar servidor…",
           accelerator: "CmdOrCtrl+Shift+,",
           click: () => void showConnectPage(),
         },
@@ -888,47 +899,47 @@ function buildMenu(url = "") {
       ],
     },
     {
-      label: "File",
+      label: "Arquivo",
       submenu: [
         {
-          label: "New Chat",
+          label: "Nova conversa",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+N",
           click: () => navigate("/assistant"),
         },
         { type: "separator" },
         {
-          label: "Assistant",
+          label: "Sofia IA",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+1",
           click: () => navigate("/assistant"),
         },
         {
-          label: "Projects",
+          label: "Casos",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+2",
           click: () => navigate("/projects"),
         },
         {
-          label: "Library",
+          label: "Autos e biblioteca",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+3",
           click: () => navigate("/library"),
         },
         {
-          label: "Tabular Review",
+          label: "Revisões",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+4",
           click: () => navigate("/tabular-reviews"),
         },
         {
-          label: "Skills",
+          label: "Habilidades",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+5",
           click: () => navigate("/skills"),
         },
         {
-          label: "History",
+          label: "Histórico",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+6",
           click: () => navigate("/history"),
@@ -937,24 +948,24 @@ function buildMenu(url = "") {
         { role: "close" },
       ],
     },
-    { role: "editMenu" },
+    { label: "Editar", role: "editMenu" },
     {
-      label: "View",
+      label: "Ver",
       submenu: [
         {
-          label: "Home",
+          label: "Visão geral",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+Shift+H",
           click: () => navigate("/"),
         },
         {
-          label: "Back",
+          label: "Voltar",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+[",
           click: () => goHistory(-1),
         },
         {
-          label: "Forward",
+          label: "Avançar",
           enabled: inWebWorkspace,
           accelerator: "CmdOrCtrl+]",
           click: () => goHistory(1),
@@ -971,14 +982,19 @@ function buildMenu(url = "") {
         { role: "toggleDevTools" },
       ],
     },
-    { role: "windowMenu" },
+    { label: "Janela", role: "windowMenu" },
     {
       role: "help",
       submenu: [
         {
-          label: "Mike on GitHub",
+          label: "DZ23 Jurídico.IA no GitHub",
           click: () =>
-            openExternalOrCapture("https://github.com/Open-Legal-Products/mike"),
+            openExternalOrCapture("https://github.com/LMPrado-DZ23/juridico-ai"),
+        },
+        {
+          label: "Central de ajuda do DZ23 Jurídico.IA",
+          click: () =>
+            openExternalOrCapture("https://dz23juridico.com.br/ajuda"),
         },
       ],
     },
@@ -992,14 +1008,22 @@ function buildMenu(url = "") {
 
 // Test seam: relocate userData BEFORE the single-instance lock and any window
 // bounds are read/written. Without it an e2e run would fight the developer's
-// own running Mike.app for the instance lock (and lose, quitting instantly)
+// own running DZ23.app for the instance lock (and lose, quitting instantly)
 // and would read/write their real window bounds. Must precede requestSingle-
 // InstanceLock — the lock lives in userData.
-// The app is named MikeOSS, but its data stays in the "Mike" folder that
-// existing installations already use.
+// New installations use the DZ23 folder. An existing legacy Mike folder is
+// reused only when no DZ23 folder exists, so a rebrand never strands data or
+// silently copies a potentially large/private workspace.
+function defaultUserDataPath() {
+  const appData = app.getPath("appData");
+  const dz23 = path.join(appData, "DZ23 Jurídico.IA");
+  const legacy = path.join(appData, "Mike");
+  return fs.existsSync(dz23) || !fs.existsSync(legacy) ? dz23 : legacy;
+}
+
 app.setPath(
   "userData",
-  process.env.MIKE_USER_DATA_DIR || path.join(app.getPath("appData"), "Mike"),
+  process.env.MIKE_USER_DATA_DIR || defaultUserDataPath(),
 );
 
 // One dock icon, one window; a second launch focuses the first instance.
@@ -1052,6 +1076,6 @@ if (!app.requestSingleInstanceLock()) {
 process.on("uncaughtException", (err) => {
   console.error("[mike-desktop] uncaught", err);
   if (app.isReady() && win === null) {
-    dialog.showErrorBox("Mike", String(err?.message ?? err));
+    dialog.showErrorBox("DZ23 Jurídico.IA", String(err?.message ?? err));
   }
 });

@@ -52,7 +52,7 @@ test("unchanged bundled catalog does not rewrite installed skills", async (t) =>
 test("corrupt bundled assets stop startup before any database catalog replacement", async (t) => {
   const f = await fixture(t);
   await fs.writeFile(path.join(f.destination, "assets", f.document.skills[0].assets[0].content_hash), "corrupt");
-  await assert.rejects(installBundledSkills({ client: f.client, backendDir: f.root, storageRoot: path.join(f.root, "storage") }), /integrity check/);
+  await assert.rejects(installBundledSkills({ client: f.client, backendDir: f.root, storageRoot: path.join(f.root, "storage") }), /verificação de integridade/);
   assert.equal(f.queries.length, 1);
 });
 
@@ -62,6 +62,6 @@ test("unsafe bundled asset names cannot write outside storage", async (t) => {
   const catalog = JSON.parse(await fs.readFile(catalogPath, "utf8"));
   catalog.skills[0].assets[0].filename = "../../outside";
   await fs.writeFile(catalogPath, JSON.stringify(catalog));
-  await assert.rejects(installBundledSkills({ client: f.client, backendDir: f.root, storageRoot: path.join(f.root, "storage") }), /asset path is invalid/);
+  await assert.rejects(installBundledSkills({ client: f.client, backendDir: f.root, storageRoot: path.join(f.root, "storage") }), /caminho do recurso de skill integrado é inválido/);
   assert.equal(f.queries.length, 1);
 });
