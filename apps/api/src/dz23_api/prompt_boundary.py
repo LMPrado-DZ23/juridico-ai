@@ -21,7 +21,8 @@ def _as_untrusted_text(text: str) -> str:
     # A troca impede que conteúdo dos autos feche o envelope de dados do
     # próprio programa. Não removemos o texto jurídico: a revisão humana deve
     # conseguir ver exatamente a fonte original.
-    return text.replace("\x00", "").replace("&", "&amp;").replace("<", "&lt;")
+    clean = "".join(char for char in text if char in "\n\r\t" or ord(char) >= 32)
+    return clean.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def build_grounded_input(
