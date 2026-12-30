@@ -1,3 +1,4 @@
+import { validarLicenca } from './licencas.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,16 +20,6 @@ function dentro(base, alvo) {
   return rel !== '' && rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
 }
 
-// Só preserva declarações textuais limitadas. Não consulta registros nem interpreta
-// declarações como aprovação jurídica ou como identificadores SPDX validados.
-function licenca(valor) {
-  if (typeof valor !== 'string') return null;
-  const texto = valor.trim();
-  if (!texto || texto.length > 120 || !/^[A-Za-z0-9 .()+-]+$/.test(texto)
-      || /^(unknown|unlicensed|none|noassertion)$/i.test(texto)) return null;
-  return texto;
-}
-
 function origemSha256(origem) {
   if (typeof origem !== 'string' || !origem) return null;
   try {
@@ -44,13 +35,24 @@ function origemSha256(origem) {
   }
 }
 
+// Somente fragmentos completos de commit em origens explicitamente Git.
+function commitGit(origem) {
+  if (typeof origem !== 'string' || !/^git\+(?:https?|ssh|git):\/\//i.test(origem)) return null;
+  try {
+    const url = new URL(origem.slice(4));
+    return /^#[a-f0-9]{40}$/i.test(url.hash) ? url.hash.slice(1).toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 function componente(nome, versao, declaracao, origem) {
   if (typeof nome !== 'string' || nome.length > 214 || !NAME.test(nome)
       || typeof versao !== 'string' || !VERSION.test(versao)) {
     throw new Error('Nome ou versão inválidos no lockfile.');
   }
-  const declarada = licenca(declaracao);
-  return { nome, versao, origemSha256: origemSha256(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
+  const declarada = validarLicenca(declaracao);
+  return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
 export function lerNpm(conteudo) {
@@ -98,14 +100,16 @@ export function lerToml(conteudo, ecossistema) {
         if (Object.hasOwn(bloco, 'origem')) throw new Error('Origem TOML duplicada.');
         const simples = /^\s*source\s*=\s*"([^"\\]*)"\s*(?:#.*)?$/.exec(linha);
         if (simples) {
-          bloco.origem = simples[1].replace(/^(registry|sparse|git)\+/, '');
+          bloco.origem = simples[1].replace(/^(registry|sparse)\+/, '');
           continue;
         }
         const fonte = /^\s*source\s*=\s*\{\s*(.*?)\s*\}\s*(?:#.*)?$/.exec(linha);
         if (!fonte) throw new Error('Origem TOML não suportada.');
         const valores = [...fonte[1].matchAll(/(?:^|,)\s*(registry|git|url|editable|virtual|path|directory)\s*=\s*"([^"\\]*)"\s*(?=,|$)/g)];
         if (!valores.length) throw new Error('Origem TOML não suportada.');
-        bloco.origem = valores.find(v => ['registry', 'git', 'url'].includes(v[1]))?.[2] ?? null;
+        const origem = valores.find(v => ['registry', 'git', 'url'].includes(v[1]));
+        bloco.origem = origem ? (origem[1] === 'git' && !origem[2].startsWith('git+')
+          ? 'git+' + origem[2] : origem[2]) : null;
         continue;
       }
       const campo = /^\s*(name|version|license)\s*=\s*"([^"\\]*)"\s*(?:#.*)?$/.exec(linha);

@@ -27,8 +27,10 @@ jobs:
         env:
           DZ23_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
           node scripts/seguranca/inventario.mjs --saida "$RUNNER_TEMP/dz23-inventario.json"
           node scripts/seguranca/cyclonedx.mjs --saida "$RUNNER_TEMP/dz23-bom.json"
+          node scripts/seguranca/manifesto-inventario.mjs "$RUNNER_TEMP/dz23-inventario.json" "$RUNNER_TEMP/dz23-bom.json" > "$RUNNER_TEMP/dz23-manifesto.json"
       - name: Guardar inventário do SHA
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -36,5 +38,6 @@ jobs:
           path: |
             ${{ runner.temp }}/dz23-inventario.json
             ${{ runner.temp }}/dz23-bom.json
+            ${{ runner.temp }}/dz23-manifesto.json
           if-no-files-found: error
           retention-days: 7
