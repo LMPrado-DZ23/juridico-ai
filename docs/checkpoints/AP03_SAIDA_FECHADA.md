@@ -28,6 +28,7 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 | Serviços nativos Windows no GitHub | PASS | Run `52503056942` no commit desktop `68a8be6`, incluindo a prova real dos serviços |
 | Revisão independente focal | PASS | Reteste no SHA `29369ca`: sem novos achados; não substitui os revisores formais |
 | Revisão Qwen/Antigravity/Claude do portão | NOT_RUN | Deve ocorrer no portão conforme GOAL; não contar a revisão focal como aprovação |
+| Revisão Qwen adversarial do delta AP-03 | PASS | Parecer válido contra `origin/fatia/ap-02-servicos-windows`, sem achados, exit 0; auditoria `dz23-ap03-only` de 30/12/2026 |
 
 ## Limites e riscos
 
@@ -39,4 +40,4 @@ Escopo: BASE-3 do GOAL — primeira instalação autônoma, sem pesquisa web, co
 
 ## Próximo passo
 
-Solicitar os revisores formais do GOAL (Qwen, Antigravity e Claude independente). Só depois registrar AP-03 como verificada ou corrigir novos achados.
+Qwen formal do delta foi concluído; solicitar Antigravity e Claude independente. Só depois registrar AP-03 como verificada ou corrigir novos achados.
