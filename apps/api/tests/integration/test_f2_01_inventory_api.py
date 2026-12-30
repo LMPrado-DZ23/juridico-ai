@@ -90,6 +90,16 @@ def test_inventory_is_tenant_scoped_and_reports_incomplete_pages(inventory_datab
         "paginas_contabilizadas": 1,
         "paginas_total": 2,
     }
+    assert body["liberacao"] == {
+        "pode_liberar_ato": False,
+        "bloqueios": [
+            "1 arquivo(s) ainda não contabilizado(s)",
+            "1 página(s) ainda não contabilizada(s)",
+            "há páginas aguardando processamento",
+        ],
+        "arquivos_nao_lidos": 1,
+        "paginas_nao_contabilizadas": 1,
+    }
 
 
 def test_inventory_rejects_cross_tenant_case_lookup(inventory_database: None):
