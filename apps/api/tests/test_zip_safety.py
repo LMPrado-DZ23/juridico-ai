@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import io
 import zipfile
+from pathlib import Path
 
 import pytest
 
+from dz23_api.zip_extractor import _extract_entries
 from dz23_api.zip_safety import ZipSafetyError, ZipSafetyPolicy, inspect_zip
 
 
@@ -51,3 +53,16 @@ def test_rejects_suspicious_compression_ratio():
             _zip([("piece.txt", b"a" * 1000)]),
             ZipSafetyPolicy(max_entry_compression_ratio=1.0),
         )
+
+
+def test_extraction_enforces_total_limit_again_after_manifest_inspection(tmp_path: Path):
+    archive_bytes = _zip([("one.txt", b"1234"), ("two.txt", b"5678")])
+    inspected_policy = ZipSafetyPolicy(max_uncompressed_bytes=20)
+    extraction_policy = ZipSafetyPolicy(max_uncompressed_bytes=5)
+    manifest = inspect_zip(archive_bytes, inspected_policy)
+    archive_bytes.seek(0)
+    with zipfile.ZipFile(archive_bytes) as archive:
+        with pytest.raises(ValueError, match="limite descompactado"):
+            _extract_entries(archive, manifest.entries, tmp_path, extraction_policy)
+
+    assert not (tmp_path / "two.txt").exists()
