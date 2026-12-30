@@ -1,0 +1,101 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+from uuid import UUID
+
+import psycopg
+
+from .config import Settings
+from .page_inventory import claim_page_inventory, enumerate_page_inventory
+from .page_processing import claim_page_processing, process_page_job
+from .zip_extractor import extract_zip_job
+from .zip_jobs import claim_zip_job
+
+JobKind = Literal["zip", "page_inventory", "page_processing"]
+RunStatus = Literal["idle", "completed", "blocked", "failed"]
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerResult:
+    kind: JobKind
+    status: RunStatus
+    job_id: UUID | None = None
+    detail: str | None = None
+
+
+def run_worker_once(
+    connection: psycopg.Connection,
+    tenant_id: UUID,
+    worker_id: str,
+    settings: Settings,
+    kind: JobKind,
+    *,
+    lease_seconds: int = 300,
+) -> WorkerResult:
+    """Executa no máximo um job, com lease/fencing já aplicados pelos módulos.
+
+    O chamador deve manter a transação e fazer commit/rollback por execução.
+    Jobs vencidos podem ser reivindicados novamente; publicação duplicada é
+    recusada pelo token de fencing e pelas chaves únicas do banco.
+    """
+
+    if kind == "zip":
+        job = claim_zip_job(connection, tenant_id, worker_id, lease_seconds)
+        if job is None:
+            return WorkerResult(kind, "idle")
+        try:
+            count = extract_zip_job(connection, tenant_id, job, settings)
+            return WorkerResult(kind, "completed", job.job_id, f"{count} entrada(s)")
+        except Exception as exc:
+            return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
+
+    if kind == "page_inventory":
+        job = claim_page_inventory(connection, tenant_id, worker_id, lease_seconds)
+        if job is None:
+            return WorkerResult(kind, "idle")
+        try:
+            count = enumerate_page_inventory(connection, tenant_id, job, settings)
+            return WorkerResult(kind, "completed", job.job_id, f"{count} página(s)")
+        except Exception as exc:
+            return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
+
+    job = claim_page_processing(connection, tenant_id, worker_id, lease_seconds)
+    if job is None:
+        return WorkerResult(kind, "idle")
+    try:
+        outcome = process_page_job(connection, tenant_id, job, settings)
+        status: RunStatus = "blocked" if outcome == "blocked_ocr" else "completed"
+        return WorkerResult(kind, status, job.job_id, outcome)
+    except Exception as exc:
+        return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
+
+
+def drain_worker(
+    connection: psycopg.Connection,
+    tenant_id: UUID,
+    worker_id: str,
+    settings: Settings,
+    kind: JobKind,
+    *,
+    max_jobs: int = 100,
+    lease_seconds: int = 300,
+) -> list[WorkerResult]:
+    """Drena uma quantidade limitada; nunca fica em loop infinito no processo."""
+
+    if max_jobs < 1:
+        raise ValueError("max_jobs deve ser positivo")
+    results: list[WorkerResult] = []
+    for _ in range(max_jobs):
+        result = run_worker_once(
+            connection,
+            tenant_id,
+            worker_id,
+            settings,
+            kind,
+            lease_seconds=lease_seconds,
+        )
+        results.append(result)
+        if result.status in {"idle", "blocked", "failed"}:
+            break
+    return results
