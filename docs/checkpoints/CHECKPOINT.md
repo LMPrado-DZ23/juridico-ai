@@ -1,13 +1,13 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** percentual oficial indisponível até a AP-10; a matriz atual contém `209 MUST`, ainda sem linhas homologadas. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-10, extração, expansão e matriz; AP-01 segue em revisão na fase/app. PR #35 aberto para `fase/app`; aguardando revisões exigidas.
+**Fatia atual:** AP-10, extração, expansão e matriz; AP-01 segue em revisão na fase/app. PR #35 aberto para `fase/app`, atualizado após merge de `origin/fase/app` no SHA `cbfd33ea`; checks do GitHub ainda em fila.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
 | Fatia | Estado | Evidência (comando, resultado e commit) | Revisões |
 |---|---|---|---|
-| AP-10 Extração, expansão e matriz | 🌗 | `9464f24c` + gerador; `docs/MATRIZ_ACEITE.csv` com 247 linhas, 209 MUST e 0 concluídas; `npm.cmd run check:plano`: 67/67 testes PASS; `npm.cmd run check:matriz`: 247/247 linhas conferidas nos dois sentidos. PR [#35](https://github.com/LMPrado-DZ23/juridico-ai/pull/35) aberto para `fase/app`; CI da atualização pendente. 16 motores continuam `NAO_DECLARADO` por ausência de declaração no plano. | Revisão independente e integração ainda pendentes. |
+| AP-10 Extração, expansão e matriz | 🌗 | Base atualizada no merge `cbfd33ea` e enviada para `fatia/ap-10-codex`; `docs/MATRIZ_ACEITE.csv` com 247 linhas, 209 MUST e 0 concluídas; `npm.cmd run check:plano`: 67/67 testes PASS; `npm.cmd run check:matriz`: 247/247 linhas conferidas nos dois sentidos; `git diff --check`: PASS. PR [#35](https://github.com/LMPrado-DZ23/juridico-ai/pull/35) aberto para `fase/app`; checks GitHub `QUEUED`, ainda sem CI verde. 16 motores continuam `NAO_DECLARADO` por ausência de declaração no plano. | Revisão independente e integração ainda pendentes. |
 | Web — correção do título do documento | 🌗 | `4ab95997` enviado para `fatia/frontend-casca-qualidade`; teste focal e build local PASS. CI [52661684670](https://github.com/LMPrado-DZ23/juridico-ai/actions/runs/52661684670) ainda em execução; não homologado. | Aguardando resultado do CI e revisão exigida. |
 | AP-00 Conferir a pasta | ✅ integrada | [PR #23](https://github.com/LMPrado-DZ23/juridico-ai/pull/23), SHA `325afbb`; CI verde: 42 unitários e 66 integrações PostgreSQL aprovados. | Qwen aprovado; Gibbs independente sem achados no diff; CI confirmado no SHA. Aguarda Antigravity (duas tentativas sem parecer); G-BASE aberto. |
 | AP-01 Importar base | 🌗 | Cópia integral `08d2995`, árvore idêntica à oficial; ver AP01_ORIGEM.md. Verificador reproduzível: 16 ocorrências conhecidas, zero não classificadas; scanner bruto exit 1. 18 testes aprovados; 2.997 arquivos do ZIP comparados aos blobs. CI inclui a suíte; revisões das correções em andamento. | Identidade conferida por agente independente; triagem estática realizada; revisão externa pendente. |
@@ -32,7 +32,7 @@ O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, so
 
 Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
 
-Avaliação de 28/12/2026: percentual oficial indisponível até AP-10; dias corridos restantes para a missão inteira ainda não estimáveis. A referência vigente do plano é 10 dias de trabalho [H] para a Etapa 0; não foi convertida automaticamente em prazo corrido. Risco principal: serviços Windows ainda não demonstrados, com revisões externas pendentes. A próxima estimativa deve usar a matriz AP-10 e o resultado da prova Windows.
+Avaliação de 30/12/2026: percentual oficial indisponível até AP-10; a baseline da matriz é 0/209 MUST homologados, mas não deve ser apresentada como percentual oficial antes do fechamento do AP-10. Dias corridos restantes para a missão inteira ainda não estimáveis. A referência vigente do plano é 10 dias de trabalho [H] para a Etapa 0; não foi convertida automaticamente em prazo corrido. Próximo portão: concluir CI/revisões do PR #35 e fechar AP-10. Risco principal: checks GitHub ainda em fila e serviços Windows ainda não demonstrados. A próxima estimativa deve usar o resultado do CI e a prova Windows.
 
 ## Decisão de aceleração registrada
 
