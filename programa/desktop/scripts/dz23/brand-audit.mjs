@@ -39,7 +39,12 @@ const packageJson = JSON.parse(read("package.json"));
 const builderJson = JSON.parse(read("electron-builder.json"));
 requireText("package.json", packageJson.productName ?? "", "DZ23 Jurídico.IA");
 requireText("electron-builder.json", builderJson.productName ?? "", "DZ23 Jurídico.IA");
-requireText("electron-builder.json", builderJson.appId ?? "", "br.com.dz23.juridicoai");
+// O identificador legado é preservado para que instalações Mike existentes
+// recebam atualização; a marca exibida e o productName continuam sendo DZ23.
+const allowedAppIds = new Set(["br.com.dz23.juridicoai", "com.openlegalproducts.mike"]);
+if (!allowedAppIds.has(builderJson.appId ?? "")) {
+  failures.push(`electron-builder.json possui appId não permitido: ${JSON.stringify(builderJson.appId ?? "")}`);
+}
 
 for (const relativePath of [
   "src/pages/connect.html",
