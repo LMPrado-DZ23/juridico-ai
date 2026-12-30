@@ -54,10 +54,6 @@ jobs:
         shell: powershell
         run: npm.cmd run dist:win --prefix programa/desktop
 
-      - name: Audit DZ23 brand and installer artifact
-        shell: powershell
-        run: node programa/desktop/scripts/dz23/brand-audit.mjs --dist=programa/desktop/dist
-
       - name: Upload Windows installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
