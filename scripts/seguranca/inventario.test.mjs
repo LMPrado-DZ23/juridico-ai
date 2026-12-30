@@ -17,8 +17,8 @@ test('npm ignora workspaces e links e explicita licença ausente', () => {
     'node_modules/a/node_modules/b': { version: '2.0.0' },
   } }));
   assert.deepEqual(itens, [
-    { nome: '@escopo/lib', versao: '1.2.3', origemSha256: createHash('sha256').update('https://exemplo.invalid/a').digest('hex'), licenca: { estado: 'DECLARADA', valor: 'MIT' } },
-    { nome: 'b', versao: '2.0.0', origemSha256: null, licenca: { estado: 'DESCONHECIDA', valor: null } },
+    { nome: '@escopo/lib', versao: '1.2.3', origemSha256: createHash('sha256').update('https://exemplo.invalid/a').digest('hex'), commitGit: null, licenca: { estado: 'DECLARADA', valor: 'MIT' } },
+    { nome: 'b', versao: '2.0.0', origemSha256: null, commitGit: null, licenca: { estado: 'DESCONHECIDA', valor: null } },
   ]);
   assert.doesNotMatch(JSON.stringify(itens), /https|senha|node_modules/);
 });
@@ -59,7 +59,7 @@ test('lockfiles reais têm digests corretos e resultado determinístico', async 
     assert.ok(fonte.componentes.length > 0);
     assert.deepEqual(Object.keys(fonte).sort(), ['componentes', 'id', 'sha256']);
     for (const item of fonte.componentes) {
-      assert.deepEqual(Object.keys(item).sort(), ['licenca', 'nome', 'origemSha256', 'versao']);
+      assert.deepEqual(Object.keys(item).sort(), ['commitGit', 'licenca', 'nome', 'origemSha256', 'versao']);
       assert.ok(item.origemSha256 === null || /^[a-f0-9]{64}$/.test(item.origemSha256));
     }
   }
@@ -84,4 +84,26 @@ test('origens são sanitizadas e formatos TOML alternativos falham', () => {
   assert.equal(cargo[0].origemSha256, hash);
   assert.throws(() => lerToml('[[package]]\nname = "a"\nversion = "1"\n[["package"]]\nname = "b"\nversion = "2"', 'cargo'));
   assert.throws(() => lerToml('[[package]]\nname = "a"\nversion = "1"\nsource = { invalid = "x" }', 'pypi'));
+});
+test('Git preserva somente commit completo de origem Git explícita', () => {
+  const sha = 'a'.repeat(40);
+  const urls = [
+    'git+https://usuario:senha@exemplo.invalid/repo?q=segredo#' + sha,
+    'git+https://exemplo.invalid/repo#main',
+    'https://exemplo.invalid/repo#' + sha,
+    'git+https://exemplo.invalid/repo#' + sha + 'extra',
+  ];
+  const packages = Object.fromEntries(urls.map((resolved, i) => ['node_modules/p' + i, { version: '1', resolved }]));
+  const itens = lerNpm(JSON.stringify({ lockfileVersion: 3, packages }));
+  assert.deepEqual(itens.map(i => i.commitGit), [sha, null, null, null]);
+  assert.doesNotMatch(JSON.stringify(itens), /https|senha|segredo|usuario|exemplo/);
+  const cargo = lerToml('[[package]]\nname = "a"\nversion = "1"\nsource = "git+https://exemplo.invalid/repo#' + sha + '"', 'cargo');
+  assert.equal(cargo[0].commitGit, sha);
+});
+
+test('licenças arbitrárias e expressões inválidas não são ecoadas', () => {
+  for (const license of ['texto secreto', 'MIT OR segredo', 'MIT AND ISC OR MIT', 'MIT WITH desconhecida', 'MIT OR ', 'GPL']) {
+    const item = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/a': { version: '1', license } } }))[0];
+    assert.deepEqual(item.licenca, { estado: 'DESCONHECIDA', valor: null });
+  }
 });

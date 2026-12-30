@@ -1,3 +1,4 @@
+import { validarLicenca } from './licencas.mjs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gerarInventario, gravarTemporario } from './inventario.mjs';
@@ -22,40 +23,40 @@ export function gerarCycloneDx(inventario, { sha } = {}) {
       if (typeof item.nome !== 'string' || item.nome.length > 214
           || !/^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(item.nome)
           || typeof item.versao !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,127}$/.test(item.versao)
+          || (item.commitGit != null && (typeof item.commitGit !== 'string' || !/^[a-f0-9]{40}$/.test(item.commitGit) || !item.origemSha256))
           || (item.origemSha256 != null && (typeof item.origemSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(item.origemSha256)))) {
         throw new Error('Componente inválido.');
       }
       // Sem origem comprovada, não une ocorrências de lockfiles distintos.
       const origem = item.origemSha256 || 'desconhecida:' + fonte.id;
-      const chave = JSON.stringify([ecossistema, item.nome, item.versao, origem]);
+      const chave = JSON.stringify([ecossistema, item.nome, item.versao, origem, item.commitGit ?? null]);
       if (!grupos.has(chave)) grupos.set(chave, {
-        ecossistema, nome: item.nome, versao: item.versao, origem,
-        licencas: new Set(), declaracoes: new Set(), digests: new Set(), desconhecida: false,
+        ecossistema, nome: item.nome, versao: item.versao, origem, commitGit: item.commitGit ?? null,
+        licencas: new Set(), declaracoes: new Set(), fontes: new Set(), desconhecida: false,
       });
       const grupo = grupos.get(chave);
-      grupo.digests.add(fonte.sha256);
+      grupo.fontes.add(JSON.stringify({ id: fonte.id, sha256: fonte.sha256 }));
       const valor = item.licenca?.valor;
-      if (item.licenca?.estado === 'DECLARADA' && typeof valor === 'string'
-          && valor.length <= 120 && /^[A-Za-z0-9 .()+-]+$/.test(valor)
-          && !/^(unknown|unlicensed|none|noassertion)$/i.test(valor.trim()) && valor.trim()) {
-        grupo.licencas.add(valor.trim());
-        grupo.declaracoes.add(JSON.stringify({ fonte: fonte.id, valor: valor.trim() }));
+      if (item.licenca?.estado === 'DECLARADA' && validarLicenca(valor)) {
+        grupo.licencas.add(validarLicenca(valor));
+        grupo.declaracoes.add(JSON.stringify({ fonte: fonte.id, valor: validarLicenca(valor) }));
       } else grupo.desconhecida = true;
     }
   }
   const components = [...grupos.values()].sort((a, b) => comparar(a.ecossistema, b.ecossistema)
-    || comparar(a.nome, b.nome) || comparar(a.versao, b.versao) || comparar(a.origem, b.origem)).map(grupo => {
+    || comparar(a.nome, b.nome) || comparar(a.versao, b.versao) || comparar(a.origem, b.origem) || comparar(a.commitGit ?? '', b.commitGit ?? '')).map(grupo => {
     const properties = [
       { name: 'dz23:ecossistema', value: grupo.ecossistema },
       { name: 'dz23:origem:identidade', value: grupo.origem },
-      ...[...grupo.digests].sort().map(value => ({ name: 'dz23:lockfile:sha256', value })),
+      ...[...grupo.fontes].sort().map(value => ({ name: 'dz23:lockfile:fonte', value })),
+      ...(grupo.commitGit ? [{ name: 'dz23:git:commit', value: grupo.commitGit }] : []),
       ...[...grupo.declaracoes].sort().map(value => ({ name: 'dz23:licenca:declaracao', value })),
     ];
     if (grupo.desconhecida) properties.push({ name: 'dz23:licenca:estado', value: 'DESCONHECIDA' });
     if (grupo.licencas.size > 1) properties.push({ name: 'dz23:licenca:estado', value: 'CONFLITANTE' });
     const component = {
       type: 'library',
-      'bom-ref': [grupo.ecossistema, grupo.nome, grupo.versao, grupo.origem].map(encodeURIComponent).join(':'),
+      'bom-ref': [grupo.ecossistema, grupo.nome, grupo.versao, grupo.origem, ...(grupo.commitGit ? [grupo.commitGit] : [])].map(encodeURIComponent).join(':'),
       name: grupo.nome,
       version: grupo.versao,
     };
