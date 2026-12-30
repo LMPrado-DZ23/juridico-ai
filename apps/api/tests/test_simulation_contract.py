@@ -29,8 +29,7 @@ def test_terminal_states_reject_new_commands_and_keep_duplicate_idempotent():
     )
     assert completed.state is SimulationState.CONCLUIDA
     assert (
-        completed.dispatch(SimulationCommand.COMPLETE_REVIEW, command_id="complete-1")
-        == completed
+        completed.dispatch(SimulationCommand.COMPLETE_REVIEW, command_id="complete-1") == completed
     )
     with pytest.raises(SimulationContractError, match="sessao_terminal"):
         completed.dispatch(SimulationCommand.START, command_id="after-terminal")
@@ -87,9 +86,11 @@ def test_human_intervention_is_required_before_continuing_and_concluding():
 
 
 def test_budget_increase_requires_human_and_allows_resume_after_ceiling():
-    paused = SimulationSession("sessao-sintetica", max_rounds=1, max_tokens=10).dispatch(
-        SimulationCommand.START, command_id="start-1"
-    ).dispatch(SimulationCommand.RECORD_ROUND, command_id="round-1", tokens=11)
+    paused = (
+        SimulationSession("sessao-sintetica", max_rounds=1, max_tokens=10)
+        .dispatch(SimulationCommand.START, command_id="start-1")
+        .dispatch(SimulationCommand.RECORD_ROUND, command_id="round-1", tokens=11)
+    )
     with pytest.raises(SimulationContractError, match="intervencao_humana_obrigatoria"):
         paused.dispatch(
             SimulationCommand.INCREASE_BUDGET,
