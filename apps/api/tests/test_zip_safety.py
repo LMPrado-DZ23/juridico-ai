@@ -57,10 +57,12 @@ def test_rejects_suspicious_compression_ratio():
 
 def test_extraction_enforces_total_limit_again_after_manifest_inspection(tmp_path: Path):
     archive_bytes = _zip([("one.txt", b"1234"), ("two.txt", b"5678")])
-    policy = ZipSafetyPolicy(max_uncompressed_bytes=5)
+    inspected_policy = ZipSafetyPolicy(max_uncompressed_bytes=20)
+    extraction_policy = ZipSafetyPolicy(max_uncompressed_bytes=5)
+    manifest = inspect_zip(archive_bytes, inspected_policy)
+    archive_bytes.seek(0)
     with zipfile.ZipFile(archive_bytes) as archive:
-        manifest = inspect_zip(archive, policy)
         with pytest.raises(ValueError, match="limite descompactado"):
-            _extract_entries(archive, manifest.entries, tmp_path, policy)
+            _extract_entries(archive, manifest.entries, tmp_path, extraction_policy)
 
     assert not (tmp_path / "two.txt").exists()
