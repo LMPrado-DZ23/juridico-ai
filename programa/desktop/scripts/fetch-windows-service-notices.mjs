@@ -9,6 +9,11 @@ import { fileURLToPath } from "node:url";
 const VERSION = /^\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.-]+)?$/;
 const TAG = /^v[\d.]+$/;
 const COMMIT = /^[0-9a-f]{40}$/;
+const EXPECTED_SHA256 = new Map([
+  ["postgresql-COPYRIGHT", "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd"],
+  ["postgrest-LICENSE", "9581b7c80c9fc84b79b98985821c7e5e4ce01706287e2c7a7b64aa8eeb85d227"],
+  ["gotrue-LICENSE", "68c80ef00664ea62a2c6f38c0ef044497caacc6648a8bd92eec7fdb81e01f904"],
+]);
 
 function entries(pgPackage, postgrest, gotrue, gotrueCommit) {
   if (!VERSION.test(pgPackage) || !TAG.test(postgrest) || !TAG.test(gotrue) || !COMMIT.test(gotrueCommit)) {
@@ -40,10 +45,14 @@ export async function fetchWindowsServiceNotices(destination, versions, fetchImp
     if (bytes.length < 100 || bytes.length > 256 * 1024 || bytes.toString("utf8").includes("<html")) {
       throw new Error(`Invalid upstream notice for ${entry.component}`);
     }
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    if (sha256 !== EXPECTED_SHA256.get(entry.filename)) {
+      throw new Error(`Pinned notice hash mismatch for ${entry.component}`);
+    }
     const tmp = path.join(destination, `${entry.filename}.tmp`);
     await fs.writeFile(tmp, bytes);
     await fs.rename(tmp, path.join(destination, entry.filename));
-    sources.push({ ...entry, sha256: createHash("sha256").update(bytes).digest("hex") });
+    sources.push({ ...entry, sha256 });
   }
   await fs.writeFile(path.join(destination, "sources.json"), JSON.stringify({ formatVersion: 1, sources }, null, 2) + "\n");
   return sources;

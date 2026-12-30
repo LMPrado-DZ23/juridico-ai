@@ -17,7 +17,9 @@ if (manifest.formatVersion !== 1 || !Array.isArray(manifest.sources) || ![3, 5].
 }
 const expected = process.platform === "win32"
   ? new Set(["postgresql-COPYRIGHT", "postgrest-LICENSE", "gotrue-LICENSE"])
-  : new Set(["postgresql-COPYRIGHT", "embedded-postgres-LICENSE.md", "zonky-LICENSE", "postgrest-LICENSE", "gotrue-LICENSE"]);
+  : process.platform === "darwin"
+    ? new Set(["postgresql-COPYRIGHT", "embedded-postgres-LICENSE.md", "zonky-LICENSE", "postgrest-LICENSE", "gotrue-LICENSE"])
+    : (() => { throw new Error(`Unsupported desktop platform: ${process.platform}`); })();
 const actual = new Set(manifest.sources.map((source) => source.filename));
 if (actual.size !== expected.size || [...expected].some((filename) => !actual.has(filename))) {
   throw new Error(`Native service notice set does not match ${process.platform}`);
