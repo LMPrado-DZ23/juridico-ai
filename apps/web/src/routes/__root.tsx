@@ -117,7 +117,6 @@ function DeferredPublicEnhancements({
   useEffect(() => {
     if (!isPublic) return;
 
-    let timeoutId: number | undefined;
     const loadEnhancements = () => setReady(true);
     const idleCallback = window.requestIdleCallback;
 
@@ -126,7 +125,7 @@ function DeferredPublicEnhancements({
       return () => window.cancelIdleCallback(idleId);
     }
 
-    timeoutId = window.setTimeout(loadEnhancements, 1000);
+    const timeoutId = window.setTimeout(loadEnhancements, 1000);
     return () => {
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
