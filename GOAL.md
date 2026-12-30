@@ -49,9 +49,17 @@
 - Merge na `main`, tag, release, conta nova, pagamento e contrato são sempre do dono.
 - Até 4 agentes de implementação ao mesmo tempo, só em fatias sem arquivo em comum e com as dependências prontas. CHECKPOINT, matrizes, `package-lock.json`, contratos e numeração de migrações são alterados só pelo orquestrador, um de cada vez: os executores entregam o texto, e ele grava na branch da fatia que vai integrar naquele momento.
 
+**Decisão expressa do dono — aceleração:** mantenha até quatro agentes quando houver fatias livres, sem arquivos em comum e com dependências satisfeitas. A indisponibilidade do Antigravity segue a contingência da seção 9; não dispensa o Qwen nem fecha portão. Não corte testes, segurança, sigilo, trava de citação, cópia de segurança ou aprovação do advogado.
+
+**Previsão baseada em execução:** a cada dez fatias efetivamente integradas, registre os horários de início e integração, o tempo real por fatia e a janela de observação; refaça a estimativa com o trabalho restante e as dependências. Diferencie duração de calendário de esforço, considerando o paralelismo. Não conte PR aberto como fatia integrada. Em cada checkpoint, informe percentual oficial, numerador/denominador, SHA e estimativa em dias com data e confiança; atualize diariamente durante a execução, sem apenas descontar dias decorridos.
+
 ## 5. Fatias
 
 Uma fatia pode ser dividida (`AP-31a`, `AP-31b`) quando o diff ficar grande para revisar. Dentro da missão, uma fatia livre pode ser adiantada; **o portão só fecha na ordem**, e **nada é construído sobre a base antes do G-BASE**. Enquanto o G-BASE não fecha, o motor em Python pode avançar (AP-10, AP-21, AP-30 a AP-34). **S** marca fatia sensível, com revisão reforçada (seção 9); se uma fatia sem **S** tocar acesso, banco, migração, dado, concorrência ou segurança, ela passa a ser **S**.
+
+**Reaproveitamento obrigatório:** antes de criar qualquer tela ou serviço, confira e registre o que já existe no Mike. Reaproveite a base; construa apenas o que faltar.
+
+**Caminho principal:** depois do G-BASE, priorize caso → autos → Sofia → provas → pedidos → peça → citação → aprovação, exclusivamente com dados inventados e respeitando as dependências. Assim que esse caminho funcionar, gere um instalador de teste para o dono. Isso não constitui homologação nem dispensa os demais requisitos obrigatórios de cada portão.
 
 ### Etapa 0. O programa abre no Windows → G-BASE
 
@@ -218,6 +226,10 @@ Uma tela só conta como pronta quando:
 | Comum | Qwen; interface passa também por um agente revisor e um de acessibilidade |
 | **S**, motor ou documento | Qwen e Antigravity; em **S**, os dois em modo adversarial |
 | Plano ou GOAL | Qwen, Antigravity e Claude em sessão independente |
+
+**Contingência autorizada pelo dono, aplicável desde a AP-00:** após duas tentativas de Antigravity com falha ou sem parecer, registre as duas evidências e use um agente revisor independente, somente leitura, que não construiu a fatia e não recebeu as conclusões do executor. Entregue a ele requisitos e artefatos originais, sem induzir seu parecer. Nas fatias **S**, a revisão substituta é adversarial. Com Qwen e esse revisor sem achado crítico ou alto, e CI verde no SHA entregue, a fatia pode integrar em `fase/app`, marcada **“aguarda Antigravity”**. Preserve também **“aguarda revisão do Claude”** nas fatias S. Esta contingência substitui apenas a indisponibilidade do Antigravity na integração da fatia: não dispensa o Claude quando exigido para Plano/GOAL, nem os pareceres de Antigravity e Claude para fechar qualquer portão.
+
+**Qwen permanece obrigatório:** reprovação por falha de leitura não equivale a aprovação. Mostre a evidência da falha, solicite nova rodada e obtenha parecer válido antes de integrar. Achado real crítico ou alto continua bloqueando, com o limite de ciclos das seções 4 e 8.
 
 - **Qwen:** `node "%USERPROFILE%/.claude/dz23-reviewers/qwen-review.mjs"`, com `--adversarial` quando couber. Saída `0` aprova, `1` bloqueia, `2` ou `3` é falha. Diff acima de 200 KB ou arquivo novo acima de 50 KB: divida.
 - **Antigravity:** `agy -p "<instrução fixa>" --mode plan --output-format json`, numa cópia feita com `git archive`, fora do repositório, com o patch gravado em arquivo. Só leitura; nunca `--dangerously-skip-permissions`. Sem veredito explícito, é falha.
