@@ -5,6 +5,8 @@ const builder = require("../../electron-builder.json");
 const { stackPaths } = require("./config");
 
 test("Windows empacotado resolve os serviços e arquivos staged em Resources/local-stack", () => {
+  assert.equal(builder.appId, "com.openlegalproducts.mike");
+  assert.equal(builder.productName, "DZ23 Jurídico.IA");
   const originalPlatform = process.platform;
   const originalResourcesPath = process.resourcesPath;
   const resourcesPath = path.join("C:\\dz23-test", "resources");
