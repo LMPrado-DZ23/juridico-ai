@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 
@@ -62,12 +62,12 @@ function PrecosPage() {
           <p className="mt-5 text-sm leading-6 text-slate-600">
             Não há preço, teste gratuito ou resultado comercial anunciado nesta página.
           </p>
-          <Link
-            to="/piloto"
+          <a
+            href="/piloto"
             className="mt-8 inline-flex min-h-11 items-center gap-2 bg-[#10263a] px-5 font-semibold text-white hover:bg-[#173b59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             Ver condições do piloto <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
+          </a>
         </div>
       </main>
     </PublicPageShell>

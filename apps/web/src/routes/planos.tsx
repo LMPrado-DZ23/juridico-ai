@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { PublicPageShell } from "@/components/public/PublicPageShell";
 
@@ -53,18 +53,18 @@ function PlanosPage() {
             Piloto e contratação
           </h2>
           <p className="mt-3 text-xl font-semibold text-[#10263a]">Sob consulta</p>
+          <a
+            href="/piloto"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 bg-[#10263a] px-5 font-semibold text-white hover:bg-[#173b59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          >
+            Ver condições do piloto <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </a>
           <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
             <li>O escopo é definido antes da ativação</li>
             <li>Limites e serviços informados na contratação</li>
             <li>Recursos sujeitos à implantação e aos serviços autorizados</li>
             <li>Revisão humana nas decisões sensíveis</li>
           </ul>
-          <Link
-            to="/piloto"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 bg-[#10263a] px-5 font-semibold text-white hover:bg-[#173b59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
-            Ver condições do piloto <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
         </section>
       </main>
     </PublicPageShell>

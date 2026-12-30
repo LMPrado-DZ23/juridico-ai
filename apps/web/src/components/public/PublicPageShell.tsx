@@ -13,7 +13,7 @@ const mobileLinks = [
 export function PublicPageShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -71,33 +71,33 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
           <div ref={menuRef} className="relative ml-auto md:hidden">
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-expanded={menuOpen}
-              aria-controls="public-mobile-navigation"
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="flex min-h-11 items-center border border-[#b9c7d5] px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            <details
+              open={menuOpen}
+              onToggle={(event) => setMenuOpen(event.currentTarget.open)}
             >
-              Menu
-            </button>
-            <nav
-              id="public-mobile-navigation"
-              hidden={!menuOpen}
-              aria-label="Navegação pública móvel"
-              className="absolute right-0 top-full z-50 mt-2 min-w-44 border border-[#d9dee5] bg-white p-2 shadow-md"
-            >
-              {mobileLinks.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-11 items-center px-3 text-sm hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+              <summary
+                ref={triggerRef}
+                className="flex min-h-11 cursor-pointer list-none items-center border border-[#b9c7d5] px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 [&::-webkit-details-marker]:hidden"
+              >
+                Menu
+              </summary>
+              <nav
+                id="public-mobile-navigation"
+                aria-label="Navegação pública móvel"
+                className="absolute right-0 top-full z-50 mt-2 min-w-44 border border-[#d9dee5] bg-white p-2 shadow-md"
+              >
+                {mobileLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-11 items-center px-3 text-sm hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </details>
           </div>
           <Link
             to="/piloto"
