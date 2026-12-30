@@ -75,7 +75,8 @@ def test_dedicated_role_can_write_only_simulation_and_cannot_write_real_domain(
             "DELETE FROM public.ap54a_real_domain",
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
-                conn.execute(statement, (uuid4(),))
+                params = () if statement.startswith("DELETE") else (uuid4(),)
+                conn.execute(statement, params)
             conn.rollback()
 
 
