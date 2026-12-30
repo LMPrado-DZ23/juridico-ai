@@ -11,9 +11,7 @@ from dz23_api.pdf_render import RenderedPage
 
 
 @pytest.mark.parametrize("falha_ocr", [False, True])
-def test_ocr_temporario_fica_ao_lado_do_documento_e_e_removido(
-    tmp_path, monkeypatch, falha_ocr
-):
+def test_ocr_temporario_fica_ao_lado_do_documento_e_e_removido(tmp_path, monkeypatch, falha_ocr):
     tenant_id, document_id = uuid4(), uuid4()
     source_path = tmp_path / str(tenant_id) / str(document_id) / "object"
     source_path.parent.mkdir(parents=True)
