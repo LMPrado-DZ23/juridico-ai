@@ -38,8 +38,8 @@ Copy-Item -LiteralPath (Join-Path $authPath 'gotrue-migrations') -Destination (J
 Copy-Item -LiteralPath (Join-Path $authPath 'LICENSE-GoTrue') -Destination (Join-Path $bin 'LICENSE-GoTrue')
 Copy-Item -LiteralPath (Join-Path $authPath 'gotrue-build.json') -Destination (Join-Path $bin 'gotrue-build.json')
 
-node (Join-Path $desktop 'scripts\fetch-service-notices.mjs') (Join-Path $bin 'notices') `
-    '17.12.0-1-edb' 'v14.12' 'v2.189.0' '4fa66ba71d8c55b5c95cd5635766ed8bbae6d96a'
+  node (Join-Path $desktop 'scripts\fetch-windows-service-notices.mjs') (Join-Path $bin 'notices') `
+    '17.12-1-edb' 'v14.12' 'v2.189.0' '4fa66ba71d8c55b5c95cd5635766ed8bbae6d96a'
 if ($LASTEXITCODE -ne 0) { throw 'Avisos de licença dos serviços não foram obtidos.' }
 
 foreach ($required in @(
