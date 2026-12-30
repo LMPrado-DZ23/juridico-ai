@@ -90,29 +90,20 @@ index e6c8db6..4235f3c 100644
 --- a/cmd/serve_cmd.go
 +++ b/cmd/serve_cmd.go
 @@ -5,11 +5,8 @@ import (
--	"net"
-+	"net"
--	"net/http"
-+	"net/http"
--	"sync"
-+	"sync"
+ 	"net"
+ 	"net/http"
+ 	"sync"
 -	"syscall"
--	"time"
-+	"time"
+ 	"time"
  
 -	"golang.org/x/sys/unix"
 -
--	"github.com/pkg/errors"
-+	"github.com/pkg/errors"
--	"github.com/sirupsen/logrus"
-+	"github.com/sirupsen/logrus"
--	"github.com/spf13/cobra"
-+	"github.com/spf13/cobra"
+ 	"github.com/pkg/errors"
+ 	"github.com/sirupsen/logrus"
+ 	"github.com/spf13/cobra"
 @@ -187,17 +184,7 @@ func serve(ctx context.Context) {
--		}
-+		}
--	}()
-+	}()
+ 		}
+ 	}()
  
 -	lc := net.ListenConfig{
 -		Control: func(network, address string, c syscall.RawConn) error {
@@ -126,6 +117,6 @@ index e6c8db6..4235f3c 100644
 -		},
 -	}
 +	lc := dz23ListenConfig()
-	listener, err := lc.Listen(ctx, "tcp", addr)
-	if err != nil {
+ 	listener, err := lc.Listen(ctx, "tcp", addr)
+ 	if err != nil {
  		log.WithError(err).Fatal("http server listen failed")
