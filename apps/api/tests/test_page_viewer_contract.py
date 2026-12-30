@@ -17,8 +17,15 @@ def test_page_view_contract_is_tenant_safe_and_explicit():
         ocr_confidence=1.0,
     )
     assert set(payload.model_dump()) == {
-        "case_id", "document_id", "page_id", "page_number", "document_name",
-        "status", "text_source", "text_content", "ocr_confidence",
+        "case_id",
+        "document_id",
+        "page_id",
+        "page_number",
+        "document_name",
+        "status",
+        "text_source",
+        "text_content",
+        "ocr_confidence",
     }
 
 
