@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** indicador oficial atual `0/209 MUST = 0,00%`. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-05 (prova em Windows limpo) após integração da AP-10 e AP-21 documental. AP-02, AP-03, AP-04, AP-05, AP-10 e AP-21 estão integradas provisoriamente na `fase/app`; AP-30 aguarda o gate desktop. G-BASE continua aberto até a prova funcional limpa do RQ-136, AP-06 e revisões humanas obrigatórias.
+**Fatia atual:** AP-05 (prova em Windows limpo) após integração da AP-10, AP-21 documental e AP-30 runtime. AP-02, AP-03, AP-04, AP-05, AP-10, AP-21 e AP-30 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até a prova funcional limpa do RQ-136, AP-06 e revisões humanas obrigatórias.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
@@ -15,7 +15,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | AP-05 Preparar empacotamento Windows | 🌗 integrada provisoriamente | PR #61, SHA `ab576e4a`; `fase/app` recebeu fast-forward e foi enviada no mesmo SHA. CI verde no Windows: serviços nativos `52770736608`, desktop `52770736662` (testes, instalador e auditoria), Backend gates `52770736879`. O pacote carrega PostgreSQL EDB, PostgREST, GoTrue e avisos de licença verificados; a prova RQ-136 em Windows limpo ainda não foi executada. | Qwen adversarial final aprovado; Antigravity indisponível em headless; Claude pendente. Não declarar AP-05/G-BASE homologados. |
 | AP-10 Progresso, extração, expansão e matriz | 🌗 integrada provisoriamente | PR #43, SHA `75fe155f`; `docs/MATRIZ_ACEITE.csv`, extrator/gerador/progresso implementados. Testes locais: `npm test -- --runInBand`, 75/75 PASS; `git diff --check` PASS; Qwen adversarial AP-10 r2 aprovado. CI no SHA: backend `52775186227`, serviços Windows `52775180439`, desktop Windows `52775180451`, todos PASS. A matriz oficial na SHA da fase retorna `0/209 MUST = 0,00%` e 15 motores sem declaração. | Antigravity indisponível em headless; Claude pendente. Não declarar AP-10/G-BASE homologados. |
 | AP-21b Preparação F0 documental | 🌗 integrada provisoriamente | PR #36, SHA `f36c9dcb`; cinco documentos F0 adicionados. Qwen adversarial aprovado; CI no SHA: backend `52778265959`/`52778259125`, serviços Windows `52778259149` e desktop `52778259119`, todos PASS. | Antigravity indisponível em headless; Claude pendente. Documentação não fecha G-BASE. |
-| AP-30 Runtime de workers | 🌗 em andamento | PR #42, SHA `1b824b09`; runtime limitado, rejeição de tipos desconhecidos, rollback transacional e continuação após falha implementados. Qwen adversarial aprovado sem achados; backend `52778961924` e serviços `52778949886` PASS; desktop `52778949966` ainda em execução. | Antigravity/Claude pendentes; não integrar antes do desktop PASS. |
+| AP-30 Runtime de workers | 🌗 integrada provisoriamente | PR #42, SHA `e40ffc40`; runtime limitado, rejeição de tipos desconhecidos, rollback transacional e continuação após falha implementados. Qwen adversarial aprovado sem achados; CI do código original: backend `52778961924`, serviços `52778949886`, desktop `52778949966` PASS; CI do merge documental `52781960520` PASS; teste focal com `uv run --project apps/api pytest apps/api/tests/test_worker_runtime.py`: 8 PASS. | Antigravity/Claude pendentes. Não declarar AP-30/G-BASE homologados. |
 
 ## Portões
 
