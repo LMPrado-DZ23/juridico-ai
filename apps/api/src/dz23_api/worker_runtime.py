@@ -7,10 +7,10 @@ from uuid import UUID
 import psycopg
 
 from .config import Settings
-from .page_inventory import claim_page_inventory, enumerate_page_inventory
-from .page_processing import claim_page_processing, process_page_job
+from .page_inventory import claim_page_inventory, enumerate_page_inventory, fail_page_inventory_job
+from .page_processing import claim_page_processing, fail_page_processing_job, process_page_job
 from .zip_extractor import extract_zip_job
-from .zip_jobs import claim_zip_job
+from .zip_jobs import claim_zip_job, fail_zip_job
 
 JobKind = Literal["zip", "page_inventory", "page_processing"]
 RunStatus = Literal["idle", "completed", "blocked", "failed"]
@@ -44,30 +44,45 @@ def run_worker_once(
         job = claim_zip_job(connection, tenant_id, worker_id, lease_seconds)
         if job is None:
             return WorkerResult(kind, "idle")
+        connection.execute("SAVEPOINT dz23_worker_job")
         try:
             count = extract_zip_job(connection, tenant_id, job, settings)
+            connection.execute("RELEASE SAVEPOINT dz23_worker_job")
             return WorkerResult(kind, "completed", job.job_id, f"{count} entrada(s)")
         except Exception as exc:
+            connection.execute("ROLLBACK TO SAVEPOINT dz23_worker_job")
+            fail_zip_job(connection, tenant_id, job, str(exc))
+            connection.execute("RELEASE SAVEPOINT dz23_worker_job")
             return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
 
     if kind == "page_inventory":
         job = claim_page_inventory(connection, tenant_id, worker_id, lease_seconds)
         if job is None:
             return WorkerResult(kind, "idle")
+        connection.execute("SAVEPOINT dz23_worker_job")
         try:
             count = enumerate_page_inventory(connection, tenant_id, job, settings)
+            connection.execute("RELEASE SAVEPOINT dz23_worker_job")
             return WorkerResult(kind, "completed", job.job_id, f"{count} página(s)")
         except Exception as exc:
+            connection.execute("ROLLBACK TO SAVEPOINT dz23_worker_job")
+            fail_page_inventory_job(connection, tenant_id, job, str(exc))
+            connection.execute("RELEASE SAVEPOINT dz23_worker_job")
             return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
 
     job = claim_page_processing(connection, tenant_id, worker_id, lease_seconds)
     if job is None:
         return WorkerResult(kind, "idle")
+    connection.execute("SAVEPOINT dz23_worker_job")
     try:
         outcome = process_page_job(connection, tenant_id, job, settings)
         status: RunStatus = "blocked" if outcome == "blocked_ocr" else "completed"
+        connection.execute("RELEASE SAVEPOINT dz23_worker_job")
         return WorkerResult(kind, status, job.job_id, outcome)
     except Exception as exc:
+        connection.execute("ROLLBACK TO SAVEPOINT dz23_worker_job")
+        fail_page_processing_job(connection, tenant_id, job, str(exc))
+        connection.execute("RELEASE SAVEPOINT dz23_worker_job")
         return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
 
 
@@ -81,7 +96,7 @@ def drain_worker(
     max_jobs: int = 100,
     lease_seconds: int = 300,
 ) -> list[WorkerResult]:
-    """Drena uma quantidade limitada, com uma transação independente por job."""
+    """Drena jobs com savepoint por execução e commit independente por job."""
 
     if max_jobs < 1:
         raise ValueError("max_jobs deve ser positivo")

@@ -173,3 +173,26 @@ def enumerate_page_inventory(
             (str(exc)[:1000], job.job_id, tenant_id, job.fencing_token),
         )
         raise
+
+
+def fail_page_inventory_job(
+    connection: psycopg.Connection,
+    tenant_id: uuid.UUID,
+    job: PageJobClaim,
+    error: str,
+) -> bool:
+    """Persiste somente a falha de uma claim ainda vigente."""
+
+    return (
+        connection.execute(
+            """
+            UPDATE f207_page_inventory_jobs
+            SET state = 'failed', lease_until = NULL, last_error = %s
+            WHERE id = %s AND tenant_id = %s AND state = 'leased'
+              AND fencing_token = %s
+            RETURNING id
+            """,
+            (error[:1000], job.job_id, tenant_id, job.fencing_token),
+        ).fetchone()
+        is not None
+    )
