@@ -2,7 +2,7 @@
 
 **Estado:** `IMPLEMENTED / LOCAL_VERIFIED / CI_PENDING / REVIEW_PENDING`.
 
-**SHA da fatia:** `3e4188fd0e610f1a93190c78c4a1d28fae4184e7`.
+**SHA da implementação:** `bd5b5b0fa431d83a4ed5f1a7607516fe56e98e28`.
 ## Entrega
 
 Esta fatia inventaria os lockfiles do repositório, produz CycloneDX 1.5,
