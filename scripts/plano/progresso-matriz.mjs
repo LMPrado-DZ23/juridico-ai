@@ -72,6 +72,9 @@ export function calcularProgresso(textoMatriz) {
       && !/^[0-9a-f]{40}$/i.test(registro.sha)) {
       erros.push(`${registro.id}: estado ${registro.estado} exige SHA de 40 caracteres.`);
     }
+    if (ESTADOS_VERIFICADOS.has(registro.estado) && !registro.evidencia.trim()) {
+      erros.push(`${registro.id}: estado ${registro.estado} exige evidência preenchida.`);
+    }
   }
   if (erros.length) throw new Error(erros.join("\n"));
   const verificados = must.filter((registro) => ESTADOS_VERIFICADOS.has(registro.estado));

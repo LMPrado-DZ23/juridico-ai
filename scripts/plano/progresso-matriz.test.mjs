@@ -30,6 +30,11 @@ test("não conta PASS sem SHA entregue", () => {
   assert.throws(() => calcularProgresso([cabecalho, linha(pass)].join("\n")), /exige SHA/);
 });
 
+test("não conta CI_VERIFIED sem evidência entregue", () => {
+  const ci = { ...base, estado: "CI_VERIFIED", sha: "a".repeat(40), evidencia: "" };
+  assert.throws(() => calcularProgresso([cabecalho, linha(ci)].join("\n")), /exige evidência/);
+});
+
 test("mantém requisito não verificado no denominador", () => {
   const first = { ...base, id: "RQ-1", estado: "PASS", sha: "a".repeat(40) };
   const second = { ...base, id: "RQ-2", motor: "NAO_DECLARADO" };
@@ -58,4 +63,10 @@ test("recusa campo CSV asado sem fechamento no EOF", () => {
     () => calcularProgresso(`${cabecalho}\nRQ-1,"aberto`),
     /Aspas não fechadas/,
   );
+});
+
+test("ignora linhas realmente vazias sem alterar a contagem", () => {
+  const pass = { ...base, estado: "PASS", sha: "a".repeat(40) };
+  const result = calcularProgresso([cabecalho, "", linha(pass), "", ""].join("\n"));
+  assert.equal(result.formula, "1/1 MUST");
 });
