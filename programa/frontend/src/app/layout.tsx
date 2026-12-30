@@ -37,7 +37,7 @@ export const metadata: Metadata = {
         card: "summary_large_image",
         title: "DZ23 Jurídico.IA",
         description:
-            "AI-powered legal document analysis and contract review platform.",
+            "Plataforma de inteligência jurídica com revisão humana e controle por empresa.",
         images: ["/link-image.jpg"],
     },
 };
