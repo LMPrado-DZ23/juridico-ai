@@ -6,36 +6,36 @@ import { Providers } from "@/app/components/providers";
 import { RouteMotion } from "@/app/components/RouteMotion";
 
 export const metadata: Metadata = {
-    metadataBase: new URL("https://app.mikeoss.com"),
-    title: "Mike - Legal AI Platform",
+    metadataBase: new URL("https://dz23juridico.com.br"),
+    title: "DZ23 Jurídico.IA",
     description:
-        "AI-powered legal document analysis and contract review platform.",
+        "Plataforma de inteligência jurídica com revisão humana e controle por empresa.",
     icons: {
         icon: [
-            { url: "/icon.svg", type: "image/svg+xml" },
+            { url: "/icon.png", type: "image/png" },
             { url: "/favicon.ico" },
         ],
         apple: "/apple-touch-icon.png",
     },
     openGraph: {
         type: "website",
-        url: "https://app.mikeoss.com",
-        siteName: "Mike",
-        title: "Mike - Legal AI Platform",
+        url: "https://dz23juridico.com.br",
+        siteName: "DZ23 Jurídico.IA",
+        title: "DZ23 Jurídico.IA",
         description:
-            "AI-powered legal document analysis and contract review platform.",
+            "Plataforma de inteligência jurídica com revisão humana e controle por empresa.",
         images: [
             {
                 url: "/link-image.jpg",
                 width: 1200,
                 height: 651,
-                alt: "Mike",
+                alt: "DZ23 Jurídico.IA",
             },
         ],
     },
     twitter: {
         card: "summary_large_image",
-        title: "Mike - Legal AI Platform",
+        title: "DZ23 Jurídico.IA",
         description:
             "AI-powered legal document analysis and contract review platform.",
         images: ["/link-image.jpg"],

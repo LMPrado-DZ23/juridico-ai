@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MikeIcon } from "@mike/ui";
 
 interface SiteLogoProps {
     size?: "sm" | "md" | "lg" | "xl";
@@ -18,34 +17,34 @@ export function SiteLogo({
 }: SiteLogoProps) {
     const landingHref =
         process.env.NODE_ENV === "production"
-            ? "https://mikeoss.com"
+            ? "https://dz23juridico.com.br"
             : "http://localhost:3000";
-    const sizeClasses = {
-        sm: "text-xl",
-        md: "text-2xl",
-        lg: "text-4xl",
-        xl: "text-6xl",
-    };
-
-    const iconSizes = {
-        sm: 20,
-        md: 22,
-        lg: 30,
-        xl: 48,
+    const logoWidths = {
+        sm: "w-[128px]",
+        md: "w-[164px]",
+        lg: "w-[228px]",
+        xl: "w-[320px]",
     };
 
     const logo = (
         <h1
-            className={`flex items-center gap-1.5 ${sizeClasses[size]} font-light font-serif ${
+            aria-label="DZ23 Jurídico.IA"
+            className={`flex items-center ${logoWidths[size]} ${
                 animate ? "sidebar-fade-in" : ""
             } ${className}`}
         >
-            <span
-                className={`inline-flex shrink-0 items-center leading-none ${iconClassName}`}
-            >
-                <MikeIcon size={iconSizes[size]} />
-            </span>
-            <span>Mike</span>
+            <img
+                src="/dz23-logo-light.png"
+                alt=""
+                aria-hidden="true"
+                className={`block h-auto w-full dark:hidden ${iconClassName}`}
+            />
+            <img
+                src="/dz23-logo-dark.png"
+                alt=""
+                aria-hidden="true"
+                className={`hidden h-auto w-full dark:block ${iconClassName}`}
+            />
         </h1>
     );
 
