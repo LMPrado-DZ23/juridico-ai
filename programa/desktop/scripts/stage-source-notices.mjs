@@ -9,7 +9,10 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const [destination, nativeNotices] = process.argv.slice(2);
 if (!destination || !nativeNotices) throw new Error("Usage: stage-source-notices.mjs APP_DIR NATIVE_NOTICES_DIR");
 const manifest = JSON.parse(await fs.readFile(path.join(nativeNotices, "sources.json"), "utf8"));
-if (manifest.formatVersion !== 1 || !Array.isArray(manifest.sources) || manifest.sources.length !== 5) {
+// macOS currently ships five notices (including its npm PostgreSQL
+// distributors); the Windows EDB stack ships the three notices that actually
+// correspond to its pinned binaries. Both manifests are valid and verified.
+if (manifest.formatVersion !== 1 || !Array.isArray(manifest.sources) || ![3, 5].includes(manifest.sources.length)) {
   throw new Error("Native service notices are missing; run local:fetch first");
 }
 for (const source of manifest.sources) {
