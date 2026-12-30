@@ -45,6 +45,26 @@ description = "Sentry scrubber unit-test fixture: a fake AWS access key id (the 
 regexes = ['''^AKIAABCDEFGHIJKLMNOP$''']
 
 [[allowlists]]
+description = "Historical synthetic fixtures and explicit redaction placeholders used by security tests and progress notes; value-only allowlist keeps new secrets in the same files detectable"
+regexes = [
+    '''^synthetic-secret-12345678901234567890$''',
+    '''^f2-04-reconcile-01$''',
+    '''^f2-02-idempotency-01$''',
+    '''^f2-02-idempotency-02$''',
+    '''^f2-02-cross-tenant-01$''',
+    '''^f2-02-invalid-name$''',
+    '''^f2-02-missing-part$''',
+    '''^f2-03-presign-01$''',
+    '''^RLS/isolamento$''',
+    '''^test-secret-that-is-long-enough-123456$''',
+    '''^abc123def456ghi$''',
+    '''^ghp_abcdefghijklmnopqrstuvwxyz123456$''',
+    '''^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\.abcdefghijklmnop$''',
+    '''^postgres://usuario:segredo123@host/db$''',
+    '''^REDACTED$''',
+]
+
+[[allowlists]]
 description = "scripts/local-secrets.test.sh fixture (first committed as cae936e57 on fix/hoogvliets-hardening-stack): a fake 64-hex DOWNLOAD_SIGNING_SECRET used to prove a real operator value is left alone; the branch since uses a low-entropy fixture, but the old blob stays in history"
 regexes = ['''^0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$''']
 

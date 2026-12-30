@@ -7,3 +7,4 @@
 | AP-00 | Antigravity | Valor não informado pelo provedor | Não informado | Duas tentativas sem parecer válido, ambas exit 3; custo não informado. |
 | AP-01 | Qwen qwen3.8-flash, terceira rodada | Não informado | Não informado | Aprovada no alvo 7236aa4; nova conferência das correções em andamento. |
 | AP-01 | Antigravity, duas tentativas | Não informado | Não informado | Sem parecer após timeout de 180 segundos em cada tentativa. |
+| AP-12 | Execução local do auditor de termos | N/A | Não consumido | O gate é determinístico e local; revisão externa ainda não executada nesta branch. |

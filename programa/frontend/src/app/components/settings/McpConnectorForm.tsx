@@ -63,7 +63,7 @@ export function McpConnectorForm({
         />
       </div>
       <div className="min-w-0">
-        <FieldLabel htmlFor={urlId}>URL endpoint</FieldLabel>
+        <FieldLabel htmlFor={urlId}>URL do serviço</FieldLabel>
         <FormTextInput
           id={urlId}
           value={draft.serverUrl}

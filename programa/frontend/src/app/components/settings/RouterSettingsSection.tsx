@@ -191,7 +191,7 @@ const ROUTER_SETTINGS: readonly {
   { provider: "xai", label: "xAI", loadCatalog: getXaiModels },
   {
     provider: "custom",
-    label: "OpenAI-compatible endpoint",
+    label: "Serviço compatível com OpenAI",
     loadCatalog: getCustomEndpointModels,
     catalogScope: (settings) => settings?.custom?.baseUrl,
   },
@@ -308,7 +308,7 @@ function RouterModelsSetting({
         if (!cancelled) {
           setCatalog([]);
           setError(
-            `${label}'s model list could not be loaded. You can still type a model ID.`,
+            `${label}: não foi possível carregar a lista de modelos. Você ainda pode digitar o identificador do modelo.`,
           );
         }
       });

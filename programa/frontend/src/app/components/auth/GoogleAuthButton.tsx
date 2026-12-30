@@ -10,10 +10,10 @@ import {
 
 const GOOGLE_ERROR_MESSAGES = {
     provider_disabled:
-        "Google sign-in is turned off for this workspace. Use your email and password instead.",
+        "A entrada com Google está desativada neste espaço. Use seu e-mail e sua senha.",
     oauth_provider_not_supported:
-        "Google sign-in is turned off for this workspace. Use your email and password instead.",
-    over_request_rate_limit: "Too many attempts. Wait a moment and try again.",
+        "A entrada com Google está desativada neste espaço. Use seu e-mail e sua senha.",
+    over_request_rate_limit: "Muitas tentativas. Aguarde um momento e tente novamente.",
 } as const;
 
 interface GoogleAuthButtonProps {
@@ -43,10 +43,10 @@ export function GoogleAuthButton({
             // never shown; the caller renders the classified text instead.
             onError(
                 describeError(error, {
-                    action: "continue with Google",
+                    action: "continuar com o Google",
                     codeMessages: GOOGLE_ERROR_MESSAGES,
                     fallback:
-                        "Unable to continue with Google. Try again, or log in with your email and password.",
+                        "Não foi possível continuar com o Google. Tente novamente ou entre com seu e-mail e sua senha.",
                 }),
             );
             setLoading(false);
@@ -65,7 +65,7 @@ export function GoogleAuthButton({
             onClick={() => void handleGoogleAuth()}
         >
             <GoogleIconUI className="h-4 w-4" />
-            {loading ? "Continuing…" : "Continue with Google"}
+            {loading ? "Continuando…" : "Continuar com o Google"}
         </PillButtonUI>
     );
 }

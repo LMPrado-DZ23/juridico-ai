@@ -54,13 +54,13 @@ function keySetting(
   }
   if (provider === "azure-foundry") {
     return {
-      label: "Azure AI Foundry resource name or endpoint",
+      label: "Nome do recurso ou endereço do Azure AI Foundry",
       placeholder:
         "contoso-foundry or https://contoso-foundry.services.ai.azure.com",
       savedValue: settings?.["azure-foundry"]?.endpoint ?? null,
       normalize: normalizeAzureFoundryEndpoint,
       invalidMessage:
-        "Enter a resource name, or an https endpoint on services.ai.azure.com, cognitiveservices.azure.com or openai.azure.com.",
+        "Informe um nome de recurso ou um endereço HTTPS em services.ai.azure.com, cognitiveservices.azure.com ou openai.azure.com.",
     };
   }
   if (provider === "vertex") {
@@ -80,16 +80,16 @@ function keySetting(
       savedValue: settings?.custom?.baseUrl ?? null,
       normalize: normalizeCustomBaseUrl,
       invalidMessage:
-        "Enter the endpoint's public https base URL, for example https://llm.example.com/v1.",
+        "Informe a URL HTTPS pública do serviço, por exemplo https://llm.example.com/v1.",
     };
   }
   return {
-    label: "Azure OpenAI resource name or endpoint",
+    label: "Nome do recurso ou endereço do Azure OpenAI",
     placeholder: "contoso-openai or https://contoso-openai.openai.azure.com",
     savedValue: settings?.azure?.endpoint ?? null,
     normalize: normalizeAzureEndpoint,
     invalidMessage:
-      "Enter a resource name, or an https endpoint on openai.azure.com, cognitiveservices.azure.com or services.ai.azure.com.",
+      "Informe um nome de recurso ou um endereço HTTPS em openai.azure.com, cognitiveservices.azure.com ou services.ai.azure.com.",
   };
 }
 

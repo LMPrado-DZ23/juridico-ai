@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MikeIcon } from "@mike/ui";
+import Image from "next/image";
 
 interface SiteLogoProps {
     size?: "sm" | "md" | "lg" | "xl";
@@ -17,35 +17,39 @@ export function SiteLogo({
     asLink = false,
 }: SiteLogoProps) {
     const landingHref =
-        process.env.NODE_ENV === "production"
-            ? "https://mikeoss.com"
-            : "http://localhost:3000";
-    const sizeClasses = {
-        sm: "text-xl",
-        md: "text-2xl",
-        lg: "text-4xl",
-        xl: "text-6xl",
-    };
-
-    const iconSizes = {
-        sm: 20,
-        md: 22,
-        lg: 30,
-        xl: 48,
+        process.env.NEXT_PUBLIC_DZ23_SITE_URL ?? "https://dz23juridico.com.br";
+    const logoWidths = {
+        sm: "w-[128px]",
+        md: "w-[164px]",
+        lg: "w-[228px]",
+        xl: "w-[320px]",
     };
 
     const logo = (
         <h1
-            className={`flex items-center gap-1.5 ${sizeClasses[size]} font-light font-serif ${
+            aria-label="DZ23 Jurídico.IA"
+            className={`flex items-center ${logoWidths[size]} ${
                 animate ? "sidebar-fade-in" : ""
             } ${className}`}
         >
-            <span
-                className={`inline-flex shrink-0 items-center leading-none ${iconClassName}`}
-            >
-                <MikeIcon size={iconSizes[size]} />
-            </span>
-            <span>Mike</span>
+            <Image
+                src="/dz23-logo-light.png"
+                alt=""
+                aria-hidden="true"
+                width={1954}
+                height={455}
+                priority
+                className={`block h-auto w-full dark:hidden ${iconClassName}`}
+            />
+            <Image
+                src="/dz23-logo-dark.png"
+                alt=""
+                aria-hidden="true"
+                width={1954}
+                height={455}
+                priority
+                className={`hidden h-auto w-full dark:block ${iconClassName}`}
+            />
         </h1>
     );
 

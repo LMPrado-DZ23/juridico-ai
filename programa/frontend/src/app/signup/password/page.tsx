@@ -32,7 +32,7 @@ import {
 } from "@/app/lib/userFacingError";
 
 const LINK_UNUSABLE =
-    "This confirmation link is invalid or has expired. Sign up again to get a new one.";
+    "Este link de confirmação é inválido ou expirou. Crie a conta novamente para receber outro.";
 
 /** The shared auth table with this screen's deltas: a session-shaped
  *  failure here means the confirmation link can no longer be used. */
@@ -74,7 +74,7 @@ export default function SignupPasswordPage() {
                 // A 401 means the link is spent; a dropped connection does
                 // not, so it keeps its own message.
                 const described = describeError(caught, {
-                    action: "check your confirmation link",
+                    action: "verificar seu link de confirmação",
                     fallback: LINK_UNUSABLE,
                 });
                 setLinkError(
@@ -104,7 +104,7 @@ export default function SignupPasswordPage() {
             return;
         }
         if (password !== confirmPassword) {
-            setError("Passwords do not match.");
+            setError("As senhas não coincidem.");
             return;
         }
 
@@ -117,9 +117,9 @@ export default function SignupPasswordPage() {
             router.replace("/onboarding/profile");
         } catch (caught) {
             const described = describeError(caught, {
-                action: "set your password",
+                action: "definir sua senha",
                 codeMessages: SET_PASSWORD_ERROR_MESSAGES,
-                fallback: "Unable to set your password. Try again.",
+                fallback: "Não foi possível definir sua senha. Tente novamente.",
             });
             setFailure(described);
             setError(described.message);
@@ -138,16 +138,16 @@ export default function SignupPasswordPage() {
                         <div>
                             <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
                             <h1 className="mt-4 font-serif text-2xl font-medium text-gray-950">
-                                Confirming your email...
+                                Confirmando seu e-mail…
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                This should only take a moment.
+                                Isso deve levar apenas alguns instantes.
                             </p>
                         </div>
                     ) : linkError ? (
                         <div>
                             <h1 className="font-serif text-2xl font-medium text-gray-950">
-                                Confirmation link unavailable
+                                Link de confirmação indisponível
                             </h1>
                             <p className="mt-3 text-sm leading-relaxed text-gray-600">
                                 {linkError}
@@ -160,16 +160,16 @@ export default function SignupPasswordPage() {
                                     className: "mt-6",
                                 })}
                             >
-                                Sign up again
+                                Criar conta novamente
                             </Link>
                         </div>
                     ) : (
                         <>
                             <h1 className="font-serif text-2xl font-medium text-gray-950">
-                                Choose a password
+                                Escolha uma senha
                             </h1>
                             <p className="mt-2 text-sm text-gray-500">
-                                Your email address is confirmed. Use at least{" "}
+                                Seu e-mail foi confirmado. Use pelo menos{" "}
                                 {MIN_PASSWORD_LENGTH} characters.
                             </p>
                             <form
@@ -178,7 +178,7 @@ export default function SignupPasswordPage() {
                             >
                                 <div>
                                     <FieldLabel htmlFor="password">
-                                        Password
+                                        Senha
                                     </FieldLabel>
                                     <InputUI
                                         id="password"
@@ -194,7 +194,7 @@ export default function SignupPasswordPage() {
                                 </div>
                                 <div>
                                     <FieldLabel htmlFor="confirmPassword">
-                                        Confirm password
+                                        Confirmar senha
                                     </FieldLabel>
                                     <InputUI
                                         id="confirmPassword"
@@ -220,11 +220,11 @@ export default function SignupPasswordPage() {
                                             <a
                                                 href={supportMailtoFor(
                                                     failure,
-                                                    "Failed to set a password after confirming an email address.",
+                                                    "Não foi possível definir a senha depois da confirmação do e-mail.",
                                                 )}
                                                 className="ml-2 underline underline-offset-2"
                                             >
-                                                Contact support
+                                                Falar com o suporte
                                             </a>
                                         )}
                                     </div>
@@ -239,8 +239,8 @@ export default function SignupPasswordPage() {
                                     className="w-full"
                                 >
                                     {loading
-                                        ? "Setting password..."
-                                        : "Set password"}
+                                        ? "Definindo senha…"
+                                        : "Definir senha"}
                                 </PillButtonUI>
                             </form>
                         </>

@@ -39,23 +39,23 @@ export default function SupportPage() {
     }[] = [
         {
             value: "bug",
-            label: "Bug Report",
-            description: "Report something that isn't working",
+            label: "Relatar problema",
+            description: "Avise sobre algo que não está funcionando",
         },
         {
             value: "feature",
-            label: "Feature Request",
-            description: "Suggest a new feature or improvement",
+            label: "Sugerir melhoria",
+            description: "Sugira uma nova função ou melhoria",
         },
         {
             value: "question",
-            label: "Question",
-            description: "Ask a question about using Mike",
+            label: "Dúvida",
+            description: "Faça uma pergunta sobre o uso do programa",
         },
         {
             value: "other",
-            label: "Other",
-            description: "General feedback or other inquiries",
+            label: "Outro assunto",
+            description: "Envie uma opinião ou outra solicitação",
         },
     ];
 
@@ -88,7 +88,7 @@ export default function SupportPage() {
                     new Error(
                         typeof body.detail === "string"
                             ? body.detail
-                            : "Support request failed",
+                            : "A solicitação ao suporte falhou",
                     ),
                     {
                         status: response.status,
@@ -104,9 +104,9 @@ export default function SupportPage() {
             console.error("Error submitting feedback:", err);
             setError(
                 describeError(err, {
-                    action: "send your message",
+                    action: "enviar sua mensagem",
                     fallback:
-                        "Mike couldn't send your message. Try again, or email us directly.",
+                        "Não foi possível enviar sua mensagem. Tente novamente ou escreva diretamente para nós.",
                 }),
             );
         } finally {
@@ -124,16 +124,16 @@ export default function SupportPage() {
                         </div>
                     </div>
                     <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                        Thank you for helping us improve.
+                        Obrigado por ajudar a melhorar o programa.
                     </h2>
                     <p className="text-gray-600 mb-6">
-                        We will get in touch with you soon via email.
+                        Entraremos em contato com você em breve por e-mail.
                     </p>
                     <button
                         onClick={() => router.push("/")}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm"
                     >
-                        Back to Home
+                        Voltar ao início
                     </button>
                 </div>
             </div>
@@ -147,7 +147,7 @@ export default function SupportPage() {
                 <div className="flex-shrink-0 pt-6 md:pt-10 pb-0">
                     <div className="mb-5">
                         <h1 className="text-4xl font-medium font-eb-garamond text-gray-900 mb-3">
-                            Support
+                            Suporte
                         </h1>
                     </div>
                 </div>
@@ -159,7 +159,7 @@ export default function SupportPage() {
                             {/* Feedback Type Selection */}
                             <div>
                                 <FieldLabel as="p">
-                                    What can we help you with?
+                                    Em que podemos ajudar?
                                 </FieldLabel>
                                 <div className="grid grid-cols-2 gap-3">
                                     {feedbackTypes.map((type) => (
@@ -196,7 +196,7 @@ export default function SupportPage() {
                             {feedbackType === "bug" && (
                                 <div>
                                     <FieldLabel htmlFor="link">
-                                        Link to issue (optional)
+                                        Link do problema (opcional)
                                     </FieldLabel>
                                     <input
                                         type="url"
@@ -209,10 +209,10 @@ export default function SupportPage() {
                                         className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
                                     />
                                     <p className="text-xs text-gray-500 mt-1">
-                                        If the bug is in a chat, mouseover the
-                                        chat in the sidebar, click the dots,
-                                        then click share and paste the link
-                                        here.
+                                        Se o problema estiver em uma conversa,
+                                        passe o mouse sobre ela na barra lateral,
+                                        abra o menu, escolha compartilhar e cole
+                                        o link aqui.
                                     </p>
                                 </div>
                             )}
@@ -220,7 +220,7 @@ export default function SupportPage() {
                             {/* Subject */}
                             <div>
                                 <FieldLabel htmlFor="subject">
-                                    Subject
+                                    Assunto
                                 </FieldLabel>
                                 <input
                                     type="text"
@@ -235,13 +235,13 @@ export default function SupportPage() {
                             {/* Message */}
                             <div>
                                 <FieldLabel htmlFor="message">
-                                    Message
+                                    Mensagem
                                 </FieldLabel>
                                 <textarea
                                     id="message"
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
-                                    placeholder="Please describe your question, issue, or suggestion in detail..."
+                                    placeholder="Descreva sua dúvida, problema ou sugestão com detalhes…"
                                     rows={5}
                                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none"
                                     required
@@ -251,7 +251,7 @@ export default function SupportPage() {
                             {/* Email Display (if logged in) */}
                             {user?.email && (
                                 <div className="text-sm text-gray-500">
-                                    We&apos;ll respond to:{" "}
+                                Responderemos para:{" "}
                                     <span className="font-medium">
                                         {user.email}
                                     </span>
@@ -265,7 +265,7 @@ export default function SupportPage() {
                                     title={error.title}
                                     message={error.message}
                                     onDismiss={() => setError(null)}
-                                    dismissLabel="Dismiss warning"
+                                    dismissLabel="Fechar aviso"
                                     actions={
                                         <a
                                             href={supportMailtoFor(
@@ -274,7 +274,7 @@ export default function SupportPage() {
                                             )}
                                             className={noticeActionClassName()}
                                         >
-                                            Email support directly
+                                            Escrever diretamente para o suporte
                                         </a>
                                     }
                                 />
@@ -293,12 +293,12 @@ export default function SupportPage() {
                                 {isSubmitting ? (
                                     <>
                                         <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                        <span>Sending...</span>
+                                        <span>Enviando…</span>
                                     </>
                                 ) : (
                                     <>
                                         <Send className="h-4 w-4" />
-                                        <span>Submit</span>
+                                        <span>Enviar</span>
                                     </>
                                 )}
                             </button>

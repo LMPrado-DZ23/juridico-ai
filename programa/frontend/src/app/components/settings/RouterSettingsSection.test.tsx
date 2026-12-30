@@ -596,7 +596,7 @@ describe("RouterSettingsSection with Amazon Bedrock configured", () => {
         getBedrockModels.mockRejectedValue(new Error("provider failure"));
         updateRouterModels.mockResolvedValue(true);
         render(<RouterSettingsSection />);
-        await screen.findByText(/Amazon Bedrock's model list could not be loaded/);
+        await screen.findByText(/Amazon Bedrock: não foi possível carregar a lista de modelos/);
         const input = screen.getByRole("combobox", { name: "Amazon Bedrock models" });
         fireEvent.change(input, { target: { value: "custom-profile" } });
         fireEvent.keyDown(input, { key: "Enter" });
@@ -669,7 +669,7 @@ describe("RouterSettingsSection with Vertex AI, xAI and a custom endpoint config
         render(<RouterSettingsSection provider="custom" />);
         expect(
             await screen.findByText(
-                "OpenAI-compatible endpoint's model list could not be loaded. You can still type a model ID.",
+                "Serviço compatível com OpenAI: não foi possível carregar a lista de modelos. Você ainda pode digitar o identificador do modelo.",
             ),
         ).toBeVisible();
         const input = screen.getByPlaceholderText("e.g. my-model");

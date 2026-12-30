@@ -26,9 +26,9 @@ vi.mock("@/app/components/site-logo", () => ({
 
 async function submitPassword(password: string, confirmation = password) {
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText("Password"), password);
-    await user.type(screen.getByLabelText("Confirm password"), confirmation);
-    await user.click(screen.getByRole("button", { name: "Set password" }));
+    await user.type(await screen.findByLabelText("Senha"), password);
+    await user.type(screen.getByLabelText("Confirmar senha"), confirmation);
+    await user.click(screen.getByRole("button", { name: "Definir senha" }));
 }
 
 describe("SignupPasswordPage", () => {
@@ -61,14 +61,14 @@ describe("SignupPasswordPage", () => {
 
         expect(
             await screen.findByRole("heading", {
-                name: "Confirmation link unavailable",
+                name: "Link de confirmação indisponível",
             }),
         ).toBeVisible();
-        expect(screen.getByRole("link", { name: "Sign up again" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Criar conta novamente" })).toHaveAttribute(
             "href",
             "/signup",
         );
-        expect(screen.queryByLabelText("Password")).toBeNull();
+        expect(screen.queryByLabelText("Senha")).toBeNull();
     });
 
     it("says the server is unreachable rather than blaming the link", async () => {
@@ -81,13 +81,13 @@ describe("SignupPasswordPage", () => {
     });
 
     it.each([
-        ["short", "short", "Password must be at least 10 characters."],
+        ["short", "short", "A senha precisa ter pelo menos 10 caracteres."],
         [
             "x".repeat(73),
             "x".repeat(73),
-            "Password must be at most 72 UTF-8 bytes. Accented characters and emoji can use more than one byte.",
+            "A senha pode ter no máximo 72 bytes em UTF-8. Caracteres acentuados e emojis podem usar mais de um byte.",
         ],
-        ["correct-horse-battery", "correct-horse-battery!", "Passwords do not match."],
+        ["correct-horse-battery", "correct-horse-battery!", "As senhas não coincidem."],
     ])("refuses an unusable password before calling the API", async (password, confirmation, shown) => {
         render(<SignupPasswordPage />);
 
@@ -110,9 +110,9 @@ describe("SignupPasswordPage", () => {
         await submitPassword("correct-horse-battery");
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
-            /Choose a stronger password/,
+            /Escolha uma senha mais forte/,
         );
         expect(replace).not.toHaveBeenCalled();
-        expect(screen.getByRole("button", { name: "Set password" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Definir senha" })).toBeEnabled();
     });
 });
