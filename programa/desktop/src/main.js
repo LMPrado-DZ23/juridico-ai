@@ -35,6 +35,14 @@ function isShellPage(url) {
     return shellPageUrls.has(parsed.href);
   } catch { return false; }
 }
+function isLocalBootPage(url) {
+  try {
+    const parsed = new URL(url);
+    parsed.search = "";
+    parsed.hash = "";
+    return parsed.href === pathToFileURL(LOCAL_BOOT_PAGE).href;
+  } catch { return false; }
+}
 const PING_TIMEOUT_MS = 3_000;
 const PROBE_TIMEOUT_MS = 5_000;
 
@@ -677,12 +685,12 @@ async function startLocalAndLoad() {
         lastLocalStatus = msg;
         win?.webContents.send("mike:local-status", msg);
       });
-      if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
+      if (win && isLocalBootPage(win.webContents.getURL())) {
         await win.loadURL(LOCAL_FRONTEND_URL);
       }
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
-      if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
+      if (win && isLocalBootPage(win.webContents.getURL())) {
         await loadShellPage(LOCAL_BOOT_PAGE, { query: { failed: "1" } });
       }
     } finally {
