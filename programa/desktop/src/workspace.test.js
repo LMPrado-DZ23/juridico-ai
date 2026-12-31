@@ -6,10 +6,11 @@ const hosted = "https://app.mikeoss.com";
 const firm = "https://mike.firm.example";
 
 test("Windows opens the local workspace even without bundled services or with legacy settings", () => {
-  for (const settings of [{}, { mode: "remote", serverUrl: firm }]) {
+  for (const settings of [{}, { mode: "local", serverUrl: firm }, { serverUrl: firm }]) {
     assert.equal(workspaceMode(settings, [], null, false, true), "local");
     assert.equal(workspaceMode(settings, ["--local"], null, false, true), "local");
   }
+  assert.equal(workspaceMode({ mode: "remote", serverUrl: firm }, [], null, false, true), "remote");
   assert.equal(workspaceMode({}, [], "http://localhost:3000", false, true), "remote");
 });
 

@@ -23,6 +23,7 @@ function selfHostedServerUrl(value) {
 // --pi, --pi-preview) count as no choice.
 function workspaceMode(settings, argv, serverOverride, fullWorkspaceAvailable, windowsLocal = false) {
   if (serverOverride) return "remote";
+  if (windowsLocal && settings.mode === "remote" && selfHostedServerUrl(settings.serverUrl)) return "remote";
   if (windowsLocal) return "local";
   const onThisComputer = fullWorkspaceAvailable ? "local" : "connect";
   if (argv.includes("--local")) return onThisComputer;

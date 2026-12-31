@@ -78,10 +78,20 @@
         <div class="spinner"></div>
         <h1>Iniciando o programa neste computador</h1>
         <div id="status">Preparando a área de trabalho…</div>
+        <button id="retry" hidden type="button">Tentar novamente</button>
     </main>
     <script>
       window.mikeDesktop.onLocalStatus((msg) => {
         document.getElementById("status").textContent = msg;
+        const failed = msg.startsWith("Não foi possível iniciar os serviços locais.");
+        document.querySelector(".spinner").hidden = failed;
+        document.getElementById("retry").hidden = !failed;
+      });
+      document.getElementById("retry").addEventListener("click", () => {
+        document.querySelector(".spinner").hidden = false;
+        document.getElementById("retry").hidden = true;
+        document.getElementById("status").textContent = "Preparando a área de trabalho…";
+        window.mikeDesktop.retry();
       });
     </script>
   </body>
