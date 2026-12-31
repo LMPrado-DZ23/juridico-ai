@@ -21,8 +21,9 @@ function selfHostedServerUrl(value) {
 // and a saved self-hosted server reopens with its existing login session.
 // Settings and flags left by the earlier standalone assistant (mode "pi",
 // --pi, --pi-preview) count as no choice.
-function workspaceMode(settings, argv, serverOverride, fullWorkspaceAvailable) {
+function workspaceMode(settings, argv, serverOverride, fullWorkspaceAvailable, windowsLocal = false) {
   if (serverOverride) return "remote";
+  if (windowsLocal) return "local";
   const onThisComputer = fullWorkspaceAvailable ? "local" : "connect";
   if (argv.includes("--local")) return onThisComputer;
   const remote = settings.mode === "remote" || settings.mode === undefined;

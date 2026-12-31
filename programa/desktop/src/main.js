@@ -75,7 +75,8 @@ const serverUrlOverride = () => {
 };
 
 let launchFlags = process.argv;
-const currentMode = () => workspaceMode(loadSettings(), launchFlags, serverUrlOverride(), localStackAvailable());
+// On Windows the DZ23 workspace is local even when its components need repair.
+const currentMode = () => workspaceMode(loadSettings(), launchFlags, serverUrlOverride(), localStackAvailable(), isWindows);
 
 function chooseWorkspace(settings) {
   // An explicit choice in the app supersedes the launcher's --local.
@@ -682,7 +683,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
-        await showConnectPage("O espaço de trabalho local do DZ23 não pôde iniciar. Consulte os registros locais do serviço.");
+        win.webContents.send("mike:local-status", "Não foi possível iniciar os serviços locais. Verifique a instalação do DZ23 e tente abrir o programa novamente.");
       }
     } finally {
       localBootInFlight = null;
