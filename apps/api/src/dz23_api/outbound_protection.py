@@ -96,9 +96,6 @@ _ADDRESS = re.compile(
 _NAMED_FIELD = re.compile(
     r"(?im)^(?P<label>nome|parte|autor|r[eé]u|v[ií]tima|cliente)\s*:\s*(?P<value>[^\n,;]{2,80})"
 )
-_PERSONAL_MARKER = re.compile(
-    r"(?i)\b(?:cpf|cnpj|rg|oab|e-?mail|telefone|celular|conta|cart[aã]o)\b"
-)
 _STRUCTURED_RESIDUALS = (
     _CPF,
     _CNPJ,
