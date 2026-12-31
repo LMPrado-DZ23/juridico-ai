@@ -78,10 +78,22 @@
         <div class="spinner"></div>
         <h1>Iniciando o programa neste computador</h1>
         <div id="status">Preparando a área de trabalho…</div>
+        <button id="retry" hidden type="button">Tentar novamente</button>
     </main>
     <script>
       window.mikeDesktop.onLocalStatus((msg) => {
         document.getElementById("status").textContent = msg;
+      });
+      if (new URLSearchParams(location.search).get("failed") === "1") {
+        document.querySelector(".spinner").hidden = true;
+        document.getElementById("retry").hidden = false;
+        document.getElementById("status").textContent = "Não foi possível iniciar os serviços locais. Verifique a instalação do DZ23 e tente novamente.";
+      }
+      document.getElementById("retry").addEventListener("click", () => {
+        document.querySelector(".spinner").hidden = false;
+        document.getElementById("retry").hidden = true;
+        document.getElementById("status").textContent = "Preparando a área de trabalho…";
+        window.mikeDesktop.retry();
       });
     </script>
   </body>
