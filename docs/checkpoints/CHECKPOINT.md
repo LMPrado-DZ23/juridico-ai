@@ -1,7 +1,7 @@
 # CHECKPOINT — DZ23 Jurídico.IA
 
 **Produto inteiro:** indicador oficial atual `0/209 MUST = 0,00%`. **Etapa atual:** 0, programa abrindo no Windows (G-BASE).
-**Fatia atual:** AP-40 (fatos, alegações e provas) após integração da AP-10, AP-21 documental, AP-30 runtime, AP-32 visualizador e AP-40. AP-31 e AP-33 estão prontas em branches, mas aguardam CI Windows não congelado; AP-34 está em PR separado com backend verde e gates Windows congelados. AP-02, AP-03, AP-04, AP-05, AP-10, AP-21, AP-30, AP-32 e AP-40 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até RQ-136, AP-06 e revisões humanas obrigatórias.
+**Fatia atual:** AP-41 (busca autorizada em casos) após integração da AP-10, AP-21 documental, AP-30 runtime, AP-32 visualizador, AP-40 e AP-41. AP-31 e AP-33 estão prontas em branches, mas aguardam CI Windows não congelado; AP-34 está em PR separado com backend verde e gates Windows congelados. AP-02, AP-03, AP-04, AP-05, AP-10, AP-21, AP-30, AP-32, AP-40 e AP-41 estão integradas provisoriamente na `fase/app`; G-BASE continua aberto até RQ-136, AP-06 e revisões humanas obrigatórias.
 
 Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em andamento · ✅ pronta · ⚠️ atenção · ❌ falhou · 🟣 espera o dono.
 
@@ -21,6 +21,7 @@ Uma linha por fatia. Detalhe fica no PR. Símbolos: ⬜ não começou · 🌗 em
 | AP-33 Inventário de documentos | 🌗 pronta na branch, não integrada | Branch `fatia/ap-33-inventario`, SHA `43bfa1dc`; testes locais `11 passed`, Ruff PASS; backend `52787820233` e serviços `52787808720` PASS. Desktop `52790609335` congelou e foi cancelado; não há CI_VERIFIED desktop no SHA. | Qwen adversarial aprovado; Antigravity/Claude pendentes. Integração bloqueada pelo gate Windows. |
 | AP-34 Defesa contra instruções escondidas | 🌗 PR aberto, não integrado | PR #41, SHA `81e3ce48`; testes locais `3 passed`, Ruff PASS; Qwen adversarial APROVADO sem achados. Backend anterior da fatia PASS; os runs Windows `52791968117` e `52791968308` ficaram congelados e foram cancelados. | Antigravity/Claude pendentes. Não integrar sem CI Windows verificável. |
 | AP-40 Fatos, alegações e provas com fonte | 🌗 integrada provisoriamente | PR #62, SHA `ac30c6db`; somente `apps/api/src/dz23_api/ap40_facts.py` e teste correspondente; `16 passed`, Ruff PASS; CI PR `52797060145` PASS. Contrato exige referência de folha, revisão humana, isolamento tenant/caso, coleções sem mutação in-place, IDs únicos, vínculos não duplicados e sem órfãos. | Qwen adversarial do escopo: APROVADO, nenhum achado no código da fatia; arquivos sensíveis/binários não foram enviados ao revisor. Antigravity/Claude pendentes; integração provisória não fecha G-APP-2. |
+| AP-41 Busca autorizada em casos | 🌗 integrada provisoriamente | PR #63, SHA `38414363`; busca pura limitada a casos permitidos pela identidade, tenant e papel, sem termo na URL; `12 passed`, Ruff/formatação PASS; CI PR `53017864885` PASS. | Qwen adversarial APROVADO sem achados; Antigravity/Claude pendentes; integração provisória não fecha G-APP-2. |
 
 ## Portões
 
@@ -40,7 +41,7 @@ O dono autorizou RQ-139 (papel timbrado), MUST G-APP-3, AP-80b S após AP-80, so
 
 ## Previsão revisada por dia
 
-Avaliação de 30/12/2026: AP-40 integrada provisoriamente na `fase/app` no SHA `ac30c6db`; CI do PR `52797060145` PASS e matriz oficial executada com `node scripts/plano/progresso-matriz.mjs docs/MATRIZ_ACEITE.csv`: **0/209 MUST = 0,00%**, 15 declarações de motor ausentes. Estimativa de dias corridos restantes para a missão inteira: **não calculável com evidência atual**; referência vigente da Etapa 0 permanece 10 dias de trabalho [H], confiança baixa. Para o próximo portão G-BASE: **não calculável**, pois AP-31/AP-33/AP-34 dependem de novos runs Windows e RQ-136 depende de máquina limpa/dono. Risco principal: runners Windows congelando sem atualização, revisões Antigravity/Claude pendentes e prova funcional do programa ainda não executada pelo dono.
+Avaliação de 31/12/2026: AP-41 integrada provisoriamente na `fase/app` no SHA `38414363`; CI do PR `53017864885` PASS e matriz oficial permanece **0/209 MUST = 0,00%**, com 15 declarações de motor ausentes. Estimativa de dias corridos restantes para a missão inteira: **não calculável com evidência atual**; referência vigente da Etapa 0 permanece 10 dias de trabalho [H], confiança baixa. Para o próximo portão G-BASE: **não calculável**, pois AP-31/AP-33/AP-34 dependem de novos runs Windows e RQ-136 depende de máquina limpa/dono. Risco principal: runners Windows congelando sem atualização, revisões Antigravity/Claude pendentes e prova funcional do programa ainda não executada pelo dono.
 
 Em cada checkpoint, informar data da avaliação, percentual oficial com numerador/denominador e SHA, estimativa de dias corridos restantes para a missão inteira e para o próximo portão, confiança e principal risco. Recalcular com avanço e dependências reais, sem descontar dias automaticamente. Uma estimativa parcial nunca será apresentada como prazo do projeto inteiro.
 
