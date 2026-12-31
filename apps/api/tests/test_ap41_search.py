@@ -134,6 +134,17 @@ def test_search_term_never_enters_navigation_url():
     assert build_search_url() == "/busca"
 
 
+def test_snippet_preserves_original_positions_when_casefold_expands_unicode():
+    results = search_pages(
+        actor=_actor(),
+        cases=_cases(),
+        pages=(SearchPage(CASE_A, TENANT_A, 4, "O dano ß material consta na prova."),),
+        term="SS MATERIAL",
+    )
+    assert len(results) == 1
+    assert "ß material" in results[0].snippet
+
+
 def test_search_handles_ten_thousand_synthetic_pages_without_cross_scope_results():
     pages = tuple(
         SearchPage(

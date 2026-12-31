@@ -102,12 +102,22 @@ def _case_scope(
 
 
 def _snippet(text: str, term: str, *, radius: int = 80) -> str:
-    folded_text = text.casefold()
-    index = folded_text.find(term.casefold())
+    folded_parts: list[str] = []
+    folded_offsets: list[int] = []
+    for original_index, character in enumerate(text):
+        folded_character = character.casefold()
+        folded_parts.append(folded_character)
+        folded_offsets.extend([original_index] * len(folded_character))
+    folded_text = "".join(folded_parts)
+    folded_term = term.casefold()
+    index = folded_text.find(folded_term)
     if index < 0:
         return text[: radius * 2].strip()
-    start = max(0, index - radius)
-    end = min(len(text), index + len(term) + radius)
+    match_end = index + len(folded_term)
+    original_start = folded_offsets[index]
+    original_end = folded_offsets[match_end - 1] + 1
+    start = max(0, original_start - radius)
+    end = min(len(text), original_end + radius)
     prefix = "…" if start else ""
     suffix = "…" if end < len(text) else ""
     return f"{prefix}{text[start:end].strip()}{suffix}"
