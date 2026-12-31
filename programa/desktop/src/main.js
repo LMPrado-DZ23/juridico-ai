@@ -683,7 +683,7 @@ async function startLocalAndLoad() {
     } catch (err) {
       console.error("[mike-desktop] local stack failed", err);
       if (win && win.webContents.getURL() === pathToFileURL(LOCAL_BOOT_PAGE).href) {
-        win.webContents.send("mike:local-status", "Não foi possível iniciar os serviços locais. Verifique a instalação do DZ23 e tente abrir o programa novamente.");
+        await loadShellPage(LOCAL_BOOT_PAGE, { query: { failed: "1" } });
       }
     } finally {
       localBootInFlight = null;

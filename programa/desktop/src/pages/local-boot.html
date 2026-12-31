@@ -83,10 +83,12 @@
     <script>
       window.mikeDesktop.onLocalStatus((msg) => {
         document.getElementById("status").textContent = msg;
-        const failed = msg.startsWith("Não foi possível iniciar os serviços locais.");
-        document.querySelector(".spinner").hidden = failed;
-        document.getElementById("retry").hidden = !failed;
       });
+      if (new URLSearchParams(location.search).get("failed") === "1") {
+        document.querySelector(".spinner").hidden = true;
+        document.getElementById("retry").hidden = false;
+        document.getElementById("status").textContent = "Não foi possível iniciar os serviços locais. Verifique a instalação do DZ23 e tente novamente.";
+      }
       document.getElementById("retry").addEventListener("click", () => {
         document.querySelector(".spinner").hidden = false;
         document.getElementById("retry").hidden = true;
