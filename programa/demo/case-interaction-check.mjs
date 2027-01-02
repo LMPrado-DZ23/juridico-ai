@@ -35,5 +35,17 @@ try {
   assert.match(await p.locator("main").innerText(),/Peça aprovada/);
   await action("caso-word").click();
   assert.match(await p.locator("main").innerText(),/Exportação simulada/);
+  const searchRoute=async r=>{
+    await p.keyboard.press("Control+k");
+    await p.locator('.modal [data-route="'+r+'"]').click();
+  };
+  await searchRoute("caso/pedidos");
+  for(let i=0;i<4;i++) await action("caso-pedido:"+i).click();
+  await searchRoute("caso/peca");
+  const selected=p.getByRole("list",{name:"Pedidos selecionados"});
+  assert.match(await selected.innerText(),/Indenização pelos alimentos perdidos/);
+  assert.doesNotMatch(await selected.innerText(),/Devolver o valor pago pelo refrigerador/);
+  await searchRoute("pronta");
+  assert.match(await p.locator("main").innerText(),/ainda não aprovada/);
   console.log("AP-19b Electron PASS: citações, confirmação, cancelamento e exportação simulada.");
 } finally { await app.close(); }
