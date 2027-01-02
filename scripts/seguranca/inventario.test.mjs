@@ -99,6 +99,38 @@ test('npm usa somente seleção permissiva catalogada para versão exata', () =>
   ]);
 });
 
+test('npm não deixa seleção catalogada mascarar declaração incompatível', () => {
+  const licencas = [
+    'GPL-3.0-only',
+    'LGPL-3.0-only',
+    'BlueOak-1.0.0',
+    'WTFPL',
+    'Apache-2.0 OR GPL-3.0-only',
+  ];
+  const itens = lerNpm(JSON.stringify({
+    lockfileVersion: 3,
+    packages: Object.fromEntries([
+      ['', {}],
+      ...licencas.map((license, index) => [
+        `node_modules/jszip-${index}`,
+        { name: 'jszip', version: '3.10.2', license },
+      ]),
+    ]),
+  }));
+  assert.deepEqual(itens.map((item) => item.licenca.valor), licencas);
+});
+
+test('npm não aplica seleção a versão não catalogada do mesmo pacote', () => {
+  const [item] = lerNpm(JSON.stringify({
+    lockfileVersion: 3,
+    packages: {
+      '': {},
+      'node_modules/jszip': { name: 'jszip', version: '3.10.3', license: 'MIT OR GPL-3.0-only' },
+    },
+  }));
+  assert.deepEqual(item.licenca, { estado: 'DECLARADA', valor: 'MIT OR GPL-3.0-only' });
+});
+
 test('licenças ausentes ou com URL são desconhecidas', () => {
   const itens = lerNpm(JSON.stringify({ lockfileVersion: 2, packages: {
     'node_modules/a': { version: '1', license: 'https://usuario:senha@host' },

@@ -1,4 +1,4 @@
-import { validarLicenca } from './licencas.mjs';
+import { licencasDaExpressao, parseLicenca, validarLicenca } from './licencas.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -144,6 +144,21 @@ function commitGit(origem) {
   }
 }
 
+function selecaoDeclaradaNaExpressao(declaracao, selecao) {
+  if (typeof declaracao !== 'string' || !declaracao || typeof selecao !== 'string' || !selecao) return false;
+  const ast = parseLicenca(declaracao);
+  const escolha = parseLicenca(selecao);
+  if (!ast || !escolha) return false;
+  if (JSON.stringify(ast) === JSON.stringify(escolha)) return true;
+  if (escolha.type !== 'license') return false;
+  const contemAlternativa = (no) => {
+    if (no?.type === 'license') return no.id === escolha.id;
+    if (no?.type !== 'or') return false;
+    return no.children.some(contemAlternativa);
+  };
+  return contemAlternativa(ast);
+}
+
 function componente(nome, versao, declaracao, origem, { ecossistema } = {}) {
   if (typeof nome !== 'string' || nome.length > 214 || !NAME.test(nome)
       || typeof versao !== 'string' || !VERSION.test(versao)) {
@@ -154,7 +169,9 @@ function componente(nome, versao, declaracao, origem, { ecossistema } = {}) {
     ? PYPI_LICENSES[chave]
     : ecossistema === 'npm' ? NPM_LICENSES[chave] : null;
   const selecaoNpm = ecossistema === 'npm' ? NPM_LICENSE_SELECTIONS[chave] : null;
-  const declarada = validarLicenca(selecaoNpm ?? declaracao ?? declaracaoCatalogada);
+  const selecaoAplicavel = selecaoNpm && (!declaracao || selecaoDeclaradaNaExpressao(declaracao, selecaoNpm))
+    ? selecaoNpm : null;
+  const declarada = validarLicenca(selecaoAplicavel ?? declaracao ?? declaracaoCatalogada);
   return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
