@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from heapq import nsmallest
 from urllib.parse import quote
 from uuid import UUID
 
@@ -147,23 +148,32 @@ def search_pages(
         if case_id is not None
         else _authorized_case_ids(actor, cases)
     )
-    results: list[SearchResult] = []
     folded_term = normalized_term.casefold()
-    for page in pages:
-        if page.tenant_id != actor.tenant_id or page.case_id not in case_scope:
-            continue
-        if folded_term not in page.text.casefold():
-            continue
-        results.append(
-            SearchResult(
-                case_id=page.case_id,
-                page_number=page.page_number,
-                snippet=_snippet(page.text, normalized_term),
-            )
+
+    def matches():
+        for page in pages:
+            if page.tenant_id != actor.tenant_id or page.case_id not in case_scope:
+                continue
+            if folded_term not in page.text.casefold():
+                continue
+            yield page
+
+    # A ordenação precede o limite para que a ordem de leitura não altere a seleção.
+    selected = nsmallest(
+        max_results,
+        matches(),
+        # O texto fecha o empate entre registros que apontam para a mesma
+        # folha. Assim, max_results não depende da ordem de entrada.
+        key=lambda page: (page.case_id.int, page.page_number, page.text),
+    )
+    return tuple(
+        SearchResult(
+            case_id=page.case_id,
+            page_number=page.page_number,
+            snippet=_snippet(page.text, normalized_term),
         )
-        if len(results) == max_results:
-            break
-    return tuple(results)
+        for page in selected
+    )
 
 
 def build_search_url(*, case_id: UUID | None = None) -> str:
