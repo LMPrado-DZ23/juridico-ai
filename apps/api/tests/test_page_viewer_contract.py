@@ -1,7 +1,16 @@
 from uuid import UUID
 
+import pytest
+from fastapi import HTTPException
+
 from dz23_api.main import create_app
-from dz23_api.page_viewer import PageSearchRequest, PageSearchResponse, PageView, router
+from dz23_api.page_viewer import (
+    PageSearchRequest,
+    PageSearchResponse,
+    PageView,
+    get_page,
+    router,
+)
 
 
 def test_page_view_contract_is_tenant_safe_and_explicit():
@@ -67,3 +76,47 @@ def test_page_search_query_escapes_like_wildcards(monkeypatch):
     )
     assert captured["params"][1] == r"%\%\_\\%"
     assert "ESCAPE '\\'" in captured["query"]
+
+
+@pytest.mark.parametrize(
+    ("status", "text_content", "expected_detail"),
+    [
+        ("pendente", None, "A página ainda está sendo processada."),
+        ("processando", None, "A página ainda está sendo processada."),
+        ("falhou", None, "A página não está disponível para leitura."),
+        ("ilegivel", None, "A página não está disponível para leitura."),
+        ("pronta", None, "A página não está disponível para leitura."),
+    ],
+)
+def test_page_view_rejects_non_readable_states(status, text_content, expected_detail):
+    class Result:
+        def fetchone(self):
+            return (
+                UUID("00000000-0000-0000-0000-000000000001"),
+                UUID("00000000-0000-0000-0000-000000000002"),
+                UUID("00000000-0000-0000-0000-000000000003"),
+                1,
+                "autos.pdf",
+                status,
+                "ocr" if status == "pronta" else None,
+                text_content,
+                None,
+            )
+
+    class Connection:
+        def execute(self, query, params):
+            return Result()
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(HTTPException) as error:
+        get_page(
+            UUID("00000000-0000-0000-0000-000000000001"),
+            UUID("00000000-0000-0000-0000-000000000002"),
+            1,
+            Context(),
+        )
+
+    assert error.value.status_code == 409
+    assert error.value.detail == expected_detail

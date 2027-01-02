@@ -87,6 +87,16 @@ def test_page_viewer_rejects_document_from_another_case(page_viewer_database):
     assert response.status_code == 404
 
 
+def test_page_viewer_requires_case_read_scope(page_viewer_database):
+    case_a, document_a, _case_b, _document_b = page_viewer_database
+    response = _client().get(
+        f"/api/v1/casos/{case_a}/documentos/{document_a}/paginas/1",
+        headers=_headers(subject="reader-a", tenant_id=TENANT_A, scope="portal:read"),
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "insufficient_permission"
+
+
 def test_page_search_does_not_cross_tenant_or_allow_portal_reader(page_viewer_database):
     case_a, _document_a, _case_b, _document_b = page_viewer_database
 
