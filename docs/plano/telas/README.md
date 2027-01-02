@@ -78,11 +78,16 @@ Cada arquivo `.html` desta pasta abre sozinho no navegador, e os menus levam de 
 | [IA e gastos](IA.html) | Da base | Escolha automática, limite e gasto |
 | [Pessoas e papéis](Pessoas.html) | Da base | Convites, papéis e troca de senha entre colegas |
 | [Sobre o programa](Sobre.html) | Nova | Versão, conferência do instalador, licenças e créditos (RQ-87) |
-| [Programas conectados](Conectar.html) | Nova | Tudo. Chega logo depois do lançamento |
 | [Cópia e restauração](Copia.html) | Nova | Cópia automática e restauração |
 | [Atualização](Atualizacao.html) | Nova | Conforme o desenho e o plano §26 |
 | [Auditoria](Auditoria.html) | Nova | Ligar a tela ao registro |
 | [Exportar e eliminar dados](Dados.html) | Nova | Exportar tudo e eliminar caso |
+
+`Programas conectados` é um ramo próprio de primeiro nível, conforme `MAPA_DO_PRODUTO.md` (RQ-85/G-LOCAL-2), e não uma subseção de Administração.
+
+| Tela | Origem | O que fazer |
+|---|---|---|
+| [Programas conectados](Conectar.html) | Nova | Tudo. Chega logo depois do lançamento |
 
 ### Avisos e ajuda
 
