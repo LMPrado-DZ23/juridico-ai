@@ -133,4 +133,14 @@ describe("AppSidebar failures", () => {
         expect(await screen.findByText("Fresh matter")).toBeInTheDocument();
         expect(screen.queryByText("No projects yet")).toBeNull();
     });
+
+    it("keeps only Assistant and Projects in the primary navigation", async () => {
+        renderSidebar();
+
+        expect(screen.getByRole("button", { name: "Assistant" })).toBeVisible();
+        expect(screen.getByRole("button", { name: "Projects" })).toBeVisible();
+        for (const label of ["IDE", "Library", "Tabular Review", "Skills", "Playbooks"]) {
+            expect(screen.queryByRole("button", { name: label })).toBeNull();
+        }
+    });
 });

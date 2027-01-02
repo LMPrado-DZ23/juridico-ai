@@ -1,17 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PlaybooksWorkspaceLayout } from "@/app/components/playbooks/PlaybooksWorkspace";
+import { MissionRouteGate } from "@/app/components/shared/MissionRouteGate";
 
-/**
- * The list and each playbook's page share one workspace, which reads the open
- * playbook from the URL. The pages themselves render nothing.
- */
+/** Blocks the out-of-mission playbooks tree, including its dynamic children. */
 export default function PlaybooksLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <PlaybooksWorkspaceLayout />
-      {children}
-    </>
-  );
+  return <MissionRouteGate>{children}</MissionRouteGate>;
 }

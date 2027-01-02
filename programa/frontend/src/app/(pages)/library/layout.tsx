@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { LibraryWorkspaceLayout } from "@/app/components/library/LibraryWorkspace";
+import { MissionRouteGate } from "@/app/components/shared/MissionRouteGate";
 
 export default function LibraryLayout({ children }: { children: ReactNode }) {
-    return <LibraryWorkspaceLayout>{children}</LibraryWorkspaceLayout>;
+    return <MissionRouteGate>{children}</MissionRouteGate>;
 }
