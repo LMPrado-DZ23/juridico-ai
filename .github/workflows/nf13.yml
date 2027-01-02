@@ -1,0 +1,103 @@
+name: NF-13 segurança
+
+on:
+  pull_request:
+  push:
+    branches: ["fase/**", "fatia/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066
+        with:
+          upload: false
+          output: ${{ runner.temp }}/codeql
+      - name: Aplicar limite de segurança
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/codeql/*.sarif)
+          test "${#files[@]}" -gt 0
+          for file in "${files[@]}"; do
+            node scripts/seguranca/avaliar-sarif.mjs "$file"
+          done
+
+  inventario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+      - name: Testes dos controles
+        run: node --test scripts/seguranca/*.test.mjs
+      - name: Inventário, SBOM e política de licenças
+        env:
+          DZ23_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
+          node scripts/seguranca/inventario.mjs
+          node scripts/seguranca/cyclonedx.mjs > "$RUNNER_TEMP/dz23-bom.json"
+          node scripts/seguranca/avaliar-licencas.mjs
+
+  segredos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar Gitleaks com versão fixa
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Verificar histórico com saída redigida
+        run: '"$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --exit-code 1 .'
+
+  dependencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e9
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
+        with:
+          version: "0.13.9"
+      - name: Auditar locks npm
+        run: |
+          set -euo pipefail
+          for dir in programa programa/backend programa/frontend programa/desktop programa/word-addin; do
+            npm audit --prefix "$dir" --package-lock-only --audit-level=high
+          done
+      - name: Auditar dependências Python
+        run: |
+          set -euo pipefail
+          uv export --locked --project apps/api --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/requirements.txt" > /dev/null
+          uvx --from pip-audit==2.9.0 pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements.txt"
