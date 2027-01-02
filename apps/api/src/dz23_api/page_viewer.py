@@ -47,6 +47,7 @@ class PageSearchResponse(BaseModel):
 
 
 router = APIRouter(prefix="/api/v1", tags=["visualizador"])
+MAX_PAGE_NUMBER = 2_147_483_647
 
 
 def _not_found(detail: str = "Página não encontrada.") -> None:
@@ -63,7 +64,7 @@ def get_page(
     page_number: int,
     context: CasesReadContext,
 ) -> PageView:
-    if page_number < 1:
+    if not 1 <= page_number <= MAX_PAGE_NUMBER:
         _not_found()
     row = context.connection.execute(
         """
@@ -102,6 +103,8 @@ def search_pages(
     context: CasesReadContext,
     limite: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> PageSearchResponse:
+    if not 1 <= limite <= 100:
+        raise HTTPException(status_code=422, detail="O limite deve estar entre 1 e 100.")
     term = " ".join(payload.termo.split())
     if not term:
         return PageSearchResponse(items=[], total=0)
@@ -109,7 +112,9 @@ def search_pages(
     rows = context.connection.execute(
         """
         SELECT p.id, p.document_id, p.page_number, d.original_name,
-               left(p.text_content, 320), count(*) OVER ()
+               substring(p.text_content FROM
+                   greatest(position(lower(%s) in lower(p.text_content)) - 100, 1)
+                   FOR 320), count(*) OVER ()
         FROM f201_document_pages AS p
         JOIN f201_documents AS d
           ON d.tenant_id = p.tenant_id AND d.id = p.document_id
@@ -121,7 +126,7 @@ def search_pages(
         ORDER BY d.created_at, d.id, p.page_number
         LIMIT %s
         """,
-        (case_id, f"%{escaped_term}%", limite),
+        (term, case_id, f"%{escaped_term}%", limite),
     ).fetchall()
     return PageSearchResponse(
         items=[

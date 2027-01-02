@@ -1,7 +1,18 @@
 from uuid import UUID
 
+import pytest
+from fastapi import HTTPException
+
 from dz23_api.main import create_app
-from dz23_api.page_viewer import PageSearchRequest, PageSearchResponse, PageView, router
+from dz23_api.page_viewer import (
+    MAX_PAGE_NUMBER,
+    PageSearchRequest,
+    PageSearchResponse,
+    PageView,
+    get_page,
+    router,
+    search_pages,
+)
 
 
 def test_page_view_contract_is_tenant_safe_and_explicit():
@@ -65,5 +76,42 @@ def test_page_search_query_escapes_like_wildcards(monkeypatch):
         Context(),
         50,
     )
-    assert captured["params"][1] == r"%\%\_\\%"
+    assert captured["params"][0] == "%_\\"
+    assert captured["params"][2] == r"%\%\_\\%"
     assert "ESCAPE '\\'" in captured["query"]
+
+
+@pytest.mark.parametrize("number", [0, -1, MAX_PAGE_NUMBER + 1])
+def test_direct_page_rejects_invalid_numbers(number):
+    class Context:
+        connection = None
+
+    with pytest.raises(HTTPException) as error:
+        get_page(UUID(int=1), UUID(int=2), number, Context())
+    assert error.value.status_code == 404
+
+
+def test_direct_page_without_visible_row_returns_not_found():
+    class Connection:
+        def execute(self, query, params):
+            return self
+
+        def fetchone(self):
+            return None
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(HTTPException) as error:
+        get_page(UUID(int=1), UUID(int=2), 1, Context())
+    assert error.value.status_code == 404
+
+
+@pytest.mark.parametrize("limit", [0, -1, 101])
+def test_search_rejects_out_of_range_limit(limit):
+    class Context:
+        connection = None
+
+    with pytest.raises(HTTPException) as error:
+        search_pages(UUID(int=1), PageSearchRequest(termo="prazo"), Context(), limit)
+    assert error.value.status_code == 422
