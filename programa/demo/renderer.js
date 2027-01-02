@@ -22,6 +22,7 @@
   groups.forEach(g=>g[1].forEach(x=>names.set("caso/"+x[0],x[1])));
   config.forEach(x=>names.set("config/"+x[0],x[1]));
   [["caso/memoria","Memória do caso"],["caso/capa","Capa do caso"],["caso/midia","Áudio, vídeo e transcrição"],["caso/custodia","Cadeia de custódia"],["caso/auxiliares","Auxiliares da Sofia"],["novo","Novo caso"],["conversa","Sofia"],["pronta","Peça pronta"]].forEach(x=>names.set(...x));
+  window.DZTribunalViews.routes.forEach(([r,t])=>names.set(r,t));
   const paths = {
     spark:"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
     folder:"M3 7V5h7l2 3h9v11H3z", scale:"M12 3v17M6 20h12M4 8h16M6 8l-3 7h6zM18 8l-3 7h6z",
@@ -107,7 +108,7 @@
   function newCase() {
     return title("Novo caso")+'<div class="g2">'+box("Dados do caso",'<div class="form">'+
       field("Cliente",'<input name="cliente" value="'+esc(state.draft.cliente)+'">')+field("Parte contrária",'<input name="parte" value="'+esc(state.draft.parte)+'">')+
-      field("Área",'<select name="area">'+["Consumidor","Trabalhista","Civil","Bancário"].map(a=>'<option '+(a===state.draft.area?"selected":"")+'>'+a+'</option>').join("")+'</select>')+
+      field("Área",'<select name="area">'+window.DZTribunalViews.routes.filter(([r])=>r.startsWith("area/")).map(([,a])=>'<option '+(a===state.draft.area?"selected":"")+'>'+a+'</option>').join("")+'</select>')+
       field("O que aconteceu",'<textarea name="relato" rows="3">'+esc(state.draft.relato)+'</textarea>')+'</div>')+
       box("Autos",'<div class="item"><strong>autos-principais.pdf</strong><span>318 páginas · Guardado</span></div><div class="item"><strong>provas-cliente.pdf</strong><span>94 páginas · Lendo, 71%</span></div><div class="actions">'+
       act("documents","Escolher arquivos","btn-secondary")+act("drive","Trazer do Google Drive","btn-secondary")+'</div><p>Até 20 mil páginas por caso. Se o computador desligar, o envio continua de onde parou.</p>')+
@@ -119,7 +120,7 @@
       const r=activeCase();
       if(part==="sofia") return title("Sofia",r[0])+ '<div class="message">'+state.messages.map(m=>'<div class="user-message">'+esc(m)+'</div><div class="answer">A Sofia não está ligada a uma IA nesta demonstração.</div>').join("")+composer("Pergunte sobre este caso")+'</div>';
       return title(r[0],r[1]+" · "+r[4]+" páginas",go("caso/sofia","Perguntar à Sofia","btn-primary"))+
-        box(name||"Caso",'<p>Próximo passo: '+esc(r[2])+'.</p><p>Prazo: '+esc(r[3])+'.</p><div class="actions">'+go("caso/documentos","Documentos","btn-secondary")+go("caso/inventario","Inventário","btn-secondary")+'</div>');
+        box(name||"Caso",'<p>Próximo passo: '+esc(r[2])+'.</p><p>Prazo: '+esc(r[3])+'.</p><div class="actions">'+go("caso/documentos","Documentos","btn-secondary")+go("caso/inventario","Inventário","btn-secondary")+go("caso/tribunal","Tribunal Virtual","btn-secondary")+'</div>');
     }
     if(part==="documentos") return title("Helena Duarte contra Loja Norte Eletro","Consumidor, juizado especial. 412 páginas lidas.",go("caso/sofia","Perguntar à Sofia","btn-primary"))+
       '<div class="g2">'+box("Peças dos autos",table(["Peça","Começa em","Páginas"],[["Petição inicial",page(1),"11"],["Documentos da autora",page(12),"107"],["Contestação",page(124),"53"],["Ata da audiência",page(391),"6"]]))+
@@ -135,6 +136,8 @@
   function page(n) { return '<button class="source" data-page="'+n+'">fls. '+n+'</button>'; }
   function other() {
     const r=state.route;
+    const tribunal=window.DZTribunalViews(r,state,{title,box,table,go,act,page,esc,caseTitle:activeCase()[0]});
+    if(tribunal!==null) return tribunal;
     if(r.startsWith("caso/") && state.caseId!=="helena") return casePage();
     if(r==="inicio") return home();
     if(r==="conversa") return '<div class="message">'+state.messages.map(m=>'<div class="user-message">'+esc(m)+'</div><div class="answer"><strong>Sofia</strong><p>Esta é uma prévia. Nenhuma IA foi chamada.</p></div>').join("")+composer("Continue a conversa")+'</div>';
@@ -262,6 +265,11 @@
     dialog.addEventListener("close",()=>{dialog.remove();if(previous?.isConnected) previous.focus();},{once:true});
     dialog.showModal();
   }
+  document.addEventListener("dz-tribunal-abrir-caso",e=>{
+    if(!window.DZTribunalViews.routes.some(([r,t])=>r.startsWith("area/") && t===e.detail)) return;
+    state.draft.area=e.detail;
+    route("novo");
+  });
   document.addEventListener("input",e=>{
     if(e.target.matches(".composer textarea")) messageDrafts.set(state.route,e.target.value);
     if(state.route==="novo" && Object.hasOwn(state.draft,e.target.name)) state.draft[e.target.name]=e.target.value;

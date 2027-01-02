@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const demoDir = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(demoDir, "../desktop");
 const required = [
-  "main.js", "preload.js", "index.html", "renderer.js", "case-views.js", "styles.css", "package.json",
+  "main.js", "preload.js", "index.html", "renderer.js", "case-views.js", "tribunal-data.js", "tribunal-views.js", "styles.css", "package.json",
   "logo-claro.png", "logo-escuro.png", "escudo.png", "inter-latin.woff2",
   "eb-garamond-latin.woff2", "Inter-OFL.txt", "EBGaramond-OFL.txt",
 ];
@@ -91,7 +91,7 @@ function verify() {
       errors.push(`Arquivo do pacote inexistente: ${file}`);
   }
   // Inspect only local manifests and source files. No network requests or servers.
-  for (const file of ["index.html", "renderer.js", "preload.js", "main.js", "styles.css"]) {
+  for (const file of ["index.html", "renderer.js", "case-views.js", "tribunal-data.js", "tribunal-views.js", "preload.js", "main.js", "styles.css"]) {
     const source = read(demoDir, file);
     if (/\b(?:fetch\s*\(|XMLHttpRequest\b|WebSocket\s*\(|navigator\.sendBeacon\s*\(|localStorage\b|sessionStorage\b)/.test(source))
       errors.push(`API de rede ou armazenamento encontrada em ${file}`);
