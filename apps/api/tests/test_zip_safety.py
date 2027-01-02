@@ -66,3 +66,15 @@ def test_extraction_enforces_total_limit_again_after_manifest_inspection(tmp_pat
             _extract_entries(archive, manifest.entries, tmp_path, extraction_policy)
 
     assert not (tmp_path / "two.txt").exists()
+
+
+def test_extraction_never_removes_preexisting_target_on_collision(tmp_path: Path):
+    archive_bytes = _zip([("one.txt", b"novo")])
+    manifest = inspect_zip(archive_bytes)
+    target = tmp_path / "one.txt"
+    target.write_bytes(b"existente")
+    archive_bytes.seek(0)
+    with zipfile.ZipFile(archive_bytes) as archive:
+        with pytest.raises(FileExistsError):
+            _extract_entries(archive, manifest.entries, tmp_path, ZipSafetyPolicy())
+    assert target.read_bytes() == b"existente"

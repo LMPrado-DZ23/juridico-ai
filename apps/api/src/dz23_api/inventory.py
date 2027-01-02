@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
+from .inventory_analysis import classify_document, missing_references
 from .tenant_context import CasesReadContext
 
 
@@ -17,6 +18,15 @@ class FileInventory(BaseModel):
     enumerado: int
     falhou: int
     ilegivel: int
+    classificacao_sugerida: str
+
+
+class MissingReference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    documento_origem: UUID
+    pagina: int
+    referencia: str
 
 
 class PageInventory(BaseModel):
@@ -54,6 +64,7 @@ class InventoryResponse(BaseModel):
     paginas: PageInventory
     completude: InventoryCompleteness
     liberacao: InventoryGate
+    referencias_nao_localizadas: list[MissingReference]
 
 
 router = APIRouter(prefix="/api/v1", tags=["inventário"])
@@ -122,11 +133,35 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
         JOIN f201_documents AS d ON d.id = p.document_id AND d.tenant_id = p.tenant_id
         WHERE d.case_id = %s
           AND p.tenant_id = current_setting('app.tenant_id', true)::uuid
+        ORDER BY p.document_id, p.page_number
         """,
         (case_id,),
     ).fetchall()
 
     page_statuses: Counter[str] = Counter(str(row[1]) for row in pages)
+    first_pages: dict[UUID, str] = {}
+    with context.connection.cursor(name="dz23_inventory_text") as cursor:
+        cursor.execute(
+            """
+            SELECT p.document_id, p.page_number, p.text_content
+            FROM f201_document_pages AS p
+            JOIN f201_documents AS d ON d.id = p.document_id AND d.tenant_id = p.tenant_id
+            WHERE d.case_id = %s AND p.tenant_id = current_setting('app.tenant_id', true)::uuid
+              AND p.status = 'pronta' AND p.text_content IS NOT NULL
+            ORDER BY p.document_id, p.page_number
+            """,
+            (case_id,),
+        )
+
+        def text_pages():
+            for doc_id, number, text in cursor:
+                if number == 1:
+                    first_pages[doc_id] = text[:300]
+                yield doc_id, number, text
+
+        references = missing_references(
+            [(doc_id, str(name)) for doc_id, name, _ in documents], text_pages()
+        )
     files = [
         FileInventory(
             nome=str(name),
@@ -134,21 +169,20 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
             enumerado=1 if status == "enumerado" else 0,
             falhou=1 if status == "falhou" else 0,
             ilegivel=1 if status == "ilegivel" else 0,
+            classificacao_sugerida=classify_document(str(name), first_pages.get(document_id)),
         )
-        for _, name, status in documents
+        for document_id, name, status in documents
     ]
 
-    counted_page_statuses = {"pronta", "falhou", "ilegivel"}
+    # Falhas só contam após aceite específico, ainda sem registro nesta fatia.
+    counted_page_statuses = {"pronta"}
     counted_pages = sum(1 for _, status in pages if status in counted_page_statuses)
+    page_totals = Counter(doc_id for doc_id, _ in pages)
+    ready_totals = Counter(doc_id for doc_id, status in pages if status in counted_page_statuses)
     counted_files = 0
     for document_id, _, status in documents:
-        if status in {"falhou", "ilegivel"}:
-            counted_files += 1
-        elif status == "enumerado":
-            document_pages = [row[1] for row in pages if row[0] == document_id]
-            if document_pages and all(
-                page_status in counted_page_statuses for page_status in document_pages
-            ):
+        if status == "enumerado":
+            if page_totals[document_id] and ready_totals[document_id] == page_totals[document_id]:
                 counted_files += 1
 
     completeness = InventoryCompleteness(
@@ -178,4 +212,8 @@ def get_inventory(case_id: UUID, context: CasesReadContext) -> InventoryResponse
         ),
         completude=completeness,
         liberacao=liberation,
+        referencias_nao_localizadas=[
+            MissingReference(documento_origem=doc_id, pagina=number, referencia=reference)
+            for doc_id, number, reference in references
+        ],
     )

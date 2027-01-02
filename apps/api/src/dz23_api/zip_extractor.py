@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import uuid
 import zipfile
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 
 import psycopg
@@ -56,8 +57,10 @@ def _extract_entries(
         target = _safe_target(staging, entry.name)
         target.parent.mkdir(parents=True, exist_ok=True)
         written = 0
+        created = False
         try:
             with archive.open(entry.name, "r") as source_stream, target.open("xb") as output:
+                created = True
                 while chunk := source_stream.read(policy.chunk_size):
                     next_written = written + len(chunk)
                     next_total = total_written + len(chunk)
@@ -71,7 +74,8 @@ def _extract_entries(
             if written != entry.actual_size:
                 raise ValueError("tamanho extraído divergente do manifesto")
         except Exception:
-            target.unlink(missing_ok=True)
+            if created:
+                target.unlink(missing_ok=True)
             raise
 
 
@@ -120,7 +124,14 @@ def extract_zip_job(
         shutil.rmtree(staging, ignore_errors=True)
         staging.mkdir(parents=True, exist_ok=False)
         with zipfile.ZipFile(source) as archive:
-            _extract_entries(archive, files, staging, policy)
+            # A segunda leitura não pode gravar mais do que foi reservado.
+            extraction_policy = replace(
+                policy,
+                max_uncompressed_bytes=min(
+                    policy.max_uncompressed_bytes, inspection.uncompressed_bytes
+                ),
+            )
+            _extract_entries(archive, files, staging, extraction_policy)
 
         if extraction_root.exists():
             shutil.rmtree(extraction_root)
