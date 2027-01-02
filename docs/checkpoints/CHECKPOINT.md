@@ -114,3 +114,8 @@ Checkpoint AP-02 — 29/12/2026: o runner Windows não expunha `Get-NetTCPConnec
 A abertura da demonstração foi implementada em `fatia/ap19a-integracao-abertura`. Casos, Tribunal/Áreas e Escritório estão em worktrees separados. Testes locais da abertura passaram, incluindo navegação, acessibilidade automatizada e pacote. O instalador local é exclusivamente demonstrativo e ainda não está homologado. A comparação visual em duas resoluções e temas excede 2% de diferença de pixels; a revisão e a aceitação seguem abertas. Qwen sem parecer válido por timeout, e a tentativa CLI retornou exigência de associação. CI e revisão independente ainda pendentes. Nenhum portão foi fechado. A próxima ação é validar CI e obter parecer antes de integrar.
 
 O indicador oficial ainda não foi ratificado pela AP-10. A contagem de MUST verificados permanece pendente da matriz. Estimativa [H] sujeita à revisão diária e à disponibilidade dos revisores.
+## AP-19a — revisão visual da demonstração
+
+Correções locais da navegação, foco, folhas e espaçamento. Testes unitários, fronteiras do pacote e axe passaram. O teste visual estrito continua reprovado acima de 2%; a revisão visual do dono e a revisão Qwen permanecem pendentes. A execução Qwen CLI retornou exigência de assinatura e a chamada de API anterior expirou. A fatia não está homologada e não deve fechar o portão.
+
+O indicador oficial permanece indisponível até AP-10. A matriz de referência registra 0/209 MUST verificados no novo critério. A demonstração não acrescenta requisitos funcionais verificados.

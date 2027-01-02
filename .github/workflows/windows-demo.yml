@@ -73,6 +73,8 @@ jobs:
           node programa/demo/interaction-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/axe-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/visual-check.mjs
 
       - name: Empacotar somente a demonstração sem publicar
         env:

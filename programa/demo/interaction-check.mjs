@@ -37,7 +37,7 @@ try {
     assert.equal(await local.isChecked(), true, "Opção local deve estar selecionada");
     await page.getByRole("radio", { name: /Servidor do escritório/i }).check();
     await action("continue").click();
-    await page.getByRole("button", { name: /Voltar para só neste computador/i }).click();
+    await page.getByRole("button", { name: /Usar assim/i }).click();
     assert.equal(await local.isChecked(), true, "Opção local deve estar selecionada");
     await action("continue").click();
     await page.getByRole("heading", { name: "Olá, Marina" }).waitFor();
@@ -59,7 +59,10 @@ try {
   await check("Todas as linhas de casos abrem o caso correto após filtros", async () => {
     await nav("casos");
     const expected = ["Helena Duarte contra Loja Norte Eletro", "Carlos Mota contra Banco Exemplo",
-      "Associação Vila Clara contra Operadora Exemplo", "Rita Campos contra Viação Exemplo"];
+      "Associação Vila Clara contra Operadora Exemplo", "Rita Campos contra Viação Exemplo",
+      "Pedro Alves contra Loja Exemplo", "Lúcia Nunes contra Móveis Exemplo",
+      "Ação penal de exemplo, briga em um bar", "Ana Exemplo contra Fábrica Exemplo",
+      "José Exemplo contra o órgão previdenciário", "Mercado Exemplo contra o Fisco estadual"];
     for (const filter of ["Meus", "Com prazo", "Lendo os autos", "Todos"]) {
       await page.locator('[data-filter="' + filter + '"]').click();
       const rows = page.locator("main tbody tr");
@@ -131,6 +134,42 @@ try {
     await page.keyboard.press("Enter");
     assert.ok(await focused(theme), "Foco perdido ao alternar tema");
     await page.keyboard.press("Enter");
+  });
+  await check("Primeiro uso e endereço preservados ao reconstruir", async () => {
+    await nav("ativar");
+    const office = page.getByRole("radio", { name: /Servidor do escritório/ });
+    await office.check();
+    await action("theme").click();
+    assert.equal(await office.isChecked(), true);
+    await action("continue").click();
+    const server = page.getByLabel("Endereço do servidor");
+    await server.fill("https://exemplo.invalid");
+    await action("theme").click();
+    assert.equal(await server.inputValue(), "https://exemplo.invalid");
+    await action("search").click();
+    await page.keyboard.press("Escape");
+    assert.equal(await server.inputValue(), "https://exemplo.invalid");
+    await action("theme").click();
+  });
+  await check("Folha abre com foco e retorna ao acionador", async () => {
+    await nav("casos");
+    await page.getByRole("button", { name: /Helena Duarte contra Loja Norte Eletro/ }).click();
+    const source = page.locator('[data-page="23"]').first();
+    await source.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Folha dos autos" });
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(), /Data da compra: 10\/11\/2025/);
+    await dialog.getByRole("button", { name: "Fechar documento" }).evaluate(el => {
+      if (el !== document.activeElement) throw new Error("Foco no diálogo: " + document.activeElement?.outerHTML.slice(0, 250));
+    });
+    await page.keyboard.press("Tab");
+    assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
+    await page.keyboard.press("Escape");
+    assert.ok(await focused(source));
+    await page.getByRole("button", { name: "Perguntar à Sofia" }).click();
+    assert.ok(await focused(page.getByRole("heading", { name: "Sofia", exact: true })));
+    assert.equal(await page.locator('nav .tab[aria-current="page"]').count(), 1);
   });
   await check("Filtro preserva foco ao usar teclado", async () => {
     await nav("casos");
