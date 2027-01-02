@@ -162,7 +162,7 @@ export function scanDependencies(inventario, sha) {
 export function scanLicenses(inventario, sha) {
   const unknown = [];
   const prohibited = [];
-  const allowed = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "Zlib", "Python-2.0", "CC0-1.0", "Unlicense"]);
+  const allowed = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "Zlib", "Python-2.0", "CC0-1.0", "Unlicense", "BSD", "0BSD", "MIT-0", "MIT-CMU", "PSF-2.0", "BlueOak-1.0.0", "CC-BY-4.0"]);
   for (const fonte of inventario.fontes ?? []) {
     for (const component of fonte.componentes ?? []) {
       const license = component.licenca?.valor;

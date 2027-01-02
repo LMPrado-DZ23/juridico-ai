@@ -5,7 +5,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const permitidas = new Set([
   "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC",
-  "MPL-2.0", "Zlib", "Python-2.0", "CC0-1.0", "Unlicense",
+    "MPL-2.0", "Zlib", "Python-2.0", "CC0-1.0", "Unlicense",
+    "BSD", "ISC", "0BSD", "MIT-0", "MIT-CMU", "PSF-2.0",
+    "BlueOak-1.0.0", "CC-BY-4.0",
 ]);
 
 export function avaliarLicencas(inventario) {
