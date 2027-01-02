@@ -16,6 +16,7 @@ class ReconciliationResult:
     expired_sessions: int
     cleanup_completed: int
     cleanup_failed: int
+    zip_reservations_released: int
 
 
 def reconcile_expired_uploads(connection: psycopg.Connection, tenant_id: UUID) -> int:
@@ -119,9 +120,66 @@ def process_cleanup_tasks(
     return completed, failed
 
 
+def reconcile_expired_zip_reservations(connection: psycopg.Connection, tenant_id: UUID) -> int:
+    """Libera quota retida por um worker cujo lease expirou.
+
+    O job permanece ``leased`` até ser reivindicado novamente por
+    :func:`claim_zip_job`; alterar o estado aqui para ``failed`` quebraria a
+    retomada prevista do runtime. O fencing token continua impedindo que o
+    worker antigo publique ou faça novas reservas.
+    """
+
+    jobs = connection.execute(
+        """
+        SELECT id, reserved_bytes, reserved_files
+        FROM f205_zip_jobs
+        WHERE tenant_id = %s
+          AND state = 'leased'
+          AND lease_until <= now()
+          AND (reserved_bytes > 0 OR reserved_files > 0)
+        FOR UPDATE SKIP LOCKED
+        """,
+        (tenant_id,),
+    ).fetchall()
+    released = 0
+    for job_id, reserved_bytes, reserved_files in jobs:
+        updated = connection.execute(
+            """
+            UPDATE f205_zip_jobs
+            SET reserved_bytes = 0, reserved_files = 0
+            WHERE id = %s AND tenant_id = %s AND state = 'leased'
+              AND lease_until <= now()
+            RETURNING id
+            """,
+            (job_id, tenant_id),
+        ).fetchone()
+        if updated is None:
+            continue
+        quota = connection.execute(
+            """
+            UPDATE f204_upload_quotas
+            SET reserved_extraction_bytes = GREATEST(
+                    0, reserved_extraction_bytes - %s
+                ),
+                reserved_extraction_files = GREATEST(
+                    0, reserved_extraction_files - %s
+                ),
+                updated_at = now()
+            WHERE tenant_id = %s
+            RETURNING tenant_id
+            """,
+            (reserved_bytes, reserved_files, tenant_id),
+        ).fetchone()
+        if quota is None:
+            raise RuntimeError("quota do tenant não encontrada ao reconciliar job ZIP")
+        released += 1
+    return released
+
+
 def run_reconciliation(
     connection: psycopg.Connection, tenant_id: UUID, settings: Settings
 ) -> ReconciliationResult:
     expired = reconcile_expired_uploads(connection, tenant_id)
     completed, failed = process_cleanup_tasks(connection, tenant_id, settings)
-    return ReconciliationResult(expired, completed, failed)
+    zip_reservations_released = reconcile_expired_zip_reservations(connection, tenant_id)
+    return ReconciliationResult(expired, completed, failed, zip_reservations_released)

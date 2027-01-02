@@ -107,6 +107,7 @@ class UploadReconcileResponse(BaseModel):
     expired_sessions: int
     cleanup_completed: int
     cleanup_failed: int
+    zip_reservations_released: int
 
 
 router = APIRouter(prefix="/api/v1", tags=["upload"])
@@ -761,4 +762,5 @@ def reconcile_expired_uploads_endpoint(
         expired_sessions=result.expired_sessions,
         cleanup_completed=result.cleanup_completed,
         cleanup_failed=result.cleanup_failed,
+        zip_reservations_released=result.zip_reservations_released,
     )
