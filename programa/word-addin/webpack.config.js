@@ -5,8 +5,47 @@ const { releaseName, resolveBuildIdentity } = require(
   path.resolve(__dirname, "..", "packages", "client", "src", "releaseName.cjs"),
 );
 const fs = require("fs");
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
+
+class HtmlEntryPlugin {
+  constructor({ filename, template, entry }) {
+    this.filename = filename;
+    this.template = template;
+    this.entry = entry;
+  }
+
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap("HtmlEntryPlugin", (compilation) => {
+      compilation.hooks.processAssets.tap(
+        {
+          name: "HtmlEntryPlugin",
+          stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+        },
+        () => {
+          const templatePath = path.resolve(compiler.context, this.template);
+          const template = fs.readFileSync(templatePath, "utf8");
+          const entrypoint = compilation.entrypoints.get(this.entry);
+          if (!entrypoint) {
+            throw new Error(`Webpack entrypoint ausente: ${this.entry}`);
+          }
+          const scripts = entrypoint
+            .getFiles()
+            .filter((file) => file.endsWith(".js"))
+            .map((file) => `<script defer src="${file}"></script>`)
+            .join("");
+          if (!template.includes("</body>")) {
+            throw new Error(`Template HTML sem </body>: ${this.template}`);
+          }
+          compilation.emitAsset(
+            this.filename,
+            new sources.RawSource(template.replace("</body>", `${scripts}</body>`)),
+          );
+        },
+      );
+    });
+  }
+}
 
 // The packages shared with the web app (packages/*). Each is consumed by its
 // name only; tsconfig.json maps the same names for type-checking.
@@ -239,20 +278,20 @@ module.exports = async (_env, options) => {
       ],
     },
     plugins: [
-      new HtmlWebpackPlugin({
+      new HtmlEntryPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/index.html",
-        chunks: ["taskpane"],
+        entry: "taskpane",
       }),
-      new HtmlWebpackPlugin({
+      new HtmlEntryPlugin({
         filename: "commands.html",
         template: "./src/commands/commands.html",
-        chunks: ["commands"],
+        entry: "commands",
       }),
-      new HtmlWebpackPlugin({
+      new HtmlEntryPlugin({
         filename: "oauth-dialog.html",
         template: "./src/oauth-dialog/index.html",
-        chunks: ["oauthDialog"],
+        entry: "oauthDialog",
       }),
       // Expose env vars to the bundle so TypeScript process.env calls compile
       new webpack.EnvironmentPlugin({
