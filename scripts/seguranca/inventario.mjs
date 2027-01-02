@@ -45,6 +45,7 @@ const PYPI_LICENSES = Object.freeze({
   'jmespath@1.1.0': 'MIT',
   'packaging@26.4': 'Apache-2.0 OR BSD-2-Clause',
   'pillow@11.1.0': 'MIT-CMU',
+  'pillow@13.1.0': 'MIT-CMU',
   'pluggy@1.7.0': 'MIT',
   'psycopg@3.2.3': 'LGPL-3.0-only',
   'psycopg-binary@3.2.3': 'LGPL-3.0-only',

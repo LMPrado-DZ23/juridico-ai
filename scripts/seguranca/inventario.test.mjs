@@ -68,7 +68,7 @@ test('uv resolve licenças somente para versões Python catalogadas', () => {
   );
   assert.deepEqual(itens.map((item) => item.licenca), [
     { estado: 'DECLARADA', valor: 'MIT' },
-    { estado: 'DESCONHECIDA', valor: null },
+    { estado: 'DECLARADA', valor: 'MIT-CMU' },
     { estado: 'DECLARADA', valor: 'LGPL-3.0-only' },
     { estado: 'DESCONHECIDA', valor: null },
   ]);
