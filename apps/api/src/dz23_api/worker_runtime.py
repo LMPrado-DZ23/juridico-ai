@@ -30,6 +30,13 @@ def _claim_job(claim: Callable[..., Claim], *args: object) -> Claim:
         raise RetryableClaimError(str(exc)) from exc
 
 
+def _set_worker_tenant(connection: psycopg.Connection, tenant_id: UUID) -> None:
+    """Restaura somente o tenant autorizado pelo chamador, no escopo da transação."""
+    if connection.autocommit:
+        raise ValueError("worker exige conexão com transação")
+    connection.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
+
+
 @dataclass(frozen=True, slots=True)
 class WorkerResult:
     kind: JobKind
@@ -54,6 +61,7 @@ def run_worker_once(
     recusada pelo token de fencing e pelas chaves únicas do banco.
     """
 
+    _set_worker_tenant(connection, tenant_id)
     if kind == "zip":
         job = _claim_job(claim_zip_job, connection, tenant_id, worker_id, lease_seconds)
         if job is None:

@@ -12,6 +12,8 @@ def _settings():
 
 
 class FakeConnection:
+    autocommit = False
+
     def __init__(self):
         self.commits = 0
         self.rollbacks = 0
@@ -38,6 +40,7 @@ def test_worker_runtime_reports_idle_without_claiming_publication(monkeypatch):
 def test_worker_runtime_reports_failure_and_preserves_job_id(monkeypatch):
     job = SimpleNamespace(job_id=uuid4(), fencing_token=1, reserved_bytes=0, reserved_files=0)
     monkeypatch.setattr(worker_runtime, "claim_zip_job", lambda *args: job)
+    monkeypatch.setattr(worker_runtime, "fail_zip_job", lambda *args: True)
     monkeypatch.setattr(
         worker_runtime,
         "extract_zip_job",

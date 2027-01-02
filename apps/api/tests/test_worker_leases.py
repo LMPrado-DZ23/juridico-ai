@@ -24,7 +24,6 @@ class RecordingConnection:
 @pytest.mark.parametrize(
     ("claim", "table"),
     [
-        (claim_zip_job, "f205_zip_jobs"),
         (claim_page_inventory, "f207_page_inventory_jobs"),
         (claim_page_processing, "f208_page_processing_jobs"),
     ],

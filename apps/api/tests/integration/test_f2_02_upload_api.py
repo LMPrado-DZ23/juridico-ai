@@ -32,15 +32,81 @@ from dz23_api.page_processing import (
     enqueue_page_processing,
     process_page_job,
 )
+from dz23_api.worker_runtime import run_worker_once
 from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
     complete_zip_job,
     enqueue_zip_job,
+    fail_zip_job,
     reserve_zip_output,
 )
 
 pytestmark = pytest.mark.integration
+
+
+def test_worker_restores_tenant_after_rollback_and_commit(upload_database: None):
+    with psycopg.connect(_runtime_url()) as conn:
+        for tenant in (TENANT_A, TENANT_B, TENANT_A):
+            result = run_worker_once(conn, tenant, "worker-test", get_settings(), "page_inventory")
+            assert result.status == "idle"
+            assert conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone() == (
+                str(tenant),
+            )
+            assert conn.execute(
+                "SELECT count(*) FROM f205_zip_jobs WHERE tenant_id <> %s", (tenant,)
+            ).fetchone() == (0,)
+            conn.rollback() if tenant == TENANT_A else conn.commit()
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_terminal_zip_failure_releases_quota_once(upload_database: None, expired: bool):
+    from dz23_api.worker_leases import MAX_LEASE_ATTEMPTS
+
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{_case_id(TENANT_A)}/uploads",
+        headers={**headers, "Idempotency-Key": f"ap30-terminal-{expired}"},
+        json={"file_name": "autos.zip", "size_bytes": 1024, "total_parts": 1},
+    )
+    assert created.status_code == 201
+    session_id = UUID(created.json()["id"])
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        before = conn.execute(
+            "SELECT reserved_extraction_bytes, reserved_extraction_files "
+            "FROM f204_upload_quotas WHERE tenant_id = %s",
+            (TENANT_A,),
+        ).fetchone()
+        job_id = enqueue_zip_job(conn, TENANT_A, session_id, f"{TENANT_A}/{session_id}/object")
+        job = claim_zip_job(conn, TENANT_A, "worker-test")
+        assert job is not None and job.job_id == job_id
+        assert reserve_zip_output(conn, TENANT_A, job, 512, 2)
+        assert reserve_zip_output(conn, TENANT_A, job, 512, 2)
+        assert not reserve_zip_output(conn, TENANT_A, job, 513, 2)
+        if expired:
+            conn.execute(
+                "UPDATE f205_zip_jobs SET attempts = %s, lease_until = now() - interval '1 second' "
+                "WHERE id = %s AND tenant_id = %s",
+                (MAX_LEASE_ATTEMPTS, job_id, TENANT_A),
+            )
+            assert claim_zip_job(conn, TENANT_A, "worker-next") is None
+        else:
+            assert fail_zip_job(conn, TENANT_A, job, "falha sintética")
+        assert not fail_zip_job(conn, TENANT_A, job, "repetição")
+        assert not complete_zip_job(conn, TENANT_A, job)
+        assert conn.execute(
+            "SELECT state, reserved_bytes, reserved_files FROM f205_zip_jobs WHERE id = %s",
+            (job_id,),
+        ).fetchone() == ("failed", 0, 0)
+        assert (
+            conn.execute(
+                "SELECT reserved_extraction_bytes, reserved_extraction_files "
+                "FROM f204_upload_quotas WHERE tenant_id = %s",
+                (TENANT_A,),
+            ).fetchone()
+            == before
+        )
 
 
 @pytest.fixture(scope="module")

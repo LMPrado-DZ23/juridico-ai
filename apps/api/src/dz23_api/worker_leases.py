@@ -4,9 +4,9 @@ from uuid import UUID
 import psycopg
 from psycopg import sql
 
-JobTable = Literal["f205_zip_jobs", "f207_page_inventory_jobs", "f208_page_processing_jobs"]
+JobTable = Literal["f207_page_inventory_jobs", "f208_page_processing_jobs"]
 MAX_LEASE_ATTEMPTS = 3
-_TABLES = {"f205_zip_jobs", "f207_page_inventory_jobs", "f208_page_processing_jobs"}
+_TABLES = {"f207_page_inventory_jobs", "f208_page_processing_jobs"}
 
 
 def expire_exhausted_leases(
