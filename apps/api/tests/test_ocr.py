@@ -105,6 +105,7 @@ def test_tesseract_nonzero_exit_is_unavailable(tmp_path, monkeypatch):
     with pytest.raises(OcrUnavailable, match="engine OCR retornou erro"):
         TesseractOcrEngine(str(binary)).recognize(image)
 
+
 @pytest.mark.parametrize("confidence", [float("nan"), float("inf"), -0.1, 1.1])
 def test_invalid_confidence_requires_review(confidence):
     assert confidence_state(confidence, 0.7) == "indisponivel"
