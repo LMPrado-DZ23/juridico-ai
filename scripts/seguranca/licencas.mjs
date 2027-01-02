@@ -2,7 +2,7 @@
 // texto livre; esses casos permanecem desconhecidos até haver suporte explícito.
 const ids = new Set([
   'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BSD', 'ISC',
-  'MPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only',
+  'MPL-2.0', 'GPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only',
   'GPL-3.0-or-later', 'LGPL-2.1-only', 'LGPL-2.1-or-later',
   'LGPL-3.0-only', 'LGPL-3.0-or-later', 'AGPL-3.0-only',
   'AGPL-3.0-or-later', 'Unlicense', 'CC0-1.0', 'Zlib', 'Python-2.0',
