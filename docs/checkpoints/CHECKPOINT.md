@@ -119,3 +119,5 @@ O indicador oficial ainda não foi ratificado pela AP-10. A contagem de MUST ver
 Correções locais da navegação, foco, folhas e espaçamento. Testes unitários, fronteiras do pacote e axe passaram. O teste visual estrito continua reprovado acima de 2%; a revisão visual do dono e a revisão Qwen permanecem pendentes. A execução Qwen CLI retornou exigência de assinatura e a chamada de API anterior expirou. A fatia não está homologada e não deve fechar o portão.
 
 O indicador oficial permanece indisponível até AP-10. A matriz de referência registra 0/209 MUST verificados no novo critério. A demonstração não acrescenta requisitos funcionais verificados.
+
+Nova passada visual local da AP-19a reduziu a diferença ajustada de Início de 4,55% para 4,40% e de Casos de 8,92% para 7,95% em 1440 × 900 claro. As 36 combinações avaliadas ainda exigem revisão. Sem aceite do dono ou Qwen, o lote permanece aberto.

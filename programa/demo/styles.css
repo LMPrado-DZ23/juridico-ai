@@ -278,3 +278,8 @@ h3 { font-size:15px; color:var(--tinta); }
 .page-heading:has([data-route="novo"]) { align-items:center; }
 .page-heading:has(+ .g2 .case-facts) { align-items:center; margin-bottom:14px; }
 .g2:has(.case-facts) .card .table-wrap { margin-top:6px; }
+
+.workspace:has(.sofia-home) .topbar,.workspace:has(.filters) .topbar { padding-block:7px; }
+.sofia-home .suggestions,.filters { gap:10px; }
+.sofia-home .attention { font-size:15px; }
+.page-heading:has(+ .filters) p { margin-top:0; }
