@@ -44,7 +44,7 @@
   };
   const icon = name => '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.file)+'"/></svg>';
   const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const state = {route:"ativar",theme:"claro",collapsed:false,search:false,filter:"Todos",messages:[],notice:"",server:"",mode:"local",initialized:false,approved:false,caseId:"helena",draft:{cliente:"Helena Duarte",parte:"Loja Norte Eletro",area:"Consumidor",relato:"Refrigerador com defeito, dois consertos sem solução."},created:null};
+  const state = {route:"ativar",theme:"claro",collapsed:false,search:false,filter:"Todos",messages:[],notice:"",server:"",mode:"local",initialized:false,approved:false,caseId:"helena",tribunalCaseContext:false,draft:{cliente:"Helena Duarte",parte:"Loja Norte Eletro",area:"Consumidor",relato:"Refrigerador com defeito, dois consertos sem solução."},created:null};
   state.caseViews=window.DZCaseViews.initial();
   const app = document.querySelector("#app");
   const messageDrafts = new Map();
@@ -205,6 +205,8 @@
   }
   let searchReturn=null;
   function route(r) {
+    if(r.startsWith("caso/") || r.startsWith("outro/")) state.tribunalCaseContext=true;
+    else if(!r.startsWith("sessao/") && !r.startsWith("ata/")) state.tribunalCaseContext=false;
     if(!names.has(r)&&r!=="config/ia") return notice("Tela de exemplo ainda não integrada.");
     state.search=false; state.notice=""; state.route=r; render();
     const heading=app.querySelector("main h1");

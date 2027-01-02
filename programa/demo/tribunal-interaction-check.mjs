@@ -23,6 +23,7 @@ try {
   const tv=a=>p.locator('[data-dz-tv="'+a+'"]').first().click();
   await p.locator('[data-action="continue"]').click();
   await p.locator('.sidebar [data-route="tribunal"]').click();
+  await p.locator('.sidebar [data-route="tribunal"]').click();
   assert.equal(new Set(await p.locator('main [data-route^="sessao/"]').evaluateAll(nodes=>nodes.map(n=>n.dataset.route))).size,17);
   for(let i=1;i<=17;i++) {
     const id="tv"+String(i).padStart(2,"0");
@@ -89,6 +90,22 @@ try {
   await p.locator('.sidebar [data-route="casos"]').click();
   await p.locator('[data-case="carlos"]').click();
   await p.locator('main [data-route="caso/tribunal"]').click();
+  assert.match(await p.locator("main").innerText(),/Fase atual/);
+  // A sessão geral concluída não deve ser herdada por Helena.
+  await p.locator('.sidebar [data-route="tribunal"]').click();
+  await go("sessao/tv01");
+  await p.locator('.sidebar [data-route="caso/documentos"]').click();
+  await p.locator('.tab-groups [data-route="caso/quadro"]').click();
+  await p.locator('nav.tabbar [data-route="caso/tribunal"]').click();
+  assert.match(await p.locator("main").innerText(),/Antes de começar/);
+  for(const check of await p.locator("[data-dz-tv-check]").all()) await check.check();
+  await tv("iniciar");
+  await p.locator('.sidebar [data-route="tribunal"]').click();
+  await go("sessao/tv01");
+  assert.match(await p.locator("main").innerText(),/Concluída|ATA SIMULADA|Fase atual/);
+  await p.locator('.sidebar [data-route="caso/documentos"]').click();
+  await p.locator('.tab-groups [data-route="caso/quadro"]').click();
+  await p.locator('nav.tabbar [data-route="caso/tribunal"]').click();
   assert.match(await p.locator("main").innerText(),/Fase atual/);
   assert.deepEqual(errors,[],"Erros no console ou na página");
   assert.deepEqual(external,[],"Conexões externas");

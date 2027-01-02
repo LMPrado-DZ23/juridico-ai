@@ -28,7 +28,8 @@
   const sessao = id => {
     const state=atual.state;
     if(!memoria.has(state)) memoria.set(state,new Map());
-    const sessoes=memoria.get(state), chave=JSON.stringify([state.caseId||"geral",id]);
+    const contexto=state.tribunalCaseContext ? ["caso",state.caseId] : ["geral"];
+    const sessoes=memoria.get(state), chave=JSON.stringify([contexto,id]);
     if(!sessoes.has(chave)) sessoes.set(chave,{
     etapa: -1, pausa: false, revisao: false, conferida: false, concluida: false,
     checks: [false,false,false], falas: [], caminhos: [], aceitos: [], aviso: "", jurados: [],

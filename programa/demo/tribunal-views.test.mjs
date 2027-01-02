@@ -16,7 +16,7 @@ function setup() {
     go: (route,label) => '<a href="'+esc(route)+'">'+esc(label)+'</a>',
     act: () => "", page: () => ""
   };
-  const state = {caseId:"helena"};
+  const state = {caseId:"helena",route:"tribunal"};
   const view = route => context.window.DZTribunalViews(route, state, h);
   function root(route) {
     const el = { dataset: { dzTvRoot: route }, innerHTML: view(route), fields: {} };
@@ -90,14 +90,24 @@ test("C-01 sessions are isolated by case and rite", () => {
   const first=root("sessao/tv01");
   for(let i=0;i<3;i++) check(first,i);
   click(first,"iniciar");
+  state.route="caso/tribunal";
+  assert.match(view("caso/tribunal"),/Antes de começar/);
+  const helena=root("caso/tribunal");
+  for(let i=0;i<3;i++) check(helena,i);
+  click(helena,"iniciar");
+  state.route="tribunal";
+  assert.match(view("sessao/tv01"),/Fase atual/);
+  state.route="caso/tribunal";
   state.caseId="carlos";
   assert.match(view("caso/tribunal"),/Antes de começar/);
-  assert.match(view("sessao/tv01"),/Antes de começar/);
+  state.route="sessao/tv01";
+  assert.match(view("sessao/tv01"),/Fase atual/);
   const second=root("sessao/tv01");
   click(second,"iniciar");
   assert.match(second.innerHTML,/Confira os três itens/);
   state.caseId="helena";
-  assert.match(view("sessao/tv01"),/Fase atual/);
+  state.route="caso/tribunal";
+  assert.match(view("caso/tribunal"),/Fase atual/);
   assert.match(view("sessao/tv02"),/Antes de começar/);
 });
 
