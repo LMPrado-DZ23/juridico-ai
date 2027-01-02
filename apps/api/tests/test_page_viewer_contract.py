@@ -3,6 +3,7 @@ from uuid import UUID
 import psycopg
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from dz23_api.database import DatabaseUnavailable
 from dz23_api.main import create_app
@@ -15,6 +16,7 @@ from dz23_api.page_viewer import (
     router,
     search_pages,
 )
+from dz23_api.tenant_context import TenantContext, get_tenant_context
 
 
 def test_page_view_contract_is_tenant_safe_and_explicit():
@@ -131,6 +133,65 @@ def test_search_query_failure_is_controlled_database_unavailability():
 
     with pytest.raises(DatabaseUnavailable, match="Falha ao consultar"):
         search_pages(UUID(int=1), PageSearchRequest(termo="prazo"), Context(), 50)
+
+
+@pytest.mark.parametrize("operation", ["execute", "fetchone", "fetchall"])
+def test_database_failures_are_converted_at_each_cursor_boundary(operation):
+    class Result:
+        def fetchone(self):
+            raise psycopg.OperationalError("falha sintética")
+
+        def fetchall(self):
+            raise psycopg.OperationalError("falha sintética")
+
+    class Connection:
+        def execute(self, query, params):
+            if operation == "execute":
+                raise psycopg.OperationalError("falha sintética")
+            return Result()
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(DatabaseUnavailable, match="Falha ao consultar"):
+        if operation == "fetchall":
+            search_pages(UUID(int=1), PageSearchRequest(termo="prazo"), Context(), 50)
+        else:
+            get_page(UUID(int=1), UUID(int=2), 1, Context())
+
+
+def test_page_handler_returns_sanitized_database_problem_and_request_id():
+    class Connection:
+        def execute(self, query, params):
+            return self
+
+        def fetchone(self):
+            raise psycopg.OperationalError("senha interna não deve aparecer")
+
+    context = TenantContext(
+        connection=Connection(),
+        subject="synthetic",
+        tenant_id=UUID(int=1),
+        role="advogado",
+        scopes=frozenset({"casos:read"}),
+    )
+    app = create_app()
+    app.dependency_overrides[get_tenant_context] = lambda: context
+    try:
+        response = TestClient(app).get(
+            "/api/v1/casos/00000000-0000-0000-0000-000000000001/"
+            "documentos/00000000-0000-0000-0000-000000000002/paginas/1",
+            headers={"X-Request-ID": "req-ap32-test"},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.headers["X-Request-ID"] == "req-ap32-test"
+    body = response.json()
+    assert body["code"] == "database_unavailable"
+    assert body["detail"] == "A dependência de dados não está disponível."
+    assert "senha interna" not in response.text
 
 
 @pytest.mark.parametrize("limit", [0, -1, 101])

@@ -59,7 +59,21 @@ def _not_found(detail: str = "Página não encontrada.") -> None:
 def _execute(connection, query: str, params: tuple[object, ...]):
     try:
         return connection.execute(query, params)
-    except psycopg.Error as exc:
+    except psycopg.OperationalError as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
+
+
+def _fetchone(result):
+    try:
+        return result.fetchone()
+    except psycopg.OperationalError as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
+
+
+def _fetchall(result):
+    try:
+        return result.fetchall()
+    except psycopg.OperationalError as exc:
         raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
 
 
@@ -75,7 +89,7 @@ def get_page(
 ) -> PageView:
     if not 1 <= page_number <= MAX_PAGE_NUMBER:
         _not_found()
-    row = _execute(
+    result = _execute(
         context.connection,
         """
         SELECT d.case_id, d.id, p.id, p.page_number, d.original_name,
@@ -90,7 +104,8 @@ def get_page(
           AND d.case_id = %s AND d.id = %s AND p.page_number = %s
         """,
         (case_id, document_id, page_number),
-    ).fetchone()
+    )
+    row = _fetchone(result)
     if row is None:
         _not_found()
     return PageView(
@@ -119,7 +134,7 @@ def search_pages(
     if not term:
         return PageSearchResponse(items=[], total=0)
     escaped_term = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    rows = _execute(
+    result = _execute(
         context.connection,
         """
         SELECT p.id, p.document_id, p.page_number, d.original_name,
@@ -138,7 +153,8 @@ def search_pages(
         LIMIT %s
         """,
         (term, case_id, f"%{escaped_term}%", limite),
-    ).fetchall()
+    )
+    rows = _fetchall(result)
     return PageSearchResponse(
         items=[
             PageSearchHit(
