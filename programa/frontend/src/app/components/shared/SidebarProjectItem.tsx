@@ -182,7 +182,8 @@ export function SidebarProjectItem({
     const visibleItems =
         items?.filter((item) => item.kind === "chat").slice(0, visibleCount) ?? [];
     const canSeeMore =
-        !!items && (items.length > visibleCount || !!data?.hasMoreReviews);
+        !!items &&
+        items.filter((item) => item.kind === "chat").length > visibleCount;
 
     const seeMore = async () => {
         if (!data || loadingMore) return;

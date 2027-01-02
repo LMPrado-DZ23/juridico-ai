@@ -198,7 +198,11 @@ describe("SidebarProjectItem", () => {
 
   it("fetches the next page of reviews when See more needs it", async () => {
     const current = project();
-    vi.mocked(listProjectChats).mockResolvedValue([]);
+    vi.mocked(listProjectChats).mockResolvedValue(
+      Array.from({ length: 11 }, (_, index) =>
+        chat(`c${index}`, `Chat ${index}`, `2026-09-${10 + index}T00:00:00Z`),
+      ),
+    );
     // Eleven rows tells the client there are more than one page of ten.
     vi.mocked(listTabularReviews)
       .mockResolvedValueOnce(
@@ -236,7 +240,11 @@ describe("SidebarProjectItem", () => {
       review(`r${index}`, `Review ${index}`, `2026-09-${10 + index}T00:00:00Z`),
     );
     let finishPage: (rows: TabularReview[]) => void = () => {};
-    vi.mocked(listProjectChats).mockResolvedValue([]);
+    vi.mocked(listProjectChats).mockResolvedValue(
+      Array.from({ length: 11 }, (_, index) =>
+        chat(`c${index}`, `Chat ${index}`, `2026-09-${10 + index}T00:00:00Z`),
+      ),
+    );
     vi.mocked(listTabularReviews).mockImplementation(
       (_projectId, options) =>
         options?.offset
@@ -275,7 +283,7 @@ describe("SidebarProjectItem", () => {
     // Recent enough that it would show if it were merged. It started before
     // the refresh, so it is dropped instead.
     finishPage([review("r-late", "Late page review", "2026-10-04T00:00:00Z")]);
-    await screen.findByRole("button", { name: "See more" });
+    expect(screen.queryByRole("button", { name: "See more" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "Chat: New matter chat" }),
     ).toBeInTheDocument();
@@ -297,7 +305,11 @@ describe("SidebarProjectItem", () => {
     let firstPageCalls = 0;
     let laterPageCalls = 0;
     let finishStalePage: (rows: TabularReview[]) => void = () => {};
-    vi.mocked(listProjectChats).mockResolvedValue([]);
+    vi.mocked(listProjectChats).mockResolvedValue(
+      Array.from({ length: 11 }, (_, index) =>
+        chat(`c${index}`, `Chat ${index}`, `2026-09-${10 + index}T00:00:00Z`),
+      ),
+    );
     vi.mocked(listTabularReviews).mockImplementation((_projectId, options) => {
       if (!options?.offset) {
         firstPageCalls += 1;
