@@ -24,6 +24,15 @@ class WorkerResult:
     detail: str | None = None
 
 
+def _validate_lease_seconds(lease_seconds: int) -> None:
+    """Reject claims that would start with an already expired lease."""
+
+    if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int):
+        raise ValueError("lease_seconds deve ser um inteiro positivo")
+    if lease_seconds < 1:
+        raise ValueError("lease_seconds deve ser um inteiro positivo")
+
+
 def run_worker_once(
     connection: psycopg.Connection,
     tenant_id: UUID,
@@ -39,6 +48,8 @@ def run_worker_once(
     Jobs vencidos podem ser reivindicados novamente; publicação duplicada é
     recusada pelo token de fencing e pelas chaves únicas do banco.
     """
+
+    _validate_lease_seconds(lease_seconds)
 
     if kind == "zip":
         job = claim_zip_job(connection, tenant_id, worker_id, lease_seconds)
