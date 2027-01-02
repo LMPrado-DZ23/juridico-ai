@@ -3,9 +3,11 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
+import psycopg
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from .database import DatabaseUnavailable
 from .tenant_context import CasesReadContext
 
 
@@ -47,10 +49,32 @@ class PageSearchResponse(BaseModel):
 
 
 router = APIRouter(prefix="/api/v1", tags=["visualizador"])
+MAX_PAGE_NUMBER = 2_147_483_647
 
 
 def _not_found(detail: str = "Página não encontrada.") -> None:
     raise HTTPException(status_code=404, detail=detail)
+
+
+def _execute(connection, query: str, params: tuple[object, ...]):
+    try:
+        return connection.execute(query, params)
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
+
+
+def _fetchone(result):
+    try:
+        return result.fetchone()
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
+
+
+def _fetchall(result):
+    try:
+        return result.fetchall()
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
 
 
 @router.get(
@@ -63,9 +87,10 @@ def get_page(
     page_number: int,
     context: CasesReadContext,
 ) -> PageView:
-    if page_number < 1:
+    if not 1 <= page_number <= MAX_PAGE_NUMBER:
         _not_found()
-    row = context.connection.execute(
+    result = _execute(
+        context.connection,
         """
         SELECT d.case_id, d.id, p.id, p.page_number, d.original_name,
                p.status, p.text_source, p.text_content, p.ocr_confidence
@@ -79,7 +104,8 @@ def get_page(
           AND d.case_id = %s AND d.id = %s AND p.page_number = %s
         """,
         (case_id, document_id, page_number),
-    ).fetchone()
+    )
+    row = _fetchone(result)
     if row is None:
         _not_found()
     return PageView(
@@ -102,14 +128,19 @@ def search_pages(
     context: CasesReadContext,
     limite: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> PageSearchResponse:
+    if not 1 <= limite <= 100:
+        raise HTTPException(status_code=422, detail="O limite deve estar entre 1 e 100.")
     term = " ".join(payload.termo.split())
     if not term:
         return PageSearchResponse(items=[], total=0)
     escaped_term = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    rows = context.connection.execute(
+    result = _execute(
+        context.connection,
         """
         SELECT p.id, p.document_id, p.page_number, d.original_name,
-               left(p.text_content, 320), count(*) OVER ()
+               substring(p.text_content FROM
+                   greatest(position(lower(%s) in lower(p.text_content)) - 100, 1)
+                   FOR 320), count(*) OVER ()
         FROM f201_document_pages AS p
         JOIN f201_documents AS d
           ON d.tenant_id = p.tenant_id AND d.id = p.document_id
@@ -121,8 +152,9 @@ def search_pages(
         ORDER BY d.created_at, d.id, p.page_number
         LIMIT %s
         """,
-        (case_id, f"%{escaped_term}%", limite),
-    ).fetchall()
+        (term, case_id, f"%{escaped_term}%", limite),
+    )
+    rows = _fetchall(result)
     return PageSearchResponse(
         items=[
             PageSearchHit(
