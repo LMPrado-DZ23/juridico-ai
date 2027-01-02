@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
+from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases, lock_job
 
 
 class PageInventoryUnsupported(RuntimeError):
@@ -47,31 +48,35 @@ def claim_page_inventory(
     worker_id: str,
     lease_seconds: int = 300,
 ) -> PageJobClaim | None:
-    until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds deve ser positivo")
+    expire_exhausted_leases(connection, tenant_id, "f207_page_inventory_jobs")
     row = connection.execute(
         """
         SELECT id, document_id, fencing_token
         FROM f207_page_inventory_jobs
         WHERE tenant_id = %s
-          AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
+          AND attempts < %s
+          AND (state = 'pending' OR (state = 'leased' AND lease_until <= clock_timestamp()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
         """,
-        (tenant_id,),
+        (tenant_id, MAX_LEASE_ATTEMPTS),
     ).fetchone()
     if row is None:
         return None
     updated = connection.execute(
         """
         UPDATE f207_page_inventory_jobs
-        SET state = 'leased', worker_id = %s, lease_until = %s,
+        SET state = 'leased', worker_id = %s,
+            lease_until = clock_timestamp() + %s * interval '1 second',
             fencing_token = fencing_token + 1, attempts = attempts + 1,
             last_error = NULL
         WHERE id = %s AND tenant_id = %s
         RETURNING id, document_id, fencing_token, lease_until
         """,
-        (worker_id, until, row[0], tenant_id),
+        (worker_id, lease_seconds, row[0], tenant_id),
     ).fetchone()
     assert updated is not None
     return PageJobClaim(updated[0], updated[1], updated[2], updated[3])
@@ -106,6 +111,10 @@ def enumerate_page_inventory(
     job: PageJobClaim,
     settings: Settings,
 ) -> int:
+    if not lock_job(
+        connection, tenant_id, "f207_page_inventory_jobs", job.job_id, job.fencing_token
+    ):
+        raise ValueError("posse de enumeração inválida")
     document = connection.execute(
         """
         SELECT original_name, storage_key
@@ -154,7 +163,7 @@ def enumerate_page_inventory(
             UPDATE f207_page_inventory_jobs
             SET state = 'completed', completed_at = now(), lease_until = NULL
             WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s AND lease_until > now()
+              AND fencing_token = %s AND lease_until > clock_timestamp()
             RETURNING id
             """,
             (job.job_id, tenant_id, job.fencing_token),
