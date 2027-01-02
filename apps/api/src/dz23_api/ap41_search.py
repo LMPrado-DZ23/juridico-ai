@@ -156,15 +156,19 @@ def search_pages(
                 continue
             if folded_term not in page.text.casefold():
                 continue
-            yield SearchResult(
-                case_id=page.case_id,
-                page_number=page.page_number,
-                snippet=_snippet(page.text, normalized_term),
-            )
+            yield page
 
     # A ordenação precede o limite para que a ordem de leitura não altere a seleção.
+    selected = nsmallest(
+        max_results, matches(), key=lambda page: (page.case_id.int, page.page_number)
+    )
     return tuple(
-        nsmallest(max_results, matches(), key=lambda r: (r.case_id.int, r.page_number, r.snippet))
+        SearchResult(
+            case_id=page.case_id,
+            page_number=page.page_number,
+            snippet=_snippet(page.text, normalized_term),
+        )
+        for page in selected
     )
 
 

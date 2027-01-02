@@ -2,6 +2,7 @@ from uuid import UUID
 
 import pytest
 
+import dz23_api.ap41_search as ap41_search
 from dz23_api.ap41_search import (
     MAX_RESULTS,
     MAX_TERM_LENGTH,
@@ -59,3 +60,23 @@ def test_term_and_result_limit_valid_boundaries():
             )
             == 1
         )
+
+
+def test_snippets_are_generated_only_for_selected_results(monkeypatch):
+    pages = tuple(
+        SearchPage(CASE, TENANT, page_number, f"prazo na página {page_number}")
+        for page_number in range(MAX_RESULTS, 0, -1)
+    )
+    calls = []
+    original_snippet = ap41_search._snippet
+
+    def counted_snippet(text, term, *, radius=80):
+        calls.append((text, term, radius))
+        return original_snippet(text, term, radius=radius)
+
+    monkeypatch.setattr(ap41_search, "_snippet", counted_snippet)
+
+    results = search_pages(actor=ACTOR, cases=CASES, pages=pages, term="prazo", max_results=2)
+
+    assert [(result.case_id, result.page_number) for result in results] == [(CASE, 1), (CASE, 2)]
+    assert len(calls) == 2
