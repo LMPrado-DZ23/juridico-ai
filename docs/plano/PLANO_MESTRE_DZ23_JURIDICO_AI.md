@@ -2492,7 +2492,7 @@ Probabilidade e impacto em três níveis. Todo risco tem dono, sinal e resposta.
 
 ## 26. Mapa completo de telas
 
-Os desenhos de referência estão em `docs/plano/telas/`. Eles mandam no conteúdo, nos textos e nos estados; os componentes são os da base (§5.5), com a identidade do DZ23. **Tela principal em três colunas:** casos e conversas à esquerda, conversa e trabalho no centro, autos, provas e peça à direita. Telas marcadas "a desenhar" ganham desenho antes da fatia que as constrói.
+Os desenhos de referência estão em `docs/plano/telas/`. Para a demonstração AP-19, a fonte congelada é `PREVIA_APP.html`, conferida por `LISTA_DE_TELAS.csv` e regulada por `ADENDO_TELAS_DO_APP.md`; os componentes do programa real continuam sendo os da base (§5.5), com a identidade do DZ23. **Tela principal em três colunas:** casos e conversas à esquerda, conversa e trabalho no centro, autos, provas e peça à direita. Telas marcadas "a desenhar" ganham desenho antes da fatia que as constrói. A demonstração não fecha portão nem transforma dados inventados em aceite funcional.
 
 ### 26.1 Programa
 

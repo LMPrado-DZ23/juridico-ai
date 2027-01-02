@@ -108,3 +108,16 @@ Checkpoint de marca compartilhada — 29/12/2026: a camada comum de erros e os c
 Resultado do CI do diagnóstico sanitizado — SHA `6bd4fa16bfe562c3f0f0a94b4fcf6074ab89c645`: `Backend gates` run `52483035645` PASS; `Serviços nativos Windows` run `52483035582` FAIL somente na etapa do smoke. Preparação dos pacotes, testes de ciclo de vida e compilação do GoTrue PASS. O PostgreSQL terminou com `exitCode=1` em três tentativas, 276 bytes de saída sem categoria conhecida; a limpeza foi concluída. Nenhuma causa raiz foi comprovada e nenhum parâmetro de inicialização foi trocado por hipótese. AP-02/G-BASE continuam abertos.
 
 Checkpoint AP-02 — 29/12/2026: o runner Windows não expunha `Get-NetTCPConnection`, embora o PostgreSQL tivesse anunciado prontidão. A checagem de ownership recebeu fallback nativo para `netstat -ano`, exigindo simultaneamente listener IPv4 em `127.0.0.1`, porta exata e PID do processo iniciado. Commit `3121835`; suíte nativa local 38/38 PASS, `node --check` PASS e `git diff --check` PASS. CI Windows run `52497185946` PASS em todas as etapas; Backend gates run `52497185952` PASS. AP-02 está verificada no CI; fechamento do G-BASE ainda depende de AP-03, AP-04, AP-05, AP-06 e abertura pelo dono.
+
+## AP-19a e construção paralela — 02/01/2027
+
+A abertura da demonstração foi implementada em `fatia/ap19a-integracao-abertura`. Casos, Tribunal/Áreas e Escritório estão em worktrees separados. Testes locais da abertura passaram, incluindo navegação, acessibilidade automatizada e pacote. O instalador local é exclusivamente demonstrativo e ainda não está homologado. A comparação visual em duas resoluções e temas excede 2% de diferença de pixels; a revisão e a aceitação seguem abertas. Qwen sem parecer válido por timeout, e a tentativa CLI retornou exigência de associação. CI e revisão independente ainda pendentes. Nenhum portão foi fechado. A próxima ação é validar CI e obter parecer antes de integrar.
+
+O indicador oficial ainda não foi ratificado pela AP-10. A contagem de MUST verificados permanece pendente da matriz. Estimativa [H] sujeita à revisão diária e à disponibilidade dos revisores.
+## AP-19a — revisão visual da demonstração
+
+Correções locais da navegação, foco, folhas e espaçamento. Testes unitários, fronteiras do pacote e axe passaram. O teste visual estrito continua reprovado acima de 2%; a revisão visual do dono e a revisão Qwen permanecem pendentes. A execução Qwen CLI retornou exigência de assinatura e a chamada de API anterior expirou. A fatia não está homologada e não deve fechar o portão.
+
+O indicador oficial permanece indisponível até AP-10. A matriz de referência registra 0/209 MUST verificados no novo critério. A demonstração não acrescenta requisitos funcionais verificados.
+
+Nova passada visual local da AP-19a reduziu a diferença ajustada de Início de 4,55% para 4,40% e de Casos de 8,92% para 7,95% em 1440 × 900 claro. As 36 combinações avaliadas ainda exigem revisão. Sem aceite do dono ou Qwen, o lote permanece aberto.

@@ -1,0 +1,14 @@
+{
+  "name": "dz23-juridico-demonstracao",
+  "productName": "DZ23 Jurídico.IA — Demonstração",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "description": "Demonstração isolada do programa DZ23 Jurídico.IA, com dados inventados.",
+  "scripts": {
+    "start": "node ../desktop/node_modules/electron/cli.js .",
+    "dist:win": "node ../desktop/node_modules/electron-builder/cli.js --win --x64 --config electron-builder.demo.json --publish never",
+    "test": "node --test demo.test.mjs",
+    "e2e": "node e2e.mjs"
+  }
+}

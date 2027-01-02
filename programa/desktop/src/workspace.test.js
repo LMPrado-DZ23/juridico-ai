@@ -5,6 +5,15 @@ const { selfHostedServerUrl, workspaceMode } = require("./workspace");
 const hosted = "https://app.mikeoss.com";
 const firm = "https://mike.firm.example";
 
+test("Windows opens the local workspace even without bundled services or with legacy settings", () => {
+  for (const settings of [{}, { mode: "local", serverUrl: firm }, { serverUrl: firm }]) {
+    assert.equal(workspaceMode(settings, [], null, false, true), "local");
+    assert.equal(workspaceMode(settings, ["--local"], null, false, true), "local");
+  }
+  assert.equal(workspaceMode({ mode: "remote", serverUrl: firm }, [], null, false, true), "remote");
+  assert.equal(workspaceMode({}, [], "http://localhost:3000", false, true), "remote");
+});
+
 test("a first launch opens this computer's workspace, or the connection screen without one", () => {
   for (const settings of [{}, { bounds: { width: 1000 } }]) {
     assert.equal(workspaceMode(settings, [], null, true), "local");

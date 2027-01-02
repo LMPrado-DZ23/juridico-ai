@@ -12,3 +12,5 @@
 | AP-10 extrator | Qwen, três tentativas | Não informado | Não informado | Timeout de rede sem parecer; integração pendente. |
 | AP-04 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Build local e auditoria executados; Qwen, Antigravity e Claude ainda não foram chamados para a revisão formal. |
 | AP-02 correção localizada | Qwen `qwen3.7-max`, duas rodadas divididas | Não informado | Não informado | Uma rodada retornou achados baixos e revisão incompleta por arquivos sensíveis/binários omitidos; custo não informado. |
+
+| 2027-01-02 | AP-19a | Qwen qwen3.8-flash e Antigravity | Não informado | API Qwen sem parecer por timeout, CLI sem acesso ao modelo por exigência de associação. Antigravity sem veredito explícito. Custo não informado pelos provedores. |

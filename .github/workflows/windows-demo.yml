@@ -1,0 +1,90 @@
+name: Demonstração Windows
+
+on:
+  push:
+    branches:
+      - 'fatia/**'
+      - fase/app
+    paths:
+      - 'programa/demo/**'
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-demo.yml'
+  pull_request:
+    branches:
+      - fase/app
+    paths:
+      - 'programa/demo/**'
+      - 'programa/desktop/**'
+      - '.github/workflows/windows-demo.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Obter código
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+          cache: npm
+          cache-dependency-path: programa/desktop/package-lock.json
+
+      - name: Instalar dependências fixadas do desktop
+        working-directory: programa/desktop
+        run: |
+          npm.cmd ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Instalador do pacote Electron fixado no lockfile, com checksums do pacote.
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Instalar ferramentas de acessibilidade fixadas
+        working-directory: programa/frontend
+        run: npm.cmd ci --ignore-scripts --no-audit --no-fund
+
+      - name: Testar desktop e demonstração
+        run: |
+          npm.cmd test --prefix programa/desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm.cmd test --prefix programa/demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/package-check.mjs --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/package-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Testar demonstração no Electron
+        run: |
+          npm.cmd run e2e --prefix programa/demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/interaction-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/axe-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/visual-check.mjs
+
+      - name: Empacotar somente a demonstração sem publicar
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm.cmd run dist:win --prefix programa/demo
+
+      - name: Disponibilizar instalador temporário
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dz23-juridico-demonstracao-windows
+          path: programa/demo/dist/DZ23-Juridico-IA-DEMONSTRACAO-*-x64.exe
+          if-no-files-found: error
+          retention-days: 7
