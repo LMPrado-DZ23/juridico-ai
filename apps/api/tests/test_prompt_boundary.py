@@ -107,3 +107,45 @@ def test_context_limit_includes_separators_between_synthetic_documents():
         system_instruction="ok", excerpts=excerpts, max_bytes=encoded_size
     )
     assert len(exact_data.encode("utf-8")) == encoded_size
+
+
+def test_context_limit_counts_utf8_bytes_and_preserves_legal_characters():
+    legal_text = "Ação penal nº 42 — § 5º: José 👩🏽 pediu revisão da decisão."
+    excerpt = GroundedExcerpt(document_id="autos-acao", page_number=7, text=legal_text)
+
+    _, data = build_grounded_input(system_instruction="Instrução jurídica", excerpts=[excerpt])
+
+    assert legal_text in data
+    encoded_size = len(data.encode("utf-8"))
+    assert encoded_size > len(data)
+    _, exact_data = build_grounded_input(
+        system_instruction="Instrução jurídica",
+        excerpts=[excerpt],
+        max_bytes=encoded_size,
+    )
+    assert exact_data == data
+    with pytest.raises(ValueError, match="limite"):
+        build_grounded_input(
+            system_instruction="Instrução jurídica",
+            excerpts=[excerpt],
+            max_bytes=encoded_size - 1,
+        )
+
+
+def test_system_instruction_limit_counts_utf8_bytes():
+    instruction = "Use a fonte: Constituição, § 5º, ação e 🧑🏽‍⚖️."
+    encoded_size = len(instruction.encode("utf-8"))
+
+    system, _ = build_grounded_input(
+        system_instruction=instruction,
+        excerpts=[],
+        max_bytes=1,
+    )
+
+    assert system.startswith(instruction)
+    assert encoded_size > len(instruction)
+    with pytest.raises(ValueError, match="instrução"):
+        build_grounded_input(
+            system_instruction=instruction + "x" * MAX_SYSTEM_INSTRUCTION_BYTES,
+            excerpts=[],
+        )
