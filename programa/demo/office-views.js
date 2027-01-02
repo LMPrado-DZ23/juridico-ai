@@ -110,6 +110,11 @@
       sub="Escolha uma seção.";
       body=route==="escritorio"?officeGroups.map(([n,ks])=>box(n,nav(ks.split(" ").map(k=>["escritorio/"+k,officeNames[k]])))).join(""):
         box("Configurações",nav(Object.entries(configNames).map(([k,n])=>["config/"+k,n])));
+    } else if(route==="escritorio/barreira") {
+      name="Conflito de interesses"; sub="Confer\u00eancia antes de aceitar o cliente e ler documentos.";
+      body=box("Loja Modelo Ltda.","<p>Tem o mesmo s\u00f3cio de uma parte contr\u00e1ria.</p>"+
+        (m.done.barreira?"<p role=\"status\">Barreira ligada. Acesso da equipe bloqueado.</p>":act("barreira","Bloquear acesso da equipe do caso")))+
+        box("Helena Duarte","<p>Nenhum v\u00ednculo encontrado no exemplo.</p>");
     } else if (rows[route] || route==="biblio") {
       const r=route==="biblio"?"biblioteca":route;
       name=officeNames[r.slice(11)]||configNames[r.slice(7)]||({
@@ -139,6 +144,18 @@
       if(r==="escritorio/financeiro") body=box("Março",'<p>R$ 2.400,00 a receber · R$ 1.350,00 recebidos · R$ 255,00 em custas</p>')+body+act("mensagem","Gerar prestação de contas");
       if(r==="escritorio/tarefas") body+=box("Fluxo: caso novo","Consulta, conflito, contrato, procuração, documentos, leitura dos autos, pedidos, peça, aprovação e dossiê.");
       if(r==="escritorio/relatorio") body+=act("mensagem","Gerar relatório");
+    } else if(route==="escritorio/impacto") {
+      name="Mudan\u00e7a na lei"; sub="Mudou uma fonte. Confira o que precisa de revis\u00e3o.";
+      body=box("Tema de exemplo alterado em 08/03/2027","<p>3 casos usam a tese antiga: Helena Duarte, Pedro Alves e Rita Campos.</p>"+
+        (m.done.impactoTarefas?"<p role=\"status\">Tarefas criadas</p>":act("impactoTarefas","Criar tarefas"))+
+        (m.done.impactoModelo?"<p role=\"status\">Modelo em revis\u00e3o</p>":act("impactoModelo","Marcar modelo para revis\u00e3o")));
+    } else if(route==="escritorio/gestao") {
+      name="Gest\u00e3o"; sub="Hist\u00f3rico do escrit\u00f3rio com dados de exemplo.";
+      body=box("Hist\u00f3rico de sucesso",table(["Assunto","Casos vistos","Tempo do meio"],[["Produto com defeito","140","7 meses"],["Dano moral","62","5 meses"]]))+
+        G("escritorio/orgaos","Dados por tribunal")+G("escritorio/teses","Mem\u00f3ria de teses");
+    } else if(route==="escritorio/sustentacao") {
+      name="Sustenta\u00e7\u00e3o oral"; sub="Prepare a fala com decis\u00e3o recorrida, cabimento e regimento.";
+      body=box("Sess\u00e3o simulada","<p>Roteiro de uma p\u00e1gina, tempo por ponto e perguntas prov\u00e1veis.</p>"+G("sessao/tv14","Abrir sustenta\u00e7\u00e3o oral"));
     } else if(route==="tabela") {
       name="Revisão em tabela"; sub="A mesma pergunta feita a muitos documentos. Cada célula abre a página de origem.";
       body=act("coluna","Nova pergunta")+Array.from({length:m.columns},(_,i)=>field("pergunta"+i,"Pergunta "+(i+1),"O que prova?")).join("")+
@@ -158,10 +175,17 @@
       if(route==="roteiros" && m.selectedScript) body=box("Roteiro selecionado","<p>"+E(m.selectedScript)+"</p>"+G("conversa","Abrir conversa com Sofia"))+body;
     } else if(route==="timbrado") {
       name="Papel timbrado"; sub="Escolha o modelo uma vez. Todo documento do escritório sai com ele.";
-      body=box("Configurar timbre",select("documento","Documento",["Carta","Procuração","Contrato de honorários","Réplica"])+select("modelo","Modelo",["Faixa lateral","Clássico","Cabeçalho cheio","Discreto","Moldura"])+field("cor","Cor","#5b3410","color")+
-        [["nome","Nome do escritório","Reis e Lima Advocacia"],["lema","Linha de apoio","Advocacia"],["adv","Quem assina","Marina Reis"],["oab","OAB","OAB/UF 000.000"],["tel","Telefone",""],["mail","E-mail",""],["end","Endereço",""]].map(([k,l,v])=>field(k,l,v)).join(""))+
-        box("Prévia",'<article data-dz-office-paper data-modelo="'+E(m.fields.modelo??"Faixa lateral")+'" aria-label="Prévia do papel timbrado"><h2>'+E(m.fields.nome??"Reis e Lima Advocacia")+'</h2><hr><h3>'+E(m.fields.documento??"Carta")+'</h3><p>Documento de exemplo · Rascunho</p></article>'+
-          act("timbre-word","Gerar Word")+" "+act("timbre-padrao","Salvar como padrão")+" "+act("timbre-importar","Importar meu timbre em Word"));
+      const f=m.fields, doc=f.documento??"Carta";
+      const safe=(k,d="")=>E(f[k]??d);
+      body=box("Configurar timbre",select("documento","Documento",["Carta","Procura\u00e7\u00e3o","Contrato de honor\u00e1rios","R\u00e9plica"])+select("modelo","Modelo",["Faixa lateral","Cl\u00e1ssico","Cabe\u00e7alho cheio","Discreto","Moldura"])+field("cor","Cor","#5b3410","color")+
+        '<label class="field">Logotipo do escrit\u00f3rio<input type="file" accept="image/png,image/jpeg,image/webp" data-dz-office-logo></label>'+
+        [["nome","Nome do escrit\u00f3rio","Reis e Lima Advocacia"],["lema","Linha de apoio","Advocacia"],["adv","Quem assina","Marina Reis"],["oab","OAB","OAB/UF 000.000"],["tel","Telefone",""],["mail","E-mail",""],["end","Endere\u00e7o",""]].map(([k,l,v])=>field(k,l,v)).join(""))+
+        box("Pr\u00e9via",'<article data-dz-office-paper data-modelo="'+safe("modelo","Faixa lateral")+'" aria-label="Pr\u00e9via do papel timbrado">'+
+          (f.logo?'<img data-dz-office-paper-logo src="'+safe("logo")+'" alt="Logotipo do escrit\u00f3rio">':"")+
+          '<h2 data-paper-field="nome">'+safe("nome","Reis e Lima Advocacia")+'</h2><p data-paper-field="lema">'+safe("lema","Advocacia")+'</p><hr><h3 data-paper-field="documento">'+E(doc)+'</h3><p>Documento de exemplo \u00b7 Rascunho</p>'+
+          '<p><strong data-paper-field="adv">'+safe("adv","Marina Reis")+'</strong><br><span data-paper-field="oab">'+safe("oab","OAB/UF 000.000")+'</span></p>'+
+          '<footer>'+["tel","mail","end"].map(k=>'<span data-paper-field="'+k+'">'+safe(k)+'</span>').join(" \u00b7 ")+'</footer></article>'+
+          act("timbre-imprimir","Imprimir ou salvar em PDF")+act("timbre-word","Gerar Word")+act("timbre-padrao","Salvar como padr\u00e3o")+act("timbre-importar","Importar meu timbre em Word"));
     } else if(route==="aprovacoes"||route==="pronta") {
       name=route==="aprovacoes"?"Aprovações":"Peça pronta"; sub="Nada sai do programa sem um advogado aprovar.";
       body=route==="aprovacoes"?table(["Peça","Preparada por","Prazo","Citações"],[
@@ -180,7 +204,7 @@
       name=configNames[k]; sub="Configurações do programa";
       const switchRow=(key,label,desc,initial=false)=>{
         const on=m.done["switch:"+key]??initial;
-        return '<div class="office-setting"><strong>'+E(label)+'</strong><p>'+E(desc)+'</p><button type="button" role="switch" aria-checked="'+on+'" data-dz-office-action="'+E(route+"|switch:"+key)+'">'+(on?"Ligado":"Desligado")+'</button></div>';
+        return '<div class="office-setting"><strong>'+E(label)+'</strong><p>'+E(desc)+'</p><button type="button" role="switch" aria-checked="'+on+'" aria-label="'+E(label)+'" data-dz-office-action="'+E(route+"|switch:"+key)+'">'+(on?"Ligado":"Desligado")+'</button></div>';
       };
       const message=(label)=>act("mensagem",label);
       const rowsByConfig={
@@ -229,7 +253,13 @@
         if(k==="perfil") body+=switchRow("hello","Windows Hello","Rosto ou digital")+switchRow("tema","Tema escuro","Aparência do programa");
         if(k==="roubo") body+=switchRow("bloqueio","Bloqueio automático","Depois de 10 minutos parado",true)+G("config/copia","Ver cópias");
         if(k==="servidor") body+=field("servidor","Endereço do servidor")+act("servidor","Salvar e conectar")+act("local","Usar só neste computador");
-        if(k==="escritorios") body+=act("conflito",m.done.conflito?"Autorizar 1 caso":"Checar conflito");
+        if(k==="escritorios") body=box("Solicita\u00e7\u00f5es de acesso",
+          [["parceiro","Escrit\u00f3rio Parceiro Exemplo","Sem v\u00ednculo conflitante no exemplo"],["conflito","Escrit\u00f3rio Loja Modelo","Mesmo s\u00f3cio de uma parte contr\u00e1ria"]].map(([id,n,desc])=>{
+            const checked=m.done["checado:"+id], autorizado=m.done["autorizado:"+id];
+            return '<div class="office-setting"><strong>'+E(n)+'</strong><p>'+E(desc)+'</p>'+
+              (!checked?act("checar:"+id,"Checar conflito"):id==="conflito"?'<p role="status">Conflito encontrado. Acesso bloqueado.</p>':
+                autorizado?'<p role="status">Acesso de exemplo autorizado.</p>':act("autorizar:"+id,"Autorizar 1 caso"))+'</div>';
+          }).join(""));
         if(k==="copia") body+=switchRow("auto","A cada 4 horas","Enquanto o programa está aberto",true);
         if(k==="conectados") body+=message("Conectar outro programa");
       }
@@ -310,13 +340,33 @@
       const ctx=contexts.get(view.dataset.dzOfficeContext);
       if(!ctx) return;
       data(ctx.state).fields[el.dataset.dzOfficeField]=el.value;
-      const paper=view.querySelector("[data-dz-office-paper] h2");
-      if(paper && el.dataset.dzOfficeField==="nome") paper.textContent=el.value;
+      for(const item of view.querySelectorAll("[data-paper-field]"))
+        if(item.dataset.paperField===el.dataset.dzOfficeField) item.textContent=el.value;
       updatePaper(view,el);
     });
     root.document.addEventListener("change",event=>{
       const el=event.target, view=el.closest?.("[data-dz-office-view]");
       const ctx=contexts.get(view?.dataset.dzOfficeContext);
+      if(ctx && el.matches?.("[data-dz-office-logo]")) {
+        const file=el.files?.[0];
+        if(!file) return;
+        const m=data(ctx.state);
+        if(!["image/png","image/jpeg","image/webp"].includes(file.type) || file.size>2000000) {
+          m.message="Escolha PNG, JPEG ou WebP de at\u00e9 2 MB."; return;
+        }
+        const reader=new root.FileReader();
+        reader.onload=()=>{
+          if(typeof reader.result!=="string" || !/^data:image\/(png|jpeg|webp);base64,/.test(reader.result)) return;
+          m.fields.logo=reader.result;
+          const paper=view.querySelector("[data-dz-office-paper]");
+          if(!paper) return;
+          let img=paper.querySelector("[data-dz-office-paper-logo]");
+          if(!img) { img=root.document.createElement("img"); img.dataset.dzOfficePaperLogo=""; img.alt="Logotipo do escrit\u00f3rio"; paper.prepend(img); }
+          img.src=reader.result;
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
       if(ctx && el.dataset.dzOfficeField) {
         data(ctx.state).fields[el.dataset.dzOfficeField]=el.value;
         updatePaper(view,el);
@@ -329,6 +379,14 @@
       event.preventDefault();
       event.stopPropagation();
       const [r,key]=el.dataset.dzOfficeAction.split("|"), m=data(ctx.state);
+      if(key==="local") {
+        ctx.state.mode="local";
+        view.dispatchEvent(new root.CustomEvent("dz-office:local",{bubbles:true}));
+        return;
+      }
+      if(key==="timbre-imprimir") {
+        root.print?.(); return;
+      }
       if(key.startsWith("timbre-")) {
         m.message=({
           "timbre-word":"No programa, sai um arquivo Word que você pode editar.",
@@ -344,9 +402,19 @@
       } else if(key==="custo") {
         const pages=Math.min(20000,Math.max(1,Number(m.fields.paginas??412)||1));
         m.fields.estimativa=(pages*0.009).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})+" para "+pages+" páginas, em valores inventados.";
-      } else if(key==="conflito") {
-        if(m.done.conflito) { m.done.autorizado=true; m.message="Acesso de exemplo autorizado."; }
-        else { m.done.conflito=true; m.message="Nenhum conflito encontrado no exemplo. Agora é possível autorizar."; }
+      } else if(key==="barreira" && r==="escritorio/barreira") {
+        m.done.barreira=true; m.message="Barreira de exemplo ligada.";
+      } else if(key.startsWith("checar:")) {
+        const id=key.slice(7);
+        if(["parceiro","conflito"].includes(id)) {
+          m.done["checado:"+id]=true;
+          m.message=id==="conflito"?"Conflito encontrado. Acesso bloqueado.":"Confer\u00eancia do exemplo conclu\u00edda.";
+        }
+      } else if(key.startsWith("autorizar:")) {
+        const id=key.slice(10);
+        if(id==="parceiro" && m.done["checado:"+id]) {
+          m.done["autorizado:"+id]=true; m.message="Acesso de exemplo autorizado.";
+        } else m.message="Autoriza\u00e7\u00e3o bloqueada.";
       } else if(key==="coluna") m.columns++;
       else if(key==="servidor") {
         try { const u=new URL(m.fields.servidor||""); if(u.protocol!=="https:"||u.username||u.password) throw Error(); m.message="Endereço válido. Conexão apenas simulada."; }
@@ -357,7 +425,6 @@
           m.message="Roteiro de exemplo criado nesta sessão.";
         } else m.message="Preencha o nome e os passos.";
       }
-      else if(key==="local") m.message="Só neste computador selecionado.";
       else if(key?.startsWith("roteiro")) {
         const index=Number(key.slice(7));
         m.selectedScript=[...scripts,...(m.custom??[])][index]?.[0]||"";
@@ -367,7 +434,13 @@
       const template=root.document.createElement("template");
       template.innerHTML=viewHTML(ctx.route,ctx.state,ctx.h,view.dataset.dzOfficeContext);
       const next=template.content.firstElementChild;
-      if(next) view.replaceWith(next);
+      if(next) {
+        const action=el.dataset.dzOfficeAction;
+        view.replaceWith(next);
+        const target=Array.from(next.querySelectorAll("[data-dz-office-action]")).find(b=>b.dataset.dzOfficeAction===action);
+        if(target) target.focus();
+        else { const heading=next.querySelector("h1"); if(heading) { heading.tabIndex=-1; heading.focus(); } }
+      }
     }, true);
   }
   function viewHTML(route,state,h,id) { return view(route,state,h,id); }

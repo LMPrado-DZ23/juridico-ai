@@ -24,7 +24,6 @@ try {
     if (/^https?:|^wss?:/i.test(request.url())) external.push(request.url());
   });
   await page.context().route(/^https?:|^wss?:/i, route => route.abort());
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await page.getByRole("heading", { name: "Olá, Marina" }).waitFor();
   const composer = page.locator(".composer textarea");
   await composer.waitFor();

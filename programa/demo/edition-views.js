@@ -16,11 +16,14 @@
     ["Avaliação da argumentação","Tese, prova e resposta ao ataque","treino/avaliacao"],
     ["Ética, sigilo e IA","Achar citação falsa e instrução escondida","treino/etica"]
   ];
+  const validReason=v=>typeof v==="string" && (v.trim().match(/\p{L}{2,}/gu)||[]).length>=4 &&
+    (v.match(/\p{L}/gu)||[]).length>=24;
   const canApprove=s=>Boolean(s && Array.isArray(s.mudancas) && s.mudancas.length===3 &&
-    s.mudancas.every(Boolean) && s.citacaoA && s.motivoB && s.escolhidos?.some(Boolean));
+    s.mudancas.every(v=>["aceitar","recusar"].includes(v)) && s.citacaoA===true &&
+    validReason(s.motivoB) && Array.isArray(s.escolhidos) && s.escolhidos.some(v=>v===true));
   function render(route,state,h){
     if(!routes.includes(route)) return null;
-    if(!memory.has(state)) memory.set(state,{flags:{},answer:"",notice:""});
+    if(!memory.has(state)) memory.set(state,{flags:{},answer:"",submitted:"",notice:""});
     const m=memory.get(state), E=h.esc, G=h.go;
     const button=(key,label)=>'<button type="button" class="btn-secondary" data-dz-edition-action="'+E(key)+'">'+E(label)+'</button>';
     const box=(t,b)=>h.box(t,b);
@@ -117,8 +120,8 @@
       case "treino/avaliacao":
         title="Avaliação por critérios"; sub="O instrutor revê, e o aluno pode discordar.";
         body=m.flags.enviado?table(["Critério","Resultado","Por quê"],[
-          ["Fato com página",/fls|p[aá]g/i.test(m.answer)?"Atende":"Falta",/fls|p[aá]g/i.test(m.answer)?"A resposta cita a página":"Nenhuma página citada"],
-          ["Resposta completa",m.answer.length>80?"Atende":"Em parte",m.answer.length>80?"A resposta tem explicação":"Explique mais"]])+
+          ["Fato com página",/fls|p[aá]g/i.test(m.submitted)?"Atende":"Falta",/fls|p[aá]g/i.test(m.submitted)?"A resposta cita a página":"Nenhuma página citada"],
+          ["Resposta completa",m.submitted.length>80?"Atende":"Em parte",m.submitted.length>80?"A resposta tem explicação":"Explique mais"]])+
           mark("revisao","Revisar","Revista")+mark("discordar","Discordar da avaliação","Pedido de revisão enviado"):
           "<p>Responda a um exercício para ver a avaliação.</p>"+G("treino/exercicio","Abrir o exercício");
         break;
@@ -152,7 +155,11 @@
     };
     doc.addEventListener("input",e=>{
       const a=lookup(e.target);
-      if(a&&e.target.dataset.dzEditionField==="answer") a.m.answer=e.target.value;
+      if(a&&e.target.dataset.dzEditionField==="answer" && a.m.answer!==e.target.value) {
+        a.m.answer=e.target.value;
+        a.m.flags.enviado=false; a.m.flags.revisao=false; a.m.flags.discordar=false;
+        a.m.submitted=""; a.m.notice="";
+      }
     });
     doc.addEventListener("click",e=>{
       const el=e.target.closest?.("[data-dz-edition-action]");
@@ -166,15 +173,21 @@
       } else if(key.startsWith("entrada:")) m.notice="No programa, abre a página de entrada da "+key.slice(8)+".";
       else if(key==="enviar"){
         if(!m.answer.trim()) m.notice="Escreva uma resposta antes de enviar.";
-        else {m.flags.enviado=true; m.notice="Resposta disponível para avaliação na demonstração.";}
+        else {
+          m.submitted=m.answer.trim(); m.flags.enviado=true;
+          m.flags.revisao=false; m.flags.discordar=false;
+          m.notice="Resposta disponível para avaliação na demonstração.";
+        }
       } else if(key==="aprovar"){
         if(canApprove(a.ctx.state.caseViews) && a.ctx.state.caseViews?.aprovado!==true) {
           m.notice="Confirme a aprovação na tela da peça, com segundo fator.";
           if(typeof root.CustomEvent==="function") doc.dispatchEvent(new root.CustomEvent("dz-edition:approval-request",{
             detail:{route:a.ctx.route},bubbles:true
           }));
+          return;
         }
       } else {
+        if(["revisao","discordar"].includes(key) && !m.flags.enviado) return;
         m.flags[key]=true;
         m.notice=({
           upload:"Documento de exemplo enviado ao escritório.",
@@ -193,7 +206,15 @@
       }
       const template=doc.createElement("template");
       template.innerHTML=render(a.ctx.route,a.ctx.state,a.ctx.h);
-      a.view.replaceWith(template.content.firstElementChild);
+      const next=template.content.firstElementChild;
+      if(!next) return;
+      const restore=doc.activeElement===el;
+      a.view.replaceWith(next);
+      if(restore) {
+        const target=Array.from(next.querySelectorAll("[data-dz-edition-action]")).find(b=>b.dataset.dzEditionAction===key);
+        if(target) target.focus();
+        else { const heading=next.querySelector("h1"); if(heading) {heading.tabIndex=-1; heading.focus();} }
+      }
     },true);
   }
   root.DZEditionViews=render;

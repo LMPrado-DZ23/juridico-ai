@@ -107,3 +107,38 @@ test("ações em memória e texto de usuário escapado", () => {
   views.reduce(state, "caso-pdf");
   assert.match(state.caseViews.aviso, /Aprove/);
 });
+
+test("AP19B-R01: a réplica reflete apenas os pedidos selecionados", () => {
+  const state = {};
+  const act = a => views.reduce(state, a);
+  views("caso/peca", state, helpers);
+  for (let i=0;i<3;i++) act("caso-pedido:"+i);
+  act("caso-pedido:3");
+  const replica = views("caso/peca", state, helpers).split("RÉPLICA")[1].split("</section>")[0];
+  assert.match(replica, /Indenização pelos alimentos perdidos/);
+  assert.doesNotMatch(replica, /Devolver o valor pago pelo refrigerador|escolher a devolução do valor pago|Indenização por dano moral|Devolver em dobro a parcela cobrada/);
+  assert.match(replica, /Fonte não confirmada/);
+  for (let i=0;i<3;i++) act("caso-aceitar:"+i);
+  act("caso-remover-citacao");
+  views.reduce(state,"caso-fonte-b","Referência simulada mantida para revisão humana posterior.");
+  views.reduce(state,"caso-confirmar-aprovacao","confirmado");
+  assert.equal(state.caseViews.aprovado,true);
+  act("caso-pedido:0");
+  assert.equal(state.caseViews.aprovado,false);
+  assert.match(views("pronta",state,helpers),/ainda não aprovada/);
+  const changed=views("caso/peca",state,helpers).split("RÉPLICA")[1].split("</section>")[0];
+  assert.match(changed,/Devolver o valor pago pelo refrigerador/);
+  assert.match(changed,/Indenização pelos alimentos perdidos/);
+});
+
+test("AP19B-R01: sem pedidos a peça não pode ser aprovada", () => {
+  const state={};
+  views("caso/peca",state,helpers);
+  for(let i=0;i<3;i++) views.reduce(state,"caso-pedido:"+i);
+  for(let i=0;i<3;i++) views.reduce(state,"caso-aceitar:"+i);
+  views.reduce(state,"caso-remover-citacao");
+  views.reduce(state,"caso-fonte-b","Referência simulada mantida para revisão humana posterior.");
+  views.reduce(state,"caso-confirmar-aprovacao","confirmado");
+  assert.equal(state.caseViews.aprovado,false);
+  assert.match(views("caso/peca",state,helpers),/Nenhum pedido selecionado/);
+});

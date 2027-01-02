@@ -114,3 +114,25 @@ Checkpoint AP-02 — 29/12/2026: o runner Windows não expunha `Get-NetTCPConnec
 A abertura da demonstração foi implementada em `fatia/ap19a-integracao-abertura`. Casos, Tribunal/Áreas e Escritório estão em worktrees separados. Testes locais da abertura passaram, incluindo navegação, acessibilidade automatizada e pacote. O instalador local é exclusivamente demonstrativo e ainda não está homologado. A comparação visual em duas resoluções e temas excede 2% de diferença de pixels; a revisão e a aceitação seguem abertas. Qwen sem parecer válido por timeout, e a tentativa CLI retornou exigência de associação. CI e revisão independente ainda pendentes. Nenhum portão foi fechado. A próxima ação é validar CI e obter parecer antes de integrar.
 
 O indicador oficial ainda não foi ratificado pela AP-10. A contagem de MUST verificados permanece pendente da matriz. Estimativa [H] sujeita à revisão diária e à disponibilidade dos revisores.
+## AP-19 — candidata integrada para revisão
+
+Prévia oficial congelada, SHA-256 `2C8885298CF3568FF512C33704A695012E425A5BA3CFFACC182A26EDFA7F86D3`. A demonstração abre na Sofia, sem endereço de servidor. O primeiro uso e a conexão do escritório permanecem acessíveis como opções simuladas.
+
+| Lote | Estado | Evidência e pendência |
+|---|---|---|
+| AP-19a | Em revisão | Navegação e acessibilidade locais verificadas. Comparação visual acima de 2% e Qwen pendente. |
+| AP-19b | Em revisão | Caso e aprovação em demonstração; correção AP19B-R01 no commit `f21cd89d`. Qwen e visual pendentes. |
+| AP-19c | Em revisão | Sessões, atas e áreas. Achados independentes de contexto e rascunho exigem reteste da correção. |
+| AP-19d | Em revisão | Rotina e configurações. Navegação e contraste retestados localmente, com axe nos temas examinados. |
+| AP-19e | Em revisão | Edições e treinamento; correções de navegação e estado no commit `e467814b`. |
+| AP-19f | Em revisão | Capturas locais de 210/210 rotas em pares, pelo comando `node programa/demo/screen-audit.mjs`. Capturas não equivalem a aceite visual ou funcional. |
+
+O teste visual estrito segue reprovado. O CLI Qwen exigiu assinatura e a tentativa pela API expirou. Não há aprovação independente Qwen. Indicador funcional oficial indisponível até AP-10; referência `0/209 MUST` verificados. A demonstração não altera essa matriz. Nenhum portão foi fechado nesta candidata.
+
+### AP-19a–f — candidata integrada, ainda sem homologação
+
+- Abertura local sem endereço de servidor; navegação, casos, Tribunal Virtual, rotina do escritório e edições em memória integrados para comparação com a prévia oficial.
+- Verificação local desta candidata: 108 testes Node, empacotamento e testes Electron de início, casos, tribunal, escritório e edições passaram. Axe sem achados nas telas amostradas.
+- Corrigido o isolamento entre sessão geral e sessão de caso no Tribunal Virtual após achado independente C-01. Reteste integrado por roteiro de regressão.
+- Auditorias de navegação e ações registram controles sem teste. A comparação visual mede diferenças por imagem em dois tamanhos e temas e exige aprovação acima de 2%.
+- Resultado visual completo e CI permanecem pendentes. A demonstração não substitui o motor, o aceite funcional da AP-10 nem a homologação do produto. Revisão de modelo e aprovação do proprietário permanecem necessárias.

@@ -31,15 +31,28 @@ try {
     console.log(name, JSON.stringify(violations));
     failures.push(...violations.map(v => ({ screen: name, ...v })));
   }
-  await audit("Primeiro uso");
+  await page.locator('.sidebar [data-route="ativar"]').click();
+  await audit("Primeiro uso claro");
+  await page.locator('[data-action="theme"]').click();
+  await audit("Primeiro uso escuro");
+  await page.locator('[data-action="theme"]').click();
   await page.locator('[data-action="continue"]').click();
   for (const theme of ["claro", "escuro"]) {
     if (await page.locator("body").getAttribute("data-theme") !== theme) await page.locator('[data-action="theme"]').click();
-    for (const route of ["inicio", "casos", "novo", "config/ia"]) {
-      if (route === "novo") {
-        await page.locator('.sidebar [data-route="inicio"]').click();
-        await page.locator('main [data-route="novo"]').click();
-      } else await page.locator('.sidebar [data-route="' + route + '"]').click();
+    for (const route of ["inicio", "casos", "novo", "ativar", "caso/documentos", "caso/sofia",
+      "caso/inventario", "config/ia", "config/servidor"]) {
+      await page.locator('[data-action="search"]').click();
+      await page.locator('.modal [data-route="' + route + '"]').click();
+      await audit(route + " " + theme);
+      if (route === "caso/documentos") {
+        await page.locator('[data-page="23"]').first().click();
+        await audit("Folha dos autos " + theme);
+        await page.keyboard.press("Escape");
+      }
+    }
+    for (const route of ["escritorio/gestao", "escritorio/sustentacao", "config/integracoes"]) {
+      await page.locator('[data-action="search"]').click();
+      await page.locator('.modal [data-route="' + route + '"]').click();
       await audit(route + " " + theme);
     }
     await page.locator('[data-action="search"]').click();

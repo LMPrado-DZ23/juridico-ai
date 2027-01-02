@@ -8,6 +8,7 @@ on:
     paths:
       - 'programa/demo/**'
       - 'programa/desktop/**'
+      - 'docs/plano/telas/**'
       - '.github/workflows/windows-demo.yml'
   pull_request:
     branches:
@@ -15,6 +16,7 @@ on:
     paths:
       - 'programa/demo/**'
       - 'programa/desktop/**'
+      - 'docs/plano/telas/**'
       - '.github/workflows/windows-demo.yml'
 
 permissions:
@@ -74,9 +76,40 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/case-interaction-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/tribunal-interaction-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/edition-e2e.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/office-interaction-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/axe-check.mjs
+
+      - name: Capturar as telas ao lado da prévia
+        env:
+          DZ23_SCREEN_AUDIT_DIR: ${{ runner.temp }}/dz23-screen-audit
+        run: node programa/demo/screen-audit.mjs --matrix --enforce
+
+      - name: Conferir navegação dos controles
+        if: ${{ !cancelled() }}
+        env:
+          DZ23_NAV_AUDIT_REPORT: ${{ runner.temp }}/dz23-screen-audit/navegacao.json
+        run: node programa/demo/navigation-interaction-audit.mjs --strict
+
+      - name: Conferir ações comparáveis
+        if: ${{ !cancelled() }}
+        run: node programa/demo/action-interaction-audit.mjs
+
+      - name: Guardar comparação visual temporária
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dz23-comparacao-telas
+          path: ${{ runner.temp }}/dz23-screen-audit
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Conferir tolerância visual
+        run: node programa/demo/visual-check.mjs
 
       - name: Empacotar somente a demonstração sem publicar
         env:

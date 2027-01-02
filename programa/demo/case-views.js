@@ -23,7 +23,7 @@
   const mudancas = [
     ["apresentou problemas", "apresentou o mesmo defeito em duas visitas técnicas"],
     ["Isso não é verdade.", "O técnico da própria ré, porém, recomendou a troca do produto e não registrou mau uso."],
-    ["Pede a procedência.", "Pede a procedência dos pedidos, com a devolução do valor pago e a reparação dos danos comprovados."]
+    ["Pede a procedência.", "Pede a procedência dos pedidos selecionados."]
   ];
   const falas = [
     ["Defesa da cliente", "ChatGPT", "Não precisa de perícia. O técnico da própria loja constatou o defeito e recomendou a troca.", [41]],
@@ -228,7 +228,8 @@
           aviso("A força considera prova, requisito, fundamento e ataque sem resposta. Não é chance de ganhar.") + (s.escolhidos.some(Boolean) ? link("caso/peca", "Escrever a peça") : "Escolha ao menos um pedido."))),
       "caso/peca": () => titulo("Réplica", "Versão 3. As mudanças da IA aparecem marcadas, e você decide uma a uma.", s.aprovado ? link("pronta", "Ver a peça pronta") : "") +
         aviso(s.aprovado ? "Peça aprovada." : pronto(s) && s.escolhidos.some(Boolean) ? "Tudo conferido. A peça já pode ser aprovada." : "Ainda não pode ser aprovada: resolva as mudanças da IA, as citações e os pedidos.") +
-        grid(2, box("RÉPLICA", `<p>A autora comprou o refrigerador em 10 de novembro de 2025 ${page(23)}. O aparelho ${mudanca(0, s)} ${refs([38, 41])}.</p><p>A ré alega mau uso ${page(124)}. ${mudanca(1, s)}</p><p>Passados os 30 dias sem solução, cabe à consumidora escolher a devolução do valor pago, nos termos do art. 18, § 1º, do Código de Defesa do Consumidor.${s.citacaoA ? "" : " No mesmo sentido, o Precedente de exemplo A."} Veja-se ainda o Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p><p>${mudanca(2, s)}</p>`) +
+        grid(2, box("RÉPLICA", `<p>A autora comprou o refrigerador em 10 de novembro de 2025 ${page(23)}. O aparelho ${mudanca(0, s)} ${refs([38, 41])}.</p><p>A ré alega mau uso ${page(124)}. ${mudanca(1, s)}</p>${s.escolhidos[0] ? `<p>Passados os 30 dias sem solução, cabe à consumidora escolher a devolução do valor pago, nos termos do art. 18, § 1º, do Código de Defesa do Consumidor.${s.citacaoA ? "" : " No mesmo sentido, o Precedente de exemplo A."} Veja-se ainda o Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>` : `<p>Precedente de exemplo B. <small>Simulado · Fonte não confirmada</small></p>`}
+          <p>${mudanca(2, s)}</p>${s.escolhidos.some(Boolean) ? `<ol aria-label="Pedidos selecionados">${pedidos.filter((_,i)=>s.escolhidos[i]).map(p=>`<li>${esc(p[0])}</li>`).join("")}</ol>` : "<p>Nenhum pedido selecionado.</p>"}`) +
           `<div>${box("Mudanças da IA", mudancas.map((_,i) => item("Mudança " + (i+1), s.mudancas[i] === "aceitar" ? "Aceita" : s.mudancas[i] === "recusar" ? "Recusada" : "Esperando você",
             s.mudancas[i] ? "" : button("caso-aceitar:" + i, "Aceitar") + button("caso-recusar:" + i, "Recusar"))).join(""))}
           ${box("Citações", item("CDC, art. 18, § 1º", "Texto igual ao da fonte · Confirmada") +

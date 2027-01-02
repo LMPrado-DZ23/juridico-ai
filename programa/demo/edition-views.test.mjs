@@ -22,7 +22,7 @@ test("todas as 18 rotas da prévia renderizam",()=>{
 test("aprovação móvel respeita o contrato de caso",()=>{
   assert.doesNotMatch(render("celular",{caseViews:{aprovado:false}},h),/data-dz-edition-action="aprovar"/);
   assert.match(render("celular",{caseViews:{aprovado:true}},h),/Aprovada/);
-  assert.match(render("celular",{caseViews:{mudancas:[true,true,true],citacaoA:true,motivoB:"motivo",escolhidos:[true]}},h),/data-dz-edition-action="aprovar"/);
+  assert.match(render("celular",{caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,motivoB:"A fonte precisa de conferência humana",escolhidos:[true]}},h),/data-dz-edition-action="aprovar"/);
 });
 test("exercício exige resposta e avaliação escapa texto",()=>{
   const state={};
@@ -52,7 +52,7 @@ test("solicitação móvel só é emitida com pendências resolvidas",()=>{
   const events=[];
   window.CustomEvent=class {constructor(type,options){this.type=type;this.detail=options.detail;}};
   document.dispatchEvent=e=>events.push(e);
-  const state={caseViews:{mudancas:[true,true,true],citacaoA:true,motivoB:"motivo válido",escolhidos:[true]}};
+  const state={caseViews:{mudancas:["aceitar","recusar","aceitar"],citacaoA:true,motivoB:"A fonte precisa de conferência humana",escolhidos:[true]}};
   const html=render("celular",state,h);
   const id=html.match(/data-dz-edition-view="(\d+)"/)[1];
   const view={dataset:{dzEditionView:id},replaceWith(){}};
@@ -62,4 +62,22 @@ test("solicitação móvel só é emitida com pendências resolvidas",()=>{
   state.caseViews.citacaoA=false;
   click();
   assert.equal(events.length,1);
+});
+
+test("edição invalida envio e revisão anteriores",()=>{
+  const state={};
+  const html=render("treino/exercicio",state,h);
+  const id=html.match(/data-dz-edition-view="(\d+)"/)[1];
+  const view={dataset:{dzEditionView:id},replaceWith(){}};
+  const input=value=>listeners.input({target:{dataset:{dzEditionField:"answer"},value,closest:()=>view}});
+  const click=key=>listeners.click({target:{closest:()=>({dataset:{dzEditionAction:key},closest:()=>view})},preventDefault(){},stopPropagation(){}});
+  input("A nota fiscal na página 23 demonstra a compra."); click("enviar"); click("revisao");
+  assert.match(render("treino/avaliacao",state,h),/Revista/);
+  input("");
+  assert.match(render("treino/avaliacao",state,h),/Responda a um exercício/);
+  click("enviar");
+  assert.match(render("treino/avaliacao",state,h),/Responda a um exercício/);
+});
+test("aprovação rejeita justificativa e decisões inválidas",()=>{
+  assert.equal(render.canApprove({mudancas:[true,true,true],citacaoA:true,motivoB:"x",escolhidos:[true]}),false);
 });

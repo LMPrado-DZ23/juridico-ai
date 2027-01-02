@@ -17,11 +17,19 @@ try {
   page.on("request",r=>{if(/^(https?|wss?):/i.test(r.url())) external.push(r.url());});
   await page.context().route(/^(https?|wss?):/i,r=>r.abort());
   await page.evaluate(()=>document.addEventListener("securitypolicyviolation",e=>window.__cspErrors=(window.__cspErrors||0)+1));
-  await page.getByRole("button",{name:"Continuar",exact:true}).click();
   async function go(route){
     await page.keyboard.press("Control+k");
     await page.locator('.modal [data-route="'+route+'"]').click();
     await page.locator("main h1").waitFor();
+  }
+  for(const [label,heading] of [["Nuvem","Usar de qualquer lugar"],["Empresarial","Carteira e contencioso de massa"],["Treinamento","Centro de Treinamento"]]) {
+    await page.locator(".sidebar").getByRole("button",{name:label,exact:true}).click();
+    await page.getByRole("heading",{name:heading,exact:true}).waitFor();
+  }
+  for(const [track,id] of [["Preparação de perguntas","tv16"],["Audiências","tv07"],["Júri","tv05"],["Sustentação oral","tv14"]]) {
+    await page.locator(".sidebar").getByRole("button",{name:"Treinamento",exact:true}).click();
+    await page.getByRole("heading",{name:track,exact:true}).locator("..").getByRole("button",{name:"Começar"}).click();
+    await page.locator('[data-dz-tv-root="sessao/'+id+'"]').waitFor();
   }
   const routes=["nuvem/acesso","nuvem/portal","nuvem/entrada","nuvem/mcp","nuvem/cota","celular",
     ...["carteira","contratos","provisoes","riscos","terceirizados","indicadores","alcadas"].map(x=>"empresa/"+x),
@@ -33,7 +41,9 @@ try {
   }
   await go("nuvem/mcp");
   const toggle=page.getByRole("switch",{name:"Ler lista de casos"});
-  await toggle.click(); assert.equal(await toggle.getAttribute("aria-checked"),"true");
+  await toggle.focus(); await page.keyboard.press("Space");
+  assert.equal(await toggle.getAttribute("aria-checked"),"true");
+  assert.equal(await toggle.evaluate(el=>el===document.activeElement),true);
   await go("nuvem/portal"); await page.getByRole("button",{name:"Enviar documento"}).click();
   await page.getByText("Documento enviado",{exact:true}).waitFor();
   await go("empresa/contratos"); await page.getByRole("button",{name:"Aprovar",exact:true}).click();
@@ -41,6 +51,10 @@ try {
   await go("treino/exercicio"); await page.getByRole("textbox",{name:"Sua resposta"}).fill("A nota fiscal na página 23 demonstra a compra.");
   await page.getByRole("button",{name:"Enviar para avaliação"}).click();
   await go("treino/avaliacao"); await page.getByText("Atende",{exact:true}).first().waitFor();
+  await go("treino/exercicio");
+  await page.getByRole("textbox",{name:"Sua resposta"}).fill("");
+  await go("treino/avaliacao");
+  await page.getByText("Responda a um exercício para ver a avaliação.").waitFor();
   assert.deepEqual(errors,[]); assert.deepEqual(external,[]);
   assert.equal(await page.evaluate(()=>window.__cspErrors||0),0);
   console.log("PASS 18 rotas, Nuvem, Empresarial, Treinamento, CSP e ausência de rede");

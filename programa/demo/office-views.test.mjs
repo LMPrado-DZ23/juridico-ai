@@ -6,7 +6,7 @@ import vm from "node:vm";
 const source=fs.readFileSync(new URL("./office-views.js",import.meta.url),"utf8");
 const listeners={};
 const document={addEventListener(type,fn){listeners[type]=fn;}};
-const window={document};
+const window={document,CustomEvent:class { constructor(type,options){this.type=type;Object.assign(this,options);} }};
 vm.runInNewContext(source,{window,URL});
 const render=window.DZOfficeViews;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -46,7 +46,7 @@ test("valores editados são escapados ao renderizar",()=>{
   const state={};
   const html=render("timbrado",state,helpers);
   const id=html.match(/data-dz-office-context="(\d+)"/)[1];
-  listeners.input({target:{dataset:{dzOfficeField:"nome"},value:"<script>alert(1)</script>",closest:()=>({dataset:{dzOfficeContext:id},querySelector:()=>null})}});
+  listeners.input({target:{dataset:{dzOfficeField:"nome"},value:"<script>alert(1)</script>",closest:()=>({dataset:{dzOfficeContext:id},querySelector:()=>null,querySelectorAll:()=>[]})}});
   const next=render("timbrado",state,helpers);
   assert.match(next,/&lt;script&gt;/);
   assert.doesNotMatch(next,/<script>/);
@@ -56,21 +56,27 @@ test("exportação exige aprovação do contrato de caso",()=>{
   for(const state of [{aprov:true},{approved:true},{caseViews:{aprovado:false}},{caseViews:{aprovado:"true"}}]) assert.match(render("pronta",state,helpers),/Peça ainda não aprovada/);
 });
 
-function mounted(route) {
-  const state={};
+function mounted(route,state={}) {
+  const focus={action:null};
+  let dispatched=null;
   let html=render(route,state,helpers);
   const id=html.match(/data-dz-office-context="(\d+)"/)[1];
   const paper={style:{},dataset:{},heading:{style:{}},querySelector(){return this.heading;}};
   const view={
     dataset:{dzOfficeContext:id},
+    querySelectorAll(){return [];},
+    dispatchEvent(e){dispatched=e;},
     querySelector(sel){return sel==="[data-dz-office-paper]"?paper:paper.heading;},
     replaceWith(next){html=next.html;}
   };
   document.createElement=()=>({
-    set innerHTML(value){this.content={firstElementChild:{html:value}};}
+    set innerHTML(value){const actions=[...value.matchAll(/data-dz-office-action="([^"]+)"/g)].map(m=>({
+        dataset:{dzOfficeAction:m[1]},focus(){focus.action=m[1];}
+      }));
+      this.content={firstElementChild:{html:value,querySelectorAll:()=>actions,querySelector:()=>null}};}
   });
   return {
-    paper, get html(){return html;},
+    paper, focus, get dispatched(){return dispatched;}, get html(){return html;},
     field(key,value,event="input"){
       listeners[event]({target:{dataset:{dzOfficeField:key},value,closest:()=>view}});
     },
@@ -110,4 +116,56 @@ test("D-02: os cinco itens encerram o caso apenas quando completos",()=>{
   assert.doesNotMatch(ui.html,/Tudo pronto. O caso pode ser encerrado/);
   ui.click("item4");
   assert.match(ui.html,/Tudo pronto. O caso pode ser encerrado/);
+});
+
+test("D-R01: conflito bloqueia mesmo com tentativa direta de autorizar",()=>{
+  const ui=mounted("config/escritorios");
+  ui.click("autorizar:parceiro");
+  assert.match(ui.html,/Autoriza\u00e7\u00e3o bloqueada/);
+  ui.click("checar:conflito");
+  assert.match(ui.html,/Conflito encontrado. Acesso bloqueado/);
+  assert.doesNotMatch(ui.html,/config\/escritorios\|autorizar:conflito/);
+  ui.click("autorizar:conflito");
+  assert.doesNotMatch(ui.html,/Acesso de exemplo autorizado/);
+  ui.click("checar:parceiro");
+  ui.click("autorizar:parceiro");
+  assert.match(ui.html,/Acesso de exemplo autorizado/);
+});
+
+test("D-R02: rotas espec\u00edficas e a sess\u00e3o de sustenta\u00e7\u00e3o",()=>{
+  assert.match(render("escritorio/impacto",{},helpers),/Criar tarefas/);
+  assert.match(render("escritorio/gestao",{},helpers),/Hist\u00f3rico de sucesso/);
+  assert.match(render("escritorio/sustentacao",{},helpers),/sessao\/tv14/i);
+});
+
+test("D-R03: logotipo, assinatura, rodap\u00e9 e impress\u00e3o",()=>{
+  const html=render("timbrado",{},helpers);
+  for(const token of ['type="file"','data-paper-field="adv"','data-paper-field="oab"','data-paper-field="mail"','timbre-imprimir']) assert.ok(html.includes(token),token);
+});
+
+test("D-R04: estado local e evento propag\u00e1vel preservam o rascunho",()=>{
+  const state={mode:"servidor",draft:{cliente:"Exemplo"}};
+  const ui=mounted("config/servidor",state);
+  ui.click("local");
+  assert.equal(state.mode,"local");
+  assert.equal(state.draft.cliente,"Exemplo");
+  assert.equal(ui.dispatched.type,"dz-office:local");
+  assert.equal(ui.dispatched.bubbles,true);
+});
+
+test("D-R05: interruptores t\u00eam nome espec\u00edfico",()=>{
+  const html=render("config/integracoes",{},helpers);
+  assert.match(html,/role="switch" aria-checked="false" aria-label="Google Drive"/);
+});
+
+test("D-R06: foco volta ao controle equivalente ap\u00f3s substituir a se\u00e7\u00e3o",()=>{
+  const ui=mounted("escritorio/encerramento");
+  ui.click("item0");
+  assert.equal(ui.focus.action,"escritorio/encerramento|item0");
+});
+
+test("D-R01: barreira do cliente conflitante pode ser ligada",()=>{
+  const ui=mounted("escritorio/barreira");
+  ui.click("barreira");
+  assert.match(ui.html,/Barreira ligada. Acesso da equipe bloqueado/);
 });

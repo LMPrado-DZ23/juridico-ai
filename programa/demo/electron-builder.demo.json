@@ -4,7 +4,7 @@
   "artifactName": "DZ23-Juridico-IA-DEMONSTRACAO-${version}-${arch}.${ext}",
   "directories": { "output": "dist" },
   "electronVersion": "45.6.2",
-  "files": ["main.js", "preload.js", "index.html", "renderer.js", "case-views.js", "office-views.js", "edition-views.js", "styles.css", "package.json", "logo-claro.png", "logo-escuro.png", "escudo.png", "inter-latin.woff2", "eb-garamond-latin.woff2", "Inter-OFL.txt", "EBGaramond-OFL.txt"],
+  "files": ["main.js", "preload.js", "index.html", "renderer.js", "demo-pages.js", "case-views.js", "tribunal-data.js", "tribunal-views.js", "office-views.js", "edition-views.js", "styles.css", "package.json", "logo-claro.png", "logo-escuro.png", "escudo.png", "inter-latin.woff2", "eb-garamond-latin.woff2", "Inter-OFL.txt", "EBGaramond-OFL.txt"],
   "win": { "target": "nsis", "icon": "../desktop/assets/icon-1024.png" },
   "nsis": { "oneClick": true, "perMachine": false, "allowToChangeInstallationDirectory": false }
 }

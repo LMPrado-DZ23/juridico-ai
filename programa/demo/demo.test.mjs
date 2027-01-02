@@ -31,5 +31,5 @@ test("a demonstração não chama rede, IA, telemetria ou armazenamento", () => 
   for (const forbidden of ["fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "sessionStorage", "net.request", "shell.openExternal"]) {
     assert.equal(source.includes(forbidden), false, "API proibida encontrada: " + forbidden);
   }
-  assert.doesNotMatch(source, /https?:\/\/(?!servidor-do-escritorio\.exemplo)/i);
+  assert.doesNotMatch(source, /https?:\/\/(?!(?:servidor-do-escritorio|servidor\.seu-escritorio)\.example)/i);
 });
