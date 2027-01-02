@@ -49,6 +49,37 @@ test('TOML extrai somente campos declarados e não expõe origem', () => {
   assert.throws(() => lerToml('[[package]]\nname = "a"\nname = "b"\nversion = "1"', 'cargo'));
 });
 
+test('uv resolve licenças somente para versões Python catalogadas', () => {
+  const itens = lerToml(
+    '[[package]]\nname = "fastapi"\nversion = "0.115.6"\n'
+      + '[[package]]\nname = "psycopg"\nversion = "3.2.3"\n'
+      + '[[package]]\nname = "pacote-novo"\nversion = "1.0.0"\n',
+    'pypi',
+  );
+  assert.deepEqual(itens.map((item) => item.licenca), [
+    { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DECLARADA', valor: 'LGPL-3.0-only' },
+    { estado: 'DESCONHECIDA', valor: null },
+  ]);
+});
+
+test('npm resolve somente licenças de versões catalogadas sem campo declarativo', () => {
+  const itens = lerNpm(JSON.stringify({
+    lockfileVersion: 3,
+    packages: {
+      '': {},
+      'node_modules/jstat': { name: 'jstat', version: '1.9.6', license: null },
+      'node_modules/union': { name: 'union', version: '0.5.0' },
+      'node_modules/pacote-novo': { name: 'pacote-novo', version: '1.0.0' },
+    },
+  }));
+  assert.deepEqual(itens.map(item => item.licenca), [
+    { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DESCONHECIDA', valor: null },
+  ]);
+});
+
 test('licenças ausentes ou com URL são desconhecidas', () => {
   const itens = lerNpm(JSON.stringify({ lockfileVersion: 2, packages: {
     'node_modules/a': { version: '1', license: 'https://usuario:senha@host' },

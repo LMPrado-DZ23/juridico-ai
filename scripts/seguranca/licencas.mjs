@@ -6,7 +6,7 @@ const ids = new Set([
   'GPL-3.0-or-later', 'LGPL-2.1-only', 'LGPL-2.1-or-later',
   'LGPL-3.0-only', 'LGPL-3.0-or-later', 'AGPL-3.0-only',
   'AGPL-3.0-or-later', 'Unlicense', 'CC0-1.0', 'Zlib', 'Python-2.0',
-  '0BSD', 'BlueOak-1.0.0', 'CC-BY-4.0', 'FSL-1.1-Apache-2.0',
+  '0BSD', 'MIT-0', 'MIT-CMU', 'PSF-2.0', 'BlueOak-1.0.0', 'CC-BY-4.0', 'FSL-1.1-Apache-2.0',
   'OFL-1.1', 'WTFPL',
 ]);
 const MAX_LENGTH = 120;

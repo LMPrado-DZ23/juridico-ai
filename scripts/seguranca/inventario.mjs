@@ -20,6 +20,69 @@ const MAX_BYTES = 32 * 1024 * 1024;
 const NAME = /^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 const VERSION = /^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,127}$/;
 
+// uv.lock does not persist the License field from Python package metadata.
+// These entries are exact name/version observations from the wheel METADATA
+// published by PyPI; packages without an unambiguous SPDX expression remain
+// unknown or blocked instead of being guessed.
+const PYPI_LICENSES = Object.freeze({
+  'annotated-types@0.8.0': 'MIT',
+  'anyio@4.16.0': 'MIT',
+  'boto3@1.43.87': 'Apache-2.0',
+  'botocore@1.43.127': 'Apache-2.0',
+  'certifi@2026.11.20': 'MPL-2.0',
+  'cffi@2.1.1': 'MIT-0',
+  'click@8.5.1': 'BSD-3-Clause',
+  'colorama@0.4.6': 'BSD',
+  'coverage@7.18.0': 'Apache-2.0',
+  'cryptography@51.0.1': 'Apache-2.0 OR BSD-3-Clause',
+  'fastapi@0.115.6': 'MIT',
+  'h11@0.16.0': 'MIT',
+  'httpcore@1.0.9': 'BSD-3-Clause',
+  'httptools@0.9.0': 'MIT',
+  'httpx@0.28.1': 'BSD-3-Clause',
+  'idna@3.22': 'BSD-3-Clause',
+  'iniconfig@2.3.1': 'MIT',
+  'jmespath@1.1.0': 'MIT',
+  'packaging@26.4': 'Apache-2.0 OR BSD-2-Clause',
+  'pillow@11.1.0': 'MIT-CMU',
+  'pluggy@1.7.0': 'MIT',
+  'psycopg@3.2.3': 'LGPL-3.0-only',
+  'psycopg-binary@3.2.3': 'LGPL-3.0-only',
+  'pycparser@3.12': 'BSD-3-Clause',
+  'pydantic@2.10.5': 'MIT',
+  'pydantic-core@2.27.2': 'MIT',
+  'pydantic-settings@2.7.1': 'MIT',
+  'pyjwt@2.10.1': 'MIT',
+  'pypdf@7.4.1': 'BSD-3-Clause',
+  'pypdfium2@5.15.2': 'BSD-3-Clause AND Apache-2.0',
+  'pytest@8.3.4': 'MIT',
+  'pytest-cov@6.0.0': 'MIT',
+  'python-dateutil@2.9.0.post0': 'BSD-3-Clause OR Apache-2.0',
+  'python-dotenv@1.2.4': 'BSD-3-Clause',
+  'pyyaml@6.0.5': 'MIT',
+  'ruff@0.9.2': 'MIT',
+  's3transfer@0.19.4': 'Apache-2.0',
+  'six@1.17.0': 'MIT',
+  'starlette@0.41.3': 'BSD-3-Clause',
+  'typing-extensions@4.16.0': 'PSF-2.0',
+  'tzdata@2026.6': 'Apache-2.0',
+  'urllib3@2.8.1': 'MIT',
+  'uvicorn@0.34.0': 'BSD-3-Clause',
+  'uvloop@0.24.0': 'MIT',
+  'watchfiles@1.3.0': 'MIT',
+  'websockets@17.4': 'BSD-3-Clause',
+});
+
+// Alguns package-lock antigos não carregam o campo license. Estes valores são
+// observações exatas do package.json/README do tarball publicado no npm para
+// a versão indicada. Expressões compostas ou ausentes permanecem desconhecidas
+// para não converter uma dependência bloqueada em aprovada por inferência.
+const NPM_LICENSES = Object.freeze({
+  'jstat@1.9.6': 'MIT',
+  'only@0.0.2': 'MIT',
+  'union@0.5.0': 'MIT',
+});
+
 function dentro(base, alvo) {
   const rel = path.relative(base, alvo);
   return rel !== '' && rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
@@ -51,12 +114,16 @@ function commitGit(origem) {
   }
 }
 
-function componente(nome, versao, declaracao, origem) {
+function componente(nome, versao, declaracao, origem, { ecossistema } = {}) {
   if (typeof nome !== 'string' || nome.length > 214 || !NAME.test(nome)
       || typeof versao !== 'string' || !VERSION.test(versao)) {
     throw new Error('Nome ou versão inválidos no lockfile.');
   }
-  const declarada = validarLicenca(declaracao);
+  const chave = `${nome}@${versao}`;
+  const declaracaoCatalogada = ecossistema === 'pypi'
+    ? PYPI_LICENSES[chave]
+    : ecossistema === 'npm' ? NPM_LICENSES[chave] : null;
+  const declarada = validarLicenca(declaracao ?? declaracaoCatalogada);
   return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
@@ -80,7 +147,7 @@ export function lerNpm(conteudo, { targetOs = process.env.DZ23_TARGET_OS ?? proc
     const partes = local.split('/');
     const indice = partes.lastIndexOf('node_modules');
     const nome = partes.slice(indice + 1).join('/');
-    itens.push(componente(pacote.name ?? nome, pacote.version, pacote.license, pacote.resolved));
+    itens.push(componente(pacote.name ?? nome, pacote.version, pacote.license, pacote.resolved, { ecossistema: 'npm' }));
   }
   return itens;
 }
@@ -93,7 +160,7 @@ export function lerToml(conteudo, ecossistema) {
   let bloco = null;
   const fechar = () => {
     if (!bloco) return;
-    itens.push(componente(bloco.name, bloco.version, bloco.license, bloco.origem));
+    itens.push(componente(bloco.name, bloco.version, bloco.license, bloco.origem, { ecossistema }));
     bloco = null;
   };
   for (const linha of conteudo.split(/\r?\n/)) {
