@@ -34,6 +34,29 @@ def test_order_and_limit_do_not_depend_on_input_order():
     assert [(item.case_id, item.page_number) for item in first] == [(CASE, 2), (CASE, 9)]
 
 
+def test_equal_case_and_page_use_text_as_stable_tiebreaker_before_limit():
+    first_page = SearchPage(CASE, TENANT, 4, "prazo alfa")
+    second_page = SearchPage(CASE, TENANT, 4, "prazo beta")
+
+    first = search_pages(
+        actor=ACTOR,
+        cases=CASES,
+        pages=(second_page, first_page),
+        term="prazo",
+        max_results=1,
+    )
+    reversed_result = search_pages(
+        actor=ACTOR,
+        cases=CASES,
+        pages=(first_page, second_page),
+        term="prazo",
+        max_results=1,
+    )
+
+    assert first == reversed_result
+    assert first[0].snippet == "prazo alfa"
+
+
 def test_empty_results_and_literal_term_with_outer_spaces():
     pages = (SearchPage(CASE, TENANT, 1, "A perícia confirmou o prazo."),)
     assert search_pages(actor=ACTOR, cases=CASES, pages=pages, term="inexistente") == ()

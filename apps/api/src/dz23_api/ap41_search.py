@@ -160,7 +160,11 @@ def search_pages(
 
     # A ordenação precede o limite para que a ordem de leitura não altere a seleção.
     selected = nsmallest(
-        max_results, matches(), key=lambda page: (page.case_id.int, page.page_number)
+        max_results,
+        matches(),
+        # O texto fecha o empate entre registros que apontam para a mesma
+        # folha. Assim, max_results não depende da ordem de entrada.
+        key=lambda page: (page.case_id.int, page.page_number, page.text),
     )
     return tuple(
         SearchResult(
