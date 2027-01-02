@@ -21,7 +21,7 @@
   const names = new Map(menu.filter(x=>x[0]!=="|").map(x=>[x[0],x[1]]));
   groups.forEach(g=>g[1].forEach(x=>names.set("caso/"+x[0],x[1])));
   config.forEach(x=>names.set("config/"+x[0],x[1]));
-  [["novo","Novo caso"],["conversa","Sofia"],["pronta","Peça pronta"]].forEach(x=>names.set(...x));
+  [["caso/memoria","Memória do caso"],["caso/capa","Capa do caso"],["caso/midia","Áudio, vídeo e transcrição"],["caso/custodia","Cadeia de custódia"],["caso/auxiliares","Auxiliares da Sofia"],["novo","Novo caso"],["conversa","Sofia"],["pronta","Peça pronta"]].forEach(x=>names.set(...x));
   const paths = {
     spark:"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
     folder:"M3 7V5h7l2 3h9v11H3z", scale:"M12 3v17M6 20h12M4 8h16M6 8l-3 7h6zM18 8l-3 7h6z",
@@ -44,6 +44,7 @@
   const icon = name => '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(paths[name]||paths.file)+'"/></svg>';
   const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const state = {route:"ativar",theme:"claro",collapsed:false,search:false,filter:"Todos",messages:[],notice:"",server:"",mode:"local",initialized:false,approved:false,caseId:"helena",draft:{cliente:"Helena Duarte",parte:"Loja Norte Eletro",area:"Consumidor",relato:"Refrigerador com defeito, dois consertos sem solução."},created:null};
+  state.caseViews=window.DZCaseViews.initial();
   const app = document.querySelector("#app");
   const messageDrafts = new Map();
   const go = (route,label,cls="") => '<button type="button" class="'+cls+'" data-route="'+esc(route)+'">'+esc(label||names.get(route)||route)+'</button>';
@@ -54,7 +55,7 @@
     return '<aside class="sidebar '+(state.collapsed?"collapsed":"")+'"><div class="brand"><img src="'+logo+'" alt="DZ23 Jurídico.IA">'+
       '<button type="button" class="icon-button menu-toggle" data-action="menu" aria-label="'+(state.collapsed?"Abrir menu":"Recolher menu")+'" aria-expanded="'+(!state.collapsed)+'">'+icon("menu")+'</button></div><nav class="nav" aria-label="Menu principal">'+menu.map(([r,t,i])=>
       r==="|" ? '<div class="nav-group">'+esc(t)+'</div>' :
-      '<button class="nav-item '+(current(r)?"active":"")+'" data-route="'+r+'" aria-label="'+esc(t)+'" title="'+esc(t)+'" '+(current(r)?'aria-current="page"':"")+'>'+icon(i)+'<span>'+esc(t)+'</span>'+(r==="aprovacoes"?'<b>'+(state.approved?1:2)+'</b>':"")+'</button>'
+      '<button class="nav-item '+(current(r)?"active":"")+'" data-route="'+r+'" aria-label="'+esc(t)+'" title="'+esc(t)+'" '+(current(r)?'aria-current="page"':"")+'>'+icon(i)+'<span>'+esc(t)+'</span>'+(r==="aprovacoes"?'<b>'+(state.caseViews.aprovado?1:2)+'</b>':"")+'</button>'
     ).join("")+'</nav><button class="nav-item settings '+(current("config/ia")?"active":"")+'" data-route="config/ia" title="Configurações">'+icon("settings")+'<span>Configurações</span></button></aside>';
   }
   function tabs() {
@@ -81,7 +82,7 @@
       composer("Pergunte sobre um caso, peça uma minuta ou anexe documentos")+
       '<p class="ai-note">A IA pode errar. Confira as páginas citadas antes de usar.</p><div class="suggestions">'+
       [["novo","Abrir caso novo"],["caso/pedidos","Montar pedidos"],["caso/peca","Escrever a peça"],["caso/peca","Conferir citações"],["caso/debate","Debater uma tese"],["tabela","Comparar documentos"]].map(x=>go(x[0],x[1],"suggestion")).join("")+
-      '</div><div class="attention"><span><strong>Hoje pedem você:</strong> '+(state.approved?"uma peça":"duas peças")+' para aprovar e prazos em 2 dias.</span>'+go("aprovacoes","Ver","btn-secondary")+'</div></div>';
+      '</div><div class="attention"><span><strong>Hoje pedem você:</strong> '+(state.caseViews.aprovado?"uma peça":"duas peças")+' para aprovar e prazos em 2 dias.</span>'+go("aprovacoes","Ver","btn-secondary")+'</div></div>';
   }
   const title = (t,sub="",action="") => '<div class="page-heading"><div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':"")+'</div>'+action+'</div>';
   const box = (t,body) => '<section class="card"><h2>'+esc(t)+'</h2>'+body+'</section>';
@@ -139,6 +140,10 @@
     if(r==="conversa") return '<div class="message">'+state.messages.map(m=>'<div class="user-message">'+esc(m)+'</div><div class="answer"><strong>Sofia</strong><p>Esta é uma prévia. Nenhuma IA foi chamada.</p></div>').join("")+composer("Continue a conversa")+'</div>';
     if(r==="casos") return cases();
     if(r==="novo") return newCase();
+    if(state.caseId==="helena" && (r.startsWith("caso/") || r==="aprovacoes" || r==="pronta")) {
+      const view=window.DZCaseViews(r,state,{title,box,table,go,act,page,esc});
+      if(view!==null) return view;
+    }
     if(r.startsWith("caso/")) return casePage();
     if(r==="ativar") return title("Primeiro uso","Como você quer usar o programa?")+box("Área de trabalho",'<div class="form">'+
       '<label class="choice"><input type="radio" name="mode" value="local" '+(state.mode==="local"?"checked":"")+'> Só neste computador</label><p>Use a demonstração neste computador, sem conectar um servidor. Esta é a opção padrão.</p>'+
@@ -147,8 +152,8 @@
       box("Conexão",'<form class="form server-form">'+field("Endereço HTTPS",'<input type="url" name="server" placeholder="https://servidor-do-escritorio.exemplo" required value="'+esc(state.server)+'">')+
       '<p>Não informe usuário ou senha no endereço.</p><button class="btn-primary" type="submit">Salvar demonstração</button></form><div class="actions">'+act("local","Voltar para só neste computador","btn-secondary")+'</div>');
     if(r==="aprovacoes") return title("Aprovações","Nada sai do programa sem um advogado aprovar.")+
-      table(["Peça","Preparada por","Prazo","Citações"],[[go("caso/peca","Réplica de Helena Duarte","text-link"),"Marina Reis","2 dias",state.approved?"Aprovada":"Em revisão"]]);
-    if(r==="pronta") return title(state.approved?"Peça aprovada":"Peça ainda não aprovada")+box("Revisão humana",go("caso/peca","Abrir a peça","btn-primary"));
+      table(["Peça","Preparada por","Prazo","Citações"],[[go("caso/peca","Réplica de Helena Duarte","text-link"),"Marina Reis","2 dias",state.caseViews.aprovado?"Aprovada":"Em revisão"]]);
+    if(r==="pronta") return title(state.caseViews.aprovado?"Peça aprovada":"Peça ainda não aprovada")+box("Revisão humana",go("caso/peca","Abrir a peça","btn-primary"));
     if(r==="busca") return title("Buscar em tudo")+act("search","Abrir busca","btn-primary");
     if(r==="config/ia") return title("Contas de IA","Use a conta que você já paga. O DZ23 não cobra pelo uso.")+
       box("Contas",'<div class="item"><strong>Conta ChatGPT (Codex)</strong><span>Entre com a sua conta</span></div><div class="item"><strong>Conta Claude</strong><span>Entre com a sua conta</span></div>'+act("model","Ver opções","btn-secondary"));
@@ -210,7 +215,15 @@
       return route(b.dataset.route);
     }
     if(b.dataset.filter) {state.filter=b.dataset.filter;return render();}
-    if(b.dataset.page) return notice("Página de exemplo: fls. "+b.dataset.page+". O trecho é a origem da informação.");
+    if(b.dataset.page) return showSource(Number(b.dataset.page));
+    if(b.dataset.action?.startsWith("caso-")) {
+      const action=b.dataset.action;
+      if(action==="caso-confirmar-aprovacao" || action==="caso-aprovar")
+        return confirmApproval(action);
+      const input=app.querySelector('[data-case-field="'+CSS.escape(action)+'"]');
+      window.DZCaseViews.reduce(state,action,input?.value);
+      return render();
+    }
     switch(b.dataset.action) {
       case "menu": state.collapsed=!state.collapsed; return render();
       case "theme": state.theme=state.theme==="claro"?"escuro":"claro"; return render();
@@ -227,6 +240,28 @@
       case "model": return notice("No Automático, o programa escolhe o modelo para a tarefa.");
     }
   });
+  function showSource(n) {
+    const source=window.DZCaseViews.folhas[n];
+    if(!source) return notice("Página de exemplo: fls. "+n+". Trecho não disponível nesta demonstração.");
+    showDialog("Fls. "+n+" · "+source[0],source[1],"Fechar",null);
+  }
+  function confirmApproval(action) {
+    showDialog("Confirmar aprovação humana","Confirme que revisou as mudanças, as citações e os pedidos. O segundo fator é simulado nesta demonstração.","Confirmar aprovação",()=>{
+      window.DZCaseViews.reduce(state,action,"confirmado"); render();
+    });
+  }
+  function showDialog(heading,description,label,confirm) {
+    const previous=document.activeElement;
+    const dialog=document.createElement("dialog");
+    dialog.className="demo-dialog"; dialog.setAttribute("aria-label",heading);
+    dialog.innerHTML='<h2>'+esc(heading)+'</h2><p>'+esc(description)+'</p><div class="actions"><button type="button" class="btn-secondary" data-cancel>Cancelar</button><button type="button" class="btn-primary" data-confirm>'+esc(label)+'</button></div>';
+    document.body.append(dialog);
+    dialog.querySelector("[data-cancel]").hidden=!confirm;
+    dialog.querySelector("[data-cancel]").onclick=()=>dialog.close();
+    dialog.querySelector("[data-confirm]").onclick=()=>{dialog.close();if(confirm) confirm();};
+    dialog.addEventListener("close",()=>{dialog.remove();if(previous?.isConnected) previous.focus();},{once:true});
+    dialog.showModal();
+  }
   document.addEventListener("input",e=>{
     if(e.target.matches(".composer textarea")) messageDrafts.set(state.route,e.target.value);
     if(state.route==="novo" && Object.hasOwn(state.draft,e.target.name)) state.draft[e.target.name]=e.target.value;
