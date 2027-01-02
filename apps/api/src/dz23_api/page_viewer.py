@@ -53,6 +53,19 @@ def _not_found(detail: str = "Página não encontrada.") -> None:
     raise HTTPException(status_code=404, detail=detail)
 
 
+def _ensure_page_is_readable(*, status: str, text_content: str | None) -> None:
+    """Keep non-readable inventory states out of the successful page contract."""
+    if status == "pronta" and text_content is not None:
+        return
+    if status in {"pendente", "processando"}:
+        detail = "A página ainda está sendo processada."
+    elif status in {"falhou", "ilegivel"}:
+        detail = "A página não está disponível para leitura."
+    else:
+        detail = "A página não está disponível para leitura."
+    raise HTTPException(status_code=409, detail=detail)
+
+
 @router.get(
     "/casos/{case_id}/documentos/{document_id}/paginas/{page_number}",
     response_model=PageView,
@@ -82,6 +95,7 @@ def get_page(
     ).fetchone()
     if row is None:
         _not_found()
+    _ensure_page_is_readable(status=row[5], text_content=row[7])
     return PageView(
         case_id=row[0],
         document_id=row[1],
