@@ -3,9 +3,11 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
+import psycopg
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from .database import DatabaseUnavailable
 from .tenant_context import CasesReadContext
 
 
@@ -54,6 +56,13 @@ def _not_found(detail: str = "Página não encontrada.") -> None:
     raise HTTPException(status_code=404, detail=detail)
 
 
+def _execute(connection, query: str, params: tuple[object, ...]):
+    try:
+        return connection.execute(query, params)
+    except psycopg.Error as exc:
+        raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
+
+
 @router.get(
     "/casos/{case_id}/documentos/{document_id}/paginas/{page_number}",
     response_model=PageView,
@@ -66,7 +75,8 @@ def get_page(
 ) -> PageView:
     if not 1 <= page_number <= MAX_PAGE_NUMBER:
         _not_found()
-    row = context.connection.execute(
+    row = _execute(
+        context.connection,
         """
         SELECT d.case_id, d.id, p.id, p.page_number, d.original_name,
                p.status, p.text_source, p.text_content, p.ocr_confidence
@@ -109,7 +119,8 @@ def search_pages(
     if not term:
         return PageSearchResponse(items=[], total=0)
     escaped_term = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    rows = context.connection.execute(
+    rows = _execute(
+        context.connection,
         """
         SELECT p.id, p.document_id, p.page_number, d.original_name,
                substring(p.text_content FROM

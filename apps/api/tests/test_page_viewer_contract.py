@@ -1,8 +1,10 @@
 from uuid import UUID
 
+import psycopg
 import pytest
 from fastapi import HTTPException
 
+from dz23_api.database import DatabaseUnavailable
 from dz23_api.main import create_app
 from dz23_api.page_viewer import (
     MAX_PAGE_NUMBER,
@@ -105,6 +107,30 @@ def test_direct_page_without_visible_row_returns_not_found():
     with pytest.raises(HTTPException) as error:
         get_page(UUID(int=1), UUID(int=2), 1, Context())
     assert error.value.status_code == 404
+
+
+def test_direct_page_query_failure_is_controlled_database_unavailability():
+    class Connection:
+        def execute(self, query, params):
+            raise psycopg.OperationalError("falha sintética")
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(DatabaseUnavailable, match="Falha ao consultar"):
+        get_page(UUID(int=1), UUID(int=2), 1, Context())
+
+
+def test_search_query_failure_is_controlled_database_unavailability():
+    class Connection:
+        def execute(self, query, params):
+            raise psycopg.OperationalError("falha sintética")
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(DatabaseUnavailable, match="Falha ao consultar"):
+        search_pages(UUID(int=1), PageSearchRequest(termo="prazo"), Context(), 50)
 
 
 @pytest.mark.parametrize("limit", [0, -1, 101])
