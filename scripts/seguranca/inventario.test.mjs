@@ -51,13 +51,15 @@ test('TOML extrai somente campos declarados e não expõe origem', () => {
 
 test('uv resolve licenças somente para versões Python catalogadas', () => {
   const itens = lerToml(
-    '[[package]]\nname = "fastapi"\nversion = "0.115.6"\n'
+    '[[package]]\nname = "fastapi"\nversion = "0.170.9"\n'
+      + '[[package]]\nname = "pillow"\nversion = "13.1.0"\n'
       + '[[package]]\nname = "psycopg"\nversion = "3.2.3"\n'
       + '[[package]]\nname = "pacote-novo"\nversion = "1.0.0"\n',
     'pypi',
   );
   assert.deepEqual(itens.map((item) => item.licenca), [
     { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DECLARADA', valor: 'HPND' },
     { estado: 'DECLARADA', valor: 'LGPL-3.0-only' },
     { estado: 'DESCONHECIDA', valor: null },
   ]);

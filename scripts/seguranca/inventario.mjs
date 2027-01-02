@@ -71,6 +71,15 @@ const PYPI_LICENSES = Object.freeze({
   'uvloop@0.24.0': 'MIT',
   'watchfiles@1.3.0': 'MIT',
   'websockets@17.4': 'BSD-3-Clause',
+  'fastapi@0.170.9': 'MIT',
+  'pillow@13.1.0': 'HPND',
+  'pyjwt@2.15.1': 'MIT',
+  'pytest@9.2.0': 'MIT',
+  'starlette@1.11.2': 'BSD-3-Clause',
+  'annotated-doc@0.0.7': 'MIT',
+  'opentelemetry-api@1.46.2': 'Apache-2.0',
+  'pygments@2.21.1': 'BSD-2-Clause',
+  'typing-inspection@0.4.5': 'MIT',
 });
 
 // Alguns package-lock antigos não carregam o campo license. Estes valores são
