@@ -119,3 +119,35 @@ def test_worker_runtime_rejects_unknown_kind():
             _settings(),
             "unknown",  # type: ignore[arg-type]
         )
+
+
+@pytest.mark.parametrize(
+    ("kind", "claim_name"),
+    [
+        ("zip", "claim_zip_job"),
+        ("page_inventory", "claim_page_inventory"),
+        ("page_processing", "claim_page_processing"),
+    ],
+)
+@pytest.mark.parametrize("lease_seconds", [0, -1, 0.5, True])
+def test_worker_runtime_rejects_non_positive_or_non_integer_lease_before_claim(
+    monkeypatch, kind, claim_name, lease_seconds
+):
+    claimed = False
+
+    def claim_must_not_run(*args):
+        nonlocal claimed
+        claimed = True
+        raise AssertionError("claim não deveria ocorrer com lease inválido")
+
+    monkeypatch.setattr(worker_runtime, claim_name, claim_must_not_run)
+    with pytest.raises(ValueError, match="inteiro positivo"):
+        worker_runtime.run_worker_once(
+            FakeConnection(),
+            uuid4(),
+            "worker",
+            _settings(),
+            kind,
+            lease_seconds=lease_seconds,
+        )
+    assert claimed is False
