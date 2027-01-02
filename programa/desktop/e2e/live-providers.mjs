@@ -28,29 +28,29 @@
 export const PROVIDERS = {
   openai: {
     key: "OpenAI", rejected: "OpenAI", group: "OpenAI", model: "GPT-6 Luna",
-    fakeKey: "sk-proj-not-a-real-key-0000000000000000000000000000", confirmed: true,
+    fakeKey: "fixture-invalid-marker", confirmed: true,
   },
   anthropic: {
     key: "Anthropic (Claude)", rejected: "Claude", group: "Anthropic", model: "Claude Sonnet 5.5",
-    fakeKey: "sk-ant-api03-not-a-real-key-00000000000000000000000000", confirmed: false,
+    fakeKey: "fixture-invalid-marker", confirmed: false,
   },
   google: {
     key: "Google (Gemini)", rejected: "Gemini", group: "Google", model: "Gemini 3.8 Flash",
-    fakeKey: "AIzaSyNotARealKey0000000000000000000000", confirmed: false,
+    fakeKey: "fixture-invalid-marker", confirmed: false,
   },
   mistral: {
     key: "Mistral AI", rejected: "Mistral", group: "Mistral AI", model: "Mistral Medium 3.5",
-    fakeKey: "not-a-real-mistral-key-000000000000", confirmed: false,
+    fakeKey: "fixture-invalid-marker", confirmed: false,
   },
   xai: {
     key: "xAI", rejected: "xAI", group: "xAI", model: "Grok 4.3",
     router: { models: "xAI", id: "grok-4.3", source: "xAI" },
-    fakeKey: "xai-not-a-real-key-00000000000000000000000000000000", confirmed: false,
+    fakeKey: "fixture-invalid-marker", confirmed: false,
   },
   openrouter: {
     key: "OpenRouter", rejected: "OpenRouter", group: "Anthropic", model: "Claude Sonnet 4.5",
     router: { models: "OpenRouter", id: "anthropic/claude-sonnet-4.5", source: "OpenRouter" },
-    fakeKey: "sk-or-v1-not-a-real-key-000000000000000000000000000000", confirmed: false,
+    fakeKey: "fixture-invalid-marker", confirmed: false,
   },
 };
 
