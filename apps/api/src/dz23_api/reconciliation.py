@@ -120,9 +120,7 @@ def process_cleanup_tasks(
     return completed, failed
 
 
-def reconcile_expired_zip_reservations(
-    connection: psycopg.Connection, tenant_id: UUID
-) -> int:
+def reconcile_expired_zip_reservations(connection: psycopg.Connection, tenant_id: UUID) -> int:
     """Libera quota retida por um worker cujo lease expirou.
 
     O job permanece ``leased`` até ser reivindicado novamente por
