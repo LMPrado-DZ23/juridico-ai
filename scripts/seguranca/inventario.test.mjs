@@ -23,6 +23,15 @@ test('npm ignora workspaces e links e explicita licença ausente', () => {
   assert.doesNotMatch(JSON.stringify(itens), /https|senha|node_modules/);
 });
 
+test('npm ignora binário opcional de outro sistema no inventário do alvo', () => {
+  const itens = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: {
+    'node_modules/linux-only': { version: '1.0.0', license: 'LGPL-3.0-or-later', optional: true, os: ['linux'] },
+    'node_modules/windows-only': { version: '1.0.0', license: 'MIT', optional: true, os: ['win32'] },
+    'node_modules/common': { version: '1.0.0', license: 'MIT' },
+  } }), { targetOs: 'win32' });
+  assert.deepEqual(itens.map(item => item.nome), ['windows-only', 'common']);
+});
+
 test('rejeita formatos npm e identificadores inválidos', () => {
   assert.throws(() => lerNpm('{"lockfileVersion":1}'));
   assert.throws(() => lerNpm('{"lockfileVersion":3,"packages":{"node_modules/a":{"version":"../x"}}}'));

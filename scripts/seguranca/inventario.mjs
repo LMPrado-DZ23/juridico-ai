@@ -60,7 +60,7 @@ function componente(nome, versao, declaracao, origem) {
   return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
-export function lerNpm(conteudo) {
+export function lerNpm(conteudo, { targetOs = process.env.DZ23_TARGET_OS ?? process.platform } = {}) {
   const lock = JSON.parse(conteudo);
   if (![2, 3].includes(lock.lockfileVersion) || !lock.packages
       || typeof lock.packages !== 'object' || Array.isArray(lock.packages)) {
@@ -71,6 +71,12 @@ export function lerNpm(conteudo) {
     // Raiz, workspaces e links não representam uma instalação externa.
     if (!local || !local.split('/').includes('node_modules') || pacote?.link === true) continue;
     if (!pacote || typeof pacote !== 'object') throw new Error('Pacote npm inválido.');
+    // O lockfile registra binários opcionais para vários sistemas. O produto
+    // desta missão é Windows; não conte artefatos opcionais incompatíveis com
+    // o alvo como componentes instalados nesse alvo. Sem `os`, o pacote segue
+    // no inventário normalmente.
+    if (pacote.optional === true && Array.isArray(pacote.os) && pacote.os.length
+        && !pacote.os.includes(targetOs) && !pacote.os.includes('any')) continue;
     const partes = local.split('/');
     const indice = partes.lastIndexOf('node_modules');
     const nome = partes.slice(indice + 1).join('/');

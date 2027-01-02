@@ -26,6 +26,7 @@ jobs:
       - name: Gerar inventário de componentes
         env:
           DZ23_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          DZ23_TARGET_OS: win32
         run: |
           test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
           node scripts/seguranca/inventario.mjs --saida "$RUNNER_TEMP/dz23-inventario.json"
@@ -35,6 +36,7 @@ jobs:
         env:
           DZ23_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           DZ23_GATE_OUTPUT: ${{ runner.temp }}/dz23-gate.json
+          DZ23_TARGET_OS: win32
         run: |
           test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
           node scripts/seguranca/gate-ci.mjs
