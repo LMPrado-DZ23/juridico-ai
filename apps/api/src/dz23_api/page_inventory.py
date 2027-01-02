@@ -106,29 +106,32 @@ def enumerate_page_inventory(
     job: PageJobClaim,
     settings: Settings,
 ) -> int:
-    document = connection.execute(
-        """
-        SELECT original_name, storage_key
-        FROM f201_documents
-        WHERE tenant_id = %s AND id = %s
-        """,
-        (tenant_id, job.document_id),
-    ).fetchone()
-    if document is None:
-        raise ValueError("documento da enumeração não encontrado")
-    session = connection.execute(
-        """
-        SELECT storage_backend FROM f202_upload_sessions
-        WHERE tenant_id = %s AND document_id = %s
-        ORDER BY created_at DESC LIMIT 1
-        """,
-        (tenant_id, job.document_id),
-    ).fetchone()
-    if session is None or session[0] != "local":
-        raise PageInventoryUnsupported("enumeração remota exige reader seguro de objeto")
-
-    pages = _page_count(_local_document_path(settings, tenant_id, document[1]), document[0])
+    # Falhas de pré-leitura também encerram a claim. Sem este bloco, um
+    # formato não suportado, objeto ausente ou storage não local deixava o job
+    # em ``leased`` até expirar, em vez de registrar a falha no contrato F2-08.
     try:
+        document = connection.execute(
+            """
+            SELECT original_name, storage_key
+            FROM f201_documents
+            WHERE tenant_id = %s AND id = %s
+            """,
+            (tenant_id, job.document_id),
+        ).fetchone()
+        if document is None:
+            raise ValueError("documento da enumeração não encontrado")
+        session = connection.execute(
+            """
+            SELECT storage_backend FROM f202_upload_sessions
+            WHERE tenant_id = %s AND document_id = %s
+            ORDER BY created_at DESC LIMIT 1
+            """,
+            (tenant_id, job.document_id),
+        ).fetchone()
+        if session is None or session[0] != "local":
+            raise PageInventoryUnsupported("enumeração remota exige reader seguro de objeto")
+
+        pages = _page_count(_local_document_path(settings, tenant_id, document[1]), document[0])
         if pages == 0:
             connection.execute(
                 "UPDATE f201_documents SET status = 'falhou' WHERE tenant_id = %s AND id = %s",

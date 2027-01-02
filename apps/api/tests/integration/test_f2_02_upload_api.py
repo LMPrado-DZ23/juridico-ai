@@ -23,6 +23,7 @@ from test_cases_api import (  # noqa: F401
 import dz23_api.uploads as uploads_module
 from dz23_api.config import get_settings
 from dz23_api.page_inventory import (
+    PageInventoryUnsupported,
     claim_page_inventory,
     enqueue_page_inventory,
     enumerate_page_inventory,
@@ -506,6 +507,45 @@ def test_page_inventory_enumerates_pdf_without_marking_pages_ready(
         ).fetchone()
     assert statuses == [(1, "pendente"), (2, "pendente")]
     assert state == ("completed",)
+
+
+def test_page_inventory_marks_unsupported_format_job_failed(
+    upload_database: None,
+):
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-08-page-inventory-unsupported-01"},
+        json={"file_name": "anexo.zip", "size_bytes": 3, "total_parts": 1},
+    )
+    assert created.status_code == 201
+    upload_id = UUID(created.json()["id"])
+    assert (
+        _client()
+        .put(f"/api/v1/uploads/{upload_id}/parts/1", headers=headers, content=b"zip")
+        .status_code
+        == 200
+    )
+    completed = _client().post(f"/api/v1/uploads/{upload_id}/complete", headers=headers)
+    assert completed.status_code == 200
+    document_id = UUID(completed.json()["document_id"])
+
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        job_id = enqueue_page_inventory(conn, TENANT_A, document_id)
+        job = claim_page_inventory(conn, TENANT_A, "page-worker-a", lease_seconds=300)
+        assert job is not None and job.job_id == job_id
+        with pytest.raises(PageInventoryUnsupported, match="formato sem enumerador"):
+            enumerate_page_inventory(conn, TENANT_A, job, get_settings())
+        state, last_error = conn.execute(
+            "SELECT state, last_error FROM f207_page_inventory_jobs WHERE id = %s",
+            (job_id,),
+        ).fetchone()
+
+    assert state == "failed"
+    assert "formato sem enumerador" in last_error
 
 
 def test_selective_processing_blocks_ocr_without_marking_page_ready(
