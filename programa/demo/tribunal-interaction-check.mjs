@@ -95,7 +95,8 @@ try {
   assert.match(await p.locator("main").innerText(),/ATA SIMULADA|Fase atual|Concluída|Sessão/);
   await p.locator('.sidebar [data-route="casos"]').click();
   await p.locator('[data-case="helena"]').click();
-  await p.locator('main [data-route="caso/tribunal"]').click();
+  await p.locator('.tabbar [data-route="caso/quadro"]').click();
+  await p.locator('.tabbar [data-route="caso/tribunal"]').click();
   assert.match(await p.locator("main").innerText(),/Antes de começar/);
   assert.equal(await p.locator("[data-dz-tv-check]:checked").count(),0);
   assert.deepEqual(errors,[],"Erros no console ou na página");
