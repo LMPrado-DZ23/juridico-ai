@@ -12,6 +12,7 @@ from pypdf import PdfReader
 from .config import Settings
 from .ocr import TesseractOcrEngine
 from .pdf_render import render_pdf_page
+from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases
 
 TEXT_LAYER_MIN_CHARS = 20
 
@@ -61,6 +62,9 @@ def claim_page_processing(
     worker_id: str,
     lease_seconds: int = 300,
 ) -> PageProcessingClaim | None:
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds deve ser positivo")
+    expire_exhausted_leases(connection, tenant_id, "f208_page_processing_jobs")
     until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
     row = connection.execute(
         """
@@ -69,12 +73,13 @@ def claim_page_processing(
         JOIN f201_document_pages AS p
           ON p.tenant_id = j.tenant_id AND p.id = j.page_id
         WHERE j.tenant_id = %s
+          AND j.attempts < %s
           AND (j.state = 'pending' OR (j.state = 'leased' AND j.lease_until <= now()))
         ORDER BY j.created_at, j.id
         FOR UPDATE OF j SKIP LOCKED
         LIMIT 1
         """,
-        (tenant_id,),
+        (tenant_id, MAX_LEASE_ATTEMPTS),
     ).fetchone()
     if row is None:
         return None

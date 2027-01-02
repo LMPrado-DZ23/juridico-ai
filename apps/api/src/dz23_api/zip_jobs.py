@@ -6,6 +6,8 @@ from uuid import UUID, uuid4
 
 import psycopg
 
+from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases
+
 
 @dataclass(frozen=True, slots=True)
 class ZipJobClaim:
@@ -42,18 +44,22 @@ def claim_zip_job(
     worker_id: str,
     lease_seconds: int = 300,
 ) -> ZipJobClaim | None:
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds deve ser positivo")
+    expire_exhausted_leases(connection, tenant_id, "f205_zip_jobs")
     lease_until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
     row = connection.execute(
         """
         SELECT id, source_storage_key, fencing_token
         FROM f205_zip_jobs
         WHERE tenant_id = %s
+          AND attempts < %s
           AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
         """,
-        (tenant_id,),
+        (tenant_id, MAX_LEASE_ATTEMPTS),
     ).fetchone()
     if row is None:
         return None

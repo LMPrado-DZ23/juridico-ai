@@ -9,6 +9,7 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
+from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases
 
 
 class PageInventoryUnsupported(RuntimeError):
@@ -47,18 +48,22 @@ def claim_page_inventory(
     worker_id: str,
     lease_seconds: int = 300,
 ) -> PageJobClaim | None:
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds deve ser positivo")
+    expire_exhausted_leases(connection, tenant_id, "f207_page_inventory_jobs")
     until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
     row = connection.execute(
         """
         SELECT id, document_id, fencing_token
         FROM f207_page_inventory_jobs
         WHERE tenant_id = %s
+          AND attempts < %s
           AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
         """,
-        (tenant_id,),
+        (tenant_id, MAX_LEASE_ATTEMPTS),
     ).fetchone()
     if row is None:
         return None

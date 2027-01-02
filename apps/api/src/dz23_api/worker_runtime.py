@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Literal
+from time import sleep
+from typing import Literal, TypeVar
 from uuid import UUID
 
 import psycopg
@@ -14,6 +16,18 @@ from .zip_jobs import claim_zip_job, fail_zip_job
 
 JobKind = Literal["zip", "page_inventory", "page_processing"]
 RunStatus = Literal["idle", "completed", "blocked", "failed"]
+Claim = TypeVar("Claim")
+
+
+class RetryableClaimError(Exception):
+    """Falha transacional antes de iniciar qualquer processamento do job."""
+
+
+def _claim_job(claim: Callable[..., Claim], *args: object) -> Claim:
+    try:
+        return claim(*args)
+    except (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected) as exc:
+        raise RetryableClaimError(str(exc)) from exc
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,7 +55,7 @@ def run_worker_once(
     """
 
     if kind == "zip":
-        job = claim_zip_job(connection, tenant_id, worker_id, lease_seconds)
+        job = _claim_job(claim_zip_job, connection, tenant_id, worker_id, lease_seconds)
         if job is None:
             return WorkerResult(kind, "idle")
         connection.execute("SAVEPOINT dz23_worker_job")
@@ -56,7 +70,7 @@ def run_worker_once(
             return WorkerResult(kind, "failed", job.job_id, str(exc)[:1000])
 
     if kind == "page_inventory":
-        job = claim_page_inventory(connection, tenant_id, worker_id, lease_seconds)
+        job = _claim_job(claim_page_inventory, connection, tenant_id, worker_id, lease_seconds)
         if job is None:
             return WorkerResult(kind, "idle")
         connection.execute("SAVEPOINT dz23_worker_job")
@@ -72,7 +86,7 @@ def run_worker_once(
 
     if kind != "page_processing":
         raise ValueError(f"kind de job inválido: {kind}")
-    job = claim_page_processing(connection, tenant_id, worker_id, lease_seconds)
+    job = _claim_job(claim_page_processing, connection, tenant_id, worker_id, lease_seconds)
     if job is None:
         return WorkerResult(kind, "idle")
     connection.execute("SAVEPOINT dz23_worker_job")
@@ -107,21 +121,41 @@ def drain_worker(
 
     if max_jobs < 1:
         raise ValueError("max_jobs deve ser positivo")
+    if lease_seconds <= 0:
+        raise ValueError("lease_seconds deve ser positivo")
     results: list[WorkerResult] = []
     for _ in range(max_jobs):
-        try:
-            result = run_worker_once(
-                connection,
-                tenant_id,
-                worker_id,
-                settings,
-                kind,
-                lease_seconds=lease_seconds,
-            )
-            connection.commit()
-        except Exception as exc:
-            connection.rollback()
-            result = WorkerResult(kind, "failed", detail=str(exc)[:1000])
+        for attempt in range(3):
+            try:
+                result = run_worker_once(
+                    connection,
+                    tenant_id,
+                    worker_id,
+                    settings,
+                    kind,
+                    lease_seconds=lease_seconds,
+                )
+            except RetryableClaimError as exc:
+                connection.rollback()
+                if attempt < 2:
+                    sleep(0.05 * (2**attempt))
+                    continue
+                results.append(WorkerResult(kind, "failed", detail=str(exc)[:1000]))
+                return results
+            except Exception as exc:
+                connection.rollback()
+                results.append(WorkerResult(kind, "failed", detail=str(exc)[:1000]))
+                return results
+            try:
+                connection.commit()
+            except Exception as exc:
+                # O resultado do commit pode ser desconhecido. Não repetir o trabalho.
+                connection.rollback()
+                results.append(
+                    WorkerResult(kind, "failed", detail=f"Commit não confirmado: {exc}"[:1000])
+                )
+                return results
+            break
         results.append(result)
         if result.status == "idle":
             break
