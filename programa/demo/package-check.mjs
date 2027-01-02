@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const demoDir = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(demoDir, "../desktop");
 const required = [
-  "main.js", "preload.js", "index.html", "renderer.js", "case-views.js", "office-views.js", "styles.css", "package.json",
+  "main.js", "preload.js", "index.html", "renderer.js", "case-views.js", "office-views.js", "edition-views.js", "styles.css", "package.json",
   "logo-claro.png", "logo-escuro.png", "escudo.png", "inter-latin.woff2",
   "eb-garamond-latin.woff2", "Inter-OFL.txt", "EBGaramond-OFL.txt",
 ];

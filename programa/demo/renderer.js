@@ -25,6 +25,16 @@
   window.DZOfficeViews.routes.forEach(r=>{
     if(!names.has(r)) names.set(r,r.split("/").at(-1).replace(/-/g," "));
   });
+  window.DZEditionViews.routes.forEach(r=>{
+    const labels={
+      "nuvem/acesso":"Usar de qualquer lugar","nuvem/portal":"Portal do cliente","nuvem/entrada":"Entrada com conta externa",
+      "nuvem/mcp":"Outros assistentes","nuvem/cota":"IA do escritório","empresa/carteira":"Carteira e massa",
+      "empresa/contratos":"Contratos e alçada","empresa/provisoes":"Provisões","empresa/riscos":"Riscos e auditorias",
+      "empresa/terceirizados":"Escritórios terceirizados","empresa/indicadores":"Indicadores","empresa/alcadas":"Aprovações e alçadas",
+      "treino/trilhas":"Trilhas","treino/exercicio":"Exercício","treino/avaliacao":"Avaliação","treino/etica":"Ética e armadilhas","treino/casos":"Casos inventados"
+    };
+    if(labels[r]) names.set(r,labels[r]);
+  });
   const paths = {
     spark:"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
     folder:"M3 7V5h7l2 3h9v11H3z", scale:"M12 3v17M6 20h12M4 8h16M6 8l-3 7h6zM18 8l-3 7h6z",
@@ -138,6 +148,8 @@
   function page(n) { return '<button class="source" data-page="'+n+'">fls. '+n+'</button>'; }
   function other() {
     const r=state.route;
+    const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
+    if(edition!==null) return edition;
     if(!r.startsWith("caso/") && r!=="aprovacoes" && r!=="pronta") {
       const office=window.DZOfficeViews(r,state,{title,box,table,go,act,page,esc});
       if(office!==null) return office;
@@ -253,6 +265,9 @@
     if(!source) return notice("Página de exemplo: fls. "+n+". Trecho não disponível nesta demonstração.");
     showDialog("Fls. "+n+" · "+source[0],source[1],"Fechar",null);
   }
+  document.addEventListener("dz-edition:approval-request",()=>{
+    if(window.DZEditionViews.canApprove(state.caseViews) && !state.caseViews.aprovado) confirmApproval("caso-confirmar-aprovacao");
+  });
   function confirmApproval(action) {
     showDialog("Confirmar aprovação humana","Confirme que revisou as mudanças, as citações e os pedidos. O segundo fator é simulado nesta demonstração.","Confirmar aprovação",()=>{
       window.DZCaseViews.reduce(state,action,"confirmado"); render();

@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node ../desktop/node_modules/electron/cli.js .",
     "dist:win": "node ../desktop/node_modules/electron-builder/cli.js --win --x64 --config electron-builder.demo.json --publish never",
-    "test": "node --test demo.test.mjs case-views.test.mjs office-views.test.mjs",
-    "e2e": "node e2e.mjs"
+    "test": "node --test demo.test.mjs case-views.test.mjs office-views.test.mjs edition-views.test.mjs",
+    "e2e": "node e2e.mjs",
+    "e2e:editions": "node edition-e2e.mjs"
   }
 }
