@@ -175,7 +175,10 @@ function componente(nome, versao, declaracao, origem, { ecossistema } = {}) {
   return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
-export function lerNpm(conteudo, { targetOs = process.env.DZ23_TARGET_OS ?? process.platform } = {}) {
+export function lerNpm(conteudo, {
+  targetOs = process.env.DZ23_TARGET_OS ?? process.platform,
+  targetCpu = process.env.DZ23_TARGET_CPU ?? process.arch,
+} = {}) {
   const lock = JSON.parse(conteudo);
   if (![2, 3].includes(lock.lockfileVersion) || !lock.packages
       || typeof lock.packages !== 'object' || Array.isArray(lock.packages)) {
@@ -192,6 +195,8 @@ export function lerNpm(conteudo, { targetOs = process.env.DZ23_TARGET_OS ?? proc
     // no inventário normalmente.
     if (pacote.optional === true && Array.isArray(pacote.os) && pacote.os.length
         && !pacote.os.includes(targetOs) && !pacote.os.includes('any')) continue;
+    if (pacote.optional === true && Array.isArray(pacote.cpu) && pacote.cpu.length
+        && !pacote.cpu.includes(targetCpu) && !pacote.cpu.includes('any')) continue;
     const partes = local.split('/');
     const indice = partes.lastIndexOf('node_modules');
     const nome = partes.slice(indice + 1).join('/');

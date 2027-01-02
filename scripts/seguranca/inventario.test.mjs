@@ -32,6 +32,15 @@ test('npm ignora binário opcional de outro sistema no inventário do alvo', () 
   assert.deepEqual(itens.map(item => item.nome), ['windows-only', 'common']);
 });
 
+test('npm ignora binário opcional de outra arquitetura no inventário do alvo', () => {
+  const itens = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: {
+    'node_modules/arm-only': { version: '1.0.0', license: 'LGPL-3.0-or-later', optional: true, cpu: ['arm64'] },
+    'node_modules/x64-only': { version: '1.0.0', license: 'MIT', optional: true, cpu: ['x64'] },
+    'node_modules/common': { version: '1.0.0', license: 'MIT' },
+  } }), { targetCpu: 'x64' });
+  assert.deepEqual(itens.map(item => item.nome), ['x64-only', 'common']);
+});
+
 test('rejeita formatos npm e identificadores inválidos', () => {
   assert.throws(() => lerNpm('{"lockfileVersion":1}'));
   assert.throws(() => lerNpm('{"lockfileVersion":3,"packages":{"node_modules/a":{"version":"../x"}}}'));
