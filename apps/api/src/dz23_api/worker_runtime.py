@@ -30,11 +30,32 @@ def _claim_job(claim: Callable[..., Claim], *args: object) -> Claim:
         raise RetryableClaimError(str(exc)) from exc
 
 
-def _set_worker_tenant(connection: psycopg.Connection, tenant_id: UUID) -> None:
-    """Restaura somente o tenant autorizado pelo chamador, no escopo da transação."""
+@dataclass(frozen=True, slots=True)
+class _WorkerContext:
+    tenant_id: UUID
+    user_id: str | None
+
+
+def _read_worker_context(connection: psycopg.Connection, tenant_id: UUID) -> _WorkerContext:
+    """Exige contexto previamente autorizado na conexão pelo chamador."""
     if connection.autocommit:
         raise ValueError("worker exige conexão com transação")
-    connection.execute("SELECT set_config('app.tenant_id', %s, true)", (str(tenant_id),))
+    row = connection.execute(
+        "SELECT nullif(current_setting('app.tenant_id', true), ''), "
+        "nullif(current_setting('app.user_id', true), '')"
+    ).fetchone()
+    if row is None or row[0] != str(tenant_id):
+        raise ValueError("tenant do worker diverge do contexto autorizado")
+    return _WorkerContext(tenant_id, row[1])
+
+
+def _restore_worker_context(connection: psycopg.Connection, context: _WorkerContext) -> None:
+    if connection.autocommit:
+        raise ValueError("worker exige conexão com transação")
+    connection.execute(
+        "SELECT set_config('app.tenant_id', %s, true), set_config('app.user_id', %s, true)",
+        (str(context.tenant_id), context.user_id or ""),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,7 +82,7 @@ def run_worker_once(
     recusada pelo token de fencing e pelas chaves únicas do banco.
     """
 
-    _set_worker_tenant(connection, tenant_id)
+    _read_worker_context(connection, tenant_id)
     if kind == "zip":
         job = _claim_job(claim_zip_job, connection, tenant_id, worker_id, lease_seconds)
         if job is None:
@@ -131,10 +152,12 @@ def drain_worker(
         raise ValueError("max_jobs deve ser positivo")
     if lease_seconds <= 0:
         raise ValueError("lease_seconds deve ser positivo")
+    context = _read_worker_context(connection, tenant_id)
     results: list[WorkerResult] = []
     for _ in range(max_jobs):
         for attempt in range(3):
             try:
+                _restore_worker_context(connection, context)
                 result = run_worker_once(
                     connection,
                     tenant_id,

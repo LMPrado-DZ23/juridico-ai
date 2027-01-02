@@ -6,6 +6,51 @@ import pytest
 
 from dz23_api import worker_runtime
 
+_read_worker_context = worker_runtime._read_worker_context
+
+
+@pytest.fixture(autouse=True)
+def authorized_worker_context(monkeypatch):
+    monkeypatch.setattr(
+        worker_runtime,
+        "_read_worker_context",
+        lambda connection, tenant: worker_runtime._WorkerContext(tenant, None),
+    )
+
+
+def test_worker_requires_matching_existing_context():
+    tenant = uuid4()
+
+    class ContextConnection:
+        autocommit = False
+
+        def execute(self, query):
+            assert "current_setting" in query
+            return SimpleNamespace(fetchone=lambda: (str(tenant), "user-a"))
+
+    connection = ContextConnection()
+    assert _read_worker_context(connection, tenant).user_id == "user-a"
+    with pytest.raises(ValueError, match="contexto autorizado"):
+        _read_worker_context(connection, uuid4())
+    connection.autocommit = True
+    with pytest.raises(ValueError, match="transação"):
+        _read_worker_context(connection, tenant)
+
+
+def test_restore_worker_context_is_transaction_local():
+    calls = []
+    connection = SimpleNamespace(autocommit=False, execute=lambda *args: calls.append(args))
+    tenant = uuid4()
+    worker_runtime._restore_worker_context(
+        connection, worker_runtime._WorkerContext(tenant, "user-a")
+    )
+    assert calls == [
+        (
+            "SELECT set_config('app.tenant_id', %s, true), set_config('app.user_id', %s, true)",
+            (str(tenant), "user-a"),
+        )
+    ]
+
 
 def _settings():
     return object()

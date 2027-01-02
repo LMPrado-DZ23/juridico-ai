@@ -21,6 +21,7 @@ from test_cases_api import (  # noqa: F401
 )
 
 import dz23_api.uploads as uploads_module
+from dz23_api import worker_runtime
 from dz23_api.config import get_settings
 from dz23_api.page_inventory import (
     claim_page_inventory,
@@ -32,7 +33,6 @@ from dz23_api.page_processing import (
     enqueue_page_processing,
     process_page_job,
 )
-from dz23_api.worker_runtime import run_worker_once
 from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
@@ -45,18 +45,34 @@ from dz23_api.zip_jobs import (
 pytestmark = pytest.mark.integration
 
 
-def test_worker_restores_tenant_after_rollback_and_commit(upload_database: None):
+def test_worker_restores_tenant_after_rollback_and_commit(upload_database: None, monkeypatch):
     with psycopg.connect(_runtime_url()) as conn:
-        for tenant in (TENANT_A, TENANT_B, TENANT_A):
-            result = run_worker_once(conn, tenant, "worker-test", get_settings(), "page_inventory")
-            assert result.status == "idle"
-            assert conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone() == (
-                str(tenant),
-            )
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        calls = []
+
+        def run(connection, tenant, worker, settings, kind, **kwargs):
+            assert connection.execute(
+                "SELECT current_setting('app.tenant_id', true), "
+                "current_setting('app.user_id', true)"
+            ).fetchone() == (str(TENANT_A), "user-a")
             assert conn.execute(
                 "SELECT count(*) FROM f205_zip_jobs WHERE tenant_id <> %s", (tenant,)
             ).fetchone() == (0,)
-            conn.rollback() if tenant == TENANT_A else conn.commit()
+            calls.append(1)
+            if len(calls) == 1:
+                raise worker_runtime.RetryableClaimError("conflito sintético")
+            status = "completed" if len(calls) == 2 else "idle"
+            return worker_runtime.WorkerResult(kind, status)
+
+        run_once = worker_runtime.run_worker_once
+        monkeypatch.setattr(worker_runtime, "run_worker_once", run)
+        monkeypatch.setattr(worker_runtime, "sleep", lambda _: None)
+        results = worker_runtime.drain_worker(conn, TENANT_A, "worker-test", get_settings(), "zip")
+        assert [result.status for result in results] == ["completed", "idle"]
+        assert len(calls) == 3
+        with pytest.raises(ValueError, match="contexto autorizado"):
+            run_once(conn, TENANT_B, "worker-test", get_settings(), "zip")
 
 
 @pytest.mark.parametrize("expired", [False, True])
