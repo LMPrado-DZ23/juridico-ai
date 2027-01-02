@@ -211,21 +211,23 @@ class EvidenceMatrix(BaseModel):
 
     def add_fact(self, fact: Fact) -> None:
         _assert_scope(self.tenant_id, self.case_id, fact)
-        if any(item.id == fact.id for item in self.facts):
-            raise ValueError("a matriz não aceita IDs duplicados")
+        self._assert_new_id(fact.id)
         self.facts = (*self.facts, fact)
 
     def add_allegation(self, allegation: Allegation) -> None:
         _assert_scope(self.tenant_id, self.case_id, allegation)
-        if any(item.id == allegation.id for item in self.allegations):
-            raise ValueError("a matriz não aceita IDs duplicados")
+        self._assert_new_id(allegation.id)
         self.allegations = (*self.allegations, allegation)
 
     def add_proof(self, proof: Proof) -> None:
         _assert_scope(self.tenant_id, self.case_id, proof)
-        if any(item.id == proof.id for item in self.proofs):
-            raise ValueError("a matriz não aceita IDs duplicados")
+        self._assert_new_id(proof.id)
         self.proofs = (*self.proofs, proof)
+
+    def _assert_new_id(self, item_id: UUID) -> None:
+        existing_ids = {item.id for item in (*self.facts, *self.allegations, *self.proofs)}
+        if item_id in existing_ids:
+            raise ValueError("a matriz não aceita IDs duplicados")
 
     def link_proof(self, *, subject_id: UUID, proof_id: UUID, justification: str) -> EvidenceLink:
         subject = next(

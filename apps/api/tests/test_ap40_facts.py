@@ -109,6 +109,48 @@ def test_matrix_rejects_duplicate_ids():
     matrix.add_fact(fact)
     with pytest.raises(ValueError, match="IDs duplicados"):
         matrix.add_fact(fact)
+    assert matrix.facts == (fact,)
+
+
+@pytest.mark.parametrize("kind", ["fact", "allegation", "proof"])
+def test_rejected_duplicate_uuid_does_not_mutate_any_collection(kind):
+    matrix, tenant_id, case_id = _matrix()
+    shared_id = uuid4()
+    fact = Fact(
+        id=shared_id,
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético já registrado.",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_fact(fact)
+    before = (matrix.facts, matrix.allegations, matrix.proofs, matrix.links)
+    duplicate = {
+        "fact": Fact(
+            id=shared_id,
+            tenant_id=tenant_id,
+            case_id=case_id,
+            statement="Outro fato com UUID repetido.",
+            source=_page(tenant_id, case_id, page_number=5),
+        ),
+        "allegation": Allegation(
+            id=shared_id,
+            tenant_id=tenant_id,
+            case_id=case_id,
+            statement="Alegação com UUID repetido.",
+            source=_page(tenant_id, case_id, page_number=5),
+        ),
+        "proof": Proof(
+            id=shared_id,
+            tenant_id=tenant_id,
+            case_id=case_id,
+            description="Prova com UUID repetido.",
+            source=_page(tenant_id, case_id, page_number=5),
+        ),
+    }[kind]
+    with pytest.raises(ValueError, match="IDs duplicados"):
+        getattr(matrix, f"add_{kind}")(duplicate)
+    assert (matrix.facts, matrix.allegations, matrix.proofs, matrix.links) == before
 
 
 def test_matrix_rejects_duplicate_evidence_links():
