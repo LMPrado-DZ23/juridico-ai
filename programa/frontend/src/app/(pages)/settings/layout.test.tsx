@@ -147,9 +147,14 @@ describe("SettingsLayout", () => {
             "Organizações",
             "Minha atividade",
         ]);
-        expect(sectionNames("Dados/Cópias")).toEqual(["Dados e privacidade"]);
-        expect(sectionNames("Programas conectados")).toEqual([]);
-        expect(sectionNames("Ajuda/Sobre")).toEqual(["Ajuda"]);
+        expect(sectionNames("Dados/Cópias")).toEqual([
+            "Dados e privacidade",
+            "Cópias de segurança",
+        ]);
+        expect(sectionNames("Programas conectados")).toEqual([
+            "Programas conectados",
+        ]);
+        expect(sectionNames("Ajuda/Sobre")).toEqual(["Ajuda", "Sobre o programa"]);
         for (const link of screen.getAllByRole("link")) {
             // The icon is decoration beside the name.
             expect(link.querySelector('img[aria-hidden="true"]')).not.toBeNull();
@@ -163,7 +168,7 @@ describe("SettingsLayout", () => {
             "href",
             "/settings/memory",
         );
-        expect(screen.getAllByText("Planejado")).toHaveLength(3);
+        expect(screen.queryByText("Planejado")).toBeNull();
     });
 
     it("names only Settings in the header on the overview", () => {
@@ -186,7 +191,7 @@ describe("SettingsLayout", () => {
         dataActions.canDelete = false;
         renderOverview();
         expect(screen.queryByRole("link", { name: "Dados e privacidade" })).toBeNull();
-        expect(sectionNames("Dados/Cópias")).toEqual([]);
+        expect(sectionNames("Dados/Cópias")).toEqual(["Cópias de segurança"]);
     });
 
     it("names the open section in the header, with Settings leading back to the overview", async () => {
