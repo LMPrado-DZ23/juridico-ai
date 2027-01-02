@@ -22,6 +22,9 @@
   groups.forEach(g=>g[1].forEach(x=>names.set("caso/"+x[0],x[1])));
   config.forEach(x=>names.set("config/"+x[0],x[1]));
   [["caso/memoria","Memória do caso"],["caso/capa","Capa do caso"],["caso/midia","Áudio, vídeo e transcrição"],["caso/custodia","Cadeia de custódia"],["caso/auxiliares","Auxiliares da Sofia"],["novo","Novo caso"],["conversa","Sofia"],["pronta","Peça pronta"]].forEach(x=>names.set(...x));
+  window.DZOfficeViews.routes.forEach(r=>{
+    if(!names.has(r)) names.set(r,r.split("/").at(-1).replace(/-/g," "));
+  });
   const paths = {
     spark:"M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z",
     folder:"M3 7V5h7l2 3h9v11H3z", scale:"M12 3v17M6 20h12M4 8h16M6 8l-3 7h6zM18 8l-3 7h6z",
@@ -135,6 +138,10 @@
   function page(n) { return '<button class="source" data-page="'+n+'">fls. '+n+'</button>'; }
   function other() {
     const r=state.route;
+    if(!r.startsWith("caso/") && r!=="aprovacoes" && r!=="pronta") {
+      const office=window.DZOfficeViews(r,state,{title,box,table,go,act,page,esc});
+      if(office!==null) return office;
+    }
     if(r.startsWith("caso/") && state.caseId!=="helena") return casePage();
     if(r==="inicio") return home();
     if(r==="conversa") return '<div class="message">'+state.messages.map(m=>'<div class="user-message">'+esc(m)+'</div><div class="answer"><strong>Sofia</strong><p>Esta é uma prévia. Nenhuma IA foi chamada.</p></div>').join("")+composer("Continue a conversa")+'</div>';
@@ -173,6 +180,7 @@
     app.innerHTML='<div class="shell">'+sidebar()+'<section class="workspace">'+top()+tabs()+'<main class="content">'+(state.route==="caso/inventario"&&state.caseId==="novo"?'<p role="status">Caso criado na demonstração. '+esc(activeCase()[0])+'</p>':"")+other()+'</main></section>'+
       '<footer class="footer">Demonstração com dados inventados · nenhuma informação é gravada, enviada ou analisada por IA</footer></div>'+
       (state.search?modal():"")+(state.notice?'<div class="toast" role="status">'+esc(state.notice)+'</div>':"");
+    window.DZOfficeViews.bind(app,state,{title,box,table,go,act,page,esc});
     const shell=app.querySelector(".shell");
     const composer=app.querySelector(".composer textarea");
     if(composer) composer.value=messageDrafts.get(state.route)||"";

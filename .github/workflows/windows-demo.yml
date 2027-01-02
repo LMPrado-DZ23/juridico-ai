@@ -74,6 +74,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/case-interaction-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/office-interaction-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/axe-check.mjs
 
       - name: Empacotar somente a demonstração sem publicar
