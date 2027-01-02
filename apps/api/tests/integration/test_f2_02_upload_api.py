@@ -33,6 +33,7 @@ from dz23_api.page_processing import (
     enqueue_page_processing,
     process_page_job,
 )
+from dz23_api.reconciliation import reconcile_expired_zip_reservations
 from dz23_api.zip_extractor import extract_zip_job
 from dz23_api.zip_jobs import (
     claim_zip_job,
@@ -414,6 +415,49 @@ def test_zip_job_fencing_rejects_stale_worker_and_releases_reservation(
         ).fetchone()
     assert state == ("completed",)
     assert quota == (0, 0)
+
+
+def test_reconciliation_releases_expired_zip_reservation_and_allows_resume(
+    upload_database: None,
+):
+    case_id = _case_id(TENANT_A)
+    headers = _headers(subject="user-a", tenant_id=TENANT_A, scope="casos:write")
+    created = _client().post(
+        f"/api/v1/casos/{case_id}/uploads",
+        headers={**headers, "Idempotency-Key": "f2-06-zip-reconcile-01"},
+        json={"file_name": "autos.zip", "size_bytes": 1024, "total_parts": 1},
+    )
+    assert created.status_code == 201
+    session_id = UUID(created.json()["id"])
+
+    with psycopg.connect(_runtime_url()) as conn:
+        conn.execute("SELECT set_config('app.user_id', %s, true)", ("user-a",))
+        conn.execute("SELECT set_config('app.tenant_id', %s, true)", (str(TENANT_A),))
+        job_id = enqueue_zip_job(conn, TENANT_A, session_id, f"{TENANT_A}/{session_id}/object")
+        first = claim_zip_job(conn, TENANT_A, "worker-a", lease_seconds=300)
+        assert first is not None and first.job_id == job_id
+        assert reserve_zip_output(conn, TENANT_A, first, 4096, 2) is True
+        conn.execute(
+            "UPDATE f205_zip_jobs SET lease_until = now() - interval '1 second' WHERE id = %s",
+            (job_id,),
+        )
+
+        # O worker antigo não pode reservar novamente depois que seu lease venceu.
+        assert reserve_zip_output(conn, TENANT_A, first, 1, 1) is False
+        assert reconcile_expired_zip_reservations(conn, TENANT_A) == 1
+        quota = conn.execute(
+            "SELECT reserved_extraction_bytes, reserved_extraction_files "
+            "FROM f204_upload_quotas WHERE tenant_id = %s",
+            (TENANT_A,),
+        ).fetchone()
+        assert quota == (0, 0)
+
+        resumed = claim_zip_job(conn, TENANT_A, "worker-b", lease_seconds=300)
+        assert resumed is not None and resumed.job_id == job_id
+        assert resumed.fencing_token > first.fencing_token
+        assert reserve_zip_output(conn, TENANT_A, resumed, 2048, 1) is True
+
+    assert resumed is not None
 
 
 def test_zip_worker_extracts_to_tenant_staging_and_publishes_manifest(
