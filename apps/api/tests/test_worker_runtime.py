@@ -16,6 +16,7 @@ def authorized_worker_context(monkeypatch):
         "_read_worker_context",
         lambda connection, tenant: worker_runtime._WorkerContext(tenant, None),
     )
+    monkeypatch.setattr(worker_runtime, "reconcile_zip_artifacts", lambda *args: 0)
 
 
 def test_worker_requires_matching_existing_context():

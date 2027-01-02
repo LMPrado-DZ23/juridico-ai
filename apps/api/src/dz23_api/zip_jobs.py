@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from uuid import UUID, uuid4
 
 import psycopg
@@ -47,14 +47,13 @@ def claim_zip_job(
     if lease_seconds <= 0:
         raise ValueError("lease_seconds deve ser positivo")
     _expire_zip_leases(connection, tenant_id)
-    lease_until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
     row = connection.execute(
         """
         SELECT id, source_storage_key, fencing_token
         FROM f205_zip_jobs
         WHERE tenant_id = %s
           AND attempts < %s
-          AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
+          AND (state = 'pending' OR (state = 'leased' AND lease_until <= clock_timestamp()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED
         LIMIT 1
@@ -67,12 +66,13 @@ def claim_zip_job(
     updated = connection.execute(
         """
         UPDATE f205_zip_jobs
-        SET state = 'leased', worker_id = %s, lease_until = %s,
+        SET state = 'leased', worker_id = %s,
+            lease_until = clock_timestamp() + %s * interval '1 second',
             fencing_token = %s, attempts = attempts + 1, last_error = NULL
         WHERE id = %s AND tenant_id = %s
         RETURNING id, source_storage_key, fencing_token, lease_until
         """,
-        (worker_id, lease_until, next_token, row[0], tenant_id),
+        (worker_id, lease_seconds, next_token, row[0], tenant_id),
     ).fetchone()
     assert updated is not None
     return ZipJobClaim(updated[0], updated[2], updated[1], updated[3])
@@ -91,7 +91,7 @@ def reserve_zip_output(
         """
         SELECT reserved_bytes, reserved_files FROM f205_zip_jobs
         WHERE id = %s AND tenant_id = %s AND state = 'leased'
-          AND fencing_token = %s AND lease_until > now()
+          AND fencing_token = %s AND lease_until > clock_timestamp()
         FOR UPDATE
         """,
         (job.job_id, tenant_id, job.fencing_token),
@@ -121,7 +121,7 @@ def reserve_zip_output(
         SET reserved_bytes = reserved_bytes + %s,
             reserved_files = reserved_files + %s
         WHERE id = %s AND tenant_id = %s AND state = 'leased'
-          AND fencing_token = %s AND lease_until > now()
+          AND fencing_token = %s AND lease_until > clock_timestamp()
         RETURNING id
         """,
         (bytes_to_reserve, files_to_reserve, job.job_id, tenant_id, job.fencing_token),
@@ -153,6 +153,20 @@ def _finish_zip_job(
 ) -> bool:
     # A liberação e a transição são uma única instrução. Sem quota consistente,
     # nenhuma linha muda. O token e o lock impedem liberação por posse antiga.
+    locked = connection.execute(
+        "SELECT id FROM f205_zip_jobs WHERE id = %s AND tenant_id = %s "
+        "AND fencing_token = %s FOR UPDATE",
+        (job_id, tenant_id, token),
+    ).fetchone()
+    if locked is None:
+        return False
+    quota = connection.execute(
+        "SELECT tenant_id FROM f204_upload_quotas WHERE tenant_id = %s FOR UPDATE",
+        (tenant_id,),
+    ).fetchone()
+    if quota is None:
+        raise ValueError("quota ZIP ausente ou inconsistente")
+    # O relógio é consultado depois dos locks, inclusive após espera por quota.
     row = connection.execute(
         """
         WITH target AS (
@@ -160,8 +174,8 @@ def _finish_zip_job(
             WHERE id = %s AND tenant_id = %s AND fencing_token = %s
               AND (
                 (%s AND attempts >= %s AND
-                  (state = 'pending' OR (state = 'leased' AND lease_until <= now())))
-                OR (NOT %s AND state = 'leased' AND (NOT %s OR lease_until > now()))
+                  (state = 'pending' OR (state = 'leased' AND lease_until <= clock_timestamp())))
+                OR (NOT %s AND state = 'leased' AND (NOT %s OR lease_until > clock_timestamp()))
               )
             FOR UPDATE
         ), released AS (
@@ -210,7 +224,7 @@ def _expire_zip_leases(connection: psycopg.Connection, tenant_id: UUID) -> None:
         """
         SELECT id, fencing_token FROM f205_zip_jobs
         WHERE tenant_id = %s AND attempts >= %s
-          AND (state = 'pending' OR (state = 'leased' AND lease_until <= now()))
+          AND (state = 'pending' OR (state = 'leased' AND lease_until <= clock_timestamp()))
         ORDER BY created_at, id
         FOR UPDATE SKIP LOCKED LIMIT 100
         """,

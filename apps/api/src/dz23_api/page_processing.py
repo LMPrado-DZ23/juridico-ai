@@ -3,7 +3,7 @@ from __future__ import annotations
 import tempfile
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 import psycopg
@@ -12,7 +12,7 @@ from pypdf import PdfReader
 from .config import Settings
 from .ocr import TesseractOcrEngine
 from .pdf_render import render_pdf_page
-from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases
+from .worker_leases import MAX_LEASE_ATTEMPTS, expire_exhausted_leases, lock_job
 
 TEXT_LAYER_MIN_CHARS = 20
 
@@ -65,7 +65,6 @@ def claim_page_processing(
     if lease_seconds <= 0:
         raise ValueError("lease_seconds deve ser positivo")
     expire_exhausted_leases(connection, tenant_id, "f208_page_processing_jobs")
-    until = datetime.now(UTC) + timedelta(seconds=lease_seconds)
     row = connection.execute(
         """
         SELECT j.id, j.page_id, p.document_id, p.page_number, j.mode, j.fencing_token
@@ -74,7 +73,7 @@ def claim_page_processing(
           ON p.tenant_id = j.tenant_id AND p.id = j.page_id
         WHERE j.tenant_id = %s
           AND j.attempts < %s
-          AND (j.state = 'pending' OR (j.state = 'leased' AND j.lease_until <= now()))
+          AND (j.state = 'pending' OR (j.state = 'leased' AND j.lease_until <= clock_timestamp()))
         ORDER BY j.created_at, j.id
         FOR UPDATE OF j SKIP LOCKED
         LIMIT 1
@@ -86,13 +85,14 @@ def claim_page_processing(
     updated = connection.execute(
         """
         UPDATE f208_page_processing_jobs
-        SET state = 'leased', worker_id = %s, lease_until = %s,
+        SET state = 'leased', worker_id = %s,
+            lease_until = clock_timestamp() + %s * interval '1 second',
             fencing_token = fencing_token + 1, attempts = attempts + 1,
             last_error = NULL
         WHERE id = %s AND tenant_id = %s
         RETURNING fencing_token, lease_until
         """,
-        (worker_id, until, row[0], tenant_id),
+        (worker_id, lease_seconds, row[0], tenant_id),
     ).fetchone()
     assert updated is not None
     return PageProcessingClaim(row[0], row[1], row[2], row[3], row[4], updated[0], updated[1])
@@ -124,6 +124,10 @@ def process_page_job(
     job: PageProcessingClaim,
     settings: Settings,
 ) -> str:
+    if not lock_job(
+        connection, tenant_id, "f208_page_processing_jobs", job.job_id, job.fencing_token
+    ):
+        raise ValueError("posse de processamento inválida")
     document = connection.execute(
         """
         SELECT d.original_name, d.storage_key
@@ -152,16 +156,19 @@ def process_page_job(
         mode = select_processing_mode(text)
         if mode == "ocr":
             if not settings.ocr_tesseract_binary:
-                connection.execute(
+                blocked = connection.execute(
                     """
                     UPDATE f208_page_processing_jobs
                     SET state = 'blocked_ocr', lease_until = NULL,
                         last_error = 'OCR engine não configurado; página permanece pendente'
                     WHERE id = %s AND tenant_id = %s AND state = 'leased'
-                      AND fencing_token = %s
+                      AND fencing_token = %s AND lease_until > clock_timestamp()
+                    RETURNING id
                     """,
                     (job.job_id, tenant_id, job.fencing_token),
-                )
+                ).fetchone()
+                if blocked is None:
+                    raise ValueError("lease OCR expirou antes do bloqueio")
                 return "blocked_ocr"
             source_path = _local_document_path(settings, tenant_id, document[1])
             image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
@@ -213,7 +220,7 @@ def process_page_job(
                 UPDATE f208_page_processing_jobs
                 SET state = 'completed', completed_at = now(), lease_until = NULL
                 WHERE id = %s AND tenant_id = %s AND state = 'leased'
-                  AND fencing_token = %s AND lease_until > now()
+                  AND fencing_token = %s AND lease_until > clock_timestamp()
                 RETURNING id
                 """,
                 (job.job_id, tenant_id, job.fencing_token),
@@ -237,7 +244,7 @@ def process_page_job(
             UPDATE f208_page_processing_jobs
             SET state = 'completed', completed_at = now(), lease_until = NULL
             WHERE id = %s AND tenant_id = %s AND state = 'leased'
-              AND fencing_token = %s AND lease_until > now()
+              AND fencing_token = %s AND lease_until > clock_timestamp()
             RETURNING id
             """,
             (job.job_id, tenant_id, job.fencing_token),

@@ -11,7 +11,7 @@ import psycopg
 from .config import Settings
 from .page_inventory import claim_page_inventory, enumerate_page_inventory, fail_page_inventory_job
 from .page_processing import claim_page_processing, fail_page_processing_job, process_page_job
-from .zip_extractor import extract_zip_job
+from .zip_extractor import extract_zip_job, reconcile_zip_artifacts
 from .zip_jobs import claim_zip_job, fail_zip_job
 
 JobKind = Literal["zip", "page_inventory", "page_processing"]
@@ -186,6 +186,21 @@ def drain_worker(
                     WorkerResult(kind, "failed", detail=f"Commit não confirmado: {exc}"[:1000])
                 )
                 return results
+            if kind == "zip":
+                # A limpeza consulta apenas estado já confirmado em outra transação.
+                try:
+                    _restore_worker_context(connection, context)
+                    reconcile_zip_artifacts(connection, tenant_id, settings)
+                    connection.commit()
+                except Exception as exc:
+                    connection.rollback()
+                    results.append(result)
+                    results.append(
+                        WorkerResult(
+                            kind, "failed", detail=f"Reconciliação ZIP pendente: {exc}"[:1000]
+                        )
+                    )
+                    return results
             break
         results.append(result)
         if result.status == "idle":

@@ -34,7 +34,7 @@ def test_claim_reconciles_expired_leases_before_selecting(claim, table):
     assert claim(connection, tenant, "worker", 30) is None
     reconcile, select = connection.calls
     assert f'"{table}"' in reconcile[0]
-    assert "lease_until <= now()" in reconcile[0]
+    assert "lease_until <= clock_timestamp()" in reconcile[0]
     assert "FOR UPDATE SKIP LOCKED" in reconcile[0]
     assert reconcile[1] == (tenant, MAX_LEASE_ATTEMPTS, tenant)
     assert "attempts < %s" in select[0]
