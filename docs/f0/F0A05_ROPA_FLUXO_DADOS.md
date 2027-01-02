@@ -102,3 +102,33 @@ pessoal em testes, logs, fixtures, screenshots, commits ou revisões.
 - [ ] revisão independente de privacidade e segurança.
 
 Este mapa não comprova conformidade jurídica nem isolamento completo.
+
+## Complemento de privacidade · 02/01/2027
+
+As categorias da tabela são propostas de inventário. A
+[LGPD](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)
+e a [orientação da ANPD](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados)
+foram consultadas como referência geral. A base legal depende da finalidade
+e das categorias concretas, inclusive dados sensíveis. A classificação
+de controlador e operador exige análise dos contratos e das decisões reais.
+
+Fluxo proposto para verificação na LOC-0 e antes de dado real
+
+1. Usuário autenticado escolhe arquivo e escritório autorizado.
+2. Programa recebe o arquivo na área local protegida e registra origem.
+3. Leitura e OCR geram páginas e índices vinculados ao escritório.
+4. Somente trechos mínimos seguem ao modelo autorizado. Destino remoto
+   exige verificação de contrato, região, retenção e transferência.
+5. Revisão humana controla o conteúdo exportado e registra o destinatário.
+6. Retenção e eliminação abrangem originais, derivados, cache e cópias,
+   respeitando obrigações legais e o ciclo documentado de backups.
+
+| Pendência | Responsável a designar | Evidência esperada |
+|---|---|---|
+| Base legal, retenção e direitos por finalidade | Controlador e assessoria de privacidade | Registro aprovado com justificativa e prazo |
+| Provedores e suboperadores | Responsável contratual | Contrato, região, instruções e eliminação documentados |
+| Pastas temporárias, logs, índices e backups | Engenharia | Teste sintético de acesso, eliminação e restauração |
+| Incidentes e atendimento ao titular | Controlador e encarregado | Procedimento, canal e exercício documentados |
+
+Nenhum dado real foi utilizado. ROPA e RIPD dependem de confirmação
+humana e da arquitetura efetiva. Estado `STATIC/NOT_VERIFIED`.
