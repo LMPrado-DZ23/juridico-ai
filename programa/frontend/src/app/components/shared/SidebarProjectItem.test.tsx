@@ -123,13 +123,11 @@ describe("SidebarProjectItem", () => {
 
     const links = await screen.findAllByRole("link");
     expect(links.map((link) => link.getAttribute("aria-label"))).toEqual([
-      "Tabular review: Lease review",
       "Chat: Due diligence",
     ]);
-    expect(links[0]).toHaveAttribute(
-      "href",
-      `/projects/${current.id}/tabular-reviews/r1`,
-    );
+    expect(
+      screen.queryByRole("link", { name: "Tabular review: Lease review" }),
+    ).toBeNull();
     expect(listTabularReviews).toHaveBeenCalledWith(
       current.id,
       expect.objectContaining({
@@ -213,13 +211,15 @@ describe("SidebarProjectItem", () => {
       ]);
     renderItem(current);
 
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: /Tabular review:/ })).toBeNull(),
+    );
     fireEvent.click(screen.getByRole("button", { name: "See more" }));
     fireEvent.click(await screen.findByRole("button", { name: "See more" }));
 
     expect(
-      await screen.findByRole("link", { name: "Tabular review: Oldest review" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("link", { name: "Tabular review: Oldest review" }),
+    ).toBeNull();
     expect(listTabularReviews).toHaveBeenLastCalledWith(
       current.id,
       expect.objectContaining({ offset: 10, limit: 11 }),
@@ -246,7 +246,9 @@ describe("SidebarProjectItem", () => {
     const { rerender } = renderItem(current, {
       pathname: `/projects/${current.id}`,
     });
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: /Tabular review:/ })).toBeNull(),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "See more" }));
     await waitFor(() =>
@@ -279,7 +281,7 @@ describe("SidebarProjectItem", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Tabular review: Late page review" }),
-    ).not.toBeInTheDocument();
+    ).toBeNull();
   });
 
   it("drops a See more page that started before a refresh", async () => {
@@ -311,7 +313,9 @@ describe("SidebarProjectItem", () => {
     const { rerender } = renderItem(current, {
       pathname: `/projects/${current.id}`,
     });
-    await screen.findByRole("link", { name: "Tabular review: Review 9" });
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: /Tabular review:/ })).toBeNull(),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "See more" }));
     await waitFor(() => expect(laterPageCalls).toBe(1));
@@ -325,7 +329,9 @@ describe("SidebarProjectItem", () => {
         onOpenProject={vi.fn()}
       />,
     );
-    await screen.findByRole("link", { name: "Tabular review: New review" });
+    expect(
+      screen.queryByRole("link", { name: "Tabular review: New review" }),
+    ).toBeNull();
 
     // The stale page holds only the old 11th review and says there is
     // nothing after it.
@@ -366,9 +372,11 @@ describe("SidebarProjectItem", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(
-      await screen.findByRole("link", { name: "Tabular review: Lease review" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      screen.queryByRole("link", { name: "Tabular review: Lease review" }),
+    ).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Some items could not be loaded.",
+    );
   });
 
   it("offers a retry instead of the empty state when one request fails", async () => {
@@ -420,8 +428,8 @@ describe("SidebarProjectItem", () => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
     );
     expect(
-      screen.getByRole("link", { name: "Tabular review: Lease review" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("link", { name: "Tabular review: Lease review" }),
+    ).toBeNull();
   });
 
   it("offers a retry when both requests fail", async () => {

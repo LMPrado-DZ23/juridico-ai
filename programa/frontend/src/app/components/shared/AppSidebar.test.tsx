@@ -22,6 +22,28 @@ vi.mock("@/app/lib/mikeApi", () => ({
     listProjectsPage: vi.fn(),
 }));
 
+vi.mock("@/app/hooks/useSidebarHistory", () => ({
+    useSidebarHistory: () => ({
+        items: [
+            {
+                kind: "review",
+                item: {
+                    id: "review-hidden",
+                    title: "Hidden review",
+                    project_id: null,
+                },
+            },
+        ],
+        reviews: [],
+        playbookRuns: [],
+        loading: false,
+        loadingMore: false,
+        hasMore: false,
+        error: null,
+        retry: vi.fn(),
+    }),
+}));
+
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({
         user: { id: "sidebar-user", email: "alice@example.com" },

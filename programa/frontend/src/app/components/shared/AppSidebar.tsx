@@ -42,8 +42,6 @@ import { SidebarProjectItem } from "@/app/components/shared/SidebarProjectItem";
 import {
     ChatSkeuoIcon,
     FolderSkeuoIcon,
-    TabularReviewSkeuoIcon,
-    TabularReviewCompleteIcon,
     OrganizationSkeuoIcon,
     SettingsSkeuoIcon,
     SignOutSkeuoIcon,
@@ -57,7 +55,6 @@ import { cn } from "@/app/lib/utils";
 import { organizationAreaName } from "@/app/lib/organizationAreaName";
 import { useAssistantHistoryStatuses } from "@/app/hooks/useAssistantHistoryStatuses";
 import { useSidebarHistory } from "@/app/hooks/useSidebarHistory";
-import { useTabularHistoryStatuses } from "@/app/hooks/useTabularHistoryStatuses";
 import { usePlaybookRunHistoryStatuses } from "@/app/hooks/usePlaybookRunHistoryStatuses";
 import { useViewedPlaybookRun } from "@/app/lib/playbookRunActivity";
 import { SidebarPlaybookRunItem } from "@/app/components/shared/SidebarPlaybookRunItem";
@@ -115,8 +112,6 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
     const history = useSidebarHistory();
     const router = useRouter();
     const pathname = usePathname();
-    const activeReviewId = pathname.match(/\/tabular-reviews\/([^/]+)/)?.[1] ?? null;
-    const reviewStatuses = useTabularHistoryStatuses(history.reviews, activeReviewId);
     // A run is on screen when its results are shown, wherever its page is.
     const viewedRunId = useViewedPlaybookRun();
     const runStatuses = usePlaybookRunHistoryStatuses(history.playbookRuns, viewedRunId);
@@ -852,48 +847,9 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
                                                         : ""
                                                 }`}
                                             >
-                                                {history.items.map((entry) => {
-                                                    if (entry.kind === "review") {
-                                                        const review = entry.item;
-                                                        const title = review.title?.trim() || "Untitled review";
-                                                        const projectName = review.project_name?.trim();
-                                                        const fullTitle = projectName ? `${projectName}: ${title}` : title;
-                                                        const href = review.project_id
-                                                            ? `/projects/${review.project_id}/tabular-reviews/${review.id}`
-                                                            : `/tabular-reviews/${review.id}`;
-                                                        const active = pathname === href || pathname.startsWith(`${href}/`);
-                                                        const status = reviewStatuses.statuses[review.id];
-                                                        return (
-                                                            <Link
-                                                                key={`review:${review.id}`}
-                                                                href={href}
-                                                                title={fullTitle}
-                                                                aria-label={`Tabular review: ${fullTitle}${status === "loading" ? " (Running)" : status === "complete" ? " (Complete)" : ""}`}
-                                                                onClick={() => reviewStatuses.clearStatus(review.id)}
-                                                                aria-current={active ? "page" : undefined}
-                                                                className={cn(
-                                                                    "flex h-7 w-full items-center gap-2 rounded-md px-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40",
-                                                                    active
-                                                                        ? `${LIQUID_GLASS_SELECTED_CLASS} text-gray-900`
-                                                                        : `${LIQUID_GLASS_HOVER_CLASS} text-gray-700`,
-                                                                )}
-                                                            >
-                                                                <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                                                                    {status === "loading" ? (
-                                                                        <Loader2 role="status" aria-label={`${title} review running`} className="h-3.5 w-3.5 animate-spin text-blue-600 motion-reduce:animate-none" />
-                                                                    ) : status === "complete" ? (
-                                                                        <TabularReviewCompleteIcon className="h-3.5 w-3.5" />
-                                                                    ) : (
-                                                                        <TabularReviewSkeuoIcon className="h-3.5 w-3.5" />
-                                                                    )}
-                                                                </span>
-                                                                <span className="min-w-0 flex-1 truncate">
-                                                                    {projectName && <span className="text-gray-400 font-normal">{projectName}: </span>}
-                                                                    {title}
-                                                                </span>
-                                                            </Link>
-                                                        );
-                                                    }
+                                                {history.items
+                                                    .filter((entry) => entry.kind !== "review")
+                                                    .map((entry) => {
                                                     if (entry.kind === "playbookRun") {
                                                         const run = entry.item;
                                                         return (
@@ -952,7 +908,7 @@ export function AppSidebar({ isOpen, onToggle }: AppSidebarProps) {
                                                         }}
                                                     />
                                                     );
-                                                })}
+                                                    })}
                                             </div>
                                             {history.loadingMore && (
                                                 <div className="flex h-7 items-center justify-center">
