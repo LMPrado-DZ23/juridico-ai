@@ -1,4 +1,5 @@
 import { gerarInventario } from "./inventario.mjs";
+import { expressaoPermitida } from "./licencas.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -16,10 +17,11 @@ export function avaliarLicencas(inventario) {
   for (const fonte of inventario.fontes) {
     for (const componente of fonte.componentes ?? []) {
       const valor = componente.licenca?.estado === "DECLARADA" ? componente.licenca.valor : null;
-      const ids = typeof valor === "string" ? valor.split(/ (?:OR|AND) /) : [];
-      if (!ids.length || ids.some((id) => !permitidas.has(id))) {
+      const avaliacao = typeof valor === "string"
+        ? expressaoPermitida(valor, permitidas) : { status: "DESCONHECIDA" };
+      if (avaliacao.status !== "PERMITIDA") {
         bloqueios.push({ fonte: fonte.id, nome: componente.nome, versao: componente.versao,
-          motivo: valor ? "LICENCA_NAO_PERMITIDA" : "LICENCA_NAO_VERIFICADA" });
+          motivo: avaliacao.status === "BLOQUEADA" ? "LICENCA_NAO_PERMITIDA" : "LICENCA_NAO_VERIFICADA" });
       }
     }
   }

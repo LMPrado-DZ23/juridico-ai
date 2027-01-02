@@ -37,3 +37,12 @@ test("política de licenças reprova licença desconhecida e proibida", () => {
   assert.equal(prohibited.status, "fail");
   assert.equal(prohibited.findings.prohibited.length, 1);
 });
+
+test("gate não classifica expressão composta pelo primeiro termo", () => {
+  const result = scanLicenses(inventario([
+    componente("safe", "1.0.0", "Apache-2.0 AND LGPL-3.0-or-later"),
+    componente("choice", "1.0.0", "MIT OR Apache-2.0"),
+  ]), sha);
+  assert.equal(result.status, "fail");
+  assert.equal(result.findings.prohibited.length, 1);
+});

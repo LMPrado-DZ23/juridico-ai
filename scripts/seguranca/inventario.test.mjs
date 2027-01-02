@@ -111,8 +111,12 @@ test('Git preserva somente commit completo de origem Git explícita', () => {
 });
 
 test('licenças arbitrárias e expressões inválidas não são ecoadas', () => {
-  for (const license of ['texto secreto', 'MIT OR segredo', 'MIT AND ISC OR MIT', 'MIT WITH desconhecida', 'MIT OR ', 'GPL']) {
+  for (const license of ['texto secreto', 'MIT OR segredo', 'MIT WITH desconhecida', 'MIT OR ', 'GPL']) {
     const item = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/a': { version: '1', license } } }))[0];
     assert.deepEqual(item.licenca, { estado: 'DESCONHECIDA', valor: null });
   }
+  const mixed = lerNpm(JSON.stringify({ lockfileVersion: 3, packages: {
+    'node_modules/a': { version: '1', license: 'MIT AND ISC OR MIT' },
+  } }))[0];
+  assert.deepEqual(mixed.licenca, { estado: 'DECLARADA', valor: 'MIT AND ISC OR MIT' });
 });

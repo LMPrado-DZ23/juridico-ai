@@ -54,6 +54,7 @@ jobs:
       - name: Inventário, SBOM e política de licenças
         env:
           DZ23_COMMIT_SHA: ${{ github.sha }}
+          DZ23_TARGET_OS: win32
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"

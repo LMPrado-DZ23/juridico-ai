@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gerarInventario } from "./inventario.mjs";
 import { gerarCycloneDx } from "./cyclonedx.mjs";
 import { avaliarPoliticaCi } from "./politica-ci.mjs";
+import { expressaoPermitida } from "./licencas.mjs";
 
 const SHA40 = /^[0-9a-f]{40}$/;
 const SCOPES = Object.freeze(["programa/", "apps/api/"]);
@@ -165,9 +166,11 @@ export function scanLicenses(inventario, sha) {
   for (const fonte of inventario.fontes ?? []) {
     for (const component of fonte.componentes ?? []) {
       const license = component.licenca?.valor;
-      if (component.licenca?.estado !== "DECLARADA" || !license) {
+      const evaluation = component.licenca?.estado === "DECLARADA" && license
+        ? expressaoPermitida(license, allowed) : { status: "DESCONHECIDA", licencas: [] };
+      if (evaluation.status === "DESCONHECIDA") {
         unknown.push({ source: fonte.id, name: component.nome, version: component.versao });
-      } else if (!allowed.has(license.split(/ (?:OR|AND) /)[0])) {
+      } else if (evaluation.status === "BLOQUEADA") {
         prohibited.push({ source: fonte.id, name: component.nome, version: component.versao, license });
       }
     }
