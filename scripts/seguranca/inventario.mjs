@@ -72,7 +72,6 @@ const PYPI_LICENSES = Object.freeze({
   'watchfiles@1.3.0': 'MIT',
   'websockets@17.4': 'BSD-3-Clause',
   'fastapi@0.170.9': 'MIT',
-  'pillow@13.1.0': 'HPND',
   'pyjwt@2.15.1': 'MIT',
   'pytest@9.2.0': 'MIT',
   'starlette@1.11.2': 'BSD-3-Clause',
