@@ -63,3 +63,30 @@ T-10 a T-14, T-16 a T-20, T-22 a T-24 cobrem G-APP-2/G-DESK; T-13 e T-17
 reaparecem explicitamente na revisão de egress e diagnóstico. Todos reaparecem
 na revisão de segurança do G-APP-3.
 O mapeamento é preliminar e será ajustado pela LOC-0.
+
+## Complemento de verificação · 02/01/2027
+
+O modelo existente registra hipóteses defensivas. A arquitetura efetiva da
+LOC-0, o ambiente Windows e os destinos externos ainda precisam ser
+confirmados. Não houve teste ativo, pentest ou aprovação independente
+nesta passada.
+
+| Referência existente | Evidência defensiva a produzir | Estado |
+|---|---|---|
+| T-01 a T-07 | Testes sintéticos de identidade, autorização e separação de escritórios | NOT_VERIFIED |
+| T-08 a T-14 | Evidências de integridade, retenção, atualização e proteção de dados locais | NOT_VERIFIED |
+| T-15 a T-21 | Testes de isolamento do processamento, sessão, conteúdo não confiável e recuperação | NOT_VERIFIED |
+| T-22 a T-24 | Evidências de gestão de chaves, proteção do dispositivo e permissões do Windows | NOT_VERIFIED |
+
+Fronteiras a confirmar na decisão de empacotamento incluem interface e
+serviços locais, armazenamento e cópias, processamento de documentos e
+destinos externos autorizados. Para cada fronteira registrar responsável,
+dados transitados, controle previsto, teste autorizado e resultado real.
+O conteúdo dos autos permanece não confiável e não define identidade ou
+permissões. Acesso administrativo ao sistema operacional é uma limitação
+do modelo e exige análise residual específica.
+
+A revisão independente e as provas de execução permanecem pendentes.
+Ver [F0A-05](F0A05_ROPA_FLUXO_DADOS.md) e o
+[ADR proposto](../adr/ADR-023-protocolo-evidencias-f0a.md).
+Estado `STATIC/NOT_VERIFIED`.

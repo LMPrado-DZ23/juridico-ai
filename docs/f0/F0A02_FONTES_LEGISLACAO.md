@@ -97,3 +97,24 @@ G-BASE aberto não impede esta preparação (GOAL §5). Não permite declarar AP
 | Referências locais válidas | Verificação dos destinos Markdown e `npm.cmd run check:plano` | O verificador do plano não homologa este catálogo nem fontes externas |
 
 Rollback da preparação: retirar somente este arquivo novo, preservando os documentos de origem. Revisão independente, parecer jurídico, execução contra fonte real e registro no CHECKPOINT ficam para o orquestrador e responsáveis, antes do aceite correspondente.
+
+## Auditoria complementar · 02/01/2027
+
+A consulta nesta passada alcançou a [LGPD compilada no Planalto](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm),
+a [orientação da ANPD sobre titulares](https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados)
+e a [Lei 9.610](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).
+São referências para a análise documental. Não foi executada consulta
+automatizada de legislação por data nem verificada cobertura dos tribunais.
+
+| Fonte do catálogo | Evidência disponível | Verificação necessária |
+|---|---|---|
+| Planalto | Texto compilado consultado para LGPD | Comparar redações por artigo e data com fonte oficial e registrar alterações |
+| ANPD | Orientação institucional consultada | Conferir aplicabilidade ao tratamento concreto e decisões do controlador |
+| Demais FON-02 a FON-13 | Inventário histórico e proposta de avaliação | Verificar endereço, termos, limites, período e cobertura por fonte antes de habilitar |
+
+Registrar para cada amostra norma, artigo, redação, data de vigência,
+URL oficial, data de consulta, divergência e responsável pela conferência.
+Se a fonte não fornecer histórico, registrar ausência e encaminhar à
+conferência humana. Consultar conteúdo público não autoriza redistribuição
+do acervo. Revisor independente desta atualização e aceite jurídico pendentes.
+Estado `STATIC/NOT_VERIFIED` para F0A-02.

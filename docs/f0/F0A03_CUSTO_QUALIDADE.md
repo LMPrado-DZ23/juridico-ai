@@ -51,3 +51,21 @@ essa premissa não substitui a análise de licenças ou custos técnicos. O
 fechamento exige relatório reproduzível, scripts versionados, saída sem dados pessoais,
 revisão independente e ADR da LOC-0 atualizado. Até lá, permanece
 `STATIC/NOT_VERIFIED` e não altera a matriz nem os portões.
+
+## Complemento de auditoria · 02/01/2027
+
+O protocolo existente cobre os tamanhos de LOC-0. Nenhuma execução de
+benchmark, medição de custo ou aprovação foi realizada nesta passada.
+O [ADR proposto](../adr/ADR-023-protocolo-evidencias-f0a.md) registra a
+ordem de decisão e as condições de reprodução.
+
+Antes de medir, registrar CPU, RAM, disco livre, Windows, versões e hashes,
+corpus sintético e gabarito versionados, carga concorrente e limites de
+aceite assinados pelo responsável. Separar custo de aquisição/licença,
+armazenamento, processamento local, manutenção e eventual provedor remoto.
+Sem cotação ou medição não atribuir valor monetário. Registrar unidades,
+três repetições individuais e falhas, inclusive retomada e duplicidade.
+Para OCR, relatar CER/WER e encaminhamento humano com denominador.
+Para consulta, registrar precisão/recall e abstenção com gabarito conhecido.
+Para exportação, conferir hash, perfil e leitura acessível do arquivo.
+Revisor e resultados permanecem pendentes. Estado `STATIC/NOT_VERIFIED`.

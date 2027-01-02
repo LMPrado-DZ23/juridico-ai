@@ -96,3 +96,23 @@ Roteiro proposto para os dois advogados: percorrer entrada → caso/envio → in
 | Plano preservado | `npm.cmd run check:plano` e diff restrito aos dois documentos | O teste do plano não homologa estes novos documentos |
 
 Evidência local: STATIC; implementação, navegador, E2E, axe, benchmark e aceite humano: NOT_RUN nesta fatia. Nenhum parecer foi consultado ou apresentado como revisão própria/independente. Rollback: retirar somente este arquivo novo. O resultado é preparação documental disponível para revisão, sem alteração de GOAL, plano, checkpoints ou matrizes.
+
+## Auditoria dos wireframes · 02/01/2027
+
+A referência é o [guia dos desenhos](../plano/telas/README.md) e os HTMLs
+vinculados na tabela acima. O mapa registra intenção de navegação e
+estados exigidos pelo Plano Mestre. A presença do HTML comprova apenas
+a existência da referência documental.
+
+| Recorte | Verificação necessária | Estado |
+|---|---|---|
+| [Casos](../plano/telas/Main.html) e [Novo caso](../plano/telas/NovoCaso.html) | Navegação, campos, erro de entrada e retorno sem perda do rascunho | NOT_VERIFIED |
+| [Provas](../plano/telas/Provas.html) e [Citações](../plano/telas/Citacoes.html) | Abrir folha de origem, exibir ausência de fonte e cobertura limitada | NOT_VERIFIED |
+| [Debate](../plano/telas/Debate.html) e [Minuta](../plano/telas/Minuta.html) | Pausar, cancelar, revisar alterações e invalidar aprovação após edição | NOT_VERIFIED |
+| [Estados](../plano/telas/Estados.html) | Carregamento, vazio, erro, sem permissão e falha parcial | NOT_VERIFIED |
+
+O mapeamento não aprova aparência, acessibilidade ou comportamento do
+programa instalado. Conferir nomes de arquivos e destinos na implementação
+de cada jornada e testar teclado, foco, escala de texto e contraste.
+A revisão visual por pessoas distintas e a validação jurídica seguem
+pendentes. Estado `STATIC/NOT_VERIFIED`.

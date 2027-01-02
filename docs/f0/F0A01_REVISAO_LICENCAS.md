@@ -52,3 +52,43 @@ de leis e pesos de modelos são categorias separadas.
 Nenhum item foi promovido a `PASS` por este documento. A restrição de referência
 não autoriza copiar, adaptar ou reescrever código de repositório sem licença
 compatível; a decisão de distribuição continua pendente.
+
+## Auditoria documental complementar · 02/01/2027
+
+Base `0eeba6cb083a4ed6cd624bc2f15ab833265a4eab`. Autor desta passada
+Codex. Revisora ou revisor independente ainda não designado nesta passada.
+A leitura dos arquivos LICENSE públicos nos commits abaixo confirma apenas
+o texto da licença de raiz exibido na consulta. Não confirma a cadeia de
+titularidade, os subdiretórios, dependências ou o instalador.
+
+| Origem fixa | Observação na fonte primária | Decisão pendente |
+|---|---|---|
+| [Mike](https://github.com/open-legal-products/mike/blob/46cb7cf6ff566a25e2e711cf7f91385fa170c845/LICENSE) | MIT na raiz; preservar aviso de copyright e permissão | Comparar com a árvore importada e conferir avisos de terceiros |
+| [advocacia-aberta](https://github.com/emidio-trancoso/advocacia-aberta/blob/626b0cc46508e185b0b69bde7ff63ef36b79d771/LICENSE) | MIT na raiz | Conferir acervo, origem e dependências separadamente |
+| [juridico-open](https://github.com/criptogus/juridico-open/blob/2eda07a4d9d77f851cd44180643b085bba238f57/LICENSE) | MIT na raiz | Conferir submódulo ctresb/leis no SHA efetivo |
+| [sistema-de-peticoes](https://github.com/1kookieh/sistema-de-peticoes/blob/853b5c032f6452f0af7b14c21c114e3b078ce44a/LICENSE) | MIT na raiz | Conferir componentes efetivamente reutilizados e avisos |
+
+Para AuditorProcessual, LexNode e processa-ai, o registro anterior permanece
+histórico e exige consulta aos respectivos arquivos nos SHAs fixados em G1.
+AuditorProcessual exige distinguir main de v1.0.0. Ausência de licença
+verificada mantém reutilização suspensa. Para runtime, OCR, banco, modelos
+e fontes tipográficas, faltam SBOM do pacote final, origem, versão, hash,
+licença e avisos por componente. A licença de saída depende do dono.
+
+Referências de interpretação [MIT/OSI](https://opensource.org/license/mit),
+[Lei de Software](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) e
+[Lei de Direitos Autorais](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).
+A interpretação jurídica e a compatibilidade de distribuição permanecem
+pendentes. Resultado `STATIC/NOT_VERIFIED` para F0A-01.
+
+### Consultas complementares de licença
+
+O arquivo [AuditorProcessual em main fixado](https://github.com/lucianumm/AuditorProcessual/blob/baa06b7a757b03250c121a8a34e3a1387ebc46ac/LICENSE)
+exibe PolyForm Noncommercial 1.0.0. Manter o uso suspenso para distribuição
+sem autorização compatível. A licença MIT da tag v1.0.0 permanece registrada
+no G1 e precisa de reconferência da versão e de suas dependências.
+O arquivo [processa-ai](https://github.com/marcelogcardozo/processa-ai/blob/57c762e3fe8cc07198b895163fd6ad6eb7d1e361/LICENSE)
+identifica GNU AGPL v3. A decisão de referência permanece provisória.
+A consulta de [LexNode](https://github.com/walbarellos/LexNode/blob/fbf0fdf2afb0d524e4675f796439c561a8f2c06ef/LICENSE)
+não permitiu recuperar o arquivo indicado. Ausência de acesso não comprova
+ausência de licença. Manter reutilização suspensa até verificação.
