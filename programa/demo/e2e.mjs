@@ -1,3 +1,4 @@
+import { navigateForTest } from "./test-theme.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -64,6 +65,7 @@ try {
   await page.getByRole("dialog").waitFor();
   await page.keyboard.press("Escape");
 
+  await navigateForTest(page,"config/perfil");
   const theme = page.locator("[data-action=theme]");
   const initial = await page.locator("body").getAttribute("data-theme");
   await theme.click();

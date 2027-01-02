@@ -1,0 +1,37 @@
+/* AP-19g. Carregar somente junto à demonstração. */
+[data-dz-settings-view] > .card,
+[data-dz-settings-view] > .field,
+[data-dz-settings-view] > .actions { margin-bottom: 16px; }
+[data-dz-settings-view] .settings-fidelity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linha);
+}
+[data-dz-settings-view] .settings-fidelity-row:last-child { border-bottom: 0; }
+[data-dz-settings-view] .settings-fidelity-row > div { min-width: 0; }
+[data-dz-settings-view] .settings-fidelity-row > button { flex-shrink: 0; }
+[data-dz-settings-view] .setting-switch { position: relative; }
+[data-dz-settings-view] .setting-switch::before {
+  content: "";
+  position: absolute;
+  inset: -10px -3px;
+}
+[data-dz-settings-view] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  [data-dz-settings-view] .settings-fidelity-row { flex-wrap: wrap; }
+}
+
+[data-theme="escuro"] [data-dz-settings-view] .setting-switch {
+  background: #27394c;
+  border-color: #9fb1c4;
+}
+[data-theme="escuro"] [data-dz-settings-view] .setting-switch[aria-checked="true"] {
+  background: #9dbbff;
+  border-color: #9dbbff;
+}
+[data-theme="escuro"] [data-dz-settings-view] .setting-switch[aria-checked="true"]::after {
+  background: #0c1621;
+}

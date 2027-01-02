@@ -136,3 +136,10 @@ O teste visual estrito segue reprovado. O CLI Qwen exigiu assinatura e a tentati
 - Corrigido o isolamento entre sessão geral e sessão de caso no Tribunal Virtual após achado independente C-01. Reteste integrado por roteiro de regressão.
 - Auditorias de navegação e ações registram controles sem teste. A comparação visual mede diferenças por imagem em dois tamanhos e temas e exige aprovação acima de 2%.
 - Resultado visual completo e CI permanecem pendentes. A demonstração não substitui o motor, o aceite funcional da AP-10 nem a homologação do produto. Revisão de modelo e aprovação do proprietário permanecem necessárias.
+
+### AP-19g–j — telas de suporte, documentos e casos
+
+- Integradas as telas de configurações, biblioteca, revisão em tabela, estúdio, timbre, roteiros, contratos, suporte aos autos e lista de casos. Todas operam com dados fictícios na demonstração.
+- Revisão independente identificou associação de resposta a pergunta alterada, foco após salvar roteiro, contraste no tema escuro e falhas de integração. As correções foram aplicadas e cobertas por testes locais. A exportação Word é HTML compatível com extensão .doc, sem homologação no Word. Importação de timbre continua pendente.
+- `npm.cmd test`: 131 PASS. Testes Electron de navegação, casos, tribunal, escritório, edições e configurações/documentos: PASS nos cenários executados. Axe em telas amostradas nos dois temas: nenhuma violação automática reportada.
+- A comparação anterior de 840 capturas foi feita antes destes lotes. Ela registrou 838 acima de 2%. Uma nova comparação integral e a revisão de modelo permanecem necessárias. O portão e o aceite funcional da AP-10 permanecem abertos.

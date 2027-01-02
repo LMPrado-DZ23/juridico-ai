@@ -1,3 +1,4 @@
+import { toggleThemeForTest, setThemeForTest, navigateForTest } from "./test-theme.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -33,12 +34,12 @@ try {
   }
   await page.locator('.sidebar [data-route="ativar"]').click();
   await audit("Primeiro uso claro");
-  await page.locator('[data-action="theme"]').click();
+  await toggleThemeForTest(page,"ativar");
   await audit("Primeiro uso escuro");
-  await page.locator('[data-action="theme"]').click();
+  await toggleThemeForTest(page,"ativar");
   await page.locator('[data-action="continue"]').click();
   for (const theme of ["claro", "escuro"]) {
-    if (await page.locator("body").getAttribute("data-theme") !== theme) await page.locator('[data-action="theme"]').click();
+    await setThemeForTest(page,theme);
     for (const route of ["inicio", "casos", "novo", "ativar", "caso/documentos", "caso/sofia",
       "caso/inventario", "config/ia", "config/servidor"]) {
       await page.locator('[data-action="search"]').click();
@@ -50,7 +51,9 @@ try {
         await page.keyboard.press("Escape");
       }
     }
-    for (const route of ["escritorio/gestao", "escritorio/sustentacao", "config/integracoes"]) {
+    for (const route of ["escritorio/gestao", "escritorio/sustentacao", "config/integracoes",
+      "config/perfil", "config/copia", "config/auditoria", "config/dados", "config/ajuda", "config/sobre",
+      "biblioteca", "tabela", "estudio", "timbrado", "roteiros", "contratos", "regras"]) {
       await page.locator('[data-action="search"]').click();
       await page.locator('.modal [data-route="' + route + '"]').click();
       await audit(route + " " + theme);

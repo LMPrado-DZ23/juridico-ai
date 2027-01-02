@@ -1,0 +1,6 @@
+[data-dz-doc-paper] { border:2px solid #10263a; padding:1rem; overflow-wrap:anywhere; }
+[data-dz-doc-paper][data-modelo="Faixa lateral"] { border-left-width:12px; }
+[data-dz-doc-paper][data-modelo="Clássico"] { border-width:3px 0 0; }
+[data-dz-doc-paper][data-modelo="Cabeçalho cheio"] { border-top-width:18px; }
+[data-dz-doc-paper][data-modelo="Discreto"] { border-width:0 0 1px; }
+[data-dz-doc-paper][data-modelo="Moldura"] { border:4px double #10263a; }

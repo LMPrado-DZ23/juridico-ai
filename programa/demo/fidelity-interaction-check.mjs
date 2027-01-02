@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath,pathToFileURL} from "node:url";
+const here=path.dirname(fileURLToPath(import.meta.url));
+const modules=[path.resolve(here,"../desktop/node_modules"),path.resolve(here,"../../../../programa/desktop/node_modules")]
+  .find(d=>fs.existsSync(path.join(d,"playwright-core/index.mjs"))&&fs.existsSync(path.join(d,"electron")));
+assert.ok(modules);
+const {_electron}=await import(pathToFileURL(path.join(modules,"playwright-core/index.mjs")).href);
+const app=await _electron.launch({executablePath:path.join(modules,"electron/dist",process.platform==="win32"?"electron.exe":"electron"),args:[here],cwd:here});
+try {
+  const p=await app.firstWindow();p.setDefaultTimeout(6000);
+  const errors=[];p.on("pageerror",e=>errors.push(e.message));
+  p.on("console",m=>{if(m.type()==="error") errors.push(m.text());});
+  await p.locator(".sidebar").waitFor();
+  const go=async r=>{await p.keyboard.press("Control+k");await p.locator('.modal [data-route='+JSON.stringify(r)+']').click();};
+  const doc=async key=>p.locator('[data-dz-doc-action='+JSON.stringify(key)+']').click();
+  await go("tabela");
+  await doc("column");await p.locator('[data-dz-doc-field="question:0"]').fill("Quem assinou?");
+  await doc("answer:0:41");await p.locator('[data-dz-doc-field="response"]').fill("Marina");await doc("save-answer");
+  assert.match(await p.locator("main").innerText(),/Marina/);
+  await p.locator('[data-dz-doc-field="question:0"]').fill("Qual o valor?");
+  await doc("answer:0:41");
+  assert.equal(await p.locator('[data-dz-doc-field="response"]').inputValue(),"");
+  await go("timbrado");await doc("color:#17633f");
+  assert.equal(await p.locator("[data-dz-doc-paper]").evaluate(el=>getComputedStyle(el).borderTopColor),"rgb(23, 99, 63)");
+  await go("config/ajuda");
+  await p.locator('[data-dz-setting-field="ajuda"]').fill("prazo");
+  assert.match(await p.locator("[data-dz-setting-results]").innerText(),/prazo/i);
+  await go("config/copia");
+  await p.locator('[data-dz-setting-action="copiar"]').click();
+  assert.match(await p.locator("main").innerText(),/Cópia criada/);
+  await go("caso/memoria");
+  await p.locator("[data-support-view] summary").first().click();
+  await p.locator('[data-support-action="memoria:0"]').click();
+  assert.equal(await p.locator("[data-support-view] details").count(),2);
+  await go("caso/auxiliares");
+  await p.locator('[data-support-action="parar:1"]').click();
+  assert.match(await p.locator("main").innerText(),/Parado por você/);
+  assert.deepEqual(errors,[]);
+  console.log("AP19g/h Electron PASS: respostas invalidadas, timbre, ajuda e cópia em memória.");
+} finally {await app.close();}

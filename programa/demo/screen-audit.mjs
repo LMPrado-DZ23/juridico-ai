@@ -1,3 +1,4 @@
+import { toggleThemeForTest, setThemeForTest, navigateForTest } from "./test-theme.mjs";
 import { exclusionGeometry, pixelDifference } from "./visual-metrics.mjs";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -62,8 +63,7 @@ try {
         win.setContentSize(size.width,size.height+(ref?36:0));
       }
     },{width,height});
-    if(await program.locator("body").getAttribute("data-theme")!==theme)
-      await program.locator('[data-action="theme"]').click();
+    await setThemeForTest(program,theme);
     await preview.evaluate(theme=>{
       if((document.documentElement.dataset.tema||"claro")!==theme) {
         document.documentElement.dataset.tema=theme; desenha();

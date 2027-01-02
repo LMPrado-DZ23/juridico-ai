@@ -82,6 +82,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/office-interaction-check.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node programa/demo/fidelity-interaction-check.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node programa/demo/axe-check.mjs
 
       - name: Capturar as telas ao lado da prévia

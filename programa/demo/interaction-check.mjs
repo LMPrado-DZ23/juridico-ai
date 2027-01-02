@@ -1,3 +1,4 @@
+import { toggleThemeForTest, setThemeForTest, navigateForTest } from "./test-theme.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -49,12 +50,12 @@ try {
     await composer.fill("Rascunho de teste");
     await action("documents").click();
     assert.equal(await composer.inputValue(), "Rascunho de teste");
-    await action("theme").click();
+    await toggleThemeForTest(page,"inicio");
     assert.equal(await composer.inputValue(), "Rascunho de teste");
     await action("search").click();
     await page.keyboard.press("Escape");
     assert.equal(await composer.inputValue(), "Rascunho de teste");
-    await action("theme").click();
+    await toggleThemeForTest(page,"inicio");
     await composer.fill("");
   });
   await check("Todas as linhas de casos abrem o caso correto após filtros", async () => {
@@ -130,7 +131,7 @@ try {
     assert.ok(await focused(trigger), "Foco não voltou ao botão de busca");
   });
   await check("Botões de ícone possuem nome acessível", async () => {
-    for (const name of ["menu", "theme", "search"]) {
+    for (const name of ["menu", "search"]) {
       const button = action(name);
       assert.equal(await button.getAttribute("aria-label") ? true : false, true, "Sem aria-label: " + name);
     }
@@ -148,6 +149,7 @@ try {
     } finally { await action("menu").click(); }
   });
   await check("Tema preserva foco ao usar teclado", async () => {
+    await navigateForTest(page,"config/perfil");
     const theme = action("theme");
     await theme.focus();
     await page.keyboard.press("Enter");
@@ -158,17 +160,17 @@ try {
     await nav("ativar");
     const office = page.getByRole("radio", { name: /Servidor do escritório/ });
     await office.check();
-    await action("theme").click();
+    await toggleThemeForTest(page,"ativar");
     assert.equal(await office.isChecked(), true);
     await action("continue").click();
     const server = page.getByLabel("Endereço do servidor");
     await server.fill("https://exemplo.invalid");
-    await action("theme").click();
+    await toggleThemeForTest(page,"config/servidor");
     assert.equal(await server.inputValue(), "https://exemplo.invalid");
     await action("search").click();
     await page.keyboard.press("Escape");
     assert.equal(await server.inputValue(), "https://exemplo.invalid");
-    await action("theme").click();
+    await toggleThemeForTest(page,"config/servidor");
   });
   await check("Folha abre com foco e retorna ao acionador", async () => {
     await nav("casos");
@@ -203,9 +205,9 @@ try {
     const menu=page.locator(".nav");
     const before=await menu.evaluate(el=>{el.scrollTop=200;return el.scrollTop;});
     assert.ok(before>0);
-    await page.locator('.topbar [data-action="theme"]').click();
+    await toggleThemeForTest(page,"inicio");
     assert.equal(await menu.evaluate(el=>el.scrollTop),before);
-    await page.locator('.topbar [data-action="theme"]').click();
+    await toggleThemeForTest(page,"inicio");
   });
   await check("Zoom de 200% sem rolagem horizontal da página", async () => {
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2));

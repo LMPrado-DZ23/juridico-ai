@@ -1,3 +1,4 @@
+import { toggleThemeForTest, setThemeForTest, navigateForTest } from "./test-theme.mjs";
 import { exclusionGeometry, pixelDifference } from "./visual-metrics.mjs";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -89,14 +90,13 @@ try {
     }, { width, height });
     for (const theme of ["claro", "escuro"]) {
       for (const route of screens) {
-      await home.locator('[data-action="search"]').click();
-      await home.locator('.modal [data-route="' + route + '"]').click();
+
       // Primeiro uso local corresponde à primeira etapa de preparação da prévia.
       const referenceRoute = route === "ativar" ? "comeco" : route;
       await ref.evaluate(route => { location.hash = route; }, referenceRoute);
       await ref.waitForFunction(route => typeof rota !== "undefined" && rota === route, referenceRoute);
-      const current = await home.locator("body").getAttribute("data-theme");
-      if (current !== theme) await home.locator("[data-action=theme]").click();
+      await setThemeForTest(home,theme);
+      await navigateForTest(home,route);
       await ref.evaluate(theme => {
         if ((document.documentElement.dataset.tema || "claro") !== theme) {
           document.documentElement.dataset.tema = theme;

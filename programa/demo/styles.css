@@ -330,3 +330,13 @@ h3 { font-size:15px; color:var(--tinta); }
 .sofia-home .suggestions,.filters { gap:10px; }
 .sofia-home .attention { font-size:15px; }
 .page-heading:has(+ .filters) p { margin-top:0; }
+
+/* Links de navegação sem classe usam as cores do tema, inclusive no modo escuro. */
+.content button[data-route][class=""] {
+  border:0;
+  background:transparent;
+  color:var(--azul);
+  padding:0;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}

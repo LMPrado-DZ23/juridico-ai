@@ -105,7 +105,7 @@
   function top() {
     const isCase=state.route.startsWith("caso/"), isConfig=state.route.startsWith("config/");
     return '<header class="topbar"><div class="crumb">'+(isCase?go("casos","Casos")+" / "+esc(activeCase()[0])+" / ":isConfig?"Configurações / ":"")+'<strong>'+esc(names.get(state.route)||"Sofia")+'</strong></div><div class="toolbar">'+
-      '<button type="button" class="search-button" data-action="search" aria-label="Buscar">'+icon("search")+'<span>Buscar</span></button><button type="button" class="icon-button" data-action="theme" aria-label="Alternar tema">'+icon(state.theme==="claro"?"moon":"sun")+'</button></div></header>';
+      '<button type="button" class="search-button" data-action="search" aria-label="Buscar">'+icon("search")+'<span>Buscar</span></button></div></header>';
   }
   function composer(placeholder) {
     return '<form class="composer"><div class="composer-input"><textarea id="sofia-message" aria-label="Mensagem para a Sofia" placeholder="'+esc(placeholder)+'" rows="2"></textarea></div><div class="composer-tools">'+
@@ -203,11 +203,18 @@
   function page(n) { return '<button class="source" data-page="'+n+'">fls. '+n+'</button>'; }
   function other() {
     const r=state.route;
+    const list=window.DZCaseListFidelity(r,state,{title,box,table,go,act,page,esc});
+    if(list!==null) return list;
     if(r.startsWith("outro/")) return otherCase(r);
     const tribunal=window.DZTribunalViews(r,state,{title,box,table,go,act,page,esc,caseTitle:activeCase()[0]});
     if(tribunal!==null) return tribunal;
     const edition=window.DZEditionViews(r,state,{title,box,table,go,act,page,esc});
     if(edition!==null) return edition;
+    const helpers={title,box,table,go,act,page,esc};
+    const settings=window.DZSettingsFidelity(r,state,helpers);
+    if(settings!==null) return settings;
+    const documents=window.DZDocumentFidelity(r,state,helpers);
+    if(documents!==null) return documents;
     if(!r.startsWith("caso/") && r!=="aprovacoes" && r!=="pronta") {
       const office=window.DZOfficeViews(r,state,{title,box,table,go,act,page,esc});
       if(office!==null) return office;
@@ -217,6 +224,10 @@
     if(r==="conversa") return '<div class="message">'+state.messages.map(m=>'<div class="user-message">'+esc(m)+'</div><div class="answer"><strong>Sofia</strong><p>Esta é uma prévia. Nenhuma IA foi chamada.</p></div>').join("")+composer("Continue a conversa")+'</div>';
     if(r==="casos") return cases();
     if(r==="novo") return newCase();
+    if(state.caseId==="helena") {
+      const support=window.DZCaseSupportFidelity(r,state,helpers);
+      if(support!==null) return support;
+    }
     if(state.caseId==="helena" && (r.startsWith("caso/") || r==="aprovacoes" || r==="pronta")) {
       const view=window.DZCaseViews(r,state,{title,box,table,go,act,page,esc});
       if(view!==null) return view;
@@ -275,7 +286,11 @@
       const el=app.querySelector(selector);
       if(el && (selector!==".content" || sameRoute)) el.scrollTo(scrolls[index][0],scrolls[index][1]);
     });
-    window.DZOfficeViews.bind(app,state,{title,box,table,go,act,page,esc});
+    const helpers={title,box,table,go,act,page,esc};
+    window.DZCaseSupportFidelity.bind(app,state,helpers);
+    window.DZSettingsFidelity.bind(app,state,helpers);
+    window.DZDocumentFidelity.bind(app,state,helpers);
+    window.DZOfficeViews.bind(app,state,helpers);
     const shell=app.querySelector(".shell");
     const composer=app.querySelector(".composer textarea");
     if(composer) composer.value=messageDrafts.get(state.route)||"";
@@ -442,6 +457,7 @@
     state.draft.area=e.detail; route("novo");
   });
   document.addEventListener("dz-office:local",()=>route("ativar"));
+  window.DZCaseListFidelity.bind(app,state);
   window.demoWindow?.onNavigate(route);
   render();
 })();

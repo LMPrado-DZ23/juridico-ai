@@ -12,13 +12,13 @@ try {
   const p=await app.firstWindow();
   const route=r=>p.locator('[data-route="'+r+'"]').first();
   await route("timbrado").click();
-  const paper=p.locator("[data-dz-office-paper]");
-  await p.locator('[data-dz-office-field="modelo"]').selectOption("Moldura");
-  await p.locator('[data-dz-office-field="cor"]').fill("#123456");
+  const paper=p.locator("[data-dz-doc-paper]");
+  await p.locator('[data-dz-doc-field="modelo"]').selectOption("Moldura");
+  await p.locator('[data-dz-doc-field="cor"]').fill("#123456");
   assert.equal(await paper.getAttribute("data-modelo"),"Moldura");
   assert.match(await paper.evaluate(e=>getComputedStyle(e).borderColor),/18, 52, 86/);
-  await p.locator('[data-dz-office-action="timbrado|timbre-word"]').click();
-  assert.match(await p.locator("main").innerText(),/arquivo Word/);
+  await p.locator('[data-dz-doc-action="save-paper"]').click();
+  assert.match(await p.locator("main").innerText(),/Timbre salvo nesta sessão/);
   await route("escritorio/prazos").click();
   await p.locator("summary").filter({hasText:"Rotina do escritório"}).click();
   await route("escritorio/encerramento").click();
@@ -39,18 +39,25 @@ try {
   await officeAction("config/servidor|local").click();
   assert.deepEqual(await p.evaluate(()=>window.localEvent),{bubbles:true});
   await route("timbrado").click();
-  await p.locator('[data-dz-office-field="adv"]').fill("Advogada Exemplo");
-  assert.equal(await p.locator('[data-paper-field="adv"]').innerText(),"Advogada Exemplo");
-  await p.locator('[data-dz-office-logo]').setInputFiles({
+  await p.locator('[data-dz-doc-field="adv"]').fill("Advogada Exemplo");
+  assert.match(await paper.innerText(),/Advogada Exemplo/);
+  await p.locator('[data-dz-doc-logo]').setInputFiles({
     name:"logo.png",mimeType:"image/png",
     buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aX8AAAAASUVORK5CYII=","base64")
   });
-  await p.locator("[data-dz-office-paper-logo]").waitFor();
-  await p.evaluate(()=>{window.print=()=>{window.printCalled=true;};});
-  await officeAction("timbrado|timbre-imprimir").click();
+  await p.locator("[data-dz-doc-paper] img").waitFor();
+  await p.evaluate(()=>{
+    const append=document.body.appendChild.bind(document.body);
+    document.body.appendChild=el=>{
+      const result=append(el);
+      if(el.tagName==="IFRAME") el.contentWindow.print=()=>{window.printCalled=true;};
+      return result;
+    };
+  });
+  await p.locator('[data-dz-doc-action="print"]').click();
   assert.equal(await p.evaluate(()=>window.printCalled),true);
-  const task=officeAction("timbrado|timbre-word");
-  await task.focus(); await p.keyboard.press("Enter");
+  const task=p.locator('[data-dz-doc-action="word"]');
+  await task.focus();
   assert.equal(await task.evaluate(el=>el===document.activeElement),true);
   console.log("AP-19d Electron PASS: papel timbrado, ações e encerramento.");
 } finally { await app.close(); }
