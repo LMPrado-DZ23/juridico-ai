@@ -136,18 +136,19 @@ def test_search_query_failure_is_controlled_database_unavailability():
 
 
 @pytest.mark.parametrize("operation", ["execute", "fetchone", "fetchall"])
-def test_database_failures_are_converted_at_each_cursor_boundary(operation):
+@pytest.mark.parametrize("database_error", [psycopg.OperationalError, psycopg.InterfaceError])
+def test_database_failures_are_converted_at_each_cursor_boundary(operation, database_error):
     class Result:
         def fetchone(self):
-            raise psycopg.OperationalError("falha sintética")
+            raise database_error("falha sintética")
 
         def fetchall(self):
-            raise psycopg.OperationalError("falha sintética")
+            raise database_error("falha sintética")
 
     class Connection:
         def execute(self, query, params):
             if operation == "execute":
-                raise psycopg.OperationalError("falha sintética")
+                raise database_error("falha sintética")
             return Result()
 
     class Context:
@@ -158,6 +159,18 @@ def test_database_failures_are_converted_at_each_cursor_boundary(operation):
             search_pages(UUID(int=1), PageSearchRequest(termo="prazo"), Context(), 50)
         else:
             get_page(UUID(int=1), UUID(int=2), 1, Context())
+
+
+def test_invalid_sql_error_is_not_classified_as_database_unavailable():
+    class Connection:
+        def execute(self, query, params):
+            raise psycopg.errors.SyntaxError("SQL inválido")
+
+    class Context:
+        connection = Connection()
+
+    with pytest.raises(psycopg.errors.SyntaxError):
+        get_page(UUID(int=1), UUID(int=2), 1, Context())
 
 
 def test_page_handler_returns_sanitized_database_problem_and_request_id():
@@ -192,6 +205,38 @@ def test_page_handler_returns_sanitized_database_problem_and_request_id():
     assert body["code"] == "database_unavailable"
     assert body["detail"] == "A dependência de dados não está disponível."
     assert "senha interna" not in response.text
+
+
+def test_search_handler_returns_503_for_interface_failure_and_request_id():
+    class Connection:
+        def execute(self, query, params):
+            return self
+
+        def fetchall(self):
+            raise psycopg.InterfaceError("conexão fechada")
+
+    context = TenantContext(
+        connection=Connection(),
+        subject="synthetic",
+        tenant_id=UUID(int=1),
+        role="advogado",
+        scopes=frozenset({"casos:read"}),
+    )
+    app = create_app()
+    app.dependency_overrides[get_tenant_context] = lambda: context
+    try:
+        response = TestClient(app).post(
+            "/api/v1/casos/00000000-0000-0000-0000-000000000001/visualizador/busca",
+            params={"limite": 10},
+            json={"termo": "prazo"},
+            headers={"X-Request-ID": "req-ap32-search"},
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.headers["X-Request-ID"] == "req-ap32-search"
+    assert response.json()["code"] == "database_unavailable"
 
 
 @pytest.mark.parametrize("limit", [0, -1, 101])

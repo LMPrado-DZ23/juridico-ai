@@ -59,21 +59,21 @@ def _not_found(detail: str = "Página não encontrada.") -> None:
 def _execute(connection, query: str, params: tuple[object, ...]):
     try:
         return connection.execute(query, params)
-    except psycopg.OperationalError as exc:
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
         raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
 
 
 def _fetchone(result):
     try:
         return result.fetchone()
-    except psycopg.OperationalError as exc:
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
         raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
 
 
 def _fetchall(result):
     try:
         return result.fetchall()
-    except psycopg.OperationalError as exc:
+    except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
         raise DatabaseUnavailable("Falha ao consultar a página dos autos") from exc
 
 
