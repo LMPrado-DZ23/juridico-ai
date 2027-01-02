@@ -93,6 +93,7 @@ try {
       }
       await preview.waitForFunction(r=>typeof rota!=="undefined" && rota===r,route,{timeout:5000});
       await Promise.all([program,preview].map(p=>p.evaluate(async()=>{await document.fonts.ready;})));
+      await Promise.all([preview,program].map(p=>p.mouse.move(1,1)));
       const [a,b]=await Promise.all([preview.screenshot({animations:"disabled"}),program.screenshot({animations:"disabled"})]);
       const name=width+"x"+height+"-"+theme+"-"+String(results.length+1).padStart(3,"0")+"-"+encodeURIComponent(route)+".png";
       const pair=combine(a,b);

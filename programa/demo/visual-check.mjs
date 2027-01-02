@@ -108,6 +108,7 @@ try {
         await Promise.all(Array.from(document.images, img => img.decode().catch(() => {})));
       })));
       const name = width + "x" + height + "-" + theme + "-" + route.replaceAll("/", "_");
+      await Promise.all([home, ref].map(page => page.mouse.move(1, 1)));
       const refPng = await ref.screenshot({ path: path.join(output, name + "-previa.png"), animations: "disabled" });
       const appPng = await home.screenshot({ path: path.join(output, name + "-electron.png"), animations: "disabled" });
       const normalized = stripReferenceChrome(refPng, width, height);

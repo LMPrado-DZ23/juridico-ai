@@ -255,7 +255,14 @@
     return '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="Buscar no programa"><div class="page-heading"><h2>Buscar no programa</h2><button type="button" class="icon-button" data-action="close" aria-label="Fechar busca">×</button></div><input id="global-search" aria-label="Busca" placeholder="Buscar telas e casos"><div class="search-results">'+
       [...names].map(([r,t])=>go(r,t,"search-result")).join("")+'</div></div></div>';
   }
+  let renderedRoute=null;
   function render() {
+    const scrollSelectors=[".nav",".config-nav",".content"];
+    const scrolls=scrollSelectors.map(selector=>{
+      const el=app.querySelector(selector);
+      return el ? [el.scrollLeft,el.scrollTop] : [0,0];
+    });
+    const sameRoute=renderedRoute===state.route;
     const focused=document.activeElement;
     const focusKey=focused && app.contains(focused) ? focusIdentity(focused) : null;
     const selection=focused && typeof focused.selectionStart==="number" ? [focused.selectionStart,focused.selectionEnd] : null;
@@ -263,6 +270,11 @@
     app.innerHTML='<div class="shell">'+sidebar()+'<section class="workspace">'+top()+tabs()+'<div class="workspace-body">'+configNavigation()+'<main class="content">'+(state.route==="caso/inventario"&&state.caseId.startsWith("novo-")?'<p role="status">Caso criado na demonstração. '+esc(activeCase()[0])+'</p>':"")+other()+'</main></div></section>'+
       '<footer class="footer">Demonstração com dados inventados · nenhuma informação é gravada, enviada ou analisada por IA</footer></div>'+
       (state.search?modal():"")+(state.documentPage!==null?documentPanel():"")+(state.notice?'<div class="toast" role="status">'+esc(state.notice)+'</div>':"");
+    renderedRoute=state.route;
+    scrollSelectors.forEach((selector,index)=>{
+      const el=app.querySelector(selector);
+      if(el && (selector!==".content" || sameRoute)) el.scrollTo(scrolls[index][0],scrolls[index][1]);
+    });
     window.DZOfficeViews.bind(app,state,{title,box,table,go,act,page,esc});
     const shell=app.querySelector(".shell");
     const composer=app.querySelector(".composer textarea");
@@ -276,7 +288,7 @@
     } else {
       const target=findFocus(focusKey);
       if(target) {
-        target.focus();
+        target.focus({preventScroll:true});
         if(selection && typeof target.setSelectionRange==="function") target.setSelectionRange(...selection);
       }
     }

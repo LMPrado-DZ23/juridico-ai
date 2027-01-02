@@ -198,6 +198,15 @@ try {
     assert.ok(await focused(filter), "Foco perdido ao filtrar");
     assert.equal(await filter.getAttribute("aria-pressed"), "true");
   });
+  await check("Menu mantém posição ao alterar o tema", async () => {
+    await nav("inicio");
+    const menu=page.locator(".nav");
+    const before=await menu.evaluate(el=>{el.scrollTop=200;return el.scrollTop;});
+    assert.ok(before>0);
+    await page.locator('.topbar [data-action="theme"]').click();
+    assert.equal(await menu.evaluate(el=>el.scrollTop),before);
+    await page.locator('.topbar [data-action="theme"]').click();
+  });
   await check("Zoom de 200% sem rolagem horizontal da página", async () => {
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(2));
     try {
