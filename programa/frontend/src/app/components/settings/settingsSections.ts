@@ -13,10 +13,11 @@ export interface SettingsSection {
     label: string;
     /** What the section holds, in one line under its name on the overview. */
     description: string;
-    href: string;
+    href?: string;
     icon: ComponentType<{ className?: string }>;
     /** Drawn after the name, as a count of pending invitations. */
     badge?: ReactNode;
+    availability?: "available" | "planned";
 }
 
 /** A card of sections on the overview, under its heading when it has one. */
@@ -55,7 +56,8 @@ export function activeSettingsSection(
         ?.flatMap((group) => group.sections)
         .find(
             (section) =>
-                pathname === section.href ||
-                pathname.startsWith(`${section.href}/`),
+                section.href !== undefined &&
+                (pathname === section.href ||
+                    pathname.startsWith(`${section.href}/`)),
         );
 }
