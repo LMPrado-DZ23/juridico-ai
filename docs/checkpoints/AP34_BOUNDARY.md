@@ -16,13 +16,26 @@
 
 ## Evidências locais
 
-Ainda pendentes neste checkpoint: ruff, testes, CI e revisão independente.
+- `pytest -q apps/api/tests/test_prompt_boundary.py`: 6 passed, exit code 0.
+- `ruff check apps/api/src apps/api/tests`: PASS, exit code 0.
+- `ruff format --check` nos arquivos Python tocados: PASS, exit code 0.
+- `git diff --check`: PASS, exit code 0.
+- CI do PR #41 no SHA `e96dab35dab115ff9c208b1d201628b99f39d09f`: gates de API e
+  Plano/GOAL verdes.
+- Revisão independente focal: aprovada isoladamente, sem crítico/alto novo.
+
+Limitações que permanecem: não existe chamador de produção ou gateway de IA
+nesta árvore; a integração obrigatória e o teste de caminho único continuam na
+AP-55. Portanto, esta fatia não está homologada no G-APP-2.
 
 ## Revisão independente
 
-- Qwen adversarial (`qwen3.7-max`), após as correções de marcadores, controles
-  e limite da instrução: **APROVADO**, sem achados e sem bloqueio.
-- Evidência: `C:\Users\lmpra\DZ23-Memoria\60-auditorias\2026-12-30-021033-992-e6bedf-dz23-ap34-final-3-qwen-adversarial.md`.
+- Revisor independente somente leitura: **APROVADO ISOLADAMENTE**, sem
+  crítico/alto novo.
+- Achado residual médio: integração de produção ausente, mas documentada em
+  `docs/f0/AP34_CALLER_AUDIT.md`.
+- Não há evidência disponível nesta sessão para atribuir parecer a Qwen,
+  Antigravity ou Claude; eles não são declarados como revisores desta entrega.
 
 ## Indicador
 
