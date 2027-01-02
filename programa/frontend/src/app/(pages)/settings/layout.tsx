@@ -29,118 +29,162 @@ import {
 import { SettingsSearch } from "@/app/components/settings/SettingsSearch";
 import { SETTINGS_SEARCH_ENTRIES } from "@/app/lib/settingsSearch";
 
-// Settings come in two groups, the person's own first. Workspace settings
-// belong to the workspace in view (Personal, or one of the person's
-// organizations): each workspace keeps
-// its own, and switching workspace switches them. In Personal they are the
-// person's own; in an organization's workspace, Features and Model
-// Preferences are the organization's, and its keys are managed only in its
-// own settings. Personal settings are the person's own and follow them into
-// every workspace. /settings itself is the overview, every section as a card.
+// The overview follows the product tree. Every linked item below has a real
+// page. Tree items without a page remain visible as "Planejado" and have no
+// href or action.
 const GROUPS: SettingsSectionGroup[] = [
     {
-        id: "personal",
-        label: "Personal",
+        id: "perfil-conta",
+        label: "Perfil/Conta",
         sections: [
             {
                 id: "account",
-                label: "Account",
-                description: "Your name, photo, email and plan.",
+                label: "Conta e perfil",
+                description: "Nome, foto, e-mail e plano da sua conta.",
                 href: "/settings/account",
                 icon: AccountSkeuoIcon,
             },
             {
-                id: "personalisation",
-                label: "Personalisation",
-                description: "Your background, and how DZ23 Jurídico.IA shapes its answers.",
-                href: "/settings/personalisation",
-                icon: PersonalisationSkeuoIcon,
-            },
-            {
                 id: "appearance",
-                label: "Appearance",
-                description: "Light or dark mode.",
+                label: "Aparência",
+                description: "Escolha o tema claro ou escuro.",
                 href: "/settings/appearance",
                 icon: AppearanceSkeuoIcon,
-            },
-            {
-                id: "security",
-                label: "Security",
-                description: "Your password and multi-factor authentication.",
-                href: "/settings/security",
-                icon: SecuritySkeuoIcon,
-            },
-            {
-                id: "my-activity",
-                label: "My Activity",
-                description: "A log of what you have done in DZ23 Jurídico.IA.",
-                href: "/settings/my-activity",
-                icon: ActivitySkeuoIcon,
-            },
-            // The organizations the person belongs to, and their invitations.
-            // Each organization's own settings are a separate area, opened
-            // from here or from the account menu.
-            {
-                id: "organizations",
-                label: "Organizations",
-                description: "The organizations you belong to, and your invitations.",
-                href: "/settings/organizations",
-                icon: OrganizationSkeuoIcon,
             },
         ],
     },
     {
-        id: "workspace",
-        label: "Workspace",
+        id: "ia-pessoa",
+        label: "IA da pessoa",
         sections: [
             {
+                id: "personalisation",
+                label: "Preferências da Sofia",
+                description: "Seu contexto profissional e o jeito das respostas.",
+                href: "/settings/personalisation",
+                icon: PersonalisationSkeuoIcon,
+            },
+            {
                 id: "memory",
-                label: "Memory",
-                description: "O que a Sofia IA lembra sobre você e se essa memória está ativa.",
+                label: "Memória da Sofia",
+                description: "Veja e apague o que a Sofia lembra sobre você.",
                 href: "/settings/memory",
                 icon: MemorySkeuoIcon,
             },
             {
-                id: "connectors",
-                label: "Connectors",
-                description: "The data sources and tools DZ23 Jurídico.IA can use in this workspace.",
-                href: "/settings/connectors",
-                icon: ConnectorSkeuoIcon,
-            },
-            {
-                id: "features",
-                label: "Features",
-                description: "Quick actions, web search and the details shown under each response.",
-                href: "/settings/features",
-                icon: FeaturesSkeuoIcon,
-            },
-            {
                 id: "models",
-                label: "Model Preferences",
-                description: "Os modelos que o DZ23 usa para títulos, revisões, memória e subagentes.",
+                label: "Modelos e preferências",
+                description: "Modelos usados para títulos, revisões, memória e auxiliares.",
                 href: "/settings/models",
                 icon: ModelsSkeuoIcon,
             },
             {
                 id: "byok",
-                label: "API Keys",
-                description: "Your own keys for model providers such as Anthropic and OpenAI.",
+                label: "Contas e chaves de IA",
+                description: "Suas chaves autorizadas para provedores de modelos.",
                 href: "/settings/byok",
                 icon: KeysSkeuoIcon,
             },
             {
                 id: "usage",
-                label: "Usage",
-                description: "Requests and tokens on API keys, with estimates at list price.",
+                label: "Uso e gastos de IA",
+                description: "Pedidos, tokens e estimativas de uso das chaves.",
                 href: "/settings/usage",
                 icon: UsageSkeuoIcon,
             },
             {
+                id: "features",
+                label: "Recursos da Sofia",
+                description: "Ações rápidas, busca e detalhes mostrados nas respostas.",
+                href: "/settings/features",
+                icon: FeaturesSkeuoIcon,
+            },
+        ],
+    },
+    {
+        id: "integracoes",
+        label: "Integrações",
+        sections: [
+            {
+                id: "connectors",
+                label: "Central de integrações",
+                description: "Fontes de dados e ferramentas autorizadas para este espaço.",
+                href: "/settings/connectors",
+                icon: ConnectorSkeuoIcon,
+            },
+        ],
+    },
+    {
+        id: "administracao-seguranca",
+        label: "Administração e segurança",
+        sections: [
+            {
+                id: "security",
+                label: "Segurança",
+                description: "Senha e autenticação de múltiplos fatores.",
+                href: "/settings/security",
+                icon: SecuritySkeuoIcon,
+            },
+            {
+                id: "organizations",
+                label: "Organizações",
+                description: "Organizações das quais você participa e convites.",
+                href: "/settings/organizations",
+                icon: OrganizationSkeuoIcon,
+            },
+            {
+                id: "my-activity",
+                label: "Minha atividade",
+                description: "Registro das ações feitas por você no programa.",
+                href: "/settings/my-activity",
+                icon: ActivitySkeuoIcon,
+            },
+            {
                 id: "privacy-data",
-                label: "Privacy & Data",
-                description: "Export your data, or delete it in bulk.",
+                label: "Dados e privacidade",
+                description: "Exporte seus dados ou faça exclusões em massa.",
                 href: "/settings/privacy-data",
                 icon: PrivacySkeuoIcon,
+            },
+            {
+                id: "backups",
+                label: "Cópias de segurança",
+                description: "Cópia automática e restauração guiada.",
+                href: "/settings/backups",
+                icon: PrivacySkeuoIcon,
+            },
+            {
+                id: "about",
+                label: "Sobre o programa",
+                description: "Versão, conferência do instalador, licenças e créditos.",
+                href: "/settings/about",
+                icon: AccountSkeuoIcon,
+            },
+        ],
+    },
+    {
+        id: "programas-conectados",
+        label: "Programas conectados",
+        sections: [
+            {
+                id: "connected-programs",
+                label: "Programas conectados",
+                description: "Conectar outros computadores e controlar acessos.",
+                href: "/settings/connected-programs",
+                icon: ConnectorSkeuoIcon,
+            },
+        ],
+    },
+    {
+        id: "avisos-ajuda",
+        label: "Avisos e ajuda",
+        sections: [
+            {
+                id: "help",
+                label: "Ajuda",
+                description: "Orientações e suporte para usar o programa.",
+                href: "/settings/help",
+                icon: FeaturesSkeuoIcon,
             },
         ],
     },
@@ -249,7 +293,7 @@ export default function SettingsLayout({
 
     return (
         <SettingsShell
-            title="Settings"
+            title="Configurações"
             rootHref="/settings"
             groups={groups}
             search={<SettingsSearch entries={searchEntries} />}
@@ -264,7 +308,7 @@ function InvitationCountBadge({ count }: { count: number }) {
         <span className="ml-2 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold tabular-nums text-white">
             {count}{" "}
             <span className="sr-only">
-                {count === 1 ? "pending invitation" : "pending invitations"}
+                {count === 1 ? "convite pendente" : "convites pendentes"}
             </span>
         </span>
     );
