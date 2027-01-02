@@ -90,3 +90,20 @@ def test_grounded_input_has_strict_origin_and_context_limits():
             excerpts=[GroundedExcerpt(document_id="doc", page_number=1, text="1234")],
             max_bytes=1,
         )
+
+
+def test_context_limit_includes_separators_between_synthetic_documents():
+    excerpts = [
+        GroundedExcerpt(document_id="doc-1", page_number=1, text="primeiro"),
+        GroundedExcerpt(document_id="doc-2", page_number=2, text="segundo"),
+    ]
+    _, data = build_grounded_input(system_instruction="ok", excerpts=excerpts)
+    encoded_size = len(data.encode("utf-8"))
+
+    with pytest.raises(ValueError, match="limite"):
+        build_grounded_input(system_instruction="ok", excerpts=excerpts, max_bytes=encoded_size - 1)
+
+    _, exact_data = build_grounded_input(
+        system_instruction="ok", excerpts=excerpts, max_bytes=encoded_size
+    )
+    assert len(exact_data.encode("utf-8")) == encoded_size
