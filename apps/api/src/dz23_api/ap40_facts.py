@@ -35,6 +35,13 @@ class PageReference(BaseModel):
     start_offset: int | None = Field(default=None, ge=0)
     end_offset: int | None = Field(default=None, ge=0)
 
+    @field_validator("document_version_id")
+    @classmethod
+    def document_version_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("referência exige versão de documento")
+        return value
+
     @model_validator(mode="after")
     def offsets_are_ordered(self) -> PageReference:
         if self.start_offset is not None and self.end_offset is not None:
@@ -50,6 +57,13 @@ class HumanReview(BaseModel):
 
     reviewer_id: str = Field(min_length=1, max_length=255)
     reviewed_at: datetime
+
+    @field_validator("reviewer_id")
+    @classmethod
+    def reviewer_is_not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("conferência exige revisor identificado")
+        return value
 
     @model_validator(mode="after")
     def timestamp_has_timezone(self) -> HumanReview:
@@ -187,6 +201,12 @@ class EvidenceMatrix(BaseModel):
         for link in self.links:
             if link.subject_id not in subject_ids or link.proof_id not in proof_ids:
                 raise ValueError("vínculo aponta para fato, alegação ou prova inexistente")
+            proof = next(item for item in self.proofs if item.id == link.proof_id)
+            if link.source != proof.source:
+                raise ValueError("a origem do vínculo deve corresponder à folha da prova")
+        all_ids = [item.id for item in (*self.facts, *self.allegations, *self.proofs)]
+        if len(all_ids) != len(set(all_ids)):
+            raise ValueError("a matriz não aceita IDs duplicados entre tipos")
         return self
 
     def add_fact(self, fact: Fact) -> None:
@@ -227,7 +247,9 @@ class EvidenceMatrix(BaseModel):
         self.links = (*self.links, link)
         return link
 
-    def confirm_fact(self, *, fact_id: UUID, reviewer_id: str) -> Fact:
+    def confirm_fact(self, *, fact_id: UUID, reviewer_id: str, human_reviewed: bool) -> Fact:
+        if human_reviewed is not True:
+            raise ValueError("fato só pode ser confirmado após conferência humana")
         fact = _find(self.facts, fact_id, "fato")
         updated = fact.model_copy(
             update={
@@ -244,7 +266,7 @@ class EvidenceMatrix(BaseModel):
         self, *, allegation_id: UUID, reviewer_id: str, human_reviewed: bool
     ) -> Allegation:
         allegation = _find(self.allegations, allegation_id, "alegação")
-        if not human_reviewed:
+        if human_reviewed is not True:
             raise ValueError("alegação só pode ser confirmada após conferência humana")
         if allegation.source is None:
             raise ValueError("alegação confirmada exige referência de folha")
@@ -253,6 +275,20 @@ class EvidenceMatrix(BaseModel):
         allegations[allegations.index(allegation)] = updated
         self.allegations = tuple(allegations)
         return updated
+
+    def confirm_link(
+        self, *, subject_id: UUID, proof_id: UUID, reviewer_id: str, human_reviewed: bool
+    ) -> EvidenceLink:
+        if human_reviewed is not True:
+            raise ValueError("vínculo só pode ser confirmado após conferência humana")
+        for index, link in enumerate(self.links):
+            if link.subject_id == subject_id and link.proof_id == proof_id:
+                updated = link.model_copy(update={"reviewed_by": _review(reviewer_id)})
+                links = list(self.links)
+                links[index] = updated
+                self.links = tuple(links)
+                return updated
+        raise ValueError("vínculo não encontrado")
 
 
 def _assert_scope(tenant_id: UUID, case_id: UUID, item: object | None) -> None:

@@ -49,7 +49,9 @@ def test_fact_with_page_can_be_confirmed_and_keeps_human_review_record():
         source=_page(tenant_id, case_id),
     )
     matrix.add_fact(fact)
-    confirmed = matrix.confirm_fact(fact_id=fact.id, reviewer_id="advogado-sintetico")
+    confirmed = matrix.confirm_fact(
+        fact_id=fact.id, reviewer_id="advogado-sintetico", human_reviewed=True
+    )
     assert confirmed.state is EvidenceState.DOCUMENTADO
     assert confirmed.source is not None
     assert confirmed.confirmed_by is not None
@@ -300,3 +302,64 @@ def test_proof_from_another_case_cannot_be_added():
     )
     with pytest.raises(ValueError, match="outra empresa ou caso"):
         matrix.add_proof(proof)
+
+
+def test_fact_requires_explicit_human_confirmation():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético",
+        source=_page(tenant_id, case_id),
+    )
+    matrix.add_fact(fact)
+    with pytest.raises(ValueError, match="conferência humana"):
+        matrix.confirm_fact(fact_id=fact.id, reviewer_id="revisor", human_reviewed=False)
+    assert matrix.facts[0].confirmed_by is None
+
+
+def test_link_review_requires_human_and_preserves_source():
+    matrix, tenant_id, case_id = _matrix()
+    fact = Fact(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        statement="Fato sintético",
+        source=_page(tenant_id, case_id),
+    )
+    proof = Proof(
+        tenant_id=tenant_id,
+        case_id=case_id,
+        description="Recibo sintético",
+        source=_page(tenant_id, case_id, page_number=5),
+    )
+    matrix.add_fact(fact)
+    matrix.add_proof(proof)
+    link = matrix.link_proof(
+        subject_id=fact.id, proof_id=proof.id, justification="Recibo sustenta o fato"
+    )
+    with pytest.raises(ValueError, match="conferência humana"):
+        matrix.confirm_link(
+            subject_id=fact.id, proof_id=proof.id, reviewer_id="revisor", human_reviewed=False
+        )
+    reviewed = matrix.confirm_link(
+        subject_id=fact.id, proof_id=proof.id, reviewer_id="revisor", human_reviewed=True
+    )
+    assert reviewed.reviewed_by is not None
+    assert reviewed.source == link.source == proof.source
+    wrong = link.model_copy(update={"source": _page(tenant_id, case_id, page_number=6)})
+    with pytest.raises(ValidationError, match="folha da prova"):
+        EvidenceMatrix(
+            tenant_id=tenant_id, case_id=case_id, facts=(fact,), proofs=(proof,), links=(wrong,)
+        )
+
+
+def test_blank_source_and_reviewer_are_rejected():
+    from datetime import UTC, datetime
+
+    from dz23_api.ap40_facts import HumanReview
+
+    tenant_id, case_id = uuid4(), uuid4()
+    with pytest.raises(ValidationError):
+        PageReference(tenant_id=tenant_id, case_id=case_id, document_version_id="  ", page_number=1)
+    with pytest.raises(ValidationError):
+        HumanReview(reviewer_id=" ", reviewed_at=datetime.now(UTC))
