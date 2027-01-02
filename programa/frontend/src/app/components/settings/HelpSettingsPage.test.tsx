@@ -3,14 +3,17 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HelpSettingsPage } from "./HelpSettingsPage";
 
+const { authenticatedFetch } = vi.hoisted(() => ({ authenticatedFetch: vi.fn() }));
+
 vi.mock("@/app/contexts/AuthContext", () => ({
     useAuth: () => ({ user: { email: "advogada@example.test" } }),
 }));
 
-vi.mock("@/app/lib/authEvents", () => ({ authenticatedFetch: vi.fn() }));
+vi.mock("@/app/lib/authEvents", () => ({ authenticatedFetch }));
 
 describe("HelpSettingsPage", () => {
     beforeEach(() => {
+        authenticatedFetch.mockReset();
         Object.defineProperty(window.navigator, "onLine", {
             configurable: true,
             value: true,
@@ -46,4 +49,51 @@ describe("HelpSettingsPage", () => {
 
         expect(screen.getByTestId("help-payload")).toHaveTextContent("Nada é enviado");
     });
+
+    async function fillAndSubmit() {
+        const user = userEvent.setup();
+        render(<HelpSettingsPage />);
+        await user.type(screen.getByLabelText("Assunto"), "Falha na conferência");
+        await user.type(screen.getByLabelText("Mensagem"), "A página não abriu.");
+        await user.click(screen.getByRole("button", { name: "Pedir ajuda" }));
+        return user;
+    }
+
+    it("envia Ajuda com sucesso e mantém o feedback de conclusão", async () => {
+        authenticatedFetch.mockResolvedValue(new Response(null, { status: 204 }));
+
+        await fillAndSubmit();
+
+        expect(authenticatedFetch).toHaveBeenCalledWith(
+            "/api/support",
+            expect.objectContaining({ method: "POST" }),
+        );
+        expect(await screen.findByText("Pedido enviado com sucesso.")).toBeVisible();
+        expect(screen.queryByDisplayValue("Falha na conferência")).toBeNull();
+    });
+
+    it.each([400, 503])("preserva o texto quando Ajuda retorna %s", async (status) => {
+        authenticatedFetch.mockResolvedValue(
+            new Response(JSON.stringify({ detail: "falha sintética" }), { status }),
+        );
+
+        await fillAndSubmit();
+
+        expect(await screen.findByRole("alert")).toBeVisible();
+        expect(screen.getByDisplayValue("Falha na conferência")).toBeInTheDocument();
+        expect(screen.getByDisplayValue("A página não abriu.")).toBeInTheDocument();
+    });
+
+    it.each([new TypeError("Failed to fetch"), new Error("timeout")])(
+        "preserva o texto quando Ajuda falha por rede ou timeout",
+        async (cause) => {
+            authenticatedFetch.mockRejectedValue(cause);
+
+            await fillAndSubmit();
+
+            expect(await screen.findByRole("alert")).toBeVisible();
+            expect(screen.getByDisplayValue("Falha na conferência")).toBeInTheDocument();
+            expect(screen.getByDisplayValue("A página não abriu.")).toBeInTheDocument();
+        },
+    );
 });

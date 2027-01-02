@@ -139,12 +139,6 @@ const GROUPS: SettingsSectionGroup[] = [
                 href: "/settings/my-activity",
                 icon: ActivitySkeuoIcon,
             },
-        ],
-    },
-    {
-        id: "dados-copias",
-        label: "Dados/Cópias",
-        sections: [
             {
                 id: "privacy-data",
                 label: "Dados e privacidade",
@@ -158,6 +152,13 @@ const GROUPS: SettingsSectionGroup[] = [
                 description: "Cópia automática e restauração guiada.",
                 href: "/settings/backups",
                 icon: PrivacySkeuoIcon,
+            },
+            {
+                id: "about",
+                label: "Sobre o programa",
+                description: "Versão, conferência do instalador, licenças e créditos.",
+                href: "/settings/about",
+                icon: AccountSkeuoIcon,
             },
         ],
     },
@@ -175,8 +176,8 @@ const GROUPS: SettingsSectionGroup[] = [
         ],
     },
     {
-        id: "ajuda-sobre",
-        label: "Ajuda/Sobre",
+        id: "avisos-ajuda",
+        label: "Avisos e ajuda",
         sections: [
             {
                 id: "help",
@@ -184,13 +185,6 @@ const GROUPS: SettingsSectionGroup[] = [
                 description: "Orientações e suporte para usar o programa.",
                 href: "/settings/help",
                 icon: FeaturesSkeuoIcon,
-            },
-            {
-                id: "about",
-                label: "Sobre o programa",
-                description: "Versão, conferência do instalador, licenças e créditos.",
-                href: "/settings/about",
-                icon: AccountSkeuoIcon,
             },
         ],
     },

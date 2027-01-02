@@ -107,13 +107,14 @@ export function ConnectedProgramsSettingsPage() {
                     Controle quais outros programas poderiam acessar seus casos e por quanto tempo.
                 </p>
             </div>
-            <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4" data-state="unavailable" role="status">
+            <div className="flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4" data-state="unavailable" data-capability="programas-conectados" role="status">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
                 <div>
                     <p className="text-sm font-medium text-amber-950">Conexões ainda não estão disponíveis</p>
                     <p className="mt-1 text-sm leading-6 text-amber-900">
                         O programa para Windows não oferece conexão entre computadores nesta etapa. Cada pessoa deve usar seu próprio cadastro.
                     </p>
+                    <p className="mt-2 text-xs font-medium text-amber-900">Capability pendente: programas conectados (RQ-85, G-LOCAL-2).</p>
                 </div>
             </div>
             <BlockedAction

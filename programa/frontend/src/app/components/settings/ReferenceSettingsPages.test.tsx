@@ -23,6 +23,7 @@ describe("páginas de configurações da árvore do produto", () => {
         expect(screen.getByText("Nenhum programa conectado")).toBeVisible();
         expect(screen.getByRole("button", { name: "Conectar outro programa" })).toBeDisabled();
         expect(screen.getByText(/contrato de conexão/)).toBeVisible();
+        expect(screen.getByText(/Capability pendente: programas conectados/)).toBeVisible();
     });
 
     it("mostra Sobre com estado estático verificável e conferência explicitamente indisponível", () => {

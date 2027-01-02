@@ -133,9 +133,8 @@ describe("SettingsLayout", () => {
             "IA da pessoa",
             "Integrações",
             "Administração e segurança",
-            "Dados/Cópias",
             "Programas conectados",
-            "Ajuda/Sobre",
+            "Avisos e ajuda",
         ]);
         expect(sectionNames("Perfil/Conta")).toEqual([
             "Conta e perfil",
@@ -146,15 +145,14 @@ describe("SettingsLayout", () => {
             "Segurança",
             "Organizações",
             "Minha atividade",
-        ]);
-        expect(sectionNames("Dados/Cópias")).toEqual([
             "Dados e privacidade",
             "Cópias de segurança",
+            "Sobre o programa",
         ]);
         expect(sectionNames("Programas conectados")).toEqual([
             "Programas conectados",
         ]);
-        expect(sectionNames("Ajuda/Sobre")).toEqual(["Ajuda", "Sobre o programa"]);
+        expect(sectionNames("Avisos e ajuda")).toEqual(["Ajuda"]);
         for (const link of screen.getAllByRole("link")) {
             // The icon is decoration beside the name.
             expect(link.querySelector('img[aria-hidden="true"]')).not.toBeNull();
@@ -191,7 +189,13 @@ describe("SettingsLayout", () => {
         dataActions.canDelete = false;
         renderOverview();
         expect(screen.queryByRole("link", { name: "Dados e privacidade" })).toBeNull();
-        expect(sectionNames("Dados/Cópias")).toEqual(["Cópias de segurança"]);
+        expect(sectionNames("Administração e segurança")).toEqual([
+            "Segurança",
+            "Organizações",
+            "Minha atividade",
+            "Cópias de segurança",
+            "Sobre o programa",
+        ]);
     });
 
     it("names the open section in the header, with Settings leading back to the overview", async () => {
