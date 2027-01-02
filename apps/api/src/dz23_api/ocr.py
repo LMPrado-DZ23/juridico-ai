@@ -50,21 +50,33 @@ class OcrUnavailable(RuntimeError):
 
 def parse_tesseract_tsv(payload: str) -> OcrResult:
     boxes: list[OcrBox] = []
+    invalid_word = False
     for row in csv.DictReader(io.StringIO(payload), delimiter="\t"):
         text = (row.get("text") or "").strip()
+        if not text:
+            continue  # Linhas estruturais do Tesseract não representam palavras.
         try:
-            confidence = float(row.get("conf", "-1"))
+            confidence = float(row.get("conf") or "")
+            if not math.isfinite(confidence) or not 0 <= confidence <= 100:
+                raise ValueError("confiança inválida")
+        except ValueError:
+            invalid_word = True
+            confidence = 0
+        try:
             left = int(row.get("left", "0"))
             top = int(row.get("top", "0"))
             width = int(row.get("width", "0"))
             height = int(row.get("height", "0"))
-        except ValueError:
-            continue
-        if not text or not math.isfinite(confidence) or not 0 <= confidence <= 100:
-            continue
+        except (TypeError, ValueError):
+            invalid_word = True
+            left = top = width = height = 0
         boxes.append(OcrBox(text, left, top, width, height, confidence / 100))
     text = " ".join(box.text for box in boxes)
-    confidence = sum(box.confidence for box in boxes) / len(boxes) if boxes else None
+    # Uma palavra sem medição válida invalida a confiança da página inteira.
+    # O texto continua disponível para conferência e o processamento marca ilegivel.
+    confidence = (
+        sum(box.confidence for box in boxes) / len(boxes) if boxes and not invalid_word else None
+    )
     return OcrResult(text=text, confidence=confidence, boxes=tuple(boxes))
 
 

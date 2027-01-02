@@ -132,3 +132,13 @@ def test_invalid_tsv_confidences_do_not_make_page_ready():
     result = parse_tesseract_tsv("text\tconf\ntexto\tnan\noutro\t120\n")
     assert result.confidence is None
     assert confidence_state(result.confidence, 0.7) == "indisponivel"
+
+
+@pytest.mark.parametrize("invalid", ["nan", "inf", "-1", "101", "", "inválida"])
+def test_mixed_word_confidences_preserve_text_and_require_review(invalid):
+    result = parse_tesseract_tsv(f"text\tconf\npetição\t98\ninicial\t{invalid}\n")
+
+    assert result.text == "petição inicial"
+    assert len(result.boxes) == 2
+    assert result.confidence is None
+    assert confidence_state(result.confidence, 0.7) == "indisponivel"
