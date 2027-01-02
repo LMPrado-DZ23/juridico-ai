@@ -62,14 +62,13 @@ describe("SettingsLayout", () => {
         settingsScope.current = { kind: "personal" };
     });
 
-    const WORKSPACE_SECTIONS = [
-        "Memory",
-        "Connectors",
-        "Features",
-        "Model Preferences",
-        "API Keys",
-        "Usage",
-        "Privacy & Data",
+    const IA_SECTIONS = [
+        "Preferências da Sofia",
+        "Memória da Sofia",
+        "Modelos e preferências",
+        "Contas e chaves de IA",
+        "Uso e gastos de IA",
+        "Recursos da Sofia",
     ];
 
     // Settings' own address is its overview: every section as a card.
@@ -82,15 +81,15 @@ describe("SettingsLayout", () => {
 
     const sectionNames = (group: string) =>
         within(screen.getByRole("region", { name: group }))
-            .getAllByRole("link")
+            .queryAllByRole("link")
             .map((link) => {
                 const label = link.getAttribute("aria-labelledby");
                 return label ? document.getElementById(label)?.textContent : null;
             });
 
-    it("shows the caller's own keys in Personal", () => {
+    it("shows the person's IA settings in the IA da pessoa group", () => {
         renderOverview();
-        expect(sectionNames("Workspace")).toEqual(WORKSPACE_SECTIONS);
+        expect(sectionNames("IA da pessoa")).toEqual(IA_SECTIONS);
     });
 
     it("shows the organization's Features and Model Preferences to its owners and admins, but not its keys", () => {
@@ -98,9 +97,11 @@ describe("SettingsLayout", () => {
         renderOverview();
         // An organization's keys and their usage are managed only in its own
         // settings.
-        expect(sectionNames("Workspace")).toEqual(
-            WORKSPACE_SECTIONS.filter(
-                (section) => section !== "API Keys" && section !== "Usage",
+        expect(sectionNames("IA da pessoa")).toEqual(
+            IA_SECTIONS.filter(
+                (section) =>
+                    section !== "Contas e chaves de IA" &&
+                    section !== "Uso e gastos de IA",
             ),
         );
     });
@@ -108,11 +109,11 @@ describe("SettingsLayout", () => {
     it("does not show Features, Model Preferences or keys in an organization's workspace the caller does not manage", () => {
         settingsScope.current = { kind: "managed", orgName: "Acme LLP" };
         renderOverview();
-        expect(sectionNames("Workspace")).toEqual([
-            "Memory",
-            "Connectors",
-            "Privacy & Data",
+        expect(sectionNames("IA da pessoa")).toEqual([
+            "Preferências da Sofia",
+            "Memória da Sofia",
         ]);
+        expect(sectionNames("Integrações")).toEqual(["Central de integrações"]);
     });
 
     it("holds the overview's place until the workspace's sections are known", () => {
@@ -127,35 +128,48 @@ describe("SettingsLayout", () => {
         // The person's own settings come first.
         expect(
             screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-        ).toEqual(["Personal", "Workspace"]);
-        expect(sectionNames("Workspace")).toEqual(WORKSPACE_SECTIONS);
-        expect(sectionNames("Personal")).toEqual([
-            "Account",
-            "Personalisation",
-            "Appearance",
-            "Security",
-            "My Activity",
-            "Organizations",
+        ).toEqual([
+            "Perfil/Conta",
+            "IA da pessoa",
+            "Integrações",
+            "Administração e segurança",
+            "Dados/Cópias",
+            "Programas conectados",
+            "Ajuda/Sobre",
         ]);
+        expect(sectionNames("Perfil/Conta")).toEqual([
+            "Conta e perfil",
+            "Aparência",
+        ]);
+        expect(sectionNames("IA da pessoa")).toEqual(IA_SECTIONS);
+        expect(sectionNames("Administração e segurança")).toEqual([
+            "Segurança",
+            "Organizações",
+            "Minha atividade",
+        ]);
+        expect(sectionNames("Dados/Cópias")).toEqual(["Dados e privacidade"]);
+        expect(sectionNames("Programas conectados")).toEqual([]);
+        expect(sectionNames("Ajuda/Sobre")).toEqual(["Ajuda"]);
         for (const link of screen.getAllByRole("link")) {
             // The icon is decoration beside the name.
             expect(link.querySelector('img[aria-hidden="true"]')).not.toBeNull();
             expect(link).toHaveAccessibleDescription(/\w/);
         }
-        expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Conta e perfil" })).toHaveAttribute(
             "href",
             "/settings/account",
         );
-        expect(screen.getByRole("link", { name: "Memory" })).toHaveAttribute(
+        expect(screen.getByRole("link", { name: "Memória da Sofia" })).toHaveAttribute(
             "href",
             "/settings/memory",
         );
+        expect(screen.getAllByText("Planejado")).toHaveLength(3);
     });
 
     it("names only Settings in the header on the overview", () => {
         renderOverview();
         expect(
-            screen.queryByRole("button", { name: "Back to Settings" }),
+            screen.queryByRole("button", { name: "Back to Configurações" }),
         ).toBeNull();
     });
 
@@ -163,7 +177,7 @@ describe("SettingsLayout", () => {
         dataActions.canDelete = false;
         renderOverview();
         expect(
-            screen.getByRole("link", { name: "Privacy & Data" }),
+            screen.getByRole("link", { name: "Dados e privacidade" }),
         ).toBeInTheDocument();
     });
 
@@ -171,10 +185,8 @@ describe("SettingsLayout", () => {
         dataActions.canExport = false;
         dataActions.canDelete = false;
         renderOverview();
-        expect(screen.queryByRole("link", { name: "Privacy & Data" })).toBeNull();
-        expect(sectionNames("Workspace")).toEqual(
-            WORKSPACE_SECTIONS.filter((section) => section !== "Privacy & Data"),
-        );
+        expect(screen.queryByRole("link", { name: "Dados e privacidade" })).toBeNull();
+        expect(sectionNames("Dados/Cópias")).toEqual([]);
     });
 
     it("names the open section in the header, with Settings leading back to the overview", async () => {
@@ -187,9 +199,9 @@ describe("SettingsLayout", () => {
         );
 
         expect(screen.getByText("Memory content")).toBeVisible();
-        expect(screen.getAllByText("Memory").length).toBeGreaterThan(0);
+        expect(screen.getAllByText("Memória da Sofia").length).toBeGreaterThan(0);
         const back = screen
-            .getAllByTitle("Back to Settings")
+            .getAllByTitle("Back to Configurações")
             .find((element) => element.tagName === "BUTTON");
         expect(back).toBeDefined();
         await user.click(back!);
@@ -205,7 +217,7 @@ describe("SettingsLayout", () => {
         );
 
         expect(screen.getByText("Activity table")).toBeVisible();
-        expect(screen.queryByRole("heading", { name: "Settings" })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Configurações" })).toBeNull();
     });
 
     it("shows the pending invitation count beside Organizations", async () => {
@@ -217,11 +229,11 @@ describe("SettingsLayout", () => {
 
         await waitFor(() =>
             expect(
-                screen.getByRole("link", { name: /Organizations/ }),
-            ).toHaveAccessibleName("Organizations 2 pending invitations"),
+                screen.getByRole("link", { name: /Organizações/ }),
+            ).toHaveAccessibleName("Organizações 2 convites pendentes"),
         );
         expect(
-            screen.getByRole("link", { name: /Organizations/ }),
+            screen.getByRole("link", { name: /Organizações/ }),
         ).toHaveAttribute("href", "/settings/organizations");
     });
 });

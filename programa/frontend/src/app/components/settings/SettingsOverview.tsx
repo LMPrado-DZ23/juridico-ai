@@ -64,14 +64,8 @@ function SettingsOverviewRow({ section }: { section: SettingsSection }) {
     const Icon = section.icon;
     const labelId = useId();
     const descriptionId = useId();
-    return (
-        <Link
-            href={section.href}
-            // Named by the section alone; what it holds is its description.
-            aria-labelledby={labelId}
-            aria-describedby={descriptionId}
-            className="group flex min-w-0 items-center gap-3 p-4 outline-none transition-colors hover:bg-black/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40"
-        >
+    const content = (
+        <>
             <Icon className="h-6 w-6 shrink-0" />
             <span className="min-w-0 flex-1">
                 <span
@@ -80,6 +74,11 @@ function SettingsOverviewRow({ section }: { section: SettingsSection }) {
                 >
                     {section.label}
                     {section.badge ? <> {section.badge}</> : null}
+                    {!section.href ? (
+                        <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
+                            Planejado
+                        </span>
+                    ) : null}
                 </span>
                 <span id={descriptionId} className="block text-sm text-gray-500">
                     {section.description}
@@ -89,7 +88,32 @@ function SettingsOverviewRow({ section }: { section: SettingsSection }) {
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-600"
             />
-        </Link>
+        </>
+    );
+    if (section.href) {
+        return (
+            <Link
+                href={section.href}
+                // Named by the section alone; what it holds is its description.
+                aria-labelledby={labelId}
+                aria-describedby={descriptionId}
+                className="group flex min-w-0 items-center gap-3 p-4 outline-none transition-colors hover:bg-black/[0.03] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40"
+            >
+                {content}
+            </Link>
+        );
+    }
+    return (
+        <div
+            role="group"
+            aria-labelledby={labelId}
+            aria-describedby={descriptionId}
+            aria-disabled="true"
+            data-settings-availability={section.availability ?? "planned"}
+            className="flex min-w-0 items-center gap-3 p-4 text-gray-500"
+        >
+            {content}
+        </div>
     );
 }
 
