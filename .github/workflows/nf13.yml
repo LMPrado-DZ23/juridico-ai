@@ -1,0 +1,109 @@
+name: NF-13 segurança
+on:
+  pull_request:
+  push:
+    branches: ["fase/**", "fatia/**"]
+permissions:
+  contents: read
+jobs:
+  inventario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+      - name: Testes dos controles
+        run: node --test scripts/seguranca/*.test.mjs
+      - name: Gerar inventário e SBOM
+        env:
+          DZ23_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$DZ23_COMMIT_SHA"
+          node scripts/seguranca/inventario.mjs --saida "$RUNNER_TEMP/inventario.json"
+          node scripts/seguranca/cyclonedx.mjs --saida "$RUNNER_TEMP/bom.json"
+          node scripts/seguranca/manifesto-inventario.mjs "$RUNNER_TEMP/inventario.json" "$RUNNER_TEMP/bom.json" > "$RUNNER_TEMP/manifesto.json"
+      - name: Política de licenças
+        run: node scripts/seguranca/avaliar-licencas.mjs
+      - name: Guardar inventário
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inventario-nf13
+          path: |
+            ${{ runner.temp }}/inventario.json
+            ${{ runner.temp }}/bom.json
+            ${{ runner.temp }}/manifesto.json
+          if-no-files-found: error
+          retention-days: 7
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066
+        with:
+          upload: false
+          output: ${{ runner.temp }}/codeql
+      - name: Aplicar limite de severidade
+        env:
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/codeql/*.sarif)
+          test "${#files[@]}" -gt 0
+          for file in "${files[@]}"; do node scripts/seguranca/avaliar-sarif.mjs "$file"; done
+  segredos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar Gitleaks com versão fixa
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Verificar histórico com valores ocultos
+        run: '"$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner --exit-code 1 .'
+  dependencias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.24.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8dfc7a9e0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884
+        with:
+          version: "0.13.9"
+      - name: Conferir dependências npm
+        run: |
+          set -euo pipefail
+          for dir in programa programa/backend programa/frontend programa/desktop programa/word-addin; do
+            npm audit --prefix "$dir" --package-lock-only --audit-level=high
+          done
+      - name: Conferir dependências Python
+        run: |
+          set -euo pipefail
+          uv export --locked --project apps/api --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/requirements.txt" > /dev/null
+          uvx --from pip-audit==2.9.0 pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements.txt"
