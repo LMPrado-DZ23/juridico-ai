@@ -10,10 +10,11 @@ import psycopg
 from pypdf import PdfReader
 
 from .config import Settings
-from .ocr import TesseractOcrEngine
+from .ocr import TesseractOcrEngine, confidence_state
 from .pdf_render import render_pdf_page
 
 TEXT_LAYER_MIN_CHARS = 20
+IMAGE_SUFFIXES = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
 
 
 class PageProcessingUnsupported(RuntimeError):
@@ -105,7 +106,12 @@ def _local_document_path(settings: Settings, tenant_id: uuid.UUID, storage_key: 
 
 
 def _read_text_layer(path: Path, original_name: str, page_number: int) -> str:
-    if Path(original_name).suffix.lower() not in {".pdf", ".pdfa"}:
+    suffix = Path(original_name).suffix.lower()
+    if suffix in IMAGE_SUFFIXES:
+        # Imagens não têm camada de texto; retornam vazio para que o fluxo
+        # selecione OCR, em vez de transformar uma entrada suportada em falha.
+        return ""
+    if suffix not in {".pdf", ".pdfa"}:
         raise PageProcessingUnsupported("camada de texto local suportada apenas em PDF")
     reader = PdfReader(str(path), strict=False)
     if reader.is_encrypted:
@@ -159,9 +165,8 @@ def process_page_job(
                 )
                 return "blocked_ocr"
             source_path = _local_document_path(settings, tenant_id, document[1])
-            image_suffixes = {".tif", ".tiff", ".jpg", ".jpeg", ".png"}
             rendered_path = None
-            if Path(document[0]).suffix.lower() in image_suffixes:
+            if Path(document[0]).suffix.lower() in IMAGE_SUFFIXES:
                 ocr_path = source_path
             else:
                 with tempfile.TemporaryDirectory(prefix="dz23-ocr-") as temp_dir:
@@ -177,16 +182,17 @@ def process_page_job(
                         settings.ocr_tesseract_binary,
                         settings.ocr_timeout_seconds,
                         settings.ocr_max_output_bytes,
+                        language=settings.ocr_language,
                     ).recognize(rendered_path)
             if rendered_path is None:
                 result = TesseractOcrEngine(
                     settings.ocr_tesseract_binary,
                     settings.ocr_timeout_seconds,
                     settings.ocr_max_output_bytes,
+                    language=settings.ocr_language,
                 ).recognize(ocr_path)
-            low_confidence = (
-                result.confidence is None or result.confidence < settings.ocr_min_confidence
-            )
+            state = confidence_state(result.confidence, settings.ocr_min_confidence)
+            low_confidence = state != "alta"
             connection.execute(
                 """
                 UPDATE f201_document_pages

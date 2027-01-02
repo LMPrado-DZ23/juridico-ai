@@ -12,3 +12,4 @@
 | AP-10 extrator | Qwen, três tentativas | Não informado | Não informado | Timeout de rede sem parecer; integração pendente. |
 | AP-04 | Execução local e CI planejado | Não informado | Não consumido externamente neste checkpoint | Build local e auditoria executados; Qwen, Antigravity e Claude ainda não foram chamados para a revisão formal. |
 | AP-02 correção localizada | Qwen `qwen3.7-max`, duas rodadas divididas | Não informado | Não informado | Uma rodada retornou achados baixos e revisão incompleta por arquivos sensíveis/binários omitidos; custo não informado. |
+| AP-31 OCR | Qwen/revisão local | Não informado | Não informado | Atualização contra a fase; sem custo externo adicional registrado nesta integração. |
