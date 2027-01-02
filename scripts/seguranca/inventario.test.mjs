@@ -82,6 +82,23 @@ test('npm resolve somente licenças de versões catalogadas sem campo declarativ
   ]);
 });
 
+test('npm usa somente seleção permissiva catalogada para versão exata', () => {
+  const itens = lerNpm(JSON.stringify({
+    lockfileVersion: 3,
+    packages: {
+      '': {},
+      'node_modules/jszip': { name: 'jszip', version: '3.10.2', license: 'MIT OR GPL-3.0-or-later' },
+      'node_modules/jszip-outro': { name: 'jszip', version: '3.10.1', license: 'MIT OR GPL-3.0-or-later' },
+      'node_modules/pacote-novo': { name: 'pacote-novo', version: '3.10.2', license: 'MIT OR GPL-3.0-or-later' },
+    },
+  }));
+  assert.deepEqual(itens.map((item) => item.licenca), [
+    { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DECLARADA', valor: 'MIT' },
+    { estado: 'DECLARADA', valor: 'MIT OR GPL-3.0-or-later' },
+  ]);
+});
+
 test('licenças ausentes ou com URL são desconhecidas', () => {
   const itens = lerNpm(JSON.stringify({ lockfileVersion: 2, packages: {
     'node_modules/a': { version: '1', license: 'https://usuario:senha@host' },

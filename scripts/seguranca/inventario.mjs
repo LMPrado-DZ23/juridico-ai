@@ -91,6 +91,28 @@ const NPM_LICENSES = Object.freeze({
   'union@0.5.0': 'MIT',
 });
 
+// Seleções explícitas de uma alternativa permissiva já declarada pelo pacote.
+// São somente versões exatas e não alteram a política para licenças OR em geral;
+// expressões sem uma seleção catalogada continuam sendo avaliadas estritamente.
+const NPM_LICENSE_SELECTIONS = Object.freeze({
+  'json-schema@0.4.0': 'BSD-3-Clause',
+  'jszip@3.10.1': 'MIT',
+  'jszip@3.10.2': 'MIT',
+  'pako@1.0.11': 'MIT AND Zlib',
+  'dompurify@3.5.1': 'Apache-2.0',
+  'type-fest@0.7.1': 'MIT',
+  'type-fest@0.13.1': 'MIT',
+  'type-fest@0.21.3': 'MIT',
+  'type-fest@4.41.0': 'MIT',
+  'type-fest@5.9.0': 'MIT',
+  'sanitize-filename@1.6.4': 'ISC',
+  'utf8-byte-length@1.0.5': 'MIT',
+  'expand-template@2.0.3': 'MIT',
+  'opener@1.5.2': 'MIT',
+  'node-forge@1.7.0': 'BSD-3-Clause',
+  'rc@1.2.8': 'MIT',
+});
+
 function dentro(base, alvo) {
   const rel = path.relative(base, alvo);
   return rel !== '' && rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
@@ -131,7 +153,8 @@ function componente(nome, versao, declaracao, origem, { ecossistema } = {}) {
   const declaracaoCatalogada = ecossistema === 'pypi'
     ? PYPI_LICENSES[chave]
     : ecossistema === 'npm' ? NPM_LICENSES[chave] : null;
-  const declarada = validarLicenca(declaracao ?? declaracaoCatalogada);
+  const selecaoNpm = ecossistema === 'npm' ? NPM_LICENSE_SELECTIONS[chave] : null;
+  const declarada = validarLicenca(selecaoNpm ?? declaracao ?? declaracaoCatalogada);
   return { nome, versao, origemSha256: origemSha256(origem), commitGit: commitGit(origem), licenca: { estado: declarada ? 'DECLARADA' : 'DESCONHECIDA', valor: declarada } };
 }
 
